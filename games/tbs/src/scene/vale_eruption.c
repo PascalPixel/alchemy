@@ -6,7 +6,7 @@
 // The scene falls between Sol Sanctum's eruption (sol_sanctum_eruption.c),
 // where Jenna and Kraden are carried off, and the party's journey. The path
 // down the mountain leads here, by VALE_ERUPTION_FROM_SOL_ENTRANCE
-// (sol_sanctum_entrance.c's SOL_ENTRANCE_TO_VALE after the eruption).
+// (sol_sanctum_entrance.c's SOL_ENTRANCE_VALE after the eruption).
 //
 // Gathered before the sanctum are the Great Healer, Garet's grandfather the
 // mayor, Isaac's mother Dora, Garet's sister and brother, and the guard who saw

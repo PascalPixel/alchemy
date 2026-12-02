@@ -49,7 +49,7 @@ Examine cues always match so opened chests report `"but the chest was empty."`:
 
 ```c
 /* Exit row and door script in vale.c */
-SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_NORTH),
+SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_VALE_NORTH),
 
 static void scValeEnterJennasGrandparentsHouse(void)
 {

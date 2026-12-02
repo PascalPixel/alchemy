@@ -39,16 +39,16 @@ typedef enum VAULT_METATILE_BEHAVIOR
                                                   // (scVaultClimbIntoInnLoft).
     METATILE_BEHAVIOR_VAULT_SOUTH_GATE      = 20, // Before the south gate's
                                                   // exit
-                                                  // (VAULT_TO_WORLD_MAP_SOUTH).
+                                                  // (VAULT_WORLD_MAP_SOUTH).
     METATILE_BEHAVIOR_VAULT_NORTH_GATE      = 21, // Before the north gate's
                                                   // exit
                                                   // (VAULT_TO_WORLD_MAP_NORTH).
     METATILE_BEHAVIOR_VAULT_BELL            = 30,
     METATILE_BEHAVIOR_VAULT_HIDDEN_PASSAGE =
         40, // The hidden passage down into Vault Cave, which Reveal shows
-            // (VAULT_REVISIT_TO_VAULT_CAVE_PASSAGE).
+            // (VAULT_REVISIT_VAULT_CAVE_PASSAGE).
     // The cave mouth in the town's northeast cliff
-    // (VAULT_REVISIT_TO_VAULT_CAVE_MOUTH).
+    // (VAULT_REVISIT_VAULT_CAVE_MOUTH).
     METATILE_BEHAVIOR_VAULT_CLIFF_CAVE_MOUTH = 41,
     METATILE_BEHAVIOR_VAULT_WELL             = 90,
     METATILE_BEHAVIOR_VAULT_WOODEN_BOX       = 101

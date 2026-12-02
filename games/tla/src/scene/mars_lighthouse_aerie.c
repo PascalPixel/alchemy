@@ -323,7 +323,7 @@ void scLeaveByExit(void)
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
     MainRoutineStateWork.teleportState = TELEPORT_ARRIVING;
-    scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_AERIE_TO_MARS_LIGHTHOUSE_HALL);
+    scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_AERIE_MARS_LIGHTHOUSE_HALL);
     scFieldScriptWait(40);
     scTeleportStopShimmer();
 }
@@ -446,7 +446,7 @@ Sint32 scInit(void)
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.entrance
-            == MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL
+            == MARS_LIGHTHOUSE_AERIE_MARS_LIGHTHOUSE_HALL
         && fdScriptGetFlag(FLAG_MARS_BEACON_LIT) == 0)
         fdWeatherStartRain(1);
     fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
@@ -3611,9 +3611,9 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(MarsLighthouseAerie),
-    SCENE_EXIT(MARS_LIGHTHOUSE_AERIE_TO_MARS_LIGHTHOUSE_HALL,
+    SCENE_EXIT(MARS_LIGHTHOUSE_AERIE_MARS_LIGHTHOUSE_HALL,
                MarsLighthouseHall,
-               MARS_LIGHTHOUSE_HALL_FROM_MARS_LIGHTHOUSE_AERIE),
+               MARS_LIGHTHOUSE_HALL_MARS_LIGHTHOUSE_AERIE),
     SCENE_EXIT(EXIT_TO_THE_BEACON,
                MarsLighthouseAerie,
                MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE),

@@ -11,7 +11,7 @@ enum
     VAULT_WEAPON_STOCK = 4,
     VAULT_ARMOR_STOCK  = 5,
     VAULT_ITEM_STOCK   = 6,
-    VAULT_INN          = 1
+    INN_ID_VAULT       = 1
 };
 
 // The metatiles the rooms' step cues and examine cues answer; the exits have

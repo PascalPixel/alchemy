@@ -37,7 +37,7 @@
 //   scValePlazaDepartForQuest restores the party's HP and PP and plays the
 //   village seeing them off at the town gate. Garet's sister gives a Herb. His
 //   brother gives the Catch Beads that Aunty Dora sent, for Dora herself does
-//   not come. VALE_PLAZA_TO_WORLD_MAP leads out to the World Map.
+//   not come. VALE_PLAZA_WORLD_MAP leads out to the World Map.
 // - After the party has left (FLAG_VALE_PARTY_LEFT), the villagers point the
 //   way to Vault and talk of the eruption, whose sparkles they take for crushed
 //   Psynergy Stones. A large Psynergy Stone has fallen on the hut, whose roof
@@ -69,9 +69,9 @@
 //   into a small cave with a chest at its far end, which holds a Power Bread.
 //
 // The cave is drawn on Goma Cave's map (SceneIdGomaCaveStream,
-// GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA), walled off from the rest of it,
+// GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA), walled off from the rest of it,
 // and no other way leads in or out. The party comes back out one metatile south
-// of the mouth (VALE_PLAZA_FROM_CHEST_CAVE, at (186, 474)).
+// of the mouth (VALE_PLAZA_CHEST_CAVE, at (186, 474)).
 //
 // Three debug entrances are in no entrance table and no exit leads to them:
 //
@@ -883,17 +883,17 @@ static inline void scValePlazaOpenDoorAndWalkThrough(Sint32 metatileX,
 // (SceneIdCottageRoomsB).
 
 // Isaac opens the door of the house at the top of the plaza (metatile (15, 18))
-// and walks in (SceneIdCottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH).
+// and walks in (SceneIdCottageRoomsA, COTTAGE_ROOMS_A_VALE_PLAZA_NORTH).
 static void scValePlazaOpenNorthHouseDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(44, 7, 248, 279);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH);
+    scValeRequestBackdropExit(VALE_PLAZA_COTTAGE_ROOMS_A_NORTH);
 }
 
 // Back from Kalay, Isaac opens the doorway in the north-east of the plaza
 // (metatiles (21..22, 19)) with a thump and walks into a room of sacks and
 // crates with weapons on its wall (SceneIdCottageRoomsB,
-// COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST).
+// COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST).
 static void scValePlazaOpenNortheastDoor(void)
 {
     sySoundPlay(SE_THUMP);
@@ -904,39 +904,39 @@ static void scValePlazaOpenNortheastDoor(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 352, 306);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 352, 296);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTH);
+    scValeRequestBackdropExit(VALE_PLAZA_COTTAGE_ROOMS_B_NORTH);
 }
 
 // Isaac opens the door of the western house of the middle row (metatile (14,
 // 26)) and walks in (SceneIdCottageRoomsA,
-// COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST).
+// COTTAGE_ROOMS_A_VALE_PLAZA_WEST).
 static void scValePlazaOpenMiddleWestDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(43, 15, 230, 407);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST);
+    scValeRequestBackdropExit(VALE_PLAZA_COTTAGE_ROOMS_A_WEST);
 }
 
 // Isaac opens the door of the eastern house of the middle row (metatile (23,
 // 27)) and walks in (SceneIdCottageRoomsA,
-// COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST).
+// COTTAGE_ROOMS_A_VALE_PLAZA_EAST).
 static void scValePlazaOpenMiddleEastDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(52, 18, 374, 419);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST);
+    scValeRequestBackdropExit(VALE_PLAZA_COTTAGE_ROOMS_A_EAST);
 }
 
 // Isaac opens the door of the shop, under its sign of a potion and a sword
 // (metatile (12, 35)), and walks in (SceneIdCottageRoomsA,
-// COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH).
+// COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH).
 static void scValePlazaOpenShopDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(41, 32, 200, 546);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH);
+    scValeRequestBackdropExit(VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH);
 }
 
 // Isaac opens the door of the forge at the plaza's west edge (metatile (6, 39))
 // and walks in (SceneIdCottageRoomsB,
-// COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST).
+// COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST).
 static void scValePlazaOpenForgeDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(35, 36, 102, 611);
@@ -944,11 +944,11 @@ static void scValePlazaOpenForgeDoor(void)
 }
 
 // Isaac opens the door of the inn (metatile (22, 42)) and walks in
-// (SceneIdCottageRoomsB, COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST).
+// (SceneIdCottageRoomsB, COTTAGE_ROOMS_B_VALE_PLAZA_WEST).
 static void scValePlazaOpenInnDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(51, 39, 358, 670);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH);
+    scValeRequestBackdropExit(VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH);
 }
 
 // On the stormy night, Isaac leaves the plaza by the path off its west edge
@@ -956,7 +956,7 @@ static void scValePlazaOpenInnDoor(void)
 static void scValePlazaLeaveThroughWestPassage(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scValeRequestBackdropExit(VALE_PLAZA_TO_VALE);
+    scValeRequestBackdropExit(VALE_PLAZA_VALE);
 }
 
 // Walking out through the town gate at the plaza's south edge (metatiles
@@ -967,7 +967,7 @@ static void scValePlazaLeaveThroughTownGate(void)
     if (gmFlagGet(FLAG_VALE_PARTY_LEFT) != 0)
     {
         sySoundPlay(SE_MAP_EXIT);
-        scValeRequestBackdropExit(VALE_PLAZA_TO_WORLD_MAP);
+        scValeRequestBackdropExit(VALE_PLAZA_WORLD_MAP);
     }
 }
 
@@ -2025,7 +2025,7 @@ static void scValePlazaDepartForQuest(void)
     fdScriptWaitTransitionTicks();
     fdActorStop(ACTOR_PARTY_LEADER);
     fdActorStop(ACTOR_GARET);
-    syImportScriptSetExitRequest(VALE_PLAZA_TO_WORLD_MAP);
+    syImportScriptSetExitRequest(VALE_PLAZA_WORLD_MAP);
     fdScriptEnd();
 }
 
@@ -2490,24 +2490,24 @@ Sint32 ValePlazaStormGaretStepActions[] = {
 
 SCENE_ENTRANCE ValePlazaEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 295, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
+    { VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
       248, 0, 295, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH, CONDITION_ALWAYS,
+    { VALE_PLAZA_COTTAGE_ROOMS_B_NORTH, CONDITION_ALWAYS,
       352, 0, 308, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
+    { VALE_PLAZA_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       230, 0, 423, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
+    { VALE_PLAZA_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
       374, 0, 435, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
+    { VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
       200, 0, 562, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST, CONDITION_ALWAYS,
       102, 0, 627, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
+    { VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
       358, 0, 678, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_VALE, CONDITION_ALWAYS, 27, 0, 338, FACING_EAST, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_WORLD_MAP, CONDITION_ALWAYS,
+    { VALE_PLAZA_VALE, CONDITION_ALWAYS, 27, 0, 338, FACING_EAST, 0, -1, -1, -1, -1, 0 },
+    { VALE_PLAZA_WORLD_MAP, CONDITION_ALWAYS,
       217, 0, 843, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PLAZA_FROM_CHEST_CAVE, CONDITION_ALWAYS,
+    { VALE_PLAZA_CHEST_CAVE, CONDITION_ALWAYS,
       186, 0, 474, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PLAZA_FROM_SANCTUM, CONDITION_ALWAYS, 180, 0, 618, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PLAZA_CHEST_CAVE_UNUSED, CONDITION_ALWAYS,
@@ -2519,38 +2519,38 @@ SCENE_ENTRANCE ValePlazaEntrances[] = {
 
 Uint32 ValePlazaExits[] = {
     SCENE_EXITS(ValePlaza),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH,
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_NORTH,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTH,
+               COTTAGE_ROOMS_A_VALE_PLAZA_NORTH),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_B_NORTH,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST,
+               COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_WEST,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST,
+               COTTAGE_ROOMS_A_VALE_PLAZA_WEST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_EAST,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH,
+               COTTAGE_ROOMS_A_VALE_PLAZA_EAST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH),
+               COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH),
     SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH,
+               COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST),
-    SCENE_EXIT(VALE_PLAZA_TO_VALE, Vale, VALE_FROM_VALE_PLAZA),
+               COTTAGE_ROOMS_B_VALE_PLAZA_WEST),
+    SCENE_EXIT(VALE_PLAZA_VALE, Vale, VALE_FROM_VALE_PLAZA),
     SCENE_EXIT(VALE_PLAZA_TO_TITLE, Title, TITLE_FROM_VALE_PLAZA),
-    SCENE_EXIT(VALE_PLAZA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_VALE_PLAZA),
-    SCENE_EXIT(VALE_PLAZA_TO_CHEST_CAVE,
+    SCENE_EXIT(VALE_PLAZA_WORLD_MAP, WorldMap, WORLD_MAP_VALE_PLAZA),
+    SCENE_EXIT(VALE_PLAZA_CHEST_CAVE,
                GomaCaveStream,
-               GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA),
+               GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA),
     SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTHEAST,
                CottageRoomsB,
                COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST),
 #if !DEBUG_STORY_PRESET_THROUGH_KALAY
-    SCENE_EXIT(VALE_PLAZA_TO_BILIBIN, Bilibin, BILIBIN_FROM_WORLD_MAP),
+    SCENE_EXIT(VALE_PLAZA_TO_BILIBIN, Bilibin, BILIBIN_WORLD_MAP),
 #else
     SCENE_EXIT(VALE_PLAZA_TO_BILIBIN, SolSanctumStatue, SOL_SANCTUM_STATUE_FROM_VALE_PLAZA),
 #endif
@@ -2559,28 +2559,28 @@ Uint32 ValePlazaExits[] = {
 
 Uint32 ValePlazaStormExits[] = {
     SCENE_EXITS(ValePlaza),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH,
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_NORTH,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTH,
+               COTTAGE_ROOMS_A_VALE_PLAZA_NORTH),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_B_NORTH,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST,
+               COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_WEST,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST,
+               COTTAGE_ROOMS_A_VALE_PLAZA_WEST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_EAST,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH,
+               COTTAGE_ROOMS_A_VALE_PLAZA_EAST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH),
+               COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH),
     SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST),
-    SCENE_EXIT(VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH,
+               COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST),
+    SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST),
-    SCENE_EXIT(VALE_PLAZA_TO_VALE, ValePrologue, VALE_PROLOGUE_FROM_VALE_PLAZA),
+               COTTAGE_ROOMS_B_VALE_PLAZA_WEST),
+    SCENE_EXIT(VALE_PLAZA_VALE, ValePrologue, VALE_PROLOGUE_FROM_VALE_PLAZA),
     SCENE_EXIT(VALE_PLAZA_TO_TITLE, Title, TITLE_FROM_VALE_PLAZA),
     SCENE_EXITS_END,
 };
@@ -2787,28 +2787,28 @@ CUE ValePlazaCues[] = {
       MSGNO(MsgValeWalkToRecoverPsynergy) },
     { CUE_TALK, ACTOR_HUT_OWNER, CONDITION_ALWAYS, MSGNO(MsgValeFoodStoredForWinter) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_TOWN_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughTownGate) },
-    { CUE_EXIT, METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS, VALE_PLAZA_TO_VALE },
-    { CUE_EXIT, VALE_PLAZA_TO_CHEST_CAVE, CONDITION_ALWAYS, VALE_PLAZA_TO_CHEST_CAVE },
+    { CUE_EXIT, METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS, VALE_PLAZA_VALE },
+    { CUE_EXIT, VALE_PLAZA_CHEST_CAVE, CONDITION_ALWAYS, VALE_PLAZA_CHEST_CAVE },
     { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
       ACTOR_FIRST_IVY, FLAG_VALE_FIRST_IVY_BLOWN_AWAY,
       SCRIPT_REF(scValePlazaBlowAwayFirstIvy) },
@@ -2843,22 +2843,22 @@ CUE ValePlazaStormCues[] = {
       SCRIPT_REF(scValePlazaTellWhereJennaWent) },
     { CUE_TALK, ACTOR_STORM_GARETS_GRANDFATHER, CONDITION_ALWAYS, MSGNO(MsgValeRaceAgainstTime) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS,
@@ -2928,28 +2928,28 @@ CUE ValePlazaCuesAfterLeaving[] = {
       ACTOR_HUT_OWNER, CONDITION_ALWAYS,
       MSGNO(MsgValeStonesReplenishPsynergy) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_TOWN_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughTownGate) },
-    { CUE_EXIT, METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS, VALE_PLAZA_TO_VALE },
-    { CUE_EXIT, VALE_PLAZA_TO_CHEST_CAVE, CONDITION_ALWAYS, VALE_PLAZA_TO_CHEST_CAVE },
+    { CUE_EXIT, METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS, VALE_PLAZA_VALE },
+    { CUE_EXIT, VALE_PLAZA_CHEST_CAVE, CONDITION_ALWAYS, VALE_PLAZA_CHEST_CAVE },
     { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
       ACTOR_FIRST_IVY, FLAG_VALE_FIRST_IVY_BLOWN_AWAY,
       SCRIPT_REF(scValePlazaBlowAwayFirstIvy) },
@@ -3030,31 +3030,31 @@ CUE ValePlazaCuesAfterKalay[] = {
       ACTOR_AFTER_KALAY_HUT_OWNER, CONDITION_ALWAYS,
       MSGNO(MsgValeEruptionTooMuchForPeople) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_B_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenNortheastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
-      VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
+      VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_TOWN_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughTownGate) },
-    { CUE_EXIT, METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS, VALE_PLAZA_TO_VALE },
-    { CUE_EXIT, VALE_PLAZA_TO_CHEST_CAVE, CONDITION_ALWAYS, VALE_PLAZA_TO_CHEST_CAVE },
+    { CUE_EXIT, METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS, VALE_PLAZA_VALE },
+    { CUE_EXIT, VALE_PLAZA_CHEST_CAVE, CONDITION_ALWAYS, VALE_PLAZA_CHEST_CAVE },
     { PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND),
       ACTOR_FIRST_IVY, FLAG_VALE_FIRST_IVY_BLOWN_AWAY,
       SCRIPT_REF(scValePlazaBlowAwayFirstIvy) },

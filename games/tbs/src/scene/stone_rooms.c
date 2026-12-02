@@ -3,13 +3,13 @@
 // The game packs rooms of several places that share a tile style onto one map.
 // This one holds two, whose area names differ by entrance.
 //
-// The entrance also picks the tables. STONE_ROOMS_FROM_VAULT and
+// The entrance also picks the tables. STONE_ROOMS_VAULT and
 // STONE_ROOMS_FROM_LUNPA take the thieves' tables, and
 // STONE_ROOMS_FROM_VAULT_REVISIT takes the prisoner's.
 //
 // The two rooms, in story order, by the exits that lead in:
 //
-// - Vault (STONE_ROOMS_FROM_VAULT and STONE_ROOMS_FROM_VAULT_REVISIT), the
+// - Vault (STONE_ROOMS_VAULT and STONE_ROOMS_FROM_VAULT_REVISIT), the
 //   metatile behind Vault's jail door. Once the party has beaten the three
 //   thieves in the inn's loft (FLAG_VAULT_THIEVES_JAILED, log_rooms_a.c),
 //   coming in from Vault finds them behind the bars. Each has his own talk
@@ -212,7 +212,7 @@ static void scStoneRoomsReadRightThiefMind(void)
 static void scStoneRoomsLeaveForVault(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(STONE_ROOMS_TO_VAULT);
+    syImportScriptSetExitRequest(STONE_ROOMS_VAULT);
 }
 
 // Opens the map through a window transition and lets the party reach the jail's
@@ -251,7 +251,7 @@ Sint32 scInit(void)
 // clang-format off
 const SCENE_ENTRANCE StoneRoomsEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { STONE_ROOMS_FROM_VAULT, CONDITION_ALWAYS, 80, 0, 232, FACING_NORTH, 0, 16, 48, 304, 256, 0 },
+    { STONE_ROOMS_VAULT, CONDITION_ALWAYS, 80, 0, 232, FACING_NORTH, 0, 16, 48, 304, 256, 0 },
     { STONE_ROOMS_FROM_LUNPA, CONDITION_ALWAYS, 544, 0, 280, FACING_NORTH,
         0, 440, 48, 680, 312, 0 },
     { STONE_ROOMS_FROM_VAULT_REVISIT, CONDITION_ALWAYS, 80, 0, 232, FACING_NORTH,
@@ -261,9 +261,9 @@ const SCENE_ENTRANCE StoneRoomsEntrances[] = {
 
 const Uint32 StoneRoomsExits[] = {
     SCENE_EXITS(StoneRooms),
-    SCENE_EXIT(STONE_ROOMS_TO_VAULT, Vault, VAULT_FROM_STONE_ROOMS),
-    SCENE_EXIT(STONE_ROOMS_TO_VAULT_REVISIT, VaultRevisit, VAULT_REVISIT_FROM_STONE_ROOMS),
-    SCENE_EXIT(STONE_ROOMS_TO_LUNPA, Lunpa, LUNPA_FROM_STONE_ROOMS),
+    SCENE_EXIT(STONE_ROOMS_VAULT, Vault, VAULT_STONE_ROOMS),
+    SCENE_EXIT(STONE_ROOMS_TO_VAULT_REVISIT, VaultRevisit, VAULT_REVISIT_STONE_ROOMS),
+    SCENE_EXIT(STONE_ROOMS_TO_LUNPA, Lunpa, LUNPA_STONE_ROOMS),
     SCENE_EXITS_END,
 };
 

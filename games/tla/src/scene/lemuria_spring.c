@@ -297,7 +297,7 @@ Sint32 scInit(void)
     fdActorGet(ACTOR_LEMURIA_SPRING_WEST_SIGN_SLAB)->priorityFlags =
         ACTOR_PRIORITY_UNDERFOOT;
     fdScriptStartScreenTransition();
-    if (MainRoutineStateWork.entrance == LEMURIA_SPRING_FROM_LEMURIA)
+    if (MainRoutineStateWork.entrance == LEMURIA_SPRING_LEMURIA)
     {
         scLemuriaSpringInitTossSimulation();
         if (fdScriptGetFlag(FLAG_LEMURIA_SPRING_TARGET_SHOWN))
@@ -1434,9 +1434,9 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(LemuriaSpring),
-    SCENE_EXIT_UNLESS(LEMURIA_SPRING_TO_LEMURIA,
+    SCENE_EXIT_UNLESS(LEMURIA_SPRING_LEMURIA,
                       Lemuria,
-                      LEMURIA_FROM_LEMURIA_SPRING,
+                      LEMURIA_LEMURIA_SPRING,
                       EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
@@ -1653,7 +1653,7 @@ Uint16 LemuriaSpringAlphaSteps[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_EXIT, LEMURIA_SPRING_TO_LEMURIA, CONDITION_ALWAYS, LEMURIA_SPRING_TO_LEMURIA},
+    {CUE_EXIT, LEMURIA_SPRING_LEMURIA, CONDITION_ALWAYS, LEMURIA_SPRING_LEMURIA},
     {CUE_TALK, ACTOR_LEMURIA_SPRING_MEDAL_SIGN, CONDITION_ALWAYS, MSGNO(MsgReadTheSign)},
     {CUE_TALK, ACTOR_LEMURIA_SPRING_COIN_SIGN, CONDITION_ALWAYS, MSGNO(MsgReadTheSignThe)},
     {CUE_TALK, ACTOR_LEMURIA_SPRING_VISITOR_FACING_AWAY,

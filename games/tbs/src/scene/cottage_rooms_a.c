@@ -10,16 +10,16 @@
 //
 // - From the village (SceneIdVale, and on the stormy night
 //   SceneIdValePrologue): the house of Garet's family
-//   (COTTAGE_ROOMS_A_FROM_VALE_EAST), his grandfather the mayor, his
+//   (COTTAGE_ROOMS_A_VALE_EAST), his grandfather the mayor, his
 //   grandmother and his parents; the house of Jenna's grandparents
-//   (COTTAGE_ROOMS_A_FROM_VALE_NORTH); and two more houses
-//   (COTTAGE_ROOMS_A_FROM_VALE_SOUTH and COTTAGE_ROOMS_A_FROM_VALE_WEST).
+//   (COTTAGE_ROOMS_A_VALE_NORTH); and two more houses
+//   (COTTAGE_ROOMS_A_VALE_SOUTH and COTTAGE_ROOMS_A_VALE_WEST).
 // - From the part of Vale with the Psynergy Stone (SceneIdValePlaza): the shops
-//   (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH), where the item, weapon and armor
+//   (COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH), where the item, weapon and armor
 //   shops each open across a counter, and three houses
-//   (COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH,
-//   COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST and
-//   COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST).
+//   (COTTAGE_ROOMS_A_VALE_PLAZA_NORTH,
+//   COTTAGE_ROOMS_A_VALE_PLAZA_WEST and
+//   COTTAGE_ROOMS_A_VALE_PLAZA_EAST).
 // - Unused: a ninth room drawn at the map's lower left, whose camera box no
 //   entrance gives, so no door leads in.
 //
@@ -36,7 +36,7 @@
 //   once.
 // - After the party has left Vale (FLAG_VALE_PARTY_LEFT), Jenna having been
 //   taken on Mt. Aleph. Her grandmother lies sick in bed (scInit, from
-//   COTTAGE_ROOMS_A_FROM_VALE_NORTH). The villagers talk of the quest and of
+//   COTTAGE_ROOMS_A_VALE_NORTH). The villagers talk of the quest and of
 //   Felix, and the item merchant gives Isaac a Herb as a farewell gift
 //   (FLAG_VALE_FAREWELL_HERB_RECEIVED).
 // - Back from Kalay (FLAG_KALAY_REACHED), with Ivan and Mia in the party. The
@@ -386,49 +386,49 @@ static void scCottageRoomsALeaveThroughDoor(Sint32 exitNumber)
 // Leaves the house where a young man dreams of leaving.
 static void scCottageRoomsALeaveToValeWest(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_WEST);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_WEST);
 }
 
 // Leaves Jenna's grandparents' house.
 static void scCottageRoomsALeaveToValeNorth(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_NORTH);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_NORTH);
 }
 
 // Leaves the empty house.
 static void scCottageRoomsALeaveToValePlazaWest(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_PLAZA_WEST);
 }
 
 // Leaves Vale's shops.
 static void scCottageRoomsALeaveToValePlazaSouth(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH);
 }
 
 // Leaves the house where villagers talk of Kraden and his visitors.
 static void scCottageRoomsALeaveToValeSouth(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_SOUTH);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_SOUTH);
 }
 
 // Leaves Garet's house.
 static void scCottageRoomsALeaveToValeEast(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_EAST);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_EAST);
 }
 
 // Leaves the house where a strongman plans to scare Kraden's visitors.
 static void scCottageRoomsALeaveToValePlazaEast(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_PLAZA_EAST);
 }
 
 // Leaves the house where a woman talks of permission to leave.
 static void scCottageRoomsALeaveToValePlazaNorth(void)
 {
-    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH);
+    scCottageRoomsALeaveThroughDoor(COTTAGE_ROOMS_A_VALE_PLAZA_NORTH);
 }
 
 // Sets up a house of Vale as the party arrives.
@@ -465,7 +465,7 @@ Sint32 scInit(void)
     // The returning party gets the household reunion only on its first visit.
     if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
     {
-        if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_A_FROM_VALE_EAST)
+        if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_A_VALE_EAST)
         {
             if (gmFlagGet(FLAG_GARET_CAME_HOME) == 0)
             {
@@ -476,7 +476,7 @@ Sint32 scInit(void)
             ACTOR_BLOCKED_BY_SOLID;
     }
     // Once Jenna is taken, her grandmother lies sick in bed.
-    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_A_FROM_VALE_NORTH)
+    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_A_VALE_NORTH)
     {
         if (gmFlagGet(FLAG_VALE_PARTY_LEFT) != 0)
         {
@@ -1085,56 +1085,56 @@ SCENE_ENTRANCE CottageRoomsAEntrances[] = {
      -1,
      -1,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_WEST,
+    {COTTAGE_ROOMS_A_VALE_WEST,
      CONDITION_ALWAYS, 96,
      0, 222,
      FACING_NORTH, 0,
      4, 4,
      244, 292,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_NORTH,
+    {COTTAGE_ROOMS_A_VALE_NORTH,
      CONDITION_ALWAYS, 337,
      0, 199,
      FACING_NORTH, 0,
      252, 4,
      548, 236,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_PLAZA_WEST,
+    {COTTAGE_ROOMS_A_VALE_PLAZA_WEST,
      CONDITION_ALWAYS, 656,
      0, 244,
      FACING_NORTH, 0,
      556, 4,
      900, 276,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH,
+    {COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH,
      CONDITION_ALWAYS, 159,
      0, 525,
      FACING_NORTH, 0,
      4, 324,
      332, 564,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_SOUTH,
+    {COTTAGE_ROOMS_A_VALE_SOUTH,
      CONDITION_ALWAYS, 528,
      0, 486,
      FACING_NORTH, 0,
      348, 284,
      612, 516,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_EAST,
+    {COTTAGE_ROOMS_A_VALE_EAST,
      CONDITION_ALWAYS, 816,
      0, 522,
      FACING_NORTH, 0,
      628, 284,
      884, 548,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_PLAZA_EAST,
+    {COTTAGE_ROOMS_A_VALE_PLAZA_EAST,
      CONDITION_ALWAYS, 463,
      0, 851,
      FACING_NORTH, 0,
      324, 604,
      588, 884,
      0},
-    {COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH,
+    {COTTAGE_ROOMS_A_VALE_PLAZA_NORTH,
      CONDITION_ALWAYS, 769,
      0, 857,
      FACING_NORTH, 0,
@@ -1146,55 +1146,53 @@ SCENE_ENTRANCE CottageRoomsAEntrances[] = {
 
 Uint32 CottageRoomsAExits[] = {
     SCENE_EXITS(CottageRoomsA),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_WEST, Vale, VALE_FROM_COTTAGE_ROOMS_A_WEST),
     SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_WEST, Vale, VALE_FROM_COTTAGE_ROOMS_A_WEST),
+        COTTAGE_ROOMS_A_VALE_NORTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_WEST,
+               ValePlaza,
+               VALE_PLAZA_COTTAGE_ROOMS_A_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH,
+               ValePlaza,
+               VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH),
     SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_NORTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST,
+        COTTAGE_ROOMS_A_VALE_SOUTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_EAST, Vale, VALE_FROM_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_EAST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH,
+               VALE_PLAZA_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_NORTH,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_SOUTH, Vale, VALE_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(
-        COTTAGE_ROOMS_A_TO_VALE_EAST, Vale, VALE_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST,
-               ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH,
-               ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH),
+               VALE_PLAZA_COTTAGE_ROOMS_A_NORTH),
     SCENE_EXITS_END,
 };
 
 Uint32 CottageRoomsAStormExits[] = {
     SCENE_EXITS(CottageRoomsA),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_WEST,
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_WEST,
                ValePrologue,
                VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_NORTH,
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_NORTH,
                ValePrologue,
                VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST,
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_WEST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH,
+               VALE_PLAZA_COTTAGE_ROOMS_A_WEST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_SOUTH,
+               VALE_PLAZA_COTTAGE_ROOMS_A_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_SOUTH,
                ValePrologue,
                VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_EAST,
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_EAST,
                ValePrologue,
                VALE_PROLOGUE_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST,
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_EAST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH,
+               VALE_PLAZA_COTTAGE_ROOMS_A_EAST),
+    SCENE_EXIT(COTTAGE_ROOMS_A_VALE_PLAZA_NORTH,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH),
+               VALE_PLAZA_COTTAGE_ROOMS_A_NORTH),
     SCENE_EXITS_END,
 };
 
@@ -1315,21 +1313,21 @@ ACTOR_PLACE CottageRoomsAActorPlacementsAfterKalay[] = {
 };
 
 CUE CottageRoomsAStormCues[] = {
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_NORTHERN_CONTINENT_BOOKS, CONDITION_ALWAYS,
       FIND_MESSAGE(MSGNO(MsgValeBooksAboutContinents)) },
@@ -1400,21 +1398,21 @@ CUE CottageRoomsACues[] = {
       SCRIPT_REF(scCottageRoomsATalkToArmorMerchant) },
     { CUE_TALK, ACTOR_ITEM_MERCHANT, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsATalkToItemMerchant) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_NORTHERN_CONTINENT_BOOKS, CONDITION_ALWAYS,
       FIND_MESSAGE(MSGNO(MsgValeBooksAboutContinents)) },
@@ -1503,21 +1501,21 @@ CUE CottageRoomsACuesAfterLeaving[] = {
       MSGNO(MsgValeValesLawsStateThatYouCannot) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_SCARING_VISITORS, CONDITION_ALWAYS,
       MSGNO(MsgValeIWishIWereTheOne) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ANTIDOTE_BARREL,
       FLAG_COTTAGE_ROOMS_A_BARREL_ANTIDOTE, FIND_ITEM(ITEM_ANTIDOTE) },
@@ -1607,21 +1605,21 @@ CUE CottageRoomsACuesAfterKalay[] = {
       MSGNO(MsgValeTheySayTheLavaLookedLike) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_STRONGMAN_SCARING_VISITORS, CONDITION_ALWAYS,
       MSGNO(MsgValeTheHealersAreSupposedToGuard) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeSouth) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_EAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaEast) },
-    { CUE_STEP, COTTAGE_ROOMS_A_TO_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_A_VALE_PLAZA_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValePlazaNorth) },
     { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_ANTIDOTE_BARREL,
       FLAG_COTTAGE_ROOMS_A_BARREL_ANTIDOTE, FIND_ITEM(ITEM_ANTIDOTE) },

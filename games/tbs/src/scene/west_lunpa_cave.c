@@ -19,7 +19,7 @@
 // west side, and one in the passage north of the gate.
 //
 // WEST_LUNPA_CAVE_FROM_LUNPA_UNUSED, which no exit names, repeats
-// WEST_LUNPA_CAVE_FROM_LUNPA with a shorter camera.
+// WEST_LUNPA_CAVE_LUNPA with a shorter camera.
 //
 // The gate and the pillars are kept in scene flags, which scInit redraws:
 //
@@ -42,7 +42,7 @@
 // rides home to Kalay in Bunza's wagon or stays behind
 // (scWestLunpaCaveAskAboutWagon).
 //
-// Riding leaves by WEST_LUNPA_CAVE_BY_WAGON to WORLD_MAP_FROM_WEST_LUNPA_CAVE,
+// Riding leaves by WEST_LUNPA_CAVE_BY_WAGON to WORLD_MAP_WEST_LUNPA_CAVE,
 // where world_map.c plays the departure. If the party stays, Hammet and Bunza
 // leave alone. Either way FLAG_BUNZAS_WAGON_LEFT is set, on the World Map or
 // here.
@@ -1245,9 +1245,9 @@ Sint32 scInit(void)
 // clang-format off
 const SCENE_ENTRANCE WestLunpaCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { WEST_LUNPA_CAVE_FROM_WORLD_MAP, CONDITION_ALWAYS,
+    { WEST_LUNPA_CAVE_WORLD_MAP, CONDITION_ALWAYS,
       168, 0, 632, FACING_NORTH, 0, 88, 56, 648, 648, 0 },
-    { WEST_LUNPA_CAVE_FROM_LUNPA, CONDITION_ALWAYS,
+    { WEST_LUNPA_CAVE_LUNPA, CONDITION_ALWAYS,
       552, 0, 328, FACING_NORTH, 0, 88, 56, 648, 648, 0 },
     { WEST_LUNPA_CAVE_FROM_LUNPA_UNUSED, CONDITION_ALWAYS,
       552, 0, 328, FACING_NORTH, 0, 88, 56, 648, 488, 0 },
@@ -1256,9 +1256,9 @@ const SCENE_ENTRANCE WestLunpaCaveEntrances[] = {
 
 const Uint32 WestLunpaCaveExits[] = {
     SCENE_EXITS(WestLunpaCave),
-    SCENE_EXIT(WEST_LUNPA_CAVE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_WEST_LUNPA_CAVE),
-    SCENE_EXIT(WEST_LUNPA_CAVE_TO_LUNPA, Lunpa, LUNPA_FROM_WEST_LUNPA_CAVE),
-    SCENE_EXIT(WEST_LUNPA_CAVE_BY_WAGON, WorldMap, WORLD_MAP_FROM_WEST_LUNPA_CAVE),
+    SCENE_EXIT(WEST_LUNPA_CAVE_WORLD_MAP, WorldMap, WORLD_MAP_WEST_LUNPA_CAVE),
+    SCENE_EXIT(WEST_LUNPA_CAVE_LUNPA, Lunpa, LUNPA_WEST_LUNPA_CAVE),
+    SCENE_EXIT(WEST_LUNPA_CAVE_BY_WAGON, WorldMap, WORLD_MAP_WEST_LUNPA_CAVE),
     SCENE_EXITS_END,
 };
 
@@ -1295,9 +1295,9 @@ const CUE WestLunpaCaveNoCues[] = {
 
 const CUE WestLunpaCaveCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_WEST_LUNPA_CAVE_WORLD_MAP_PASSAGE, CONDITION_ALWAYS,
-      WEST_LUNPA_CAVE_TO_WORLD_MAP },
+      WEST_LUNPA_CAVE_WORLD_MAP },
     { CUE_EXIT, METATILE_BEHAVIOR_WEST_LUNPA_CAVE_LUNPA_PASSAGE, CONDITION_ALWAYS,
-      WEST_LUNPA_CAVE_TO_LUNPA },
+      WEST_LUNPA_CAVE_LUNPA },
     { CUE_STEP, METATILE_BEHAVIOR_WEST_LUNPA_CAVE_BUNZA_HIDING_PLACE, FLAG_LUNPA_CAVE_REUNION_SEEN,
       SCRIPT_REF(scWestLunpaCaveHammetFindsBunza) },
     { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_WEST_LUNPA_CAVE_LOWERING_SWITCH,

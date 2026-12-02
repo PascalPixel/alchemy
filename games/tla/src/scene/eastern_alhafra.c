@@ -49,7 +49,7 @@
 // Where the party is brought back to the docks once Briggs has taken the ship
 // (scEasternAlhafraBriggsStealsShip), the workers knocked down; and four spots
 // about the mast that nothing enters by: no exit of the game, no script, and
-// not the debug menu's warp, which comes in by EASTERN_ALHAFRA_FROM_ALHAFRA.
+// not the debug menu's warp, which comes in by EASTERN_ALHAFRA_ALHAFRA.
 enum
 {
     ENTRANCE_BELOW_THE_BLOCK   = 0,
@@ -2584,10 +2584,10 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(EasternAlhafra),
-    SCENE_EXIT_UNLESS(EASTERN_ALHAFRA_TO_ALHAFRA, Alhafra, ALHAFRA_FROM_EASTERN_ALHAFRA,
+    SCENE_EXIT_UNLESS(EASTERN_ALHAFRA_ALHAFRA, Alhafra, ALHAFRA_EASTERN_ALHAFRA,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(EASTERN_ALHAFRA_TO_EASTERN_ALHAFRA_SHIP, EasternAlhafraShip,
-                      EASTERN_ALHAFRA_SHIP_FROM_EASTERN_ALHAFRA, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(EASTERN_ALHAFRA_EASTERN_ALHAFRA_SHIP, EasternAlhafraShip,
+                      EASTERN_ALHAFRA_SHIP_EASTERN_ALHAFRA, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -2709,8 +2709,8 @@ MAP_EDIT EasternAlhafraShipDoor = {
 };
 
 CUE SceneCues[] = {
-    {CUE_EXIT, EASTERN_ALHAFRA_TO_ALHAFRA, CONDITION_ALWAYS, EASTERN_ALHAFRA_TO_ALHAFRA},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), EASTERN_ALHAFRA_TO_EASTERN_ALHAFRA_SHIP, CONDITION_ALWAYS,
+    {CUE_EXIT, EASTERN_ALHAFRA_ALHAFRA, CONDITION_ALWAYS, EASTERN_ALHAFRA_ALHAFRA},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), EASTERN_ALHAFRA_EASTERN_ALHAFRA_SHIP, CONDITION_ALWAYS,
      SCRIPT_REF(scEasternAlhafraEnterShip)},
     {CUE_TALK, ACTOR_SAILOR_GIVING_UP, CONDITION_ALWAYS, SCRIPT_REF(scEasternAlhafraTalkToSailor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SAILOR_GIVING_UP | CUE_SUBJECT_OWN_EFFECT,

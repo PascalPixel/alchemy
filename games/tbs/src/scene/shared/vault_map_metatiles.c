@@ -1,9 +1,9 @@
 // Vault, before and after the thieves are caught: the Sanctum's double door in
 // the cliff in the west of town, which opens in two ticks as the leader walks
 // into it facing north. Both scenes give that exit one number, so the shared
-// code names it VAULT_TO_SANCTUM.
+// code names it VAULT_SANCTUM.
 
-STATIC_ASSERT(VAULT_TO_SANCTUM == VAULT_REVISIT_TO_SANCTUM);
+STATIC_ASSERT(VAULT_SANCTUM == VAULT_REVISIT_SANCTUM);
 
 // The door's half-open and open pictures among the map's metatiles, by column,
 // each half two metatiles square.
@@ -40,5 +40,5 @@ static void scVaultOpenDoorwayAndEnter(void)
     fdMapGridCopyMetatileAttributes(33, 21, 2, 2, 3, 16);
     actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
     sprite->image.priority  = 3;
-    scVaultWalkThroughExit(64, 272, VAULT_TO_SANCTUM);
+    scVaultWalkThroughExit(64, 272, VAULT_SANCTUM);
 }

@@ -198,92 +198,92 @@ enum
 // Altin's inn, as mnInnCheckIn numbers the inns.
 enum
 {
-    ALTIN_INN = 6
+    INN_ID_ALTIN = 6
 };
 
 // The metatile behaviors Altin's cues answer. A door's or doorway's is the exit
 // it leaves by.
 typedef enum ALTIN_METATILE_BEHAVIOR
 {
-    METATILE_BEHAVIOR_ALTIN_EAST_ROAD = ALTIN_TO_WORLD_MAP, // The road out to
-                                                            // the World Map at
-                                                            // the east edge.
+    METATILE_BEHAVIOR_ALTIN_EAST_ROAD = ALTIN_WORLD_MAP,  // The road out to
+                                                          // the World Map at
+                                                          // the east edge.
     METATILE_BEHAVIOR_ALTIN_INN_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_INN,                       // The inn's door,
-                                                            // under its sign on
-                                                            // the north-west
-                                                            // ledge.
-    METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR = ALTIN_TO_SANCTUM, // The Sanctum's
-                                                             // wide double
-                                                             // door, in the
-                                                             // cliff below the
-                                                             // stone statue.
+        ALTIN_COTTAGE_ROOMS_D_INN,                        // The inn's door,
+                                                          // under its sign on
+                                                          // the north-west
+                                                          // ledge.
+    METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR = ALTIN_SANCTUM, // The Sanctum's
+                                                          // wide double
+                                                          // door, in the
+                                                          // cliff below the
+                                                          // stone statue.
     METATILE_BEHAVIOR_ALTIN_EAST_HOUSE_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_EAST_HOUSE,  // The door of the house on the
-                                              // east side, the Room One
-                                              // family's home.
+        ALTIN_COTTAGE_ROOMS_D_EAST_HOUSE,    // The door of the house on the
+                                             // east side, the Room One
+                                             // family's home.
     METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_CLIFF_HOUSE, // The door in the cliff
-                                              // north-west of the armor shop,
-                                              // the Room Two family's home.
+        ALTIN_COTTAGE_ROOMS_D_CLIFF_HOUSE,   // The door in the cliff
+                                             // north-west of the armor shop,
+                                             // the Room Two family's home.
     METATILE_BEHAVIOR_ALTIN_SOUTH_HOUSE_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_SOUTH_HOUSE, // The door of the house by the
-                                              // rails at the south, the kissing
-                                              // girl's home.
+        ALTIN_COTTAGE_ROOMS_D_SOUTH_HOUSE,   // The door of the house by the
+                                             // rails at the south, the kissing
+                                             // girl's home.
     METATILE_BEHAVIOR_ALTIN_ITEM_SHOP_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_ITEM_SHOP,   // The
-                                              // item
-                                              // shop's
-                                              // small
-                                              // door
-                                              // in
-                                              // the
-                                              // east
-                                              // cliff.
+        ALTIN_COTTAGE_ROOMS_D_ITEM_SHOP,     // The
+                                             // item
+                                             // shop's
+                                             // small
+                                             // door
+                                             // in
+                                             // the
+                                             // east
+                                             // cliff.
     METATILE_BEHAVIOR_ALTIN_ARMOR_SHOP_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_ARMOR_SHOP,  // The door of the armor shop,
-                                              // the house with a round red
-                                              // sign.
+        ALTIN_COTTAGE_ROOMS_D_ARMOR_SHOP,    // The door of the armor shop,
+                                             // the house with a round red
+                                             // sign.
     METATILE_BEHAVIOR_ALTIN_WEAPON_SHOP_DOOR =
-        ALTIN_TO_COTTAGE_ROOMS_D_WEAPON_SHOP, // The weapon shop's door with a
-                                              // sword sign, at the south.
+        ALTIN_COTTAGE_ROOMS_D_WEAPON_SHOP,   // The weapon shop's door with a
+                                             // sword sign, at the south.
     METATILE_BEHAVIOR_ALTIN_WEST_MINE_DOORWAY =
-        ALTIN_TO_ALTIN_PEAK_FIRST_WATER_BEAST, // The doorway into the mine in
-                                               // the west cliff, by the water
-                                               // beast.
+        ALTIN_ALTIN_PEAK_FIRST_WATER_BEAST,  // The doorway into the mine in
+                                             // the west cliff, by the water
+                                             // beast.
     METATILE_BEHAVIOR_ALTIN_RAIL_TUNNEL =
-        ALTIN_TO_ALTIN_PEAK_SOUTH_ENTRANCE,    // The
-                                               // rail
-                                               // tunnel
-                                               // into
-                                               // the
-                                               // mine
-                                               // in
-                                               // the
-                                               // north
-                                               // cliff.
+        ALTIN_ALTIN_PEAK_SOUTH_ENTRANCE,     // The
+                                             // rail
+                                             // tunnel
+                                             // into
+                                             // the
+                                             // mine
+                                             // in
+                                             // the
+                                             // north
+                                             // cliff.
     METATILE_BEHAVIOR_ALTIN_MIDDLE_MINE_DOORWAY =
-        ALTIN_TO_ALTIN_PEAK_JUNCTION,          // The
-                                               // doorway
-                                               // into
-                                               // the
-                                               // mine
-                                               // in
-                                               // the
-                                               // middle
-                                               // of
-                                               // the
-                                               // village,
-                                               // where
-                                               // the
-                                               // rails
-                                               // run
-                                               // south.
+        ALTIN_ALTIN_PEAK_JUNCTION,           // The
+                                             // doorway
+                                             // into
+                                             // the
+                                             // mine
+                                             // in
+                                             // the
+                                             // middle
+                                             // of
+                                             // the
+                                             // village,
+                                             // where
+                                             // the
+                                             // rails
+                                             // run
+                                             // south.
     METATILE_BEHAVIOR_ALTIN_PASSAGE_BEHIND_STATUE =
-        ALTIN_TO_ALTIN_PEAK_SPRITZ,            // The passage behind the stone
-                                               // statue.
-    METATILE_BEHAVIOR_ALTIN_NEAR_BEAST = 20,   // The ground beside the water
-                                               // beast, on the west edge.
+        ALTIN_ALTIN_PEAK_SPRITZ,             // The passage behind the stone
+                                             // statue.
+    METATILE_BEHAVIOR_ALTIN_NEAR_BEAST = 20, // The ground beside the water
+                                             // beast, on the west edge.
     // The doors are numbered in a row from the inn's.
     METATILE_BEHAVIOR_ALTIN_FIRST_DOOR = METATILE_BEHAVIOR_ALTIN_INN_DOOR
 } ALTIN_METATILE_BEHAVIOR;
@@ -714,7 +714,7 @@ static void scCottageRoomsDTalkToInnkeeper(void)
 {
     if (ALTIN_FACES_COUNTER(fdActorGet(ACTOR_PARTY_LEADER)->facing))
     {
-        mnInnCheckIn(ALTIN_INN, ACTOR_INNKEEPER);
+        mnInnCheckIn(INN_ID_ALTIN, ACTOR_INNKEEPER);
         return;
     }
 
@@ -787,7 +787,7 @@ static void scAltinEnterDoor(void)
         // The cliff house door's row in AltinDoors plays its opening at (39,
         // 17), outside the village's camera box; its house stands at (8, 17),
         // above where the party comes back out
-        // (ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE), so that doorway is drawn
+        // (ALTIN_COTTAGE_ROOMS_D_CLIFF_HOUSE), so that doorway is drawn
         // open here.
         if (doorIndex
             == METATILE_BEHAVIOR_ALTIN_CLIFF_HOUSE_DOOR
@@ -1023,7 +1023,7 @@ static void scAltinApplyWaterLevel(void)
         fdActorSetAnimation(ACTOR_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
         sySetTickEvent(scAltinBeastSpewWater, EVENT_PASS_TICK);
     }
-    if (MainRoutineStateWork.entrance == ALTIN_FROM_SANCTUM)
+    if (MainRoutineStateWork.entrance == ALTIN_SANCTUM)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
@@ -1244,7 +1244,7 @@ SCENE_ENTRANCE AltinNoEntrances[] = {
 
 SCENE_ENTRANCE AltinEntrances[] = {
     {0, CONDITION_ALWAYS, 380, 0, 433, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {ALTIN_FROM_WORLD_MAP,
+    {ALTIN_WORLD_MAP,
      CONDITION_ALWAYS, 488,
      0, 184,
      FACING_WEST, 0,
@@ -1253,7 +1253,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_INN,
+    {ALTIN_COTTAGE_ROOMS_D_INN,
      CONDITION_ALWAYS, 168,
      0, 216,
      FACING_SOUTH, 0,
@@ -1262,7 +1262,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_SANCTUM,
+    {ALTIN_SANCTUM,
      CONDITION_ALWAYS, 336,
      0, 200,
      FACING_SOUTH, 0,
@@ -1271,7 +1271,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_EAST_HOUSE,
+    {ALTIN_COTTAGE_ROOMS_D_EAST_HOUSE,
      CONDITION_ALWAYS, 424,
      0, 344,
      FACING_SOUTH, 0,
@@ -1280,7 +1280,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE,
+    {ALTIN_COTTAGE_ROOMS_D_CLIFF_HOUSE,
      CONDITION_ALWAYS, 136,
      0, 312,
      FACING_SOUTH, 0,
@@ -1289,7 +1289,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_SOUTH_HOUSE,
+    {ALTIN_COTTAGE_ROOMS_D_SOUTH_HOUSE,
      CONDITION_ALWAYS, 280,
      0, 408,
      FACING_SOUTH, 0,
@@ -1298,7 +1298,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_ITEM_SHOP,
+    {ALTIN_COTTAGE_ROOMS_D_ITEM_SHOP,
      CONDITION_ALWAYS, 456,
      0, 224,
      FACING_SOUTH, 0,
@@ -1307,7 +1307,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_ARMOR_SHOP,
+    {ALTIN_COTTAGE_ROOMS_D_ARMOR_SHOP,
      CONDITION_ALWAYS, 184,
      0, 408,
      FACING_SOUTH, 0,
@@ -1316,7 +1316,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_COTTAGE_ROOMS_D_WEAPON_SHOP,
+    {ALTIN_COTTAGE_ROOMS_D_WEAPON_SHOP,
      CONDITION_ALWAYS, 168,
      0, 440,
      FACING_SOUTH, 0,
@@ -1325,7 +1325,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_ALTIN_PEAK_FIRST_WATER_BEAST,
+    {ALTIN_ALTIN_PEAK_FIRST_WATER_BEAST,
      CONDITION_ALWAYS, 24,
      0, 456,
      FACING_SOUTHEAST, 0,
@@ -1334,7 +1334,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_ALTIN_PEAK_SOUTH_ENTRANCE,
+    {ALTIN_ALTIN_PEAK_SOUTH_ENTRANCE,
      CONDITION_ALWAYS, 264,
      0, 224,
      FACING_SOUTH, 0,
@@ -1343,7 +1343,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_ALTIN_PEAK_JUNCTION,
+    {ALTIN_ALTIN_PEAK_JUNCTION,
      CONDITION_ALWAYS, 328,
      0, 264,
      FACING_SOUTH, 0,
@@ -1352,7 +1352,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
      -1,
      -1,
      0},
-    {ALTIN_FROM_ALTIN_PEAK_SPRITZ,
+    {ALTIN_ALTIN_PEAK_SPRITZ,
      CONDITION_ALWAYS, 343,
      0, 177,
      FACING_SOUTH, 0,
@@ -1366,63 +1366,63 @@ SCENE_ENTRANCE AltinEntrances[] = {
 
 SCENE_ENTRANCE CottageRoomsDEntrances[] = {
     {0, CONDITION_ALWAYS, 200, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {COTTAGE_ROOMS_D_EAST_HOUSE_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN,
      CONDITION_ALWAYS, 159,
      0, 258,
      FACING_NORTH, 0,
      25, 16,
      255, 300,
      0},
-    {COTTAGE_ROOMS_D_CLIFF_HOUSE_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_CLIFF_HOUSE_ALTIN,
      CONDITION_ALWAYS, 336,
      0, 213,
      FACING_NORTH, 0,
      268, 40,
      500, 250,
      0},
-    {COTTAGE_ROOMS_D_SOUTH_HOUSE_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_SOUTH_HOUSE_ALTIN,
      CONDITION_ALWAYS, 688,
      0, 204,
      FACING_NORTH, 0,
      542, 40,
      768, 250,
      0},
-    {COTTAGE_ROOMS_D_WEAPON_SHOP_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_WEAPON_SHOP_ALTIN,
      CONDITION_ALWAYS, 240,
      0, 500,
      FACING_NORTH, 0,
      110, 336,
      350, 540,
      0},
-    {COTTAGE_ROOMS_D_ITEM_SHOP_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_ITEM_SHOP_ALTIN,
      CONDITION_ALWAYS, 496,
      0, 504,
      FACING_NORTH, 0,
      360, 336,
      600, 540,
      0},
-    {COTTAGE_ROOMS_D_ARMOR_SHOP_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_ARMOR_SHOP_ALTIN,
      CONDITION_ALWAYS, 752,
      0, 516,
      FACING_NORTH, 0,
      635, 280,
      845, 556,
      0},
-    {COTTAGE_ROOMS_D_INN_FROM_ALTIN,
+    {COTTAGE_ROOMS_D_INN_ALTIN,
      CONDITION_ALWAYS, 80,
      0, 864,
      FACING_NORTH, 0,
      16, 638,
      432, 912,
      0},
-    {COTTAGE_ROOMS_D_INN_FROM_INN_UPSTAIRS,
+    {COTTAGE_ROOMS_D_INN_INN_UPSTAIRS,
      CONDITION_ALWAYS, 68,
      0, 728,
      FACING_SOUTH, 0,
      16, 638,
      432, 912,
      0},
-    {COTTAGE_ROOMS_D_INN_UPSTAIRS_FROM_INN,
+    {COTTAGE_ROOMS_D_INN_UPSTAIRS_INN,
      CONDITION_ALWAYS, 690,
      0, 732,
      FACING_SOUTH, 0,
@@ -1434,68 +1434,65 @@ SCENE_ENTRANCE CottageRoomsDEntrances[] = {
 
 Uint32 AltinExits[] = {
     SCENE_EXITS(Altin),
-    SCENE_EXIT(ALTIN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_INN,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_INN_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_SANCTUM, Sanctum, SANCTUM_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_EAST_HOUSE,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_EAST_HOUSE_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_CLIFF_HOUSE,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_CLIFF_HOUSE_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_SOUTH_HOUSE,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_SOUTH_HOUSE_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_ITEM_SHOP,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_ITEM_SHOP_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_ARMOR_SHOP,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_ARMOR_SHOP_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_COTTAGE_ROOMS_D_WEAPON_SHOP,
-               CottageRoomsD,
-               COTTAGE_ROOMS_D_WEAPON_SHOP_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_FIRST_WATER_BEAST,
-               AltinPeakFirstWaterBeast,
-               ALTIN_PEAK_FIRST_WATER_BEAST_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_SOUTH_ENTRANCE,
-               AltinPeakSouthEntrance,
-               ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_JUNCTION,
-               AltinPeakJunction,
-               ALTIN_PEAK_JUNCTION_FROM_ALTIN),
-    SCENE_EXIT(ALTIN_TO_ALTIN_PEAK_SPRITZ,
-               AltinPeakSpritz,
-               ALTIN_PEAK_SPRITZ_FROM_ALTIN),
-    SCENE_EXITS(CottageRoomsD),
-    SCENE_EXIT(COTTAGE_ROOMS_D_EAST_HOUSE_TO_ALTIN,
-               Altin,
-               ALTIN_FROM_COTTAGE_ROOMS_D_EAST_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_D_CLIFF_HOUSE_TO_ALTIN,
-               Altin,
-               ALTIN_FROM_COTTAGE_ROOMS_D_CLIFF_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_D_SOUTH_HOUSE_TO_ALTIN,
-               Altin,
-               ALTIN_FROM_COTTAGE_ROOMS_D_SOUTH_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_D_WEAPON_SHOP_TO_ALTIN,
-               Altin,
-               ALTIN_FROM_COTTAGE_ROOMS_D_WEAPON_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_D_ITEM_SHOP_TO_ALTIN,
-               Altin,
-               ALTIN_FROM_COTTAGE_ROOMS_D_ITEM_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_D_ARMOR_SHOP_TO_ALTIN,
-               Altin,
-               ALTIN_FROM_COTTAGE_ROOMS_D_ARMOR_SHOP),
+    SCENE_EXIT(ALTIN_WORLD_MAP, WorldMap, WORLD_MAP_ALTIN),
     SCENE_EXIT(
-        COTTAGE_ROOMS_D_INN_TO_ALTIN, Altin, ALTIN_FROM_COTTAGE_ROOMS_D_INN),
-    SCENE_EXIT(COTTAGE_ROOMS_D_INN_TO_INN_UPSTAIRS,
+        ALTIN_COTTAGE_ROOMS_D_INN, CottageRoomsD, COTTAGE_ROOMS_D_INN_ALTIN),
+    SCENE_EXIT(ALTIN_SANCTUM, Sanctum, SANCTUM_FROM_ALTIN),
+    SCENE_EXIT(ALTIN_COTTAGE_ROOMS_D_EAST_HOUSE,
                CottageRoomsD,
-               COTTAGE_ROOMS_D_INN_UPSTAIRS_FROM_INN),
-    SCENE_EXIT(COTTAGE_ROOMS_D_INN_UPSTAIRS_TO_INN,
+               COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN),
+    SCENE_EXIT(ALTIN_COTTAGE_ROOMS_D_CLIFF_HOUSE,
                CottageRoomsD,
-               COTTAGE_ROOMS_D_INN_FROM_INN_UPSTAIRS),
+               COTTAGE_ROOMS_D_CLIFF_HOUSE_ALTIN),
+    SCENE_EXIT(ALTIN_COTTAGE_ROOMS_D_SOUTH_HOUSE,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_SOUTH_HOUSE_ALTIN),
+    SCENE_EXIT(ALTIN_COTTAGE_ROOMS_D_ITEM_SHOP,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_ITEM_SHOP_ALTIN),
+    SCENE_EXIT(ALTIN_COTTAGE_ROOMS_D_ARMOR_SHOP,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_ARMOR_SHOP_ALTIN),
+    SCENE_EXIT(ALTIN_COTTAGE_ROOMS_D_WEAPON_SHOP,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_WEAPON_SHOP_ALTIN),
+    SCENE_EXIT(ALTIN_ALTIN_PEAK_FIRST_WATER_BEAST,
+               AltinPeakFirstWaterBeast,
+               ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN),
+    SCENE_EXIT(ALTIN_ALTIN_PEAK_SOUTH_ENTRANCE,
+               AltinPeakSouthEntrance,
+               ALTIN_PEAK_SOUTH_ENTRANCE_ALTIN),
+    SCENE_EXIT(ALTIN_ALTIN_PEAK_JUNCTION,
+               AltinPeakJunction,
+               ALTIN_PEAK_JUNCTION_ALTIN),
+    SCENE_EXIT(
+        ALTIN_ALTIN_PEAK_SPRITZ, AltinPeakSpritz, ALTIN_PEAK_SPRITZ_ALTIN),
+    SCENE_EXITS(CottageRoomsD),
+    SCENE_EXIT(COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN,
+               Altin,
+               ALTIN_COTTAGE_ROOMS_D_EAST_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_D_CLIFF_HOUSE_ALTIN,
+               Altin,
+               ALTIN_COTTAGE_ROOMS_D_CLIFF_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_D_SOUTH_HOUSE_ALTIN,
+               Altin,
+               ALTIN_COTTAGE_ROOMS_D_SOUTH_HOUSE),
+    SCENE_EXIT(COTTAGE_ROOMS_D_WEAPON_SHOP_ALTIN,
+               Altin,
+               ALTIN_COTTAGE_ROOMS_D_WEAPON_SHOP),
+    SCENE_EXIT(COTTAGE_ROOMS_D_ITEM_SHOP_ALTIN,
+               Altin,
+               ALTIN_COTTAGE_ROOMS_D_ITEM_SHOP),
+    SCENE_EXIT(COTTAGE_ROOMS_D_ARMOR_SHOP_ALTIN,
+               Altin,
+               ALTIN_COTTAGE_ROOMS_D_ARMOR_SHOP),
+    SCENE_EXIT(COTTAGE_ROOMS_D_INN_ALTIN, Altin, ALTIN_COTTAGE_ROOMS_D_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_D_INN_INN_UPSTAIRS,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_INN_UPSTAIRS_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_D_INN_UPSTAIRS_INN,
+               CottageRoomsD,
+               COTTAGE_ROOMS_D_INN_INN_UPSTAIRS),
     SCENE_EXITS_END,
 };
 
@@ -1705,8 +1702,8 @@ CUE AltinCues[] = {
     {STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_ALTIN_MIDDLE_MINE_DOORWAY, CONDITION_ALWAYS,
         SCRIPT_REF(scAltinWalkIntoMine)},
     {CUE_EXIT, METATILE_BEHAVIOR_ALTIN_PASSAGE_BEHIND_STATUE, CONDITION_ALWAYS,
-        ALTIN_TO_ALTIN_PEAK_SPRITZ},
-    {CUE_EXIT, METATILE_BEHAVIOR_ALTIN_EAST_ROAD, CONDITION_ALWAYS, ALTIN_TO_WORLD_MAP},
+        ALTIN_ALTIN_PEAK_SPRITZ},
+    {CUE_EXIT, METATILE_BEHAVIOR_ALTIN_EAST_ROAD, CONDITION_ALWAYS, ALTIN_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_ALTIN_INN_DOOR, CONDITION_ALWAYS,
         SCRIPT_REF(scAltinEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR, CONDITION_ALWAYS,
@@ -1814,23 +1811,23 @@ CUE AltinCues[] = {
 };
 
 CUE CottageRoomsDCues[] = {
-    {CUE_EXIT, COTTAGE_ROOMS_D_EAST_HOUSE_TO_ALTIN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_EAST_HOUSE_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_CLIFF_HOUSE_TO_ALTIN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_CLIFF_HOUSE_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_SOUTH_HOUSE_TO_ALTIN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_SOUTH_HOUSE_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_WEAPON_SHOP_TO_ALTIN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_WEAPON_SHOP_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_ITEM_SHOP_TO_ALTIN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_ITEM_SHOP_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_ARMOR_SHOP_TO_ALTIN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_ARMOR_SHOP_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_INN_TO_ALTIN, CONDITION_ALWAYS, COTTAGE_ROOMS_D_INN_TO_ALTIN},
-    {CUE_EXIT, COTTAGE_ROOMS_D_INN_TO_INN_UPSTAIRS, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_INN_TO_INN_UPSTAIRS},
-    {CUE_EXIT, COTTAGE_ROOMS_D_INN_UPSTAIRS_TO_INN, CONDITION_ALWAYS,
-        COTTAGE_ROOMS_D_INN_UPSTAIRS_TO_INN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_CLIFF_HOUSE_ALTIN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_CLIFF_HOUSE_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_SOUTH_HOUSE_ALTIN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_SOUTH_HOUSE_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_WEAPON_SHOP_ALTIN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_WEAPON_SHOP_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_ITEM_SHOP_ALTIN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_ITEM_SHOP_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_ARMOR_SHOP_ALTIN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_ARMOR_SHOP_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_INN_ALTIN, CONDITION_ALWAYS, COTTAGE_ROOMS_D_INN_ALTIN},
+    {CUE_EXIT, COTTAGE_ROOMS_D_INN_INN_UPSTAIRS, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_INN_INN_UPSTAIRS},
+    {CUE_EXIT, COTTAGE_ROOMS_D_INN_UPSTAIRS_INN, CONDITION_ALWAYS,
+        COTTAGE_ROOMS_D_INN_UPSTAIRS_INN},
     {CUE_TALK, ACTOR_ROOM_ONE_GUEST, FLAG_ALTIN_WATER_DROPPED_ONCE,
         MSGNO(MsgAltinNoMatterWhatHappensIdNever)},
     {CUE_TALK, ACTOR_ROOM_ONE_GUEST, FLAG_HYDROS_STATUES_DEFEATED,

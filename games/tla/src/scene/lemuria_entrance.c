@@ -206,10 +206,8 @@ Sint32 scInit(void)
         MainRoutineStateWork.ownerOverride = 1;
         fdScriptSetDestination(SCENE_LEMURIA_ENTRANCE, 1);
     }
-    if (MainRoutineStateWork.entrance
-            == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH
-        || MainRoutineStateWork.entrance
-               == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_SOUTH)
+    if (MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_LEMURIA_DOCK_NORTH
+        || MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_LEMURIA_DOCK_SOUTH)
     {
         MainRoutineStateWork.leaderActorId = ACTOR_SHIP;
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
@@ -218,8 +216,7 @@ Sint32 scInit(void)
         MainRoutineStateWork.leaderActorId = ACTOR_FELIX;
         FieldStateWork->transition         = effect;
     }
-    if (MainRoutineStateWork.entrance
-            == LEMURIA_ENTRANCE_FROM_LEMURIA_DOCK_NORTH
+    if (MainRoutineStateWork.entrance == LEMURIA_ENTRANCE_LEMURIA_DOCK_NORTH
         && fdScriptGetFlag(FLAG_SHEBA_TO_ASK_PIERS_AGE))
     {
         fdScriptClearFlag(FLAG_SHEBA_TO_ASK_PIERS_AGE);
@@ -324,7 +321,7 @@ void scLemuriaEntranceShebaAsksPiersAge(void)
     state->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 4);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    scFieldScriptSetExitRequest(LEMURIA_ENTRANCE_TO_WORLD_MAP);
+    scFieldScriptSetExitRequest(LEMURIA_ENTRANCE_WORLD_MAP);
     MainRoutineStateWork.msgSpeed = saved;
     fdScriptEnd();
 }
@@ -382,19 +379,19 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(LemuriaEntrance),
-    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_TO_WORLD_MAP,
+    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_WORLD_MAP,
                       WorldMap,
-                      WORLD_MAP_FROM_LEMURIA_ENTRANCE,
+                      WORLD_MAP_LEMURIA_ENTRANCE,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(
         CHANNEL_NORTH_END, LemuriaEntrance, CHANNEL_SOUTH_END, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_TO_LEMURIA_DOCK_NORTH,
+    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_LEMURIA_DOCK_NORTH,
                       LemuriaDock,
                       LEMURIA_DOCK_FROM_LEMURIA_ENTRANCE,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(
         CHANNEL_SOUTH_END, LemuriaEntrance, CHANNEL_NORTH_END, EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_TO_LEMURIA_DOCK_SOUTH,
+    SCENE_EXIT_UNLESS(LEMURIA_ENTRANCE_LEMURIA_DOCK_SOUTH,
                       LemuriaDock,
                       LEMURIA_DOCK_FROM_LEMURIA_ENTRANCE,
                       EXIT_FLAG_NONE),
@@ -515,15 +512,15 @@ ACTOR_PLACE ActorPlacements[] = {
 
 CUE SceneCues[] = {
     {CUE_EXIT,
-     LEMURIA_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS,
-     LEMURIA_ENTRANCE_TO_WORLD_MAP},
+     LEMURIA_ENTRANCE_WORLD_MAP, CONDITION_ALWAYS,
+     LEMURIA_ENTRANCE_WORLD_MAP},
     {CUE_EXIT, CHANNEL_NORTH_END, CONDITION_ALWAYS, CHANNEL_NORTH_END},
     {CUE_EXIT, CHANNEL_SOUTH_END, CONDITION_ALWAYS, CHANNEL_SOUTH_END},
     {CUE_STEP,
-     LEMURIA_ENTRANCE_TO_LEMURIA_DOCK_NORTH, CONDITION_ALWAYS,
+     LEMURIA_ENTRANCE_LEMURIA_DOCK_NORTH, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaEntranceLandAtHarbor)},
     {CUE_STEP,
-     LEMURIA_ENTRANCE_TO_LEMURIA_DOCK_SOUTH, CONDITION_ALWAYS,
+     LEMURIA_ENTRANCE_LEMURIA_DOCK_SOUTH, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaEntranceLandAtSouthQuay)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK, CONDITION_ALWAYS,

@@ -1,7 +1,7 @@
 // Sol Sanctum (SceneIdSolSanctumPsynergyStone), a room off the statue room
 // (SceneIdSolSanctumStatue) that holds a Psynergy Stone.
 //
-// Its one exit, SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE, leads back to
+// Its one exit, SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE, leads back to
 // the statue room, and it places nobody.
 //
 // Searching in it finds the Psynergy Stone, which restores all PP. The stone is
@@ -81,7 +81,7 @@ SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[] = {
      -1,
      -1,
      0},
-    {SOL_SANCTUM_PSYNERGY_STONE_FROM_SOL_SANCTUM_STATUE,
+    {SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE,
      CONDITION_ALWAYS, 87,
      0, 142,
      FACING_NORTH, 0,
@@ -95,9 +95,9 @@ SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[] = {
 
 Uint32 SolSanctumPsynergyStoneExits[] = {
     SCENE_EXITS(SolSanctumPsynergyStone),
-    SCENE_EXIT(SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE,
+    SCENE_EXIT(SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE,
                SolSanctumStatue,
-               SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_PSYNERGY_STONE),
+               SOL_SANCTUM_STATUE_SOL_SANCTUM_PSYNERGY_STONE),
     SCENE_EXITS_END,
 };
 
@@ -107,8 +107,8 @@ ACTOR_PLACE SolSanctumPsynergyStoneActorPlacements[] = {
 
 CUE SolSanctumPsynergyStoneCues[] = {
     {CUE_EXIT,
-     SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE, CONDITION_ALWAYS,
-     SOL_SANCTUM_PSYNERGY_STONE_TO_SOL_SANCTUM_STATUE},
+     SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE, CONDITION_ALWAYS,
+     SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE},
     {EXAMINE_CUE(EXAMINE_SILENT),
      100, FLAG_SOL_SANCTUM_PSYNERGY_STONE_TAKEN,
      FIND_PSYNERGY_STONE},

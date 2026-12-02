@@ -811,7 +811,7 @@ static void scXianOpenDoorAndLeave(void)
 
     switch (state->stepCue)
     {
-        case XIAN_TO_HOUSE:
+        case XIAN_HOUSE:
             sySoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianHouseDoorOpens, 81, 18);
             break;
@@ -827,7 +827,7 @@ static void scXianOpenDoorAndLeave(void)
             sySoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianInnDoorOpens, 84, 24);
             break;
-        case XIAN_TO_WEAPON_AND_ARMOR_SHOP:
+        case XIAN_WEAPON_AND_ARMOR_SHOP:
             sySoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianInnDoorOpens, 72, 7);
             break;
@@ -1126,7 +1126,7 @@ Uint16 XianSchoolDoorOpens[] = {
 
 SCENE_ENTRANCE XianEntrances[] = {
     {0, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {XIAN_FROM_HOUSE,
+    {XIAN_HOUSE,
      CONDITION_ALWAYS, 376,
      0, 504,
      FACING_NORTH, 0,
@@ -1135,7 +1135,7 @@ SCENE_ENTRANCE XianEntrances[] = {
      -1,
      -1,
      0},
-    {XIAN_FROM_WEAPON_AND_ARMOR_SHOP,
+    {XIAN_WEAPON_AND_ARMOR_SHOP,
      CONDITION_ALWAYS, 344,
      0, 328,
      FACING_SOUTH, 0,
@@ -1203,20 +1203,19 @@ SCENE_ENTRANCE XianEntrances[] = {
 
 Uint32 XianExits[] = {
     SCENE_EXITS(Xian),
-    SCENE_EXIT(XIAN_TO_HOUSE, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE),
+    SCENE_EXIT(XIAN_HOUSE, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE),
     SCENE_EXIT(XIAN_TO_HOUSE_NORTH, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE_NORTH),
-    SCENE_EXIT(XIAN_TO_LACQUER_ROOMS_B_EAST,
-               LacquerRoomsB,
-               LACQUER_ROOMS_B_FROM_XIAN_EAST),
+    SCENE_EXIT(
+        XIAN_TO_LACQUER_ROOMS_B_EAST, LacquerRoomsB, LACQUER_ROOMS_B_XIAN_EAST),
     SCENE_EXIT(XIAN_TO_INN, LacquerRoomsB, LACQUER_ROOMS_B_INN_SOUTH),
-    SCENE_EXIT(XIAN_TO_WEAPON_AND_ARMOR_SHOP,
+    SCENE_EXIT(XIAN_WEAPON_AND_ARMOR_SHOP,
                LacquerRoomsB,
                LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP),
     SCENE_EXIT(XIAN_TO_SANCTUM, Sanctum, SANCTUM_FROM_XIAN),
     SCENE_EXIT(XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL,
                LacquerRoomsA,
-               LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN),
-    SCENE_EXIT(XIAN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_XIAN),
+               LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN),
+    SCENE_EXIT(XIAN_TO_WORLD_MAP, WorldMap, WORLD_MAP_XIAN),
     SCENE_EXITS_END,
 };
 
@@ -1262,7 +1261,7 @@ ACTOR_PLACE XianActorPlacements[] = {
 };
 
 CUE XianCues[] = {
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_HOUSE, CONDITION_ALWAYS,
       SCRIPT_REF(scXianOpenDoorAndLeave) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scXianOpenDoorAndLeave) },
@@ -1270,7 +1269,7 @@ CUE XianCues[] = {
       SCRIPT_REF(scXianOpenDoorAndLeave) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_INN, CONDITION_ALWAYS,
       SCRIPT_REF(scXianOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
       SCRIPT_REF(scXianOpenDoorAndLeave) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_SANCTUM, CONDITION_ALWAYS,
       SCRIPT_REF(scXianOpenDoorAndLeave) },

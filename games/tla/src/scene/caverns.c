@@ -825,28 +825,28 @@ Sint16 OseniaCavernRegions[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(OseniaCavern),
-    SCENE_EXIT_UNLESS(OSENIA_CAVERN_TO_WORLD_MAP,
+    SCENE_EXIT_UNLESS(OSENIA_CAVERN_WORLD_MAP,
                       WorldMap,
-                      WORLD_MAP_FROM_OSENIA_CAVERN,
+                      WORLD_MAP_OSENIA_CAVERN,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, OseniaCavern, 4, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, OseniaCavern, 5, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, OseniaCavern, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(5, OseniaCavern, 3, EXIT_FLAG_NONE),
     SCENE_EXITS(IndraCavern),
-    SCENE_EXIT_UNLESS(INDRA_CAVERN_TO_WORLD_MAP,
+    SCENE_EXIT_UNLESS(INDRA_CAVERN_WORLD_MAP,
                       WorldMap,
-                      WORLD_MAP_FROM_INDRA_CAVERN,
+                      WORLD_MAP_INDRA_CAVERN,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(AttekaCavern),
-    SCENE_EXIT_UNLESS(ATTEKA_CAVERN_TO_WORLD_MAP,
+    SCENE_EXIT_UNLESS(ATTEKA_CAVERN_WORLD_MAP,
                       WorldMap,
-                      WORLD_MAP_FROM_ATTEKA_CAVERN,
+                      WORLD_MAP_ATTEKA_CAVERN,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(AngaraCavern),
-    SCENE_EXIT_UNLESS(ANGARA_CAVERN_TO_WORLD_MAP,
+    SCENE_EXIT_UNLESS(ANGARA_CAVERN_WORLD_MAP,
                       WorldMap,
-                      WORLD_MAP_FROM_ANGARA_CAVERN,
+                      WORLD_MAP_ANGARA_CAVERN,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AngaraCavern, 3, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, AngaraCavern, 2, EXIT_FLAG_NONE),
@@ -894,7 +894,7 @@ ACTOR_PLACE AngaraCavernPlacements[] = {
 
 // Scoop on the sand where the second is dug.
 CUE OseniaCavernCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, OSENIA_CAVERN_TO_WORLD_MAP},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, OSENIA_CAVERN_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS,
      SCRIPT_REF(scCavernsWalkSouthIntoPassage)},
     {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS,
@@ -914,7 +914,7 @@ CUE OseniaCavernCues[] = {
 
 // Indra Cavern's exit, the ledge's edge by the gap, Lash on the rope post and Move on the pillar.
 CUE IndraCavernCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, INDRA_CAVERN_TO_WORLD_MAP},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, INDRA_CAVERN_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_GAP_EDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scCavernsJumpEastAcrossGap)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_LOWER_ROPE_POST, FLAG_INDRA_ROPE_TIED, 0},
@@ -925,7 +925,7 @@ CUE IndraCavernCues[] = {
 
 // Atteka Cavern's exit and Parch on its pool.
 CUE AttekaCavernCues[] = {
-    {CUE_EXIT, 5, CONDITION_ALWAYS, ATTEKA_CAVERN_TO_WORLD_MAP},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, ATTEKA_CAVERN_WORLD_MAP},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_GREEN_POOL,
      CONDITION_ALWAYS, SCRIPT_REF(scCavernsParchAttekaWater)},
     {CUE_TABLE_END},
@@ -934,7 +934,7 @@ CUE AttekaCavernCues[] = {
 // Angara Cavern's exits and stairs, its stone door, and pushing, Move and Carry on either spiral
 // block until they are stacked.
 CUE AngaraCavernCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANGARA_CAVERN_TO_WORLD_MAP},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, ANGARA_CAVERN_WORLD_MAP},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS, 4},

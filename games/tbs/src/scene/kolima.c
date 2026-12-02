@@ -3,7 +3,7 @@
 //
 // Kolima (SceneIdKolima) is the village of lumberjacks, to which Lord McCoy has
 // barricaded the road from Bilibin since the trouble began. The party's first
-// entry from the World Map (KOLIMA_FROM_WORLD_MAP) plays
+// entry from the World Map (KOLIMA_WORLD_MAP) plays
 // scKolimaWitnessForestCurse, unless the party has already seen the curse fall
 // in Kolima Forest (FLAG_KOLIMA_CURSE_WITNESSED). Every villager has been
 // turned into a tree. Sparkles fall from the sky and press the party down until
@@ -24,7 +24,7 @@
 // Kolima Tunnel (SceneIdKolimaTunnel) is a cave passage with no one in it, from
 // one of the houses to the village, with a ladder up at each end. Climbing a
 // ladder to its top leads out, by the tunnel's two exit regions
-// (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA). It is given the
+// (KOLIMA_TUNNEL_LOG_ROOMS_C and KOLIMA_TUNNEL_KOLIMA). It is given the
 // village's cue table.
 //
 // Kolima Bridge (SceneIdKolimaBridge) is "the grand bridge across the river"
@@ -269,7 +269,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // Only Kolima Tunnel has regions: its two ways out,
-// KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA.
+// KOLIMA_TUNNEL_LOG_ROOMS_C and KOLIMA_TUNNEL_KOLIMA.
 const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_KOLIMA_TUNNEL)
@@ -548,7 +548,7 @@ Sint32 scInit(void)
 
     if (gmFlagGet(FLAG_KOLIMA_CURSE_WITNESSED) == 0)
     {
-        if (MainRoutineStateWork.entrance == KOLIMA_FROM_WORLD_MAP)
+        if (MainRoutineStateWork.entrance == KOLIMA_WORLD_MAP)
         {
             scKolimaWitnessForestCurse();
         }
@@ -602,7 +602,7 @@ static void scKolimaFlickerPsynergyFields(void)
 
 #include "shared/mind_read.c"
 
-// In Kolima, on the first entry from the World Map (KOLIMA_FROM_WORLD_MAP), the
+// In Kolima, on the first entry from the World Map (KOLIMA_WORLD_MAP), the
 // party sees the curse fall. This plays until FLAG_KOLIMA_CURSE_WITNESSED.
 static void scKolimaWitnessForestCurse(void)
 {
@@ -1868,10 +1868,10 @@ Uint16 KolimaDoorMetatiles[] = {
 
 // clang-format off
 // Kolima's entrances. No exit leads to entrances 2, 10 and 12. Entrance 10 puts the party where
-// KOLIMA_FROM_WORLD_MAP does.
+// KOLIMA_WORLD_MAP does.
 SCENE_ENTRANCE KolimaEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 232, 0, 120, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KOLIMA_FROM_WORLD_MAP, CONDITION_ALWAYS, 44, 0, 267, FACING_EAST, 0, -1, -1, -1, -1, 0},
+    {KOLIMA_WORLD_MAP, CONDITION_ALWAYS, 44, 0, 267, FACING_EAST, 0, -1, -1, -1, -1, 0},
     {2, CONDITION_ALWAYS, 418, 0, 285, FACING_WEST, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_INN, CONDITION_ALWAYS, 119, 0, 182, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_ITEM_SHOP, CONDITION_ALWAYS, 151, 0, 310, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -1886,45 +1886,45 @@ SCENE_ENTRANCE KolimaEntrances[] = {
 };
 
 SCENE_ENTRANCE KolimaBridgeEntrances[] = {
-    {KOLIMA_BRIDGE_FROM_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
+    {KOLIMA_BRIDGE_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
      170, 0, 386, FACING_NORTH, 0, 0, 0, 288, 416, 0},
-    {KOLIMA_BRIDGE_FROM_WORLD_MAP_NORTH, CONDITION_ALWAYS,
+    {KOLIMA_BRIDGE_WORLD_MAP_NORTH, CONDITION_ALWAYS,
      168, 0, 50, FACING_SOUTH, 0, 48, 0, 288, 416, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KolimaTunnelEntrances[] = {
-    {KOLIMA_TUNNEL_FROM_LOG_ROOMS_C, CONDITION_ALWAYS,
+    {KOLIMA_TUNNEL_LOG_ROOMS_C, CONDITION_ALWAYS,
      216, 0, 320, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KOLIMA_TUNNEL_FROM_KOLIMA, CONDITION_ALWAYS, 312, 0, 312, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {KOLIMA_TUNNEL_KOLIMA, CONDITION_ALWAYS, 312, 0, 312, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 // The tops of Kolima Tunnel's two ladders.
 SCENE_EXIT_REGION KolimaTunnelRegions[] = {
-    {207, 31, 311, 225, 49, 329, CONDITION_ALWAYS, KOLIMA_TUNNEL_TO_LOG_ROOMS_C},
-    {303, 31, 303, 321, 49, 321, CONDITION_ALWAYS, KOLIMA_TUNNEL_TO_KOLIMA},
+    {207, 31, 311, 225, 49, 329, CONDITION_ALWAYS, KOLIMA_TUNNEL_LOG_ROOMS_C},
+    {303, 31, 303, 321, 49, 321, CONDITION_ALWAYS, KOLIMA_TUNNEL_KOLIMA},
     {SCENE_TABLE_END},
 };
 
 // Kolima's exits, then Kolima Bridge's and Kolima Tunnel's.
 Uint32 KolimaExits[] = {
     SCENE_EXITS(Kolima),
-    SCENE_EXIT(KOLIMA_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_KOLIMA_WEST),
+    SCENE_EXIT(KOLIMA_WORLD_MAP, WorldMap, WORLD_MAP_KOLIMA_WEST),
     SCENE_EXIT(KOLIMA_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_KOLIMA_EAST),
-    SCENE_EXIT(KOLIMA_TO_INN, LogRoomsC, LOG_ROOMS_C_INN_FROM_KOLIMA),
-    SCENE_EXIT(KOLIMA_TO_ITEM_SHOP, LogRoomsC, LOG_ROOMS_C_ITEM_SHOP_FROM_KOLIMA),
-    SCENE_EXIT(KOLIMA_TO_HOUSE_SOUTH, LogRoomsC, LOG_ROOMS_C_HOUSE_FROM_KOLIMA_SOUTH),
+    SCENE_EXIT(KOLIMA_TO_INN, LogRoomsC, LOG_ROOMS_C_INN_KOLIMA),
+    SCENE_EXIT(KOLIMA_TO_ITEM_SHOP, LogRoomsC, LOG_ROOMS_C_ITEM_SHOP_KOLIMA),
+    SCENE_EXIT(KOLIMA_TO_HOUSE_SOUTH, LogRoomsC, LOG_ROOMS_C_HOUSE_KOLIMA_SOUTH),
     SCENE_EXIT(KOLIMA_TO_WEAPON_AND_ARMOR_SHOP, LogRoomsC,
                LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_FROM_KOLIMA),
-    SCENE_EXIT(KOLIMA_TO_HOUSE_NORTH, LogRoomsC, LOG_ROOMS_C_HOUSE_FROM_KOLIMA_NORTH),
-    SCENE_EXIT(KOLIMA_TO_KOLIMA_TUNNEL, KolimaTunnel, KOLIMA_TUNNEL_FROM_KOLIMA),
+    SCENE_EXIT(KOLIMA_TO_HOUSE_NORTH, LogRoomsC, LOG_ROOMS_C_HOUSE_KOLIMA_NORTH),
+    SCENE_EXIT(KOLIMA_TO_KOLIMA_TUNNEL, KolimaTunnel, KOLIMA_TUNNEL_KOLIMA),
     SCENE_EXITS(KolimaBridge),
-    SCENE_EXIT(KOLIMA_BRIDGE_TO_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_FROM_KOLIMA_BRIDGE_SOUTH),
-    SCENE_EXIT(KOLIMA_BRIDGE_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_KOLIMA_BRIDGE_NORTH),
+    SCENE_EXIT(KOLIMA_BRIDGE_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_KOLIMA_BRIDGE_SOUTH),
+    SCENE_EXIT(KOLIMA_BRIDGE_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_KOLIMA_BRIDGE_NORTH),
     SCENE_EXITS(KolimaTunnel),
-    SCENE_EXIT(KOLIMA_TUNNEL_TO_LOG_ROOMS_C, LogRoomsC, LOG_ROOMS_C_FROM_KOLIMA_TUNNEL),
-    SCENE_EXIT(KOLIMA_TUNNEL_TO_KOLIMA, Kolima, KOLIMA_FROM_KOLIMA_TUNNEL),
+    SCENE_EXIT(KOLIMA_TUNNEL_LOG_ROOMS_C, LogRoomsC, LOG_ROOMS_C_FROM_KOLIMA_TUNNEL),
+    SCENE_EXIT(KOLIMA_TUNNEL_KOLIMA, Kolima, KOLIMA_FROM_KOLIMA_TUNNEL),
     SCENE_EXITS_END,
 };
 
@@ -2015,8 +2015,8 @@ ACTOR_PLACE KolimaBridgeActorPlacements[] = {
 // curse is lifted and their thoughts before and after, the healer, Granite and two jars. Kolima
 // Tunnel, which leaves by its regions, is given the same table.
 CUE KolimaCues[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP },
-    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP },
+    { CUE_EXIT, METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT, CONDITION_ALWAYS, KOLIMA_WORLD_MAP },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP_EAST },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), KOLIMA_TO_INN, CONDITION_ALWAYS,
       SCRIPT_REF(scKolimaEnterDoor) },
@@ -2093,8 +2093,8 @@ CUE KolimaCues[] = {
 
 // Kolima Bridge's cues: its two ends, the bridge's fall and the villager.
 CUE KolimaBridgeCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_BRIDGE_TO_WORLD_MAP_SOUTH },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_BRIDGE_TO_WORLD_MAP_NORTH },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_BRIDGE_WORLD_MAP_SOUTH },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_BRIDGE_WORLD_MAP_NORTH },
     { CUE_STEP, METATILE_BEHAVIOR_KOLIMA_BRIDGE_ROAD_END, FLAG_KOLIMA_BRIDGE_LOWERED,
       SCRIPT_REF(scKolimaLowerBridge) },
     { CUE_TALK, ACTOR_BRIDGE_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgKolimaForAWhileIThoughtNo) },

@@ -361,7 +361,7 @@ void scNorthernReachesFireMagmaBall(void)
         ship->scaleX = 0;
         scFieldScriptWait(10);
         fdScriptSetFlag(FLAG_ICE_WALL_SHATTERED);
-        scFieldScriptSetExitRequest(NORTHERN_REACHES_TO_WORLD_MAP_NORTH);
+        scFieldScriptSetExitRequest(NORTHERN_REACHES_WORLD_MAP_NORTH);
     }
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorSetPos(ACTOR_JENNA, 0, 0);
@@ -389,7 +389,7 @@ Sint32 scInit(void)
         // The player steers the ship (ACTOR_SHIP) in place of the leader.
         state->ownerOverride = 1;
         fdScriptSetDestination(SCENE_NORTHERN_REACHES,
-                               NORTHERN_REACHES_FROM_WORLD_MAP_NORTH);
+                               NORTHERN_REACHES_WORLD_MAP_NORTH);
     }
     fdRisingParticlesStart();
     return 0;
@@ -576,13 +576,13 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(NorthernReaches),
-    SCENE_EXIT_UNLESS(NORTHERN_REACHES_TO_WORLD_MAP_SOUTH,
+    SCENE_EXIT_UNLESS(NORTHERN_REACHES_WORLD_MAP_SOUTH,
                       WorldMap,
-                      WORLD_MAP_FROM_NORTHERN_REACHES_SOUTH,
+                      WORLD_MAP_NORTHERN_REACHES_SOUTH,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(NORTHERN_REACHES_TO_WORLD_MAP_NORTH,
+    SCENE_EXIT_UNLESS(NORTHERN_REACHES_WORLD_MAP_NORTH,
                       WorldMap,
-                      WORLD_MAP_FROM_NORTHERN_REACHES_NORTH,
+                      WORLD_MAP_NORTHERN_REACHES_NORTH,
                       EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
@@ -656,11 +656,11 @@ ACTOR_PLACE ActorPlacements[] = {
 
 CUE SceneCues[] = {
     {CUE_EXIT,
-     NORTHERN_REACHES_TO_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
-     NORTHERN_REACHES_TO_WORLD_MAP_SOUTH},
+     NORTHERN_REACHES_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
+     NORTHERN_REACHES_WORLD_MAP_SOUTH},
     {CUE_EXIT,
-     NORTHERN_REACHES_TO_WORLD_MAP_NORTH, CONDITION_ALWAYS,
-     NORTHERN_REACHES_TO_WORLD_MAP_NORTH},
+     NORTHERN_REACHES_WORLD_MAP_NORTH, CONDITION_ALWAYS,
+     NORTHERN_REACHES_WORLD_MAP_NORTH},
     {CUE_STEP,
      METATILE_SOUTH_OF_ICE_WALL, IF_FLAG_SET(FLAG_SHIP_CARRIES_CANNON),
      SCRIPT_REF(scNorthernReachesDiscussIceWall)},

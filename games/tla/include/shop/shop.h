@@ -46,7 +46,7 @@ enum
 // itself.
 enum
 {
-    DAILA_INN = 0
+    INN_ID_DAILA = 0
 };
 
 void   mnShopInitState(void);

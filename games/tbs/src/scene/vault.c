@@ -47,7 +47,7 @@
 //
 // The doors open with an animation (Vault*DoorMetatiles). They lead into the
 // houses, shops and inn (SceneIdLogRoomsA), the jail (SceneIdStoneRooms) and
-// the Vault Sanctum (VAULT_TO_SANCTUM). The metatile behaviors the scripts
+// the Vault Sanctum (VAULT_SANCTUM). The metatile behaviors the scripts
 // answer are VAULT_METATILE_BEHAVIOR (vault.h).
 //
 // The rope bridge in the town's south-east spans the path that runs south under
@@ -216,7 +216,7 @@ static void scVaultIvanStaysBehind(void)
         // The two paths' behaviors are numbered as their World Map exits are.
         syImportScriptSetExitRequest(
             state->stepCue
-            - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
+            - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_WORLD_MAP_SOUTH));
         return;
     }
     fdScriptStart();
@@ -255,7 +255,7 @@ static void scVaultIvanStaysBehind(void)
     fdPartyRemoveMemberRestored(IVAN);
     syImportScriptSetExitRequest(
         state->stepCue
-        - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
+        - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_WORLD_MAP_SOUTH));
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -716,29 +716,29 @@ static void scVaultReadWomanWantingTheRoofFixedMind(void)
 #include "shared/vault_door_exit.c"
 
 // The rooms behind the town's doors (shared/vault_doors.c).
-#define VAULT_GEM_OWNERS_HOUSE_EXIT      VAULT_TO_LOG_ROOMS_A_EAST_SOUTHEAST
-#define VAULT_CHILDS_HOUSE_EXIT          VAULT_TO_LOG_ROOMS_A_SOUTHEAST
-#define VAULT_INN_EXIT                   VAULT_TO_LOG_ROOMS_A_SOUTHWEST
-#define VAULT_ITEM_SHOP_EXIT             VAULT_TO_LOG_ROOMS_A_EAST
-#define VAULT_WEAPON_AND_ARMOR_SHOP_EXIT VAULT_TO_LOG_ROOMS_A_NORTH_NORTHEAST
-#define VAULT_MAYORS_HOUSE_EXIT          VAULT_TO_LOG_ROOMS_A_NORTHWEST
+#define VAULT_GEM_OWNERS_HOUSE_EXIT      VAULT_LOG_ROOMS_A_EAST_SOUTHEAST
+#define VAULT_CHILDS_HOUSE_EXIT          VAULT_LOG_ROOMS_A_SOUTHEAST
+#define VAULT_INN_EXIT                   VAULT_LOG_ROOMS_A_SOUTHWEST
+#define VAULT_ITEM_SHOP_EXIT             VAULT_LOG_ROOMS_A_EAST
+#define VAULT_WEAPON_AND_ARMOR_SHOP_EXIT VAULT_LOG_ROOMS_A_NORTH_NORTHEAST
+#define VAULT_MAYORS_HOUSE_EXIT          VAULT_LOG_ROOMS_A_NORTHWEST
 #include "shared/vault_doors.c"
 
 #include "shared/vault_map_metatiles.c"
 
-#define VAULT_JAIL_EXIT VAULT_TO_STONE_ROOMS
+#define VAULT_JAIL_EXIT VAULT_STONE_ROOMS
 #include "shared/vault_jail_door.c"
 
 // Isaac climbs the ladder against the inn's west wall to the hole in its roof
 // (metatile (9, 16) at the top) and goes in, into the inn's loft, the room with
-// the crate (VAULT_TO_LOG_ROOMS_A_WEST).
+// the crate (VAULT_LOG_ROOMS_A_WEST).
 //
 // The young man who should be fixing the roof stands at the ladder's foot until
 // the suspects' minds have been read.
 static void scVaultClimbIntoInnLoft(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scVaultWalkThroughExit(152, 264, VAULT_TO_LOG_ROOMS_A_WEST);
+    scVaultWalkThroughExit(152, 264, VAULT_LOG_ROOMS_A_WEST);
 }
 
 // Moves an actor through a jump and waits up to sixty ticks for it to settle.
@@ -883,8 +883,7 @@ Sint32 scInit(void)
                         fdActorSetPosFX(
                             ACTOR_IVAN, actor->x.fixed, actor->z.fixed);
                     }
-                    if (MainRoutineStateWork.entrance
-                        == VAULT_FROM_WORLD_MAP_SOUTH)
+                    if (MainRoutineStateWork.entrance == VAULT_WORLD_MAP_SOUTH)
                     {
                         fdActorSetPos(ACTOR_IVAN, 400, 448);
                     }
@@ -915,7 +914,7 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_SAP, 408, 120);
     }
     // The same welcome out of the Vault Sanctum while Ivan is out of the party.
-    if (MainRoutineStateWork.entrance == VAULT_FROM_SANCTUM)
+    if (MainRoutineStateWork.entrance == VAULT_SANCTUM)
     {
         if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) == 0)
         {
@@ -948,7 +947,7 @@ Sint32 scInit(void)
     {
         // Climbing back down from the inn's loft once the thieves are jailed,
         // the young man is gone from the ladder's foot.
-        if (MainRoutineStateWork.entrance == VAULT_FROM_LOG_ROOMS_A_WEST)
+        if (MainRoutineStateWork.entrance == VAULT_LOG_ROOMS_A_WEST)
         {
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)
             {
@@ -1169,45 +1168,45 @@ Sint32 VaultWomanWantingTheRoofFixedRoute[] = {
 // clang-format off
 SCENE_ENTRANCE VaultEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 223, 0, 135, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
+    { VAULT_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
       400, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { VAULT_NORTH_UNUSED, CONDITION_ALWAYS, 224, 0, 138, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_EAST_SOUTHEAST, CONDITION_ALWAYS,
+    { VAULT_LOG_ROOMS_A_EAST_SOUTHEAST, CONDITION_ALWAYS,
       408, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_SOUTHEAST, CONDITION_ALWAYS,
+    { VAULT_LOG_ROOMS_A_SOUTHEAST, CONDITION_ALWAYS,
       312, 0, 328, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_SOUTHWEST, CONDITION_ALWAYS,
+    { VAULT_LOG_ROOMS_A_SOUTHWEST, CONDITION_ALWAYS,
       216, 0, 312, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_EAST, CONDITION_ALWAYS,
+    { VAULT_LOG_ROOMS_A_EAST, CONDITION_ALWAYS,
       376, 0, 248, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_NORTH_NORTHEAST, CONDITION_ALWAYS,
+    { VAULT_LOG_ROOMS_A_NORTH_NORTHEAST, CONDITION_ALWAYS,
       296, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_NORTHWEST, CONDITION_ALWAYS,
+    { VAULT_LOG_ROOMS_A_NORTHWEST, CONDITION_ALWAYS,
       120, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_SANCTUM, CONDITION_ALWAYS, 64, 0, 294, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_STONE_ROOMS, CONDITION_ALWAYS, 70, 0, 183, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VAULT_FROM_LOG_ROOMS_A_WEST, CONDITION_ALWAYS,
+    { VAULT_SANCTUM, CONDITION_ALWAYS, 64, 0, 294, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VAULT_STONE_ROOMS, CONDITION_ALWAYS, 70, 0, 183, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { VAULT_LOG_ROOMS_A_WEST, CONDITION_ALWAYS,
       152, 0, 272, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
 Uint32 VaultExits[] = {
     SCENE_EXITS(Vault),
-    SCENE_EXIT(VAULT_TO_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_FROM_VAULT_SOUTH),
-    SCENE_EXIT(VAULT_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_FROM_VAULT_NORTH),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_EAST_SOUTHEAST,
+    SCENE_EXIT(VAULT_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_VAULT_SOUTH),
+    SCENE_EXIT(VAULT_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_VAULT_NORTH),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_EAST_SOUTHEAST,
                LogRoomsA,
-               LOG_ROOMS_A_FROM_VAULT_EAST_SOUTHEAST),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_SOUTHEAST, LogRoomsA, LOG_ROOMS_A_FROM_VAULT_SOUTHEAST),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_SOUTHWEST, LogRoomsA, LOG_ROOMS_A_FROM_VAULT_SOUTHWEST),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_EAST, LogRoomsA, LOG_ROOMS_A_FROM_VAULT_EAST),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_NORTH_NORTHEAST,
+               LOG_ROOMS_A_VAULT_EAST_SOUTHEAST),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_SOUTHEAST, LogRoomsA, LOG_ROOMS_A_VAULT_SOUTHEAST),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_SOUTHWEST, LogRoomsA, LOG_ROOMS_A_VAULT_SOUTHWEST),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_EAST, LogRoomsA, LOG_ROOMS_A_VAULT_EAST),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_NORTH_NORTHEAST,
                LogRoomsA,
-               LOG_ROOMS_A_FROM_VAULT_NORTH_NORTHEAST),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_NORTHWEST, LogRoomsA, LOG_ROOMS_A_FROM_VAULT_NORTHWEST),
-    SCENE_EXIT(VAULT_TO_SANCTUM, Sanctum, SANCTUM_FROM_VAULT),
-    SCENE_EXIT(VAULT_TO_STONE_ROOMS, StoneRooms, STONE_ROOMS_FROM_VAULT),
-    SCENE_EXIT(VAULT_TO_LOG_ROOMS_A_WEST, LogRoomsA, LOG_ROOMS_A_FROM_VAULT_WEST),
+               LOG_ROOMS_A_VAULT_NORTH_NORTHEAST),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_NORTHWEST, LogRoomsA, LOG_ROOMS_A_VAULT_NORTHWEST),
+    SCENE_EXIT(VAULT_SANCTUM, Sanctum, SANCTUM_VAULT),
+    SCENE_EXIT(VAULT_STONE_ROOMS, StoneRooms, STONE_ROOMS_VAULT),
+    SCENE_EXIT(VAULT_LOG_ROOMS_A_WEST, LogRoomsA, LOG_ROOMS_A_VAULT_WEST),
     SCENE_EXIT(VAULT_TO_VAULT_REVISIT, VaultRevisit, VAULT_REVISIT_FROM_VAULT),
     SCENE_EXITS_END,
 };

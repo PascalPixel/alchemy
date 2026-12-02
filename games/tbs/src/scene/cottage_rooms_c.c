@@ -1,13 +1,13 @@
 // Cottage rooms C (SceneIdCottageRoomsC) is a rooms map drawn as cottages, all
 // of them inside Bilibin's buildings, whose area name is Bilibin.
 //
-// Six of Bilibin's doors (BILIBIN_TO_INN to BILIBIN_TO_WEAPON_AND_ARMOR_SHOP,
+// Six of Bilibin's doors (BILIBIN_INN to BILIBIN_WEAPON_AND_ARMOR_SHOP,
 // in bilibin.c) lead into its rooms, and each room's door leads back out to the
 // door it was entered by.
 //
 // One room holds the weapon and armor shops, and another the item shop. A third
 // holds the inn with the restaurant beside it, and its stairs
-// (COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS and COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN)
+// (COTTAGE_ROOMS_C_INN_INN_UPSTAIRS and COTTAGE_ROOMS_C_INN_UPSTAIRS_INN)
 // join it to its upstairs rooms. Three other buildings hold villagers.
 // scGetActorPlacements leaves out the actors of the rooms not in view.
 //
@@ -72,7 +72,7 @@ enum
 // Bilibin's inn, as mnInnCheckIn numbers the inns.
 enum
 {
-    BILIBIN_INN = 2
+    INN_ID_BILIBIN = 2
 };
 
 // The placed actors, numbered in the order of CottageRoomsCActorPlacements from
@@ -340,7 +340,7 @@ static void scCottageRoomsCTalkToInnkeeper(void)
 
     if (FACING_IS_NORTH(leaderFacing))
     {
-        mnInnCheckIn(BILIBIN_INN, ACTOR_BILIBIN_INNKEEPER);
+        mnInnCheckIn(INN_ID_BILIBIN, ACTOR_BILIBIN_INNKEEPER);
     }
     else if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) != 0)
     {
@@ -517,14 +517,14 @@ SCENE_ENTRANCE CottageRoomsCEntrances[] = {
      0, 640,
      400, 896,
      0},
-    {COTTAGE_ROOMS_C_INN_UPSTAIRS_FROM_INN,
+    {COTTAGE_ROOMS_C_INN_UPSTAIRS_INN,
      CONDITION_ALWAYS, 656,
      0, 696,
      FACING_WEST, 0,
      432, 640,
      848, 896,
      0},
-    {COTTAGE_ROOMS_C_INN_FROM_INN_UPSTAIRS,
+    {COTTAGE_ROOMS_C_INN_INN_UPSTAIRS,
      CONDITION_ALWAYS, 344,
      0, 696,
      FACING_EAST, 0,
@@ -536,27 +536,24 @@ SCENE_ENTRANCE CottageRoomsCEntrances[] = {
 
 Uint32 CottageRoomsCExits[] = {
     SCENE_EXITS(CottageRoomsC),
-    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_EAST_TO_BILIBIN,
-               Bilibin,
-               BILIBIN_FROM_HOUSE_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_WEST_TO_BILIBIN,
-               Bilibin,
-               BILIBIN_FROM_HOUSE_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_C_HOUSE_NORTH_TO_BILIBIN,
-               Bilibin,
-               BILIBIN_FROM_HOUSE_NORTH),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_C_HOUSE_EAST_TO_BILIBIN, Bilibin, BILIBIN_HOUSE_EAST),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_C_HOUSE_WEST_TO_BILIBIN, Bilibin, BILIBIN_HOUSE_WEST),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_C_HOUSE_NORTH_TO_BILIBIN, Bilibin, BILIBIN_HOUSE_NORTH),
     SCENE_EXIT(COTTAGE_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_BILIBIN,
                Bilibin,
-               BILIBIN_FROM_WEAPON_AND_ARMOR_SHOP),
+               BILIBIN_WEAPON_AND_ARMOR_SHOP),
     SCENE_EXIT(
-        COTTAGE_ROOMS_C_ITEM_SHOP_TO_BILIBIN, Bilibin, BILIBIN_FROM_ITEM_SHOP),
-    SCENE_EXIT(COTTAGE_ROOMS_C_INN_TO_BILIBIN, Bilibin, BILIBIN_FROM_INN),
-    SCENE_EXIT(COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN,
+        COTTAGE_ROOMS_C_ITEM_SHOP_TO_BILIBIN, Bilibin, BILIBIN_ITEM_SHOP),
+    SCENE_EXIT(COTTAGE_ROOMS_C_INN_TO_BILIBIN, Bilibin, BILIBIN_INN),
+    SCENE_EXIT(COTTAGE_ROOMS_C_INN_UPSTAIRS_INN,
                CottageRoomsC,
-               COTTAGE_ROOMS_C_INN_FROM_INN_UPSTAIRS),
-    SCENE_EXIT(COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS,
+               COTTAGE_ROOMS_C_INN_INN_UPSTAIRS),
+    SCENE_EXIT(COTTAGE_ROOMS_C_INN_INN_UPSTAIRS,
                CottageRoomsC,
-               COTTAGE_ROOMS_C_INN_UPSTAIRS_FROM_INN),
+               COTTAGE_ROOMS_C_INN_UPSTAIRS_INN),
     SCENE_EXITS_END,
 };
 
@@ -618,8 +615,8 @@ CUE CottageRoomsCTriggers[] = {
     { CUE_EXIT, 4, CONDITION_ALWAYS, COTTAGE_ROOMS_C_WEAPON_AND_ARMOR_SHOP_TO_BILIBIN },
     { CUE_EXIT, 5, CONDITION_ALWAYS, COTTAGE_ROOMS_C_ITEM_SHOP_TO_BILIBIN },
     { CUE_EXIT, 6, CONDITION_ALWAYS, COTTAGE_ROOMS_C_INN_TO_BILIBIN },
-    { CUE_EXIT, 7, CONDITION_ALWAYS, COTTAGE_ROOMS_C_INN_UPSTAIRS_TO_INN },
-    { CUE_EXIT, 8, CONDITION_ALWAYS, COTTAGE_ROOMS_C_INN_TO_INN_UPSTAIRS },
+    { CUE_EXIT, 7, CONDITION_ALWAYS, COTTAGE_ROOMS_C_INN_UPSTAIRS_INN },
+    { CUE_EXIT, 8, CONDITION_ALWAYS, COTTAGE_ROOMS_C_INN_INN_UPSTAIRS },
     { CUE_TALK, ACTOR_BILIBIN_YOUNG_MAN_ON_THE_CURSED_MAN, FLAG_KOLIMA_CURSE_LIFTED,
       MSGNO(MsgBilibinThatTreeAtTheEntranceIs) },
     { CUE_TALK, ACTOR_BILIBIN_WOMAN_ON_MCCOYS_PALACE, FLAG_KOLIMA_CURSE_LIFTED,

@@ -307,7 +307,7 @@ void mnDebugWarpArafura2(void)
 
         party->secondShortcut     = ABILITY_MIND_READ;
     }
-    fdScriptSetDestinationStub(SCENE_ALHAFRA, ALHAFRA_FROM_ALHAFRA_ROOMS_NORTH);
+    fdScriptSetDestinationStub(SCENE_ALHAFRA, ALHAFRA_ALHAFRA_ROOMS_NORTH);
 }
 
 // Preset 2, "Energy Sample": does nothing.
@@ -326,8 +326,7 @@ void mnDebugWarpArafura3(void)
 
         party->secondShortcut     = ABILITY_MIND_READ;
     }
-    fdScriptSetDestinationStub(SCENE_EASTERN_ALHAFRA,
-                               EASTERN_ALHAFRA_FROM_ALHAFRA);
+    fdScriptSetDestinationStub(SCENE_EASTERN_ALHAFRA, EASTERN_ALHAFRA_ALHAFRA);
 }
 
 // Preset 4, "CHAMPA2": the Trident's three prongs, and Briggs sailed from
@@ -343,7 +342,7 @@ void mnDebugWarpChampa2(void)
 
         party->secondShortcut     = ABILITY_MIND_READ;
     }
-    fdScriptSetDestinationStub(SCENE_CHAMPA, CHAMPA_FROM_WORLD_MAP);
+    fdScriptSetDestinationStub(SCENE_CHAMPA, CHAMPA_WORLD_MAP);
 }
 
 // Preset 5, "Kaoru Special4": Moapa met in Shaman Village, his tests passed and
@@ -370,14 +369,14 @@ void mnDebugWarpKaoruSpecial3(void)
     syGameFlagSet(FLAG_HEARD_OF_PARENTS);
     syGameFlagSet(FLAG_CLAN_SPOKE_OF_LIGHTHOUSE);
     syGameFlagSet(FLAG_MET_PUELLE);
-    fdScriptSetDestinationStub(SCENE_PROX, PROX_FROM_PROX_SOUTH_GATE);
+    fdScriptSetDestinationStub(SCENE_PROX, PROX_PROX_SOUTH_GATE);
 }
 
 // Preset 7, "Kaoru Special2": to the Mars Lighthouse aerie.
 void mnDebugWarpKaoruSpecial2(void)
 {
     fdScriptSetDestinationStub(SCENE_MARS_LIGHTHOUSE_AERIE,
-                               MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL);
+                               MARS_LIGHTHOUSE_AERIE_MARS_LIGHTHOUSE_HALL);
 }
 
 // Preset 8, "Kaoru Special1": to the Mars Lighthouse's star room, where the

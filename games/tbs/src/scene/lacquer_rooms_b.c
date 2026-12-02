@@ -70,7 +70,7 @@ enum
     XIAN_WEAPON_STOCK = 16,
     XIAN_ARMOR_STOCK  = 17,
     XIAN_ITEM_STOCK   = 18,
-    XIAN_INN          = 5
+    INN_ID_XIAN       = 5
 };
 
 // The three in the bedroom behind Master Feh's school once Xian has heard of
@@ -112,7 +112,7 @@ const Uint32 *scGetExits(void)
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.entrance
-        == LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL)
+        == LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL)
     {
         return LacquerRoomsBSchoolRoomActorPlacements;
     }
@@ -233,7 +233,7 @@ static void scLacquerRoomsBTalkToInnkeeper(void)
     // Across the counter: facing east, between northeast and southeast.
     if (leaderFacing < FACING_SOUTHEAST || leaderFacing > FACING_NORTHEAST)
     {
-        mnInnCheckIn(XIAN_INN, ACTOR_XIAN_INNKEEPER);
+        mnInnCheckIn(INN_ID_XIAN, ACTOR_XIAN_INNKEEPER);
     }
     else
     {
@@ -300,7 +300,7 @@ static void scLacquerRoomsBFeizhiThanksParty(void)
 const CUE *scGetCues(void)
 {
     if (MainRoutineStateWork.entrance
-        == LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL)
+        == LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL)
     {
         return LacquerRoomsBSchoolRoomCues;
     }
@@ -320,7 +320,7 @@ Sint32 scInit(void)
     // XXX (no evidence): what these hidden chests are for; the player neither
     // sees nor meets them.
     if (entrance == LACQUER_ROOMS_B_INN_SOUTH
-        || entrance == LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS)
+        || entrance == LACQUER_ROOMS_B_INN_INN_GUEST_ROOMS)
     {
         scPlaceHiddenActor(248, 0, 417, SPRITE_CHEST);
     }
@@ -329,7 +329,7 @@ Sint32 scInit(void)
         scPlaceHiddenActor(460, 0, 568, SPRITE_CHEST);
         scPlaceHiddenActor(484, 0, 568, SPRITE_CHEST);
     }
-    else if (entrance == LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL)
+    else if (entrance == LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
         fdActorSetAnimation(ACTOR_HSU, ANIM_HSU_IN_BED);
@@ -369,7 +369,7 @@ SCENE_ENTRANCE LacquerRoomsBEntrances[] = {
      288, 8,
      592, 224,
      0},
-    {LACQUER_ROOMS_B_FROM_XIAN_EAST,
+    {LACQUER_ROOMS_B_XIAN_EAST,
      CONDITION_ALWAYS, 736,
      0, 200,
      FACING_NORTH, 0,
@@ -383,7 +383,7 @@ SCENE_ENTRANCE LacquerRoomsBEntrances[] = {
      48, 288,
      336, 496,
      0},
-    {LACQUER_ROOMS_B_INN_GUEST_ROOMS_FROM_INN,
+    {LACQUER_ROOMS_B_INN_GUEST_ROOMS_INN,
      CONDITION_ALWAYS, 472,
      0, 360,
      FACING_EAST, 0,
@@ -397,14 +397,14 @@ SCENE_ENTRANCE LacquerRoomsBEntrances[] = {
      352, 496,
      656, 720,
      0},
-    {LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS,
+    {LACQUER_ROOMS_B_INN_INN_GUEST_ROOMS,
      CONDITION_ALWAYS, 120,
      0, 360,
      FACING_EAST, 0,
      48, 288,
      336, 496,
      0},
-    {LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL,
+    {LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL,
      CONDITION_ALWAYS, 120,
      0, 696,
      FACING_NORTH, 0,
@@ -418,24 +418,23 @@ Uint32 LacquerRoomsBExits[] = {
     SCENE_EXITS(LacquerRoomsB),
     SCENE_EXIT(LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_XIAN,
                Xian,
-               XIAN_FROM_WEAPON_AND_ARMOR_SHOP),
+               XIAN_WEAPON_AND_ARMOR_SHOP),
     SCENE_EXIT(
         LACQUER_ROOMS_B_HOUSE_NORTH_TO_XIAN, Xian, XIAN_FROM_HOUSE_NORTH),
-    SCENE_EXIT(
-        LACQUER_ROOMS_B_TO_XIAN_EAST, Xian, XIAN_FROM_LACQUER_ROOMS_B_EAST),
+    SCENE_EXIT(LACQUER_ROOMS_B_XIAN_EAST, Xian, XIAN_FROM_LACQUER_ROOMS_B_EAST),
     SCENE_EXIT(
         LACQUER_ROOMS_B_TO_XIAN_SOUTH, Xian, XIAN_FROM_LACQUER_ROOMS_B_SOUTH),
-    SCENE_EXIT(LACQUER_ROOMS_B_INN_GUEST_ROOMS_TO_INN,
+    SCENE_EXIT(LACQUER_ROOMS_B_INN_GUEST_ROOMS_INN,
                LacquerRoomsB,
-               LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS),
+               LACQUER_ROOMS_B_INN_INN_GUEST_ROOMS),
     SCENE_EXIT(
         LACQUER_ROOMS_B_TO_XIAN_WEST, Xian, XIAN_FROM_LACQUER_ROOMS_B_WEST),
-    SCENE_EXIT(LACQUER_ROOMS_B_INN_TO_INN_GUEST_ROOMS,
+    SCENE_EXIT(LACQUER_ROOMS_B_INN_INN_GUEST_ROOMS,
                LacquerRoomsB,
-               LACQUER_ROOMS_B_INN_GUEST_ROOMS_FROM_INN),
-    SCENE_EXIT(LACQUER_ROOMS_B_TO_LACQUER_ROOMS_A_FEHS_SCHOOL,
+               LACQUER_ROOMS_B_INN_GUEST_ROOMS_INN),
+    SCENE_EXIT(LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL,
                LacquerRoomsA,
-               LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE),
+               LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE),
     SCENE_EXITS_END,
 };
 
@@ -481,11 +480,11 @@ ACTOR_PLACE LacquerRoomsBSchoolRoomActorPlacements[] = {
 CUE LacquerRoomsBCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_XIAN },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LACQUER_ROOMS_B_HOUSE_NORTH_TO_XIAN },
-    { CUE_EXIT, 3, CONDITION_ALWAYS, LACQUER_ROOMS_B_TO_XIAN_EAST },
+    { CUE_EXIT, 3, CONDITION_ALWAYS, LACQUER_ROOMS_B_XIAN_EAST },
     { CUE_EXIT, 4, CONDITION_ALWAYS, LACQUER_ROOMS_B_TO_XIAN_SOUTH },
-    { CUE_EXIT, 5, CONDITION_ALWAYS, LACQUER_ROOMS_B_INN_GUEST_ROOMS_TO_INN },
+    { CUE_EXIT, 5, CONDITION_ALWAYS, LACQUER_ROOMS_B_INN_GUEST_ROOMS_INN },
     { CUE_EXIT, 6, CONDITION_ALWAYS, LACQUER_ROOMS_B_TO_XIAN_WEST },
-    { CUE_EXIT, 7, CONDITION_ALWAYS, LACQUER_ROOMS_B_INN_TO_INN_GUEST_ROOMS },
+    { CUE_EXIT, 7, CONDITION_ALWAYS, LACQUER_ROOMS_B_INN_INN_GUEST_ROOMS },
     { CUE_TALK, ACTOR_MAN_ON_THE_MULBERRY_HARVEST,
         FLAG_XIAN_HEARD_HSU_TRAPPED, MSGNO(MsgXianInteriorsTheMulberryHarvestIsOverNow) },
     { CUE_TALK, ACTOR_FARM_WORKER,
@@ -607,7 +606,7 @@ CUE LacquerRoomsBCues[] = {
 };
 
 CUE LacquerRoomsBSchoolRoomCues[] = {
-    { CUE_EXIT, 8, CONDITION_ALWAYS, LACQUER_ROOMS_B_TO_LACQUER_ROOMS_A_FEHS_SCHOOL },
+    { CUE_EXIT, 8, CONDITION_ALWAYS, LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL },
     { CUE_TALK, ACTOR_FEH,
         FLAG_HSU_RESCUED_WITHOUT_PARTY, MSGNO(MsgXianInteriorsFeizhisPredictionCameTrueNowI) },
     { CUE_TALK, ACTOR_FEIZHI,

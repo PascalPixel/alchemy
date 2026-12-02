@@ -66,10 +66,8 @@ Sint32 scPrepareMap(void)
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(ChampaSanctum),
-    SCENE_EXIT_UNLESS(CHAMPA_SANCTUM_TO_CHAMPA,
-                      Champa,
-                      CHAMPA_FROM_CHAMPA_SANCTUM,
-                      EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(
+        CHAMPA_SANCTUM_CHAMPA, Champa, CHAMPA_CHAMPA_SANCTUM, EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
 
@@ -87,7 +85,7 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 CUE SceneCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, CHAMPA_SANCTUM_TO_CHAMPA},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, CHAMPA_SANCTUM_CHAMPA},
     {TALK_CUE_FACING(FACING_NORTH),
      ACTOR_HEALER, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaSanctumServeAcrossTheCounter)},

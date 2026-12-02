@@ -687,10 +687,10 @@ Uint32 GomaCaveEntranceExits[] = {
     SCENE_EXITS(GomaCaveEntrance),
     SCENE_EXIT(GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM,
                GomaCaveStream,
-               GOMA_CAVE_STREAM_FROM_GOMA_CAVE_ENTRANCE),
+               GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE),
     SCENE_EXIT(GOMA_CAVE_ENTRANCE_TO_WORLD_MAP,
                WorldMap,
-               WORLD_MAP_FROM_GOMA_CAVE_ENTRANCE),
+               WORLD_MAP_GOMA_CAVE_ENTRANCE),
     SCENE_EXITS_END,
 };
 

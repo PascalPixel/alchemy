@@ -208,7 +208,7 @@ void dbShopTestOpenGeneralStore(Sint32 keeper)
 // Daila's inn.
 void dbShopTestOpenInn(Sint32 keeper)
 {
-    mnInnCheckIn(DAILA_INN, keeper);
+    mnInnCheckIn(INN_ID_DAILA, keeper);
 }
 
 // Talking to ACTOR_SANCTUM_PRIEST opens the Sanctum.

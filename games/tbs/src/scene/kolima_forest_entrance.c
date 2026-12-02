@@ -1,5 +1,5 @@
 // Kolima Forest (SceneIdKolimaForestEntrance), the first of the forest's five
-// scenes, entered from the World Map (KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP).
+// scenes, entered from the World Map (KOLIMA_FOREST_ENTRANCE_WORLD_MAP).
 //
 // If the party comes here before it has been to Kolima, the curse's script
 // plays here instead of in the village
@@ -21,7 +21,7 @@
 // scKolimaForestHopEast).
 //
 // KOLIMA_FOREST_ENTRANCE_TO_KOLIMA_FOREST_GLADE leads on into the forest
-// (SceneIdKolimaForestGlade), and KOLIMA_FOREST_ENTRANCE_TO_WORLD_MAP back to
+// (SceneIdKolimaForestGlade), and KOLIMA_FOREST_ENTRANCE_WORLD_MAP back to
 // the World Map.
 //
 // FLAG_KOLIMA_FOREST_ENTRANCE_LOG_IN_RIVER: the log is in the river. Like every
@@ -198,7 +198,7 @@ Sint32 scInit(void)
     }
     scPushedActorBlockFootprint(ACTOR_FIRST_LOG);
     scPushedActorBlockFootprint(ACTOR_FIRST_LOG + 1);
-    if (MainRoutineStateWork.entrance == KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP)
+    if (MainRoutineStateWork.entrance == KOLIMA_FOREST_ENTRANCE_WORLD_MAP)
     {
         if (gmFlagGet(FLAG_KOLIMA_CURSE_WITNESSED) == 0)
         {
@@ -1433,7 +1433,7 @@ SCENE_ENTRANCE KolimaForestEntranceEntrances[] = {
      -1,
      -1,
      0},
-    {KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP,
+    {KOLIMA_FOREST_ENTRANCE_WORLD_MAP,
      CONDITION_ALWAYS, 172,
      0, 602,
      FACING_EAST, 0,
@@ -1458,9 +1458,9 @@ Uint32 KolimaForestEntranceExits[] = {
     SCENE_EXIT(KOLIMA_FOREST_ENTRANCE_UNUSED_EXIT_B,
                KolimaForestEntrance,
                KOLIMA_FOREST_ENTRANCE_UNUSED),
-    SCENE_EXIT(KOLIMA_FOREST_ENTRANCE_TO_WORLD_MAP,
+    SCENE_EXIT(KOLIMA_FOREST_ENTRANCE_WORLD_MAP,
                WorldMap,
-               WORLD_MAP_FROM_KOLIMA_FOREST_ENTRANCE),
+               WORLD_MAP_KOLIMA_FOREST_ENTRANCE),
     SCENE_EXITS_END,
 };
 
@@ -1520,7 +1520,7 @@ CUE KolimaForestEntranceCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      KOLIMA_FOREST_ENTRANCE_TO_KOLIMA_FOREST_GLADE},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, KOLIMA_FOREST_ENTRANCE_TO_WORLD_MAP},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, KOLIMA_FOREST_ENTRANCE_WORLD_MAP},
     {CUE_TABLE_END},
 };
 

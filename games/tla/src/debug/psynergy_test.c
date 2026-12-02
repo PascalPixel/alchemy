@@ -285,7 +285,7 @@ void dbPsynergyTestOpenGeneralStore(Sint32 keeper)
 // Opens Daila's inn.
 void dbPsynergyTestOpenInn(Sint32 keeper)
 {
-    mnInnCheckIn(DAILA_INN, keeper);
+    mnInnCheckIn(INN_ID_DAILA, keeper);
 }
 
 // The script for talking to ACTOR_FALLEN_MAN, which does nothing.

@@ -697,7 +697,7 @@ void scAirsRockInsideRideWhirlwind(void)
         && FIELD_HALF_METATILE(leader->x.fixed) == 39)
     {
         fdScriptSetExitRequest(
-            AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_ENTRANCE_SOUTH_B);
+            AIRS_ROCK_INSIDE_HALL_AIRS_ROCK_INSIDE_ENTRANCE_SOUTH_B);
         fdScriptEnd();
         return;
     }
@@ -2360,7 +2360,7 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
     fdActorWalkToById(MainRoutineStateWork.leaderActorId, 312, 792);
     scFieldScriptWait(5);
     fdScriptSetExitRequest(
-        AIRS_ROCK_INSIDE_HALL_TO_AIRS_ROCK_INSIDE_REVEAL_TABLET);
+        AIRS_ROCK_INSIDE_HALL_AIRS_ROCK_INSIDE_REVEAL_TABLET);
     fdScriptEnd();
 }
 
@@ -2699,7 +2699,7 @@ void scAirsRockInsideJumpDownLedge(void)
     fdActorJumpDownLedge(
         MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0);
     fdScriptSetExitRequest(
-        AIRS_ROCK_INSIDE_ENTRANCE_TO_AIRS_ROCK_INSIDE_HALL_SOUTH);
+        AIRS_ROCK_INSIDE_ENTRANCE_AIRS_ROCK_INSIDE_HALL_SOUTH);
     fdScriptEnd();
 }
 

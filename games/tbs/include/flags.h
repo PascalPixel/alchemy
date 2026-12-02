@@ -241,7 +241,7 @@
 #define FLAG_SANCTUM_VISIT_PLANNED                            0x801
 // The party has come in through Sol Sanctum's door the first time, and Kraden
 // has welcomed everyone to it; until then that welcome plays at
-// SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE.
+// SOL_SANCTUM_RELIEFS_SOL_ENTRANCE.
 #define FLAG_SOL_SANCTUM_ENTERED                              0x802
 // In Sol Sanctum's statue hall, Kraden has recalled the hidden passage Saturos
 // and Menardi spoke of and the four have agreed to look for it together; until
@@ -252,7 +252,7 @@
 // Afterwards the two stand watching the leader, and Vale's barking puppies are
 // gone.
 #define FLAG_MET_SATUROS_AND_MENARDI                          0x808
-// Set once the party has left Vale (WORLD_MAP_FROM_VALE_PLAZA): Vale's scenes
+// Set once the party has left Vale (WORLD_MAP_VALE_PLAZA): Vale's scenes
 // then place their later actors and lines, the Sanctum takes another cue table
 // and Healer line, and the Sol Sanctum approach moves its sentry, changes cell
 // behaviors and stops sending its way down to SceneIdValeEruption.

@@ -2,8 +2,8 @@
 // SceneIdSolSanctumReliefs (sol_sanctum_entrance.c).
 //
 // It places nobody and has no scripts but its two exits, one at each end.
-// SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST leads into the room with the
-// chest, and SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST into the room
+// SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_WEST leads into the room with the
+// chest, and SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_EAST into the room
 // with the stepping stones.
 //
 // Its setup, scInit (shared/sol_sanctum_rumble.c), is the one
@@ -58,7 +58,7 @@ SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
      -1,
      -1,
      0},
-    {SOL_SANCTUM_CORRIDOR_FROM_SOL_SANCTUM_RELIEFS_EAST,
+    {SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_EAST,
      CONDITION_ALWAYS, 727,
      0, 92,
      FACING_NORTH, 0,
@@ -67,7 +67,7 @@ SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
      -1,
      -1,
      0},
-    {SOL_SANCTUM_CORRIDOR_FROM_SOL_SANCTUM_RELIEFS_WEST,
+    {SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_WEST,
      CONDITION_ALWAYS, 56,
      0, 616,
      FACING_SOUTH, 0,
@@ -81,12 +81,12 @@ SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
 
 Uint32 SolSanctumCorridorExits[] = {
     SCENE_EXITS(SolSanctumCorridor),
-    SCENE_EXIT(SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST,
+    SCENE_EXIT(SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_EAST,
                SolSanctumReliefs,
-               SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_CORRIDOR_EAST),
-    SCENE_EXIT(SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST,
+               SOL_SANCTUM_RELIEFS_SOL_SANCTUM_CORRIDOR_EAST),
+    SCENE_EXIT(SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_WEST,
                SolSanctumReliefs,
-               SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_CORRIDOR_WEST),
+               SOL_SANCTUM_RELIEFS_SOL_SANCTUM_CORRIDOR_WEST),
     SCENE_EXITS_END,
 };
 
@@ -97,9 +97,9 @@ ACTOR_PLACE SolSanctumCorridorActorPlacements[] = {
 CUE SolSanctumCorridorCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
-     SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_EAST},
+     SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_EAST},
     {CUE_EXIT,
      2, CONDITION_ALWAYS,
-     SOL_SANCTUM_CORRIDOR_TO_SOL_SANCTUM_RELIEFS_WEST},
+     SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_WEST},
     {CUE_TABLE_END},
 };

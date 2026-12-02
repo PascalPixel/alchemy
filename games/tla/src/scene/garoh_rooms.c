@@ -141,7 +141,7 @@ enum
 // Garoh's inn, as mnInnCheckIn numbers the inns.
 enum
 {
-    GAROH_INN = 3
+    INN_ID_GAROH = 3
 };
 
 // Talking to the Weapons Vendor, the bald man in red behind the counter of the
@@ -251,7 +251,7 @@ void scGarohRoomsTalkToInnkeeper(Sint32 actor)
 
     if (facing == FACING_NORTH)
     {
-        mnInnCheckIn(GAROH_INN, actor);
+        mnInnCheckIn(INN_ID_GAROH, actor);
     }
     else
     {
@@ -579,47 +579,45 @@ void scGarohRoomsWakeAtInn(void)
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(GarohRoomsHouses),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_TO_GAROH_SOUTH,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_SOUTH,
                       Garoh,
-                      GAROH_FROM_GAROH_ROOMS_HOUSES_SOUTH,
+                      GAROH_GAROH_ROOMS_HOUSES_SOUTH,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_TO_GAROH_NORTHWEST,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_NORTHWEST,
                       Garoh,
-                      GAROH_FROM_GAROH_ROOMS_HOUSES_NORTHWEST,
+                      GAROH_GAROH_ROOMS_HOUSES_NORTHWEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_TO_GAROH_SOUTHWEST,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_SOUTHWEST,
                       Garoh,
-                      GAROH_FROM_GAROH_ROOMS_HOUSES_SOUTHWEST,
+                      GAROH_GAROH_ROOMS_HOUSES_SOUTHWEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_TO_GAROH_SOUTHEAST,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_SOUTHEAST,
                       Garoh,
-                      GAROH_FROM_GAROH_ROOMS_HOUSES_SOUTHEAST,
+                      GAROH_GAROH_ROOMS_HOUSES_SOUTHEAST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_TO_GAROH_TUNNELS_EAST,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_TUNNELS_EAST,
                       GarohTunnels,
-                      GAROH_TUNNELS_FROM_GAROH_ROOMS_HOUSES_EAST,
+                      GAROH_TUNNELS_GAROH_ROOMS_HOUSES_EAST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_TO_GAROH_TUNNELS_WEST,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_TUNNELS_WEST,
                       GarohTunnels,
-                      GAROH_TUNNELS_FROM_GAROH_ROOMS_HOUSES_WEST,
+                      GAROH_TUNNELS_GAROH_ROOMS_HOUSES_WEST,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(GarohRoomsShop),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_TO_GAROH_TUNNELS_WEST,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_GAROH_TUNNELS_WEST,
                       GarohTunnels,
-                      GAROH_TUNNELS_FROM_GAROH_ROOMS_SHOP_WEST,
+                      GAROH_TUNNELS_GAROH_ROOMS_SHOP_WEST,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_TO_GAROH,
-                      Garoh,
-                      GAROH_FROM_GAROH_ROOMS_SHOP,
-                      EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_TO_GAROH_TUNNELS_EAST,
+    SCENE_EXIT_UNLESS(
+        GAROH_ROOMS_SHOP_GAROH, Garoh, GAROH_GAROH_ROOMS_SHOP, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_SHOP_GAROH_TUNNELS_EAST,
                       GarohTunnels,
-                      GAROH_TUNNELS_FROM_GAROH_ROOMS_SHOP_EAST,
+                      GAROH_TUNNELS_GAROH_ROOMS_SHOP_EAST,
                       EXIT_FLAG_NONE),
     SCENE_EXITS(GarohRoomsSanctum),
-    SCENE_EXIT_UNLESS(GAROH_ROOMS_SANCTUM_TO_GAROH,
+    SCENE_EXIT_UNLESS(GAROH_ROOMS_SANCTUM_GAROH,
                       Garoh,
-                      GAROH_FROM_GAROH_ROOMS_SANCTUM,
+                      GAROH_GAROH_ROOMS_SANCTUM,
                       EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };

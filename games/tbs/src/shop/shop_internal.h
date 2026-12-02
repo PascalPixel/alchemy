@@ -46,7 +46,7 @@ typedef enum SHOP_TYPE
 
 // The inn the inn's own code names (mnInnCheckIn's innId, a row of
 // InnPricesPerGuest); each town's script names its own inn where it opens it.
-#define INN_XIAN 5
+#define INN_ID_XIAN 5
 
 // The stock rows the shop code itself names; each town's script names its own
 // shops' rows where it opens them.

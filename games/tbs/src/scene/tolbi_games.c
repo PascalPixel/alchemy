@@ -549,7 +549,7 @@ Sint32 scInit(void)
         fdActorGet(ACTOR_TOLBI_SPRING_WEST_SIGN_GRASS)->priorityFlags =
             ACTOR_PRIORITY_UNDERFOOT;
         fdScriptStartScreenTransition();
-        if (MainRoutineStateWork.entrance == TOLBI_SPRING_FROM_TOLBI)
+        if (MainRoutineStateWork.entrance == TOLBI_SPRING_TOLBI)
         {
             scTolbiSpringInitTossSimulation();
             if (gmFlagGet(FLAG_TOLBI_SPRING_DRAINED))
@@ -2068,7 +2068,7 @@ const SCENE_ENTRANCE TolbiSpringEntrances[] = {
      -1,
      -1,
      0},
-    {TOLBI_SPRING_FROM_TOLBI,
+    {TOLBI_SPRING_TOLBI,
      CONDITION_ALWAYS, 120,
      0, 168,
      FACING_NORTH, 0,
@@ -2113,11 +2113,11 @@ const SCENE_ENTRANCE TolbiSpringEntrances[] = {
 const Uint32 TolbiSpringExits[] = {
     SCENE_EXITS(TolbiSpring),
     SCENE_EXIT_UNLESS(
-        TOLBI_SPRING_TO_TOLBI, Tolbi, TOLBI_FROM_TOLBI_SPRING, EXIT_FLAG_NONE),
+        TOLBI_SPRING_TOLBI, Tolbi, TOLBI_FROM_TOLBI_SPRING, EXIT_FLAG_NONE),
     SCENE_EXITS(StuccoRoomsC),
     SCENE_EXIT_UNLESS(STUCCO_ROOMS_C_LUCKY_DICE_TO_TOLBI,
                       Tolbi,
-                      TOLBI_FROM_LUCKY_DICE,
+                      TOLBI_LUCKY_DICE,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(STUCCO_ROOMS_C_LUCKY_WHEELS_TO_TOLBI,
                       Tolbi,
@@ -2248,7 +2248,7 @@ const CUE StuccoRoomsCCues[] = {
 };
 
 const CUE TolbiSpringCues[] = {
-    { CUE_EXIT, TOLBI_SPRING_TO_TOLBI, CONDITION_ALWAYS, TOLBI_SPRING_TO_TOLBI },
+    { CUE_EXIT, TOLBI_SPRING_TOLBI, CONDITION_ALWAYS, TOLBI_SPRING_TOLBI },
     // Unused: an exit cue for metatile behavior 2, which no metatile of the spring's map carries on
     // any of its layers, to an exit 2 that TolbiSpringExits does not have.
     { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },

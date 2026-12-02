@@ -739,8 +739,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK:
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
             {
@@ -796,12 +796,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 return ShipRoomsHoldActorPlacementsEmpty;
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+        case SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD:
         case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
         case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
         case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
         case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
-        case SHIP_ROOMS_FROM_WORLD_MAP:
+        case SHIP_ROOMS_WORLD_MAP:
         case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS:
             return ShipRoomsRowingDeckActorPlacements;
@@ -830,7 +830,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
                            ACTOR_OARSMAN(SEAT_BACK_EAST)) = TALK_FACING_KEEP;
             return ShipRoomsRowingDeckActorPlacements;
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
             {
                 return ShipRoomsCaptainsQuartersActorPlacementsArrived;
@@ -880,8 +880,8 @@ const CUE *scGetCues(void)
 
     switch (entrance)
     {
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK:
             if (gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) != 0)
             {
                 return ShipRoomsHoldCuesAtIsland;
@@ -892,14 +892,14 @@ const CUE *scGetCues(void)
                 return ShipRoomsHoldCuesChoosingRowers;
             }
             return ShipRoomsHoldCues;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+        case SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD:
         case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
             {
                 return ShipRoomsRowingDeckCuesArrived;
             }
             return ShipRoomsRowingDeckCues;
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK:
             if (gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) != 0)
             {
                 return ShipRoomsCaptainsQuartersCuesAtIsland;
@@ -913,9 +913,8 @@ const CUE *scGetCues(void)
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
             return ShipRoomsRowingDeckCuesMonstersBelowdecks;
-        case SHIP_ROOMS_FROM_WORLD_MAP:
-            return ShipRoomsRowingDeckCuesKrakenOnDeck;
-        default: break;
+        case SHIP_ROOMS_WORLD_MAP: return ShipRoomsRowingDeckCuesKrakenOnDeck;
+        default                  : break;
     }
 
     return ShipRoomsCuesOther;
@@ -2823,8 +2822,8 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     switch (MainRoutineStateWork.entrance)
     {
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK:
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
                 && gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
@@ -2838,7 +2837,7 @@ Sint32 scInit(void)
                                           SPRITE_COLOR_RBG);
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+        case SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD:
         case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
@@ -2846,13 +2845,13 @@ Sint32 scInit(void)
         case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
-        case SHIP_ROOMS_FROM_WORLD_MAP:
+        case SHIP_ROOMS_WORLD_MAP:
         case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS:
             fdActorSetSpriteColorById(ACTOR_ROWING_SECOND_GUIDE,
                                       SPRITE_COLOR_RBG);
             break;
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
                 && gmFlagGet(FLAG_KALAY_COLOSSO_TOUR_LEFT) != 0)
             {
@@ -2863,14 +2862,14 @@ Sint32 scInit(void)
     }
     switch (MainRoutineStateWork.entrance)
     {
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK:
             scShipRoomsSetUpHold();
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+        case SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD:
             scShipRoomsSetUpRowingDeck();
             break;
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK:
+        case SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK:
             scShipRoomsSetUpCaptainsQuarters();
             break;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF:
@@ -2980,7 +2979,7 @@ Sint32 scInit(void)
         case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
             scShipRoomsEndThirdAttack();
             break;
-        case SHIP_ROOMS_FROM_WORLD_MAP:
+        case SHIP_ROOMS_WORLD_MAP:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
             {
                 if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK) != 0)
@@ -3017,7 +3016,7 @@ Sint32 scInit(void)
             scShipRoomsRunScriptCommand(SHIP_CLEAR_ROWING_SELECTIONS, 0, 0);
             gmFlagSet(FLAG_TOLBI_SHIP_DEFEATED_AT_SEA);
             syImportScriptSetExitRequest(
-                SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK);
+                SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK);
             break;
     }
     return 0;
@@ -3840,7 +3839,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
         fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdScriptWait(20);
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_PASSENGER_HOLD);
+        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD);
     }
 }
 
@@ -4650,7 +4649,7 @@ static void scShipRoomsFindOarsmanMissing(void)
     scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, 0, 0);
     gmFlagClear(FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS);
     gmFlagClear(FLAG_TOLBI_SHIP_ROWING);
-    syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_TO_PASSENGER_HOLD);
+    syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD);
 }
 
 // Back on the rowing deck after the second battle, with the first rower chosen
@@ -4896,7 +4895,7 @@ static void scShipRoomsShowCaptainsQuartersBeforeIsland(void)
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_EAST, 20);
     fdActorSetAnimationAndWait(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
     fdScriptWait(20);
-    scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, SHIP_ROOMS_TO_WORLD_MAP, 0);
+    scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, SHIP_ROOMS_WORLD_MAP, 0);
 }
 
 // How the passenger in the front west seat answers Kaja at the island
@@ -5324,15 +5323,15 @@ SCENE_ENTRANCE ShipRoomsEntrancesOther[] = {
 // The passengers' hold, the cargo hold, the rowing deck and the captain's quarters, each entrance
 // named for its room.
 SCENE_ENTRANCE ShipRoomsEntrances[] = {
-    { SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
+    { SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
       152, 0, 584, FACING_NORTH, 0, 30, 380, 270, 620, 0 },
-    { SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK, CONDITION_ALWAYS,
+    { SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK, CONDITION_ALWAYS,
       160, 0, 552, FACING_EAST, 0, 30, 380, 270, 620, 0 },
-    { SHIP_ROOMS_CRATE_HOLD_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
+    { SHIP_ROOMS_CRATE_HOLD_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
       120, 0, 136, FACING_WEST, 0, 25, 80, 265, 350, 0 },
-    { SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD, CONDITION_ALWAYS,
+    { SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD, CONDITION_ALWAYS,
       408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
-    { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
+    { SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
       440, 0, 728, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
     { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF, CONDITION_ALWAYS,
       440, 0, 728, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
@@ -5356,7 +5355,7 @@ SCENE_ENTRANCE ShipRoomsEntrances[] = {
       408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
     { SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE, CONDITION_ALWAYS,
       408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
-    { SHIP_ROOMS_FROM_WORLD_MAP, CONDITION_ALWAYS,
+    { SHIP_ROOMS_WORLD_MAP, CONDITION_ALWAYS,
       408, 0, 136, FACING_WEST, 0, 305, 60, 565, 430, 0 },
     { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND, CONDITION_ALWAYS,
       444, 0, 632, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
@@ -5371,21 +5370,21 @@ SCENE_ENTRANCE ShipRoomsEntrances[] = {
 
 Uint32 ShipRoomsExits[] = {
     SCENE_EXITS(ShipRooms),
-    SCENE_EXIT(SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK,
+    SCENE_EXIT(SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK,
                TolbiShipDeck,
-               TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_PASSENGER_HOLD),
-    SCENE_EXIT(SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK,
+               TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD),
+    SCENE_EXIT(SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK,
                ShipRooms,
-               SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD),
-    SCENE_EXIT(SHIP_ROOMS_CRATE_HOLD_TO_TOLBI_SHIP_DECK,
+               SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD),
+    SCENE_EXIT(SHIP_ROOMS_CRATE_HOLD_TOLBI_SHIP_DECK,
                TolbiShipDeck,
-               TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_CRATE_HOLD),
-    SCENE_EXIT(SHIP_ROOMS_ROWING_DECK_TO_PASSENGER_HOLD,
+               TOLBI_SHIP_DECK_SHIP_ROOMS_CRATE_HOLD),
+    SCENE_EXIT(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD,
                ShipRooms,
-               SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK),
-    SCENE_EXIT(SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK,
+               SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK),
+    SCENE_EXIT(SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK,
                TolbiShipDeck,
-               TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_CAPTAINS_ROOM),
+               TOLBI_SHIP_DECK_SHIP_ROOMS_CAPTAINS_ROOM),
     SCENE_EXIT(SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY,
                TolbiShipDeck,
                TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_READY),
@@ -5419,7 +5418,7 @@ Uint32 ShipRoomsExits[] = {
     SCENE_EXIT(SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_LAND,
                WorldMap,
                WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND),
-    SCENE_EXIT(SHIP_ROOMS_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_SHIP_ROOMS),
+    SCENE_EXIT(SHIP_ROOMS_WORLD_MAP, WorldMap, WORLD_MAP_FROM_SHIP_ROOMS),
     SCENE_EXITS_END,
 };
 
@@ -5641,7 +5640,7 @@ ACTOR_PLACE ShipRoomsThirdAttackMonsters[] = {
 
 // The cargo hold, and the rooms the voyage's cutscenes play in.
 CUE ShipRoomsCuesOther[] = {
-    { CUE_EXIT, 3, CONDITION_ALWAYS, SHIP_ROOMS_CRATE_HOLD_TO_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 3, CONDITION_ALWAYS, SHIP_ROOMS_CRATE_HOLD_TOLBI_SHIP_DECK },
     { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_SHIP_ROOMS_CRATE_HOLD_BARREL,
         FLAG_TOLBI_SHIP_CRATE_HOLD_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
     { CUE_TABLE_END },
@@ -5649,8 +5648,8 @@ CUE ShipRoomsCuesOther[] = {
 
 // The hold while the ship waits at Kalay, and after it reaches Tolbi.
 CUE ShipRoomsHoldCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK },
     { CUE_STEP, METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_WARRIORS,
         FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN, SCRIPT_REF(scShipRoomsWatchWarriorsStormOff) },
     { CUE_TALK, ACTOR_HOLD_WARRIOR, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToWaitingWarrior) },
@@ -5702,8 +5701,8 @@ CUE ShipRoomsHoldCues[] = {
 
 // The hold at sea, where talking to a passenger asks them to row.
 CUE ShipRoomsHoldCuesChoosingRowers[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK },
     { CUE_TALK, ACTOR_SEA_HOLD_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToHealer) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SEA_HOLD_HEALER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIsThisCruelOrdealPartOf) },
@@ -5765,8 +5764,8 @@ CUE ShipRoomsHoldCuesChoosingRowers[] = {
 
 // The hold while the ship waits off the island.
 CUE ShipRoomsHoldCuesAtIsland[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TO_TOLBI_SHIP_DECK },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK },
     { CUE_TALK, ACTOR_SEA_HOLD_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToHealer) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SEA_HOLD_HEALER,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsInAPerfectWorldThereWouldnt) },
@@ -5814,7 +5813,7 @@ CUE ShipRoomsHoldCuesAtIsland[] = {
 //
 // The Anchor Charm is given back to the captain here.
 CUE ShipRoomsCaptainsQuartersCues[] = {
-    { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK },
     { CUE_TALK, ACTOR_QUARTERS_CAPTAIN, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToCaptain) },
     { CUE_TALK, ACTOR_QUARTERS_CREWMAN, CONDITION_ALWAYS,
         SCRIPT_REF(scShipRoomsTalkToCaptainsQuartersCrewman) },
@@ -5864,7 +5863,7 @@ CUE ShipRoomsCaptainsQuartersCues[] = {
 
 // The captain's quarters while the ship waits off the island.
 CUE ShipRoomsCaptainsQuartersCuesAtIsland[] = {
-    { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK },
     { CUE_TALK, ACTOR_QUARTERS_CAPTAIN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWeMayHaveTakenTheWrong) },
     { CUE_TALK, ACTOR_QUARTERS_KAJA,
@@ -5880,7 +5879,7 @@ CUE ShipRoomsCaptainsQuartersCuesAtIsland[] = {
 
 // The captain's quarters once the ship has reached Tolbi.
 CUE ShipRoomsCaptainsQuartersCuesArrived[] = {
-    { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK },
+    { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK },
     { CUE_TALK, ACTOR_QUARTERS_CAPTAIN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhenTheWatersAreThisDangerous) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_QUARTERS_CAPTAIN,
@@ -5892,7 +5891,7 @@ CUE ShipRoomsCaptainsQuartersCuesArrived[] = {
 
 // The rowing deck before the ship reaches Tolbi, and off the island.
 CUE ShipRoomsRowingDeckCues[] = {
-    { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_TO_PASSENGER_HOLD },
+    { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD },
     { CUE_TALK, ACTOR_ROWING_CREWMAN,
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsWeCanLeaveAsSoonAs) },
     { CUE_TALK, ACTOR_ROWING_CREWMAN,
@@ -6117,7 +6116,7 @@ CUE ShipRoomsRowingDeckCuesKrakenOnDeck[] = {
 
 // The rowing deck once the ship has reached Tolbi.
 CUE ShipRoomsRowingDeckCuesArrived[] = {
-    { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_TO_PASSENGER_HOLD },
+    { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD },
     { CUE_TALK, ACTOR_ROWING_CREWMAN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIDontThinkAnyoneWillBe) },
     { CUE_TALK, ACTOR_ROWING_DRUMMER,

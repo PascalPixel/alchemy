@@ -1027,7 +1027,7 @@
 // through the hall's other entrances, and now also on arrival down the fifth
 // floor's pit. The entrance range that chimes ends at
 // ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTHWEST (17)
-// instead of ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B
+// instead of ANKOHL_RUINS_FOURTH_FLOOR_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B
 // (16). In Japanese the pit arrival makes no chime.
 #ifndef FACE_HALVES_CHIME_ON_PIT_ARRIVAL
 #    define FACE_HALVES_CHIME_ON_PIT_ARRIVAL 0

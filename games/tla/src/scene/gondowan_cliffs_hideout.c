@@ -130,9 +130,9 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(GondowanCliffsHideout),
-    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_HIDEOUT_TO_GONDOWAN_CLIFFS,
+    SCENE_EXIT_UNLESS(GONDOWAN_CLIFFS_HIDEOUT_GONDOWAN_CLIFFS,
                       GondowanCliffs,
-                      GONDOWAN_CLIFFS_FROM_GONDOWAN_CLIFFS_HIDEOUT,
+                      GONDOWAN_CLIFFS_GONDOWAN_CLIFFS_HIDEOUT,
                       EXIT_FLAG_NONE),
     SCENE_EXITS_END,
 };
@@ -170,7 +170,7 @@ ACTOR_PLACE GondowanCliffsHideoutPlacementsAfterBriggsCaught[] = {
 // clang-format on
 
 CUE SceneCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, GONDOWAN_CLIFFS_HIDEOUT_TO_GONDOWAN_CLIFFS},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, GONDOWAN_CLIFFS_HIDEOUT_GONDOWAN_CLIFFS},
     {CUE_STEP,
      10, FLAG_KIBOMBO_WARRIORS_FOUND,
      SCRIPT_REF(scGondowanCliffsHideoutWarriorsAreFound)},

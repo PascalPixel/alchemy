@@ -5,9 +5,9 @@
 // tolbi_ship_deck.c describes.
 //
 // The party climbs up by the deck's ladder
-// (TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK). It climbs down again by
+// (TOLBI_SHIP_MAST_TOLBI_SHIP_DECK). It climbs down again by
 // METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER and the region of
-// TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK.
+// TOLBI_SHIP_MAST_TOLBI_SHIP_DECK.
 //
 // The entrances from TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR on are
 // the voyage's scripts here, each leading on into the next. During the attacks
@@ -406,7 +406,7 @@ Sint32 scInit(void)
     // Each of the voyage's entrances plays its script.
     switch (MainRoutineStateWork.entrance)
     {
-        case TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK:
+        case TOLBI_SHIP_MAST_TOLBI_SHIP_DECK:
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
             {
                 leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -896,7 +896,7 @@ static void scTolbiShipMastAnnounceLand(void)
     // TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE, off course to the island.
     MainRoutineStateWork.restartScene = SCENE_SHIP_ROOMS;
     MainRoutineStateWork.restartEntrance =
-        SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK;
+        SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK;
     if (scTolbiShipMastGetRowingBalance() == ROWING_BALANCE_OFF_COURSE)
     {
         syImportScriptSetExitRequest(
@@ -1054,7 +1054,7 @@ Uint32 TolbiShipMastBirdDepartureG[] = {
 
 SCENE_ENTRANCE TolbiShipMastEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 165, 0, 235, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS, 184, 56, 352, FACING_NORTH,
+    { TOLBI_SHIP_MAST_TOLBI_SHIP_DECK, CONDITION_ALWAYS, 184, 56, 352, FACING_NORTH,
       0, -1, -1, -1, -1, 0 },
     { TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR, CONDITION_ALWAYS, 164, 96, 321,
       FACING_NORTH, 0, -1, -1, -1, -1, 0 },
@@ -1070,13 +1070,13 @@ SCENE_ENTRANCE TolbiShipMastEntrances[] = {
 };
 
 SCENE_EXIT_REGION TolbiShipMastRegions[] = {
-    {176, 16, 348, 192, 32, 364, -1, TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK},
+    {176, 16, 348, 192, 32, 364, -1, TOLBI_SHIP_MAST_TOLBI_SHIP_DECK},
     {-1, 0, 0, 0, 0, 0, 0, 0},
 };
 
 Uint32 TolbiShipMastExits[] = {
     SCENE_EXITS(TolbiShipMast),
-    SCENE_EXIT(TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK, TolbiShipDeck,
+    SCENE_EXIT(TOLBI_SHIP_MAST_TOLBI_SHIP_DECK, TolbiShipDeck,
                TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST),
     SCENE_EXIT(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF, ShipRooms,
                SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF),

@@ -494,8 +494,8 @@ static void scBilibinOpenDoorAndLeave(void)
             actor->motionFlags = 0;
         }
     }
-    door = (Sint16)(state->stepCue - BILIBIN_TO_INN);
-    if (door == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
+    door = (Sint16)(state->stepCue - BILIBIN_INN);
+    if (door == BILIBIN_SANCTUM - BILIBIN_INN)
     {
         sySoundPlay(SE_THUMP);
     }
@@ -510,7 +510,7 @@ static void scBilibinOpenDoorAndLeave(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    if (door == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
+    if (door == BILIBIN_SANCTUM - BILIBIN_INN)
     {
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
         fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -4);
@@ -524,7 +524,7 @@ static void scBilibinOpenDoorAndLeave(void)
     // The item shop's door is cut into the cliff: at sprite priority 3 the rock
     // over the doorway hides Isaac's head as he walks under it. At the other
     // doors he keeps priority 2.
-    if (door == BILIBIN_TO_ITEM_SHOP - BILIBIN_TO_INN)
+    if (door == BILIBIN_ITEM_SHOP - BILIBIN_INN)
     {
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     }
@@ -533,7 +533,7 @@ static void scBilibinOpenDoorAndLeave(void)
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(door + BILIBIN_TO_INN);
+    syImportScriptSetExitRequest(door + BILIBIN_INN);
     fdScriptEnd();
 }
 
@@ -769,18 +769,18 @@ static void scBilibinSetUpVillage(void)
     // Whirlwind's row runs no script, so nothing remembers the ivy blown away:
     // it is back unless the party has just come out of the cave behind it.
     entrance                      = MainRoutineStateWork.entrance;
-    if (entrance == BILIBIN_FROM_BILIBIN_TREASURY_WEST)
+    if (entrance == BILIBIN_BILIBIN_TREASURY_WEST)
     {
         fdActorSetPos(ACTOR_IVY, 0, 0);
     }
-    else if (entrance == BILIBIN_FROM_SANCTUM)
+    else if (entrance == BILIBIN_SANCTUM)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
     }
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         entrance = MainRoutineStateWork.entrance;
-        if (entrance == BILIBIN_FROM_BILIBIN_TREASURY_EAST)
+        if (entrance == BILIBIN_BILIBIN_TREASURY_EAST)
         {
             fdActorSetPos(ACTOR_VILLAGE_STATUE, 248, 216);
         }
@@ -990,8 +990,8 @@ static void scBilibinSetUpTreasury(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     scBilibinUpdateTreasuryStatueMetatiles();
-    if (MainRoutineStateWork.entrance == BILIBIN_TREASURY_UPPER_FROM_LOWER
-        || MainRoutineStateWork.entrance == BILIBIN_TREASURY_FROM_BILIBIN_NORTH)
+    if (MainRoutineStateWork.entrance == BILIBIN_TREASURY_UPPER_LOWER
+        || MainRoutineStateWork.entrance == BILIBIN_TREASURY_BILIBIN_NORTH)
     {
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         {
@@ -1178,7 +1178,7 @@ SCENE_ENTRANCE BilibinEntrancesOther[] = {
 };
 
 SCENE_ENTRANCE BilibinEntrances[] = {
-    {BILIBIN_FROM_WORLD_MAP,
+    {BILIBIN_WORLD_MAP,
      CONDITION_ALWAYS, 240,
      0, 472,
      FACING_NORTH, 0,
@@ -1187,7 +1187,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_MCCOY_PALACE_GROUNDS,
+    {BILIBIN_MCCOY_PALACE_GROUNDS,
      CONDITION_ALWAYS, 224,
      0, 88,
      FACING_SOUTH, 0,
@@ -1196,7 +1196,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_INN,
+    {BILIBIN_INN,
      CONDITION_ALWAYS, 376,
      0, 360,
      FACING_SOUTH, 0,
@@ -1205,7 +1205,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_HOUSE_EAST,
+    {BILIBIN_HOUSE_EAST,
      CONDITION_ALWAYS, 200,
      0, 328,
      FACING_SOUTH, 0,
@@ -1214,7 +1214,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_HOUSE_WEST,
+    {BILIBIN_HOUSE_WEST,
      CONDITION_ALWAYS, 104,
      0, 344,
      FACING_SOUTH, 0,
@@ -1223,7 +1223,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_HOUSE_NORTH,
+    {BILIBIN_HOUSE_NORTH,
      CONDITION_ALWAYS, 168,
      0, 216,
      FACING_SOUTH, 0,
@@ -1232,7 +1232,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_ITEM_SHOP,
+    {BILIBIN_ITEM_SHOP,
      CONDITION_ALWAYS, 72,
      0, 216,
      FACING_SOUTH, 0,
@@ -1241,7 +1241,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_WEAPON_AND_ARMOR_SHOP,
+    {BILIBIN_WEAPON_AND_ARMOR_SHOP,
      CONDITION_ALWAYS, 296,
      0, 184,
      FACING_SOUTH, 0,
@@ -1250,7 +1250,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_SANCTUM,
+    {BILIBIN_SANCTUM,
      CONDITION_ALWAYS, 400,
      0, 168,
      FACING_SOUTH, 0,
@@ -1259,7 +1259,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_BILIBIN_TREASURY_WEST,
+    {BILIBIN_BILIBIN_TREASURY_WEST,
      CONDITION_ALWAYS, 40,
      0, 152,
      FACING_SOUTH, 0,
@@ -1268,7 +1268,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_FROM_BILIBIN_TREASURY_EAST,
+    {BILIBIN_BILIBIN_TREASURY_EAST,
      CONDITION_ALWAYS, 264,
      0, 200,
      FACING_NORTH, 0,
@@ -1317,28 +1317,28 @@ SCENE_ENTRANCE BilibinTreasuryEntrances[] = {
      -1,
      -1,
      0},
-    {BILIBIN_TREASURY_FROM_BILIBIN_SOUTH,
+    {BILIBIN_TREASURY_BILIBIN_SOUTH,
      CONDITION_ALWAYS, 120,
      0, 408,
      FACING_NORTH, 0,
      0, 288,
      240, 448,
      0},
-    {BILIBIN_TREASURY_LOWER_FROM_UPPER,
+    {BILIBIN_TREASURY_LOWER_UPPER,
      CONDITION_ALWAYS, 120,
      0, 384,
      FACING_SOUTH, 0,
      0, 288,
      240, 448,
      0},
-    {BILIBIN_TREASURY_UPPER_FROM_LOWER,
+    {BILIBIN_TREASURY_UPPER_LOWER,
      CONDITION_ALWAYS, 72,
      4, 128,
      FACING_NORTH, 0,
      32, 32,
      384, 304,
      0},
-    {BILIBIN_TREASURY_FROM_BILIBIN_NORTH,
+    {BILIBIN_TREASURY_BILIBIN_NORTH,
      CONDITION_ALWAYS, 296,
      4, 224,
      FACING_NORTH, 0,
@@ -1350,33 +1350,33 @@ SCENE_ENTRANCE BilibinTreasuryEntrances[] = {
 
 // clang-format off
 Sint16 BilibinTreasuryRegions[] = {
-    66, 26, 128, 78, 38, 140, CONDITION_ALWAYS, BILIBIN_TREASURY_UPPER_TO_LOWER,
-    290, 26, 224, 302, 38, 236, CONDITION_ALWAYS, BILIBIN_TREASURY_TO_BILIBIN_NORTH,
+    66, 26, 128, 78, 38, 140, CONDITION_ALWAYS, BILIBIN_TREASURY_UPPER_LOWER,
+    290, 26, 224, 302, 38, 236, CONDITION_ALWAYS, BILIBIN_TREASURY_BILIBIN_NORTH,
     -1, 0, 0, 0, 0, 0, 0, 0,
 };
 
 Uint32 BilibinExits[] = {
     SCENE_EXITS(Bilibin),
-    SCENE_EXIT(BILIBIN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_BILIBIN),
-    SCENE_EXIT(BILIBIN_TO_MCCOY_PALACE_GROUNDS, McCoyPalaceGrounds,
-               MCCOY_PALACE_GROUNDS_FROM_BILIBIN),
-    SCENE_EXIT(BILIBIN_TO_INN, CottageRoomsC, COTTAGE_ROOMS_C_INN),
-    SCENE_EXIT(BILIBIN_TO_HOUSE_EAST, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_EAST),
-    SCENE_EXIT(BILIBIN_TO_HOUSE_WEST, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_WEST),
-    SCENE_EXIT(BILIBIN_TO_HOUSE_NORTH, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_NORTH),
-    SCENE_EXIT(BILIBIN_TO_ITEM_SHOP, CottageRoomsC, COTTAGE_ROOMS_C_ITEM_SHOP),
-    SCENE_EXIT(BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, CottageRoomsC,
+    SCENE_EXIT(BILIBIN_WORLD_MAP, WorldMap, WORLD_MAP_BILIBIN),
+    SCENE_EXIT(BILIBIN_MCCOY_PALACE_GROUNDS, McCoyPalaceGrounds,
+               MCCOY_PALACE_GROUNDS_BILIBIN),
+    SCENE_EXIT(BILIBIN_INN, CottageRoomsC, COTTAGE_ROOMS_C_INN),
+    SCENE_EXIT(BILIBIN_HOUSE_EAST, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_EAST),
+    SCENE_EXIT(BILIBIN_HOUSE_WEST, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_WEST),
+    SCENE_EXIT(BILIBIN_HOUSE_NORTH, CottageRoomsC, COTTAGE_ROOMS_C_HOUSE_NORTH),
+    SCENE_EXIT(BILIBIN_ITEM_SHOP, CottageRoomsC, COTTAGE_ROOMS_C_ITEM_SHOP),
+    SCENE_EXIT(BILIBIN_WEAPON_AND_ARMOR_SHOP, CottageRoomsC,
                COTTAGE_ROOMS_C_WEAPON_AND_ARMOR_SHOP),
-    SCENE_EXIT(BILIBIN_TO_SANCTUM, Sanctum, SANCTUM_FROM_BILIBIN),
-    SCENE_EXIT(BILIBIN_TO_BILIBIN_TREASURY_WEST, BilibinTreasury,
-               BILIBIN_TREASURY_FROM_BILIBIN_SOUTH),
-    SCENE_EXIT(BILIBIN_TO_BILIBIN_TREASURY_EAST, BilibinTreasury,
-               BILIBIN_TREASURY_FROM_BILIBIN_NORTH),
+    SCENE_EXIT(BILIBIN_SANCTUM, Sanctum, SANCTUM_FROM_BILIBIN),
+    SCENE_EXIT(BILIBIN_BILIBIN_TREASURY_WEST, BilibinTreasury,
+               BILIBIN_TREASURY_BILIBIN_SOUTH),
+    SCENE_EXIT(BILIBIN_BILIBIN_TREASURY_EAST, BilibinTreasury,
+               BILIBIN_TREASURY_BILIBIN_NORTH),
     SCENE_EXITS(BilibinTreasury),
-    SCENE_EXIT(BILIBIN_TREASURY_TO_BILIBIN_SOUTH, Bilibin, BILIBIN_FROM_BILIBIN_TREASURY_WEST),
-    SCENE_EXIT(BILIBIN_TREASURY_LOWER_TO_UPPER, BilibinTreasury, BILIBIN_TREASURY_UPPER_FROM_LOWER),
-    SCENE_EXIT(BILIBIN_TREASURY_UPPER_TO_LOWER, BilibinTreasury, BILIBIN_TREASURY_LOWER_FROM_UPPER),
-    SCENE_EXIT(BILIBIN_TREASURY_TO_BILIBIN_NORTH, Bilibin, BILIBIN_FROM_BILIBIN_TREASURY_EAST),
+    SCENE_EXIT(BILIBIN_TREASURY_BILIBIN_SOUTH, Bilibin, BILIBIN_BILIBIN_TREASURY_WEST),
+    SCENE_EXIT(BILIBIN_TREASURY_LOWER_UPPER, BilibinTreasury, BILIBIN_TREASURY_UPPER_LOWER),
+    SCENE_EXIT(BILIBIN_TREASURY_UPPER_LOWER, BilibinTreasury, BILIBIN_TREASURY_LOWER_UPPER),
+    SCENE_EXIT(BILIBIN_TREASURY_BILIBIN_NORTH, Bilibin, BILIBIN_BILIBIN_TREASURY_EAST),
     SCENE_EXITS(BilibinBarricade),
     SCENE_EXIT(BILIBIN_BARRICADE_TO_WORLD_MAP_EAST, WorldMap,
                WORLD_MAP_FROM_BILIBIN_BARRICADE_EAST),
@@ -1456,23 +1456,23 @@ CUE BilibinCuesOther[] = {
 };
 
 CUE BilibinCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_TO_WORLD_MAP },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_TO_MCCOY_PALACE_GROUNDS },
-    { CUE_EXIT, 10, CONDITION_ALWAYS, BILIBIN_TO_BILIBIN_TREASURY_WEST },
-    { CUE_EXIT, 11, CONDITION_ALWAYS, BILIBIN_TO_BILIBIN_TREASURY_EAST },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_INN, CONDITION_ALWAYS,
+    { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_WORLD_MAP },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_MCCOY_PALACE_GROUNDS },
+    { CUE_EXIT, 10, CONDITION_ALWAYS, BILIBIN_BILIBIN_TREASURY_WEST },
+    { CUE_EXIT, 11, CONDITION_ALWAYS, BILIBIN_BILIBIN_TREASURY_EAST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_INN, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_EAST, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_HOUSE_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_WEST, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_HOUSE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_HOUSE_NORTH, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_HOUSE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_ITEM_SHOP, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_ITEM_SHOP, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_TO_SANCTUM, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), BILIBIN_SANCTUM, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinOpenDoorAndLeave) },
     { CUE_TALK, ACTOR_TREE_MAN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinExamineTreeMan) },
     { CUE_TALK, ACTOR_FORMER_TREE_MAN, CONDITION_ALWAYS, SCRIPT_REF(scBilibinAskAboutBeingATree) },
@@ -1637,8 +1637,8 @@ CUE BilibinBarricadeCues[] = {
 };
 
 CUE BilibinTreasuryCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_TREASURY_TO_BILIBIN_SOUTH },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_TREASURY_LOWER_TO_UPPER },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_TREASURY_BILIBIN_SOUTH },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_TREASURY_LOWER_UPPER },
     { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_TREASURY_SIGN, CONDITION_ALWAYS,
       SCRIPT_REF(scBilibinReadWarehouseSign) },
     { CUE_TALK, ACTOR_GUST, CONDITION_ALWAYS, SCRIPT_REF(scBilibinGustJoins) },
@@ -1660,7 +1660,7 @@ CUE BilibinTreasuryCues[] = {
 };
 
 // How each of Bilibin's doors is drawn opening, two steps of map edits; BilibinDoorSteps lists them
-// in the order of the exits from BILIBIN_TO_INN.
+// in the order of the exits from BILIBIN_INN.
 Uint16 BilibinSanctumDoorSteps[] = {
     MAP_EDIT_STEP_ROW(37, 33, 4, 2, 5),
     MAP_EDIT_STEP_ROW(33, 33, 4, 2, 5),

@@ -7,7 +7,7 @@
 //
 // - SceneIdGomaCaveStream, the room a stream runs the length of. The party
 // walks in from the Goma
-//   Cave Entrance (GOMA_CAVE_STREAM_FROM_GOMA_CAVE_ENTRANCE) at its bottom.
+//   Cave Entrance (GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE) at its bottom.
 //
 //   A stump answers Move. Once it stands on column 24 it spins in place, leaps,
 //   lands with a shake and a ring of dust, then hops on into the water with a
@@ -16,21 +16,21 @@
 //   good).
 //
 //   Exits lead back to the Goma Cave Entrance, into the room of two pillars
-//   (goma_cave_pillar.c; GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_WEST and _EAST)
+//   (goma_cave_pillar.c; GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_WEST and _EAST)
 //   and north into SceneIdGomaCaveBridge.
 //
 //   The same map holds a small cave off Vale's plaza, walled off from the rest
 //   of the room in a camera box of its own, with a chest of Power Bread at its
-//   north end. Vale's VALE_PLAZA_TO_CHEST_CAVE leads in at
-//   GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA, which shows no area name. Its
+//   north end. Vale's VALE_PLAZA_CHEST_CAVE leads in at
+//   GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA, which shows no area name. Its
 //   only way out is the exit metatile at its south tip, metatile (38, 55), two
 //   metatiles south of the arrival, which leads back to the plaza
-//   (GOMA_CAVE_STREAM_CHEST_CAVE_TO_VALE_PLAZA).
+//   (GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA).
 //
 // - SceneIdGomaCaveBridge, the way out, where a wooden bridge crosses the
 // river. It has no actors
 //   and only its two exits. They lead back south into SceneIdGomaCaveStream and
-//   out onto the World Map toward Bilibin (GOMA_CAVE_BRIDGE_TO_WORLD_MAP).
+//   out onto the World Map toward Bilibin (GOMA_CAVE_BRIDGE_WORLD_MAP).
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -133,7 +133,7 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.next == SCENE_GOMA_CAVE_STREAM)
     {
         if (MainRoutineStateWork.entrance
-            == GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA)
+            == GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
         }
@@ -181,35 +181,35 @@ SCENE_ENTRANCE GomaCaveStreamEntrances[] = {
      -1,
      -1,
      0},
-    {GOMA_CAVE_STREAM_FROM_GOMA_CAVE_ENTRANCE,
+    {GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE,
      CONDITION_ALWAYS, 376,
      0, 776,
      FACING_NORTH, 0,
      88, 8,
      664, 832,
      0},
-    {GOMA_CAVE_STREAM_FROM_GOMA_CAVE_PILLAR_WEST,
+    {GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_WEST,
      CONDITION_ALWAYS, 168,
      0, 552,
      FACING_SOUTH, 0,
      88, 8,
      664, 832,
      0},
-    {GOMA_CAVE_STREAM_FROM_GOMA_CAVE_PILLAR_EAST,
+    {GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_EAST,
      CONDITION_ALWAYS, 600,
      0, 520,
      FACING_SOUTH, 0,
      88, 8,
      664, 832,
      0},
-    {GOMA_CAVE_STREAM_FROM_GOMA_CAVE_BRIDGE,
+    {GOMA_CAVE_STREAM_GOMA_CAVE_BRIDGE,
      CONDITION_ALWAYS, 376,
      0, 168,
      FACING_SOUTH, 0,
      88, 8,
      664, 832,
      0},
-    {GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA,
+    {GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA,
      CONDITION_ALWAYS, 614,
      0, 848,
      FACING_NORTH, 0,
@@ -227,14 +227,14 @@ SCENE_ENTRANCE GomaCaveStreamEntrances[] = {
 };
 
 SCENE_ENTRANCE GomaCaveBridgeEntrances[] = {
-    {GOMA_CAVE_BRIDGE_FROM_GOMA_CAVE_STREAM,
+    {GOMA_CAVE_BRIDGE_GOMA_CAVE_STREAM,
      CONDITION_ALWAYS, 154,
      0, 350,
      FACING_NORTH, 0,
      16, 48,
      632, 360,
      0},
-    {GOMA_CAVE_BRIDGE_FROM_WORLD_MAP,
+    {GOMA_CAVE_BRIDGE_WORLD_MAP,
      CONDITION_ALWAYS, 552,
      0, 312,
      FACING_NORTH, 0,
@@ -246,28 +246,27 @@ SCENE_ENTRANCE GomaCaveBridgeEntrances[] = {
 
 Uint32 GomaCaveStreamAndBridgeExits[] = {
     SCENE_EXITS(GomaCaveStream),
-    SCENE_EXIT(GOMA_CAVE_STREAM_TO_GOMA_CAVE_ENTRANCE,
+    SCENE_EXIT(GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE,
                GomaCaveEntrance,
                GOMA_CAVE_ENTRANCE_FROM_GOMA_CAVE_STREAM),
-    SCENE_EXIT(GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_WEST,
+    SCENE_EXIT(GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_WEST,
                GomaCavePillar,
-               GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_WEST),
-    SCENE_EXIT(GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_EAST,
+               GOMA_CAVE_PILLAR_GOMA_CAVE_STREAM_WEST),
+    SCENE_EXIT(GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_EAST,
                GomaCavePillar,
                GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST),
-    SCENE_EXIT(GOMA_CAVE_STREAM_TO_GOMA_CAVE_BRIDGE,
+    SCENE_EXIT(GOMA_CAVE_STREAM_GOMA_CAVE_BRIDGE,
                GomaCaveBridge,
-               GOMA_CAVE_BRIDGE_FROM_GOMA_CAVE_STREAM),
-    SCENE_EXIT(GOMA_CAVE_STREAM_CHEST_CAVE_TO_VALE_PLAZA,
+               GOMA_CAVE_BRIDGE_GOMA_CAVE_STREAM),
+    SCENE_EXIT(GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA,
                ValePlaza,
-               VALE_PLAZA_FROM_CHEST_CAVE),
+               VALE_PLAZA_CHEST_CAVE),
     SCENE_EXITS(GomaCaveBridge),
-    SCENE_EXIT(GOMA_CAVE_BRIDGE_TO_GOMA_CAVE_STREAM,
+    SCENE_EXIT(GOMA_CAVE_BRIDGE_GOMA_CAVE_STREAM,
                GomaCaveStream,
-               GOMA_CAVE_STREAM_FROM_GOMA_CAVE_BRIDGE),
-    SCENE_EXIT(GOMA_CAVE_BRIDGE_TO_WORLD_MAP,
-               WorldMap,
-               WORLD_MAP_FROM_GOMA_CAVE_BRIDGE),
+               GOMA_CAVE_STREAM_GOMA_CAVE_BRIDGE),
+    SCENE_EXIT(
+        GOMA_CAVE_BRIDGE_WORLD_MAP, WorldMap, WORLD_MAP_GOMA_CAVE_BRIDGE),
     SCENE_EXITS_END,
 };
 
@@ -284,15 +283,15 @@ ACTOR_PLACE GomaCaveBridgeActorPlacements[] = {
 };
 
 CUE GomaCaveStreamCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_STREAM_CHEST_CAVE_TO_VALE_PLAZA},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, GOMA_CAVE_STREAM_TO_GOMA_CAVE_ENTRANCE},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      6, CONDITION_ALWAYS,
-     GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_WEST},
+     GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_WEST},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      7, CONDITION_ALWAYS,
-     GOMA_CAVE_STREAM_TO_GOMA_CAVE_PILLAR_EAST},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, GOMA_CAVE_STREAM_TO_GOMA_CAVE_BRIDGE},
+     GOMA_CAVE_STREAM_GOMA_CAVE_PILLAR_EAST},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, GOMA_CAVE_STREAM_GOMA_CAVE_BRIDGE},
     {EXAMINE_CUE(EXAMINE_CHEST),
      100, FLAG_GOMA_CAVE_POWER_BREAD,
      FIND_ITEM(ITEM_POWER_BREAD)},
@@ -303,7 +302,7 @@ CUE GomaCaveStreamCues[] = {
 };
 
 CUE GomaCaveBridgeCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_BRIDGE_TO_GOMA_CAVE_STREAM},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, GOMA_CAVE_BRIDGE_TO_WORLD_MAP},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_BRIDGE_GOMA_CAVE_STREAM},
+    {CUE_EXIT, 2, CONDITION_ALWAYS, GOMA_CAVE_BRIDGE_WORLD_MAP},
     {CUE_TABLE_END},
 };

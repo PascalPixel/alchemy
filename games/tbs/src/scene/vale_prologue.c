@@ -349,8 +349,7 @@ typedef enum VALE_PROLOGUE_AREA_FLAG
         FLAG_AREA_TEMP(0x0c), // Garet has said once that they cannot get around
                               // a fallen rock.
     FLAG_VALE_STORM_KYLE_GREETED_ISAAC =
-        FLAG_AREA_TEMP(0x0d), // Kyle has greeted
-                              // Isaac at the river.
+        FLAG_AREA_TEMP(0x0d), // Kyle has greeted Isaac at the river.
     // The party has passed each rock's spot since coming to Vale, so its script
     // does not play again.
     FLAG_VALE_STORM_FIRST_ROCK_PASSED  = FLAG_AREA_TEMP(0x10),
@@ -476,7 +475,7 @@ static void scValePrologueStepOffBridge(void)
 // into a house of Vale.
 //
 // It takes VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST_SANCTUM_DOOR
-// (SceneIdCottageRoomsA, at COTTAGE_ROOMS_A_FROM_VALE_WEST, the house
+// (SceneIdCottageRoomsA, at COTTAGE_ROOMS_A_VALE_WEST, the house
 // VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST and
 // VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST_BY_WEST_BANK_DOOR lead to as well). No
 // cue names it, and nothing else takes that exit.
@@ -497,7 +496,7 @@ UNUSED static void scValePrologueUnusedOpenSanctumDoor(void)
 // By day the steps lead to Sol Sanctum by exit 1 (VALE_TO_SOL_ENTRANCE). The
 // script asks for the same exit 1, which ValePrologueExits does not list, and
 // the running game brings Isaac out at the plaza's first entrance,
-// VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH, instead.
+// VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, instead.
 static void scValePrologueLeaveNorthwestToValePlaza(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -509,7 +508,7 @@ static void scValePrologueLeaveNorthwestToValePlaza(void)
 static void scValePrologueLeaveToValeKradensCottageNorth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scValeRequestBackdropExit(VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_NORTH);
+    scValeRequestBackdropExit(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_NORTH);
 }
 
 // On the stormy night, Isaac leaves the village by the southern of the two
@@ -517,7 +516,7 @@ static void scValePrologueLeaveToValeKradensCottageNorth(void)
 static void scValePrologueLeaveToValeKradensCottageSouth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scValeRequestBackdropExit(VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_SOUTH);
+    scValeRequestBackdropExit(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
 // On the stormy night, Isaac leaves by the path off the village's south-east
@@ -634,7 +633,7 @@ static void scValePrologueEnterRiversideHouseByWestDoor(void)
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 73);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 102, 1206);
     fdScriptWait(3);
-    scValeRequestBackdropExit(VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_WEST);
+    scValeRequestBackdropExit(VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST);
 }
 
 // On the stormy night, Isaac opens the east door of the house on the river's
@@ -645,7 +644,7 @@ static void scValePrologueEnterRiversideHouseByEastDoor(void)
     fdMapGridAnimateMetatiles(ValePrologueGrandparentsDoorOpens, 38, 72);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 146, 1182);
     fdScriptWait(3);
-    scValeRequestBackdropExit(VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_EAST);
+    scValeRequestBackdropExit(VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST);
 }
 
 // Arriving in Vale on the stormy night sets the scene up for its stage of the
@@ -3555,9 +3554,9 @@ SCENE_ENTRANCE ValePrologueEntrances[] = {
       257, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PROLOGUE_DEBUG_BY_HILLSIDE_STEPS, CONDITION_ALWAYS,
       113, 0, 303, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+    { VALE_PROLOGUE_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
       27, 0, 621, FACING_EAST, 0, -1, -1, -1, -1, 0 },
-    { VALE_PROLOGUE_FROM_VALE_KRADENS_COTTAGE_SOUTH, CONDITION_ALWAYS,
+    { VALE_PROLOGUE_VALE_KRADENS_COTTAGE_SOUTH, CONDITION_ALWAYS,
       29, 0, 792, FACING_EAST, 0, -1, -1, -1, -1, 0 },
     { VALE_PROLOGUE_FROM_VALE_PLAZA, CONDITION_ALWAYS,
       458, 0, 1393, FACING_WEST, 0, -1, -1, -1, -1, 0 },
@@ -3573,9 +3572,9 @@ SCENE_ENTRANCE ValePrologueEntrances[] = {
       374, 0, 1254, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PROLOGUE_DEBUG_BY_WEST_COTTAGE, CONDITION_ALWAYS,
       102, 0, 1222, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST, CONDITION_ALWAYS,
+    { VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST, CONDITION_ALWAYS,
       101, 0, 1216, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST, CONDITION_ALWAYS,
+    { VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST, CONDITION_ALWAYS,
       146, 0, 1193, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA, CONDITION_ALWAYS,
       335, 0, 908, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
@@ -3586,38 +3585,38 @@ SCENE_ENTRANCE ValePrologueEntrances[] = {
 
 Uint32 ValePrologueExits[] = {
     SCENE_EXITS(ValePrologue),
-    SCENE_EXIT(VALE_PROLOGUE_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_FROM_VALE),
-    SCENE_EXIT(VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_NORTH,
+    SCENE_EXIT(VALE_PROLOGUE_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_VALE),
+    SCENE_EXIT(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_NORTH,
                ValeKradensCottage,
-               VALE_KRADENS_COTTAGE_FROM_VALE_NORTH),
-    SCENE_EXIT(VALE_PROLOGUE_TO_VALE_KRADENS_COTTAGE_SOUTH,
+               VALE_KRADENS_COTTAGE_VALE_NORTH),
+    SCENE_EXIT(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_SOUTH,
                ValeKradensCottage,
-               VALE_KRADENS_COTTAGE_FROM_VALE_SOUTH),
+               VALE_KRADENS_COTTAGE_VALE_SOUTH),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_EAST,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_EAST),
+               COTTAGE_ROOMS_A_VALE_EAST),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_SOUTH),
+               COTTAGE_ROOMS_A_VALE_SOUTH),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_FROM_VALE),
+               COTTAGE_ROOMS_B_VALE),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_NORTH,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_NORTH),
+               COTTAGE_ROOMS_A_VALE_NORTH),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_WEST),
+               COTTAGE_ROOMS_A_VALE_WEST),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST_BY_WEST_BANK_DOOR,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_WEST),
+               COTTAGE_ROOMS_A_VALE_WEST),
     SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST_SANCTUM_DOOR,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_WEST),
-    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_WEST,
+               COTTAGE_ROOMS_A_VALE_WEST),
+    SCENE_EXIT(VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST,
                CottageRoomsB,
                COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST),
-    SCENE_EXIT(VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_EAST,
+    SCENE_EXIT(VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST,
                CottageRoomsB,
                COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_EAST),
     SCENE_EXIT(VALE_PROLOGUE_TO_BOULDER_PASSED, ValePrologue, VALE_PROLOGUE_FROM_BOULDER_PASSED),

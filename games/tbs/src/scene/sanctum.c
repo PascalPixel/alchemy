@@ -200,11 +200,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VALE:
+        case SANCTUM_VALE:
         case SANCTUM_VALE_AFTER_DEFEAT : return SanctumValeActorPlacements;
 
-        case SANCTUM_FROM_VAULT        :
-        case SANCTUM_FROM_VAULT_REVISIT:
+        case SANCTUM_VAULT             :
+        case SANCTUM_VAULT_REVISIT     :
         case SANCTUM_FROM_LOG_ROOMS_A  :
         case SANCTUM_FROM_BILIBIN      : return SanctumVaultBilibinActorPlacements;
 
@@ -224,9 +224,9 @@ const CUE *scGetCues(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VAULT:
+        case SANCTUM_VAULT:
         case SANCTUM_FROM_LOG_ROOMS_A  : return SanctumVaultCues;
-        case SANCTUM_FROM_VAULT_REVISIT: return SanctumVaultRevisitCues;
+        case SANCTUM_VAULT_REVISIT     : return SanctumVaultRevisitCues;
         case SANCTUM_FROM_VALE_ERUPTION:
         case SANCTUM_FROM_QUEST_RESTART:
         case SANCTUM_QUEST_UNUSED      : return SanctumQuestCues;
@@ -265,7 +265,7 @@ static void scSanctumTalkAboutGoldenStatue(void)
         fdScriptSetMessageId(MsgSanctumHealerMustWorriedAboutNever);
     }
 
-    if (MainRoutineStateWork.entrance == SANCTUM_FROM_VAULT_REVISIT)
+    if (MainRoutineStateWork.entrance == SANCTUM_VAULT_REVISIT)
     {
         fdScriptSetMessageId(MsgSanctumPolishedGoldStatueReturnedUs);
     }
@@ -295,7 +295,7 @@ static void scSanctumReadMindAboutGoldenStatue(void)
         fdScriptSetMessageId(MsgSanctumChildHasAwakenedOurTeachings);
     }
 
-    if (MainRoutineStateWork.entrance == SANCTUM_FROM_VAULT_REVISIT)
+    if (MainRoutineStateWork.entrance == SANCTUM_VAULT_REVISIT)
     {
         fdScriptSetMessageId(MsgSanctumDirtyGoldenStatueCleanedUp);
     }
@@ -467,8 +467,8 @@ Sint32 scInit(void)
     fdScriptWait(1);
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VAULT:
-        case SANCTUM_FROM_VAULT_REVISIT:
+        case SANCTUM_VAULT:
+        case SANCTUM_VAULT_REVISIT:
         case SANCTUM_FROM_LOG_ROOMS_A:
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)
             {
@@ -2237,7 +2237,7 @@ static void scSanctumTalkToVaultHealer(void)
 
     switch (entrance)
     {
-        case SANCTUM_FROM_VAULT:
+        case SANCTUM_VAULT:
         case SANCTUM_FROM_LOG_ROOMS_A:
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)
             {
@@ -2248,7 +2248,7 @@ static void scSanctumTalkToVaultHealer(void)
                 fdScriptSetMessageId(MsgSanctumWeWillHelpAnytimeAs);
             }
             break;
-        case SANCTUM_FROM_VAULT_REVISIT:
+        case SANCTUM_VAULT_REVISIT:
             fdScriptSetMessageId(MsgSanctumMayWrongButLatelyThere);
             break;
         case SANCTUM_FROM_VALE_ERUPTION:
@@ -2384,11 +2384,11 @@ Sint32 SanctumItemIconEndScript[] = {
 
 SCENE_ENTRANCE SanctumEntrances[] = {
     { SANCTUM_UNUSED, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { SANCTUM_FROM_VALE, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
+    { SANCTUM_VALE, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
     { SANCTUM_VALE_AFTER_DEFEAT, CONDITION_ALWAYS,
       199, 0, 164, FACING_SOUTH, 0, 64, 8, 336, 272, 0 },
-    { SANCTUM_FROM_VAULT, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
-    { SANCTUM_FROM_VAULT_REVISIT, CONDITION_ALWAYS,
+    { SANCTUM_VAULT, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
+    { SANCTUM_VAULT_REVISIT, CONDITION_ALWAYS,
       199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
     { SANCTUM_FROM_LOG_ROOMS_A, CONDITION_ALWAYS,
       199, 0, 164, FACING_SOUTH, 0, 64, 8, 336, 272, 0 },
@@ -2404,13 +2404,13 @@ SCENE_ENTRANCE SanctumEntrances[] = {
 
 Uint32 SanctumExits[] = {
     SCENE_EXITS(Sanctum),
-    SCENE_EXIT(SANCTUM_TO_VALE, Vale, VALE_FROM_SANCTUM),
-    SCENE_EXIT(SANCTUM_TO_VAULT, Vault, VAULT_FROM_SANCTUM),
-    SCENE_EXIT(SANCTUM_TO_VAULT_REVISIT, VaultRevisit, VAULT_REVISIT_FROM_SANCTUM),
+    SCENE_EXIT(SANCTUM_VALE, Vale, VALE_FROM_SANCTUM),
+    SCENE_EXIT(SANCTUM_VAULT, Vault, VAULT_SANCTUM),
+    SCENE_EXIT(SANCTUM_VAULT_REVISIT, VaultRevisit, VAULT_REVISIT_SANCTUM),
     SCENE_EXIT(SANCTUM_TO_QUEST_RESTART, Sanctum, SANCTUM_FROM_QUEST_RESTART),
     SCENE_EXIT(SANCTUM_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_FROM_SANCTUM),
-    SCENE_EXIT(SANCTUM_TO_ALTIN, Altin, ALTIN_FROM_SANCTUM),
-    SCENE_EXIT(SANCTUM_TO_BILIBIN, Bilibin, BILIBIN_FROM_SANCTUM),
+    SCENE_EXIT(SANCTUM_TO_ALTIN, Altin, ALTIN_SANCTUM),
+    SCENE_EXIT(SANCTUM_TO_BILIBIN, Bilibin, BILIBIN_SANCTUM),
     SCENE_EXIT(SANCTUM_TO_XIAN, Xian, XIAN_FROM_SANCTUM_WEST),
     SCENE_EXIT(SANCTUM_TO_FILE_SCREEN, FileScreen, FILE_SCREEN_FROM_SANCTUM),
     SCENE_EXITS_END,
@@ -2482,7 +2482,7 @@ CUE SanctumValeCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumOurPsynergyWasGivenToUs) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumPsynergyIsAPowerThatShould) },
-    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VALE },
+    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VALE },
     { CUE_TABLE_END },
 };
 
@@ -2496,12 +2496,12 @@ CUE SanctumVaultCues[] = {
       MSGNO(MsgSanctumGoOnIfThatEasesThe) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
       SCRIPT_REF(scSanctumReadMindAboutGoldenStatue) },
-    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VAULT },
+    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VAULT },
     { CUE_TABLE_END },
 };
 
 CUE SanctumVaultRevisitCues[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VAULT_REVISIT },
+    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VAULT_REVISIT },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToVaultHealer) },
     { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
       SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
@@ -2528,7 +2528,7 @@ CUE SanctumQuestCues[] = {
 };
 
 CUE SanctumValeCuesAfterLeaving[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VALE },
+    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VALE },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumThePowerOfMtAlephStems) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskAboutPsynergyChanges) },
@@ -2542,7 +2542,7 @@ CUE SanctumValeCuesAfterLeaving[] = {
 };
 
 CUE SanctumValeCuesAfterKalay[] = {
-    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_VALE },
+    { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VALE },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskAboutNewAdepts) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumWhyIsItThatDifferentAdepts) },

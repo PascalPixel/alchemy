@@ -27,19 +27,19 @@
 //   The party arrives at the Colosseum's COLOSSEUM_FROM_COLOSSEUM_ENTRANCE.
 //   Once Colosso is over, the colosseum's doors are shut
 //   (scColosseumEntranceUpdateEntranceMetatiles), and two people linger to say
-//   it is closed until next year. COLOSSEUM_ENTRANCE_TO_TOLBI leads back to
+//   it is closed until next year. COLOSSEUM_ENTRANCE_TOLBI leads back to
 //   Tolbi.
 // - Colosseum Tunnel (SceneIdColosseumTunnel), the passage from Babi's Palace
-//   (BABI_PALACE_TO_COLOSSEUM_TUNNEL) into the Colosseum. The Colosseum's end
-//   of the tunnel (COLOSSEUM_TUNNEL_FROM_COLOSSEUM and
-//   COLOSSEUM_FROM_COLOSSEUM_TUNNEL) takes the same area name. The tunnel has
+//   (BABI_PALACE_COLOSSEUM_TUNNEL) into the Colosseum. The Colosseum's end
+//   of the tunnel (COLOSSEUM_TUNNEL_COLOSSEUM and
+//   COLOSSEUM_COLOSSEUM_TUNNEL) takes the same area name. The tunnel has
 //   only its two exits.
 // - Colosseum (SceneIdColosseum), one scene that holds the stands, the trial
 //   grounds, the finals' waiting room and the passages to the finals stages,
 //   each an entrance's camera box on it. Every arrival is an entrance of its
 //   own, and scColosseumEntranceApplyArrivalState plays the script that
 //   entrance stands for. During the trials the stands' entrances
-//   (COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST,
+//   (COLOSSEUM_STANDS_STONE_PASSAGE_WEST,
 //   COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS) alternate with the two trial scripts
 //   (COLOSSEUM_FAILED_TRIAL_FROM_STANDS, COLOSSEUM_CLEARED_TRIAL_FROM_STANDS),
 //   which FLAG_COLOSSO_FAILED_TRIAL_SEEN and FLAG_COLOSSO_CLEARED_TRIAL_SEEN
@@ -293,7 +293,7 @@ typedef enum COLOSSEUM_SOLDIER_ACTOR_ID
 } COLOSSEUM_SOLDIER_ACTOR_ID;
 
 // The Colosseum's waiting room (Colosseum,
-// COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST), numbered by the rows of
+// COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST), numbered by the rows of
 // ColosseumActorPlacementsFromColosseumAzartMatchWest.
 //
 // It holds four soldiers and the seven warriors who cleared the trials, as they
@@ -399,7 +399,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST:
+            case COLOSSEUM_STANDS_STONE_PASSAGE_WEST:
             case COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS:
                 table = ColosseumStandsActorPlacements;
                 break;
@@ -420,7 +420,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             case COLOSSEUM_LONG_PASSAGE_FROM_WAITING_ROOM_WEST:
                 table = ColosseumSoldiersActorPlacements;
                 break;
-            case COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST:
+            case COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST:
                 table = ColosseumActorPlacementsFromColosseumAzartMatchWest;
                 break;
             case COLOSSEUM_FROM_COLOSSEUM_NAVAMPA_MATCH:
@@ -463,7 +463,7 @@ const CUE *scGetCues(void)
     if (sceneId == SCENE_COLOSSEUM)
     {
         if (MainRoutineStateWork.entrance
-            == COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST)
+            == COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST)
         {
             return ColosseumCuesFromColosseumAzartMatchWest;
         }
@@ -1529,7 +1529,7 @@ static void scColosseumEntranceApplyArrivalState(void)
     entrance = MainRoutineStateWork.entrance;
     switch (entrance)
     {
-        case COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST:
+        case COLOSSEUM_STANDS_STONE_PASSAGE_WEST:
             fdActorSetAnimation(ACTOR_STANDS_WEST_TORCH, TORCH_ANIMATION_LIT);
             fdActorSetAnimation(ACTOR_STANDS_EAST_TORCH, TORCH_ANIMATION_LIT);
             break;
@@ -1556,7 +1556,7 @@ static void scColosseumEntranceApplyArrivalState(void)
         case COLOSSEUM_FROM_COLOSSEUM_NAVAMPA_MATCH:
             scColosseumEntranceWalkToEastExit();
             break;
-        case COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST:
+        case COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST:
             gmFlagSet(FLAG_RETREAT_BLOCKED);
             scColosseumEntranceInitContestants();
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
@@ -1988,7 +1988,7 @@ static void scColosseumEntranceWalkToEastExit(void)
     }
     else
     {
-        syImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_AZART_MATCH_WEST);
+        syImportScriptSetExitRequest(COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST);
     }
 }
 
@@ -2263,14 +2263,14 @@ SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
      -1,
      -1,
      0},
-    {COLOSSEUM_TUNNEL_FROM_BABI_PALACE,
+    {COLOSSEUM_TUNNEL_BABI_PALACE,
      CONDITION_ALWAYS, 72,
      0, 72,
      FACING_SOUTH, 0,
      16, 16,
      528, 256,
      0},
-    {COLOSSEUM_TUNNEL_FROM_COLOSSEUM,
+    {COLOSSEUM_TUNNEL_COLOSSEUM,
      CONDITION_ALWAYS, 488,
      0, 88,
      FACING_SOUTH, 0,
@@ -2290,14 +2290,14 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      -1,
      -1,
      0},
-    {COLOSSEUM_STONE_PASSAGE_FROM_STANDS_NORTH,
+    {COLOSSEUM_STONE_PASSAGE_STANDS_NORTH,
      CONDITION_ALWAYS, 184,
      0, 72,
      FACING_SOUTH, 0,
      0, 0,
      240, 384,
      0},
-    {COLOSSEUM_STONE_PASSAGE_FROM_STANDS_WEST,
+    {COLOSSEUM_STONE_PASSAGE_STANDS_WEST,
      CONDITION_ALWAYS, 56,
      0, 120,
      FACING_SOUTH, 0,
@@ -2311,21 +2311,21 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      0, 0,
      240, 384,
      0},
-    {COLOSSEUM_FROM_COLOSSEUM_TUNNEL,
+    {COLOSSEUM_COLOSSEUM_TUNNEL,
      CONDITION_ALWAYS, 56,
      0, 296,
      FACING_SOUTH, 0,
      0, 0,
      240, 384,
      0},
-    {COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST,
+    {COLOSSEUM_STANDS_STONE_PASSAGE_WEST,
      CONDITION_ALWAYS, 392,
      0, 120,
      FACING_SOUTH, 0,
      272, 0,
      656, 304,
      0},
-    {COLOSSEUM_STANDS_FROM_STONE_PASSAGE_NORTH,
+    {COLOSSEUM_STANDS_STONE_PASSAGE_NORTH,
      CONDITION_ALWAYS, 520,
      0, 72,
      FACING_SOUTH, 0,
@@ -2346,7 +2346,7 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      656, 0,
      960, 320,
      0},
-    {COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST,
+    {COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST,
      CONDITION_ALWAYS, 784,
      0, 108,
      FACING_SOUTHWEST, 0,
@@ -2420,7 +2420,7 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
 };
 
 SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
-    {COLOSSEUM_ENTRANCE_FROM_TOLBI,
+    {COLOSSEUM_ENTRANCE_TOLBI,
      CONDITION_ALWAYS, 96,
      0, 288,
      FACING_NORTH, 0,
@@ -2439,31 +2439,29 @@ SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
 
 Uint32 ColosseumEntranceExits[] = {
     SCENE_EXITS(ColosseumTunnel),
-    SCENE_EXIT(COLOSSEUM_TUNNEL_TO_BABI_PALACE,
-               BabiPalace,
-               BABI_PALACE_FROM_COLOSSEUM_TUNNEL),
-    SCENE_EXIT(COLOSSEUM_TUNNEL_TO_COLOSSEUM,
-               Colosseum,
-               COLOSSEUM_FROM_COLOSSEUM_TUNNEL),
+    SCENE_EXIT(
+        COLOSSEUM_TUNNEL_BABI_PALACE, BabiPalace, BABI_PALACE_COLOSSEUM_TUNNEL),
+    SCENE_EXIT(
+        COLOSSEUM_TUNNEL_COLOSSEUM, Colosseum, COLOSSEUM_COLOSSEUM_TUNNEL),
     SCENE_EXITS(Colosseum),
-    SCENE_EXIT(COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH,
+    SCENE_EXIT(COLOSSEUM_STONE_PASSAGE_STANDS_NORTH,
                Colosseum,
-               COLOSSEUM_STANDS_FROM_STONE_PASSAGE_NORTH),
-    SCENE_EXIT(COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST,
+               COLOSSEUM_STANDS_STONE_PASSAGE_NORTH),
+    SCENE_EXIT(COLOSSEUM_STONE_PASSAGE_STANDS_WEST,
                Colosseum,
-               COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST),
+               COLOSSEUM_STANDS_STONE_PASSAGE_WEST),
     SCENE_EXIT(COLOSSEUM_STONE_PASSAGE_LOCKED_DOOR_TO_STONE_PASSAGE,
                Colosseum,
-               COLOSSEUM_STONE_PASSAGE_FROM_STANDS_NORTH),
-    SCENE_EXIT(COLOSSEUM_TO_COLOSSEUM_TUNNEL,
+               COLOSSEUM_STONE_PASSAGE_STANDS_NORTH),
+    SCENE_EXIT(COLOSSEUM_COLOSSEUM_TUNNEL,
                ColosseumTunnel,
-               COLOSSEUM_TUNNEL_FROM_COLOSSEUM),
-    SCENE_EXIT(COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST,
+               COLOSSEUM_TUNNEL_COLOSSEUM),
+    SCENE_EXIT(COLOSSEUM_STANDS_STONE_PASSAGE_WEST,
                Colosseum,
-               COLOSSEUM_STONE_PASSAGE_FROM_STANDS_WEST),
-    SCENE_EXIT(COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH,
+               COLOSSEUM_STONE_PASSAGE_STANDS_WEST),
+    SCENE_EXIT(COLOSSEUM_STANDS_STONE_PASSAGE_NORTH,
                Colosseum,
-               COLOSSEUM_STONE_PASSAGE_FROM_STANDS_NORTH),
+               COLOSSEUM_STONE_PASSAGE_STANDS_NORTH),
     SCENE_EXIT(COLOSSEUM_STANDS_TO_FAILED_TRIAL,
                Colosseum,
                COLOSSEUM_FAILED_TRIAL_FROM_STANDS),
@@ -2485,7 +2483,7 @@ Uint32 ColosseumEntranceExits[] = {
     SCENE_EXIT(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_WEST,
                Colosseum,
                COLOSSEUM_LONG_PASSAGE_FROM_WAITING_ROOM_WEST),
-    SCENE_EXIT(COLOSSEUM_TO_COLOSSEUM_AZART_MATCH_WEST,
+    SCENE_EXIT(COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST,
                ColosseumAzartMatch,
                COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST),
     SCENE_EXIT(COLOSSEUM_TO_COLOSSEUM_SATRAGE_MATCH_WEST,
@@ -2501,8 +2499,7 @@ Uint32 ColosseumEntranceExits[] = {
                ColosseumNavampaMatch,
                COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH),
     SCENE_EXITS(ColosseumEntrance),
-    SCENE_EXIT(
-        COLOSSEUM_ENTRANCE_TO_TOLBI, Tolbi, TOLBI_FROM_COLOSSEUM_ENTRANCE),
+    SCENE_EXIT(COLOSSEUM_ENTRANCE_TOLBI, Tolbi, TOLBI_FROM_COLOSSEUM_ENTRANCE),
     SCENE_EXIT(COLOSSEUM_ENTRANCE_TO_COLOSSEUM,
                Colosseum,
                COLOSSEUM_FROM_COLOSSEUM_ENTRANCE),
@@ -2782,24 +2779,24 @@ CUE ColosseumEntranceCuesOther[] = {
 };
 
 CUE ColosseumTunnelCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_TO_BABI_PALACE,
-      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_BABI_PALACE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_TO_COLOSSEUM,
-      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_COLOSSEUM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_BABI_PALACE,
+      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_BABI_PALACE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_COLOSSEUM,
+      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_COLOSSEUM },
     { CUE_TABLE_END },
 };
 
 CUE ColosseumCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH,
-      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST,
-      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_TO_COLOSSEUM_TUNNEL,
-      CONDITION_ALWAYS, COLOSSEUM_TO_COLOSSEUM_TUNNEL },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST,
-      CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH,
-      CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_STANDS_NORTH,
+      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_STANDS_NORTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_STANDS_WEST,
+      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_STANDS_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_COLOSSEUM_TUNNEL,
+      CONDITION_ALWAYS, COLOSSEUM_COLOSSEUM_TUNNEL },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_STONE_PASSAGE_WEST,
+      CONDITION_ALWAYS, COLOSSEUM_STANDS_STONE_PASSAGE_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_STONE_PASSAGE_NORTH,
+      CONDITION_ALWAYS, COLOSSEUM_STANDS_STONE_PASSAGE_NORTH },
     { CUE_TALK, ACTOR_SPECTATOR_CHEERING,
       CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceGoForItThatsItIm) },
     { CUE_TALK, ACTOR_SPECTATOR_EXCITED,
@@ -2826,7 +2823,7 @@ CUE ColosseumCues[] = {
 };
 
 CUE ColosseumEntranceCues[] = {
-    { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_TOLBI, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_TOLBI },
+    { CUE_EXIT, COLOSSEUM_ENTRANCE_TOLBI, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TOLBI },
     { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_COLOSSEUM,
       CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_COLOSSEUM },
     { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS,

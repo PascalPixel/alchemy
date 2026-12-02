@@ -9,7 +9,7 @@
 //
 // - Fuchin Temple (SceneIdFuchinTempleGrounds), outside: a path from the World
 // Map in the south
-//   (FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP) climbs beside a pool and waterfall
+//   (FUCHIN_TEMPLE_GROUNDS_WORLD_MAP) climbs beside a pool and waterfall
 //   to the temple, a blue-roofed hall at the top, with a traveling healer by
 //   its door and a Psynergy Stone to its east. A defeat anywhere here returns
 //   the party to FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT, in front of the healer.
@@ -18,7 +18,7 @@
 //   the grotto behind them. Once Nyunpa has set his test
 //   (FLAG_NYUNPA_TEST_ACCEPTED) the monk leaps aside to the next stump
 //   (FLAG_FUCHIN_FALLS_GROTTO_OPENED), and the grotto leads into Fuchin Falls
-//   Cave (FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE). Back out with
+//   Cave (FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE). Back out with
 //   the Orb of Force (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), he sends the party
 //   on to Nyunpa (FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST).
 //
@@ -27,7 +27,7 @@
 //   of its own, chosen by the entrance the party comes in by. In story order,
 //   by the exits that lead in:
 //
-//   - Fuchin Temple (by LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS or the
+//   - Fuchin Temple (by LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS or the
 //   default entrance),
 //     inside, where Nyunpa meditates on a dais with the sign of yin and yang.
 //     Mind Read on him offers the test (scFuchinTempleNyunpaOffersTest, again
@@ -37,30 +37,30 @@
 //     FLAG_NYUNPA_ENLIGHTENED he sits withered (ANIM_NYUNPA_WITHERED) and Mind
 //     Read hears his last wish.
 //
-//   - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN and
-//   LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE),
+//   - Xian (by LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN and
+//   LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE),
 //     Master Feh's kung fu school. The area-name rules give the name Xian only
-//     at LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN, and scInit hides the name at
+//     at LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN, and scInit hides the name at
 //     both. Force from the white line on the floor fells the tree trunk the
 //     students train on (scFuchinTempleForceTree). The first time, Feizhi and
 //     Feh come out and she leaves to find Hsu (FLAG_FEIZHI_WENT_TO_HSU), which
-//     unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE. Feh then waits to see
+//     unlocks LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE. Feh then waits to see
 //     Isaac's Chi (FLAG_FEH_WAITS_TO_SEE_CHI, or
 //     FLAG_FEH_CHI_DEMONSTRATION_DECLINED after two refusals). Seeing the tree
 //     fall from the line, he names it Ki (FLAG_FEH_SAW_KI). Moving the tree
 //     with Move or by hand only sets
 //     FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL. Once Hsu is known to be
 //     trapped (FLAG_XIAN_HEARD_HSU_TRAPPED), scGetActorPlacements removes the
-//     tree and two students. LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN leads out into
+//     tree and two students. LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN leads out into
 //     Xian.
 //
-//   - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), the room in
+//   - Lama Temple (by LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE), the room in
 //   which Master Hama
 //     meditates. The first visit plays her lesson
 //     (scFuchinTempleRunHamasRevealLesson). In it she gives Ivan Reveal and
 //     leaves with Feizhi to free Hsu, setting FLAG_XIAN_HEARD_HSU_TRAPPED.
 //     Until FLAG_HSU_RESCUED, Hama and the boy monk in her room are away.
-//     LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE leads back into Lama Temple.
+//     LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE leads back into Lama Temple.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -187,7 +187,7 @@ typedef enum FUCHIN_TEMPLE_INSIDE_ACTOR_ID
 } FUCHIN_TEMPLE_INSIDE_ACTOR_ID;
 
 // The placed actors in Master Hama's room in Lama Temple (LacquerRoomsA by
-// LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE), numbered in the order of
+// LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE), numbered in the order of
 // FuchinTempleActorPlacementsFromLamaTemple.
 //
 // Garet, Ivan and Mia, placed first, keep their own slots.
@@ -279,8 +279,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     {
         return FuchinTempleGroundsActorPlacements;
     }
-    if (MainRoutineStateWork.entrance
-        == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
+    if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE)
     {
         return FuchinTempleActorPlacementsFromLamaTemple;
     }
@@ -1800,7 +1799,7 @@ static void scFuchinTempleOpenLockedDoor(void)
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 306, 248);
         fdActorWalkTo(ACTOR_PARTY_LEADER, 304, 216);
         fdScriptWait(20);
-        syImportScriptSetExitRequest(LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE);
+        syImportScriptSetExitRequest(LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE);
         fdScriptEnd();
     }
 }
@@ -1848,8 +1847,7 @@ const CUE *scGetCues(void)
     {
         return FuchinTempleGroundsCues;
     }
-    if (MainRoutineStateWork.entrance
-        == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
+    if (MainRoutineStateWork.entrance == LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE)
     {
         return FuchinTempleCuesFromLamaTemple;
     }
@@ -1935,7 +1933,7 @@ static void scFuchinTempleEnterWaterfallGrotto(void)
     syCloseEvent(particleTask);
     fdScriptWaitTransitionTicks();
     syImportScriptSetExitRequest(
-        FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE);
+        FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE);
     fdScriptEnd();
 }
 
@@ -1944,7 +1942,7 @@ static void scFuchinTempleEnterWaterfallGrotto(void)
 static void scFuchinTempleLeaveTemple(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(LACQUER_ROOMS_A_TO_FUCHIN_TEMPLE_GROUNDS);
+    syImportScriptSetExitRequest(LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS);
 }
 
 // Isaac walks north into the temple's door, metatile (18, 18): it opens with a
@@ -1960,7 +1958,7 @@ static void scFuchinTempleEnterTemple(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(FUCHIN_TEMPLE_GROUNDS_TO_LACQUER_ROOMS_A);
+    syImportScriptSetExitRequest(FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A);
     fdScriptEnd();
 }
 
@@ -2778,7 +2776,7 @@ Sint32 scInit(void)
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
         if (MainRoutineStateWork.entrance
-            == LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS)
+            == LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS)
         {
             if (gmFlagGet(FLAG_NYUNPA_ENLIGHTENED))
             {
@@ -2796,9 +2794,9 @@ Sint32 scInit(void)
             }
         }
         else if (MainRoutineStateWork.entrance
-                     == LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN
+                     == LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN
                  || MainRoutineStateWork.entrance
-                        == LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE)
+                        == LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
             heardHsuTrapped = gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED);
@@ -2845,7 +2843,7 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(14, 11, 1, 1, 14, 10);
             }
             // A crate drawn solid black and translucent over the lattice door
-            // to Feh's house (LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE), which
+            // to Feh's house (LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE), which
             // changes nothing the player sees. XXX (no evidence): what it was
             // for; nothing on screen shows it.
             scPlaceTranslucentBlackActor(304, 24, 224, SPRITE_CRATE);
@@ -2853,7 +2851,7 @@ Sint32 scInit(void)
             fdActorSetAnimation(ACTOR_PUNCHING_STUDENT, ANIM_STUDENT_PUNCHES);
         }
         else if (MainRoutineStateWork.entrance
-                 == LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE)
+                 == LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
             if (!gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED))
@@ -2872,7 +2870,7 @@ Sint32 scInit(void)
         fdQueueMusic(SE_AMBIENT_WATER);
         fdActorGet(ACTOR_FALLS_MONK)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
         if (MainRoutineStateWork.entrance
-                == FUCHIN_TEMPLE_GROUNDS_FROM_FUCHIN_FALLS_CAVE_ENTRANCE
+                == FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE
             && gmFlagGet(FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND)
             && !gmFlagGet(FLAG_FUCHIN_FALLS_MONK_ASKED_ABOUT_TEST))
         {
@@ -3104,7 +3102,7 @@ SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
      -1,
      -1,
      0},
-    {FUCHIN_TEMPLE_GROUNDS_FROM_WORLD_MAP,
+    {FUCHIN_TEMPLE_GROUNDS_WORLD_MAP,
      CONDITION_ALWAYS, 296,
      0, 504,
      FACING_NORTH, 0,
@@ -3113,7 +3111,7 @@ SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
      -1,
      -1,
      0},
-    {FUCHIN_TEMPLE_GROUNDS_FROM_LACQUER_ROOMS_A,
+    {FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A,
      CONDITION_ALWAYS, 296,
      0, 304,
      FACING_SOUTH, 0,
@@ -3122,7 +3120,7 @@ SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
      -1,
      -1,
      0},
-    {FUCHIN_TEMPLE_GROUNDS_FROM_FUCHIN_FALLS_CAVE_ENTRANCE,
+    {FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE,
      CONDITION_ALWAYS, 168,
      0, 360,
      FACING_SOUTH, 0,
@@ -3153,28 +3151,28 @@ SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
      -1,
      -1,
      0},
-    {LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS,
+    {LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS,
      CONDITION_ALWAYS, 168,
      0, 552,
      FACING_NORTH, 0,
      48, 384,
      288, 576,
      0},
-    {LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_XIAN,
+    {LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN,
      CONDITION_ALWAYS, 256,
      0, 264,
      FACING_NORTH, 0,
      48, 80,
      368, 288,
      0},
-    {LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE,
+    {LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE,
      CONDITION_ALWAYS, 472,
      0, 552,
      FACING_NORTH, 0,
      352, 384,
      592, 576,
      0},
-    {LACQUER_ROOMS_A_FEHS_SCHOOL_FROM_HOUSE,
+    {LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE,
      CONDITION_ALWAYS, 304,
      0, 248,
      FACING_SOUTH, 0,
@@ -3186,28 +3184,28 @@ SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
 
 Uint32 FuchinTempleExits[] = {
     SCENE_EXITS(FuchinTempleGrounds),
-    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_TO_WORLD_MAP,
+    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_WORLD_MAP,
                WorldMap,
-               WORLD_MAP_FROM_FUCHIN_TEMPLE_GROUNDS),
-    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_TO_LACQUER_ROOMS_A,
+               WORLD_MAP_FUCHIN_TEMPLE_GROUNDS),
+    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A,
                LacquerRoomsA,
-               LACQUER_ROOMS_A_FROM_FUCHIN_TEMPLE_GROUNDS),
-    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_TO_FUCHIN_FALLS_CAVE_ENTRANCE,
+               LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS),
+    SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE,
                FuchinFallsCaveEntrance,
-               FUCHIN_FALLS_CAVE_ENTRANCE_FROM_FUCHIN_TEMPLE_GROUNDS),
+               FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_TEMPLE_GROUNDS),
     SCENE_EXITS(LacquerRoomsA),
-    SCENE_EXIT(LACQUER_ROOMS_A_TO_FUCHIN_TEMPLE_GROUNDS,
+    SCENE_EXIT(LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS,
                FuchinTempleGrounds,
-               FUCHIN_TEMPLE_GROUNDS_FROM_LACQUER_ROOMS_A),
-    SCENE_EXIT(LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN,
+               FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A),
+    SCENE_EXIT(LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN,
                Xian,
                XIAN_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL),
-    SCENE_EXIT(LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE,
+    SCENE_EXIT(LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE,
                LamaTemple,
-               LAMA_TEMPLE_FROM_LACQUER_ROOMS_A_HAMAS_ROOM),
-    SCENE_EXIT(LACQUER_ROOMS_A_FEHS_SCHOOL_TO_HOUSE,
+               LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM),
+    SCENE_EXIT(LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE,
                LacquerRoomsB,
-               LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL),
+               LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL),
     SCENE_EXITS_END,
 };
 
@@ -3282,7 +3280,7 @@ ACTOR_PLACE FuchinTempleActorPlacementsFromLamaTemple[] = {
 
 CUE FuchinTempleGroundsCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_ROAD, CONDITION_ALWAYS,
-      FUCHIN_TEMPLE_GROUNDS_TO_WORLD_MAP },
+      FUCHIN_TEMPLE_GROUNDS_WORLD_MAP },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_DOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinTempleEnterTemple) },
     { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_GROTTO, CONDITION_ALWAYS,
@@ -3359,7 +3357,7 @@ CUE FuchinTempleCues[] = {
     { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_DOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinTempleLeaveTemple) },
     { CUE_EXIT, METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR, CONDITION_ALWAYS,
-      LACQUER_ROOMS_A_FEHS_SCHOOL_TO_XIAN },
+      LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FEHS_SCHOOL_HOUSE_DOOR,
       CONDITION_ALWAYS, SCRIPT_REF(scFuchinTempleOpenLockedDoor) },
     { CUE_TALK, ACTOR_NYUNPA, IF_FLAG_SET(FLAG_NYUNPA_ENLIGHTENED), MSGNO(MsgFuchinTemple) },
@@ -3545,7 +3543,7 @@ CUE FuchinTempleCues[] = {
 
 CUE FuchinTempleCuesFromLamaTemple[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_HAMAS_ROOM_SOUTH_DOOR, CONDITION_ALWAYS,
-      LACQUER_ROOMS_A_HAMAS_ROOM_TO_LAMA_TEMPLE },
+      LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE },
     { CUE_TALK, ACTOR_HAMAS_BOY_MONK, CONDITION_ALWAYS,
       MSGNO(MsgFuchinTempleMasterHamaIsMeditatingAskingFor) },
     { CUE_TALK, ACTOR_HAMA, CONDITION_ALWAYS,

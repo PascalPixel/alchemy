@@ -19,7 +19,7 @@
 // leader with it.
 //
 // The way on is into Tret himself. The region at his foot is
-// KOLIMA_FOREST_TREE_TO_TREE_ROOMS, into the Tret Tree (SceneIdTreeRooms).
+// KOLIMA_FOREST_TREE_TREE_ROOMS, into the Tret Tree (SceneIdTreeRooms).
 // There the party defeats the evil within him (FLAG_TRET_DEFEATED, set there)
 // and finds him too weak to save Kolima.
 //
@@ -48,8 +48,8 @@
 // Tret speaks.
 //
 // Retreat from here always leads back to the forest's way in
-// (SceneIdKolimaForestEntrance, KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP). The way
-// back, KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE, leads to the Floodgate
+// (SceneIdKolimaForestEntrance, KOLIMA_FOREST_ENTRANCE_WORLD_MAP). The way
+// back, KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE, leads to the Floodgate
 // Switch's scene (SceneIdKolimaForestFloodgate).
 
 #include "ability_ids.h"
@@ -887,9 +887,8 @@ Sint32 scInit(void)
     fdActorSetSpriteColorById(ACTOR_TRETS_WRATHFUL_SIDE, SPRITE_COLOR_HIDDEN);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    MainRoutineStateWork.retreatScene = SCENE_KOLIMA_FOREST_ENTRANCE;
-    MainRoutineStateWork.retreatEntrance =
-        KOLIMA_FOREST_ENTRANCE_FROM_WORLD_MAP;
+    MainRoutineStateWork.retreatScene    = SCENE_KOLIMA_FOREST_ENTRANCE;
+    MainRoutineStateWork.retreatEntrance = KOLIMA_FOREST_ENTRANCE_WORLD_MAP;
     if (!gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED))
         scKolimaPaletteCurse(TREE_CURSE_DIVISOR);
     fdActorGet(ACTOR_TRET)->radius            = 6;
@@ -1223,23 +1222,23 @@ Sint32 KolimaForestTreeReturnToPartyActions[] = {
 // clang-format off
 SCENE_ENTRANCE KolimaForestTreeEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
-    {KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS,
+    {KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS,
      136, 0, 424, FACING_NORTH, 0, 0, 0, 512, 448, 0},
-    {KOLIMA_FOREST_TREE_FROM_TREE_ROOMS, CONDITION_ALWAYS,
+    {KOLIMA_FOREST_TREE_TREE_ROOMS, CONDITION_ALWAYS,
      328, 16, 200, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_EXIT_REGION KolimaForestTreeRegions[] = {
-    {320, 88, 176, 336, 104, 192, -1, KOLIMA_FOREST_TREE_TO_TREE_ROOMS},
+    {320, 88, 176, 336, 104, 192, -1, KOLIMA_FOREST_TREE_TREE_ROOMS},
     {-1, 0, 0, 0, 0, 0, 0, 0},
 };
 
 Uint32 KolimaForestTreeExits[] = {
     SCENE_EXITS(KolimaForestTree),
-    SCENE_EXIT(KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE, KolimaForestFloodgate,
-               KOLIMA_FOREST_FLOODGATE_FROM_KOLIMA_FOREST_TREE),
-    SCENE_EXIT(KOLIMA_FOREST_TREE_TO_TREE_ROOMS, TreeRooms, TREE_ROOMS_FROM_KOLIMA_FOREST_TREE),
+    SCENE_EXIT(KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE, KolimaForestFloodgate,
+               KOLIMA_FOREST_FLOODGATE_KOLIMA_FOREST_TREE),
+    SCENE_EXIT(KOLIMA_FOREST_TREE_TREE_ROOMS, TreeRooms, TREE_ROOMS_KOLIMA_FOREST_TREE),
     SCENE_EXITS_END,
 };
 
@@ -1268,7 +1267,7 @@ ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
 };
 
 CUE KolimaForestTreeCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_FOREST_TREE_TO_KOLIMA_FOREST_FLOODGATE },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE },
     { USE_ITEM_ON_ACTOR(ITEM_HERMES_WATER), ACTOR_TRET_STAND_IN, FLAG_KOLIMA_CURSE_LIFTED,
       SCRIPT_REF(scKolimaForestTreeUseHermesWater) },
     { CUE_TALK, ACTOR_LAUREL_STAND_IN, CONDITION_ALWAYS,

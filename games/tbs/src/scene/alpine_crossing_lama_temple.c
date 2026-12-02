@@ -27,7 +27,7 @@
 // (LAMA_TEMPLE_AFTER_DEFEAT).
 //
 // The temple's sliding door (scLamaTempleEnterHamasRoom) leads into Hama's
-// room, in LacquerRoomsA (LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE, in
+// room, in LacquerRoomsA (LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE, in
 // fuchin_temple.c), where she teaches Ivan Reveal and Feizhi brings word that
 // Hsu is trapped (FLAG_XIAN_HEARD_HSU_TRAPPED). Coming back out, the area name
 // is not shown again. East of the waterfall, writing on the cliff hints at
@@ -48,7 +48,7 @@
 // her door (scLamaTempleRunHamasFarewell).
 //
 // If the party comes back by the road from the north instead
-// (ALPINE_CROSSING_FROM_WORLD_MAP_NORTH), Hsu has been freed without them
+// (ALPINE_CROSSING_WORLD_MAP_NORTH), Hsu has been freed without them
 // (FLAG_HSU_RESCUED_WITHOUT_PARTY, which lamakan_desert.c can set too), and
 // Hama and Feizhi are gone. Either way, once he is free the rockslide has been
 // cleared and two workers from Xian stand by the open road.
@@ -308,7 +308,7 @@ static void scLamaTempleEnterHamasRoom(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(LAMA_TEMPLE_TO_LACQUER_ROOMS_A_HAMAS_ROOM);
+    syImportScriptSetExitRequest(LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM);
 }
 
 // Hama thanks the party in front of her temple door once they have freed Hsu,
@@ -1010,7 +1010,7 @@ Sint32 scInit(void)
             fdActorFaceDirection(ACTOR_CHI_MONK, FACING_EAST, 0);
         }
         entrance = MainRoutineStateWork.entrance;
-        if (entrance == LAMA_TEMPLE_FROM_LACQUER_ROOMS_A_HAMAS_ROOM)
+        if (entrance == LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
         }
@@ -1036,9 +1036,9 @@ Sint32 scInit(void)
             scAlpineCrossingGrowSprout();
         }
         if (MainRoutineStateWork.entrance
-                == ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_WEST
+                == ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_WEST
             || MainRoutineStateWork.entrance
-                   == ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_EAST)
+                   == ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_EAST)
         {
             gmFlagClear(FLAG_SHOW_AREA_NAME);
         }
@@ -1055,8 +1055,7 @@ Sint32 scInit(void)
         // freed Hsu: he has been freed without it and the boulder is gone.
         if (!fdScriptGetFlag(FLAG_HSU_RESCUED)
             && gmFlagGet(FLAG_XIAN_HEARD_HSU_TRAPPED)
-            && MainRoutineStateWork.entrance
-                   == ALPINE_CROSSING_FROM_WORLD_MAP_NORTH)
+            && MainRoutineStateWork.entrance == ALPINE_CROSSING_WORLD_MAP_NORTH)
         {
             fdActorSetPos(ACTOR_BOULDER, 0, 0);
             gmFlagSet(FLAG_HSU_RESCUED);
@@ -1096,7 +1095,7 @@ Sint32 scInit(void)
             fdActorGet(ACTOR_HSU)->scaleX = -toFIXED(1);
         }
         if (MainRoutineStateWork.entrance
-                == ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_EAST
+                == ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_EAST
             && !gmFlagGet(FLAG_HAMA_REACHED_HSU)
             && !gmFlagGet(FLAG_KEEP_PARTY_POSITION)
             && !gmFlagGet(FLAG_HSU_RESCUED))
@@ -1186,7 +1185,7 @@ SCENE_ENTRANCE LamaTempleEntrances[] = {
      -1,
      -1,
      0},
-    {LAMA_TEMPLE_FROM_WORLD_MAP,
+    {LAMA_TEMPLE_WORLD_MAP,
      CONDITION_ALWAYS, 216,
      0, 520,
      FACING_NORTH, 0,
@@ -1195,7 +1194,7 @@ SCENE_ENTRANCE LamaTempleEntrances[] = {
      -1,
      -1,
      0},
-    {LAMA_TEMPLE_FROM_LACQUER_ROOMS_A_HAMAS_ROOM,
+    {LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM,
      CONDITION_ALWAYS, 136,
      0, 168,
      FACING_SOUTH, 0,
@@ -1235,35 +1234,35 @@ SCENE_ENTRANCE AlpineCrossingEntrances[] = {
      -1,
      -1,
      0},
-    {ALPINE_CROSSING_FROM_WORLD_MAP_EAST,
+    {ALPINE_CROSSING_WORLD_MAP_EAST,
      CONDITION_ALWAYS, 496,
      0, 216,
      FACING_WEST, 0,
      16, 32,
      520, 416,
      0},
-    {ALPINE_CROSSING_FROM_WORLD_MAP_NORTH,
+    {ALPINE_CROSSING_WORLD_MAP_NORTH,
      CONDITION_ALWAYS, 384,
      0, 72,
      FACING_SOUTH, 0,
      16, 32,
      520, 416,
      0},
-    {ALPINE_CROSSING_FROM_WORLD_MAP_WEST,
+    {ALPINE_CROSSING_WORLD_MAP_WEST,
      CONDITION_ALWAYS, 40,
      0, 280,
      FACING_EAST, 0,
      16, 32,
      520, 416,
      0},
-    {ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_WEST,
+    {ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_WEST,
      CONDITION_ALWAYS, 88,
      0, 248,
      FACING_SOUTH, 0,
      16, 32,
      520, 416,
      0},
-    {ALPINE_CROSSING_FROM_ALTIN_PEAK_SOUTH_ENTRANCE_EAST,
+    {ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_EAST,
      CONDITION_ALWAYS, 216,
      0, 248,
      FACING_SOUTH, 0,
@@ -1275,26 +1274,26 @@ SCENE_ENTRANCE AlpineCrossingEntrances[] = {
 
 Uint32 AlpineCrossingLamaTempleExits[] = {
     SCENE_EXITS(LamaTemple),
-    SCENE_EXIT(LAMA_TEMPLE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_LAMA_TEMPLE),
-    SCENE_EXIT(LAMA_TEMPLE_TO_LACQUER_ROOMS_A_HAMAS_ROOM,
+    SCENE_EXIT(LAMA_TEMPLE_WORLD_MAP, WorldMap, WORLD_MAP_LAMA_TEMPLE),
+    SCENE_EXIT(LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM,
                LacquerRoomsA,
-               LACQUER_ROOMS_A_HAMAS_ROOM_FROM_LAMA_TEMPLE),
+               LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE),
     SCENE_EXITS(AlpineCrossing),
-    SCENE_EXIT(ALPINE_CROSSING_TO_WORLD_MAP_EAST,
+    SCENE_EXIT(ALPINE_CROSSING_WORLD_MAP_EAST,
                WorldMap,
-               WORLD_MAP_FROM_ALPINE_CROSSING_EAST),
-    SCENE_EXIT(ALPINE_CROSSING_TO_WORLD_MAP_NORTH,
+               WORLD_MAP_ALPINE_CROSSING_EAST),
+    SCENE_EXIT(ALPINE_CROSSING_WORLD_MAP_NORTH,
                WorldMap,
-               WORLD_MAP_FROM_ALPINE_CROSSING_NORTH),
-    SCENE_EXIT(ALPINE_CROSSING_TO_WORLD_MAP_WEST,
+               WORLD_MAP_ALPINE_CROSSING_NORTH),
+    SCENE_EXIT(ALPINE_CROSSING_WORLD_MAP_WEST,
                WorldMap,
-               WORLD_MAP_FROM_ALPINE_CROSSING_WEST),
-    SCENE_EXIT(ALPINE_CROSSING_TO_ALTIN_PEAK_SOUTH_ENTRANCE_WEST,
+               WORLD_MAP_ALPINE_CROSSING_WEST),
+    SCENE_EXIT(ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_WEST,
                AltinPeakSouthEntrance,
-               ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_WEST),
-    SCENE_EXIT(ALPINE_CROSSING_TO_ALTIN_PEAK_SOUTH_ENTRANCE_EAST,
+               ALTIN_PEAK_SOUTH_ENTRANCE_ALPINE_CROSSING_WEST),
+    SCENE_EXIT(ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_EAST,
                AltinPeakSouthEntrance,
-               ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALPINE_CROSSING_EAST),
+               ALTIN_PEAK_SOUTH_ENTRANCE_ALPINE_CROSSING_EAST),
     SCENE_EXIT(ALPINE_CROSSING_TO_LAMA_TEMPLE,
                LamaTemple,
                LAMA_TEMPLE_FROM_ALPINE_CROSSING),
@@ -1352,7 +1351,7 @@ ACTOR_PLACE AlpineCrossingActorPlacements[] = {
 
 CUE LamaTempleCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_LAMA_TEMPLE_SOUTH_ROAD,
-      CONDITION_ALWAYS, LAMA_TEMPLE_TO_WORLD_MAP },
+      CONDITION_ALWAYS, LAMA_TEMPLE_WORLD_MAP },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_LAMA_TEMPLE_DOOR,
       CONDITION_ALWAYS, SCRIPT_REF(scLamaTempleEnterHamasRoom) },
     { CUE_TALK, ACTOR_GREETING_MONK,
@@ -1418,15 +1417,15 @@ CUE LamaTempleCues[] = {
 
 CUE AlpineCrossingCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_EAST_ROAD,
-      CONDITION_ALWAYS, ALPINE_CROSSING_TO_WORLD_MAP_EAST },
+      CONDITION_ALWAYS, ALPINE_CROSSING_WORLD_MAP_EAST },
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_NORTH_ROAD,
-      CONDITION_ALWAYS, ALPINE_CROSSING_TO_WORLD_MAP_NORTH },
+      CONDITION_ALWAYS, ALPINE_CROSSING_WORLD_MAP_NORTH },
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_WEST_ROAD,
-      CONDITION_ALWAYS, ALPINE_CROSSING_TO_WORLD_MAP_WEST },
+      CONDITION_ALWAYS, ALPINE_CROSSING_WORLD_MAP_WEST },
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_WEST_CAVE_MOUTH,
-      CONDITION_ALWAYS, ALPINE_CROSSING_TO_ALTIN_PEAK_SOUTH_ENTRANCE_WEST },
+      CONDITION_ALWAYS, ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_WEST },
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_EAST_CAVE_MOUTH,
-      CONDITION_ALWAYS, ALPINE_CROSSING_TO_ALTIN_PEAK_SOUTH_ENTRANCE_EAST },
+      CONDITION_ALWAYS, ALPINE_CROSSING_ALTIN_PEAK_SOUTH_ENTRANCE_EAST },
     { CUE_STEP, METATILE_BEHAVIOR_ALPINE_CROSSING_FEIZHI_ARRIVAL,
       FLAG_FEIZHI_SAW_ROCKSLIDE, SCRIPT_REF(scAlpineCrossingFeizhiArrives) },
     { CUE_TALK, ACTOR_FEIZHI,

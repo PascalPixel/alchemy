@@ -763,7 +763,7 @@ static void scValeApproachMtAleph(void)
 static void scValeExitToValeKradensCottageNorth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(VALE_TO_VALE_KRADENS_COTTAGE_NORTH);
+    syImportScriptSetExitRequest(VALE_VALE_KRADENS_COTTAGE_NORTH);
 }
 
 // Walking out of Vale by the southern of its two ways west, where the puppies
@@ -772,7 +772,7 @@ static void scValeExitToValeKradensCottageNorth(void)
 static void scValeExitToValeKradensCottageSouth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(VALE_TO_VALE_KRADENS_COTTAGE_SOUTH);
+    syImportScriptSetExitRequest(VALE_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
 // Walking out of Vale by the path at its east edge in the south, metatiles (29,
@@ -861,7 +861,7 @@ static void scValeEnterJennasGrandparentsHouse(void)
 // of seeing the world.
 //
 // The room is the one cottage_rooms_a.c enters from
-// COTTAGE_ROOMS_A_FROM_VALE_WEST, after its place on that map.
+// COTTAGE_ROOMS_A_VALE_WEST, after its place on that map.
 static void scValeEnterCottageRoomsAWest(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
@@ -878,7 +878,7 @@ static void scValeEnterCottageRoomsAWest(void)
 // scValeSearchTheLockedDoor instead. vale_prologue.c keeps the same unused door
 // on the stormy night (scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor),
 // but there it leads into the house south of Jenna's grandparents'
-// (COTTAGE_ROOMS_A_FROM_VALE_WEST), not into theirs.
+// (COTTAGE_ROOMS_A_VALE_WEST), not into theirs.
 static void scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor(void)
 {
     sySoundPlay(SE_DOOR_OPEN);
@@ -3955,9 +3955,9 @@ SCENE_ENTRANCE ValeEntrances[] = {
     { 0, CONDITION_ALWAYS, 167, 0, 1281, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_FROM_SANCTUM, CONDITION_ALWAYS, 256, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_FROM_SOL_ENTRANCE, CONDITION_ALWAYS, 113, 0, 303, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
-    { VALE_FROM_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+    { VALE_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
         38, 0, 636, FACING_EAST, 0, -1, -1, -1, -1, 0 },
-    { VALE_FROM_VALE_KRADENS_COTTAGE_SOUTH, CONDITION_ALWAYS,
+    { VALE_VALE_KRADENS_COTTAGE_SOUTH, CONDITION_ALWAYS,
         29, 0, 792, FACING_EAST, 0, -1, -1, -1, -1, 0 },
     { VALE_FROM_VALE_PLAZA, CONDITION_ALWAYS, 458, 0, 1393, FACING_WEST, 0, -1, -1, -1, -1, 0 },
     { VALE_FROM_COTTAGE_ROOMS_A_EAST, CONDITION_ALWAYS,
@@ -3979,23 +3979,23 @@ SCENE_ENTRANCE ValeEntrances[] = {
 
 Uint32 ValeExits[] = {
     SCENE_EXITS(Vale),
-    SCENE_EXIT(VALE_TO_SOL_ENTRANCE, SolEntrance, SOL_ENTRANCE_FROM_VALE),
-    SCENE_EXIT(VALE_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_FROM_VALE),
-    SCENE_EXIT(VALE_TO_VALE_KRADENS_COTTAGE_NORTH,
+    SCENE_EXIT(VALE_TO_SOL_ENTRANCE, SolEntrance, SOL_ENTRANCE_VALE),
+    SCENE_EXIT(VALE_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_VALE),
+    SCENE_EXIT(VALE_VALE_KRADENS_COTTAGE_NORTH,
                ValeKradensCottage,
-               VALE_KRADENS_COTTAGE_FROM_VALE_NORTH),
-    SCENE_EXIT(VALE_TO_VALE_KRADENS_COTTAGE_SOUTH,
+               VALE_KRADENS_COTTAGE_VALE_NORTH),
+    SCENE_EXIT(VALE_VALE_KRADENS_COTTAGE_SOUTH,
                ValeKradensCottage,
-               VALE_KRADENS_COTTAGE_FROM_VALE_SOUTH),
-    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_EAST, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_EAST),
-    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_SOUTH, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_SOUTH),
-    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_B, CottageRoomsB, COTTAGE_ROOMS_B_FROM_VALE),
-    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_NORTH),
-    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_WEST, CottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_WEST),
+               VALE_KRADENS_COTTAGE_VALE_SOUTH),
+    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_EAST, CottageRoomsA, COTTAGE_ROOMS_A_VALE_EAST),
+    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_SOUTH, CottageRoomsA, COTTAGE_ROOMS_A_VALE_SOUTH),
+    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_B, CottageRoomsB, COTTAGE_ROOMS_B_VALE),
+    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_VALE_NORTH),
+    SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_WEST, CottageRoomsA, COTTAGE_ROOMS_A_VALE_WEST),
     SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH_WEST_BANK_DOOR,
                CottageRoomsA,
-               COTTAGE_ROOMS_A_FROM_VALE_NORTH),
-    SCENE_EXIT(VALE_TO_SANCTUM, Sanctum, SANCTUM_FROM_VALE),
+               COTTAGE_ROOMS_A_VALE_NORTH),
+    SCENE_EXIT(VALE_TO_SANCTUM, Sanctum, SANCTUM_VALE),
     SCENE_EXIT(VALE_TO_ROOF_MENDED, Vale, VALE_FROM_ROOF_MENDED),
     SCENE_EXITS_END,
 };

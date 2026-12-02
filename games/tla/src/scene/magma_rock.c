@@ -1499,7 +1499,7 @@ DEFINE_BURST_CRACKED_PILLAR(MagmaRockBurstCrackedPillarE,
                             FLAG_CRACKED_PILLAR_E_BURST)
 
 // Nothing visible happens when Felix, come out of the Ember Stone's room
-// (MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_INSIDE_EMBER_STONE), takes his first
+// (MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_INSIDE_EMBER_STONE), takes his first
 // step of his own in the cave mouth above the entrance's cracked pillars
 // (metatile (16, 28)). He arrives standing in the mouth facing out, and the
 // game's placing him there only sets FLAG_CAVE_DOOR_USED
@@ -1531,7 +1531,7 @@ void scMagmaRockEnterCave(void)
         scFieldScriptWait(5);
         fdScriptPlaySound(SE_MAP_EXIT);
         scFieldScriptSetExitRequest(
-            MAGMA_ROCK_ENTRANCE_TO_MAGMA_ROCK_INSIDE_EMBER_STONE);
+            MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_INSIDE_EMBER_STONE);
         scMagmaRockEndScript();
     }
     fdScriptSetFlag(FLAG_CAVE_DOOR_USED);
@@ -1925,7 +1925,7 @@ const CUE *scGetCues(void)
 void fdEffectAdvanceMotion();
 
 // Felix arrives on the cliff's high east level by dropping from the top
-// (MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_A): he falls in from 130 pixels
+// (MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_A): he falls in from 130 pixels
 // up, lands with a thump in a ring of dust and leans back.
 void scMagmaRockDropLeaderFromSummit(void)
 {
@@ -2095,7 +2095,7 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     state                  = &MainRoutineStateWork;
     state->retreatScene    = SCENE_MAGMA_ROCK_ENTRANCE;
-    state->retreatEntrance = MAGMA_ROCK_ENTRANCE_FROM_WORLD_MAP;
+    state->retreatEntrance = MAGMA_ROCK_ENTRANCE_WORLD_MAP;
     scene                  = state->next;
     if (scene == SCENE_MAGMA_ROCK_ENTRANCE)
     {
@@ -2128,8 +2128,8 @@ Sint32 scInit(void)
         scMagmaRockRebuildFlameParts(ACTOR_ENTRANCE_STATUE_CAP);
         switch (state->entrance)
         {
-            case MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_CLIFF_WEST:
-            case MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_CLIFF_EAST:
+            case MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_WEST:
+            case MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_EAST:
                 offset = toFIXED(16);
                 goto move;
         }
@@ -2228,11 +2228,11 @@ Sint32 scInit(void)
                 scMagmaRockRebuildFlameParts(ACTOR_HIGH_EAST_STATUE_CAP_A);
                 scMagmaRockRebuildFlameParts(ACTOR_HIGH_EAST_STATUE_CAP_B);
                 id = *entrance;
-                if (id == MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_WEST)
+                if (id == MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_WEST)
                 {
                     scLeaderLift(toFIXED(288));
                 }
-                else if (id == MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_A)
+                else if (id == MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_A)
                 {
                     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                         scMagmaRockDropLeaderFromSummit();
@@ -2246,7 +2246,7 @@ Sint32 scInit(void)
                     }
                     scLeaderLift(toFIXED(-48));
                 }
-                else if (id == MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_B)
+                else if (id == MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_B)
                 {
                     offset = toFIXED(104);
                     goto move;
@@ -2320,10 +2320,9 @@ Sint32 scInit(void)
                 {
                     scLeaderLift(toFIXED(48));
                 }
-                else if (
-                    *entrance == MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_ENTRANCE_WEST
-                    || *entrance
-                           == MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_ENTRANCE_EAST)
+                else if (*entrance == MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_WEST
+                         || *entrance
+                                == MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_EAST)
                 {
                     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                     {
@@ -2354,7 +2353,7 @@ Sint32 scInit(void)
         fdActorGetById(*summitLeaderId)->priorityFlags |=
             ACTOR_PRIORITY_IGNORES_RISES;
         scMagmaRockInsideRaiseActorMetatiles(MagmaRockSummitStatues);
-        if (state->entrance <= MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_CLIFF_EAST_B)
+        if (state->entrance <= MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_EAST_B)
         {
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
             {
@@ -2886,8 +2885,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The exit regions of the entrance.
 SCENE_REGION MagmaRockRegions[] = {
-    {240, 328, 352, 256, 344, 368, CONDITION_ALWAYS, MAGMA_ROCK_ENTRANCE_TO_MAGMA_ROCK_CLIFF_WEST},
-    {448, 328, 352, 464, 344, 368, CONDITION_ALWAYS, MAGMA_ROCK_ENTRANCE_TO_MAGMA_ROCK_CLIFF_EAST},
+    {240, 328, 352, 256, 344, 368, CONDITION_ALWAYS, MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_WEST},
+    {448, 328, 352, 464, 344, 368, CONDITION_ALWAYS, MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_EAST},
     {SCENE_TABLE_END},
 };
 
@@ -2895,23 +2894,23 @@ SCENE_REGION MagmaRockRegions[] = {
 SCENE_REGION MagmaRockCliffRegions[] = {
     {272, 56, 576, 288, 72, 592, CONDITION_ALWAYS, EXIT_HIGH_WEST_DOWN_A},
     {352, 40, 560, 368, 56, 576, CONDITION_ALWAYS, EXIT_HIGH_WEST_DOWN_B},
-    {752, 512, 536, 768, 528, 552, CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_SUMMIT_WEST},
+    {752, 512, 536, 768, 528, 552, CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_WEST},
     {784, 80, 592, 800, 96, 608, CONDITION_ALWAYS, EXIT_HIGH_EAST_DOWN},
-    {896, 512, 528, 912, 528, 544, CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_SUMMIT_EAST_B},
+    {896, 512, 528, 912, 528, 544, CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_B},
     {272, 48, 576, 288, 64, 592, CONDITION_ALWAYS, EXIT_LOW_WEST_UP_A},
     {352, 32, 560, 368, 48, 576, CONDITION_ALWAYS, EXIT_LOW_WEST_UP_B},
     {784, 56, 592, 800, 72, 608, CONDITION_ALWAYS, EXIT_LOW_EAST_UP},
     {752, -344, 672, 768, -328, 688,
-     CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_ENTRANCE_WEST},
+     CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_WEST},
     {976, -344, 672, 992, -328, 688,
-     CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_ENTRANCE_EAST},
+     CONDITION_ALWAYS, MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_EAST},
     {SCENE_TABLE_END},
 };
 
 // The exit regions of the top.
 SCENE_REGION MagmaRockSummitRegions[] = {
-    {240, -56, 448, 256, -40, 464, CONDITION_ALWAYS, MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_CLIFF_WEST},
-    {384, -56, 448, 400, -40, 464, CONDITION_ALWAYS, MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_CLIFF_EAST_B},
+    {240, -56, 448, 256, -40, 464, CONDITION_ALWAYS, MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_WEST},
+    {384, -56, 448, 400, -40, 464, CONDITION_ALWAYS, MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_EAST_B},
     {416, -128, 448, 432, -112, 464,
      CONDITION_ALWAYS, MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_CLIFF_EAST_A},
     {SCENE_TABLE_END},
@@ -2919,31 +2918,31 @@ SCENE_REGION MagmaRockSummitRegions[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(MagmaRockEntrance),
-    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_MAGMA_ROCK_ENTRANCE),
-    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_TO_MAGMA_ROCK_INSIDE_EMBER_STONE,
+    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_WORLD_MAP, WorldMap, WORLD_MAP_MAGMA_ROCK_ENTRANCE),
+    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_INSIDE_EMBER_STONE,
                MagmaRockInsideEmberStone,
-               MAGMA_ROCK_INSIDE_EMBER_STONE_FROM_MAGMA_ROCK_ENTRANCE),
-    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_TO_MAGMA_ROCK_CLIFF_WEST,
+               MAGMA_ROCK_INSIDE_EMBER_STONE_MAGMA_ROCK_ENTRANCE),
+    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_WEST,
                MagmaRockCliff,
-               MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_ENTRANCE_WEST),
-    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_TO_MAGMA_ROCK_CLIFF_EAST,
+               MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_WEST),
+    SCENE_EXIT(MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_EAST,
                MagmaRockCliff,
-               MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_ENTRANCE_EAST),
+               MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_EAST),
     SCENE_EXITS(MagmaRockCliff),
     SCENE_EXIT(EXIT_HIGH_WEST_DOWN_A, MagmaRockCliff, ENTRANCE_LOW_WEST_FROM_ABOVE_A),
     SCENE_EXIT(EXIT_HIGH_WEST_DOWN_B, MagmaRockCliff, ENTRANCE_LOW_WEST_FROM_ABOVE_B),
     SCENE_EXIT(EXIT_HIGH_WEST_TO_HIGH_EAST, MagmaRockCliff, ENTRANCE_HIGH_EAST_FROM_HIGH_WEST),
     SCENE_EXIT(EXIT_HIGH_EAST_TO_HIGH_WEST, MagmaRockCliff, ENTRANCE_HIGH_WEST_FROM_HIGH_EAST),
-    SCENE_EXIT(MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_SUMMIT_WEST,
+    SCENE_EXIT(MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_WEST,
                MagmaRockSummit,
-               MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_CLIFF_WEST),
-    SCENE_EXIT(MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_SUMMIT_EAST_A,
+               MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_WEST),
+    SCENE_EXIT(MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_A,
                MagmaRockSummit,
-               MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_CLIFF_EAST_B),
+               MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_EAST_B),
     SCENE_EXIT(EXIT_HIGH_EAST_DOWN, MagmaRockCliff, ENTRANCE_LOW_EAST_FROM_ABOVE),
-    SCENE_EXIT(MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_SUMMIT_EAST_B,
+    SCENE_EXIT(MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_B,
                MagmaRockSummit,
-               MAGMA_ROCK_SUMMIT_FROM_MAGMA_ROCK_CLIFF_EAST_B),
+               MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_EAST_B),
     SCENE_EXIT(EXIT_LOW_WEST_UP_A, MagmaRockCliff, ENTRANCE_HIGH_WEST_FROM_BELOW_A),
     SCENE_EXIT(EXIT_LOW_WEST_UP_B, MagmaRockCliff, ENTRANCE_HIGH_WEST_FROM_BELOW_B),
     SCENE_EXIT(EXIT_LOW_WEST_TO_LOW_EAST_A, MagmaRockCliff, ENTRANCE_LOW_EAST_FROM_LOW_WEST_A),
@@ -2951,25 +2950,25 @@ Uint32 SceneExits[] = {
     SCENE_EXIT(EXIT_LOW_EAST_TO_LOW_WEST_A, MagmaRockCliff, ENTRANCE_LOW_WEST_FROM_LOW_EAST_A),
     SCENE_EXIT(EXIT_LOW_EAST_UP, MagmaRockCliff, ENTRANCE_HIGH_EAST_FROM_BELOW),
     SCENE_EXIT(EXIT_LOW_EAST_TO_LOW_WEST_B, MagmaRockCliff, ENTRANCE_LOW_WEST_FROM_LOW_EAST_B),
-    SCENE_EXIT(MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_ENTRANCE_WEST,
+    SCENE_EXIT(MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_WEST,
                MagmaRockEntrance,
-               MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_CLIFF_WEST),
-    SCENE_EXIT(MAGMA_ROCK_CLIFF_TO_MAGMA_ROCK_ENTRANCE_EAST,
+               MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_WEST),
+    SCENE_EXIT(MAGMA_ROCK_CLIFF_MAGMA_ROCK_ENTRANCE_EAST,
                MagmaRockEntrance,
-               MAGMA_ROCK_ENTRANCE_FROM_MAGMA_ROCK_CLIFF_EAST),
+               MAGMA_ROCK_ENTRANCE_MAGMA_ROCK_CLIFF_EAST),
     SCENE_EXITS(MagmaRockSummit),
-    SCENE_EXIT(MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_CLIFF_WEST,
+    SCENE_EXIT(MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_WEST,
                MagmaRockCliff,
-               MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_WEST),
-    SCENE_EXIT(MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_CLIFF_EAST_B,
+               MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_WEST),
+    SCENE_EXIT(MAGMA_ROCK_SUMMIT_MAGMA_ROCK_CLIFF_EAST_B,
                MagmaRockCliff,
-               MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_B),
-    SCENE_EXIT(MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_INSIDE_ENTRANCE,
+               MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_B),
+    SCENE_EXIT(MAGMA_ROCK_SUMMIT_MAGMA_ROCK_INSIDE_ENTRANCE,
                MagmaRockInsideEntrance,
-               MAGMA_ROCK_INSIDE_ENTRANCE_FROM_MAGMA_ROCK_SUMMIT),
+               MAGMA_ROCK_INSIDE_ENTRANCE_MAGMA_ROCK_SUMMIT),
     SCENE_EXIT(MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_CLIFF_EAST_A,
                MagmaRockCliff,
-               MAGMA_ROCK_CLIFF_FROM_MAGMA_ROCK_SUMMIT_EAST_A),
+               MAGMA_ROCK_CLIFF_MAGMA_ROCK_SUMMIT_EAST_A),
     SCENE_EXITS_END,
 };
 
@@ -3121,8 +3120,8 @@ ACTOR_PLACE MagmaRockSummitPlacements[] = {
 // The cues of the entrance.
 CUE MagmaRockCues[] = {
     {CUE_EXIT,
-     MAGMA_ROCK_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS,
-     MAGMA_ROCK_ENTRANCE_TO_WORLD_MAP},
+     MAGMA_ROCK_ENTRANCE_WORLD_MAP, CONDITION_ALWAYS,
+     MAGMA_ROCK_ENTRANCE_WORLD_MAP},
     {STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK | FACING_NORTH,
      METATILE_BEHAVIOR_MAGMA_ROCK_CAVE_DOOR, FLAG_CAVE_DOOR_USED,
      SCRIPT_REF(scMagmaRockEnterCave)},
@@ -3399,8 +3398,8 @@ CUE MagmaRockCliffLowEastCues[] = {
 // The cues of the top.
 CUE MagmaRockSummitCues[] = {
     {CUE_EXIT,
-     MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
-     MAGMA_ROCK_SUMMIT_TO_MAGMA_ROCK_INSIDE_ENTRANCE},
+     MAGMA_ROCK_SUMMIT_MAGMA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
+     MAGMA_ROCK_SUMMIT_MAGMA_ROCK_INSIDE_ENTRANCE},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_FIRST),
      METATILE_BEHAVIOR_MAGMA_ROCK_SUMMIT_STATUE, CONDITION_ALWAYS,
      SCRIPT_REF(scMagmaRockResolveBeforeBurst)},

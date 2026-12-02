@@ -344,7 +344,7 @@ void scAncientLemuriaHeadForTheDock(void)
         || syGameFlagGet(FLAG_MET_KING_HYDROS))
     {
         sySoundPlay(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(ANCIENT_LEMURIA_TO_LEMURIA_DOCK_EAST_A);
+        syImportScriptSetExitRequest(ANCIENT_LEMURIA_LEMURIA_DOCK_EAST_A);
     }
     else
     {
@@ -464,9 +464,9 @@ Sint32 scPrepareMap(void)
 
     if (entrance == ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY)
         syGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
-    else if (entrance == ANCIENT_LEMURIA_FROM_LEMURIA_DOCK_EAST_A)
+    else if (entrance == ANCIENT_LEMURIA_LEMURIA_DOCK_EAST_A)
         syGameFlagClear(FLAG_LEMURIA_OTHER_WAY_IN);
-    else if (entrance == ANCIENT_LEMURIA_FROM_LEMURIA)
+    else if (entrance == ANCIENT_LEMURIA_LEMURIA)
         syGameFlagClear(FLAG_LEMURIA_OTHER_WAY_IN);
     else if (entrance == ANCIENT_LEMURIA_AT_SOUTHEAST_CORNER)
         syGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
@@ -1076,13 +1076,13 @@ Uint32 SceneExits[] = {
                       AncientLemuria,
                       ANCIENT_LEMURIA_AT_SOUTHEAST_CORNER,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_TO_LEMURIA_DOCK_EAST_A,
+    SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_LEMURIA_DOCK_EAST_A,
                       LemuriaDock,
-                      LEMURIA_DOCK_FROM_ANCIENT_LEMURIA_EAST_A,
+                      LEMURIA_DOCK_ANCIENT_LEMURIA_EAST_A,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_TO_LEMURIA,
+    SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_LEMURIA,
                       Lemuria,
-                      LEMURIA_FROM_ANCIENT_LEMURIA,
+                      LEMURIA_ANCIENT_LEMURIA,
                       EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(ANCIENT_LEMURIA_TO_NORTHEAST_GATEWAY,
                       AncientLemuria,
@@ -1156,7 +1156,7 @@ CUE SceneCues[] = {
      SCRIPT_REF(scAncientLemuriaHeadForTheDock)},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      3, CONDITION_ALWAYS,
-     ANCIENT_LEMURIA_TO_LEMURIA},
+     ANCIENT_LEMURIA_LEMURIA},
     {CUE_EXIT, 4, CONDITION_ALWAYS, ANCIENT_LEMURIA_TO_NORTHEAST_GATEWAY},
     {CUE_STEP,
      METATILE_BEHAVIOR_KEEP_CAMERA_SOUTH, CONDITION_ALWAYS,

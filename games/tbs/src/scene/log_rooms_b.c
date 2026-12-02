@@ -10,22 +10,22 @@
 // festival about to begin in Tolbi.
 //
 // The rooms, by entrance:
-// - LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHEAST, the gem owner's
+// - LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST, the gem owner's
 //   house. He wails that a cat ate his precious stone, and his wife says
 // she saw the cat get up on the table and paw it. The big pale blue gem that
 //       stood on the round table in front of him on the first visit is gone:
 //       scInit draws the table bare from a copy kept at map metatile
 //       (0, 120) of the overhead layer.
-// - LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTH, the house of a boy who
+// - LOG_ROOMS_B_VAULT_REVISIT_SOUTH, the house of a boy who
 //   doubts the thieves were from Lunpa.
-// - LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHWEST and
+// - LOG_ROOMS_B_VAULT_REVISIT_SOUTHWEST and
 //   LOG_ROOMS_B_INN_FROM_INN_UPSTAIRS, the inn. The girl at the inn offers
 //   Bones there, and a Bone lies on the barrel beside her. Its stairs lead
 // to the upstairs room, where a cook works.
-// - LOG_ROOMS_B_FROM_VAULT_REVISIT_EAST, the item shop.
-// - LOG_ROOMS_B_FROM_VAULT_REVISIT_NORTH, the weapon and armor
+// - LOG_ROOMS_B_VAULT_REVISIT_EAST, the item shop.
+// - LOG_ROOMS_B_VAULT_REVISIT_NORTH, the weapon and armor
 //   shops.
-// - LOG_ROOMS_B_FROM_VAULT_REVISIT_NORTHWEST, the mayor's house.
+// - LOG_ROOMS_B_VAULT_REVISIT_NORTHWEST, the mayor's house.
 //   The mayor welcomes Isaac back and warns that the thieves have escaped
 //   (FLAG_VAULT_REVISIT_ISAAC_WELCOMED_BACK, an area flag, and
 //   FLAG_VAULT_WARNED_OF_ESCAPED_THIEVES). A Mind Read on him before that
@@ -370,7 +370,7 @@ static void scLogRoomsBTalkToInnkeeper(void)
 
     if (FACING_IS_NORTH(leaderFacing))
     {
-        mnInnCheckIn(VAULT_INN, ACTOR_VAULT_INNKEEPER);
+        mnInnCheckIn(INN_ID_VAULT, ACTOR_VAULT_INNKEEPER);
     }
     else
     {
@@ -417,7 +417,7 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     entrance = MainRoutineStateWork.entrance;
 
-    if (entrance == LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHEAST)
+    if (entrance == LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST)
     {
         fdMapGridCopyMetatilesTo(0, 120, 8, 67, 4, 3);
         // As on the first visit, he stands on the floor.
@@ -425,7 +425,7 @@ Sint32 scInit(void)
         fdActorGet(ACTOR_GEM_OWNER)->y.fixed      = 0;
         fdActorGet(ACTOR_GEM_OWNER)->groundHeight = 0;
     }
-    else if (entrance == LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHWEST
+    else if (entrance == LOG_ROOMS_B_VAULT_REVISIT_SOUTHWEST
              || entrance == LOG_ROOMS_B_INN_FROM_INN_UPSTAIRS)
     {
         scVaultPlaceItemIcon(
@@ -448,42 +448,42 @@ SCENE_ENTRANCE LogRoomsBEntrances[] = {
      -1,
      -1,
      0},
-    {LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHEAST,
+    {LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST,
      CONDITION_ALWAYS, 192,
      0, 220,
      FACING_NORTH, 0,
      32, 0,
      272, 240,
      0},
-    {LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTH,
+    {LOG_ROOMS_B_VAULT_REVISIT_SOUTH,
      CONDITION_ALWAYS, 432,
      0, 254,
      FACING_NORTH, 0,
      288, 0,
      528, 272,
      0},
-    {LOG_ROOMS_B_FROM_VAULT_REVISIT_SOUTHWEST,
+    {LOG_ROOMS_B_VAULT_REVISIT_SOUTHWEST,
      CONDITION_ALWAYS, 720,
      0, 782,
      FACING_NORTH, 0,
      432, 576,
      800, 800,
      0},
-    {LOG_ROOMS_B_FROM_VAULT_REVISIT_EAST,
+    {LOG_ROOMS_B_VAULT_REVISIT_EAST,
      CONDITION_ALWAYS, 624,
      0, 236,
      FACING_NORTH, 0,
      560, 32,
      848, 256,
      0},
-    {LOG_ROOMS_B_FROM_VAULT_REVISIT_NORTH,
+    {LOG_ROOMS_B_VAULT_REVISIT_NORTH,
      CONDITION_ALWAYS, 144,
      0, 492,
      FACING_NORTH, 0,
      16, 288,
      256, 512,
      0},
-    {LOG_ROOMS_B_FROM_VAULT_REVISIT_NORTHWEST,
+    {LOG_ROOMS_B_VAULT_REVISIT_NORTHWEST,
      CONDITION_ALWAYS, 416,
      0, 526,
      FACING_NORTH, 0,
@@ -509,24 +509,24 @@ SCENE_ENTRANCE LogRoomsBEntrances[] = {
 
 Uint32 LogRoomsBExits[] = {
     SCENE_EXITS(LogRoomsB),
-    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTHEAST,
+    SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST,
                VaultRevisit,
-               VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTHEAST),
-    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTH,
+               VAULT_REVISIT_LOG_ROOMS_B_SOUTHEAST),
+    SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_SOUTH,
                VaultRevisit,
-               VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTH),
-    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTHWEST,
+               VAULT_REVISIT_LOG_ROOMS_B_SOUTH),
+    SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_SOUTHWEST,
                VaultRevisit,
-               VAULT_REVISIT_FROM_LOG_ROOMS_B_SOUTHWEST),
-    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_EAST,
+               VAULT_REVISIT_LOG_ROOMS_B_SOUTHWEST),
+    SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_EAST,
                VaultRevisit,
-               VAULT_REVISIT_FROM_LOG_ROOMS_B_EAST),
-    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_NORTH,
+               VAULT_REVISIT_LOG_ROOMS_B_EAST),
+    SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_NORTH,
                VaultRevisit,
-               VAULT_REVISIT_FROM_LOG_ROOMS_B_NORTH),
-    SCENE_EXIT(LOG_ROOMS_B_TO_VAULT_REVISIT_NORTHWEST,
+               VAULT_REVISIT_LOG_ROOMS_B_NORTH),
+    SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_NORTHWEST,
                VaultRevisit,
-               VAULT_REVISIT_FROM_LOG_ROOMS_B_NORTHWEST),
+               VAULT_REVISIT_LOG_ROOMS_B_NORTHWEST),
     SCENE_EXIT(LOG_ROOMS_B_INN_UPSTAIRS_TO_INN,
                LogRoomsB,
                LOG_ROOMS_B_INN_FROM_INN_UPSTAIRS),
@@ -574,12 +574,12 @@ ACTOR_PLACE LogRoomsBActorPlacements[] = {
 };
 
 CUE LogRoomsBCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTHEAST },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTH },
-    { CUE_EXIT, 3, CONDITION_ALWAYS, LOG_ROOMS_B_TO_VAULT_REVISIT_SOUTHWEST },
-    { CUE_EXIT, 4, CONDITION_ALWAYS, LOG_ROOMS_B_TO_VAULT_REVISIT_EAST },
-    { CUE_EXIT, 5, CONDITION_ALWAYS, LOG_ROOMS_B_TO_VAULT_REVISIT_NORTH },
-    { CUE_EXIT, 6, CONDITION_ALWAYS, LOG_ROOMS_B_TO_VAULT_REVISIT_NORTHWEST },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_SOUTH },
+    { CUE_EXIT, 3, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_SOUTHWEST },
+    { CUE_EXIT, 4, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_EAST },
+    { CUE_EXIT, 5, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_NORTH },
+    { CUE_EXIT, 6, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_NORTHWEST },
     { CUE_EXIT, 7, CONDITION_ALWAYS, LOG_ROOMS_B_INN_UPSTAIRS_TO_INN },
     { CUE_EXIT, 8, CONDITION_ALWAYS, LOG_ROOMS_B_INN_TO_INN_UPSTAIRS },
     { CUE_TALK, ACTOR_GEM_OWNER, CONDITION_ALWAYS, MSGNO(MsgVaultWaahACatAteMyPrecious) },

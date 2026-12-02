@@ -45,7 +45,7 @@ Sint32 mnInnCheckIn(Sint32 innId, Sint32 actorId)
     // (mnShopShowKeeperMessage); Xian's inn has lines of its own, as far past
     // the other inns' as the warriors' shops' are past the weapon shop's.
     inn->shopType = SHOP_TYPE_WEAPONS;
-    if (innId == INN_XIAN)
+    if (innId == INN_ID_XIAN)
         inn->warriorShop = 1;
 
     innkeeper           = fdActorGetByIdStub(actorId);

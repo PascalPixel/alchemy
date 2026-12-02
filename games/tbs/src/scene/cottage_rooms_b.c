@@ -12,29 +12,29 @@
 //
 // - Isaac's house in Vale: its upper floor, where a new game begins
 //   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_SOUTHEAST, from scene/file_screen.c), and
-//   its ground floor, entered from Vale (COTTAGE_ROOMS_B_FROM_VALE, from Vale's
+//   its ground floor, entered from Vale (COTTAGE_ROOMS_B_VALE, from Vale's
 //   VALE_TO_COTTAGE_ROOMS_B and the stormy night's
 //   VALE_PROLOGUE_TO_COTTAGE_ROOMS_B_ISAACS_HOUSE). The stairs join the two
-//   (COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS and
-//   COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR).
+//   (COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS and
+//   COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR).
 // - A house in Vale with two beds before a hearth, entered only on the stormy
 //   night, by either of its two doors (COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST
 //   and COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_EAST).
 // - Kraden's study, the inside of his cottage
-//   (COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH and
+//   (COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH and
 //   COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_MYTHRIL_BAG, from
 //   ValeKradensCottage).
 // - Vale's inn: the innkeeper's counter on the ground floor
-//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST, from ValePlaza's
-//   VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH) and the guest room upstairs
-//   (COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR).
+//   (COTTAGE_ROOMS_B_VALE_PLAZA_WEST, from ValePlaza's
+//   VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH) and the guest room upstairs
+//   (COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR).
 // - Vale's forge, where the young smith works beside his mother
-//   (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST).
+//   (COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST).
 // - A second forge room, stocked with sacks and crates beneath weapons and a
 //   shield on its wall. Its doorway in ValePlaza opens only once the party is
-//   back from Kalay (COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST).
+//   back from Kalay (COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST).
 // - Babi's Palace, in Tolbi: the room of Babi's scholars
-//   (COTTAGE_ROOMS_B_FROM_BABI_PALACE).
+//   (COTTAGE_ROOMS_B_BABI_PALACE).
 //
 // What happens in them follows the story:
 //
@@ -77,7 +77,7 @@
 //   (FLAG_COLOSSO_OVER) one asks whether the party knows Kraden. The area's
 //   name is not shown there.
 //
-// The exits COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST to
+// The exits COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST to
 // COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST are taken by the metatile behaviors of
 // the same numbers. They lead to the rest of Vale (ValePlaza,
 // ValeKradensCottage, Vale and ValePrologue) or between this scene's own parts.
@@ -310,7 +310,7 @@ typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 } COTTAGE_ROOMS_B_AREA_FLAG;
 
 // The inn number of Vale's inn (mnInnCheckIn).
-#define VALE_INN                                0
+#define INN_ID_VALE                             0
 
 // The entrance beside Isaac's bed upstairs where the party starts again after a
 // defeat on the stormy night, from ValePrologue's
@@ -357,7 +357,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     ACTOR_PLACE *table;
 
-    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_BABI_PALACE)
+    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_BABI_PALACE)
         return CottageRoomsBBabiScholarsActorPlacements;
     if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
         table = CottageRoomsBActorPlacementsAfterKalay;
@@ -394,7 +394,7 @@ static void scCottageRoomsBScholarAsksAboutKraden(Sint32 speakerId)
 // Chooses the scripts for the room the party is in.
 const CUE *scGetCues(void)
 {
-    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_BABI_PALACE)
+    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_BABI_PALACE)
     {
         if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
         {
@@ -499,35 +499,35 @@ static void scCottageRoomsBCloseScreenAndExit(Sint32 exitNumber)
 static void scCottageRoomsBExitToValePlazaNorthwest(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST);
 }
 
 // Walking out of Kraden's study, through the doorway at the south of the room,
 // comes back out at the door of his cottage
-// (VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH).
+// (VALE_KRADENS_COTTAGE_COTTAGE_ROOMS_B_NORTH).
 static void scCottageRoomsBExitToValeKradensCottageNorth(void)
 {
     sySoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(
-        COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH);
+        COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH);
 }
 
 // Walking out of the second forge room, through the doorway at the south of the
 // room, comes out at its doorway in the northeast of Vale's plaza
-// (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH).
+// (VALE_PLAZA_COTTAGE_ROOMS_B_NORTH).
 static void scCottageRoomsBExitToValePlazaNortheast(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST);
 }
 
 // Walking out of Vale's inn, through the doorway at the south of the room with
 // the innkeeper's counter, comes out at the inn's door in the southeast of
-// Vale's plaza (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH).
+// Vale's plaza (VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH).
 static void scCottageRoomsBExitToValePlazaWest(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_PLAZA_WEST);
 }
 
 // Climbing the stairs beside the counter of Vale's inn takes the party up to
@@ -535,7 +535,7 @@ static void scCottageRoomsBExitToValePlazaWest(void)
 static void scCottageRoomsBExitToInnUpstairs(void)
 {
     sySoundPlay(SE_STAIRS_UP);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS);
 }
 
 // Walking out of Isaac's house by its front door, at the south of the ground
@@ -545,14 +545,14 @@ static void scCottageRoomsBExitToInnUpstairs(void)
 static void scCottageRoomsBExitToVale(void)
 {
     sySoundPlay(SE_MAP_EXIT);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE);
 }
 
 // Climbing the stairs of Isaac's house takes the party up to his bedroom.
 static void scCottageRoomsBExitToIsaacsHouseUpstairs(void)
 {
     sySoundPlay(SE_STAIRS_UP);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS);
 }
 
 // Going down the stairs from the guest room of Vale's inn takes the party back
@@ -560,7 +560,7 @@ static void scCottageRoomsBExitToIsaacsHouseUpstairs(void)
 static void scCottageRoomsBExitToInnDownstairs(void)
 {
     sySoundPlay(SE_STAIRS_DOWN);
-    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR);
+    scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR);
 }
 
 // Going down the stairs from Isaac's bedroom takes the party to the ground
@@ -569,11 +569,11 @@ static void scCottageRoomsBExitToIsaacsHouseDownstairs(void)
 {
     sySoundPlay(SE_STAIRS_DOWN);
     scCottageRoomsBCloseScreenAndExit(
-        COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR);
+        COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR);
 }
 
 // On the stormy night, walking out of the house with two beds by its west door
-// comes back out into the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST).
+// comes back out into the storm (VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST).
 static void scCottageRoomsBExitToValePrologueWest(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -581,7 +581,7 @@ static void scCottageRoomsBExitToValePrologueWest(void)
 }
 
 // On the stormy night, walking out of the house with two beds by its east door
-// comes back out into the storm (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST).
+// comes back out into the storm (VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST).
 static void scCottageRoomsBExitToValePrologueEast(void)
 {
     sySoundPlay(SE_MAP_EXIT);
@@ -591,7 +591,7 @@ static void scCottageRoomsBExitToValePrologueEast(void)
 // Sets up these rooms for the stormy night or the story's villagers.
 Sint32 scInit(void)
 {
-    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_BABI_PALACE)
+    if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_BABI_PALACE)
     {
         gmFlagClear(FLAG_SHOW_AREA_NAME);
         FieldStateWork->transition =
@@ -616,9 +616,9 @@ Sint32 scInit(void)
         if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
         {
             fdActorSetSpriteFlags(fdActorGet(ACTOR_INVISIBLE_AFTER_KALAY), 0);
-            if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_FROM_VALE
+            if (MainRoutineStateWork.entrance == COTTAGE_ROOMS_B_VALE
                 || MainRoutineStateWork.entrance
-                       == COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS)
+                       == COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS)
             {
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
                 {
@@ -1007,7 +1007,7 @@ static void scCottageRoomsBTalkToInnkeeper(void)
     if ((Uint32)(fdActorGet(ACTOR_PARTY_LEADER)->facing - FACING_SOUTHEAST)
         > TRIG_TURN * 9 / 16)
     {
-        mnInnCheckIn(VALE_INN, ACTOR_INNKEEPER);
+        mnInnCheckIn(INN_ID_VALE, ACTOR_INNKEEPER);
     }
     else
     {
@@ -1639,63 +1639,63 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
      -1,
      -1,
      0},
-    {COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST,
+    {COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST,
      CONDITION_ALWAYS, 160,
      0, 228,
      FACING_NORTH, 0,
      24, 0,
      248, 256,
      0},
-    {COTTAGE_ROOMS_B_FROM_VALE_KRADENS_COTTAGE_NORTH,
+    {COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH,
      CONDITION_ALWAYS, 480,
      0, 176,
      FACING_NORTH, 0,
      264, 8,
      560, 240,
      0},
-    {COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHEAST,
+    {COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST,
      CONDITION_ALWAYS, 721,
      0, 192,
      FACING_NORTH, 0,
      584, 0,
      848, 224,
      0},
-    {COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST,
+    {COTTAGE_ROOMS_B_VALE_PLAZA_WEST,
      CONDITION_ALWAYS, 144,
      0, 494,
      FACING_NORTH, 0,
      8, 256,
      320, 528,
      0},
-    {COTTAGE_ROOMS_B_VALE_INN_FROM_UPSTAIRS,
+    {COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS,
      CONDITION_ALWAYS, 119,
      0, 340,
      FACING_SOUTH, 0,
      8, 256,
      320, 528,
      0},
-    {COTTAGE_ROOMS_B_FROM_VALE,
+    {COTTAGE_ROOMS_B_VALE,
      CONDITION_ALWAYS, 416,
      0, 528,
      FACING_NORTH, 0,
      344, 272,
      640, 560,
      0},
-    {COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS,
+    {COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS,
      CONDITION_ALWAYS, 408,
      0, 371,
      FACING_SOUTH, 0,
      344, 272,
      640, 560,
      0},
-    {COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR,
+    {COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR,
      CONDITION_ALWAYS, 184,
      0, 633,
      FACING_EAST, 0,
      8, 576,
      320, 736,
      0},
-    {COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR,
+    {COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR,
      CONDITION_ALWAYS, 408,
      0, 665,
      FACING_EAST, 0,
@@ -1730,7 +1730,7 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
      328, 600,
      624, 816,
      0},
-    {COTTAGE_ROOMS_B_FROM_BABI_PALACE,
+    {COTTAGE_ROOMS_B_BABI_PALACE,
      CONDITION_ALWAYS, 760,
      0, 328,
      FACING_SOUTH, 0,
@@ -1763,40 +1763,39 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
 
 Uint32 CottageRoomsBExits[] = {
     SCENE_EXITS(CottageRoomsB),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST,
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST,
                ValePlaza,
                VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH,
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH,
                ValeKradensCottage,
-               VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST,
+               VALE_KRADENS_COTTAGE_COTTAGE_ROOMS_B_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST,
+               VALE_PLAZA_COTTAGE_ROOMS_B_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_WEST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS,
+               VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE, Vale, VALE_FROM_COTTAGE_ROOMS_B),
-    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS,
+               COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE, Vale, VALE_FROM_COTTAGE_ROOMS_B),
+    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR),
-    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR,
+               COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_VALE_INN_FROM_UPSTAIRS),
-    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR,
+               COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS),
+    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS),
+               COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS),
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST,
                ValePrologue,
-               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST),
+               VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST),
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST,
                ValePrologue,
-               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_BABI_PALACE,
-               BabiPalace,
-               BABI_PALACE_FROM_COTTAGE_ROOMS_B),
+               VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST),
+    SCENE_EXIT(
+        COTTAGE_ROOMS_B_BABI_PALACE, BabiPalace, BABI_PALACE_COTTAGE_ROOMS_B),
     SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA,
                CottageRoomsB,
                COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS_WITH_DORA),
@@ -1811,39 +1810,39 @@ Uint32 CottageRoomsBExits[] = {
 
 Uint32 CottageRoomsBStormExits[] = {
     SCENE_EXITS(CottageRoomsB),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST,
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST,
                ValePlaza,
                VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH,
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH,
                ValeKradensCottage,
-               VALE_KRADENS_COTTAGE_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST,
+               VALE_KRADENS_COTTAGE_COTTAGE_ROOMS_B_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST,
+               VALE_PLAZA_COTTAGE_ROOMS_B_NORTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_WEST,
                ValePlaza,
-               VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH),
-    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS,
+               VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_VALE_INN_FROM_GROUND_FLOOR),
-    SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE,
+               COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE,
                ValePrologue,
                VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE),
-    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS,
+    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_GROUND_FLOOR),
-    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR,
+               COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR),
+    SCENE_EXIT(COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_VALE_INN_FROM_UPSTAIRS),
-    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR,
+               COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS),
+    SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR,
                CottageRoomsB,
-               COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS),
+               COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS),
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST,
                ValePrologue,
-               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WEST),
+               VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST),
     SCENE_EXIT(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST,
                ValePrologue,
-               VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_EAST),
+               VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST),
     SCENE_EXIT(COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA,
                CottageRoomsB,
                COTTAGE_ROOMS_B_ISAACS_HOUSE_FROM_UPSTAIRS_WITH_DORA),
@@ -1939,22 +1938,22 @@ ACTOR_PLACE CottageRoomsBBabiScholarsActorPlacements[] = {
 };
 
 CUE CottageRoomsBStormCues[] = {
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
@@ -1994,22 +1993,22 @@ CUE CottageRoomsBCues[] = {
     { CUE_TALK, ACTOR_MASKED_MAN, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBAskIsaacHisBusiness) },
     { CUE_TALK, ACTOR_INNKEEPER, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBTalkToInnkeeper) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
@@ -2058,22 +2057,22 @@ CUE CottageRoomsBCuesAfterLeaving[] = {
       MSGNO(MsgValeFelixAndHisGangMustHave) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_INNKEEPER, CONDITION_ALWAYS,
       MSGNO(MsgValeWhoCouldHaveKnownThatMasked) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
@@ -2142,22 +2141,22 @@ CUE CottageRoomsBCuesAfterKalay[] = {
       MSGNO(MsgValeKyleWatchOutTheBoulderThe) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_DORA, CONDITION_ALWAYS,
       MSGNO(MsgValeImSorryISeemedSoHarsh) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValeKradensCottageNorth) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNortheast) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PLAZA_WEST, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaWest) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_UPSTAIRS, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsBExitToVale) },
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseUpstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToInnDownstairs) },
-    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR, CONDITION_ALWAYS,
+    { CUE_STEP, COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToIsaacsHouseDownstairs) },
     { CUE_STEP, COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePrologueWest) },
@@ -2215,7 +2214,7 @@ CUE CottageRoomsBBabiScholarsCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS,
       MSGNO(MsgBabiLordBabiExpectedGreatResultsFrom) },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, METATILE_BEHAVIOR_SCHOLARS_STAIRS, CONDITION_ALWAYS,
-      COTTAGE_ROOMS_B_TO_BABI_PALACE },
+      COTTAGE_ROOMS_B_BABI_PALACE },
     { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SCHOLARS_HARD_NUT_JAR, FLAG_BABI_PALACE_HARD_NUT,
       FIND_ITEM(ITEM_HARD_NUT) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_ENCYCLOPEDIA, CONDITION_ALWAYS,
@@ -2248,7 +2247,7 @@ CUE CottageRoomsBBabiScholarsLaterCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_MAN_ON_BABIS_RESEARCH, CONDITION_ALWAYS,
       MSGNO(MsgBabiThereMustBeAReasonWhy) },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, METATILE_BEHAVIOR_SCHOLARS_STAIRS, CONDITION_ALWAYS,
-      COTTAGE_ROOMS_B_TO_BABI_PALACE },
+      COTTAGE_ROOMS_B_BABI_PALACE },
     { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_SCHOLARS_HARD_NUT_JAR, FLAG_BABI_PALACE_HARD_NUT,
       FIND_ITEM(ITEM_HARD_NUT) },
     { EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_SCHOLARS_ENCYCLOPEDIA, CONDITION_ALWAYS,

@@ -45,7 +45,7 @@
 #include "window/menu_list.h"
 
 // The canvas added to the battle under it: both blend weights whole.
-#define EFFECT_BLEND_ADD BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX)
+#define EFFECT_BLEND_ADD           BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX)
 // The canvas at `level` sixteenths over the whole battle under it.
 #define EFFECT_BLEND_CANVAS(level) BLEND_ALPHA(level, BLEND_WEIGHT_MAX)
 // The canvas's usual weight over the battle, in sixteenths: every canvas opens
@@ -69,7 +69,7 @@
      | WININ_WIN0_CLR)
 
 // Outside the battle view: BG0 and blending only.
-#define EFFECT_WINOUT (WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL)
+#define EFFECT_WINOUT    (WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL)
 
 // Index of DMAxCNT_H, the control half, in a channel's 16-bit registers.
 #define DMA_CONTROL_HALF 5
@@ -313,10 +313,10 @@ static inline void btDMAStop(volatile Uint16 *channel)
 typedef enum REAPER_SHEET_PICTURE
 {
     REAPER_SHEET_RAISED = 0,
-    REAPER_SHEET_SWUNG  = REAPER_SHEET_RAISED
-        + PICTURE_BYTES(REAPER_SHEET_RAISED),
-    REAPER_SHEET_CRESCENT = REAPER_SHEET_SWUNG
-        + PICTURE_BYTES(REAPER_SHEET_SWUNG)
+    REAPER_SHEET_SWUNG =
+        REAPER_SHEET_RAISED + PICTURE_BYTES(REAPER_SHEET_RAISED),
+    REAPER_SHEET_CRESCENT =
+        REAPER_SHEET_SWUNG + PICTURE_BYTES(REAPER_SHEET_SWUNG)
 } REAPER_SHEET_PICTURE;
 
 // RedCrescentSheetA: the swing's crescent fading in four pictures.
@@ -334,12 +334,12 @@ typedef enum REAPER_SHEET_PICTURE
 typedef enum RED_CRESCENT_PICTURE
 {
     RED_CRESCENT_FADE_A = 0,
-    RED_CRESCENT_FADE_B = RED_CRESCENT_FADE_A
-        + PICTURE_BYTES(RED_CRESCENT_FADE_A),
-    RED_CRESCENT_FADE_C = RED_CRESCENT_FADE_B
-        + PICTURE_BYTES(RED_CRESCENT_FADE_B),
-    RED_CRESCENT_FADE_D = RED_CRESCENT_FADE_C
-        + PICTURE_BYTES(RED_CRESCENT_FADE_C)
+    RED_CRESCENT_FADE_B =
+        RED_CRESCENT_FADE_A + PICTURE_BYTES(RED_CRESCENT_FADE_A),
+    RED_CRESCENT_FADE_C =
+        RED_CRESCENT_FADE_B + PICTURE_BYTES(RED_CRESCENT_FADE_B),
+    RED_CRESCENT_FADE_D =
+        RED_CRESCENT_FADE_C + PICTURE_BYTES(RED_CRESCENT_FADE_C)
 } RED_CRESCENT_PICTURE;
 
 // Closing bolts and lightning columns use the same 24x120 pictures.

@@ -254,7 +254,7 @@ void fdActorResetForLeader(ACTOR_PLACE *table)
     // Build the leader's temporary actor placement before the scene's placed
     // actors.
     entry    = (ACTOR_PLACE *)((Uint8 *)state
-                               + offsetof(FIELD_STATE, leaderPlacements));
+                            + offsetof(FIELD_STATE, leaderPlacements));
     entry[0] = FieldDefaultActorPlacements[0];
     entry[1] = FieldDefaultActorPlacements[1];
     for (pos = 0; pos < (Sint32)ARRAY_COUNT(state->tables); pos++)
@@ -271,7 +271,7 @@ void fdActorResetForLeader(ACTOR_PLACE *table)
     // MainRoutineStateWork.layer keeps the leader's map grid layer (fdEngineRun
     // saves its layer there).
     actor->layer = MainRoutineStateWork.layer;
-    pos = actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS)
+    pos          = actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS)
         + (actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE;
     metatile = &MAPGRID_METATILES[pos];
     above    = &MAPGRID_METATILES[pos - MAPGRID_SIZE];
@@ -279,13 +279,13 @@ void fdActorResetForLeader(ACTOR_PLACE *table)
         && metatile->behavior == METATILE_BEHAVIOR_CLIMB
         && above->behavior == METATILE_BEHAVIOR_CLIMB)
     {
-        MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_CLIMB;
-        height                             = fdMapGridGetTerrainHeightStub(
-                                                 0, actor->x.fixed, actor->z.fixed - toFIXED(16))
-                                           - toFIXED(32);
-        actor->y.fixed                    += height;
-        actor->groundHeight                = actor->y.fixed;
-        actor->motionFlags                 = 0;
+        MainRoutineStateWork.movementMode = LEADER_MOVEMENT_CLIMB;
+        height                            = fdMapGridGetTerrainHeightStub(
+                     0, actor->x.fixed, actor->z.fixed - toFIXED(16))
+               - toFIXED(32);
+        actor->y.fixed      += height;
+        actor->groundHeight  = actor->y.fixed;
+        actor->motionFlags   = 0;
         fdActorSetSpriteFlagsStub(actor, 0);
         fdActorSelectAnimationStub(actor, ANIM_LEADER_CLING);
     }

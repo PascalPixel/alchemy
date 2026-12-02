@@ -342,10 +342,10 @@ enum
                                                        // sets or tests it.
     FLAG_WEST_EAST_PIPE_PUSHED = FLAG_AREA_TEMP(0x18),
     FLAG_SWITCH_PIPE_STARTS_WESTWARD_JET =
-        FLAG_AREA_TEMP(0x19),                          // Where the switch
-                                                       // pipe rests in the
-                                                       // room of jets, and so
-                                                       // which jet runs
+        FLAG_AREA_TEMP(0x19),                          // Where the switch pipe
+                                                       // rests in the room of
+                                                       // jets, and so which jet
+                                                       // runs
     // (scMercuryLighthousePushJetRoomPipes).
     // At column 47
     // it is
@@ -2284,7 +2284,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
             particleX         = toFIXED(syRandomBelow(48)) + toFIXED(768);
             particleVelocityX = ((toFIXED(1) / 10) * (syRandomBelow(8)))
                               - 4 * (toFIXED(1) / 10);
-            particleSpeed     = (toFIXED(1) / 10) * (syRandomBelow(8));
+            particleSpeed = (toFIXED(1) / 10) * (syRandomBelow(8));
             fdEffectSpawn(particleX,
                           0,
                           toFIXED(-(particleIndex >> 1) - rowOffset)
@@ -2984,7 +2984,7 @@ Sint32 scInit(void)
                 fdQueueMusic(SE_AMBIENT_WATER);
                 break;
             case MERCURY_LIGHTHOUSE_UPPER_FROM_MERCURY_LIGHTHOUSE_LOWER:
-            case MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES        :
+            case MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_ROW_STATUES:
             case MERCURY_LIGHTHOUSE_UPPER_GATE_FROM_JETS:
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION)
                     && gmFlagGet(FLAG_LEADER_ON_FLOOR_SWITCH))
@@ -3371,11 +3371,11 @@ static void scMercuryLighthouseRideLift(void)
     MAP_GRID_LAYER_SCROLL *liftLayer;
     FIXED                  liftSpeed;
 
-    liftLayer          = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])
-                              ->layers[MAPGRID_LAYER_OVERHEAD];
-    liftSpeed          = toFIXED(0.61);
-    liftLayer->offsetY = toFIXED(1161);
-    liftLayer->speedY  = 0;
+    liftLayer = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])
+                     ->layers[MAPGRID_LAYER_OVERHEAD];
+    liftSpeed                                    = toFIXED(0.61);
+    liftLayer->offsetY                           = toFIXED(1161);
+    liftLayer->speedY                            = 0;
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags  = 0;
     fdActorGet(ACTOR_PARTY_LEADER)->z.fixed     -= toFIXED(137);
     fdActorGet(ACTOR_PARTY_LEADER)->targetZ =

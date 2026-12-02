@@ -176,12 +176,12 @@ void fdEffectUpdateSparkles(void)
             cameraZ = camera[1];
             if (syGameFlagGet(FLAG_WEATHER_HELD) != 0)
                 sparkle->timer++;
-            frame   = (const Uint16 *)&FieldEffectSparklePictures[sparkle->timer
-                                                                  >> 1];
-            a       = syRandom();
-            b       = syRandom();
-            x       = FIXEDtoINT(sparkle->posX - cameraX)
-                    + (((a & 1) + (b & 1)) >> 1);
+            frame = (const Uint16 *)&FieldEffectSparklePictures[sparkle->timer
+                                                                >> 1];
+            a     = syRandom();
+            b     = syRandom();
+            x     = FIXEDtoINT(sparkle->posX - cameraX)
+              + (((a & 1) + (b & 1)) >> 1);
             screenX = x - 1;
             screenY = (sparkle->posZ - sparkle->posY - cameraZ) / toFIXED(1)
                     + *(const Sint16 *)frame;
@@ -321,7 +321,7 @@ void fdWeatherStartLightning(void)
     volatile Uint32    zero;
 
     state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
-                                      sizeof(FIELD_BLEND_STATE));
+                                    sizeof(FIELD_BLEND_STATE));
     buffers = RamHeapSlots->paletteFade;
     DMA_FILL32_CELL(zero, 0, state, sizeof(*state));
     fdPaletteFadeBuild(
@@ -374,7 +374,7 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
     Sint16            *target;
 
     state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
-                                      sizeof(FIELD_BLEND_STATE));
+                                    sizeof(FIELD_BLEND_STATE));
     buffers = RamHeapSlots->paletteFade;
     DMA_FILL32_CELL(zero, 0, state, sizeof(*state));
     fdPaletteFadeBuild(from, (Uint16 *)buffers, (Uint16 *)state, 1);

@@ -1335,9 +1335,9 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
                 Sint32 angle;
                 Sint32 drift;
 
-                blade->y         = -toFIXED(48);
-                angle            = i * (TRIG_TURN / 64) + (syRandom() & 0x3ff)
-                                 - TRIG_TURN * 9 / 128;
+                blade->y = -toFIXED(48);
+                angle    = i * (TRIG_TURN / 64) + (syRandom() & 0x3ff)
+                      - TRIG_TURN * 9 / 128;
                 blade->x         = angle * (toFIXED(1) / 64) + toFIXED(64);
                 blade->z         = angle;
                 drift            = -angle << 5;

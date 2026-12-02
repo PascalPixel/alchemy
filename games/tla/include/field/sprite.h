@@ -323,50 +323,51 @@ typedef enum ACTOR_ANIMATION
                                           // the hand held out: the caster's
                                           // start and end of a field Psynergy.
     ANIM_CAST_PSYNERGY_END          = 21,
-    ANIM_LEADER_LEAN_BACK           = 22, // Leaning back, his head thrown back.
-    // The arrivals and leavings of the animated exits, each four ticks of the
-    // leader turning: an arrival grows from a small figure seen side-on to full
-    // size facing the player, a leaving turns from his back to side-on as he
-    // shrinks and is then hidden.
-    ANIM_LEADER_ARRIVE_ALTERNATE    = 23,
-    ANIM_LEADER_ARRIVE              = 24,
-    ANIM_LEADER_LEAVE_ALTERNATE     = 25,
-    ANIM_LEADER_LEAVE               = 26,
-    ANIM_LEADER_WALK_BACKWARDS      = 27, // ANIM_WALK's six pictures in reverse
-                                          // order.
-    ANIM_LEADER_ARMS_RAISED         = 28, // Both arms raised over his head.
-    ANIM_LEADER_CROSS_ROPE          = 29, // Hanging from a rope by his hands as
-                                          // he crosses it.
-    ANIM_PARTY_RUN                  = 30, // ANIM_LEADER_RUN again, on every
-                                          // party member's sprite sheet.
-    ANIM_LEADER_HANG                = 32, // Hanging from a vine, seen from
-                                          // behind with an arm raised.
-    ANIM_LEADER_FALL_ON_FACE        = 36, // Slumping and falling forward onto
-                                          // his face, then lying there: the
-                                          // leader as the whole party falls.
-    ANIM_LEADER_STILL               = 38, // ANIM_STILL's picture held again on
-                                          // the leader's sprite sheet: the
-                                          // leader standing as he lands on a
-                                          // statue that rose under him.
-    ANIM_LEADER_TOSS                = 39, // Swinging an arm out to throw
-                                          // something.
-    ANIM_LEADER_FLAIL               = 40, // Seen from behind, arms flung up and
-                                          // waving: the leader carried over a
-                                          // waterfall.
-    ANIM_LEADER_LIE_ON_BACK         = 41, // Lying on his back, seen from his
-                                          // feet: the leader washed up or put
-                                          // to bed.
-    ANIM_LEADER_SIT_UP              = 42, // Sitting up, legs out in front of
-                                          // him.
-    // Swinging each arm and kicking out each leg, as Felix checks himself for
-    // injuries on Idejima's beach.
-    ANIM_LEADER_SWING_RIGHT_ARM     = 45,
-    ANIM_LEADER_SWING_LEFT_ARM      = 46,
-    ANIM_LEADER_KICK_RIGHT_LEG      = 47,
-    ANIM_LEADER_KICK_LEFT_LEG       = 48,
+    ANIM_LEADER_LEAN_BACK =
+        22,                               // Leaning back, his head thrown back.
+            // The arrivals and leavings of the animated exits, each four ticks
+            // of the leader turning: an arrival grows from a small figure seen
+            // side-on to full size facing the player, a leaving turns from his
+            // back to side-on as he shrinks and is then hidden.
+    ANIM_LEADER_ARRIVE_ALTERNATE = 23,
+    ANIM_LEADER_ARRIVE           = 24,
+    ANIM_LEADER_LEAVE_ALTERNATE  = 25,
+    ANIM_LEADER_LEAVE            = 26,
+    ANIM_LEADER_WALK_BACKWARDS   = 27, // ANIM_WALK's six pictures in reverse
+                                       // order.
+    ANIM_LEADER_ARMS_RAISED      = 28, // Both arms raised over his head.
+    ANIM_LEADER_CROSS_ROPE       = 29, // Hanging from a rope by his hands as he
+                                       // crosses it.
+    ANIM_PARTY_RUN               = 30, // ANIM_LEADER_RUN again, on every party
+                                       // member's sprite sheet.
+    ANIM_LEADER_HANG             = 32, // Hanging from a vine, seen from behind
+                                       // with an arm raised.
+    ANIM_LEADER_FALL_ON_FACE     = 36, // Slumping and falling forward onto his
+                                       // face, then lying there: the leader as
+                                       // the whole party falls.
+    ANIM_LEADER_STILL            = 38, // ANIM_STILL's picture held again on the
+                                       // leader's sprite sheet: the leader
+                                       // standing as he lands on a statue that
+                                       // rose under him.
+    ANIM_LEADER_TOSS             = 39, // Swinging an arm out to throw
+                                       // something.
+    ANIM_LEADER_FLAIL            = 40, // Seen from behind, arms flung up and
+                                       // waving: the leader carried over a
+                                       // waterfall.
+    ANIM_LEADER_LIE_ON_BACK      = 41, // Lying on his back, seen from his
+                                       // feet: the leader washed up or put
+                                       // to bed.
+    ANIM_LEADER_SIT_UP =
+        42,                            // Sitting up, legs out in front of him.
+            // Swinging each arm and kicking out each leg, as Felix checks
+            // himself for injuries on Idejima's beach.
+    ANIM_LEADER_SWING_RIGHT_ARM = 45,
+    ANIM_LEADER_SWING_LEFT_ARM  = 46,
+    ANIM_LEADER_KICK_RIGHT_LEG  = 47,
+    ANIM_LEADER_KICK_LEFT_LEG   = 48,
     // Sitting on the floor, legs out, arms flung up and then lowered: the
     // leader knocked down.
-    ANIM_LEADER_SIT                 = 49
+    ANIM_LEADER_SIT             = 49
 } ACTOR_ANIMATION;
 
 // A Djinni's lively animation on the four Djinn sprite sheets, facing the

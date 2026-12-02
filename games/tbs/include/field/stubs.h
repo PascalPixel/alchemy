@@ -39,7 +39,7 @@ void fdActorStartPlayerControlStub(struct ACTOR *actor);
 void fdActorStartWorldMapControlStub(struct ACTOR *actor);
 void fdActorStartMoveByKeysStub(struct ACTOR *actor);
 void fdActorStartKeyCheckStub(struct ACTOR *actor);
-struct ACTOR *
+struct ACTOR        *
 fdActorCreateStub(Sint32 encodedSprite, Sint32 x, Sint32 y, Sint32 z);
 void   fdActorReleaseStub(struct ACTOR *actor);
 void   fdActorStartCameraStub(struct ACTOR *actor, Sint32 watchedActorHandle);

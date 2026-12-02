@@ -55,13 +55,13 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
     drawnFirstEntry = -1;
     cursorHandle    = syVRAMCacheAllocateEntry(128);
     unit            = gmUnitGet(unitId);
-    msgWindow = mnWindowCreate(0,
+    msgWindow       = mnWindowCreate(0,
                                5,
                                30,
                                4,
                                WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
                                    | WINDOW_FLAG_BORDERED_CANVAS);
-    iconCount = BATTLE_LIST_ROWS;
+    iconCount       = BATTLE_LIST_ROWS;
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
     window = mnWindowCreate(LIST_WINDOW_X,
                             9,

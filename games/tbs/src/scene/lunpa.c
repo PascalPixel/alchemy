@@ -144,7 +144,7 @@ enum
 {
     DOOR_COUNT  = 8,
     DOOR_TEMPLE = METATILE_BEHAVIOR_LUNPA_TEMPLE_DOOR
-        - METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR
+                - METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR
 };
 
 // Lunpa's placed actors, numbered in the order of LunpaActorPlacements from

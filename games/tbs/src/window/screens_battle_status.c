@@ -196,7 +196,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         // Djinn, 7 without.
         switch (cursor.helpEntry)
         {
-            case OWNER_STATUS_HELP_NAME                                   :
+            case OWNER_STATUS_HELP_NAME:
             case OWNER_STATUS_HELP_EXPERIENCE ... OWNER_STATUS_HELP_RESIST:
             default:
                 cursor.group = STATUS_CURSOR_GENERAL;

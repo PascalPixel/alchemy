@@ -53,7 +53,7 @@ enum
     CUE_MAD_PLANT_WEEDS    = 32,
     CUE_JUMP_TO_ROCK       = 64, // In the lava rocks' room, the metatile Felix
                                  // jumps from onto the sunken rock.
-    // The Star Dust's spot in the last dark chamber.
+                           // The Star Dust's spot in the last dark chamber.
     CUE_STAR_DUST          = 50
 };
 

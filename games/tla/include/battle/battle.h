@@ -369,14 +369,14 @@ Sint32        btStagingRunItem(BATTLE_PLAN                 *plan,
                                Sint32                       unused,
                                struct BATTLE_ACTION_RECORD *selection);
 Sint32        btStagingRunFlee(BATTLE_PLAN *plan);
-void   btStagingBuildTargetList(BATTLE_PLAN                      *plan,
-                                struct BATTLE_PRESENTATION_STATE *effect);
-Sint32 btAutoBattleBuildActions(struct BATTLE_ACTION_RECORD *entries);
-Sint32 btAutoBattleRunAction(struct BATTLE_ACTION_RECORD *action);
-Sint32 btAutoBattleShowDefend(Sint16 *action);
-Sint32 btAutoBattleRunAttackOrItem(struct BATTLE_ACTION_RECORD *action);
-Sint32 btAutoBattleRunPsynergy(struct BATTLE_ACTION_RECORD *action);
-void   btPlaybackPush(Uint32 opcode, Uint32 operand);
+void          btStagingBuildTargetList(BATTLE_PLAN                      *plan,
+                                       struct BATTLE_PRESENTATION_STATE *effect);
+Sint32        btAutoBattleBuildActions(struct BATTLE_ACTION_RECORD *entries);
+Sint32        btAutoBattleRunAction(struct BATTLE_ACTION_RECORD *action);
+Sint32        btAutoBattleShowDefend(Sint16 *action);
+Sint32        btAutoBattleRunAttackOrItem(struct BATTLE_ACTION_RECORD *action);
+Sint32        btAutoBattleRunPsynergy(struct BATTLE_ACTION_RECORD *action);
+void          btPlaybackPush(Uint32 opcode, Uint32 operand);
 
 // Queues a message that waits for the player.
 #define PUSH_MESSAGE(message)                                                  \

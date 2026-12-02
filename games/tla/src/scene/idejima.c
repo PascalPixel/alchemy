@@ -194,7 +194,7 @@ const CUE *scGetCues(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case ENTRANCE_FROM_DOOR          :
+        case ENTRANCE_FROM_DOOR:
         case ENTRANCE_FROM_DOOR_AGAIN    : return IdejimaCuesFromDoor;
         case ENTRANCE_WAKE               :
         case ENTRANCE_BACK_FROM_WORLD_MAP: return IdejimaCuesWake;
@@ -1014,7 +1014,7 @@ void scIdejimaUpdateWaveLines(void)
                             << 9)
                     + toFIXED(1);
 
-        line[i]     = FIXEDtoINT(layer->y) + FIXEDtoINT_TWICE(wave);
+        line[i] = FIXEDtoINT(layer->y) + FIXEDtoINT_TWICE(wave);
     }
     IdejimaWaveBuffer ^= 1;
     IdejimaWavePhase++;
@@ -1903,7 +1903,7 @@ Sint32 scInit(void)
         }
             scIdejimaLayDownTheOthers();
             break;
-        case ENTRANCE_BREAK_AWAY: scIdejimaBreakAwayFromGondowan(); break;
+        case ENTRANCE_BREAK_AWAY          : scIdejimaBreakAwayFromGondowan(); break;
         case ENTRANCE_FIND_FELIX_AND_SHEBA: scIdejimaFindFelixAndSheba(); break;
         case IDEJIMA_RIDE_THE_TIDAL_WAVE  : scIdejimaRideTheTidalWave(); break;
     }

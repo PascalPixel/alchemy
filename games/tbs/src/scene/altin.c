@@ -311,13 +311,14 @@ typedef enum COTTAGE_ROOMS_D_METATILE_BEHAVIOR
 // The doors of the village, by their index in AltinDoors.
 enum
 {
-    DOOR_SANCTUM = METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR
+    DOOR_SANCTUM =
+        METATILE_BEHAVIOR_ALTIN_SANCTUM_DOOR
         - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR, // The Sanctum's door, which leads
                                               // to SANCTUM_FROM_ALTIN.
     // The armor shop's door, where Isaac is only lined up with the doorway
     // before the screen fades, not walked into it.
     DOOR_ARMOR_SHOP = METATILE_BEHAVIOR_ALTIN_ARMOR_SHOP_DOOR
-        - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR
+                    - METATILE_BEHAVIOR_ALTIN_FIRST_DOOR
 };
 
 // The ticks from one of the water beast's hops to the next.

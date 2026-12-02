@@ -20,20 +20,20 @@
 
 // Columns, particles, and ticks.
 #define RAGNAROK_COLUMNS        2 // columns that strike
-#define RAGNAROK_SEEDED       3  // columns given particles; the third is unused
-#define RAGNAROK_FLASHES      16 // flashes kept per column
-#define RAGNAROK_RING         12 // of which drawn as the ring
-#define RAGNAROK_SPARKS       340 // sparks kept per column
-#define RAGNAROK_DRAWN_SPARKS 256 // of which flown
+#define RAGNAROK_SEEDED         3 // columns given particles; the third is unused
+#define RAGNAROK_FLASHES        16  // flashes kept per column
+#define RAGNAROK_RING           12  // of which drawn as the ring
+#define RAGNAROK_SPARKS         340 // sparks kept per column
+#define RAGNAROK_DRAWN_SPARKS   256 // of which flown
 
-#define RAGNAROK_TICKS        80
-#define BLADE_SWING_TICKS     10  // the blade comes down
-#define BLADE_HOLD_TICK       20  // then holds, then creeps on
-#define BLADE_LAST_TICK       39  // the last tick the blade shows
+#define RAGNAROK_TICKS          80
+#define BLADE_SWING_TICKS       10  // the blade comes down
+#define BLADE_HOLD_TICK         20  // then holds, then creeps on
+#define BLADE_LAST_TICK         39  // the last tick the blade shows
 #define FIRST_STRIKE_TICK                                                      \
-    16                            // the first column strikes; each after it 8
-                                  // ticks later
-#define RESULT_TICK 40            // the damage shows
+    16                              // the first column strikes; each after it 8
+                                    // ticks later
+#define RESULT_TICK 40              // the damage shows
 
 // A huge flaming blade swings down over the targets, holds and creeps on, while
 // two columns of light burst over them eight ticks apart, each in a ring of

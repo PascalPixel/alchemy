@@ -73,7 +73,7 @@
 #    define CHANGE_CHARACTER_HELP_X                                            \
         16                           // item/Psynergy L R: Change Char
                                      // (MsgChangeCharacterHelp)
-#    define SWITCH_HELP_X 64 // the Status menu's help for switching members
+#    define SWITCH_HELP_X         64 // the Status menu's help for switching members
 #    define STATUS_LIST_PAGE_ROWS 6 // the Status menu's Psynergy names a page
 #    define STATUS_MEMBER_FIGURE_COUNT                                         \
         4                           // figures lowered before the chosen
@@ -210,7 +210,7 @@
     WHEN(LUCKY_WHEELS_THREE_DIGIT_TICKET_COUNT, 1, 0)
 
 // The Status menu's Psynergy list: its range icon tiles, rows and columns.
-#define RANGE_ICON_TILE JAPANESE_OR(WINDOW_TILE(512), WINDOW_TILE(640))
+#define RANGE_ICON_TILE                  JAPANESE_OR(WINDOW_TILE(512), WINDOW_TILE(640))
 #define STATUS_PSYNERGY_LIST_FIRST_ROW   JAPANESE_OR(1, 2)
 #define STATUS_PSYNERGY_LIST_ICONS_X     JAPANESE_OR(86, 80)
 #define STATUS_PSYNERGY_LIST_ICONS_Y     JAPANESE_OR(53, 58)

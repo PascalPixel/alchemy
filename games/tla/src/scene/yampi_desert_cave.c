@@ -336,12 +336,12 @@ scYampiDesertCaveFindPushedLog(Sint32 *direction, Sint32 *slot, Sint32 *kind)
         {
             if (((SPR *)actor->sprite)->entries[0]->animationId == PushKinds[k])
             {
-                x      = (leader->x.part[0].integer
-                          + PUSH_STEP_X(PushLeaderSteps[*direction]))
-                      >> 4;
-                z      = (leader->z.part[0].integer
-                          + PUSH_STEP_Z(PushLeaderSteps[*direction]))
-                      >> 4;
+                x = (leader->x.part[0].integer
+                     + PUSH_STEP_X(PushLeaderSteps[*direction]))
+                 >> 4;
+                z = (leader->z.part[0].integer
+                     + PUSH_STEP_Z(PushLeaderSteps[*direction]))
+                 >> 4;
                 left   = (actor->x.part[0].integer + PushRectangles[k][0]) >> 4;
                 top    = (actor->z.part[0].integer + PushRectangles[k][1]) >> 4;
                 right  = (actor->x.part[0].integer + PushRectangles[k][2]) >> 4;

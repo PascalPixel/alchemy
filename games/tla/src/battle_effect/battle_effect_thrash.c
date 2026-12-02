@@ -12,7 +12,7 @@
 
 // One 120x120 picture of a flashing strike; Twin Shear's are half as tall.
 #define FLASHING_STRIKE_PICTURE_BYTES (SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE)
-#define FLASHING_STRIKE_HALF_BYTES (SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE / 2)
+#define FLASHING_STRIKE_HALF_BYTES    (SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE / 2)
 
 // The flashing strike's modes (btEffectRunFlashingStrike), each named for the
 // ability that plays it: which pictures it shows and how the user moves.

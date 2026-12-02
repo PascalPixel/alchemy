@@ -265,8 +265,8 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
             {
                 if (frame >= i * LEGEND_SWORD_INTERVAL + LEGEND_SWORD_FALL_TICK)
                 {
-                    Sint32 age   = frame - i * LEGEND_SWORD_INTERVAL
-                                 - LEGEND_SWORD_FALL_TICK;
+                    Sint32 age = frame - i * LEGEND_SWORD_INTERVAL
+                               - LEGEND_SWORD_FALL_TICK;
                     Sint32 shade = -MODEL_SHADE_INVISIBLE - age * 8;
 
                     if (shade > 0)
@@ -788,8 +788,8 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         streak->velocityY = i * (TRIG_TURN / 8);
                         streak->z         = (first + i) % CARD_STREAK_PICTURES
-                                              * PICTURE_BYTES(CARD_STREAK)
-                                          + PICTURE_BYTES(CARD);
+                                      * PICTURE_BYTES(CARD_STREAK)
+                                  + PICTURE_BYTES(CARD);
                     }
                 }
                 for (i = 0; i != CARD_STREAKS; i++)
@@ -816,8 +816,8 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         streak->velocityZ = (syRandom() & 8191) + 8096;
                         streak->z         = (first + i) % CARD_STREAK_PICTURES
-                                              * PICTURE_BYTES(CARD_STREAK)
-                                          + ELEMENT_CARDS_PICTURES;
+                                      * PICTURE_BYTES(CARD_STREAK)
+                                  + ELEMENT_CARDS_PICTURES;
                     }
                 }
             }

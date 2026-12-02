@@ -385,7 +385,7 @@ void scSeaOfTimeRideCurrent(void)
               + toFIXED(16);
     center[2] = SWIRL_SQUARE_CORNER(SWIRL_SQUARE(actor->z.fixed) + center[2])
               + toFIXED(16);
-    pos       = &actor->x.fixed;
+    pos = &actor->x.fixed;
     if (scPosFlatDistance(pos, center) > CURRENT_HOLD_DISTANCE)
     {
         if (*pos < center[0])

@@ -79,7 +79,7 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
     btEffectConfigureEffectDisplay();
     REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
 
     // Line the shards up above the screen, each 8 pixels higher and further out
     // than the one before, with a little scatter.
@@ -274,12 +274,12 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
 
 // RamMapMetatileBuffer as Douse uses it: window 0's table, then the drops'
 // droplets, each free while its variant is -1.
-#define DOUSE_DROPLET_BUFFER         ((DROPLET_BUFFER *)RamMapMetatileBuffer)
+#define DOUSE_DROPLET_BUFFER             ((DROPLET_BUFFER *)RamMapMetatileBuffer)
 
 // Each Douse variant: the drops that fall, of the 64 set out, the droplets each
 // throws up, the pixels between drops along the slant, and its ticks; the
 // damage shows 64 ticks before the end.
-#define DOUSE_FALLING_DROPS(variant) DouseCounts[(variant) * 4]
+#define DOUSE_FALLING_DROPS(variant)     DouseCounts[(variant) * 4]
 #define DOUSE_DROPLETS_PER_DROP(variant) DouseCounts[(variant) * 4 + 1]
 #define DOUSE_DROP_SPACING(variant)      DouseCounts[(variant) * 4 + 2]
 #define DOUSE_TICKS(variant)             DouseCounts[(variant) * 4 + 3]
@@ -319,7 +319,7 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
     btEffectConfigureEffectDisplay();
     REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
 
     // Drops draw at their maximum; droplets add their light.
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, COMPOSITE_CLIP_Y, BLITTER_MAX);

@@ -21,9 +21,9 @@ void scParticleUpdateFalling(void)
             Uint16 *base      = &state->tile;
             Sint32  mask      = 7;
             Sint32  tile      = (Uint16)((*base
-                                          + ((particle->variant >> 2) & mask)
-                                                * SPRITE_TILES_8BPP(16, 16))
-                                         & OBJ_TILE_MASK);
+                                    + ((particle->variant >> 2) & mask)
+                                          * SPRITE_TILES_8BPP(16, 16))
+                                   & OBJ_TILE_MASK);
             Sint32  attribute = sprite->attr2;
 
             sprite->attr2     = (attribute & ~OBJ_TILE_MASK) | tile;

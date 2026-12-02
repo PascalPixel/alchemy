@@ -1230,9 +1230,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
 
                     srcCursor = menu->selection[0];
                     fromX     = (Uint16)((Uint32)srcCursor
-                                         % (Uint32)DJINN_CURSOR_ROW_STRIDE);
+                                     % (Uint32)DJINN_CURSOR_ROW_STRIDE);
                     fromY     = (Uint16)((Uint32)srcCursor
-                                         / (Uint32)DJINN_CURSOR_ROW_STRIDE);
+                                     / (Uint32)DJINN_CURSOR_ROW_STRIDE);
                     if (fromX / 4 * 4 == page)
                     {
                         height = backdrop->counts[fromX];
@@ -1511,9 +1511,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         backdrop->tutorialStep  = DJINN_TUTORIAL_GIVE_PICK;
                     }
                     break;
-                case DJINN_TUTORIAL_GIVE_PICK :
-                case DJINN_TUTORIAL_GIVE_DROP :
-                case DJINN_TUTORIAL_SET_PICK  :
+                case DJINN_TUTORIAL_GIVE_PICK:
+                case DJINN_TUTORIAL_GIVE_DROP:
+                case DJINN_TUTORIAL_SET_PICK:
                 case DJINN_TUTORIAL_SET_CHOOSE:
                 case DJINN_TUTORIAL_POWERS_CHOOSE:
                     if (backdrop->tutorialTimer == 90)
@@ -1554,7 +1554,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         backdrop->tutorialStep++;
                     }
                     break;
-                case DJINN_TUTORIAL_POWERS     :
+                case DJINN_TUTORIAL_POWERS:
                 case DJINN_TUTORIAL_POWERS_WAIT:
                 case DJINN_TUTORIAL_POWERS_WAIT_MORE:
                     if (backdrop->tutorialTimer == 40)
@@ -1937,10 +1937,10 @@ mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 element)
             {
                 if (unit->djinnSet[elementIndex] & (1 << djinnIndex))
                 {
-                    encodedDjinn  = (elementIndex << DJINN_ENTRY_ELEMENT_SHIFT)
-                                  | djinnIndex | DJINN_ENTRY_SET;
-                    encodedDjinn |= memberId << DJINN_ENTRY_MEMBER_SHIFT;
-                    entriesOut[count++] = encodedDjinn;
+                    encodedDjinn = (elementIndex << DJINN_ENTRY_ELEMENT_SHIFT)
+                                 | djinnIndex | DJINN_ENTRY_SET;
+                    encodedDjinn        |= memberId << DJINN_ENTRY_MEMBER_SHIFT;
+                    entriesOut[count++]  = encodedDjinn;
                 }
                 else if (unit->djinnHeld[elementIndex] & (1 << djinnIndex))
                 {

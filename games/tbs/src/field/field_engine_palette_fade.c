@@ -91,11 +91,11 @@ void fdPaletteFadeUpdate(void)
         current = state->current;
         for (; i != 0; i--)
         {
-            *packed++  = (current[0] & blueMask)
-                       | (((Sint16)current[1] >> (BLUE_SHIFT - GREEN_SHIFT))
-                          & GREEN_BITS)
-                       | (((Sint16)current[2] >> BLUE_SHIFT) & RED_BITS);
-            current   += 3;
+            *packed++ = (current[0] & blueMask)
+                      | (((Sint16)current[1] >> (BLUE_SHIFT - GREEN_SHIFT))
+                         & GREEN_BITS)
+                      | (((Sint16)current[2] >> BLUE_SHIFT) & RED_BITS);
+            current += 3;
         }
     }
 
@@ -381,11 +381,11 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
                 syIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
                                 tintRed + tintGreen + tintBlue);
             blendedRed   = syMulFX(toFIXED((color * tintRed) >> 4),
-                                   (Sint32)toFIXED(tintRed) >> 4);
+                                 (Sint32)toFIXED(tintRed) >> 4);
             blendedGreen = syMulFX(toFIXED((color * tintGreen) >> 4),
                                    (Sint32)toFIXED(tintGreen) >> 4);
             blendedBlue  = syMulFX(toFIXED((color * tintBlue) >> 4),
-                                   (Sint32)toFIXED(tintBlue) >> 4);
+                                  (Sint32)toFIXED(tintBlue) >> 4);
             blendedRed =
                 fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedRed));
             blendedGreen =

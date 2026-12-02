@@ -646,8 +646,8 @@ enum
     METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST =
         16,                                            // The same log at the
                                                        // pool's east end,
-                                                       // metatiles (17, 45)
-                                                       // to (17, 47).
+                                                       // metatiles (17, 45) to
+                                                       // (17, 47).
 
     METATILE_BEHAVIOR_FUCHIN_FALLS_KI_ROOM_TABLET = 7, // The room of Ki: the
                                                        // tablet beside the

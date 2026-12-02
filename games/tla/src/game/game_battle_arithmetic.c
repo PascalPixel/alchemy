@@ -36,9 +36,9 @@ Sint32 gmBattleGetElementMultiplier(Sint32 difference, Sint32 halve)
                        - ElementPowerResistCurve[pointIndex][0];
         multiplierSpan = ElementPowerResistCurve[pointIndex - 1][1]
                        - ElementPowerResistCurve[pointIndex][1];
-        multiplier     = (difference - ElementPowerResistCurve[pointIndex][0])
-                           * multiplierSpan / differenceSpan
-                       + ElementPowerResistCurve[pointIndex][1];
+        multiplier = (difference - ElementPowerResistCurve[pointIndex][0])
+                       * multiplierSpan / differenceSpan
+                   + ElementPowerResistCurve[pointIndex][1];
     }
     switch (halve)
     {
@@ -199,7 +199,7 @@ Sint32 gmBattleGetEffectBaseSuccessRate(Sint32 effectId)
 
     switch (effectId)
     {
-        case ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY   :
+        case ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY:
         case ABILITY_EFFECT_DEFENSE_DOWN           : return 70;
         case ABILITY_EFFECT_RESISTANCE_DOWN_SHARPLY:
         case ABILITY_EFFECT_RESISTANCE_DOWN        : return 75;
@@ -396,12 +396,12 @@ restore_checked:
     {
         switch (effectId)
         {
-            case ABILITY_EFFECT_POISON           :
-            case ABILITY_EFFECT_VENOM            :
-            case ABILITY_EFFECT_HAUNT            :
-            case ABILITY_EFFECT_INSTANT_DEATH    :
-            case ABILITY_EFFECT_CURSE            :
-            case ABILITY_EFFECT_LEAVE_ONE_HP     :
+            case ABILITY_EFFECT_POISON:
+            case ABILITY_EFFECT_VENOM:
+            case ABILITY_EFFECT_HAUNT:
+            case ABILITY_EFFECT_INSTANT_DEATH:
+            case ABILITY_EFFECT_CURSE:
+            case ABILITY_EFFECT_LEAVE_ONE_HP:
             case ABILITY_EFFECT_CURSE_THREE_ROLLS:
             case ABILITY_EFFECT_BLOW_AWAY        : return 0;
         }
@@ -414,10 +414,10 @@ restore_checked:
     score = gmBattleGetEffectBaseSuccessRate(effectId);
     if (score > 0)
     {
-        Sint32 difference  = gmUnitGetElementLevel(caster, element)
-                           - gmUnitGetElementLevel(target, element)
-                           - (*luck >> 1);
-        score             += difference * 3;
+        Sint32 difference = gmUnitGetElementLevel(caster, element)
+                          - gmUnitGetElementLevel(target, element)
+                          - (*luck >> 1);
+        score += difference * 3;
         if (gmBattleAbilityIsWeakToEffect(unit, effectId) != 0)
         {
             score += WEAKNESS_BONUS;

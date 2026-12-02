@@ -138,14 +138,14 @@ extern Uint8 BgTileBuffer[];
 
 // The map grid: 128 by 128 metatiles, each 16 pixels square, wrapping at its
 // edges.
-#define MAPGRID_SIZE            128
+#define MAPGRID_SIZE                128
 // A map grid row, MAPGRID_SIZE metatiles, as a shift.
-#define MAPGRID_ROW_SHIFT       7
-#define MAPGRID_METATILE_PIXELS 16
+#define MAPGRID_ROW_SHIFT           7
+#define MAPGRID_METATILE_PIXELS     16
 // The map grid's metatiles, row by row, in RamMapGridMetatileBuffer
 // (system/definitions.h): the metatile at column x, row y is
 // MAPGRID_METATILES[y * MAPGRID_SIZE + x].
-#define MAPGRID_METATILES       ((MAP_GRID_METATILE *)RamMapGridMetatileBuffer)
+#define MAPGRID_METATILES           ((MAP_GRID_METATILE *)RamMapGridMetatileBuffer)
 // A whole pixel coordinate's map metatile, in pixels.
 #define MAPGRID_METATILE_PIXEL_MASK 0xfff0
 // The low four bits of a shape's first byte: its kind, which height function
@@ -173,8 +173,8 @@ extern const MAP_RESOURCES MapsWork[];
 // A terrain kind's ground height: from a metatile's height samples and a pixel
 // (pixelX, pixelY) within the 16 by 16 metatile, the height in 16.16 pixels.
 typedef Sint32             (*TERRAIN_HEIGHT_FN)(const Uint8 *heightBytes,
-                                                Sint32       pixelX,
-                                                Sint32       pixelY);
+                                    Sint32       pixelX,
+                                    Sint32       pixelY);
 extern const TERRAIN_HEIGHT_FN
                     MapGridTerrainHeightFunctions[TERRAIN_KIND_COUNT];
 extern const Sint8  WorldMapDirectionOffsets[8][2];

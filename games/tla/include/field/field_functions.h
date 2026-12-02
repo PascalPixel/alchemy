@@ -41,7 +41,7 @@ void                       fdRenderApplyProjectedPlacement(struct SPR *sprite,
 // It also moves a double-size sprite's shadow by twice its half size, and its
 // tick and locals differ, so the two stay separate functions.
 void                       fdRenderApplyProjectedPlacementAtDepth(
-    struct SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode, Sint32 depth);
+                          struct SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode, Sint32 depth);
 // Places a sprite at a 3D point for the fixed camera and queues it for drawing:
 // projected to the screen and scaled by its distance (unless useOwnScale keeps
 // its own scale), with an affine matrix as needed and its shadow on the ground

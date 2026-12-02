@@ -96,10 +96,10 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
             MAP_METATILE *metatiles = ((MAP_STATE *)RamHeapSlots->mapGrid)
                                           ->layers[actor->layer]
                                           .metatiles;
-            Uint8        *shapes;
-            Sint32        slot;
-            Uint32        kind;
-            Sint32        height;
+            Uint8 *shapes;
+            Sint32 slot;
+            Uint32 kind;
+            Sint32 height;
 
             shapes =
                 &grid[((Sint32)metatiles - (Sint32)RamMapMetatileBuffer) >> 2];

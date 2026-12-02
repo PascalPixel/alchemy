@@ -84,47 +84,47 @@ typedef enum DISPLAY_CONTROL
 } DISPLAY_CONTROL;
 
 // REG_DISPCNT's three video mode bits, which hold a DISPCNT_MODE_ value.
-#define DISPCNT_MODE_MASK 0x0007
+#define DISPCNT_MODE_MASK        0x0007
 
 // The text backgrounds' scroll offsets, write-only: the map pixel, 0 to 511, at
 // the screen's left edge (HOFS) or top edge (VOFS).
-#define REG_BG1HOFS       (*(volatile Uint16 *)0x04000014) // BG1, horizontal
-#define REG_BG1VOFS       (*(volatile Uint16 *)0x04000016) // BG1, vertical
-#define REG_BG2HOFS       (*(volatile Uint16 *)0x04000018) // BG2, horizontal
-#define REG_BG2VOFS       (*(volatile Uint16 *)0x0400001a) // BG2, vertical
-#define REG_BG3HOFS       (*(volatile Uint16 *)0x0400001c) // BG3, horizontal
-#define REG_BG3VOFS       (*(volatile Uint16 *)0x0400001e) // BG3, vertical
+#define REG_BG1HOFS              (*(volatile Uint16 *)0x04000014) // BG1, horizontal
+#define REG_BG1VOFS              (*(volatile Uint16 *)0x04000016) // BG1, vertical
+#define REG_BG2HOFS              (*(volatile Uint16 *)0x04000018) // BG2, horizontal
+#define REG_BG2VOFS              (*(volatile Uint16 *)0x0400001a) // BG2, vertical
+#define REG_BG3HOFS              (*(volatile Uint16 *)0x0400001c) // BG3, horizontal
+#define REG_BG3VOFS              (*(volatile Uint16 *)0x0400001e) // BG3, vertical
 
 // The BG2/BG3 affine matrix entries are signed 8.8 fixed point: texels stepped
 // per screen pixel.
-#define Q_8_8(n)          ((Sint16)((n) * 256))
+#define Q_8_8(n)                 ((Sint16)((n) * 256))
 
 // The affine backgrounds' matrices and origins, write-only.
-#define REG_BG2PA      (*(volatile Uint16 *)0x04000020) // BG2: x step a pixel
-#define REG_BG2PB      (*(volatile Uint16 *)0x04000022) // BG2: x step a line
-#define REG_BG2PC      (*(volatile Uint16 *)0x04000024) // BG2: y step a pixel
-#define REG_BG2PD      (*(volatile Uint16 *)0x04000026) // BG2: y step a line
-#define REG_BG2X       (*(volatile Sint32 *)0x04000028) // BG2: origin x
-#define REG_BG2Y       (*(volatile Sint32 *)0x0400002c) // BG2: origin y
-#define REG_BG3PA      (*(volatile Uint16 *)0x04000030) // BG3: x step a pixel
-#define REG_BG3PB      (*(volatile Uint16 *)0x04000032) // BG3: x step a line
-#define REG_BG3PC      (*(volatile Uint16 *)0x04000034) // BG3: y step a pixel
-#define REG_BG3PD      (*(volatile Uint16 *)0x04000036) // BG3: y step a line
-#define REG_BG3X       (*(volatile Sint32 *)0x04000038) // BG3: origin x
-#define REG_BG3Y       (*(volatile Sint32 *)0x0400003c) // BG3: origin y
+#define REG_BG2PA                (*(volatile Uint16 *)0x04000020) // BG2: x step a pixel
+#define REG_BG2PB                (*(volatile Uint16 *)0x04000022) // BG2: x step a line
+#define REG_BG2PC                (*(volatile Uint16 *)0x04000024) // BG2: y step a pixel
+#define REG_BG2PD                (*(volatile Uint16 *)0x04000026) // BG2: y step a line
+#define REG_BG2X                 (*(volatile Sint32 *)0x04000028) // BG2: origin x
+#define REG_BG2Y                 (*(volatile Sint32 *)0x0400002c) // BG2: origin y
+#define REG_BG3PA                (*(volatile Uint16 *)0x04000030) // BG3: x step a pixel
+#define REG_BG3PB                (*(volatile Uint16 *)0x04000032) // BG3: x step a line
+#define REG_BG3PC                (*(volatile Uint16 *)0x04000034) // BG3: y step a pixel
+#define REG_BG3PD                (*(volatile Uint16 *)0x04000036) // BG3: y step a line
+#define REG_BG3X                 (*(volatile Sint32 *)0x04000038) // BG3: origin x
+#define REG_BG3Y                 (*(volatile Sint32 *)0x0400003c) // BG3: origin y
 
 // The screen's size in pixels.
-#define DISPLAY_WIDTH  240
-#define DISPLAY_HEIGHT 160
+#define DISPLAY_WIDTH            240
+#define DISPLAY_HEIGHT           160
 // The screen's size in 8-pixel tiles.
-#define DISPLAY_TILE_WIDTH  (DISPLAY_WIDTH / 8)
-#define DISPLAY_TILE_HEIGHT (DISPLAY_HEIGHT / 8)
+#define DISPLAY_TILE_WIDTH       (DISPLAY_WIDTH / 8)
+#define DISPLAY_TILE_HEIGHT      (DISPLAY_HEIGHT / 8)
 
 // The two windows' edges, each a WIN_RANGE value in pixels.
-#define REG_WIN0H (*(volatile Uint16 *)0x04000040) // window 0, left and right
-#define REG_WIN1H (*(volatile Uint16 *)0x04000042) // window 1, left and right
-#define REG_WIN0V (*(volatile Uint16 *)0x04000044) // window 0, top and bottom
-#define REG_WIN1V (*(volatile Uint16 *)0x04000046) // window 1, top and bottom
+#define REG_WIN0H                (*(volatile Uint16 *)0x04000040) // window 0, left and right
+#define REG_WIN1H                (*(volatile Uint16 *)0x04000042) // window 1, left and right
+#define REG_WIN0V                (*(volatile Uint16 *)0x04000044) // window 0, top and bottom
+#define REG_WIN1V                (*(volatile Uint16 *)0x04000046) // window 1, top and bottom
 
 // A REG_WINxH or REG_WINxV value: the window covers start up to, but not
 // including, end.
@@ -251,40 +251,40 @@ typedef enum DISPLAY_CONTROL
 
 // A 15-bit colour from its red, green and blue levels (0 to 31 each), as the
 // palette stores it: blue in the high bits.
-#define RGB(r, g, b)     (((b) << BLUE_SHIFT) | ((g) << GREEN_SHIFT) | (r))
+#define RGB(r, g, b)                (((b) << BLUE_SHIFT) | ((g) << GREEN_SHIFT) | (r))
 // Where a 15-bit colour keeps its green and blue levels, red being in the low
 // bits.
-#define GREEN_SHIFT      5
-#define BLUE_SHIFT       10
+#define GREEN_SHIFT                 5
+#define BLUE_SHIFT                  10
 // A 15-bit colour's red, green and blue levels, 0 to 31 each.
-#define RGB_RED(color)   ((color) & 0x1f)
-#define RGB_GREEN(color) (((color) >> GREEN_SHIFT) & 0x1f)
-#define RGB_BLUE(color)  (((color) >> BLUE_SHIFT) & 0x1f)
+#define RGB_RED(color)              ((color) & 0x1f)
+#define RGB_GREEN(color)            (((color) >> GREEN_SHIFT) & 0x1f)
+#define RGB_BLUE(color)             (((color) >> BLUE_SHIFT) & 0x1f)
 // A colour channel's brightest level.
-#define RGB_LEVEL_MAX    31
+#define RGB_LEVEL_MAX               31
 // The brightest colour, every channel at its highest level.
-#define RGB_WHITE        RGB(RGB_LEVEL_MAX, RGB_LEVEL_MAX, RGB_LEVEL_MAX)
+#define RGB_WHITE                   RGB(RGB_LEVEL_MAX, RGB_LEVEL_MAX, RGB_LEVEL_MAX)
 // A 15-bit colour's red, green and blue bits.
-#define RED_BITS         RGB(RGB_LEVEL_MAX, 0, 0)
-#define GREEN_BITS       RGB(0, RGB_LEVEL_MAX, 0)
-#define BLUE_BITS        RGB(0, 0, RGB_LEVEL_MAX)
+#define RED_BITS                    RGB(RGB_LEVEL_MAX, 0, 0)
+#define GREEN_BITS                  RGB(0, RGB_LEVEL_MAX, 0)
+#define BLUE_BITS                   RGB(0, 0, RGB_LEVEL_MAX)
 
 // The start of the 32 KB of IWRAM, the CPU's fast internal work memory.
-#define IWRAM_START      0x03000000
+#define IWRAM_START                 0x03000000
 // The start of the 256 KB of EWRAM, the slower external work memory.
-#define EWRAM_START      0x02000000
+#define EWRAM_START                 0x02000000
 // The end of EWRAM: the limit the EWRAM heap's allocators test.
-#define EWRAM_END        0x02040000
+#define EWRAM_END                   0x02040000
 // Video RAM: background tiles and maps, then sprite tiles.
-#define VRAM             0x06000000
+#define VRAM                        0x06000000
 // Bytes in a character block, 16 KB.
-#define BG_CHAR_SIZE     16384
+#define BG_CHAR_SIZE                16384
 // Bytes in a screen block, 2 KB.
-#define BG_SCREEN_SIZE   2048
+#define BG_SCREEN_SIZE              2048
 // Tiles in a row of a screen block, whose map is 32 tiles square.
-#define BG_SCREEN_WIDTH  32
+#define BG_SCREEN_WIDTH             32
 // The bytes of one row of a text background map, 32 entries.
-#define MAP_ROW_BYTES    (BG_SCREEN_WIDTH * 2)
+#define MAP_ROW_BYTES               (BG_SCREEN_WIDTH * 2)
 // Two background map entries side by side, written a word at a time.
 #define MAP_ENTRY_PAIR(left, right) ((right) << 16 | (left))
 // A screen block entry's 16-colour palette, in its top four bits (its flip bits
@@ -412,7 +412,7 @@ typedef enum DISPLAY_CONTROL
 // register).
 #define DMA_COPY_WORDS(n)     ((DMA_ENABLE | DMA_32BIT) << 16 | (n))
 #define DMA_FILL_HALFWORDS(n) ((DMA_ENABLE | DMA_SRC_FIXED) << 16 | (n))
-#define DMA_FILL_WORDS(n) ((DMA_ENABLE | DMA_32BIT | DMA_SRC_FIXED) << 16 | (n))
+#define DMA_FILL_WORDS(n)     ((DMA_ENABLE | DMA_32BIT | DMA_SRC_FIXED) << 16 | (n))
 #define DMA_COPY_HALFWORDS(n) (DMA_ENABLE << 16 | (n))
 // n halfwords copied from the last back to the first, source and destination
 // stepping down, so that a run can move up over itself.
@@ -460,55 +460,55 @@ typedef enum SPR_MODE
 // A sprite's attributes 0 and 1 as one word, attr0 | attr1 << 16, the way
 // functions that build their own sprite lists write them; x, 0 to 511, is
 // shifted into the high half and y, 0 to 255, is the low byte.
-#define OBJ_SIZE_8X8                0x00000000
-#define OBJ_SIZE_16X16              0x40000000
-#define OBJ_SIZE_32X32              0x80000000
-#define OBJ_SIZE_64X64              0xc0000000
-#define OBJ_SIZE_16X8               0x00004000
-#define OBJ_SIZE_32X8               0x40004000
-#define OBJ_SIZE_32X16              0x80004000
-#define OBJ_SIZE_64X32              0xc0004000
-#define OBJ_SIZE_8X16               0x00008000
-#define OBJ_SIZE_16X32              0x80008000
-#define OBJ_SIZE_32X64              0xc0008000
+#define OBJ_SIZE_8X8                     0x00000000
+#define OBJ_SIZE_16X16                   0x40000000
+#define OBJ_SIZE_32X32                   0x80000000
+#define OBJ_SIZE_64X64                   0xc0000000
+#define OBJ_SIZE_16X8                    0x00004000
+#define OBJ_SIZE_32X8                    0x40004000
+#define OBJ_SIZE_32X16                   0x80004000
+#define OBJ_SIZE_64X32                   0xc0004000
+#define OBJ_SIZE_8X16                    0x00008000
+#define OBJ_SIZE_16X32                   0x80008000
+#define OBJ_SIZE_32X64                   0xc0008000
 // Drawn through its affine matrix.
-#define OBJ_AFFINE                  0x00000100
+#define OBJ_AFFINE                       0x00000100
 // An affine sprite drawn in a box twice its size, so turning never clips it.
-#define OBJ_DOUBLE_SIZE             0x00000200
+#define OBJ_DOUBLE_SIZE                  0x00000200
 // An SPR_MODE.
-#define OBJ_MODE(mode)              ((mode) << 10)
+#define OBJ_MODE(mode)                   ((mode) << 10)
 // 8bpp tiles, as BGCNT_256_COLORS.
-#define OBJ_256_COLORS              0x00002000
+#define OBJ_256_COLORS                   0x00002000
 // A plain sprite mirrored left to right.
-#define OBJ_HFLIP                   0x10000000
+#define OBJ_HFLIP                        0x10000000
 // A plain sprite mirrored top to bottom.
-#define OBJ_VFLIP                   0x20000000
+#define OBJ_VFLIP                        0x20000000
 // Attribute 2 above its tile number: the sprite's priority, 0 in front to 3
 // behind, and its 16-colour palette.
-#define OBJ_PRIORITY(n)             ((n) << 10)
-#define OBJ_PALETTE(n)              ((n) << 12)
+#define OBJ_PRIORITY(n)                  ((n) << 10)
+#define OBJ_PALETTE(n)                   ((n) << 12)
 // A sprite's x in the attr01 word of an OAM_WORDS entry, whose attribute 1 is
 // its high half.
-#define OBJ_X(x)                    ((x) << 16)
+#define OBJ_X(x)                         ((x) << 16)
 // An affine sprite's matrix number, attribute 1's bits 9 to 13, in the attr01
 // word.
-#define OBJ_MATRIX(n)               ((n) << 25)
+#define OBJ_MATRIX(n)                    ((n) << 25)
 // An affine parameter in the high half of an OAM_WORDS entry's attr2 word: the
 // entries 4n to 4n + 3 hold affine matrix n's four.
-#define OBJ_AFFINE_PARAMETER(value) ((value) << 16)
+#define OBJ_AFFINE_PARAMETER(value)      ((value) << 16)
 // Attribute 1's nine bits of x: a sprite left of the screen is at 512 less its
 // distance.
-#define OBJ_X_MASK                  0x1ff
+#define OBJ_X_MASK                       0x1ff
 // A sprite's place in its attr01 word: x in attribute 1's nine bits and y in
 // attribute 0's eight, each wrapped as the screen wraps them.
-#define OBJ_POSITION(x, y)          (OBJ_X((x) & OBJ_X_MASK) | ((y) & 0xff))
+#define OBJ_POSITION(x, y)               (OBJ_X((x) & OBJ_X_MASK) | ((y) & 0xff))
 // Attribute 2's ten bits of tile number, counted in 4-bit tiles from the start
 // of sprite VRAM.
-#define OBJ_TILE_MASK               0x3ff
+#define OBJ_TILE_MASK                    0x3ff
 // The tile numbers a sprite of width by height pixels takes, of 16 colours and
 // of 256 (two numbers to a tile): a picture's sprites follow one another so in
 // sprite VRAM.
-#define SPRITE_TILES(width, height) ((width) / 8 * ((height) / 8))
+#define SPRITE_TILES(width, height)      ((width) / 8 * ((height) / 8))
 #define SPRITE_TILES_8BPP(width, height) (2 * SPRITE_TILES(width, height))
 // Attribute 0 holds eight bits of a sprite's y, so its y wraps round at 256
 // lines.
@@ -534,7 +534,7 @@ typedef enum KEY_MASK
     KEYS_SHOULDERS  = KEY_R | KEY_L
 } KEY_MASK;
 
-#define KEYS_MASK 0x3ff // the ten keys' bits; KEYINPUT reads 0 for a held key
+#define KEYS_MASK          0x3ff // the ten keys' bits; KEYINPUT reads 0 for a held key
 
 // The direction pad's four keys (KEY_RIGHT to KEY_DOWN) as a number 0 to 15, to
 // index a table with a row for each combination held.
@@ -585,8 +585,8 @@ typedef enum KEY_MASK
 
 // The four DMA channels: source, destination, then the count with the control
 // halfword (CNT_H, the DMA_ flags) above it.
-#define REG_DMA0SAD (*(volatile Uint32 *)0x040000b0)   // channel 0: source
-#define REG_DMA0DAD (*(volatile Uint32 *)0x040000b4)   // channel 0: destination
+#define REG_DMA0SAD          (*(volatile Uint32 *)0x040000b0) // channel 0: source
+#define REG_DMA0DAD          (*(volatile Uint32 *)0x040000b4) // channel 0: destination
 #define REG_DMA0CNT                                                            \
     (*(volatile Uint32 *)0x040000b8)                   // channel 0: count,
                                                        // control
@@ -608,23 +608,23 @@ typedef enum KEY_MASK
 #define REG_DMA3CNT                                                            \
     (*(volatile Uint32 *)0x040000dc)                   // channel 3: count,
                                                        // control
-#define REG_DMA3CNT_H (*(volatile Uint16 *)0x040000de) // channel 3: control
+#define REG_DMA3CNT_H        (*(volatile Uint16 *)0x040000de) // channel 3: control
 
 // Timers 0 to 2: CNT_L is the reload value, and reads back the count; CNT_H
 // takes the TIMER_ flags.
-#define REG_TM0CNT_L  (*(volatile Uint16 *)0x04000100) // timer 0: reload
-#define REG_TM0CNT_H  (*(volatile Uint16 *)0x04000102) // timer 0: control
-#define REG_TM1CNT_L  (*(volatile Uint16 *)0x04000104) // timer 1: reload
-#define REG_TM1CNT_H  (*(volatile Uint16 *)0x04000106) // timer 1: control
-#define REG_TM2CNT_L  (*(volatile Uint16 *)0x04000108) // timer 2: reload
-#define REG_TM2CNT_H  (*(volatile Uint16 *)0x0400010a) // timer 2: control
+#define REG_TM0CNT_L         (*(volatile Uint16 *)0x04000100) // timer 0: reload
+#define REG_TM0CNT_H         (*(volatile Uint16 *)0x04000102) // timer 0: control
+#define REG_TM1CNT_L         (*(volatile Uint16 *)0x04000104) // timer 1: reload
+#define REG_TM1CNT_H         (*(volatile Uint16 *)0x04000106) // timer 1: control
+#define REG_TM2CNT_L         (*(volatile Uint16 *)0x04000108) // timer 2: reload
+#define REG_TM2CNT_H         (*(volatile Uint16 *)0x0400010a) // timer 2: control
 
 // The interrupts enabled.
-#define REG_IE        (*(volatile Uint16 *)0x04000200)
+#define REG_IE               (*(volatile Uint16 *)0x04000200)
 // Pending; a 1 written clears.
-#define REG_IF        (*(volatile Uint16 *)0x04000202)
+#define REG_IF               (*(volatile Uint16 *)0x04000202)
 // Cartridge wait states.
-#define REG_WAITCNT   (*(volatile Uint16 *)0x04000204)
+#define REG_WAITCNT          (*(volatile Uint16 *)0x04000204)
 // WAITCNT's slowest SRAM wait (bits 1 and 0), 8 cycles, pret's WAITCNT_SRAM_8:
 // the wait the flash functions read the chip with; programming and erasing use
 // the chip's wait[0], then restore it.
@@ -957,7 +957,7 @@ struct SCREEN_TRANSITION_STATE;
     (*(struct SCREEN_TRANSITION_STATE *                                        \
            *)&HeapSlots[HEAP_SLOT_SCREEN_TRANSITION])
 // HEAP_SLOT_BATTLE_ENTRY_TIMER: the battle's entry transition timer in ticks.
-#define BattleEntryTimer (*(Sint32 **)&HeapSlots[HEAP_SLOT_BATTLE_ENTRY_TIMER])
+#define BattleEntryTimer     (*(Sint32 **)&HeapSlots[HEAP_SLOT_BATTLE_ENTRY_TIMER])
 // The running Psynergy effect's state (FIELD_EFFECT_STATE), heap slot
 // HEAP_SLOT_FIELD_EFFECT.
 #define FieldEffectStateWork (*(void **)&HeapSlots[HEAP_SLOT_FIELD_EFFECT])

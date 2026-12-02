@@ -121,8 +121,7 @@ typedef enum ALPINE_CROSSING_ACTOR_ID
 enum
 {
     FLAG_ALPINE_CROSSING_PUDDLE_FROZEN =
-        FLAG_SCENE_TEMP(0x00), // Frost has frozen the
-                               // puddle into an ice
+        FLAG_SCENE_TEMP(0x00), // Frost has frozen the puddle into an ice
                                // pillar.
     // Growth has grown the sprout into a vine the party can climb.
     FLAG_ALPINE_CROSSING_SPROUT_GROWN = FLAG_SCENE_TEMP(0x01)

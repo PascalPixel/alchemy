@@ -69,16 +69,12 @@ extern CUE            McCoyPalaceCues[];
 typedef enum MCCOY_PALACE_ACTOR_ID
 {
     ACTOR_VILLAGER_FOLLOW_RED_CARPET =
-        ACTOR_FIRST_PLACED,                    // A burly grey-haired
-                                               // man who points the
-                                               // way to McCoy. "If
-                                               // you want to see Lord
-                                               // McCoy, follow the
-                                               // red carpet." Later:
-                                               // "The people of
-                                               // Bilibin will never
-                                               // forget your
-                                               // bravery."
+        ACTOR_FIRST_PLACED,                    // A burly grey-haired man who
+                                               // points the way to McCoy. "If
+                                               // you want to see Lord McCoy,
+                                               // follow the red carpet." Later:
+                                               // "The people of Bilibin will
+                                               // never forget your bravery."
     ACTOR_VILLAGER_DO_NOT_OFFEND_MCCOY,        // A woman in a green dress who
                                                // warns the party about McCoy.
                                                // "Make sure you don't offend
@@ -161,11 +157,8 @@ typedef enum MCCOY_PALACE_METATILE_BEHAVIOR
             // chests are brought
             // out.
     METATILE_BEHAVIOR_MCCOY_PALACE_FOOT_OF_TREASURE_STAIRS =
-        51, // The treasure room's
-            // floor at the foot of
-            // its stairs, metatile
-            // (36, 47), one step
-            // before the way out.
+        51, // The treasure room's floor at the foot of its stairs, metatile
+            // (36, 47), one step before the way out.
     // The four reward chests' metatiles, (38, 45) to (41, 45) from west to
     // east, copied there from (38, 55) to (41, 55) when the chests are brought
     // out.

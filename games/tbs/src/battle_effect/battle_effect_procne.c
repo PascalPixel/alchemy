@@ -24,40 +24,40 @@
 #define PROCNE_DUST                  (3 * PROCNE_WHIRLWIND_PICTURE)
 #define PROCNE_COMET_PICTURES        13824
 
-#define PROCNE_DUST_MOTES        24 // dust motes that swirl up the whirlwind
+#define PROCNE_DUST_MOTES            24 // dust motes that swirl up the whirlwind
 // How much faster a dust mote circles the whirlwind each tick, up to
 // PROCNE_DUST_SPIN_MAX, in 1/65536 turns a tick.
-#define PROCNE_DUST_SPIN_GAIN    50
-#define PROCNE_DUST_SPIN_MAX     (TRIG_TURN / 16)
+#define PROCNE_DUST_SPIN_GAIN        50
+#define PROCNE_DUST_SPIN_MAX         (TRIG_TURN / 16)
 // The distance from the whirlwind's centre, in half pixels, that the lifted
 // targets spiral in to.
-#define PROCNE_CORE_RADIUS       16
+#define PROCNE_CORE_RADIUS           16
 // How much faster the lifted targets circle each tick, in 1/65536 turns a tick,
 // and how fast they circle once Procne arrives.
-#define PROCNE_SPIN_GAIN         48
-#define PROCNE_SKY_SPIN          6000
+#define PROCNE_SPIN_GAIN             48
+#define PROCNE_SKY_SPIN              6000
 
 // Procne's sway: sixty-fourths of the wave's sine, as 16.16 pixels a tick,
 // across and up and down; it bobs twice as far over its first 64 ticks.
-#define PROCNE_SWAY              32
-#define PROCNE_BOB               16
+#define PROCNE_SWAY                  32
+#define PROCNE_BOB                   16
 
 // Procne's particles in state->particles: the sparks that gather on it, the
 // ring of light each comet leaves, then one per comet.
-#define PROCNE_GATHERING_SPARKS  32
-#define PROCNE_RING              PROCNE_GATHERING_SPARKS
-#define PROCNE_RING_MOTES        28
-#define PROCNE_COMET_PARTICLES   (PROCNE_RING + PROCNE_RING_MOTES)
+#define PROCNE_GATHERING_SPARKS      32
+#define PROCNE_RING                  PROCNE_GATHERING_SPARKS
+#define PROCNE_RING_MOTES            28
+#define PROCNE_COMET_PARTICLES       (PROCNE_RING + PROCNE_RING_MOTES)
 
 // The four strikes, at ProcneTicks: each throws out its sparks from its own
 // rows of PARTICLES.
-#define PROCNE_STRIKES           4
-#define PROCNE_STRIKE_SPARKS     96
-#define PROCNE_STRIKE_SPARK_ROWS 128
+#define PROCNE_STRIKES               4
+#define PROCNE_STRIKE_SPARKS         96
+#define PROCNE_STRIKE_SPARK_ROWS     128
 
 // The depths a spark is drawn between.
-#define PROCNE_DEPTH_NEAR        170
-#define PROCNE_DEPTH_FAR         350
+#define PROCNE_DEPTH_NEAR            170
+#define PROCNE_DEPTH_FAR             350
 // A spark's mote size at `depth`: `largest` at PROCNE_DEPTH_NEAR, down to 1 at
 // PROCNE_DEPTH_FAR.
 #define PROCNE_SPARK_SIZE(depth, largest)                                      \

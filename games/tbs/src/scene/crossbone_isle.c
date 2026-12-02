@@ -142,12 +142,8 @@ enum
 enum
 {
     METATILE_BEHAVIOR_CROSSBONE_ISLE_BESIDE_EAST_LOG =
-        10, // Beside the east log,
-            // in front of the
-            // chest with the Mint:
-            // metatiles (23, 22),
-            // (20, 26), (21, 26)
-            // and (23, 26).
+        10, // Beside the east log, in front of the chest with the Mint:
+            // metatiles (23, 22), (20, 26), (21, 26) and (23, 26).
     // Beside the west log at the foot of the cliff: metatiles (8, 23) to (10,
     // 23), (7, 26), (8, 26) and (10, 26).
     METATILE_BEHAVIOR_CROSSBONE_ISLE_BESIDE_WEST_LOG = 20
@@ -248,14 +244,9 @@ enum
 enum
 {
     METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_WEST =
-        40, // The east shores of
-            // both pools:
-            // metatiles (14, 8) to
-            // (14, 19) beside the
-            // west pool's side
-            // logs, and (37, 7) to
-            // (37, 18) beside the
-            // east pool's.
+        40, // The east shores of both pools: metatiles (14, 8) to (14, 19)
+            // beside the west pool's side logs, and (37, 7) to (37, 18) beside
+            // the east pool's.
     METATILE_BEHAVIOR_CROSSBONE_ISLE_SHORE_HOP_EAST  = 41, // The west pool's
                                                            // west shore: the
                                                            // ledge at (5, 9) to
@@ -345,10 +336,8 @@ enum
                                 // chest, a Mimic until
                                 // it is beaten.
     TREASURE_SPOT_PIRATE_SHIP_DEMON_MAIL =
-        TREASURE_SPOT_FIRST_ID, // The Pirate Ship's
-                                // chest with the Demon
-                                // Mail, there once
-                                // Deadbeard is beaten.
+        TREASURE_SPOT_FIRST_ID, // The Pirate Ship's chest with the Demon Mail,
+                                // there once Deadbeard is beaten.
     // The Pirate Ship's other chest, a Mimic until it is beaten.
     TREASURE_SPOT_PIRATE_SHIP_MIMIC = TREASURE_SPOT_FIRST_ID + 1
 };

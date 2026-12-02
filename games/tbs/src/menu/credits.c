@@ -55,31 +55,31 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
      * CREDITS_LINE_TILES)
 // The text sprites' rows start below the top strip, and their 192 pixels stand
 // in the middle of the screen.
-#define CREDITS_TEXT_TOP     16
-#define CREDITS_TEXT_LEFT    ((DISPLAY_WIDTH - CREDITS_LINE_PIXELS) / 2)
+#define CREDITS_TEXT_TOP                16
+#define CREDITS_TEXT_LEFT               ((DISPLAY_WIDTH - CREDITS_LINE_PIXELS) / 2)
 // The x and the y at which the eight spare sprites wait, below the screen.
-#define CREDITS_PARKED       192
+#define CREDITS_PARKED                  192
 // The colour a line's letters are drawn in, and the colour of the shadow a
 // pixel below and to the right of each, the strips' black.
-#define CREDITS_TEXT_COLOR   15
-#define CREDITS_SHADOW_COLOR 1
+#define CREDITS_TEXT_COLOR              15
+#define CREDITS_SHADOW_COLOR            1
 
 // A battle background resource begins with its BATTLE_BACKGROUND_COLORS
 // colours, the palette half it takes; its packed tiles follow.
 #define BATTLE_BACKGROUND_PALETTE_BYTES (BATTLE_BACKGROUND_COLORS * 2)
 // A battle background's tiles of 256 colours, 256 by 120 pixels.
 #define BATTLE_BACKGROUND_TILES         480
-#define BATTLE_BACKGROUND_TILE_BYTES (BATTLE_BACKGROUND_TILES * TILE_SIZE_8BPP)
+#define BATTLE_BACKGROUND_TILE_BYTES    (BATTLE_BACKGROUND_TILES * TILE_SIZE_8BPP)
 
 // The two pictures' screen blocks, each holding the same tilemap: BG3's, over
 // character block 0, and BG2's, over character block 2.
-#define CREDITS_BG3_SCREEN_BLOCK     15
-#define CREDITS_BG2_SCREEN_BLOCK     31
+#define CREDITS_BG3_SCREEN_BLOCK        15
+#define CREDITS_BG2_SCREEN_BLOCK        31
 // A tilemap row's words.
-#define TILEMAP_ROW_WORDS            (BG_SCREEN_WIDTH / 2)
+#define TILEMAP_ROW_WORDS               (BG_SCREEN_WIDTH / 2)
 // The tile the margins show: the character block's last, which lies in the
 // screen block's own zeroed tail and so is clear.
-#define CREDITS_BLANK_TILE           511
+#define CREDITS_BLANK_TILE              511
 
 // Where mnCreditsDrawLine starts a line in its 192-pixel row.
 typedef enum CREDITS_ALIGNMENT
@@ -343,7 +343,7 @@ extern Sint16             CreditsEndOfText;
 #    define CREDITS_LAST_LINE_POSITION CreditsLastLinePosition
 #    define CREDITS_END_OF_TEXT        CreditsEndOfText
 #else
-#    define SCROLL_OBJECTS (*(CREDITS_OAM_ENTRY **)&FlashNumRemainingBytes)
+#    define SCROLL_OBJECTS             (*(CREDITS_OAM_ENTRY **)&FlashNumRemainingBytes)
 #    define CREDITS_LAST_LINE_POSITION (*(Sint16 *)&FlashWork)
 #    define CREDITS_END_OF_TEXT        (*(Sint16 *)&ProgramFlashSectorWork)
 #endif
@@ -1021,9 +1021,9 @@ void mnCreditsUpdateTextSprites(void)
 
         for (column = 0; column < CREDITS_COLUMNS; column++)
         {
-            *oamWords++  = (row * 8 + CREDITS_TEXT_TOP - scrollWithinTile)
-                         | OBJ_X(column * 32 + CREDITS_TEXT_LEFT)
-                         | OBJ_SIZE_32X8;
+            *oamWords++ = (row * 8 + CREDITS_TEXT_TOP - scrollWithinTile)
+                        | OBJ_X(column * 32 + CREDITS_TEXT_LEFT)
+                        | OBJ_SIZE_32X8;
             *oamWords++  = tileIndex;
             tileIndex   += 4;
             if (tileIndex == CREDITS_RING_TILES)
@@ -1107,9 +1107,9 @@ void mnCreditsInitTextSprites(void)
         {
             Uint32 tileIndex = (row * 3) * 8 + column * 4;
             *oamWords++      = (row * 8 + CREDITS_TEXT_TOP)
-                             | OBJ_X(column * 32 + CREDITS_TEXT_LEFT)
-                             | OBJ_SIZE_32X8;
-            *oamWords++      = tileIndex;
+                        | OBJ_X(column * 32 + CREDITS_TEXT_LEFT)
+                        | OBJ_SIZE_32X8;
+            *oamWords++ = tileIndex;
         }
     }
     // The last eight entries are parked off screen.

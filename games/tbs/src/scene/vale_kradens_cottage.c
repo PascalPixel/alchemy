@@ -150,9 +150,7 @@ typedef enum VALE_KRADENS_COTTAGE_METATILE_BEHAVIOR
                                                           // each once.
     METATILE_BEHAVIOR_KRADENS_COTTAGE_SECOND_MONSTER,
     METATILE_BEHAVIOR_KRADENS_COTTAGE_BESIDE_THE_SURVIVOR =
-        20, // On the stormy night,
-            // beside the man hurt
-            // in the rockslide.
+        20, // On the stormy night, beside the man hurt in the rockslide.
     // The jar that holds an Elixir.
     METATILE_BEHAVIOR_KRADENS_COTTAGE_JAR = 100
 } VALE_KRADENS_COTTAGE_METATILE_BEHAVIOR;
@@ -196,8 +194,9 @@ typedef enum VALE_KRADENS_COTTAGE_ACTOR_ID
                                               // stormy night.
                                               // "Rockslide...destroyed fence...
                                               // Monsters everywhere..."
-    // A small boy with fair hair, by day, younger than Isaac. "Do you hear
-    // those awful growls coming from the other side of this fence?"
+                              // A small boy with fair hair, by day, younger
+                              // than Isaac. "Do you hear those awful growls
+                              // coming from the other side of this fence?"
     ACTOR_BOY_BY_THE_FENCE,
     ACTOR_KRADEN,
     ACTOR_SATUROS,

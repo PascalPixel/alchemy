@@ -1508,9 +1508,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         backdrop->tutorialStep  = DJINN_TUTORIAL_GIVE_PICK;
                     }
                     break;
-                case DJINN_TUTORIAL_GIVE_PICK :
-                case DJINN_TUTORIAL_GIVE_DROP :
-                case DJINN_TUTORIAL_SET_PICK  :
+                case DJINN_TUTORIAL_GIVE_PICK:
+                case DJINN_TUTORIAL_GIVE_DROP:
+                case DJINN_TUTORIAL_SET_PICK:
                 case DJINN_TUTORIAL_SET_CHOOSE:
                 case DJINN_TUTORIAL_POWERS_CHOOSE:
                     if (backdrop->tutorialTimer == 90)
@@ -1550,7 +1550,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         backdrop->tutorialStep++;
                     }
                     break;
-                case DJINN_TUTORIAL_POWERS     :
+                case DJINN_TUTORIAL_POWERS:
                 case DJINN_TUTORIAL_POWERS_WAIT:
                 case DJINN_TUTORIAL_POWERS_WAIT_MORE:
                     if (backdrop->tutorialTimer == 40)

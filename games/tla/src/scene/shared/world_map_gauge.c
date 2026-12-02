@@ -93,9 +93,9 @@ void scGaugeDraw(Sint32 progress)
         {
             for (i = 0; i < count; i++)
             {
-                Uint8 *src  = &GaugeSourceTiles[GAUGE_LIT_BAR
-                                                + base / GAUGE_TILE_PIXELS][4]
-                            + i / 2;
+                Uint8 *src = &GaugeSourceTiles[GAUGE_LIT_BAR
+                                               + base / GAUGE_TILE_PIXELS][4]
+                           + i / 2;
                 Uint8 *dest = &GaugeTiles[base / GAUGE_TILE_PIXELS][4] + i / 2;
                 Sint32 j;
 

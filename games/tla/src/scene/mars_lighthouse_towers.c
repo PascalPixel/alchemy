@@ -382,26 +382,26 @@ void scFlameThrowerSendEast(Sint32 *pos, Sint32 speed, Sint32 offScreen);
 void scFlameThrowerSendWest(Sint32 *pos, Sint32 speed, Sint32 offScreen);
 void scFlameThrowersPuff(void);
 
-extern Uint32          MarsLighthouseTowersMercuryFlameThrowerRoute[];
+extern Uint32                MarsLighthouseTowersMercuryFlameThrowerRoute[];
 
-void                   gmPartyTakeFallDamage(void);
+void                         gmPartyTakeFallDamage(void);
 
-void                   scLeaderCenterInMetatile(void);
+void                         scLeaderCenterInMetatile(void);
 
 // 0 when two spheres overlap, else -1 (fdCheckSpheresOverlap, through the
 // overlay's own import row).
-Sint32                 syImportFieldCheckSpheresOverlap(Sint32          *a,
-                                                        Sint32           radiusA,
-                                                        struct POSITION *b,
-                                                        Sint32           radiusB);
+Sint32                       syImportFieldCheckSpheresOverlap(Sint32          *a,
+                                                              Sint32           radiusA,
+                                                              struct POSITION *b,
+                                                              Sint32           radiusB);
 
-Sint32 WhirlwindRiding BSS_DATA;
-Uint16                 PaletteCycleColors[16] BSS_DATA;
+Sint32 WhirlwindRiding       BSS_DATA;
+Uint16                       PaletteCycleColors[16] BSS_DATA;
 // Palette 13's first two colours; it is copied whole, with the unlit colours
 // after them.
-Uint16                 PaletteCycleUnlitPalette[2] BSS_DATA;
-Uint16                 PaletteCycleUnlitColors[14] BSS_DATA;
-METATILE_TARGET CrackedTiles      BSS_DATA;
+Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
+Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
+METATILE_TARGET CrackedTiles BSS_DATA;
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 Sint16 LightSpriteTile BSS_DATA   ALIGNED(4);
 Sint16 LightSpriteCount           BSS_DATA;

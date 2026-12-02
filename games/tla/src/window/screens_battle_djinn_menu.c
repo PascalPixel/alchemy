@@ -126,9 +126,9 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 djinnEntries[djinnCount] = v;
                 if (list->entries[k].turns > 0)
                 {
-                    v |= (Uint32)(list->entries[k].turns
+                    v                        |= (Uint32)(list->entries[k].turns
                                   << BATTLE_DJINN_TURNS_SHIFT);
-                    djinnEntries[djinnCount] = v;
+                    djinnEntries[djinnCount]  = v;
                 }
                 djinnCount++;
             }

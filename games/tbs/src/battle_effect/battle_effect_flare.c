@@ -33,8 +33,8 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
     canvas      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     state->args = args;
     btEffectStartCanvasLayer(0);
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
+    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+               | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     btResourceLoadAndDecompress(
         RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);

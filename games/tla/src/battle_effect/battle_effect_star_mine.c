@@ -323,21 +323,21 @@ typedef struct CORNER_ROW
 // transformed vertices, the strip mesh, and the sparks, in EXTRA_PARTICLES: the
 // first half thrown up at the start, the second the trail behind the dragon,
 // and all of them scattered from its top at tick 134.
-#define RISING_DRAGON_ENEMY_VERTICES    4096
-#define RISING_DRAGON_ENEMY_STRIP       8192
-#define RISING_DRAGON_ENEMY_SPARK_COUNT 256
-#define TRAIL_SPARKS                    (RISING_DRAGON_ENEMY_SPARK_COUNT / 2)
+#define RISING_DRAGON_ENEMY_VERTICES                   4096
+#define RISING_DRAGON_ENEMY_STRIP                      8192
+#define RISING_DRAGON_ENEMY_SPARK_COUNT                256
+#define TRAIL_SPARKS                                   (RISING_DRAGON_ENEMY_SPARK_COUNT / 2)
 
 // The dragon's body: a strip of RISING_DRAGON_ENEMY_SEGMENTS rows,
 // RISING_DRAGON_ENEMY_BODY_WIDTH across, each row swaying
 // RISING_DRAGON_ENEMY_ROW_PHASE further along than the one before, the sway
 // turning a 64th of a turn a tick; the strip is drawn at
 // RISING_DRAGON_ENEMY_BODY_SCALE.
-#define RISING_DRAGON_ENEMY_SEGMENTS    33
-#define RISING_DRAGON_ENEMY_BODY_WIDTH  20
-#define RISING_DRAGON_ENEMY_ROW_PHASE   2018
-#define RISING_DRAGON_ENEMY_BODY_SCALE  toFIXED(2.09156)
-#define RISING_DRAGON_ENEMY_SWAY_STEP   (TRIG_TURN / 64)
+#define RISING_DRAGON_ENEMY_SEGMENTS                   33
+#define RISING_DRAGON_ENEMY_BODY_WIDTH                 20
+#define RISING_DRAGON_ENEMY_ROW_PHASE                  2018
+#define RISING_DRAGON_ENEMY_BODY_SCALE                 toFIXED(2.09156)
+#define RISING_DRAGON_ENEMY_SWAY_STEP                  (TRIG_TURN / 64)
 
 // Where FlashBurstSheet is decoded in the effect's pictures.
 #define RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES       2048

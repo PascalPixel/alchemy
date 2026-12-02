@@ -114,7 +114,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION *request, BATTLE_ACTION_RUN *plan)
 
         switch (ability->effect)
         {
-            case ABILITY_EFFECT_REVIVE     :
+            case ABILITY_EFFECT_REVIVE:
             case ABILITY_EFFECT_REVIVE_HALF:
             case ABILITY_EFFECT_DEW        : includeDowned = TRUE; break;
         }
@@ -399,10 +399,10 @@ Sint32 btActionRunBuild(BATTLE_ACTION *request, BATTLE_ACTION_RUN *plan)
             {
                 switch (item->type)
                 {
-                    case ITEM_TYPE_WEAPON  :
-                    case ITEM_TYPE_SHIELD  :
+                    case ITEM_TYPE_WEAPON:
+                    case ITEM_TYPE_SHIELD:
                     case ITEM_TYPE_PSYNERGY:
-                    case ITEM_TYPE_UNUSED  :
+                    case ITEM_TYPE_UNUSED:
                     case ITEM_TYPE_RING:
                         mnBattleMessageShowAndWaitStub(MsgActorRaisesItem);
                         break;

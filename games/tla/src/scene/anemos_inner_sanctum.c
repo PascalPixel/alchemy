@@ -815,9 +815,9 @@ void          scAnemosInnerSanctumLightSymbol(void)
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId,
                             ANIM_LEADER_ARMS_RAISED);
         djinni              = (scFieldActorCreate((Uint16)type,
-                                                  leader->x.fixed,
-                                                  leader->y.fixed + toFIXED(8),
-                                                  leader->z.fixed));
+                                     leader->x.fixed,
+                                     leader->y.fixed + toFIXED(8),
+                                     leader->z.fixed));
         djinni->motionFlags = 0;
         djinni->scaleY      = toFIXED(1) / 10;
         djinni->scaleX      = toFIXED(1) / 10;
@@ -868,10 +868,10 @@ void          scAnemosInnerSanctumLightSymbol(void)
             from.z = leader->z.fixed + toFIXED(syRandom() & 15) - toFIXED(8);
             slot   = order[i];
             to.x   = leader->x.fixed
-                   + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]);
-            to.y   = leader->y.fixed;
-            to.z   = leader->z.fixed
-                   + toFIXED(AnemosInnerSanctumPlateOffsets[slot][1]);
+                 + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]);
+            to.y = leader->y.fixed;
+            to.z = leader->z.fixed
+                 + toFIXED(AnemosInnerSanctumPlateOffsets[slot][1]);
             scAnemosInnerSanctumSendSpark(&from, &to, palette);
             if (i & 1)
                 fdScriptPlaySound(SE_SPARKS);
@@ -1494,8 +1494,8 @@ void scAnemosInnerSanctumDropMimicStone(void)
     mask->scaleY       = toFIXED(3) / 2;
     sprite             = mask->sprite;
     sprite->objectMode = OBJ_MODE_WINDOW;
-    REG_WINOUT   = WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
-                 | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_CLR;
+    REG_WINOUT = WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
+               | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_CLR;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     fdScriptPlaySound(SE_DUST_PUFF);
     stone->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;

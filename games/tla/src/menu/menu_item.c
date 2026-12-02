@@ -431,7 +431,7 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
             case ITEM_STEP_DROP:
                 mnItemMenuHideAllIcons();
                 item   = gmItemGetDefinitionStub(menu->selectedItems[0]
-                                                 & INVENTORY_ITEM_ID_MASK);
+                                               & INVENTORY_ITEM_ID_MASK);
                 result = 0;
                 if ((item->flags & ITEM_STACKABLE) != 0)
                 {
@@ -502,7 +502,7 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
             // Give the item, or some of a stack, to the chosen party member.
             case ITEM_STEP_GIVE:
                 transferFailed = 0;
-                item = gmItemGetDefinitionStub(menu->selectedItems[0]
+                item           = gmItemGetDefinitionStub(menu->selectedItems[0]
                                                & INVENTORY_ITEM_ID_MASK);
                 if ((item->flags & ITEM_STACKABLE) != 0)
                 {
@@ -1491,9 +1491,9 @@ Bool mnItemMenuIsStatRaisingItem(Sint32 itemId)
 {
     switch (itemId)
     {
-        case ITEM_APPLE       :
-        case ITEM_HARD_NUT    :
-        case ITEM_MINT        :
+        case ITEM_APPLE:
+        case ITEM_HARD_NUT:
+        case ITEM_MINT:
         case ITEM_LUCKY_PEPPER: return TRUE;
     }
     return FALSE;
@@ -1718,13 +1718,13 @@ void mnItemMenuDrawEquipPreview(Sint32 owner,
                 ITEM_PREVIEW_ON_COPY(STATUS_PANEL_EQUIP_CLASS,
                                      entry & ~INVENTORY_EQUIPPED)
             break;
-        case ITEM_TYPE_WEAPON :
-        case ITEM_TYPE_ARMOR  :
-        case ITEM_TYPE_SHIELD :
-        case ITEM_TYPE_HELM   :
-        case ITEM_TYPE_BOOTS  :
+        case ITEM_TYPE_WEAPON:
+        case ITEM_TYPE_ARMOR:
+        case ITEM_TYPE_SHIELD:
+        case ITEM_TYPE_HELM:
+        case ITEM_TYPE_BOOTS:
         case ITEM_TYPE_TRIDENT:
-        case ITEM_TYPE_RING   :
+        case ITEM_TYPE_RING:
         case ITEM_TYPE_SHIRT:
             if (owner == target)
             {
@@ -1937,7 +1937,7 @@ Sint32 mnItemMenuChooseCommand(void)
                         sySoundPlayStub(SE_NOTE_HIGH);
                         break;
                     case ITEM_COMMAND_DETAILS:
-                    case ITEM_COMMAND_GIVE   :
+                    case ITEM_COMMAND_GIVE:
                     case ITEM_COMMAND_DROP:
                         sySoundPlayStub(SE_MENU_CONFIRM);
                         break;
@@ -2363,7 +2363,7 @@ void mnItemMenuDrawItemDetails(Sint32 window, Sint32 item)
 extern Uint8 MenuPointString[];
 
 void         mnItemMenuDrawStat(
-    Sint32 delta, Sint32 unused, Sint32 window, Sint32 x, Sint32 y);
+            Sint32 delta, Sint32 unused, Sint32 window, Sint32 x, Sint32 y);
 
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its
 // equip bonuses and effects, a curse, the Psynergy it bestows, its uses and its
@@ -2437,13 +2437,13 @@ void mnItemMenuDrawItemDetailsWithCount(Sint32 window,
         amount = definition->effects[i].amount;
         switch (definition->effects[i].kind)
         {
-            case EQUIP_EFFECT_NONE        : break;
-            case EQUIP_EFFECT_ADD_HP      :
+            case EQUIP_EFFECT_NONE: break;
+            case EQUIP_EFFECT_ADD_HP:
             case EQUIP_EFFECT_ADD_HP_REGEN:
-            case EQUIP_EFFECT_ADD_PP      :
+            case EQUIP_EFFECT_ADD_PP:
             case EQUIP_EFFECT_ADD_PP_REGEN:
-            case EQUIP_EFFECT_ADD_AGILITY :
-            case EQUIP_EFFECT_ADD_LUCK    :
+            case EQUIP_EFFECT_ADD_AGILITY:
+            case EQUIP_EFFECT_ADD_LUCK:
             case EQUIP_EFFECT_ADD_ACTIONS:
                 mnTextDrawMessageAsTilesStub(definition->effects[i].kind
                                                  + (Sint32)MsgEquipEffectName,
@@ -2453,13 +2453,13 @@ void mnItemMenuDrawItemDetailsWithCount(Sint32 window,
                 mnItemMenuDrawStat(
                     amount, 3, window, ITEM_DETAILS_VALUE_X, row * 8);
                 break;
-            case EQUIP_EFFECT_ADD_VENUS_POWER   :
-            case EQUIP_EFFECT_ADD_MERCURY_POWER :
-            case EQUIP_EFFECT_ADD_MARS_POWER    :
-            case EQUIP_EFFECT_ADD_JUPITER_POWER :
-            case EQUIP_EFFECT_ADD_VENUS_RESIST  :
+            case EQUIP_EFFECT_ADD_VENUS_POWER:
+            case EQUIP_EFFECT_ADD_MERCURY_POWER:
+            case EQUIP_EFFECT_ADD_MARS_POWER:
+            case EQUIP_EFFECT_ADD_JUPITER_POWER:
+            case EQUIP_EFFECT_ADD_VENUS_RESIST:
             case EQUIP_EFFECT_ADD_MERCURY_RESIST:
-            case EQUIP_EFFECT_ADD_MARS_RESIST   :
+            case EQUIP_EFFECT_ADD_MARS_RESIST:
             case EQUIP_EFFECT_ADD_JUPITER_RESIST:
                 mnWindowSetTilemapEntryStub(
                     window,
@@ -2478,13 +2478,13 @@ void mnItemMenuDrawItemDetailsWithCount(Sint32 window,
                 mnItemMenuDrawStat(
                     amount, 3, window, ITEM_DETAILS_VALUE_X, row * 8);
                 break;
-            case EQUIP_EFFECT_SCALE_HP      :
+            case EQUIP_EFFECT_SCALE_HP:
             case EQUIP_EFFECT_SCALE_HP_REGEN:
-            case EQUIP_EFFECT_SCALE_PP      :
+            case EQUIP_EFFECT_SCALE_PP:
             case EQUIP_EFFECT_SCALE_PP_REGEN:
-            case EQUIP_EFFECT_SCALE_ATTACK  :
-            case EQUIP_EFFECT_SCALE_DEFENSE :
-            case EQUIP_EFFECT_SCALE_AGILITY :
+            case EQUIP_EFFECT_SCALE_ATTACK:
+            case EQUIP_EFFECT_SCALE_DEFENSE:
+            case EQUIP_EFFECT_SCALE_AGILITY:
             case EQUIP_EFFECT_SCALE_LUCK:
                 mnTextDrawMessageAsTilesStub(definition->effects[i].kind
                                                  + (Sint32)MsgEquipEffectName,
@@ -2528,7 +2528,7 @@ void mnItemMenuDrawItemDetailsWithCount(Sint32 window,
 #endif
                 break;
             case EQUIP_EFFECT_ADD_UNLEASH_CHANCE:
-            case EQUIP_EFFECT_CURSE_REMOVABLE   :
+            case EQUIP_EFFECT_CURSE_REMOVABLE:
             case EQUIP_EFFECT_LURE:
                 mnTextDrawMessageAsTilesStub(definition->effects[i].kind
                                                  + (Sint32)MsgEquipEffectName,

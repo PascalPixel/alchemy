@@ -187,9 +187,9 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
             else
                 *attribute++ = y + (spacingY >> 1) + (Uint16)window->y * 8
                              + GLYPH_SPRITE_OFFSET_Y;
-            *attribute   = (x + (spacingX >> 1) + (Uint16)window->x * 8
-                            + GLYPH_SPRITE_OFFSET_X)
-                         | GLYPH_SPRITE_SIZE;
+            *attribute = (x + (spacingX >> 1) + (Uint16)window->x * 8
+                          + GLYPH_SPRITE_OFFSET_X)
+                       | GLYPH_SPRITE_SIZE;
             attribute[1] = state->glyphTiles + firstTile;
             sprite       = mnWindowSpriteGetSprite(windowSprite);
         }
@@ -333,8 +333,8 @@ void mnWindowPutGlyph(
             state->glyphResource = syVRAMCacheFindFreeEntry();
         sprite->oam.x =
             (window->x << 3) + ((window->width - 2) << 3) + PAGE_ARROW_OFFSET_X;
-        sprite->oam.y       = (window->y << 3) + ((window->height - 2) << 3)
-                            + PAGE_ARROW_OFFSET_Y;
+        sprite->oam.y = (window->y << 3) + ((window->height - 2) << 3)
+                      + PAGE_ARROW_OFFSET_Y;
         windowSprite->x     = sprite->oam.x;
         windowSprite->y     = sprite->oam.y;
         windowSprite->index = firstTile;
@@ -427,9 +427,9 @@ void mnWindowSetTilemapEntry(
 
     switch (kind)
     {
-        case TILEMAP_ENTRY_NONE     : return;
+        case TILEMAP_ENTRY_NONE: return;
         case TILEMAP_ENTRY_HIGHLIGHT:
-        case TILEMAP_ENTRY_WINDOW   :
+        case TILEMAP_ENTRY_WINDOW:
         case TILEMAP_ENTRY_ICON:
             cell = (window->y + y) * TILEMAP_WIDTH + (window->x + x);
             if ((Uint32)cell >= TILEMAP_ENTRIES)
@@ -685,13 +685,13 @@ void mnWindowSpriteUpdateAll(void)
                         syOAMMatrixAllocateFromTransform(&effect.plain);
                     sprite->affineMode = OAM_AFFINE_ON;
                     sprite->x          = windowSprite->x
-                                       - FIXEDtoINT_FOUR_TIMES(sySin(
-                                           effect.plain.angle + TRIG_TURN * 29 / 32))
-                                       - 2;
-                    sprite->y          = windowSprite->y
-                                       - FIXEDtoINT_FOUR_TIMES(syCos(
-                                           effect.plain.angle + TRIG_TURN * 13 / 32))
-                                       - 2;
+                              - FIXEDtoINT_FOUR_TIMES(sySin(
+                                  effect.plain.angle + TRIG_TURN * 29 / 32))
+                              - 2;
+                    sprite->y = windowSprite->y
+                              - FIXEDtoINT_FOUR_TIMES(syCos(
+                                  effect.plain.angle + TRIG_TURN * 13 / 32))
+                              - 2;
                     break;
                 case WINDOW_SPRITE_MOTION_WOBBLE:
                     if (FrameCount & 1)
@@ -745,9 +745,9 @@ void mnWindowSpriteUpdateAll(void)
                         + WindowSpriteBounceOffsets[windowSprite->animationStep
                                                     & (HOP_STEPS - 1)];
                     break;
-                case WINDOW_SPRITE_MOTION_SWELL     :
+                case WINDOW_SPRITE_MOTION_SWELL:
                 case WINDOW_SPRITE_MOTION_SWELL_HALF:
-                case WINDOW_SPRITE_MOTION_SHRINK    :
+                case WINDOW_SPRITE_MOTION_SHRINK:
                 case WINDOW_SPRITE_MOTION_SHRINK_HALF:
                     mnWindowSpriteUpdateScaleAnimation(
                         (WINDOW_SPR *)windowSprite);

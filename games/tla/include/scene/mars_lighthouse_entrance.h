@@ -63,7 +63,7 @@ void   scMarsLighthouseEntranceFlingIceCone(struct ACTOR *actor);
 // The cracked floor: Felix drops through a crack, the hole's mask hiding him as
 // he sinks.
 void   scMarsLighthouseEntranceFallThroughCrack(
-    const struct MAP_METATILE *metatile);
+      const struct MAP_METATILE *metatile);
 void   scMarsLighthouseEntranceDrawHoleMask(void);
 void   scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 

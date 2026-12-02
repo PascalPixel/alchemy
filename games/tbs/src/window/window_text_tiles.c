@@ -24,12 +24,12 @@
 
 // A text tile's bits in WIN_STATE.textTileState; 0 is free.
 #define TEXT_TILE_TAKEN                 1 // allocated to some text
-#define TEXT_TILE_SHOWN 2 // seen on the tilemap by mnWindowMarkVisibleTextTiles
+#define TEXT_TILE_SHOWN                 2 // seen on the tilemap by mnWindowMarkVisibleTextTiles
 
 // A text tile's place in WIN_STATE.textTileState: the TEXT_TILES tiles from
 // TEXT_TILE_FIRST take the first places, those from TEXT_EXTRA_TILE_FIRST the
 // next TEXT_TILES.
-#define TEXT_TILE_STATE_INDEX(tile) (((tile) & 0xFF) ^ TEXT_TILE_FIRST)
+#define TEXT_TILE_STATE_INDEX(tile)     (((tile) & 0xFF) ^ TEXT_TILE_FIRST)
 
 // Unused: draws window tile pattern over the tile of tilemap entry *entry, its
 // colours mapped through remap (0 leaves a pixel as it was), first giving the
@@ -177,12 +177,12 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
                     // reset the colour here, and the last two leave their
                     // operand to be read as the next code.
                     case TEXT_RESET_STYLE:
-                    case TEXT_STYLE      :
+                    case TEXT_STYLE:
                     case TEXT_LINE_SPACING:
                         state->colour = TEXT_DEFAULT_COLOR;
                         pens[1]       = FontColorPens[state->colour];
                         break;
-                    case TEXT_NEWLINE  : x += TILE_TEXT_NEWLINE_WIDTH; break;
+                    case TEXT_NEWLINE: x += TILE_TEXT_NEWLINE_WIDTH; break;
                     // The other codes are skipped with their operands.
                     case TEXT_UNUSED_14:
                     case TEXT_WINDOW_ANIMATION:
@@ -475,10 +475,10 @@ void mnWindowDrawDividerLine(
             {
                 switch (tile)
                 {
-                    case WINDOW_TILE_DIVIDER_TEE_DOWN :
+                    case WINDOW_TILE_DIVIDER_TEE_DOWN:
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT:
-                    case WINDOW_TILE_DIVIDER_TEE_LEFT :
-                    case WINDOW_TILE_DIVIDER_CROSS    :
+                    case WINDOW_TILE_DIVIDER_TEE_LEFT:
+                    case WINDOW_TILE_DIVIDER_CROSS:
                     case WINDOW_TILE_BORDER_TOP_TEE   : break;
                     case WINDOW_TILE_BORDER_TOP:
                         tile = WINDOW_TILE_BORDER_TOP_TEE;
@@ -496,10 +496,10 @@ void mnWindowDrawDividerLine(
             {
                 switch (tile)
                 {
-                    case WINDOW_TILE_DIVIDER_TEE_UP   :
+                    case WINDOW_TILE_DIVIDER_TEE_UP:
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT:
-                    case WINDOW_TILE_DIVIDER_TEE_LEFT :
-                    case WINDOW_TILE_DIVIDER_CROSS    :
+                    case WINDOW_TILE_DIVIDER_TEE_LEFT:
+                    case WINDOW_TILE_DIVIDER_CROSS:
                     case WINDOW_TILE_BORDER_BOTTOM_TEE: break;
                     case WINDOW_TILE_BORDER_BOTTOM:
                         tile = WINDOW_TILE_BORDER_BOTTOM_TEE;
@@ -518,10 +518,10 @@ void mnWindowDrawDividerLine(
                 switch (tile)
                 {
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT:
-                    case WINDOW_TILE_DIVIDER_TEE_LEFT :
+                    case WINDOW_TILE_DIVIDER_TEE_LEFT:
                     case WINDOW_TILE_DIVIDER_CROSS    : break;
-                    case WINDOW_TILE_DIVIDER_TEE_DOWN :
-                    case WINDOW_TILE_DIVIDER_TEE_UP   :
+                    case WINDOW_TILE_DIVIDER_TEE_DOWN:
+                    case WINDOW_TILE_DIVIDER_TEE_UP:
                     case WINDOW_TILE_DIVIDER_HORIZONTAL:
                         tile = WINDOW_TILE_DIVIDER_CROSS;
                         break;
@@ -554,10 +554,10 @@ void mnWindowDrawDividerLine(
             {
                 switch (tile)
                 {
-                    case WINDOW_TILE_DIVIDER_TEE_DOWN :
-                    case WINDOW_TILE_DIVIDER_TEE_UP   :
+                    case WINDOW_TILE_DIVIDER_TEE_DOWN:
+                    case WINDOW_TILE_DIVIDER_TEE_UP:
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT:
-                    case WINDOW_TILE_DIVIDER_CROSS    :
+                    case WINDOW_TILE_DIVIDER_CROSS:
                     case WINDOW_TILE_BORDER_LEFT_TEE  : break;
                     case WINDOW_TILE_BORDER_LEFT:
                         tile = WINDOW_TILE_BORDER_LEFT_TEE;
@@ -576,9 +576,9 @@ void mnWindowDrawDividerLine(
                 switch (tile)
                 {
                     case WINDOW_TILE_DIVIDER_TEE_DOWN:
-                    case WINDOW_TILE_DIVIDER_TEE_UP  :
+                    case WINDOW_TILE_DIVIDER_TEE_UP:
                     case WINDOW_TILE_DIVIDER_TEE_LEFT:
-                    case WINDOW_TILE_DIVIDER_CROSS   :
+                    case WINDOW_TILE_DIVIDER_CROSS:
                     case WINDOW_TILE_BORDER_RIGHT_TEE: break;
                     case WINDOW_TILE_BORDER_RIGHT:
                         tile = WINDOW_TILE_BORDER_RIGHT_TEE;
@@ -596,11 +596,11 @@ void mnWindowDrawDividerLine(
             {
                 switch (tile)
                 {
-                    case WINDOW_TILE_DIVIDER_TEE_DOWN :
-                    case WINDOW_TILE_DIVIDER_TEE_UP   :
-                    case WINDOW_TILE_DIVIDER_CROSS    : break;
+                    case WINDOW_TILE_DIVIDER_TEE_DOWN:
+                    case WINDOW_TILE_DIVIDER_TEE_UP:
+                    case WINDOW_TILE_DIVIDER_CROSS   : break;
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT:
-                    case WINDOW_TILE_DIVIDER_TEE_LEFT :
+                    case WINDOW_TILE_DIVIDER_TEE_LEFT:
                     case WINDOW_TILE_DIVIDER_VERTICAL:
                         tile = WINDOW_TILE_DIVIDER_CROSS;
                         break;
@@ -663,7 +663,7 @@ void mnTextDrawMessageAsTiles(Sint32        msg,
     state->textBufEnd = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
 
     cell              = ((window->y + (offsetY >> 3) + 1) << 5)
-                      + (window->x + (offsetX >> 3)) + 1;
+         + (window->x + (offsetX >> 3)) + 1;
     if (cell < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
     {
         // Inside the tilemap.
@@ -831,7 +831,7 @@ void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
     output[6] = 0;
 
     cell      = ((window->y + ((Uint32)offsetY >> 3) + 1) << 5)
-              + (window->x + ((Uint32)offsetX >> 3)) + 1;
+         + (window->x + ((Uint32)offsetX >> 3)) + 1;
     if (cell < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
     {
         // Inside the tilemap.

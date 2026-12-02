@@ -235,11 +235,11 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
 
                     spin = frame * (TRIG_TURN / 128)
                          + i * (TRIG_TURN / ORBITING_SPIRALS);
-                    x    = (screen.x
-                            + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS))
-                         + offsetX;
-                    y    = screen.y
-                         + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
+                    x = (screen.x
+                         + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS))
+                      + offsetX;
+                    y = screen.y
+                      + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
                     // Each spiral turns through its four pictures, mirrored
                     // every other 16 ticks.
                     phase = frame / 16;

@@ -103,12 +103,14 @@ typedef enum SANCTUM_ACTOR_ID
     // The town's Healer, a man with a white beard in a tall hat and a long
     // purple and blue robe, before the altar at the top of the room.
     //
-    ACTOR_HEALER = ACTOR_FIRST_PLACED, // He is the Great Healer in Vale's
-                                       // Sanctum.
-    // Vale Sanctum (SanctumValeActorPlacements, and SanctumQuestActorPlacements
-    // at the quest). The western of Vale's two other Healers, men with long
-    // brown hair in long robes, standing on either side of the stone counter.
-    //
+    ACTOR_HEALER =
+        ACTOR_FIRST_PLACED, // He is the Great Healer in Vale's Sanctum. Vale
+                            // Sanctum (SanctumValeActorPlacements, and
+                            // SanctumQuestActorPlacements at the quest). The
+                            // western of Vale's two other Healers, men with
+                            // long brown hair in long robes, standing on either
+                            // side of the stone counter.
+                            //
     ACTOR_WEST_HEALER, // Mind Read hears a villager in cottage_rooms_a.c call
                        // the Sanctum's people so: "The healers are supposed to
                        // guard Sol Sanctum." Before the quest: "Our Psynergy
@@ -117,28 +119,29 @@ typedef enum SANCTUM_ACTOR_ID
                        // be used for good... Never for evil!"
     ACTOR_DORA,        // The quest (SanctumQuestActorPlacements). Isaac's
                        // mother, a woman with fair hair tied up.
-    // The Mayor, Garet's grandfather, an old man with white hair and a cane.
-    //
+                // The Mayor, Garet's grandfather, an old man with white hair
+                // and a cane.
+                //
     ACTOR_GARETS_GRANDFATHER, // The Great Healer calls him so: "That is all,
                               // Mayor."
     ACTOR_WISE_ONE,           // Appears to the Great Healer.
     ACTOR_HEALER_AFTERIMAGE,  // A copy of the Great Healer for its afterimages.
-    // Vault Sanctum and Bilibin Sanctum (SanctumVaultBilibinActorPlacements).
-    // The other man of Vault's and Bilibin's Sanctums, who wanders the room.
-    //
-    ACTOR_SANCTUM_MEMBER = ACTOR_FIRST_PLACED + 1, // He wears the western
-                                                   // Healer's sprite (a man
-                                                   // with long brown hair in a
-                                                   // long robe). He speaks of
-                                                   // the healer as someone else
-                                                   // and of "our teachings" and
-                                                   // "our meditations". In
-                                                   // Vault: "I wonder if we'll
-                                                   // ever see our stolen gold
-                                                   // statue again..."
-    // Vault Sanctum's gold statue, placed off the map until the thieves are
-    // jailed (FLAG_VAULT_THIEVES_JAILED).
-    //
+                              // Vault Sanctum and Bilibin Sanctum
+                              // (SanctumVaultBilibinActorPlacements). The other
+                              // man of Vault's and Bilibin's Sanctums, who
+                              // wanders the room.
+                              //
+    ACTOR_SANCTUM_MEMBER =
+        ACTOR_FIRST_PLACED
+        + 1,                  // He wears the western Healer's sprite (a man
+                              // with long brown hair in a long robe). He speaks
+                              // of the healer as someone else and of "our
+                              // teachings" and "our meditations". In Vault: "I
+                              // wonder if we'll ever see our stolen gold statue
+                              // again..."
+             // Vault Sanctum's gold statue, placed off the map until the
+             // thieves are jailed (FLAG_VAULT_THIEVES_JAILED).
+             //
     ACTOR_GOLD_STATUE // Its sprite is that of the one a chest gives back in
                       // log_rooms_a.c.
 } SANCTUM_ACTOR_ID;
@@ -197,13 +200,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VALE         :
+        case SANCTUM_FROM_VALE:
         case SANCTUM_VALE_AFTER_DEFEAT : return SanctumValeActorPlacements;
 
         case SANCTUM_FROM_VAULT        :
         case SANCTUM_FROM_VAULT_REVISIT:
         case SANCTUM_FROM_LOG_ROOMS_A  :
-        case SANCTUM_FROM_BILIBIN: return SanctumVaultBilibinActorPlacements;
+        case SANCTUM_FROM_BILIBIN      : return SanctumVaultBilibinActorPlacements;
 
         case SANCTUM_FROM_VALE_ERUPTION:
         case SANCTUM_FROM_QUEST_RESTART: return SanctumQuestActorPlacements;
@@ -221,7 +224,7 @@ const CUE *scGetCues(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VAULT        :
+        case SANCTUM_FROM_VAULT:
         case SANCTUM_FROM_LOG_ROOMS_A  : return SanctumVaultCues;
         case SANCTUM_FROM_VAULT_REVISIT: return SanctumVaultRevisitCues;
         case SANCTUM_FROM_VALE_ERUPTION:
@@ -464,7 +467,7 @@ Sint32 scInit(void)
     fdScriptWait(1);
     switch (MainRoutineStateWork.entrance)
     {
-        case SANCTUM_FROM_VAULT        :
+        case SANCTUM_FROM_VAULT:
         case SANCTUM_FROM_VAULT_REVISIT:
         case SANCTUM_FROM_LOG_ROOMS_A:
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)
@@ -480,8 +483,8 @@ Sint32 scInit(void)
                 scSanctumAskToAcceptQuest();
             }
             // Fall through.
-        case SANCTUM_FROM_ALTIN  :
-        case SANCTUM_FROM_XIAN   :
+        case SANCTUM_FROM_ALTIN:
+        case SANCTUM_FROM_XIAN:
         case SANCTUM_FROM_BILIBIN: gmFlagClear(FLAG_SHOW_AREA_NAME); break;
         case SANCTUM_FROM_QUEST_RESTART:
             scSanctumRemoveCounter();
@@ -553,11 +556,11 @@ static void scSanctumLeaveAfterRefusing(void)
                                                    << BLUE_SHIFT;
     paletteState->target[3 * ROOM_PALEST_COLOR + 2] = RGB_LEVEL_MAX
                                                    << BLUE_SHIFT;
-    paletteState->page                              = 0;
-    paletteState->duration                          = 1;
-    paletteState->step                              = 1;
+    paletteState->page            = 0;
+    paletteState->duration        = 1;
+    paletteState->step            = 1;
     // DEAD: a byte nothing reads set to 1; the ROM keeps its store.
-    paletteState->unusedAfterStep                   = 1;
+    paletteState->unusedAfterStep = 1;
     fdScriptWait(1);
     mnFieldMessageShowCentered(MsgSanctumWorldBeganDrifting, 1, 0);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
@@ -2150,7 +2153,7 @@ static void scSanctumSpawnActorSpark(Sint32 id)
     randomOffset  = syMathRemainderUnsigned(syRandomNext(), 20);
     x             = actor->x.fixed + toFIXED(randomOffset);
     x            -= toFIXED(10);
-    spark = scFieldActorCreate(SPRITE_GLINT,
+    spark         = scFieldActorCreate(SPRITE_GLINT,
                                x,
                                actor->y.fixed + INTtoFIXED(syRandomNext() & 15)
                                    - toFIXED(8),

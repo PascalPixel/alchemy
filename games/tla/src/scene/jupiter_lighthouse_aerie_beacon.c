@@ -97,8 +97,8 @@ enum
 // from the World Map's view of the lit beacon.
 enum
 {
-    ENTRANCE_AFTER_FIRST_BATTLE = JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT
-        + 1,
+    ENTRANCE_AFTER_FIRST_BATTLE =
+        JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT + 1,
     ENTRANCE_AFTER_SECOND_BATTLE,
     ENTRANCE_LAST_BATTLE_WON,
     ENTRANCE_LAST_BATTLE_LOST
@@ -547,9 +547,9 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_B);
             felix = fdActorGetById(ACTOR_FELIX);
             star  = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
-                                       felix->x.fixed,
-                                       felix->y.fixed + toFIXED(8),
-                                       felix->z.fixed);
+                                      felix->x.fixed,
+                                      felix->y.fixed + toFIXED(8),
+                                      felix->z.fixed);
             if (star != 0)
             {
                 sprite                   = star->sprite;

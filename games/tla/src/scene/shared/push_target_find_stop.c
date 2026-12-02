@@ -27,13 +27,13 @@ Bool scPushTargetFindStop(PUSH_TARGET *target)
     actor = scPushTargetFindAhead(&direction, &target->id, &target->rectangle);
     if (actor != 0)
     {
-        rectangle        = target->rectangle;
-        width            = (ABS(PushRectangles[rectangle][0])
-                            + ABS(PushRectangles[rectangle][2]))
-                        >> 4;
-        height           = (ABS(PushRectangles[rectangle][1])
-                            + ABS(PushRectangles[rectangle][3]))
-                        >> 4;
+        rectangle = target->rectangle;
+        width     = (ABS(PushRectangles[rectangle][0])
+                 + ABS(PushRectangles[rectangle][2]))
+             >> 4;
+        height = (ABS(PushRectangles[rectangle][1])
+                  + ABS(PushRectangles[rectangle][3]))
+              >> 4;
         // A push step holds x pixels in its high half and z in its low.
         dx               = PushLeaderSteps[direction] & FIELD_PIXEL_MASK;
         dz               = toFIXED(PushLeaderSteps[direction]);

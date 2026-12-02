@@ -291,7 +291,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             switch (backdrop->tutorialStep)
             {
                 case DJINN_TUTORIAL_GIVE_PREVIEW:
-                case DJINN_TUTORIAL_SET_PREVIEW :
+                case DJINN_TUTORIAL_SET_PREVIEW:
                 case DJINN_TUTORIAL_POWERS_PREVIEW:
                     if (backdrop->tutorialTimer == 100)
                     {

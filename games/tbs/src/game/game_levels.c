@@ -435,11 +435,11 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
             / GROWTH_BAND_LEVELS;
         growthDifference = state->growth->luck[growthBand + 1]
                          - state->growth->luck[growthBand];
-        gains->luck  += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
-                      / GROWTH_BAND_LEVELS;
+        gains->luck += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+                     / GROWTH_BAND_LEVELS;
         // Commit the six gains before rebuilding Psynergy and derived stats.
-        unit->baseHp += gains->hp;
-        unit->basePp += gains->pp;
+        unit->baseHp          += gains->hp;
+        unit->basePp          += gains->pp;
         unit->baseAttack      += gains->attack;
         unit->baseDefense     += gains->defense;
         unit->baseAgility     += gains->agility;

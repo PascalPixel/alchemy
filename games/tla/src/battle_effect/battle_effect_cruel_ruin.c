@@ -1119,8 +1119,8 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             scrollX     += toFIXED(24);
             if (scrollX > toFIXED(CRUEL_RUIN_CANOPY_SIZE) - 1)
             {
-                phase    = (phase + CRUEL_RUIN_CANOPY_PICTURE_COUNT - 1)
-                         % CRUEL_RUIN_CANOPY_PICTURE_COUNT;
+                phase = (phase + CRUEL_RUIN_CANOPY_PICTURE_COUNT - 1)
+                      % CRUEL_RUIN_CANOPY_PICTURE_COUNT;
                 scrollX -= toFIXED(CRUEL_RUIN_CANOPY_SIZE);
             }
             BgScrollWork[1].x -= 8;

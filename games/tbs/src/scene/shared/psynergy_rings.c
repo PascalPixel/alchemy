@@ -21,9 +21,9 @@ static void scSpawnPsynergyRings(ACTOR *parent)
     for (i = 0; i < 2; ++i)
     {
         child   = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                     parent->x.fixed,
-                                     parent->y.fixed,
-                                     parent->z.fixed);
+                                   parent->x.fixed,
+                                   parent->y.fixed,
+                                   parent->z.fixed);
         pair[i] = child;
         if (child != NULL)
         {

@@ -82,8 +82,8 @@ STATIC_ASSERT(sizeof(SCRIPT_OPERANDS) == 112);
 // A work value's handler: operation 0 sets the value, 1 adds to it and 2
 // compares it, into conditionResult.
 typedef void              (*OPERAND_FUNC)(SCRIPT_OPERANDS *operands,
-                                          Sint32           operation,
-                                          Sint32           value);
+                             Sint32           operation,
+                             Sint32           value);
 
 // The handler for each work value number (map_grid_data.c).
 extern const OPERAND_FUNC ActorScriptOperandHandlerTable[41];

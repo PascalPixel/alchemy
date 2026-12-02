@@ -42,10 +42,10 @@ void fdGroundParticlesDraw(void)
 
             if (leader != NULL)
             {
-                x               = leader[0] + syRandom() * DISPLAY_WIDTH
-                                - toFIXED(DISPLAY_WIDTH / 2);
-                y               = leader[2] + syRandom() * DISPLAY_HEIGHT
-                                - toFIXED(DISPLAY_HEIGHT / 2);
+                x = leader[0] + syRandom() * DISPLAY_WIDTH
+                  - toFIXED(DISPLAY_WIDTH / 2);
+                y = leader[2] + syRandom() * DISPLAY_HEIGHT
+                  - toFIXED(DISPLAY_HEIGHT / 2);
                 particle->posX  = x;
                 particle->posZ  = y;
                 particle->posY  = fdMapGetTerrainHeight(0, x, y);

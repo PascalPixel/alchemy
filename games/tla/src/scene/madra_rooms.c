@@ -128,28 +128,28 @@ typedef enum MADRA_ROOMS_ACTOR_ID
 // The rest of MadraRoomsPlacements.
 typedef enum MADRA_ROOMS_TRAVELERS_ACTOR_ID
 {
-    ACTOR_TRAVELER_WHO_SLEPT_THROUGH_THE_RAID = ACTOR_BLACK_CRYSTAL
-        + 1,      // Two
-                  // travelers
-                  // at
-                  // the
-                  // inn,
-                  // the
-                  // first
-                  // slept
-                  // through
-                  // the
-                  // pirate
-                  // raid;
-                  // his
-                  // partner
-                  // wears
-                  // the
-                  // same
-                  // sprite
-                  // in
-                  // other
-                  // colours.
+    ACTOR_TRAVELER_WHO_SLEPT_THROUGH_THE_RAID =
+        ACTOR_BLACK_CRYSTAL + 1, // Two
+                                 // travelers
+                                 // at
+                                 // the
+                                 // inn,
+                                 // the
+                                 // first
+                                 // slept
+                                 // through
+                                 // the
+                                 // pirate
+                                 // raid;
+                                 // his
+                                 // partner
+                                 // wears
+                                 // the
+                                 // same
+                                 // sprite
+                                 // in
+                                 // other
+                                 // colours.
     ACTOR_TRAVELERS_PARTNER,
     ACTOR_MORGAN, // The two warriors on their way to Colosso in Tolbi, there
                   // once FLAG_TRANSFERRED_WON_COLOSSO is set: "I'm Morgan, and

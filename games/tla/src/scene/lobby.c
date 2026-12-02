@@ -524,15 +524,15 @@ recordNext:
         goto failed;
     goto recordTest;
 tableWait:
-    {
-        Sint32 limit = LOBBY_RECOVERY_RECORD_BYTES;
+{
+    Sint32 limit = LOBBY_RECOVERY_RECORD_BYTES;
 
-        if (SerialReceivedSize > limit)
-        {
-            result = -1;
-            goto done;
-        }
+    if (SerialReceivedSize > limit)
+    {
+        result = -1;
+        goto done;
     }
+}
     sySynch(1);
     if (--timeout < 0
         || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)

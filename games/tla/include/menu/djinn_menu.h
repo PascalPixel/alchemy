@@ -178,8 +178,8 @@ typedef struct DJINN_MENU_STATE
                                               // (DJINN_CURSOR_ROW_STRIDE).
     Uint16                pairEntries[2];     // Each side's chosen list entry.
     struct WINDOW_SPR    *secondCursor;       // The Status menu's portrait
-                                        // (STATUS_SCREEN_STATE.statusCursor),
-                                        // hidden while its Djinn list shows.
+                                     // (STATUS_SCREEN_STATE.statusCursor),
+                                     // hidden while its Djinn list shows.
     Uint8                 unusedBeforeArrows[4];       // No view of the menu
                                                        // state names it.
     struct WINDOW_SPR    *pageArrows[2];               // The up and down arrows

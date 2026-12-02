@@ -18,12 +18,12 @@ ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind)
         {
             if (((SPR *)actor->sprite)->entries[0]->animationId == PushKinds[k])
             {
-                x    = (PIXEL_PART(leader->x.fixed)
-                        + PUSH_STEP_X(PushLeaderSteps[*direction]))
-                    >> 4;
-                z    = (PIXEL_PART(leader->z.fixed)
-                        + PUSH_STEP_Z(PushLeaderSteps[*direction]))
-                    >> 4;
+                x = (PIXEL_PART(leader->x.fixed)
+                     + PUSH_STEP_X(PushLeaderSteps[*direction]))
+                 >> 4;
+                z = (PIXEL_PART(leader->z.fixed)
+                     + PUSH_STEP_Z(PushLeaderSteps[*direction]))
+                 >> 4;
                 left = (PIXEL_PART(actor->x.fixed) + PushRectangles[k][0]) >> 4;
                 top  = (PIXEL_PART(actor->z.fixed) + PushRectangles[k][1]) >> 4;
                 right =

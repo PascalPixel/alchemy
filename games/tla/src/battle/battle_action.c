@@ -435,10 +435,10 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             {
                 switch (item->type)
                 {
-                    case ITEM_TYPE_WEAPON  :
-                    case ITEM_TYPE_SHIELD  :
+                    case ITEM_TYPE_WEAPON:
+                    case ITEM_TYPE_SHIELD:
                     case ITEM_TYPE_PSYNERGY:
-                    case ITEM_TYPE_TRIDENT :
+                    case ITEM_TYPE_TRIDENT:
                     case ITEM_TYPE_RING:
                         mnBattleMessageShowAndWaitStub(
                             (Sint32)&MsgActorRaisesItem);
@@ -493,14 +493,14 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 case ABILITY_TREMBLE: msg = (Sint32)&MsgIsIntimidated; break;
                 case ABILITY_CONTAIN: msg = (Sint32)&MsgBalefulGaze; break;
                 case ABILITY_WORMS  : msg = (Sint32)&MsgEatsWorms; break;
-                case ABILITY_SHRIEK :
+                case ABILITY_SHRIEK:
                 case ABILITY_BANSHEE_HOWL:
-                case ABILITY_CRAZY_VOICE :
-                case ABILITY_WAR_CRY     :
+                case ABILITY_CRAZY_VOICE:
+                case ABILITY_WAR_CRY:
                 case ABILITY_WICKED_HOWL:
                     msg = (Sint32)&MsgLetsOutAbility;
                     break;
-                case ABILITY_WING_BEAT   :
+                case ABILITY_WING_BEAT:
                 case ABILITY_WING_FLUTTER:
                 case ABILITY_WING_STROKE:
                     msg = (Sint32)&MsgActorUsesAbility;

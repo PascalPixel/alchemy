@@ -450,7 +450,7 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
                     Sint32 picture = frame & 3;
                     Sint32 radius  = (syRandom() & 31) + 4;
-                    Sint32 x = spot.x / 2
+                    Sint32 x       = spot.x / 2
                              + (FIXEDtoINT(sySin(angle) * radius) >> 1)
                              - BattleEffectGlintPictureWidths[picture] / 2;
                     Sint32 y = spot.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)

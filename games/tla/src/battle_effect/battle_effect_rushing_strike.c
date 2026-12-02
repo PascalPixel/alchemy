@@ -62,7 +62,7 @@ void btEffectRunLivingArmor(BATTLE_EFFECT_PARM *args)
 #define RUSHING_STRIKE_BURST_HEIGHT            64
 #define RUSHING_STRIKE_PLUME_SIZE              32
 // Where FlashBurstSheet is decoded in the effect's pictures, after the burst.
-#define RUSHING_STRIKE_EXPLOSION_PICTURES PICTURE_BYTES(RUSHING_STRIKE_BURST)
+#define RUSHING_STRIKE_EXPLOSION_PICTURES      PICTURE_BYTES(RUSHING_STRIKE_BURST)
 
 // The user rushes at the first target in a burst of light; a ring flares where
 // it hits and sparks scatter, and Living Armor's hit raises explosions.

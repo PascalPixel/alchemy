@@ -151,7 +151,7 @@ typedef enum KOLIMA_FOREST_FLOODGATE_METATILE_BEHAVIOR
                                                            // log; the full
                                                            // pool's metatiles
                                                            // alone have it.
-    METATILE_BEHAVIOR_KOLIMA_FOREST_RIVERBED = 11,         // The drained pool's
+    METATILE_BEHAVIOR_KOLIMA_FOREST_RIVERBED         = 11, // The drained pool's
                                                    // riverbed, where walking
                                                    // into a log rolls it.
     METATILE_BEHAVIOR_KOLIMA_FOREST_WEST_OF_BANK_LOG = 12, // West and east of

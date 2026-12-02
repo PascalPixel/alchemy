@@ -103,7 +103,7 @@ void btStagingPlanAuroraField(BATTLE_PLAN *plan)
     plan->abilityId    = ABILITY_AURORA_FIELD;
     plan->battleEffect = EFFECT_ON_DOWNED | 2 << EFFECT_VARIANT_SHIFT
                        | BATTLE_EFFECT_REVERSE_STAR;
-    plan->hauntDamage  = 0;
+    plan->hauntDamage = 0;
 }
 
 // Sends every battler back to its spot.
@@ -1038,13 +1038,13 @@ Sint32 btStagingRunAttack(BATTLE_PLAN *plan, Sint32 mode)
 
     // Both windows cover the battle view, lines 16 to 135, between the top
     // window and the party status.
-    REG_WIN0H    = WIN_RANGE(0, DISPLAY_WIDTH);
-    REG_WIN0V    = WIN_RANGE(16, 136);
-    REG_WIN1H    = WIN_RANGE(0, DISPLAY_WIDTH);
-    REG_WIN1V    = WIN_RANGE(16, 136);
-    REG_WININ    = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
-                 | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
-                 | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
+    REG_WIN0V = WIN_RANGE(16, 136);
+    REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
+    REG_WIN1V = WIN_RANGE(16, 136);
+    REG_WININ = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
+              | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
+              | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
 

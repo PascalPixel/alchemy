@@ -89,12 +89,9 @@ Uint16 GarohWaveLines[DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
 typedef enum GAROH_VILLAGE_ACTOR_ID
 {
     ACTOR_VILLAGER_ASKING_ABOUT_THE_WEREWOLF =
-        ACTOR_FIRST_PLACED,           // By night he asks
-                                      // whether the party
-                                      // has seen a werewolf;
-                                      // by day he has heard
-                                      // from Maha that the
-                                      // party is special.
+        ACTOR_FIRST_PLACED,           // By night he asks whether the party has
+                                      // seen a werewolf; by day he has heard
+                                      // from Maha that the party is special.
     ACTOR_HOODED_VILLAGER,            // "Forgive me for not taking my hood
                                       // off..."
     ACTOR_HOWLING_VILLAGER,           // "Gaaaroooooo!" ... "I was just calling
@@ -351,9 +348,9 @@ extern Uint16 GarohPathNightColors[];
         Uint32        i;                                                       \
         for (i = 0; i < count; i++)                                            \
         {                                                                      \
-            BG_PLTT[first + i]          = components[i * 3 + 2] << 10          \
-                                        | components[i * 3 + 1] << 5           \
-                                        | components[i * 3];                   \
+            BG_PLTT[first + i] = components[i * 3 + 2] << 10                   \
+                               | components[i * 3 + 1] << 5                    \
+                               | components[i * 3];                            \
             buffers->palette[first + i] = BG_PLTT[first + i];                  \
         }                                                                      \
     }

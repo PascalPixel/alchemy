@@ -646,13 +646,13 @@ void btProcessTurnEnd(void)
                         hpAmount = unit->hpRegen;
                         switch (unit->enemyId)
                         {
-                            case ENEMY_SERPENT            :
-                            case ENEMY_SERPENT_ONE_BEAM   :
-                            case ENEMY_SERPENT_TWO_BEAMS  :
+                            case ENEMY_SERPENT:
+                            case ENEMY_SERPENT_ONE_BEAM:
+                            case ENEMY_SERPENT_TWO_BEAMS:
                             case ENEMY_SERPENT_THREE_BEAMS:
-                            case ENEMY_SERPENT_FOUR_BEAMS :
-                            case ENEMY_SERPENT_6          :
-                            case ENEMY_SERPENT_7          :
+                            case ENEMY_SERPENT_FOUR_BEAMS:
+                            case ENEMY_SERPENT_6:
+                            case ENEMY_SERPENT_7:
                             case ENEMY_DULLAHAN:
                                 hpAmount *= BOSS_REGEN_MULTIPLE;
                                 break;

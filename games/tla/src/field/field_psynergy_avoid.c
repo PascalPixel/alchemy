@@ -80,9 +80,9 @@ void fdAvoidDropRing(ACTOR *src)
     for (arcIndex = 0; arcIndex <= 1; arcIndex++)
     {
         actor            = fdActorCreateStub(SPRITE_GOLDEN_RINGS,
-                                             src->x.fixed,
-                                             src->y.fixed + toFIXED(64),
-                                             src->z.fixed);
+                                  src->x.fixed,
+                                  src->y.fixed + toFIXED(64),
+                                  src->z.fixed);
         actors[arcIndex] = actor;
         if (actor == NULL)
             continue;

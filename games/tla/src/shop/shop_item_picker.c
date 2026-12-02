@@ -250,10 +250,10 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
     inventoryCount    = 1;
     redraw            = TRUE;
     priceWindow       = mnWindowCreateStub(ITEM_PICKER_PRICE_WINDOW_X,
-                                           8,
-                                           ITEM_PICKER_PRICE_WINDOW_WIDTH,
-                                           4,
-                                           WINDOW_FLAG_INSTANT);
+                                     8,
+                                     ITEM_PICKER_PRICE_WINDOW_WIDTH,
+                                     4,
+                                     WINDOW_FLAG_INSTANT);
     descriptionWindow = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
 
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;

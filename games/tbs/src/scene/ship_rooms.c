@@ -264,20 +264,20 @@ typedef enum TOLBI_SHIP_HOLD_ACTOR_ID
 typedef enum TOLBI_SHIP_SEA_HOLD_ACTOR_ID
 {
     ACTOR_SEA_HOLD_FIRST_PASSENGER = ACTOR_FIRST_PLACED,
-    ACTOR_SEA_HOLD_HEAD_GUIDE      = ACTOR_SEA_HOLD_FIRST_PASSENGER
-        + PASSENGER_HEAD_GUIDE,
-    ACTOR_SEA_HOLD_SECOND_GUIDE = ACTOR_SEA_HOLD_FIRST_PASSENGER
-        + PASSENGER_SECOND_GUIDE,
-    ACTOR_SEA_HOLD_SWEATING_PASSENGER = ACTOR_SEA_HOLD_FIRST_PASSENGER
-        + PASSENGER_SWEATING,
+    ACTOR_SEA_HOLD_HEAD_GUIDE =
+        ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_HEAD_GUIDE,
+    ACTOR_SEA_HOLD_SECOND_GUIDE =
+        ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_SECOND_GUIDE,
+    ACTOR_SEA_HOLD_SWEATING_PASSENGER =
+        ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_SWEATING,
     ACTOR_SEA_HOLD_LADY = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_LADY,
-    ACTOR_SEA_HOLD_STARED_AT_PASSENGER = ACTOR_SEA_HOLD_FIRST_PASSENGER
-        + PASSENGER_STARED_AT,
+    ACTOR_SEA_HOLD_STARED_AT_PASSENGER =
+        ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_STARED_AT,
     ACTOR_SEA_HOLD_WARRIOR = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_WARRIOR,
-    ACTOR_SEA_HOLD_TICKET_GRUMBLER = ACTOR_SEA_HOLD_FIRST_PASSENGER
-        + PASSENGER_TICKET_GRUMBLER,
-    ACTOR_SEA_HOLD_MUSCLE_ADMIRER = ACTOR_SEA_HOLD_FIRST_PASSENGER
-        + PASSENGER_MUSCLE_ADMIRER,
+    ACTOR_SEA_HOLD_TICKET_GRUMBLER =
+        ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_TICKET_GRUMBLER,
+    ACTOR_SEA_HOLD_MUSCLE_ADMIRER =
+        ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_MUSCLE_ADMIRER,
     ACTOR_SEA_HOLD_OLD_MAN = ACTOR_SEA_HOLD_FIRST_PASSENGER + PASSENGER_OLD_MAN,
     ACTOR_SEA_HOLD_HEALER,
     ACTOR_SEA_HOLD_KAJA // Calls a replacement rower to the oars.
@@ -319,20 +319,20 @@ typedef enum TOLBI_SHIP_ROWING_DECK_ACTOR_ID
                                 // passengers chosen take the front four seats.
     // The nine passengers in the order of TOLBI_SHIP_PASSENGER.
     ACTOR_ROWING_FIRST_PASSENGER = ACTOR_ROWING_FIRST_OARSMAN + SEAT_COUNT,
-    ACTOR_ROWING_HEAD_GUIDE      = ACTOR_ROWING_FIRST_PASSENGER
-        + PASSENGER_HEAD_GUIDE,
-    ACTOR_ROWING_SECOND_GUIDE = ACTOR_ROWING_FIRST_PASSENGER
-        + PASSENGER_SECOND_GUIDE,
-    ACTOR_ROWING_SWEATING_PASSENGER = ACTOR_ROWING_FIRST_PASSENGER
-        + PASSENGER_SWEATING,
+    ACTOR_ROWING_HEAD_GUIDE =
+        ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_HEAD_GUIDE,
+    ACTOR_ROWING_SECOND_GUIDE =
+        ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_SECOND_GUIDE,
+    ACTOR_ROWING_SWEATING_PASSENGER =
+        ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_SWEATING,
     ACTOR_ROWING_LADY = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_LADY,
-    ACTOR_ROWING_STARED_AT_PASSENGER = ACTOR_ROWING_FIRST_PASSENGER
-        + PASSENGER_STARED_AT,
+    ACTOR_ROWING_STARED_AT_PASSENGER =
+        ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_STARED_AT,
     ACTOR_ROWING_WARRIOR = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_WARRIOR,
-    ACTOR_ROWING_TICKET_GRUMBLER = ACTOR_ROWING_FIRST_PASSENGER
-        + PASSENGER_TICKET_GRUMBLER,
-    ACTOR_ROWING_MUSCLE_ADMIRER = ACTOR_ROWING_FIRST_PASSENGER
-        + PASSENGER_MUSCLE_ADMIRER,
+    ACTOR_ROWING_TICKET_GRUMBLER =
+        ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_TICKET_GRUMBLER,
+    ACTOR_ROWING_MUSCLE_ADMIRER =
+        ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_MUSCLE_ADMIRER,
     ACTOR_ROWING_OLD_MAN = ACTOR_ROWING_FIRST_PASSENGER + PASSENGER_OLD_MAN,
     ACTOR_ROWING_KAJA,      // Kaja: "Our replacement never arrived, but we're
                             // shoving off just the same."
@@ -377,25 +377,25 @@ typedef enum SHIP_ROOMS_METATILE_BEHAVIOR
                                                          // metatile (27, 8),
                                                          // barred while
                                                          // monsters are aboard.
-    METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_CREW     = 10, // Just inside the
-                                                         // captain's cabin
-                                                         // door, metatiles (28,
-                                                         // 42), (29, 42), (27,
-                                                         // 43) and (29, 43),
-                                                         // where the crew's
-                                                         // talk of the delay
-                                                         // plays.
-    METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_WARRIORS     = 11, // Across the
-                                                         // passengers' room
-                                                         // north of the stairs,
-                                                         // metatiles (9..11,
-                                                         // 32), where Ouranos
-                                                         // threatens to go
-                                                         // ashore.
-    METATILE_BEHAVIOR_SHIP_ROOMS_CRATE_HOLD_BARREL = 100, // The cargo hold's
-                                                          // barrel holding a
-                                                          // Lucky Medal,
-                                                          // metatile (10, 19).
+    METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_CREW      = 10, // Just inside the
+                                                          // captain's cabin
+    // door, metatiles (28,
+    // 42), (29, 42), (27,
+    // 43) and (29, 43),
+    // where the crew's
+    // talk of the delay
+    // plays.
+    METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_WARRIORS      = 11, // Across the
+                                                          // passengers' room
+    // north of the stairs,
+    // metatiles (9..11,
+    // 32), where Ouranos
+    // threatens to go
+    // ashore.
+    METATILE_BEHAVIOR_SHIP_ROOMS_CRATE_HOLD_BARREL  = 100, // The cargo hold's
+                                                           // barrel holding a
+                                                           // Lucky Medal,
+                                                           // metatile (10, 19).
     METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_BARREL  = 101, // The barrel beside the
                                                      // passengers' room stairs
                                                      // holding 23 coins,
@@ -654,9 +654,9 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
                 actor->userValue++;
             }
             break;
-        case KAJA_PACE_FIRST_PAUSE :
+        case KAJA_PACE_FIRST_PAUSE:
         case KAJA_PACE_SECOND_PAUSE:
-        case KAJA_PACE_THIRD_PAUSE :
+        case KAJA_PACE_THIRD_PAUSE:
         case KAJA_PACE_FOURTH_PAUSE:
         case KAJA_PACE_LAST_PAUSE  : scShipRoomsWaitThenAdvance(actor); break;
         case KAJA_PACE_REPEAT:
@@ -706,7 +706,7 @@ static Sint32 scShipRoomsHide(ACTOR *actor)
     sprite->image.priority  = 1;
     sprite->shadow.priority = 1;
     actor->priorityFlags    = (actor->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC)
-                            | ACTOR_PRIORITY_UNDERFOOT;
+                         | ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetSpriteColor(actor, SPRITE_COLOR_HIDDEN);
     return 1;
 }
@@ -740,7 +740,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     switch (MainRoutineStateWork.entrance)
     {
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK    :
+        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
             {
@@ -796,17 +796,17 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 return ShipRoomsHoldActorPlacementsEmpty;
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD       :
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
         case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE :
+        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
         case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE :
-        case SHIP_ROOMS_FROM_WORLD_MAP                        :
-        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND     :
+        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
+        case SHIP_ROOMS_FROM_WORLD_MAP:
+        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS:
             return ShipRoomsRowingDeckActorPlacements;
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK :
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
             TALK_FACING_OF(ShipRoomsRowingDeckActorPlacements,
@@ -865,7 +865,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             break;
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF:
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS:
-        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN    :
+        case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN:
         case SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND:
             return ShipRoomsCaptainsQuartersActorPlacements;
             break;
@@ -909,7 +909,7 @@ const CUE *scGetCues(void)
                 return ShipRoomsCaptainsQuartersCuesArrived;
             }
             return ShipRoomsCaptainsQuartersCues;
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK :
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
             return ShipRoomsRowingDeckCuesMonstersBelowdecks;
@@ -2824,7 +2824,7 @@ Sint32 scInit(void)
     switch (MainRoutineStateWork.entrance)
     {
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK:
-        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK    :
+        case SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK:
         case SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS:
             if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
                 && gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
@@ -2838,16 +2838,16 @@ Sint32 scInit(void)
                                           SPRITE_COLOR_RBG);
             }
             break;
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD               :
-        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING        :
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK :
-        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE         :
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD:
+        case SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING:
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK:
+        case SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK:
-        case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE        :
-        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK :
-        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE         :
-        case SHIP_ROOMS_FROM_WORLD_MAP                                :
-        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND             :
+        case SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE:
+        case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK:
+        case SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE:
+        case SHIP_ROOMS_FROM_WORLD_MAP:
+        case SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND:
         case SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS:
             fdActorSetSpriteColorById(ACTOR_ROWING_SECOND_GUIDE,
                                       SPRITE_COLOR_RBG);

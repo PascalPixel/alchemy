@@ -151,7 +151,7 @@ const CUE *fdFindCue(Sint32 kind, Sint32 target)
                     // leader's facing must be within an eighth of a turn of it.
                     flags   &= CUE_FACING_MASK;
                     matches  = (Uint16)((flags - facing) + (DEGtoANG(45) - 1))
-                            <= DEGtoANG(90) - 2;
+                           <= DEGtoANG(90) - 2;
                     break;
                 case STEP_CUE_FLAG_WALKING | CUE_FLAG_FACING:
                     if (state->blockedSteps > minimumPushTicks)

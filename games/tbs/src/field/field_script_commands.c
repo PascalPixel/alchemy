@@ -546,7 +546,7 @@ Bool fdActorApproachWatchedActor(ACTOR *actor)
     deltaXPixels        = FIXEDtoINT(dx);
     deltaZPixels        = FIXEDtoINT(dz);
     distancePixels      = sySquartIWRAM((deltaXPixels * deltaXPixels)
-                                        + (deltaZPixels * deltaZPixels));
+                                   + (deltaZPixels * deltaZPixels));
     // Further than 16 pixels: aim at the point 16 pixels short of the watched
     // actor along the line to it (the 16.16 offset scaled by the whole-pixel
     // ratio) and run on to SC_WAIT(1); otherwise stand and stay on this

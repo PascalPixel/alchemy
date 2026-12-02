@@ -82,15 +82,15 @@ void mnSelectionMenuCreate(void)
     // halfword local.
     Uint16                clear = 0;
 
-    screen              = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
-                                                  sizeof(SELECTION_MENU_STATE));
-    screen->head        = (SELECTION_NODE *)(Uint32)clear;
-    screen->path        = (SELECTION_NODE *)(Uint32)clear;
-    screen->window      = (WINDOW *)(Uint32)clear;
-    screen->unread      = clear;
-    screen->top         = clear;
+    screen                 = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
+                                     sizeof(SELECTION_MENU_STATE));
+    screen->head           = (SELECTION_NODE *)(Uint32)clear;
+    screen->path           = (SELECTION_NODE *)(Uint32)clear;
+    screen->window         = (WINDOW *)(Uint32)clear;
+    screen->unread         = clear;
+    screen->top            = clear;
     // The first list starts from its first entry.
-    screen->cursorIndex = SELECTION_CURSOR_RESET;
+    screen->cursorIndex    = SELECTION_CURSOR_RESET;
     screen->verticalScroll = SELECTION_ROW_HIDDEN;
     screen->count          = clear;
     screen->locked         = SELECTION_YES_NO_AT_BOTTOM;
@@ -1598,7 +1598,7 @@ void mnSelectionMenuLoadLargeIcon(void)
         return;
 
     buf       = (ICON_TRANSFER *)syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
-                                                    sizeof(ICON_TRANSFER));
+                                              sizeof(ICON_TRANSFER));
     largeIcon = &state->records[SELECTION_RECORD_LARGE_ICON];
     command   = node->base;
     table     = syResourceGetTableEntry(RESOURCE_COMMAND_ICONS);

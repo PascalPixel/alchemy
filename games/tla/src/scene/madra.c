@@ -87,8 +87,8 @@ typedef enum MADRA_ACTOR_ID
     ACTOR_SECOND_GATE_GUARD,
     ACTOR_HOLE_WORKER,         // The worker who pops up out of the Champa's
                                // hole into the catacombs.
-    // The two who saw the shaft of ice in the jail, there once Piers has used
-    // Frost.
+                       // The two who saw the shaft of ice in the jail, there
+                       // once Piers has used Frost.
     ACTOR_ICE_SHAFT_WITNESS,
     ACTOR_FRIGHTENED_WITNESS,
     ACTOR_WEAPON_MERCHANT,
@@ -101,8 +101,9 @@ typedef enum MADRA_ACTOR_ID
     ACTOR_LADYS_GUARD,
     ACTOR_ITEM_MERCHANTS_SIBLING, // Who keeps the item stand while her sister
                                   // recovers from the raid.
-    // The map's third treasure spot, where the mayor sets the Cyclone Chip down
-    // (scMadraMeetKarst); out of sight otherwise.
+                                  // The map's third treasure spot, where the
+                                  // mayor sets the Cyclone Chip down
+                                  // (scMadraMeetKarst); out of sight otherwise.
     ACTOR_CYCLONE_CHIP = FIELD_TREASURE_ACTOR + 2
 } MADRA_ACTOR_ID;
 

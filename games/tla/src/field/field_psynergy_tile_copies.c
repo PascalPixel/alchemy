@@ -27,12 +27,12 @@ void fdPsynergyGatherNearbyMetatiles(void)
     field->cycloneLiftZ       = -1;
     for (i = 0; i < FIELD_PSYNERGY_NEARBY_METATILES; i++)
     {
-        x    = caster->x.fixed
-             + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
-        z    = caster->z.fixed
-             + FIELD_METATILE_ORIGIN(
-                   FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
-        kind = fdMapGridGetCycloneMetatileKind(x, z, caster->layer);
+        x = caster->x.fixed
+          + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
+        z = caster->z.fixed
+          + FIELD_METATILE_ORIGIN(
+                FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
+        kind   = fdMapGridGetCycloneMetatileKind(x, z, caster->layer);
         // pos[1] is left unset: fdMeasurePsynergyHeight reads only x and z.
         pos[0] = x;
         pos[2] = z;

@@ -118,7 +118,7 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
 
         // levels[i] / ELEMENT_LEVEL_SCALE, as a multiply by the reciprocal.
         level  = syMathUnsignedMultiplyHigh(levels[i],
-                                            RECIPROCAL_OF(ELEMENT_LEVEL_SCALE));
+                                           RECIPROCAL_OF(ELEMENT_LEVEL_SCALE));
         tenths = levels[i] - level * ELEMENT_LEVEL_SCALE;
 
         if (level > ELEMENT_LEVEL_MAX)

@@ -251,7 +251,7 @@ void btCameraSetRange(
     y          = syMulFX(ratio, syMulFX(centerY, scale - toFIXED(1)));
     affine->x  = ((x + toFIXED(0.5) - 1) >> 8) + offsetX + panX;
     affine->y  = ((y + toFIXED(0.5) - 1) >> 8) + offsetY
-               - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
+              - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
     // The first line that reaches the picture's lower half at this zoom.
     lowerHalfLine =
         FIXEDtoINT(syDivFX((Sint16)affine->pd,
@@ -465,12 +465,12 @@ UNUSED Sint32 btBackgroundDivideBy16(Sint32 value)
 }
 
 // What Select picks: another value in the Japanese release.
-#define DEBUG_VALUE_SELECT WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 544, 411)
+#define DEBUG_VALUE_SELECT   WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 544, 411)
 // What R picks, in every release.
-#define DEBUG_VALUE_R      399
+#define DEBUG_VALUE_R        399
 // The digits the debug value steps: left and right step its ones, up and down
 // its tens, L and R its hundreds.
-#define DEBUG_VALUE_TENS   10
+#define DEBUG_VALUE_TENS     10
 #define DEBUG_VALUE_HUNDREDS 100
 
 // Unused debug aid: with Start held, the d-pad and L/R step the battle state's

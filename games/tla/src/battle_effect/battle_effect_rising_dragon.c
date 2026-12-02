@@ -392,17 +392,17 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-#define FIGURE_TICKS              108
-#define FIGURE_SPARK_BURST_TICK   30 // The burst at its hand flashes the screen
-#define FIGURE_HIT_TICK           80 // the blow, which starts the result phase
+#define FIGURE_TICKS               108
+#define FIGURE_SPARK_BURST_TICK    30 // The burst at its hand flashes the screen
+#define FIGURE_HIT_TICK            80 // the blow, which starts the result phase
 
 // The parts of the figure in HeartbreakSheet, decoded into the map cell buffer
 // one after another.
-#define FIGURE_BODY               0
-#define FIGURE_BODY_WIDTH         96
-#define FIGURE_BODY_HEIGHT        83
-#define FIGURE_ARM_CLENCHED       (FIGURE_BODY + PICTURE_BYTES(FIGURE_BODY))
-#define FIGURE_ARM_CLENCHED_WIDTH 42
+#define FIGURE_BODY                0
+#define FIGURE_BODY_WIDTH          96
+#define FIGURE_BODY_HEIGHT         83
+#define FIGURE_ARM_CLENCHED        (FIGURE_BODY + PICTURE_BYTES(FIGURE_BODY))
+#define FIGURE_ARM_CLENCHED_WIDTH  42
 #define FIGURE_ARM_CLENCHED_HEIGHT 35
 #define FIGURE_ARM_REACHING                                                    \
     (FIGURE_ARM_CLENCHED + PICTURE_BYTES(FIGURE_ARM_CLENCHED))
@@ -496,10 +496,10 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
         }
 
         // The sway, and the canvas moved with the figure.
-        x        = FIXED_INTEGER_PART(state->particles[0].x)
-                 + (FIXEDtoINT(sySin(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
-        y        = FIXED_INTEGER_PART(state->particles[0].y)
-                 + (FIXEDtoINT(syCos(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
+        x = FIXED_INTEGER_PART(state->particles[0].x)
+          + (FIXEDtoINT(sySin(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
+        y = FIXED_INTEGER_PART(state->particles[0].y)
+          + (FIXEDtoINT(syCos(frame * (TRIG_TURN / 256)) * FIGURE_SWAY));
         REG_BG2X = -x << 8;
 
         // The body, and the arm reaching until tick 48, then clenched.

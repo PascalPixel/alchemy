@@ -671,7 +671,7 @@ static void scHeatGaugeRaiseQuarterCues(void)
 {
     FIELD_STATE *state   = FieldStateWork;
     Sint32       percent = MainRoutineStateWork.hazardSteps * 100
-                         / MainRoutineStateWork.hazardLimit;
+                   / MainRoutineStateWork.hazardLimit;
 
     if (gmFlagGet(FLAG_SECRETS_REVEALED) != 0)
         return;

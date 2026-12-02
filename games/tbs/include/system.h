@@ -105,7 +105,7 @@ void   syScreenFadeFromBlack(Sint32 frames);
 void   syScreenFadeToWhite(Sint32 frames);
 void   syScreenFadeFromWhite(Sint32 frames);
 void   syScreenFadeStart(
-    Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames);
+      Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames);
 void                   syScreenFadeWait(void);
 void                   syDummyReservedNoOperationA(void);
 void                   syDummyReservedNoOperationB(void);

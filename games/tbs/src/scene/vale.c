@@ -188,13 +188,9 @@ static void          scValeCycleActorPalette(ACTOR *actor);
 typedef enum VALE_ACTOR_ID
 {
     ACTOR_OLD_WOMAN_ADMIRING_MT_ALEPH =
-        ACTOR_FIRST_PLACED,       // An old woman. "Mt.
-                                  // Aleph looks
-                                  // beautiful today.
-                                  // It's so peaceful."
-                                  // After the party has
-                                  // left, "Vale is saved
-                                  // thanks to the Wise
+        ACTOR_FIRST_PLACED,       // An old woman. "Mt. Aleph looks beautiful
+                                  // today. It's so peaceful." After the party
+                                  // has left, "Vale is saved thanks to the Wise
                                   // One!"
     ACTOR_WOMAN_ON_ALEPHS_PURITY, // A woman in a green dress. "Vale stays
                                   // pristine because of Mt. Aleph's purity."
@@ -220,8 +216,8 @@ typedef enum VALE_ACTOR_ID
     ACTOR_FIRST_PUPPY,           // The three puppies, small white dogs,
                                  // removed once the party has met Saturos
                                  // and Menardi. "Rrruff! Rrrruff!"
-    ACTOR_GARETS_SISTER = ACTOR_FIRST_PUPPY
-        + 3,                     // A young woman with an orange ponytail.
+    ACTOR_GARETS_SISTER =
+        ACTOR_FIRST_PUPPY + 3,   // A young woman with an orange ponytail.
                                  // "Garet, you make me so mad sometimes!"
                                  // (scValeArgueWithGaretsSister) Garet calls
                                  // her "Sis" back from Kalay.
@@ -278,12 +274,9 @@ typedef enum VALE_AFTER_KALAY_ACTOR_ID
     ACTOR_FIRST_WATER, // The row after them places the woman with fair hair of
                        // ACTOR_WOMAN_ON_THE_WAY_TO_KRADEN at the origin, and
                        // nothing names her.
-    ACTOR_OLD_WOMAN_ON_THE_ERUPTION = ACTOR_FIRST_WATER
-        + 4,           // An old woman. "Mt.
-                       // Aleph's eruption was
-                       // so powerful, it
-                       // caused the continent
-                       // to crack!"
+    ACTOR_OLD_WOMAN_ON_THE_ERUPTION =
+        ACTOR_FIRST_WATER + 4,   // An old woman. "Mt. Aleph's eruption was so
+                                 // powerful, it caused the continent to crack!"
     ACTOR_WOMAN_FEELING_TREMORS, // A woman in a green dress. "Aghh! I felt
                                  // another one!" (scValeFeelAnotherTremor)
     ACTOR_GIRL_DOUBTING_SAFETY,  // A little girl with orange pigtails. "They
@@ -3500,7 +3493,7 @@ scValeTestFacing(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
         || force != 0)
     {
         angle     = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
-                                   target->x.fixed - actor->x.fixed);
+                               target->x.fixed - actor->x.fixed);
         left      = FACING_SIXTEENTH(angle - FACING_STEP);
         right     = FACING_SIXTEENTH(angle + FACING_STEP);
         angle     = FACING_SIXTEENTH(angle);

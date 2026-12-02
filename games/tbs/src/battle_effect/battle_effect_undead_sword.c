@@ -147,8 +147,8 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
                 drawY   = FIXEDtoINT(puff->y);
                 if (picture > UNDEAD_SWORD_PUFF_PICTURES - 1)
                     picture = UNDEAD_SWORD_PUFF_PICTURES - 1;
-                src  = state->sheet + UndeadSwordPuffPictures[picture]
-                     + UNDEAD_SWORD_PUFF_SHEET;
+                src = state->sheet + UndeadSwordPuffPictures[picture]
+                    + UNDEAD_SWORD_PUFF_SHEET;
                 size = UndeadSwordPuffSizes[picture];
                 draw[0](canvas,
                         src,

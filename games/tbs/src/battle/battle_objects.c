@@ -423,8 +423,8 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             // A two-part enemy: its two sprites in the actor system's next
             // group table. BUG: a failed create leaves sprite null, and its
             // flags are still written.
-            sprites                  = ActorSystemStateWork->spriteGroups
-                                     + ActorSystemStateWork->count;
+            sprites = ActorSystemStateWork->spriteGroups
+                    + ActorSystemStateWork->count;
             spriteId                 = battleObject->resource;
             actor->spriteStorageKind = ACTOR_SPRITE_GROUP;
             actor->sprite            = sprites;

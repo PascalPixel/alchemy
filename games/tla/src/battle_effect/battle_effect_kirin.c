@@ -3,23 +3,23 @@
 extern const SPR_SCALE KirinSweepScale;
 extern const SPR_SCALE KirinChargeScale;
 
-#define KIRIN_CHARGE_TICKS       96  // ticks of the charge and the wall of fire
-#define KIRIN_SWEEP_TICKS        120 // ticks of Kirin's bound through the hoop
+#define KIRIN_CHARGE_TICKS           96 // ticks of the charge and the wall of fire
+#define KIRIN_SWEEP_TICKS            120 // ticks of Kirin's bound through the hoop
 
 // The bytes of one of the sprite sheet's four fire blobs.
-#define KIRIN_BLOB_BYTES         PICTURE_BYTES(FIRE_BLOB)
+#define KIRIN_BLOB_BYTES             PICTURE_BYTES(FIRE_BLOB)
 
 // The sprites Kirin is drawn from, each at its KirinColumns and KirinRows.
-#define KIRIN_SPRITES            9
+#define KIRIN_SPRITES                9
 // The forest's scroll speeds up a pixel a tick to this, in pixels a tick.
-#define KIRIN_FOREST_SPEED_MAX   24
+#define KIRIN_FOREST_SPEED_MAX       24
 // How high Kirin rises in each bound, in its last leap away, and in the leap
 // that opens its charge, in pixels.
-#define KIRIN_BOUND_HEIGHT       32
-#define KIRIN_LEAP_AWAY_HEIGHT   96
-#define KIRIN_CHARGE_LEAP_HEIGHT 64
+#define KIRIN_BOUND_HEIGHT           32
+#define KIRIN_LEAP_AWAY_HEIGHT       96
+#define KIRIN_CHARGE_LEAP_HEIGHT     64
 // The hoop's motes, spaced evenly round it.
-#define KIRIN_HOOP_MOTES         64
+#define KIRIN_HOOP_MOTES             64
 // The hoop's half-width and half-height for motes of `size` before the cap: an
 // ellipse six times as tall as it is wide.
 #define KIRIN_HOOP_HALF_WIDTH(size)  ((size) * 2)

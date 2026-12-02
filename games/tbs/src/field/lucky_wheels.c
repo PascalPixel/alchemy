@@ -562,7 +562,7 @@ void fdLuckyWheelsUpdate(void)
 
     machine    = ((
         LUCKY_WHEELS_STATE **)BattleEffectStateWork)[LUCKY_WHEELS_HEAP_SLOT
-                                                        - HEAP_SLOT_BATTLE_EFFECT];
+                                                     - HEAP_SLOT_BATTLE_EFFECT];
     effect     = BattleEffectStateWork[0];
     sprite     = 0;
     objectMode = OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
@@ -1093,15 +1093,15 @@ void fdLuckyWheelsUpdate(void)
                         effect->transferMode  = CANVAS_COPY_AND_CLEAR;
                         effect->transferValue = 0;
                         REG_BLDCNT            = 0;
-                        window = mnWindowCreateStub(18,
+                        window                = mnWindowCreateStub(18,
                                                     0,
                                                     12,
                                                     4,
                                                     WINDOW_FLAG_INSTANT
                                                         | WINDOW_FLAG_UNREAD);
-                        machine->subWindow = window;
+                        machine->subWindow    = window;
                         // "Game ticket" above "Bet".
-                        msg                = MsgSlotsBet;
+                        msg                   = MsgSlotsBet;
                         mnTextDrawMessageAsTilesStub(msg, window, 0, 8);
                         mnTextDrawMessageAsTilesStub(
                             msg - 1, machine->subWindow, 0, 0);
@@ -1311,7 +1311,7 @@ void fdLuckyWheelsUpdate(void)
     machine->oam[sprite].attr01 = lever | objectMode
                                 | OBJ_X(LUCKY_WHEELS_LEVER_X) | OBJ_SIZE_32X16
                                 | OBJ_256_COLORS;
-    machine->oam[sprite].attr2  = OBJ_PRIORITY(1) | LUCKY_WHEELS_LEVER_TILES;
+    machine->oam[sprite].attr2 = OBJ_PRIORITY(1) | LUCKY_WHEELS_LEVER_TILES;
     sprite++;
 
     // The lever's slot, in eight pieces from its top: two of its own, four
@@ -1463,9 +1463,9 @@ void fdLuckyWheelsRun(void)
     canvas =
         syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, LUCKY_WHEELS_CANVAS_SIZE);
     effect   = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT,
-                                       sizeof(BATTLE_EFFECT_STATE));
+                                     sizeof(BATTLE_EFFECT_STATE));
     machine  = syHeapSlotAllocateEWRAM(LUCKY_WHEELS_HEAP_SLOT,
-                                       sizeof(LUCKY_WHEELS_STATE));
+                                      sizeof(LUCKY_WHEELS_STATE));
     tiles    = RamMapGridMetatileBuffer;
     holdings = &MainRoutineStateWork.holdings;
     syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
@@ -1557,26 +1557,26 @@ void fdLuckyWheelsRun(void)
     BgScrollWork[2].x = 0;
     BgScrollWork[2].y = 0;
     REG_WININ         = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
-                      | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
-                      | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
-                      | WININ_WIN1_CLR;
-    REG_WINOUT        = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
-                      | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
-                      | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_CLR;
-    REG_BLDCNT        = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BLDALPHA      = BLEND_ALPHA(16, 16);
-    REG_BG1HOFS       = 0;
-    REG_BG2HOFS       = 0;
-    REG_BG1VOFS       = -DISPLAY_HEIGHT;
-    REG_BG2VOFS       = -DISPLAY_HEIGHT;
+              | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
+              | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
+              | WININ_WIN1_CLR;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+               | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
+               | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_CLR;
+    REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDALPHA = BLEND_ALPHA(16, 16);
+    REG_BG1HOFS  = 0;
+    REG_BG2HOFS  = 0;
+    REG_BG1VOFS  = -DISPLAY_HEIGHT;
+    REG_BG2VOFS  = -DISPLAY_HEIGHT;
     // DEAD: a window round the opening, replaced at once by the whole screen;
     // the ROM keeps both stores.
-    REG_WIN0H         = WIN_RANGE(40, 200);
-    REG_WIN0V         = WIN_RANGE(24, 120);
-    REG_WIN0H         = WIN_RANGE(0, DISPLAY_WIDTH);
-    REG_WIN0V         = WIN_RANGE(0, DISPLAY_HEIGHT);
-    REG_WIN1H         = WIN_RANGE(0, DISPLAY_WIDTH);
-    REG_WIN1V         = WIN_RANGE(0, DISPLAY_HEIGHT);
+    REG_WIN0H    = WIN_RANGE(40, 200);
+    REG_WIN0V    = WIN_RANGE(24, 120);
+    REG_WIN0H    = WIN_RANGE(0, DISPLAY_WIDTH);
+    REG_WIN0V    = WIN_RANGE(0, DISPLAY_HEIGHT);
+    REG_WIN1H    = WIN_RANGE(0, DISPLAY_WIDTH);
+    REG_WIN1V    = WIN_RANGE(0, DISPLAY_HEIGHT);
 
     {
         // The palettes as loaded, kept at the start of the effect's sheet to

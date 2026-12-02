@@ -48,17 +48,17 @@ Sint32 btPlaybackSchedulePhase(Sint32 ticks)
 
 // btPlaybackRun's waits, in BATTLE_PLAYBACK_STATE.phase beside the phases
 // BATTLE_PLAYBACK_PHASE_ names.
-#define PLAY_MESSAGE       3  // waits for the message, then for the player
-#define PLAY_ADVANCE       5  // shows the arrow and waits for the player
-#define PLAY_HIT           10 // flashes the unit that was hit
-#define PLAY_FELLED        11 // greys a fallen enemy and dissolves it
-#define PLAY_MESSAGE_ADD   13 // waits for the message, then goes straight on
+#define PLAY_MESSAGE            3  // waits for the message, then for the player
+#define PLAY_ADVANCE            5  // shows the arrow and waits for the player
+#define PLAY_HIT                10 // flashes the unit that was hit
+#define PLAY_FELLED             11 // greys a fallen enemy and dissolves it
+#define PLAY_MESSAGE_ADD        13 // waits for the message, then goes straight on
 
 // PLAY_FELLED's timer from here counts the Djinn bonus's colour cycle, kept
 // apart from the counts of the fall itself (0 to 36).
-#define FELLED_FLASH       1024
+#define FELLED_FLASH            1024
 // The Djinn bonus's colour cycle lasts 30 ticks.
-#define FELLED_FLASH_TICKS 30
+#define FELLED_FLASH_TICKS      30
 // A felled enemy's sprite dissolves over field/field.h's DISSOLVE_STEPS, four a
 // tick.
 #define DISSOLVE_STEPS_PER_TICK 4

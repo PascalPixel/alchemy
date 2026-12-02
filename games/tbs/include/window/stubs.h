@@ -19,7 +19,7 @@ void   mnWindowCloseStub(struct WINDOW *window, Sint32 instant);
 void   mnMessageDecodeRawUnboundedStub(Sint32 msg, Uint16 *text);
 void   mnMessageDecodeRawStub(Sint32 msg, Uint16 *text, Sint32 capacity);
 Sint32 mnMessageCopyExpandedStub(Sint32 msg, Uint16 *dest, Uint32 capacity);
-struct WINDOW *
+struct WINDOW        *
 mnMessageOpenWindowStub(Sint32 msg, Sint32 x, Sint32 y, Uint32 packed);
 void   mnFieldMessageShowStub(Sint32 msg, Sint32 flags);
 Sint32 mnMessageAllTypedStub(void);
@@ -32,7 +32,7 @@ void   mnWindowClearInteriorTilesStub(const struct WINDOW *window,
                                       Uint32               right,
                                       Uint32               bottom);
 void   mnWindowDrawDividerLineStub(
-    struct WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Uint32 y2);
+      struct WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Uint32 y2);
 void mnTextDrawMessageStub(Sint32         msg,
                            struct WINDOW *window,
                            Sint32         x,
@@ -85,7 +85,7 @@ void           mnPortraitCloseWindowStub(Uint32 speaker);
 // Decodes `msg` and fits a window for its first page on the screen near tile
 // (*x, *y), returning its place and size in tiles.
 Sint32         mnTextGetMessageSizeStub(
-    Sint32 msg, Sint32 *x, Sint32 *y, Uint32 *width, Uint32 *height);
+            Sint32 msg, Sint32 *x, Sint32 *y, Uint32 *width, Uint32 *height);
 // As mnTextGetMessageSize, but measuring every page of the message; the field's
 // speaker windows use it.
 Sint32 mnTextGetMessageSizeAllPagesStub(
@@ -123,7 +123,7 @@ void   mnScanlineWindowFillSpansStub(void *spans);
 void   mnWindowSpriteRedrawSavedRectStub(struct WINDOW *window);
 void   mnWindowSpriteClearListStub(void *sprites);
 void   mnWindowSetTilemapEntryStub(
-    struct WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
+      struct WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
 #if FIX_FUNCTION_SIGNATURES
 // The debug scene selector, returning nothing under UBFIX.
 void mnDebugSceneSelectRunStub(void);
@@ -165,7 +165,7 @@ Sint32 mnYesNoMenuRunAtStub(Sint32 x, Sint32 y, Sint32 selection);
 Sint32 mnPointingHandLoadIntoFreeSlotStub(void);
 void   mnTextMeasureMessageStub(Sint32 msg, Sint32 *x, Sint32 *y);
 void   mnWindowHighlightRectStub(
-    Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 paletteBit);
+      Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 paletteBit);
 void mnAbilityBuildIconTilesStub(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
 void   mnGraphicsExpandVRAMTilesByColorTableStub(Uint16 *dest);

@@ -72,23 +72,23 @@ extern Sint32         SolSanctumStatueScrollOffset;
 
 // Both beams have opened the hole in the floor before the center statue. Until
 // then, Move on the center statue first walks the leader clear of it.
-#define FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN FLAG_SCENE_TEMP(0x07)
+#define FLAG_SOL_SANCTUM_CENTER_HOLE_OPEN        FLAG_SCENE_TEMP(0x07)
 
 // The west hall's beams and hole, drawn from spare metatiles the map keeps: on
 // map layer 1 (the map's metatiles from (0, 32)) the beams, from its row 27 on,
 // and on the ground the open hole, from metatile (0, 28). The left beam
 // statue's blue beam, from the statue beside the sun-disc statue to the floor
 // before it: layer 1's metatiles (15, 6) to (18, 8).
-#define DRAW_LEFT_BEAM()     fdMapGridCopyMetatilesTo(0, 59, 15, 38, 4, 3)
+#define DRAW_LEFT_BEAM()                         fdMapGridCopyMetatilesTo(0, 59, 15, 38, 4, 3)
 // The right beam statue's beam: layer 1's metatiles (17, 6) to (20, 8).
-#define DRAW_RIGHT_BEAM()    fdMapGridCopyMetatilesTo(4, 59, 17, 38, 4, 3)
+#define DRAW_RIGHT_BEAM()                        fdMapGridCopyMetatilesTo(4, 59, 17, 38, 4, 3)
 // Both beams, where they cross over the floor before the sun-disc statue: layer
 // 1's metatiles (17,
 // 7) to (18, 8).
-#define DRAW_CROSSED_BEAMS() fdMapGridCopyMetatilesTo(8, 60, 17, 39, 2, 2)
+#define DRAW_CROSSED_BEAMS()                     fdMapGridCopyMetatilesTo(8, 60, 17, 39, 2, 2)
 // The hole open in the floor before the sun-disc statue: metatiles (17, 8) and
 // (18, 8).
-#define DRAW_CENTER_HOLE()   fdMapGridCopyMetatilesTo(0, 28, 17, 8, 2, 1)
+#define DRAW_CENTER_HOLE()                       fdMapGridCopyMetatilesTo(0, 28, 17, 8, 2, 1)
 
 // Set once Kraden has found the hole and explained the disarmed trap. This and
 // the next are area flags, cleared when the party enters another area.
@@ -125,11 +125,11 @@ typedef enum SOL_SANCTUM_STATUE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_NORTHEAST_STATUE = 6,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_SOUTHWEST_STATUE = 7,
     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_SOUTHEAST_STATUE = 8,
-    METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_NORTH = 10, // A jump spot,
+    METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_NORTH       = 10, // A jump spot,
                                                           // crossed northward.
-    METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_SOUTH = 11, // A jump spot,
+    METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_JUMP_SOUTH       = 11, // A jump spot,
                                                           // crossed southward.
-    METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_CENTER_STATUE = 32
+    METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_CENTER_STATUE    = 32
 } SOL_SANCTUM_STATUE_METATILE_BEHAVIOR;
 
 // The metatiles of the beam statues' tracks, where Isaac stands to push them.

@@ -232,7 +232,7 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_ACTOR_ID
                                      // Walk's south edge, drawn underfoot.
                                      // Nothing but scInit touches them.
     ACTOR_FALLING_LOG = ACTOR_BOARD_WALK_FIRST_PLATFORM
-        + 4,                         // The tall log standing on end at the east
+                      + 4,           // The tall log standing on end at the east
                                      // end of the Board Walk's channel, which
                                      // Force on ACTOR_FORCE_TARGET knocks over
                                      // into the water.
@@ -1601,7 +1601,7 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
     Sint32              vramSlot;
 
     state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
-                                       sizeof(COLOSSO_RACE_STATE));
+                                    sizeof(COLOSSO_RACE_STATE));
     graphics = syHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
 
     state->gauge.playerActorId      = leaderId;

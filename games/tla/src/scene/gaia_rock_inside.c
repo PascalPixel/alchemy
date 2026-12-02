@@ -351,7 +351,7 @@ typedef struct
 } PATH;
 
 // The maze's path, kept 256 bytes into the inventory snapshot's spare room.
-#define PathWork ((PATH *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE + 256))
+#define PathWork                      ((PATH *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE + 256))
 
 // Set once the plant on a step of the maze has pointed the way on; it points
 // again whenever the party comes back to that step.
@@ -653,9 +653,9 @@ Sint32 scGaiaRockInsideCaskPours(void)
     FIELD_SPR *sprite;
 
     actor              = (scFieldActorCreate(SPRITE_WADING_SPLASH,
-                                             src->x.fixed + toFIXED(8),
-                                             src->y.fixed - toFIXED(2),
-                                             src->z.fixed));
+                                src->x.fixed + toFIXED(8),
+                                src->y.fixed - toFIXED(2),
+                                src->z.fixed));
     actor->motionFlags = 0;
     fdActorSetSpriteFlags(actor, 0);
     fdActorStartScript(actor, GaiaRockInsidePourScript);
@@ -2294,7 +2294,7 @@ void scGaiaRockInsideTurnFaceToAltar(Sint32 faceId, Sint32 altarId)
     fdActorFaceActorById(faceId, altarId, 0);
     if (face != NULL)
     {
-        eyes = (SPR_ANIMATION *)fdSpriteAddAnimation(face->sprite,
+        eyes            = (SPR_ANIMATION *)fdSpriteAddAnimation(face->sprite,
                                                      SPRITE_GLOWING_EYES);
         eyes->colorMode = SPRITE_COLOR_NORMAL;
         eyes->priority  = 0;
@@ -3029,9 +3029,9 @@ Sint32 scInit(void)
                 fdActorRelease(actor);
                 sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
                 fdScriptWait(30);
-                REG_DISPCNT  |= DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
-                              | DISPCNT_BG3_ON;
-                REG_BLDALPHA  = alpha | BLEND_ALPHA(0, 16);
+                REG_DISPCNT |= DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
+                             | DISPCNT_BG3_ON;
+                REG_BLDALPHA = alpha | BLEND_ALPHA(0, 16);
                 REG_BLDCNT =
                     BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
                 while (alpha != 8)
@@ -3359,9 +3359,9 @@ Sint32 scPrepareMap(void)
 
                 plant->collisionFlags = 0;
                 fdActorSelectAnimation(plant, ARROW_ANIMATION(angle));
-                plant->update = ARROW_UP_OR_DOWN(angle) != 0
-                                  ? (void *)scGaiaRockInsidePulseUpDownArrow
-                                  : (void *)scGaiaRockInsidePulseSidewaysArrow;
+                plant->update         = ARROW_UP_OR_DOWN(angle) != 0
+                                          ? (void *)scGaiaRockInsidePulseUpDownArrow
+                                          : (void *)scGaiaRockInsidePulseSidewaysArrow;
                 plant->collisionFlags = 1;
                 syGameFlagSet(FLAG_PLANT_POINTING);
             }
@@ -3397,8 +3397,8 @@ Sint32 scPrepareMap(void)
         switch (MainRoutineStateWork.entrance)
         {
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_ENTRANCE:
-            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_STUMPS            :
-            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_WEST_PASSAGE      :
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_STUMPS:
+            case GAIA_ROCK_INSIDE_ENTRANCE_FROM_WEST_PASSAGE:
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_EAST_PASSAGE:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_HALL);
                 break;
@@ -3425,7 +3425,7 @@ Sint32 scPrepareMap(void)
             case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_WALL);
                 break;
-            case GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_FROM_WALL        :
+            case GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_FROM_WALL:
             case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A:
             case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST:
                 scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_ALTAR);

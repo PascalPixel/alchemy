@@ -110,7 +110,7 @@ Sint32 fdMapGridIsSandMetatile(Sint32 x, Sint32 z, Sint32 layer)
         Sint32 code = fdMapGridGetMetatileAt(column, z, MAPGRID_LAYER_OVERHEAD)
                           ->collisionCode;
 
-        column      = code == METATILE_BEHAVIOR_SAND;
+        column = code == METATILE_BEHAVIOR_SAND;
     }
     if (event->sceneAttributeHigh != 0)
         column = column == 0;

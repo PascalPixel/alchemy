@@ -54,8 +54,8 @@ typedef enum ALHAFRA_MANOR_ACTOR_ID
                                          // until just recently."
     ACTOR_OLD_WOMAN_ON_THE_BALLOO_RANGE, // "The mountains to the east of
                                          // Alhafra are the Balloo Range."
-    ACTOR_MAN_GAZING_AT_AIRS_ROCK = ACTOR_FIRST_PLACED
-        + 6,                             // "Lookee here! Can't you see Air's
+    ACTOR_MAN_GAZING_AT_AIRS_ROCK =
+        ACTOR_FIRST_PLACED + 6,          // "Lookee here! Can't you see Air's
                                          // Rock..."
                                          // (scAlhafraManorPointOutAirsRock)
     ACTOR_OLD_MAN_ON_INDRA,              // "I'd been saying Indra wasn't in the

@@ -28,15 +28,16 @@ void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)
 // pictures turned on their side.
 typedef enum MERCURY_SHEET_PICTURE
 {
-    MERCURY_TURNED_SHAFT = SMALL_DJINNI_WIDTH
+    MERCURY_TURNED_SHAFT =
+        SMALL_DJINNI_WIDTH
         * MERCURY_SMALL_DJINNI_HEIGHT, // The shaft turned; never drawn.
     // The flame turned to fly left.
     MERCURY_TURNED_FLAME = MERCURY_TURNED_SHAFT
-        + BLUE_FLAME_COLUMN_HEIGHT * BLUE_FLAME_COLUMN_WIDTH
+                         + BLUE_FLAME_COLUMN_HEIGHT * BLUE_FLAME_COLUMN_WIDTH
 } MERCURY_SHEET_PICTURE;
 
-#define MERCURY_FLAMES     5   // flames thrown
-#define MERCURY_MOTE_SLOTS 256 // slots of PARTICLES the motes may take
+#define MERCURY_FLAMES                  5 // flames thrown
+#define MERCURY_MOTE_SLOTS              256 // slots of PARTICLES the motes may take
 
 // In each summon what bursts throws its motes into its own slots of PARTICLES
 // (DJINN_ATTACKS_MOTES_PER_FLAME slots per flame); a mote falls, slows and

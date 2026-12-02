@@ -80,9 +80,8 @@ typedef enum DAILA_METATILE
 typedef enum DAILA_ACTOR_ID
 {
     ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE =
-        ACTOR_FIRST_PLACED,                      // "You don't look
-                                                 // familiar. Have you
-                                                 // been to Daila
+        ACTOR_FIRST_PLACED,                      // "You don't look familiar.
+                                                 // Have you been to Daila
                                                  // before?"
     ACTOR_WOMAN_WHO_FELT_INDRA_MOVE,             // "Didn't it feel like all of
                                                  // Indra moved when that wave

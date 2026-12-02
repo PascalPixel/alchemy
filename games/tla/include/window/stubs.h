@@ -68,7 +68,7 @@ void   mnMessageSetDecodeFlagsStub(Sint32 flags);
 void   mnScanlineWindowFillSpansStub(Uint16 *spans);
 // As mnTextGetMessageSizeStub, but measuring every page of the message.
 void   mnTextGetMessageSizeAllPagesStub(
-    Sint32 msg, Sint32 *left, Sint32 *top, Uint32 *width, Uint32 *height);
+      Sint32 msg, Sint32 *left, Sint32 *top, Uint32 *width, Uint32 *height);
 // Decodes a message and fits a window for its first page on the screen near
 // tile (*left, *top), returning its place and size in tiles.
 void mnTextGetMessageSizeStub(
@@ -137,7 +137,7 @@ void           mnTextDrawStringInWindowStub(Uint8 *text,
 // Draws a number, width digits as mnStringFormatNumber takes it, as tiles in a
 // window at pixel (x, y) of its interior.
 void           mnTextDrawNumberAtOffsetStub(
-    Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
+              Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
 // As mnTextDrawNumberAtOffsetStub, into the window's tilemap.
 void mnTextDrawNumberInWindowStub(
     Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
@@ -145,7 +145,7 @@ void mnTextDrawNumberInWindowStub(
 Sint32 mnTextSetColorStub(Sint32 color);
 // mnAbilityBuildIconTiles, for an overlay.
 void   mnAbilityBuildIconTilesStub(
-    Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
+      Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
 // Draws a divider from (x1, y1) to (x2, y2), one of which must agree, joining
 // it to the tick and divider tiles already on the tilemap.
 void mnWindowDrawDividerLineStub(

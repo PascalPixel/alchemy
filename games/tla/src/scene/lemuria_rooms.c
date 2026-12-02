@@ -789,8 +789,8 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         pos[0]  = start[0] + (target[0] - start[0]) * tick / BIRD_FLIGHT_TICKS;
         sine    = sySin(phase);
         pos[1]  = start[1] + (target[1] - start[1]) * tick / BIRD_FLIGHT_TICKS
-                + sine * 56;
-        pos[2]  = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
+               + sine * 56;
+        pos[2] = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
         syVectorAddPolarOffset(radius, angle, pos);
         actor->x.fixed = pos[0];
         actor->y.fixed = pos[1];
@@ -854,8 +854,8 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         pos[0]  = start[0] + (target[0] - start[0]) * tick / BIRD_FLIGHT_TICKS;
         sine    = sySin(tick * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS);
         pos[1]  = start[1] + (target[1] - start[1]) * tick / BIRD_FLIGHT_TICKS
-                + (sine <<= 5);
-        pos[2]  = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
+               + (sine <<= 5);
+        pos[2] = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
         syVectorAddPolarOffset(radius, angle, pos);
         actor->x.fixed = pos[0];
         actor->y.fixed = pos[1];

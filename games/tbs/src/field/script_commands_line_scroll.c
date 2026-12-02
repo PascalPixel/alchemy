@@ -80,7 +80,7 @@ void fdLineScrollBuildPage(void)
                                               & (LINE_SCROLL_WAVE_ENTRIES - 1)],
                            amplitude)
                  / LINE_SCROLL_WAVE_SCALE;
-            *row = scroll3 + wave;
+            *row   = scroll3 + wave;
             row   += 2;
             *row   = scroll2 + wave;
             row   += 2;
@@ -114,7 +114,7 @@ void fdLineScrollBuildPage(void)
                                               & (LINE_SCROLL_WAVE_ENTRIES - 1)],
                            amplitude)
                  / LINE_SCROLL_WAVE_SCALE;
-            *row = scroll3 + wave;
+            *row   = scroll3 + wave;
             row   += 2;
             *row   = scroll2 + wave;
             row   += 2;

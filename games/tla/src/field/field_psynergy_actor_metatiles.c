@@ -301,9 +301,9 @@ void fdEffectSpriteDraw(EFFECT_SPR *sprite)
             left = FIXEDtoINT(scaleX * (sprite->pivotX - (sprite->width >> 1))
                               + (toFIXED(1) - 1))
                  + width / 2;
-            top  = FIXEDtoINT(scaleY * (sprite->pivotY - (sprite->height >> 1))
-                              + (toFIXED(1) - 1))
-                 + height / 2;
+            top = FIXEDtoINT(scaleY * (sprite->pivotY - (sprite->height >> 1))
+                             + (toFIXED(1) - 1))
+                + height / 2;
         }
     }
     else

@@ -82,11 +82,11 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
             actor->facing = DEGtoANG(270);
         if (deltaZ > 0)
             actor->facing = DEGtoANG(90);
-        pos.y        = actor->y.fixed - pos.z;
-        pos.z        = actor->z.fixed;
-        map          = RamHeapSlots->mapGrid;
-        srcMetatile  = &map->layers[actor->layer]
-                            .metatiles[fdActorGetMetatileIndexStub(actor)];
+        pos.y       = actor->y.fixed - pos.z;
+        pos.z       = actor->z.fixed;
+        map         = RamHeapSlots->mapGrid;
+        srcMetatile = &map->layers[actor->layer]
+                           .metatiles[fdActorGetMetatileIndexStub(actor)];
         destMetatile = &map->layers[actor->layer]
                             .metatiles[pos.x / toFIXED(16)
                                        + (pos.z / toFIXED(16)) * MAPGRID_SIZE];
@@ -725,18 +725,18 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             }
         }
     record_step:
-        {
-            FIELD_STATE *state = RamHeapSlots->fieldState;
+    {
+        FIELD_STATE *state = RamHeapSlots->fieldState;
 
-            if (state != NULL)
-            {
-                if (collision & PLAYER_STEP_BLOCKED)
-                    state->blockedSteps++;
-                else
-                    state->blockedSteps = 0;
-                state->heldKeys = PerWork.data;
-            }
+        if (state != NULL)
+        {
+            if (collision & PLAYER_STEP_BLOCKED)
+                state->blockedSteps++;
+            else
+                state->blockedSteps = 0;
+            state->heldKeys = PerWork.data;
         }
+    }
         fdActorSelectAnimation(actor, SAND_ANIMATION_MOVE);
         if (collision != 0)
         {

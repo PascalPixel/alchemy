@@ -58,7 +58,7 @@ void mnTitleBob(WINDOW_SPR *sprite)
       + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
     sprite->sprite.oam.y = y;
     sprite               = sprite->next;
-    y = (Uint8)sprite->y
+    y                    = (Uint8)sprite->y
       + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
     sprite->sprite.oam.y = y;
 }
@@ -179,7 +179,7 @@ UNREAD_RESULT mnRangeIconBuildTiles(void)
                         srcPattern = 0;
                     }
                 }
-                tile[row] = mnXorWord(tile[row],
+                tile[row]     = mnXorWord(tile[row],
                                       MenuBarPatternRows[srcPattern].firstTile);
                 tile[row + 8] = mnXorWord(
                     tile[row + 8], MenuBarPatternRows[srcPattern].secondTile);
@@ -310,7 +310,7 @@ void mnGraphicsExpandVRAMTilesByColorTable(Uint16 *dest)
         {
             Uint16 *output = (Uint16 *)((Uint8 *)dest + destOffset);
             Uint16 *src    = (Uint16 *)(BG_CHAR_BLOCK(0) + '0' * TILE_SIZE_4BPP
-                                        + digit * TILE_SIZE_4BPP);
+                                     + digit * TILE_SIZE_4BPP);
             Sint32  column;
 
             // A tile is 16 halfwords of four pixels each.

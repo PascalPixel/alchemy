@@ -87,10 +87,10 @@ typedef enum KALAY_TOLBI_DOCKS_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_KALAY_TOLBI_DOCKS_COTTAGE_DOOR =
         10,                                          // The cottage door at
-                                                     // either dock: Kalay's
-                                                     // at (18, 88) and (19,
-                                                     // 88), Tolbi's at (14,
-                                                     // 13) and (15, 13).
+                                                     // either dock: Kalay's at
+                                                     // (18, 88) and (19, 88),
+                                                     // Tolbi's at (14, 13) and
+                                                     // (15, 13).
     METATILE_BEHAVIOR_TOLBI_DOCKS_PIER_LANDING = 20, // Tolbi's pier where the
                                                      // party steps off the
                                                      // ship, metatile (24, 18).
@@ -167,18 +167,18 @@ typedef enum TOLBI_DOCKS_ACTOR_ID
 // one done sailing and the crates keep their rows.
 typedef enum TOLBI_DOCKS_STRANDED_ACTOR_ID
 {
-    ACTOR_ANGRY_YOUNG_MAN = ACTOR_FIRST_PLACED
-        + 2,                 // A young man with brown hair
-                             // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), the
-                             // passenger who charges the tour guide and is
-                             // knocked flat.
-    ACTOR_STRANDED_WOMAN,    // A woman with fair hair
-                             // (SPRITE_WOMAN_WITH_FAIR_HAIR).
-    ACTOR_SECOND_TOUR_GUIDE, // The other guide, a man carrying a pack
+    ACTOR_ANGRY_YOUNG_MAN =
+        ACTOR_FIRST_PLACED + 2, // A young man with brown hair
+                                // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), the
+                                // passenger who charges the tour guide and is
+                                // knocked flat.
+    ACTOR_STRANDED_WOMAN,       // A woman with fair hair
+                                // (SPRITE_WOMAN_WITH_FAIR_HAIR).
+    ACTOR_SECOND_TOUR_GUIDE,    // The other guide, a man carrying a pack
                              // (SPRITE_MAN_CARRYING_A_PACK) as the tour guide
                              // is: "it's not our fault the ship won't sail, so
                              // we can't offer any refunds."
-    ACTOR_TOUR_GUIDE,        // Refunded the angry young man's ticket.
+    ACTOR_TOUR_GUIDE, // Refunded the angry young man's ticket.
     ACTOR_BODYGUARD = ACTOR_FIRST_PLACED + 8, // A bald, muscular man
                                               // (SPRITE_BALD_MUSCULAR_MAN)
                                               // hired by the tour guides.
@@ -220,8 +220,8 @@ typedef enum KALAY_TOLBI_DOCKS_ROOM_ACTOR_ID
 // the Tolbi room's last two rows hold other people.
 typedef enum KALAY_TOLBI_DOCKS_ROOM_STRANDED_ACTOR_ID
 {
-    ACTOR_MAN_ON_THE_SHIP_GOING_NOWHERE = ACTOR_FIRST_PLACED
-        + 4,                              // A burly grey-haired man
+    ACTOR_MAN_ON_THE_SHIP_GOING_NOWHERE =
+        ACTOR_FIRST_PLACED + 4,           // A burly grey-haired man
                                           // (SPRITE_BURLY_MAN_WITH_GREY_HAIR).
                                           // "Some rich guy was here throwing
                                           // money around, but they still said

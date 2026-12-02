@@ -76,10 +76,9 @@ enum
                                                    // drawbridge, where Iodem
                                                    // waits.
     METATILE_BEHAVIOR_GONDOWAN_CAVE_CREVICE_WEST_EDGE =
-        10,                                        // Gondowan Cave: the
-                                                   // west edge of the
-                                                   // crevice beside the
-                                                   // tall pillar.
+        10,                                        // Gondowan Cave: the west
+                                                   // edge of the crevice beside
+                                                   // the tall pillar.
     METATILE_BEHAVIOR_GONDOWAN_CAVE_CREVICE_EAST_EDGE = 11, // Gondowan Cave:
                                                             // the east edge of
                                                             // the crevice.

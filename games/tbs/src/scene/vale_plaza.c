@@ -169,12 +169,10 @@ typedef enum VALE_PLAZA_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH,     // The path off the plaza's west
                                                 // edge, metatiles (0, 20..21).
     METATILE_BEHAVIOR_VALE_PLAZA_GATHERED_VILLAGERS =
-        20,                                     // On the stormy night,
-                                                // the line west of the
-                                                // Psynergy Stone's
-                                                // pond where the
-                                                // villagers gather,
-                                                // metatiles (10,
+        20,                                     // On the stormy night, the line
+                                                // west of the Psynergy Stone's
+                                                // pond where the villagers
+                                                // gather, metatiles (10,
                                                 // 47..53).
     // The Psynergy Stone, metatile (13, 44).
     METATILE_BEHAVIOR_VALE_PLAZA_PSYNERGY_STONE = 100
@@ -202,8 +200,8 @@ typedef enum VALE_PLAZA_ACTOR_ID
 // notes quote the day the story begins.
 typedef enum VALE_PLAZA_DAY_ACTOR_ID
 {
-    ACTOR_CURIOUS_OLD_MAN = ACTOR_FIRST_PLACED
-        + 3,                          // An old man with a cane: "The Valeans
+    ACTOR_CURIOUS_OLD_MAN =
+        ACTOR_FIRST_PLACED + 3,       // An old man with a cane: "The Valeans
                                       // are a chosen people." On the stormy
                                       // night, after the party has left and
                                       // back from Kalay, he has a question for
@@ -249,12 +247,11 @@ typedef enum VALE_PLAZA_DAY_ACTOR_ID
                                                        // fell on the hut, for
                                                        // the hut's owner to
                                                        // turn to.
-    ACTOR_MAN_ASKING_ABOUT_MEDITATION = ACTOR_FIRST_PLACED
-        + 15,                                          // A burly grey-haired
-                                                       // man: "Isaac! Have
-                                                       // you remembered to
-                                                       // meditate on Mt.
-                                                       // Aleph daily?"
+    ACTOR_MAN_ASKING_ABOUT_MEDITATION =
+        ACTOR_FIRST_PLACED + 15,                       // A burly grey-haired
+                                                       // man: "Isaac! Have you
+                                                       // remembered to meditate
+                                                       // on Mt. Aleph daily?"
     ACTOR_WOMAN_RECALLING_STORM, // A woman in a green dress: "You had a very
                                  // difficult time three years ago, didn't you?"
     // The hut's owner, an old man with a cane, who back from Kalay finds "a big
@@ -271,8 +268,8 @@ typedef enum VALE_PLAZA_DAY_ACTOR_ID
 // On the stormy night (ValePlazaStormActorPlacements).
 typedef enum VALE_PLAZA_STORM_ACTOR_ID
 {
-    ACTOR_STORM_CURIOUS_OLD_MAN = ACTOR_FIRST_PLACED
-        + 3,                               // The same old man as
+    ACTOR_STORM_CURIOUS_OLD_MAN =
+        ACTOR_FIRST_PLACED + 3,            // The same old man as
                                            // ACTOR_CURIOUS_OLD_MAN: "Huh? Are
                                            // you...asking me if I can use
                                            // Psynergy, Isaac?"
@@ -401,12 +398,10 @@ typedef enum VALE_PLAZA_FAREWELL_ACTOR_ID
 // Back from Kalay (ValePlazaActorPlacementsAfterKalay).
 typedef enum VALE_PLAZA_AFTER_KALAY_ACTOR_ID
 {
-    ACTOR_AFTER_KALAY_WELCOMING_YOUNG_MAN = ACTOR_FIRST_PLACED
-        + 3,                                 // A young man with
-                                             // brown hair: "Hey, if
-                                             // it isn't Isaac! You
-                                             // came back home,
-                                             // huh?"
+    ACTOR_AFTER_KALAY_WELCOMING_YOUNG_MAN =
+        ACTOR_FIRST_PLACED + 3,              // A young man with brown hair:
+                                             // "Hey, if it isn't Isaac! You
+                                             // came back home, huh?"
     ACTOR_AFTER_KALAY_WOMAN_BACK_SOONER,     // A woman with fair hair: "Oh,
                                              // Isaac! You came back sooner than
                                              // I thought!"
@@ -2107,9 +2102,9 @@ static void scValePlazaSpawnEffectPair(ACTOR *parent)
     for (i = 0; i < 2; ++i)
     {
         child   = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                     parent->x.fixed,
-                                     parent->y.fixed,
-                                     parent->z.fixed);
+                                   parent->x.fixed,
+                                   parent->y.fixed,
+                                   parent->z.fixed);
         pair[i] = child;
         if (child != NULL)
         {

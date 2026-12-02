@@ -141,7 +141,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
             if (frame > i * 2 + 48 && landed[i] == 0)
             {
                 target            = &state->particles[FROTH_FIRST_TARGET
-                                                      + i % args->targetCount];
+                                           + i % args->targetCount];
                 point->velocityX += (target->x - point->x) >> 9;
                 point->velocityY += (target->y - point->y) >> 9;
                 point->velocityZ += (target->z - point->z) >> 9;

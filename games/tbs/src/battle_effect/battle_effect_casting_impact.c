@@ -167,12 +167,12 @@ typedef enum ASURA_SHEET_PICTURE
 typedef enum ASURA_CRESCENT_FADE_PICTURE
 {
     ASURA_CRESCENT_FADE_A = 0,
-    ASURA_CRESCENT_FADE_B = ASURA_CRESCENT_FADE_A
-        + CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT,
-    ASURA_CRESCENT_FADE_C = ASURA_CRESCENT_FADE_B
-        + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT,
-    ASURA_CRESCENT_FADE_D = ASURA_CRESCENT_FADE_C
-        + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT
+    ASURA_CRESCENT_FADE_B =
+        ASURA_CRESCENT_FADE_A + CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT,
+    ASURA_CRESCENT_FADE_C =
+        ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT,
+    ASURA_CRESCENT_FADE_D =
+        ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT
 } ASURA_CRESCENT_FADE_PICTURE;
 
 // Terra Strike's rock spire at its tallest.
@@ -309,15 +309,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The Djinni of the impact's element.
     switch (mode)
     {
-        case CASTING_IMPACT_BANE         :
-        case CASTING_IMPACT_FLINT        :
-        case CASTING_IMPACT_SAP          :
-        case CASTING_IMPACT_TERRA_STRIKE :
-        case CASTING_IMPACT_POISON_CLOUD :
+        case CASTING_IMPACT_BANE:
+        case CASTING_IMPACT_FLINT:
+        case CASTING_IMPACT_SAP:
+        case CASTING_IMPACT_TERRA_STRIKE:
+        case CASTING_IMPACT_POISON_CLOUD:
         case CASTING_IMPACT_DEADLY_POISON:
         case CASTING_IMPACT_MORTAL_DANGER:
-        case CASTING_IMPACT_BAD_OMEN     :
-        case CASTING_IMPACT_LIFE_NOURISH :
+        case CASTING_IMPACT_BAD_OMEN:
+        case CASTING_IMPACT_LIFE_NOURISH:
         case CASTING_IMPACT_FORCIBLE_ARM:
             btResourceLoadAndDecompress(RESOURCE_VENUS_DJINN_SMALL_SHEET,
                                         pictures
@@ -325,12 +325,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         1,
                                         1);
             break;
-        case CASTING_IMPACT_MIST            :
-        case CASTING_IMPACT_AQUA_SOCK       :
+        case CASTING_IMPACT_MIST:
+        case CASTING_IMPACT_AQUA_SOCK:
         case CASTING_IMPACT_UNUSED_ICE_CHIPS:
-        case CASTING_IMPACT_FROST_BITE      :
+        case CASTING_IMPACT_FROST_BITE:
         case CASTING_IMPACT_UNUSED_GATHERING:
-        case CASTING_IMPACT_LIFE_LEECH      :
+        case CASTING_IMPACT_LIFE_LEECH:
         case CASTING_IMPACT_PSY_LEECH:
             btResourceLoadAndDecompress(RESOURCE_MERCURY_DJINN_SMALL_SHEET,
                                         pictures
@@ -338,15 +338,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         1,
                                         1);
             break;
-        case CASTING_IMPACT_FEVER              :
-        case CASTING_IMPACT_SCORCH             :
-        case CASTING_IMPACT_BROIL              :
-        case CASTING_IMPACT_MELTDOWN           :
-        case CASTING_IMPACT_HEAT_MIRAGE        :
-        case CASTING_IMPACT_BARRAGE            :
+        case CASTING_IMPACT_FEVER:
+        case CASTING_IMPACT_SCORCH:
+        case CASTING_IMPACT_BROIL:
+        case CASTING_IMPACT_MELTDOWN:
+        case CASTING_IMPACT_HEAT_MIRAGE:
+        case CASTING_IMPACT_BARRAGE:
         case CASTING_IMPACT_UNUSED_MYSTIC_FLAME:
-        case CASTING_IMPACT_ACID_BATH          :
-        case CASTING_IMPACT_TRUNCHEON_FIST     :
+        case CASTING_IMPACT_ACID_BATH:
+        case CASTING_IMPACT_TRUNCHEON_FIST:
         case CASTING_IMPACT_SEVERE_BLOW:
             btResourceLoadAndDecompress(RESOURCE_MARS_DJINN_SMALL_SHEET,
                                         pictures
@@ -354,14 +354,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         1,
                                         1);
             break;
-        case CASTING_IMPACT_SMOG         :
-        case CASTING_IMPACT_SQUALL       :
+        case CASTING_IMPACT_SMOG:
+        case CASTING_IMPACT_SQUALL:
         case CASTING_IMPACT_UNUSED_COMETS:
-        case CASTING_IMPACT_STUN_VOLTAGE :
+        case CASTING_IMPACT_STUN_VOLTAGE:
         case CASTING_IMPACT_BLINDING_SMOG:
-        case CASTING_IMPACT_MURK         :
+        case CASTING_IMPACT_MURK:
         case CASTING_IMPACT_CYCLONE_SLASH:
-        case CASTING_IMPACT_PSYPHON_SEAL :
+        case CASTING_IMPACT_PSYPHON_SEAL:
         case CASTING_IMPACT_ASURA:
             btResourceLoadAndDecompress(RESOURCE_JUPITER_DJINN_SMALL_SHEET,
                                         pictures
@@ -827,7 +827,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 case CASTING_IMPACT_DEADLY_POISON:
                     btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
                     break;
-                case CASTING_IMPACT_BAD_OMEN    :
+                case CASTING_IMPACT_BAD_OMEN:
                 case CASTING_IMPACT_LIFE_NOURISH:
                 case CASTING_IMPACT_ACID_BATH:
                     btEffectStepPaletteToResource(RESOURCE_PINK_BURST_SHEET);

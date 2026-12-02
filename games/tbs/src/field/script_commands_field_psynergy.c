@@ -104,11 +104,11 @@ void fdPsynergyDispatch(void)
             // Push the target with the direction keys.
             fdPsynergySteerPushedTarget(targetId);
             break;
-        case FIELD_PSYNERGY_LIFT : fdPsynergyLiftOnTarget(targetId); break;
-        case FIELD_PSYNERGY_CARRY: fdPsynergySteerLiftedTarget(targetId); break;
-        case FIELD_PSYNERGY_FORCE: fdPsynergyForceOnTarget(targetId); break;
-        case FIELD_PSYNERGY_DOUSE: fdPsynergyDouseOnTarget(targetId); break;
-        case FIELD_PSYNERGY_FROST: fdPsynergyFrostOnTarget(targetId); break;
+        case FIELD_PSYNERGY_LIFT  : fdPsynergyLiftOnTarget(targetId); break;
+        case FIELD_PSYNERGY_CARRY : fdPsynergySteerLiftedTarget(targetId); break;
+        case FIELD_PSYNERGY_FORCE : fdPsynergyForceOnTarget(targetId); break;
+        case FIELD_PSYNERGY_DOUSE : fdPsynergyDouseOnTarget(targetId); break;
+        case FIELD_PSYNERGY_FROST : fdPsynergyFrostOnTarget(targetId); break;
         case FIELD_PSYNERGY_GROWTH: fdPsynergyGrowthOnTarget(targetId); break;
         case FIELD_PSYNERGY_HALT:
             if (MainRoutineStateWork.haltedActor != -1)

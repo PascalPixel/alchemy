@@ -296,25 +296,25 @@ enum
 // SceneIdValePlaza's entrances.
 enum
 {
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH = 1,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH = 2,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST  = 3,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST  = 4,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH = 5,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST  = 6,
-    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH = 7,
-    VALE_PLAZA_FROM_VALE                  = 8,
-    VALE_PLAZA_FROM_WORLD_MAP             = 10,
-    VALE_PLAZA_FROM_CHEST_CAVE            = 11,
-    VALE_PLAZA_FROM_SANCTUM               = 12,
-    VALE_PLAZA_CHEST_CAVE_UNUSED          = 15, // Beside
-                                                // VALE_PLAZA_FROM_CHEST_CAVE,
-                                                // facing north; no exit leads
-                                                // here.
-    VALE_PLAZA_AFTER_TRAVELERS_BATTLE     = 19, // Where the battle with the
-                                                // travelers on the stormy night
-                                                // returns, won or lost
-                                                // (scValePlazaFightTravelers).
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_NORTH   = 1,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_NORTH   = 2,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_WEST    = 3,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_EAST    = 4,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_A_SOUTH   = 5,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST    = 6,
+    VALE_PLAZA_FROM_COTTAGE_ROOMS_B_SOUTH   = 7,
+    VALE_PLAZA_FROM_VALE                    = 8,
+    VALE_PLAZA_FROM_WORLD_MAP               = 10,
+    VALE_PLAZA_FROM_CHEST_CAVE              = 11,
+    VALE_PLAZA_FROM_SANCTUM                 = 12,
+    VALE_PLAZA_CHEST_CAVE_UNUSED            = 15, // Beside
+                                                  // VALE_PLAZA_FROM_CHEST_CAVE,
+                                                  // facing north; no exit leads
+                                                  // here.
+    VALE_PLAZA_AFTER_TRAVELERS_BATTLE       = 19, // Where the battle with the
+                                            // travelers on the stormy night
+                                            // returns, won or lost
+                                            // (scValePlazaFightTravelers).
     // Entrances only the debug scene selector reaches: no table places them and
     // no exit leads to them. The first replays the travelers leaving, the
     // second sets FLAG_CHILDHOOD, the third a preset of story flags
@@ -523,17 +523,10 @@ enum
     SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN   = 5,
     SOL_SANCTUM_STATUE_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED         = 6,
     SOL_SANCTUM_STATUE_DEBUG_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS =
-        99, // Where the Luna and
-            // Sol rooms' script
-            // exits arrive, at
-            // (576, 136) facing
-            // south, once more. No
-            // exit leads to it:
-            // only the debug scene
-            // selector, which
-            // exits to any
-            // entrance from 0 to
-            // 99, reaches it.
+        99, // Where the Luna and Sol rooms' script exits arrive, at (576, 136)
+            // facing south, once more. No exit leads to it: only the debug
+            // scene selector, which exits to any entrance from 0 to 99, reaches
+            // it.
 };
 
 // SceneIdSolSanctumStatue's exits.
@@ -1298,28 +1291,28 @@ enum
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_G              = 27,
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_H              = 28,
     TREE_ROOMS_FROM_SECOND_FLOOR_LEAF_I              = 29,
-    TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF          = 31, // The third floor's
-                                                         // two leaves drop onto
-                                                         // the second floor.
-                                                         // The leaf drawn on
-                                                         // the southwest web
-                                                         // has no step cue.
-    TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF          = 32,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF        = 50, // The way down to
-                                                         // Tret: the leader
-                                                         // falls on from here.
+    TREE_ROOMS_FROM_THIRD_FLOOR_WEST_LEAF            = 31, // The third floor's
+                                                // two leaves drop onto
+                                                // the second floor.
+                                                // The leaf drawn on
+                                                // the southwest web
+                                                // has no step cue.
+    TREE_ROOMS_FROM_THIRD_FLOOR_EAST_LEAF            = 32,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF          = 50, // The way down to
+                                                           // Tret: the leader
+    // falls on from here.
     // The fifth floor's other leaves drop onto the fourth floor.
-    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHWEST_LEAF     = 51,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF         = 52,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHEAST_LEAF     = 53,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF          = 54,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF          = 55,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHWEST_LEAF       = 51,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTH_LEAF           = 52,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_NORTHEAST_LEAF       = 53,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF            = 54,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_EAST_LEAF            = 55,
     // Lands where TREE_ROOMS_FROM_FIFTH_FLOOR_WEST_LEAF does, two cells north
     // of its leaf, though the cell below it is open ground.
-    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHWEST_LEAF     = 56,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF         = 57,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHEAST_LEAF     = 58,
-    TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF = 59,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHWEST_LEAF       = 56,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTH_LEAF           = 57,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_SOUTHEAST_LEAF       = 58,
+    TREE_ROOMS_FROM_FIFTH_FLOOR_FAR_SOUTHEAST_LEAF   = 59,
 };
 
 // SceneIdTreeRooms's exits.
@@ -2075,7 +2068,7 @@ enum
     LACQUER_ROOMS_B_INN_SOUTH                = 4, // The room holds the inn;
                                                   // through XIAN_TO_INN.
     LACQUER_ROOMS_B_INN_GUEST_ROOMS_FROM_INN = 5,
-    LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP = 6,    // Through
+    LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP    = 6, // Through
                                                // XIAN_TO_WEAPON_AND_ARMOR_SHOP.
     LACQUER_ROOMS_B_INN_FROM_INN_GUEST_ROOMS = 7, // The room holds the inn.
     LACQUER_ROOMS_B_FROM_LACQUER_ROOMS_A_FEHS_SCHOOL = 8, // The room behind
@@ -4583,7 +4576,7 @@ enum
     TIMBER_ROOMS_C_GUEST_ROOM_EAST_FROM_INN_UPSTAIRS = 29,
     TIMBER_ROOMS_C_FROM_LALIVERO_NORTHWEST           = 30,
     TIMBER_ROOMS_C_FROM_LEMURIAN_SHIP                = 31,
-    TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE = 99, // back from Venus
+    TIMBER_ROOMS_C_FROM_VENUS_LIGHTHOUSE_AERIE       = 99, // back from Venus
                                                      // Lighthouse, the party is
                                                      // led straight to Faran
 };

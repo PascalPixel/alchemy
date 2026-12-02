@@ -444,7 +444,7 @@ enum SoundChannelFlag
     SOUND_CHANNEL_SF_STOP  = 0x40,
     SOUND_CHANNEL_SF_START = 0x80,
     SOUND_CHANNEL_SF_ON    = SOUND_CHANNEL_SF_START | SOUND_CHANNEL_SF_STOP
-        | SOUND_CHANNEL_SF_IEC | SOUND_CHANNEL_SF_ENV
+                        | SOUND_CHANNEL_SF_IEC | SOUND_CHANNEL_SF_ENV
 };
 
 // The envelope phase in a sound channel's status, from release to attack.
@@ -752,25 +752,22 @@ struct SoundInfo
                                                     // CgbChannelId.
     s32        (*cgbFrequency)(u8 kind, u8 key, u8 fine); // MidiKeyToCgbFreq.
     MPlayFunc *commands;                                  // MPlayJumpTable.
-    void (*noteOn)(u32                      command,
+    void       (*noteOn)(u32                      command,
                    struct MusicPlayerInfo  *player,
                    struct MusicPlayerTrack *track); // ply_note, run for song
                                                     // bytes from 0xCF up with
                                                     // the byte - 0xCF.
-    void (*externalVolumePitch)(void);              // The hook pret's
-                                                    // MusicPlayer2000 calls
-                                                    // ExtVolPit; set to
-                                                    // DummyFunc by SoundInit,
-                                                    // and no code calls it.
-    u8   paddingBeforeNotes[16];                    // Unused by this driver
-                                                    // (pret's gap2).
-    struct SoundChannel pcmNotes[12];               // pcmNoteCount of them
-                                                    // play.
-    s8 buffers[2][SOUND_PCM_BUFFER_SIZE];           // Right (0, DMA 1 to FIFO
-                                                    // A) and left (1, DMA 2 to
-                                                    // FIFO B) samples,
-                                                    // transferPeriod frames of
-                                                    // pcmSamplesPerVBlank each.
+    void       (*externalVolumePitch)(void); // The hook pret's MusicPlayer2000
+                                             // calls ExtVolPit; set to
+                                             // DummyFunc by SoundInit, and no
+                                             // code calls it.
+    u8         paddingBeforeNotes[16];       // Unused by this driver (pret's
+                                             // gap2).
+    struct SoundChannel pcmNotes[12];        // pcmNoteCount of them play.
+    s8 buffers[2][SOUND_PCM_BUFFER_SIZE];    // Right (0, DMA 1 to FIFO A) and
+                                             // left (1, DMA 2 to FIFO B)
+                                             // samples, transferPeriod frames
+                                             // of pcmSamplesPerVBlank each.
 };
 
 // An entry of the music player table: a music player, its tracks and track

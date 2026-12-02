@@ -123,10 +123,9 @@ extern Uint32         LunpaFortressGroundFloorDoorMetatiles[];
 // The guards who watch the dark halls are recoloured green (SPRITE_COLOR_GRB).
 enum
 {
-    ACTOR_GROUND_FLOOR_ENTRANCE_GUARD = ACTOR_FIRST_PLACED
-        + 4,                                  // The guard at the
-                                              // west end of the long
-                                              // hall, by the stairs
+    ACTOR_GROUND_FLOOR_ENTRANCE_GUARD =
+        ACTOR_FIRST_PLACED + 4,               // The guard at the west end of
+                                              // the long hall, by the stairs
                                               // up.
     ACTOR_GROUND_FLOOR_FIRST_SENTRY,          // The first of the two sentries
                                               // at the long hall's east end,
@@ -3994,10 +3993,10 @@ static void scLunpaFortressInitGroundFloor(void)
     scLunpaFortressRestoreGroundFloorDoors();
     switch (MainRoutineStateWork.entrance)
     {
-        case LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE         :
-        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE         :
-        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE    :
-        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM       :
+        case LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_FROM_MAIN_PASSAGE:
+        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_ENTRANCE:
+        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTH_PASSAGE:
+        case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_FEAST_ROOM:
         case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_NORTHEAST_PASSAGE:
         case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_FROM_EAST_PASSAGE:
             FieldStateWork->transition =
@@ -4015,7 +4014,7 @@ static void scLunpaFortressInitGroundFloor(void)
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_ROOM_LAYERS);
             break;
-        case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE     :
+        case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_MAIN_PASSAGE:
         case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_NORTHEAST_PASSAGE:
         case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_FROM_TREASURE_ROOM:
             FieldStateWork->transition =
@@ -4092,7 +4091,7 @@ static void scLunpaFortressInitUpperFloor(void)
     switch (MainRoutineStateWork.entrance)
     {
         case LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH:
-        case LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE       :
+        case LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_NORTH_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_FROM_MIDDLE_PASSAGE:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
@@ -4103,9 +4102,9 @@ static void scLunpaFortressInitUpperFloor(void)
             sySynch(1);
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_FROM_MIDDLE_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE :
-        case LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE :
-        case LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM    :
+        case LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_FROM_NORTH_PASSAGE:
+        case LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_SOUTH_PASSAGE:
+        case LUNPA_FORTRESS_UPPER_FLOOR_TONIC_ROOM_FROM_DONPAS_ROOM:
         case LUNPA_FORTRESS_UPPER_FLOOR_DONPAS_ROOM_FROM_TONIC_ROOM:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -4141,7 +4140,7 @@ static void scLunpaFortressInitUpperFloor(void)
             scLunpaFortressPlaceThreeBeatenGuards();
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_MIDDLE_PASSAGE:
-        case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE  :
+        case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_FROM_EAST_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_FROM_LUNPA_FORTRESS_GROUND_FLOOR_NORTH:
             sySetTickEvent(scLunpaFortressCheckUpperFloorDoorApproach,
                            EVENT_PASS_TICK);

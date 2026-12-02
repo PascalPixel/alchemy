@@ -193,7 +193,7 @@ select_again:
         {
             switch (request->command)
             {
-                case COMMAND_DEFEND       :
+                case COMMAND_DEFEND:
                 case COMMAND_TOTAL_DEFENSE: break;
                 default                   : goto done;
             }

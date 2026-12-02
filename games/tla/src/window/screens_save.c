@@ -77,7 +77,7 @@ void mnSaveProgressAdvance(Sint32 step)
         row = PROGRESS_BAR_LAST_ROW;
     dest = (Uint16 *)WINDOW_TILEMAP_VRAM + PROGRESS_BAR_Y * BG_SCREEN_WIDTH
          + PROGRESS_BAR_X;
-    src  = WindowProgressBarRows + row * PROGRESS_BAR_WIDTH;
+    src = WindowProgressBarRows + row * PROGRESS_BAR_WIDTH;
     for (i = 0; i < PROGRESS_BAR_WIDTH; i++)
         *dest++ = *src++ + WINDOW_TILE(PROGRESS_BAR_FIRST_TILE);
 }
@@ -432,7 +432,7 @@ Sint32 mnSaveBuildFileSummary(void)
     summary->level    = leader->level;
     summary->playTime = MainRoutineStateWork.playTime;
     summary->area     = fdAreaGetNameIndexStub(MainRoutineStateWork.next,
-                                               MainRoutineStateWork.entrance);
+                                           MainRoutineStateWork.entrance);
     summary->classId  = leader->classId;
     summary->coins    = MainRoutineStateWork.coins;
     summary->djinn[0] = gmPartySumDjinnCountsStub(0);
@@ -1015,8 +1015,8 @@ void mnFileListPlacePartySprites(void)
             pos[0]   = toFIXED(state->partyMemberX[index]);
             pos[1]   = toFIXED(FILE_LIST_SPRITE_LIFT);
             pos[2]   = toFIXED(state->partyMemberY[index])
-                     + toFIXED(FILE_LIST_SPRITE_LIFT);
-            pos[3]   = 0;
+                   + toFIXED(FILE_LIST_SPRITE_LIFT);
+            pos[3] = 0;
             fdRenderApplyProjectedPlacementStub(
                 (SPR *)sprite, pos, scale, FACING_SOUTH);
         }

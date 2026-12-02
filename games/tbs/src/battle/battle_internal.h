@@ -44,7 +44,7 @@
     (WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2 | WININ_WIN0_OBJ         \
      | WININ_WIN0_CLR | WININ_WIN1_BG0 | WININ_WIN1_BG2 | WININ_WIN1_OBJ       \
      | WININ_WIN1_CLR)
-#define BATTLE_WINOUT (WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL)
+#define BATTLE_WINOUT     (WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL)
 
 // The battle background's colours: BG palettes 6 to 13, filled from
 // BATTLE_STATE.palette, darkened or not.
@@ -107,11 +107,11 @@
 #define ACTOR_SPRITE_GROUP_SIZE      4
 
 // btActionRunBuild's results besides 0, which stages the action.
-#define ACTION_REPORTED        -1 // the action failed and its message is shown
-#define ACTION_NOTHING_TO_SHOW -2 // nothing to stage or show
+#define ACTION_REPORTED              -1 // the action failed and its message is shown
+#define ACTION_NOTHING_TO_SHOW       -2 // nothing to stage or show
 
 // btStagingRunFullScreen's mode: a summon hides its user too.
-#define STAGING_HIDE_ACTOR     1
+#define STAGING_HIDE_ACTOR           1
 
 // btStagingRunPsynergyCast's mode: what is cast, which decides the glow.
 typedef enum BATTLE_CAST_KIND

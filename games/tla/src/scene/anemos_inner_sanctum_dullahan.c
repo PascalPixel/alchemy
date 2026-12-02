@@ -486,10 +486,10 @@ void scLightSpritesDraw(void)
                 word     = (Uint32 *)oam;
                 *word++  = 0;
                 *word++  = screenY | OBJ_X(screenX)
-                         | (frame & LIGHT_SPRITE_MIRRORED)
-                               * (OBJ_HFLIP / LIGHT_SPRITE_MIRRORED)
-                         | OBJ_SIZE_16X16 | OBJ_256_COLORS;
-                *word    = (tile + picture + (frame & 7) * 8) | OBJ_PRIORITY(2);
+                        | (frame & LIGHT_SPRITE_MIRRORED)
+                              * (OBJ_HFLIP / LIGHT_SPRITE_MIRRORED)
+                        | OBJ_SIZE_16X16 | OBJ_256_COLORS;
+                *word = (tile + picture + (frame & 7) * 8) | OBJ_PRIORITY(2);
                 if (LightSpritePriority == -1)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else

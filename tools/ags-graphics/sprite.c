@@ -82,8 +82,8 @@ static const struct
 
 enum
 {
-    ANIMATION_COMMAND_COUNT = sizeof(animationCommands)
-        / sizeof(*animationCommands)
+    ANIMATION_COMMAND_COUNT =
+        sizeof(animationCommands) / sizeof(*animationCommands)
 };
 
 static Buffer animationScript(Strings commands)
@@ -91,11 +91,11 @@ static Buffer animationScript(Strings commands)
     Buffer script = {0};
     for (size_t i = 0; i < commands.len; i++)
     {
-        Strings     words    = split(trim(commands.items[i]), ' ');
-        const char *name     = words.items[0];
-        size_t      n        = words.len;
-        unsigned    code     = 256,
-                    argument = n > 1 ? number(words.items[n - 1], 10, 255) : 0;
+        Strings     words = split(trim(commands.items[i]), ' ');
+        const char *name  = words.items[0];
+        size_t      n     = words.len;
+        unsigned    code  = 256,
+                 argument = n > 1 ? number(words.items[n - 1], 10, 255) : 0;
         if (!strcmp(name, "picture") && n == 3)
             code = number(words.items[1], 10, 238);
         else if (!strcmp(name, "loop") && n == 1)
@@ -456,7 +456,7 @@ spritePictures(Bank *bank, Sprite *sprite, Assembly *list, Assembly *data)
         free(item);
         Buffer picture = {image.pixels.data + i * size, size, size},
                stream  = {0};
-        bool   empty   = false;
+        bool empty     = false;
         for (size_t j = 0; j < sprite->empty.len; j++)
             if (number(sprite->empty.items[j], 10, SIZE_MAX) == i)
                 empty = true;

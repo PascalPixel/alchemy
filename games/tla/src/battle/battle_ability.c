@@ -30,8 +30,8 @@ Bool btAbilityEffectAppliesToDowned(Sint32 effect)
 {
     switch (effect)
     {
-        case ABILITY_EFFECT_DRAIN_HP     :
-        case ABILITY_EFFECT_DRAIN_PP     :
+        case ABILITY_EFFECT_DRAIN_HP:
+        case ABILITY_EFFECT_DRAIN_PP:
         case ABILITY_EFFECT_DRAIN_HALF_HP:
         case ABILITY_EFFECT_PSY_LEECH    : return TRUE;
         default                          : return FALSE;
@@ -255,7 +255,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 goto done;
             }
             break;
-        case ENEMY_POSEIDON              :
+        case ENEMY_POSEIDON:
         case ENEMY_POSEIDON_SECOND_ACTION:
         case ENEMY_POSEIDON_3:
             if (abilityId != ABILITY_TRIDENT && battle->forceField != 0
@@ -792,7 +792,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 break;
             }
 
-            case ABILITY_FORMULA_DAMAGE      :
+            case ABILITY_FORMULA_DAMAGE:
             case ABILITY_FORMULA_ENEMY_DAMAGE:
             case ABILITY_FORMULA_SUMMON:
             {
@@ -830,40 +830,40 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                         // they share a group's percentage.
                         switch (abilityId)
                         {
-                            default                 :
-                            case ABILITY_COATLICUE  : break;
-                            case ABILITY_JUPITER    :
-                            case ABILITY_MERCURY    :
-                            case ABILITY_MARS       :
-                            case ABILITY_VENUS      : maxHpPercent = 3; break;
-                            case ABILITY_THOR       :
-                            case ABILITY_METEOR     :
-                            case ABILITY_BOREAS     :
-                            case ABILITY_JUDGMENT   : maxHpPercent = 12; break;
-                            case ABILITY_ULYSSES    : maxHpPercent = 12; break;
-                            case ABILITY_METEOR_BLOW: maxHpPercent = 35; break;
-                            case ABILITY_ATALANTA   :
-                            case ABILITY_KIRIN      :
-                            case ABILITY_NEREID     :
-                            case ABILITY_RAMSES     : maxHpPercent = 6; break;
-                            case ABILITY_MEGAERA    :
-                            case ABILITY_ZAGAN      : maxHpPercent = 6; break;
-                            case ABILITY_TIAMAT     :
-                            case ABILITY_NEPTUNE    :
-                            case ABILITY_PROCNE     :
-                            case ABILITY_CYBELE     : maxHpPercent = 9; break;
-                            case ABILITY_MOLOCH     :
-                            case ABILITY_FLORA      : maxHpPercent = 9; break;
-                            case ABILITY_DAEDALUS   : maxHpPercent = 7; break;
-                            case ABILITY_ECLIPSE    :
+                            default:
+                            case ABILITY_COATLICUE      : break;
+                            case ABILITY_JUPITER        :
+                            case ABILITY_MERCURY        :
+                            case ABILITY_MARS           :
+                            case ABILITY_VENUS          : maxHpPercent = 3; break;
+                            case ABILITY_THOR           :
+                            case ABILITY_METEOR         :
+                            case ABILITY_BOREAS         :
+                            case ABILITY_JUDGMENT       : maxHpPercent = 12; break;
+                            case ABILITY_ULYSSES        : maxHpPercent = 12; break;
+                            case ABILITY_METEOR_BLOW    : maxHpPercent = 35; break;
+                            case ABILITY_ATALANTA       :
+                            case ABILITY_KIRIN          :
+                            case ABILITY_NEREID         :
+                            case ABILITY_RAMSES         : maxHpPercent = 6; break;
+                            case ABILITY_MEGAERA        :
+                            case ABILITY_ZAGAN          : maxHpPercent = 6; break;
+                            case ABILITY_TIAMAT         :
+                            case ABILITY_NEPTUNE        :
+                            case ABILITY_PROCNE         :
+                            case ABILITY_CYBELE         : maxHpPercent = 9; break;
+                            case ABILITY_MOLOCH         :
+                            case ABILITY_FLORA          : maxHpPercent = 9; break;
+                            case ABILITY_DAEDALUS       : maxHpPercent = 7; break;
+                            case ABILITY_ECLIPSE        :
                             case ABILITY_DAEDALUS_STRIKE:
-                            case ABILITY_HAURES     : maxHpPercent = 15; break;
-                            case ABILITY_AZUL       : maxHpPercent = 21; break;
-                            case ABILITY_CATASTROPHE: maxHpPercent = 24; break;
-                            case ABILITY_STAR_MINE  :
-                            case ABILITY_CHARON     : maxHpPercent = 30; break;
-                            case ABILITY_CRUEL_RUIN :
-                            case ABILITY_IRIS       : maxHpPercent = 40; break;
+                            case ABILITY_HAURES         : maxHpPercent = 15; break;
+                            case ABILITY_AZUL           : maxHpPercent = 21; break;
+                            case ABILITY_CATASTROPHE    : maxHpPercent = 24; break;
+                            case ABILITY_STAR_MINE      :
+                            case ABILITY_CHARON         : maxHpPercent = 30; break;
+                            case ABILITY_CRUEL_RUIN     :
+                            case ABILITY_IRIS           : maxHpPercent = 40; break;
                         }
                         value = target->hpMax;
                         if (value > SUMMON_BONUS_HP_MAX)
@@ -974,7 +974,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 break;
             }
 
-            case ABILITY_FORMULA_BLANK      :
+            case ABILITY_FORMULA_BLANK:
             case ABILITY_FORMULA_EFFECT_ONLY:
             case ABILITY_FORMULA_NO_POWER   : break;
 
@@ -1143,10 +1143,10 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             // Healing by a share of the target's max HP: "HP fully restored" at
             // the maximum, else the amount restored. Nothing shows if no HP
             // came back, unless the ability heals.
-            case ABILITY_EFFECT_FIZZ   :
-            case ABILITY_EFFECT_SPRITZ :
+            case ABILITY_EFFECT_FIZZ:
+            case ABILITY_EFFECT_SPRITZ:
             case ABILITY_EFFECT_CRYSTAL:
-            case ABILITY_EFFECT_SPRING :
+            case ABILITY_EFFECT_SPRING:
             case ABILITY_EFFECT_BREATH:
             {
                 Sint32 before;

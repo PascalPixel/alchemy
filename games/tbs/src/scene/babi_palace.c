@@ -87,23 +87,23 @@ typedef enum BABI_PALACE_ACTOR_ID
     // table. He is the one who sent Babi's soldiers to search the town.
     //
     ACTOR_ASKING_ABOUT_BABIS_SOLDIERS =
-        ACTOR_FIRST_PLACED, // He asks "Did you run
-                            // into any of Babi's
-                            // soldiers in Town?",
-                            // and if not, says
-                            // "Hmph! I told them
-                            // to search every nook
-                            // and cranny of this
-                            // town..."
-    ACTOR_BED_ATTENDANT,    // The attendant, a
-                            // woman with fair
-    // hair, whose number
-    // is the same after
-    // Colosso: "No one's
-    // going to sleep in
-    // this big bedroom
-    // until the next
-    // Colosso!"
+        ACTOR_FIRST_PLACED,                              // He asks "Did you run
+                                                         // into any of Babi's
+                                                         // soldiers in Town?",
+                                                         // and if not, says
+                                                         // "Hmph! I told them
+                                                         // to search every nook
+                                                         // and cranny of this
+                                                         // town..."
+    ACTOR_BED_ATTENDANT,                                 // The attendant, a
+                                                         // woman with fair
+                                                         // hair, whose number
+                                                         // is the same after
+                                                         // Colosso: "No one's
+                                                         // going to sleep in
+                                                         // this big bedroom
+                                                         // until the next
+                                                         // Colosso!"
     ACTOR_INJURED_WARRIOR,                               // A warrior in a
                                                          // golden helmet. "So,
                                                          // did you guys get
@@ -153,8 +153,9 @@ typedef enum BABI_PALACE_ACTOR_ID
                                                          // her tears and hear
                                                          // her pleas to be
                                                          // released."
-    // In Sheba's room, in SPRITE_OLD_WOMAN, as in vale_plaza.c. Thoughts:
-    // "Sheba is not permitted to leave this room."
+                           // In Sheba's room, in SPRITE_OLD_WOMAN, as in
+                           // vale_plaza.c. Thoughts: "Sheba is not permitted to
+                           // leave this room."
     ACTOR_OLD_WOMAN_IN_SHEBAS_ROOM,
     ACTOR_IODEM,
     ACTOR_FIRST_SOLDIER,
@@ -165,8 +166,8 @@ typedef enum BABI_PALACE_ACTOR_ID
 // the others stand under new ones.
 typedef enum BABI_PALACE_FINALS_ACTOR_ID
 {
-    ACTOR_FINALS_HURRYING_WARRIORS_ALONG = ACTOR_FIRST_PLACED
-        + 1,                              // The same resident as
+    ACTOR_FINALS_HURRYING_WARRIORS_ALONG =
+        ACTOR_FIRST_PLACED + 1,           // The same resident as
                                           // ACTOR_HURRYING_WARRIORS_ALONG:
                                           // "What are you doing? Hurry over to
                                           // the colosseum!"
@@ -273,12 +274,10 @@ typedef enum BABI_PALACE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_BABI_PALACE_WELL = 90, // The well in the court,
                                              // south-west of the palace door.
     METATILE_BEHAVIOR_BABI_PALACE_LUCKY_MEDAL_BARREL =
-        100,                                 // The barrel in the
-                                             // eight-sided room up
-                                             // the east stairs,
-                                             // metatile (34, 61),
-                                             // with a Lucky Medal
-                                             // in it.
+        100,                                 // The barrel in the eight-sided
+                                             // room up the east stairs,
+                                             // metatile (34, 61), with a Lucky
+                                             // Medal in it.
     METATILE_BEHAVIOR_BABI_PALACE_ARMOR_SHELF    = 200, // The shelf at the
                                                         // north wall of the big
                                                         // bedroom, metatiles
@@ -298,15 +297,15 @@ typedef enum BABI_PALACE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_BABI_PALACE_BIG_BEDROOM_BOOKCASE =
         203,                                            // The big bedroom's
                                                         // bookcase, (6, 3) and
-                                                        // (7, 3): "The Heart
-                                                        // of the..."
-    METATILE_BEHAVIOR_BABI_PALACE_NOTEBOOK_BOOKCASE = 204, // The bookcase in
-                                                           // the room west of
-                                                           // the soldiers'
-                                                           // room, (12, 18) and
-                                                           // (13, 18), with a
-                                                           // notebook of
-                                                           // records.
+                                                        // (7, 3): "The Heart of
+                                                        // the..."
+    METATILE_BEHAVIOR_BABI_PALACE_NOTEBOOK_BOOKCASE =
+        204,                                            // The bookcase in the
+                                                        // room west of the
+                                                        // soldiers' room, (12,
+                                                        // 18) and (13, 18),
+                                                        // with a notebook of
+                                                        // records.
     METATILE_BEHAVIOR_BABI_PALACE_SOLDIERS_BOOKCASE = 205, // The soldiers'
                                                            // room's bookcase,
                                                            // (58, 18) and (59,

@@ -45,7 +45,7 @@ midiControl(const MidiEvent *e, int parameter[2], bool preamble)
             else
                 fail("MIDI data entry names no registered parameter");
             break;
-        case 0 :
+        case 0:
         case 38:
         case 91: break;
         default: fail("MIDI controller %u is not a sequence command", v[0]);

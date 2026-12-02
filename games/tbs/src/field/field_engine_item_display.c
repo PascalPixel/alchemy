@@ -409,9 +409,9 @@ void fdEffectSpawnRevealMarkers(void)
                 {
                     switch (entry->value & FIND_TYPE_MASK)
                     {
-                        case 0                  :
-                        case FIND_ITEM(0)       :
-                        case FIND_COINS(0)      :
+                        case 0:
+                        case FIND_ITEM(0):
+                        case FIND_COINS(0):
                         case FIND_PSYNERGY_STONE:
                         case FIND_MIMIC:
                             if (entry->condition != -1

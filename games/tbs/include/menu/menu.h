@@ -280,7 +280,7 @@ void           mnWindowSetHighlightRect(const struct WINDOW *window,
                                         Uint32               palette);
 void           mnPaletteLoadIconsIntoHighlight(void);
 void           mnSetPageIcons(
-    Sint32 pageSize, Sint32 first, struct WINDOW *window, Sint32 x, Sint32 y);
+              Sint32 pageSize, Sint32 first, struct WINDOW *window, Sint32 x, Sint32 y);
 void mnDrawCoins(struct WINDOW *window);
 
 void mnWindowSetBounds(
@@ -440,7 +440,7 @@ Sint32 mnPagedListBuild(struct PAGED_LIST *result, Sint32 index);
 
 void   mnBuildPatternTiles(void);
 void   mnPsynergyMenuDrawRange(
-    struct WINDOW *window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused);
+      struct WINDOW *window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused);
 Sint32 mnStatusScreenShowPsynergyRow(struct WINDOW     *window,
                                      Sint32             unused,
                                      struct PAGED_LIST *state);
@@ -522,7 +522,7 @@ Sint32 mnWindowSetInteriorPaletteBitRect(const struct WINDOW *window,
                                          Sint32               height,
                                          Sint32               palette);
 void   mnWindowSetRectPalette(
-    Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 palette);
+      Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 palette);
 void   mnWindowSetInteriorRectPalette(void  *window,
                                       Sint32 x,
                                       Sint32 y,
@@ -554,10 +554,10 @@ Sint32
 mnDjinnFiguresSetSlotPos(Sint32 index, Sint32 x, Sint32 y, Sint32 negative);
 Sint32 mnDjinnFiguresSetSlotPhase(Sint32 index, FIXED phase);
 Sint32
-mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 element, Sint32 animation);
-void               mnStartPartyFiguresStanding(void);
-void               mnDjinnFiguresReleaseTopRow(void);
-void               mnDjinnFiguresReleaseBottomRow(void);
+     mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 element, Sint32 animation);
+void mnStartPartyFiguresStanding(void);
+void mnDjinnFiguresReleaseTopRow(void);
+void mnDjinnFiguresReleaseBottomRow(void);
 
 // The Djinn menu's preview of a change before it is made, and the checks that
 // keep the party members' Djinn counts even (menu_djinn_preview.c).

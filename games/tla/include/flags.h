@@ -11,74 +11,74 @@
 
 // Set while the party member whose actor id is `actor` (ACTOR_FELIX to
 // ACTOR_PIERS, 0 to 3 for Isaac's party) is in the party.
-#define FLAG_IN_PARTY(actor)                (actor)
+#define FLAG_IN_PARTY(actor)                               (actor)
 
 // Set once the summon tablet of `summon` (SUMMON_ZAGAN to SUMMON_IRIS) has
 // taught it: a tablet's flag is its summon's number (SceneItems).
-#define FLAG_SUMMON_TABLET(summon)          (summon)
+#define FLAG_SUMMON_TABLET(summon)                         (summon)
 
 // The first of the 80 Djinn flags, DJINNI_FLINT's.
-#define FLAG_DJINN_FIRST                    0x30
+#define FLAG_DJINN_FIRST                                   0x30
 // Set once the party has `djinni` (djinn_ids.h), whose DJINNI_ID counts from
 // FLAG_DJINN_FIRST.
-#define FLAG_DJINNI(djinni)                 (FLAG_DJINN_FIRST + (djinni))
+#define FLAG_DJINNI(djinni)                                (FLAG_DJINN_FIRST + (djinni))
 // The first of the 80 hiding flags after the Djinn's own, DJINNI_FLINT's.
-#define FLAG_DJINN_HIDING_FIRST             0x80
+#define FLAG_DJINN_HIDING_FIRST                            0x80
 // Set while `djinni` is hiding, its DJINNI_ID counting from
 // FLAG_DJINN_HIDING_FIRST: fdDjinnResolvePending sets it after a lost or fled
 // Djinni battle.
-#define FLAG_DJINNI_HIDING(djinni)          (FLAG_DJINN_HIDING_FIRST + (djinni))
+#define FLAG_DJINNI_HIDING(djinni)                         (FLAG_DJINN_HIDING_FIRST + (djinni))
 // The last of the 96 flags from FLAG_DJINN_HIDING_FIRST that gmArrive clears on
 // every arrival: the 80 hiding flags and the 16 after them.
-#define FLAG_ARRIVAL_CLEARED_LAST           0xdf
+#define FLAG_ARRIVAL_CLEARED_LAST                          0xdf
 
 // Unused: The Broken Seal's flag for its prologue, while Isaac and Garet are
 // children. Nothing in this game sets or reads it; the debug battle menu clears
 // it.
-#define FLAG_CHILDHOOD                      0x20
+#define FLAG_CHILDHOOD                                     0x20
 // Unused: The Broken Seal's flag for the tunic young Isaac wears. Nothing in
 // this game sets it; were it set, World Map actor placements would keep their
 // full size (fdScriptSpawnActorTable).
-#define FLAG_ISAAC_WEARS_TUNIC              0x21
+#define FLAG_ISAAC_WEARS_TUNIC                             0x21
 
 // Set as Isaac's party joins Felix's (gmPartyAddIsaacsParty); a file saved
 // after it is "Post-Reunion Data" (MsgSavePostReunion).
-#define FLAG_REUNION                        0x22
+#define FLAG_REUNION                                       0x22
 
 // The first of the flags that mark each enemy defeated, by enemy id, 0x600 to
 // 0x7ff (battle_internal.h's ENEMY_DEFEATED_FLAG): btEnemyRecordDefeat sets
 // them, and the monster battles choose only defeated enemies.
-#define FLAG_ENEMY_DEFEATED_FIRST           0x600
+#define FLAG_ENEMY_DEFEATED_FIRST                          0x600
 
 // The Broken Seal's clear data, as "Transfer data from Golden Sun" brings it in
 // by link or by password (gmDataTransferApply). Set once data was transferred
 // by link.
-#define FLAG_TRANSFERRED_BY_LINK            0x2c
+#define FLAG_TRANSFERRED_BY_LINK                           0x2c
 // Set once data was transferred by password.
-#define FLAG_TRANSFERRED_BY_PASSWORD        0x2d
+#define FLAG_TRANSFERRED_BY_PASSWORD                       0x2d
 // Set once data was transferred, either way.
-#define FLAG_DATA_TRANSFERRED               0x2f
+#define FLAG_DATA_TRANSFERRED                              0x2f
 
 // Set when the Clear scene's "Play on HARD level? (Monsters are stronger)" is
 // answered yes (MsgPlayOnHardLevel): outside the monster battles each enemy is
 // strengthened as a battle sets it up (btUnitStrengthen).
-#define FLAG_HARD_LEVEL                     0x2e
+#define FLAG_HARD_LEVEL                                    0x2e
 // The first of the 28 flags of The Broken Seal's Djinn, seven to an element in
 // element order: set for each Djinni the transferred data held, or for each
 // gmDataTransferGiveDefaultDjinn handed out.
-#define FLAG_TRANSFERRED_DJINN_FIRST        0x800
+#define FLAG_TRANSFERRED_DJINN_FIRST                       0x800
 // The Broken Seal's Djinn of each element.
-#define TRANSFERRED_DJINN_PER_ELEMENT       7
+#define TRANSFERRED_DJINN_PER_ELEMENT                      7
 // The six flags gmDataTransferApply copies from The Broken Seal's
 // (DataTransferFlags), named for those.
-#define FLAG_TRANSFERRED_DODONPA_LOCKED_UP  0x820
-#define FLAG_TRANSFERRED_WON_COLOSSO        0x821
+#define FLAG_TRANSFERRED_DODONPA_LOCKED_UP                 0x820
+#define FLAG_TRANSFERRED_WON_COLOSSO                       0x821
 // The opposite of The Broken Seal's FLAG_HSU_RESCUED_WITHOUT_PARTY: set when
 // that was clear, so Isaac saved Hsu himself, whom this game's text calls
 // Ulmuch ("He helped Ulmuch. Ulmuch was trapped, but Isaac saved him."); only
 // then does Feizhi come to Champa looking for Isaac.
-#define FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH 0x822
-#define FLAG_TRANSFERRED_VISITED_SICK_DORA  0x824
+#define FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH                0x822
+#define FLAG_TRANSFERRED_VISITED_SICK_DORA                 0x824
 #define FLAG_TRANSFERRED_VAULT_WARNED_OF_ESCAPED_THIEVES   0x825
 // How many flags DataTransferFlags lists.
 #define TRANSFERRED_FLAG_COUNT                             6
@@ -269,89 +269,89 @@
 #define FLAG_SCENE_TEMP_FIRST                              0x200
 // Scene flag n, from 0x00 to 0xff: a scene says beside its uses what each one
 // holds there.
-#define FLAG_SCENE_TEMP(n)                    (FLAG_SCENE_TEMP_FIRST + (n))
+#define FLAG_SCENE_TEMP(n)                                 (FLAG_SCENE_TEMP_FIRST + (n))
 // The last of the scene's 256 flags.
-#define FLAG_SCENE_TEMP_LAST                  0x2ff
+#define FLAG_SCENE_TEMP_LAST                               0x2ff
 // An area's flags, kept while the party moves between the scenes of one area
 // and cleared when it enters another. Each area uses the numbers for its own,
 // so the scenes name them.
-#define FLAG_AREA_TEMP_FIRST                  0x300
+#define FLAG_AREA_TEMP_FIRST                               0x300
 // Area flag n, from 0x00 to 0xff: a scene says beside its uses what each one
 // holds there.
-#define FLAG_AREA_TEMP(n)                     (FLAG_AREA_TEMP_FIRST + (n))
+#define FLAG_AREA_TEMP(n)                                  (FLAG_AREA_TEMP_FIRST + (n))
 // The last of the area's 256 flags.
-#define FLAG_AREA_TEMP_LAST                   0x3ff
+#define FLAG_AREA_TEMP_LAST                                0x3ff
 // Set by the battle when a linked battle broke off (btRun), so the link lobby
 // reports the link lost instead of a win. It is the lowest bit of the byte the
 // lobby counts a monster series' victories in
 // (FLAG_LINK_LOBBY_MONSTER_VICTORIES).
-#define FLAG_LINK_BATTLE_BROKE                0x3e8
+#define FLAG_LINK_BATTLE_BROKE                             0x3e8
 // Two of the area flags' bytes, read and written eight flags at a time. The
 // number of party members the linked opponent sent, stored by the link lobby.
-#define FLAG_LINK_PARTY_COUNT                 0x3f0
+#define FLAG_LINK_PARTY_COUNT                              0x3f0
 // The Battle Arena's monster series: the level bonus battle_formation.c adds to
 // each next monster's level, which the lobby raises as the series is won and
 // sets to -1 between series.
-#define FLAG_MONSTER_BATTLE_WINS              0x3f8
+#define FLAG_MONSTER_BATTLE_WINS                           0x3f8
 
 // Set as Madra's gate guards let the party through (scMadraInspectPartyAtGate,
 // "You there! Hold your ground!"); then the worker no longer blocks the hole
 // into the catacombs and Daila skips Alex's script.
-#define FLAG_MADRA_GATE_INSPECTED             0x910
+#define FLAG_MADRA_GATE_INSPECTED                          0x910
 // Set at the end of the jail scene where Piers wards off his interrogator with
 // Frost (scMadraRoomsShinAngersPiers); then the two witnesses of the ice stand
 // outside the jail and the lady can grant passage to Osenia.
-#define FLAG_PIERS_INTERROGATED               0x911
+#define FLAG_PIERS_INTERROGATED                            0x911
 // Set as the lady grants passage over the drawbridge ("Then I hereby grant my
 // permission to these four travelers!"); the drawbridge guards let the party by
 // once it is set.
-#define FLAG_OSENIA_PASSAGE_GRANTED           0x913
+#define FLAG_OSENIA_PASSAGE_GRANTED                        0x913
 // Set as Madra's mayor gives Felix the Cyclone Chip, the reward he promised for
 // the help with the boat.
-#define FLAG_MADRA_CYCLONE_CHIP_GIVEN         0x918
+#define FLAG_MADRA_CYCLONE_CHIP_GIVEN                      0x918
 // Set while the Trial Road holds the party's equipment, from the race's start
 // (gmInventorySnapshotSave) to its end (gmInventorySnapshotRestore), as the
 // chests take the items the party puts in them ("place items in these chests");
 // the Trial Road's music rule and its cues test it.
-#define FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT       0x9ff
+#define FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT                    0x9ff
 // The ten items of the Trial Road's stages (SCENE_TRIAL_ROAD_STAGES in
 // scene_items.s), set as each is taken; gmInventorySnapshotSave clears them as
 // a race starts, so that every race finds them again.
-#define FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST      0xe50
-#define FLAG_TRIAL_ROAD_STAGE_ITEM_LAST       0xe59
+#define FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST                   0xe50
+#define FLAG_TRIAL_ROAD_STAGE_ITEM_LAST                    0xe59
 // Set once Sheba's Whirlwind has made the sand vanish from the purple rock in
 // Shaman Village, Moapa's first test ("The sand vanished!").
-#define FLAG_SHAMAN_VILLAGE_SAND_CLEARED      0x94c
+#define FLAG_SHAMAN_VILLAGE_SAND_CLEARED                   0x94c
 // Set as Moapa comes out of his cabin in Shaman Village to meet the party.
-#define FLAG_SHAMAN_VILLAGE_MOAPA_MET         0x94f
+#define FLAG_SHAMAN_VILLAGE_MOAPA_MET                      0x94f
 // Set once the party has shown Moapa the Shaman's Rod.
-#define FLAG_SHAMAN_VILLAGE_SHAMANS_ROD_SHOWN 0x9e1
+#define FLAG_SHAMAN_VILLAGE_SHAMANS_ROD_SHOWN              0x9e1
 // Set as the party comes back from beating Moapa on the Trial Road; Shaman
 // Village's inn and sanctum serve the party from then on.
-#define FLAG_MOAPA_BEATEN                     0x9fe
+#define FLAG_MOAPA_BEATEN                                  0x9fe
 
 // Set once the old werewolf of Garoh's inn has asked the party whether they
 // learned Reveal; he then only sighs about his wasted years.
-#define FLAG_GAROH_ASKED_ABOUT_REVEAL         0x91a
+#define FLAG_GAROH_ASKED_ABOUT_REVEAL                      0x91a
 // Set as the party wakes at Garoh's inn after the night with Maha
 // (scGarohRoomsWakeAtInn): from then on it is day in Garoh and its people no
 // longer hide that they are werewolves.
-#define FLAG_GAROH_SECRET_SHARED              0x91b
+#define FLAG_GAROH_SECRET_SHARED                           0x91b
 
 // Set while it is night in Garoh: its scenes fade the palette to night and play
 // a howl every 1,024 ticks, and its inn shows its night layers. The party walks
 // into the night as it climbs to the village, and the morning after the night
 // with Maha (FLAG_GAROH_SECRET_SHARED) clears it.
-#define FLAG_GAROH_NIGHT                      0x310
+#define FLAG_GAROH_NIGHT                                   0x310
 
 // Set as Briggs sails from Alhafra in the boat he bought with the Ankohl
 // jewels, leaving the party on the shore; from then on Champa is fed and talks
 // of his return.
-#define FLAG_BRIGGS_SAILED_FROM_ALHAFRA       0x97f
+#define FLAG_BRIGGS_SAILED_FROM_ALHAFRA                    0x97f
 
 // The first of four flags, one for each patch of overgrowth in the Apojii
 // Islands' cave that Whirlwind has blown away, by its placed actor id.
-#define FLAG_APOJII_CAVE_FOLIAGE_FIRST        0x8e9
+#define FLAG_APOJII_CAVE_FOLIAGE_FIRST                     0x8e9
 #define FLAG_APOJII_CAVE_FOLIAGE_BLOWN(actor)                                  \
     (FLAG_APOJII_CAVE_FOLIAGE_FIRST - ACTOR_FIRST_PLACED + (actor))
 
@@ -590,88 +590,88 @@
 // order of their battles in ENCOUNTER_ZONE_MAD_PLANTS: the Gabomba Catacombs'
 // (0), Taopo Swamp's, Gaia Rock's, Jupiter Lighthouse's and Trial Road's (4).
 #define FLAG_MAD_PLANT_FIRST                           0x9b5
-#define FLAG_MAD_PLANT(n)                        (FLAG_MAD_PLANT_FIRST + (n))
+#define FLAG_MAD_PLANT(n)                              (FLAG_MAD_PLANT_FIRST + (n))
 
 // Set as the World Map delivers Loho's cannon to the ship
 // (scWorldMapDeliverLohoCannon), and by the Northern Reaches' entrance 90;
 // Loho, Atteka Inlet and the Lemurian dock then place the cannon aboard.
-#define FLAG_SHIP_CARRIES_CANNON                 0x90a
+#define FLAG_SHIP_CARRIES_CANNON                       0x90a
 // Set as Loho's cannon, loaded with the Magma Ball, breaches the ancient wall
 // (scLohoFireCannon); the miners then give the party the cannon, and the next
 // arrival on the World Map at Loho delivers it to the ship.
-#define FLAG_LOHO_WALL_BREACHED                  0xa5f
+#define FLAG_LOHO_WALL_BREACHED                        0xa5f
 // Set as the first Lucky Medal to land in the middle of Lemuria's spring wins
 // the summon Eclipse (scLemuriaSpringGivePrize).
-#define FLAG_LEMURIA_SPRING_ECLIPSE_WON          0x90b
+#define FLAG_LEMURIA_SPRING_ECLIPSE_WON                0x90b
 // Set as the ship reaches Lemuria's harbour (Lemuria's entrance).
-#define FLAG_LEMURIA_REACHED                     0x907
+#define FLAG_LEMURIA_REACHED                           0x907
 // Set while the party last came by Lemuria's other way in: leaving Lemuria's
 // entrance by its fifth exit, or coming into Ancient Lemuria by its entrances
 // 1, 4 or 5; Lemuria's dock then leads there.
-#define FLAG_LEMURIA_OTHER_WAY_IN                0x960
+#define FLAG_LEMURIA_OTHER_WAY_IN                      0x960
 // Set as Piers, now in the party, comes back aboard: "At last, I'm back on my
 // ship."; the cabin door then opens.
-#define FLAG_PIERS_BACK_ON_HIS_SHIP              0x985
+#define FLAG_PIERS_BACK_ON_HIS_SHIP                    0x985
 // Set as Kraden, tired of waiting on the deck, goes to find a ship the party
 // can use.
-#define FLAG_KRADEN_WENT_TO_FIND_A_SHIP          0x988
+#define FLAG_KRADEN_WENT_TO_FIND_A_SHIP                0x988
 // Set as the parties, reunited at Atteka Inlet (or Contigo), set out on the
 // winged ship.
-#define FLAG_SET_OUT_WITH_WINGS                  0x9b2
+#define FLAG_SET_OUT_WITH_WINGS                        0x9b2
 // Set once the Serpent is slain, as Susa by Gaia Rock's cave mouth asks whether
 // Felix will tell Kushinada (scGaiaRockSusaAsksAboutTheSerpent), or as the
 // party leaves Gaia Rock for the World Map; his talk then asks again and his
 // Mind Read is "Kushinada's safe... She's safe!".
-#define FLAG_SUSA_ASKED_ABOUT_THE_SERPENT        0x9ab
+#define FLAG_SUSA_ASKED_ABOUT_THE_SERPENT              0x9ab
 // Set as Jenna says "They're waiting for us. Let's go to Contigo." on the World
 // Map, once the Jupiter beacon is lit.
-#define FLAG_JENNA_POINTED_TO_CONTIGO            0x9b3
+#define FLAG_JENNA_POINTED_TO_CONTIGO                  0x9b3
 // Set as the ship comes into Atteka Inlet's harbour, cleared on landing at
 // Lemuria: while it is set the Lemurian Ship blocks retreat and its first exit
 // leads to Atteka Inlet rather than Lemuria's dock.
-#define FLAG_SHIP_AT_ATTEKA_INLET                0x9b4
+#define FLAG_SHIP_AT_ATTEKA_INLET                      0x9b4
 // Set as the Sea of Time calms after Poseidon is beaten (scSeaOfTimeOpen); the
 // way to Lemuria follows it, and Naribwe's fortune teller then sees "None in
 // the eastern world can stand against the power you possess."
-#define FLAG_SEA_OF_TIME_OPENED                  0x940
+#define FLAG_SEA_OF_TIME_OPENED                        0x940
 // Set in Eastern Alhafra once its workers have told the mayor; Naribwe's
 // fortune teller then sends the party to the village on the eastern shore.
-#define FLAG_WORKERS_TOLD_MAYOR                  0x905
+#define FLAG_WORKERS_TOLD_MAYOR                        0x905
 // Set as Piers leaves the party to visit his mother's grave
 // (scLemuriaRoomsLeavePiersToMourn); Lemuria reads it too.
-#define FLAG_PIERS_AT_MOTHERS_GRAVE              0x966
+#define FLAG_PIERS_AT_MOTHERS_GRAVE                    0x966
 // Set as Lunpa comes to meet the party at the foot of his stairs
 // (scLemuriaRoomsMeetLunpa); Lemuria reads it too.
-#define FLAG_MET_LUNPA                           0x969
+#define FLAG_MET_LUNPA                                 0x969
 // Set as the guard takes Felix in to King Hydros and his council; Lemuria's
 // palace door is then locked while the senate meets.
-#define FLAG_MET_KING_HYDROS                     0x96a
+#define FLAG_MET_KING_HYDROS                           0x96a
 // Set with FLAG_MET_KING_HYDROS; Lemuria's entrance clears it when Sheba asks
 // Piers his age.
-#define FLAG_SHEBA_TO_ASK_PIERS_AGE              0x96b
+#define FLAG_SHEBA_TO_ASK_PIERS_AGE                    0x96b
 // Which of its three ways in from the World Map the party last took into the
 // Yampi Desert, by the entrance, sand slides and south exit rooms
 // (yampi_desert.c); outside the Japanese edition, Retreat from the cave below
 // the sand slides room leads back there.
-#define FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE    0xa29
-#define FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES 0xa2a
-#define FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT  0xa2b
+#define FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE          0xa29
+#define FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES       0xa2a
+#define FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT        0xa2b
 // Yallam's hidden Nut, uncovered with Cyclone.
-#define FLAG_YALLAM_NUT                          0xf60
+#define FLAG_YALLAM_NUT                                0xf60
 // Yallam's hidden Antidote, uncovered with Cyclone.
-#define FLAG_YALLAM_ANTIDOTE                     0xf62
+#define FLAG_YALLAM_ANTIDOTE                           0xf62
 // Set in Madra as Karst comes in (scMadraMeetKarst) once
 // FLAG_TRANSFERRED_VAULT_WARNED_OF_ESCAPED_THIEVES (or the flag after it, which
 // nothing sets) is; the bandit and his two thieves from Vault then wait on the
 // World Map, and their battle clears it.
-#define FLAG_BANDIT_ON_WORLD_MAP                 0xa76
+#define FLAG_BANDIT_ON_WORLD_MAP                       0xa76
 // Set while the Golden Boots are shown on the World Map
 // (scWorldMapShowGoldenBoots), cleared as they are picked up.
-#define FLAG_GOLDEN_BOOTS_ON_MAP                 0xa77
+#define FLAG_GOLDEN_BOOTS_ON_MAP                       0xa77
 // Unused: nothing sets it but the debug flag editor. In the Japanese release,
 // while it is set, every line of a message but its last is spread across the
 // window (mnTextMeasureDecoded keeps each line's character count); clear, the
 // count is read from what the stack held.
-#define FLAG_SPREAD_LINES                        0xc00
+#define FLAG_SPREAD_LINES                              0xc00
 
 #endif

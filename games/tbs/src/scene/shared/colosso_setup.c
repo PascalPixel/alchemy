@@ -22,7 +22,7 @@ void scColossoStartRaceGauge(Sint32 playerActorId,
     Sint32              vramSlot;
 
     state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
-                                       sizeof(COLOSSO_RACE_STATE));
+                                    sizeof(COLOSSO_RACE_STATE));
     graphics = syHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
 
     state->gauge.playerActorId      = playerActorId;

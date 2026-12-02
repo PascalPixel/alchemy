@@ -22,12 +22,12 @@
 // the sprite the sinking leader is drawn with.
 typedef struct SAND_STATE
 {
-    Uint8 picture[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE]; // The leader's
+    Uint8      picture[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE]; // The leader's
                                                           // picture, 8 bits a
                                                           // pixel.
     // The picture with its columns sunk by a wave.
-    Uint8 sunken[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE];
-    EFFECT_SPR              grainSprites[SAND_GRAIN_COUNT];
+    Uint8      sunken[SAND_PICTURE_SIZE * SAND_PICTURE_SIZE];
+    EFFECT_SPR grainSprites[SAND_GRAIN_COUNT];
     FIELD_PSYNERGY_PARTICLE grains[SAND_GRAIN_COUNT];
     EFFECT_SPR              leader;
     Uint8                   unused[4];
@@ -104,8 +104,8 @@ typedef struct PICTURE_SOURCE
 } PICTURE_SOURCE;
 
 typedef void       (*PICTURE_DECODER)(const void *source,
-                                      void       *destination,
-                                      Sint32      mode);
+                                void       *destination,
+                                Sint32      mode);
 
 // The ARM picture decoder fdPsynergyDecodePicture copies into RAM.
 extern const Uint8 BattleEffectDecodePictureCode[];

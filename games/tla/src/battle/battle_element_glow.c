@@ -167,10 +167,10 @@ void                btElementGlowUpdateStarField(void)
         }
         if (life != 0)
         {
-            x       = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT)
-                    + STAR_FIELD_CENTER;
-            y       = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT)
-                    + STAR_FIELD_CENTER;
+            x = (spark->motion[0] >> STAR_FIELD_PIXEL_SHIFT)
+              + STAR_FIELD_CENTER;
+            y = (spark->motion[1] >> STAR_FIELD_PIXEL_SHIFT)
+              + STAR_FIELD_CENTER;
             picture = life;
             if (picture < 0)
                 picture = 0;

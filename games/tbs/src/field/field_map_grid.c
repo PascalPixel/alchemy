@@ -27,16 +27,16 @@
 // A metatile's top tile row or left tile column in a layer's BG map, even,
 // wrapping at the map's 32; its row as tile entries from the map's start.
 #define MAPGRID_SCREEN_TILE_MASK     (BG_SCREEN_WIDTH - 2)
-#define MAPGRID_SCREEN_ROW_MASK   (MAPGRID_SCREEN_TILE_MASK * BG_SCREEN_WIDTH)
+#define MAPGRID_SCREEN_ROW_MASK      (MAPGRID_SCREEN_TILE_MASK * BG_SCREEN_WIDTH)
 // The metatile tiles drawn down a column as the view scrolls sideways: the
 // screen's 10 rows of metatiles and the one partly scrolled in.
-#define MAPGRID_COLUMN_METATILES  11
+#define MAPGRID_COLUMN_METATILES     11
 // A map's metatiles as they are decoded: two planes of a byte a metatile, the
 // metatiles' attribute bytes, then a plane of the numbers of their metatile
 // tiles, a halfword a metatile.
-#define MAPGRID_BYTE_PLANES_BYTES (2 * MAPGRID_SIZE * MAPGRID_SIZE)
+#define MAPGRID_BYTE_PLANES_BYTES    (2 * MAPGRID_SIZE * MAPGRID_SIZE)
 // A map's palette: the first 14 of the 16 BG palettes, 224 colours.
-#define MAP_PALETTE_BYTES         (14 * PALETTE_COLORS * sizeof(Uint16))
+#define MAP_PALETTE_BYTES            (14 * PALETTE_COLORS * sizeof(Uint16))
 
 // Remaps byteCount bytes in place through SpriteColorGreyTable.
 void fdSpriteColorRemapPixels(Uint8 *bytes, Sint32 byteCount)
@@ -161,10 +161,10 @@ fdMapGridCopyMetatileTilesHalfColumn(Uint32 *metatile,
     Uint16 *entry;
     Uint8  *screenTile;
     Uint32  index = ((*metatile << MAPGRID_METATILE_TILES_SHIFT)
-                     >> (MAPGRID_METATILE_TILES_SHIFT - 2))
-                  + tileHalf;
+                    >> (MAPGRID_METATILE_TILES_SHIFT - 2))
+                 + tileHalf;
 
-    entry         = (Uint16 *)RamMetatileTiles + index;
+    entry = (Uint16 *)RamMetatileTiles + index;
     screenTile =
         screenMap + (screenRowOffset + screenColumnOffset + tileHalf) * 2;
     *(Uint16 *)screenTile = *entry;
@@ -183,10 +183,10 @@ fdMapGridCopyMetatileTilesToScreen(Uint32 *metatile,
     Uint32 *rows;
     Uint8  *screenTile;
     Uint32  index = (*metatile << MAPGRID_METATILE_TILES_SHIFT)
-                 >> (MAPGRID_METATILE_TILES_SHIFT - 1);
+                >> (MAPGRID_METATILE_TILES_SHIFT - 1);
 
-    rows          = (Uint32 *)RamMetatileTiles + index;
-    screenTile    = screenMap + screenRowOffset * 2 + screenColumnOffset * 2;
+    rows       = (Uint32 *)RamMetatileTiles + index;
+    screenTile = screenMap + screenRowOffset * 2 + screenColumnOffset * 2;
     *(Uint32 *)screenTile = *rows;
     rows                  = (Uint32 *)(RamMetatileTiles + 4) + index;
     *(Uint32 *)(screenTile + MAPGRID_SCREEN_ROW_BYTES) = *rows;
@@ -261,7 +261,7 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     syScreenFadeFromBlack(0);
     mapResources = (MAP_RESOURCES *)&MapsWork[index];
     grid         = syHeapSlotAllocateEWRAM(HEAP_SLOT_MAP_GRID,
-                                           sizeof(MAP_GRID_SCROLL_STATE));
+                                   sizeof(MAP_GRID_SCROLL_STATE));
     syWordsClear(grid, sizeof(MAP_GRID_SCROLL_STATE));
     mapHeader = MAPGRID_RESOURCE(mapResources->header);
     // The header's offsets count from the header itself.
@@ -326,9 +326,9 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         // The layer's window starts at the metatile under its origin tile (a
         // metatile is 2x2 tiles, 128 metatiles to a row).
         layer->metatiles         = (MAP_GRID_METATILE *)RamMapGridMetatileBuffer
-                                 + (y / 2) * MAPGRID_SIZE + x / 2;
-        layer->x                 = syMulFX(*viewX, scaleX) + offsetX;
-        layer->y                 = syMulFX(*viewY, scaleY) + offsetY;
+                         + (y / 2) * MAPGRID_SIZE + x / 2;
+        layer->x = syMulFX(*viewX, scaleX) + offsetX;
+        layer->y = syMulFX(*viewY, scaleY) + offsetY;
         layerSrc++;
         layer++;
     }
@@ -341,8 +341,8 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         grid->flags |= DISPCNT_BG2_ON;
     if (grid->enabled[2] != 0)
         grid->flags |= DISPCNT_BG1_ON;
-    control    = grid->enabled[0] | BGCNT_CHAR_BASE(mapHeader->charBase[0])
-               | BGCNT_SCREEN_BASE(5);
+    control = grid->enabled[0] | BGCNT_CHAR_BASE(mapHeader->charBase[0])
+            | BGCNT_SCREEN_BASE(5);
     REG_BG3CNT = control;
     IO_WRITE16(grid->enabled[1] | BGCNT_CHAR_BASE(mapHeader->charBase[1])
                    | BGCNT_SCREEN_BASE(6),
@@ -555,13 +555,13 @@ void fdMapGridUpdateLayerScroll(void)
         {
             layer->phaseX += layer->speedX;
             baseX          = (baseX + layer->phaseX)
-                           & (layer->maskX * toFIXED(8) | (toFIXED(8) - 1));
+                  & (layer->maskX * toFIXED(8) | (toFIXED(8) - 1));
         }
         if (layer->speedY != 0)
         {
             layer->phaseY += layer->speedY;
             baseY          = (baseY + layer->phaseY)
-                           & (layer->maskY * toFIXED(8) | (toFIXED(8) - 1));
+                  & (layer->maskY * toFIXED(8) | (toFIXED(8) - 1));
         }
         baseX += layer->offsetX;
         baseY += layer->offsetY;
@@ -622,16 +622,16 @@ void fdMapGridSetCameraCenter(FIXED x, FIXED y)
             {
                 layer->phaseX += layer->speedX;
                 x              = (x + layer->phaseX)
-                               & (layer->maskX * toFIXED(8) | (toFIXED(8) - 1));
+                  & (layer->maskX * toFIXED(8) | (toFIXED(8) - 1));
             }
             if (layer->speedY)
             {
                 layer->phaseY += layer->speedY;
                 y              = (y + layer->phaseY)
-                               & (layer->maskY * toFIXED(8) | (toFIXED(8) - 1));
+                  & (layer->maskY * toFIXED(8) | (toFIXED(8) - 1));
                 // A layer drifting vertically gets its whole BG map, others the
                 // rows a scrolling column draws.
-                rows           = 2 * MAPGRID_SCREEN_METATILES;
+                rows = 2 * MAPGRID_SCREEN_METATILES;
             }
             x += layer->offsetX;
             y += layer->offsetY;
@@ -663,8 +663,8 @@ void fdMapGridSetCameraCenter(FIXED x, FIXED y)
                     screenColumnOffset =
                         (screenColumnOffset + 2) & MAPGRID_SCREEN_TILE_MASK;
                 }
-                srcRow          = (srcRow + MAPGRID_SIZE)
-                                & ((MAPGRID_SIZE - 1) * MAPGRID_SIZE);
+                srcRow = (srcRow + MAPGRID_SIZE)
+                       & ((MAPGRID_SIZE - 1) * MAPGRID_SIZE);
                 screenRowOffset = (screenRowOffset + 2 * BG_SCREEN_WIDTH)
                                 & MAPGRID_SCREEN_ROW_MASK;
             }

@@ -158,7 +158,7 @@ Sint32 mnSanctumRun(Sint32 keeperId)
         Sint32 keeperAnimationId = (Uint16)(fdActorGetByIdStub(keeperId))
                                        ->sprite->entries[0]
                                        ->animationId;
-        shop->keeperGraphics     = keeperAnimationId;
+        shop->keeperGraphics = keeperAnimationId;
     }
 
     // The healer's portrait window; failing that an empty one off the left

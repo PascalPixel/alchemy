@@ -920,12 +920,12 @@ void scTrialRoadSetJumpMetatileUnder(Sint32 id)
     {
         Uint8 *metatiles = (Uint8 *)map->layers[0].metatiles;
         Uint8 *metatile  = metatiles
-                         + (((FIELD_METATILE(actor->x.fixed))
-                             + ((FIELD_METATILE(actor->z.fixed)) << 7))
-                            << 2);
-        Sint32 bit       = MAP_METATILE_JUMP;
+                        + (((FIELD_METATILE(actor->x.fixed))
+                            + ((FIELD_METATILE(actor->z.fixed)) << 7))
+                           << 2);
+        Sint32 bit  = MAP_METATILE_JUMP;
 
-        metatile[3]      = bit | metatile[3];
+        metatile[3] = bit | metatile[3];
     }
 }
 
@@ -937,13 +937,13 @@ void scTrialRoadClearJumpMetatileUnder(Sint32 id)
 
     if (actor != NULL)
     {
-        Uint8 *metatiles  = (Uint8 *)map->layers[0].metatiles;
-        Uint8 *metatile   = metatiles
-                          + (((FIELD_METATILE(actor->x.fixed))
-                              + ((FIELD_METATILE(actor->z.fixed)) << 7))
-                             << 2);
+        Uint8 *metatiles = (Uint8 *)map->layers[0].metatiles;
+        Uint8 *metatile  = metatiles
+                        + (((FIELD_METATILE(actor->x.fixed))
+                            + ((FIELD_METATILE(actor->z.fixed)) << 7))
+                           << 2);
 
-        metatile[3]      &= (Uint8)~MAP_METATILE_JUMP;
+        metatile[3] &= (Uint8)~MAP_METATILE_JUMP;
     }
 }
 
@@ -1438,8 +1438,8 @@ void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 lies)
         return;
     index = (FIELD_METATILE(actor->x.fixed))
           + ((FIELD_METATILE(actor->z.fixed)) << 7);
-    low   = map->layers[0].metatiles + index;
-    high  = map->layers[2].metatiles + index;
+    low  = map->layers[0].metatiles + index;
+    high = map->layers[2].metatiles + index;
     if (lies == LOG_LIES_NORTH_SOUTH)
     {
         low[-MAPGRID_SIZE].collisionCode  = METATILE_BEHAVIOR_WALL;
@@ -3518,8 +3518,8 @@ void scTrialRoadUpdateFountains(void)
             if (++fountain->phase >= fountain->period)
                 fountain->phase = 0;
         }
-        metatile         = (FIELD_METATILE(actor->x.fixed))
-                         + ((FIELD_METATILE(actor->z.fixed)) << 7);
+        metatile = (FIELD_METATILE(actor->x.fixed))
+                 + ((FIELD_METATILE(actor->z.fixed)) << 7);
         shapes[metatile] = (Uint8)state->shape + i;
         *collision = ((actor->y.part[0].integer + fountain->height) / 8) << 8;
         attributes = metatiles + metatile * 4;
@@ -4283,14 +4283,14 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
             x    = (actor->x.fixed - state->originX) / toFIXED(16) left;       \
             lift = scTrialRoadGetStage(which);                                 \
             y    = (actor->z.fixed - state->originZ) / toFIXED(16)             \
-                 + state->scrollY - lift * RACE_MAP_STAGE_SPACING + 4;         \
+              + state->scrollY - lift * RACE_MAP_STAGE_SPACING + 4;            \
         }                                                                      \
         else                                                                   \
         {                                                                      \
             x    = (actor->x.fixed - state->originX) / toFIXED(16) right;      \
             lift = scTrialRoadGetStage(which);                                 \
             y    = (actor->z.fixed - state->originZ) / toFIXED(16)             \
-                 + state->scrollY - lift * RACE_MAP_STAGE_SPACING + 4;         \
+              + state->scrollY - lift * RACE_MAP_STAGE_SPACING + 4;            \
         }                                                                      \
         x         &= OBJ_X_MASK;                                               \
         y         &= OBJ_Y_MASK;                                               \
@@ -4299,7 +4299,7 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
         y         |= markerSize;                                               \
         *cursor++  = y;                                                        \
         *cursor++  = (tile + (tileAdd))                                        \
-                   | (OBJ_PALETTE(RACE_MAP_PALETTE) | OBJ_PRIORITY(1));        \
+                  | (OBJ_PALETTE(RACE_MAP_PALETTE) | OBJ_PRIORITY(1));         \
         syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);                       \
     } while (0)
 

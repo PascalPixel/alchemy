@@ -57,9 +57,9 @@ void fdHeadingShow(Sint32 heading)
     REG_DISPCNT |= DISPCNT_WIN0_ON;
     REG_WININ    = WININ_WIN0_ALL;
     REG_WINOUT   = WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2 | WINOUT_WIN01_BG3
-                 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR;
-    REG_WIN0H    = WIN_RANGE(DISPLAY_WIDTH / 2, DISPLAY_WIDTH / 2);
-    REG_WIN0V    = WIN_RANGE(24, 72);
+               | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR;
+    REG_WIN0H = WIN_RANGE(DISPLAY_WIDTH / 2, DISPLAY_WIDTH / 2);
+    REG_WIN0V = WIN_RANGE(24, 72);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_DIM_BRIGHT, 0);
     fdPaletteFadeStartInterpolation(24);

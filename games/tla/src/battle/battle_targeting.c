@@ -197,8 +197,8 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
             case ABILITY_EFFECT_RESTORE:                                       \
                 COUNT_PARTIAL_CURES((unit), (applies));                        \
                 break;                                                         \
-            case ABILITY_EFFECT_FIZZ   :                                       \
-            case ABILITY_EFFECT_SPRITZ :                                       \
+            case ABILITY_EFFECT_FIZZ:                                          \
+            case ABILITY_EFFECT_SPRITZ:                                        \
             case ABILITY_EFFECT_CRYSTAL:                                       \
             case ABILITY_EFFECT_SPRING:                                        \
                 if ((unit)->hp < (unit)->hpMax)                                \
@@ -235,9 +235,9 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                 if ((unit)->haunt == 0)                                        \
                     (applies) = 1;                                             \
                 break;                                                         \
-            case ABILITY_EFFECT_REVIVE     :                                   \
+            case ABILITY_EFFECT_REVIVE:                                        \
             case ABILITY_EFFECT_REVIVE_HALF:                                   \
-            case ABILITY_EFFECT_DEW        :                                   \
+            case ABILITY_EFFECT_DEW:                                           \
             case ABILITY_EFFECT_BALM:                                          \
                 if ((unit)->hp == 0)                                           \
                     (applies) = 100;                                           \
@@ -247,10 +247,10 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                 if ((unit)->defendLevel <= DEFEND_NORMAL)                      \
                     (applies) = 1;                                             \
                 break;                                                         \
-            case ABILITY_EFFECT_NONE      :                                    \
+            case ABILITY_EFFECT_NONE:                                          \
             case ABILITY_EFFECT_RESTORE_HP:                                    \
             case ABILITY_EFFECT_RESTORE_PP: break;                             \
-            default                       : (applies) = 1; break;              \
+            default                       : (applies) = 1; break;                                     \
         }                                                                      \
         if ((unit)->hp == 0                                                    \
             && gmBattleIsReviveEffectStub((action)->effect) == 0)              \
@@ -265,7 +265,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                     if ((unit)->hp != 0)                                       \
                         (applies)++;                                           \
                     break;                                                     \
-                case ABILITY_FORMULA_DAMAGE      :                             \
+                case ABILITY_FORMULA_DAMAGE:                                   \
                 case ABILITY_FORMULA_ENEMY_DAMAGE:                             \
                 case ABILITY_FORMULA_SUMMON:                                   \
                     if ((action)->power != 0 && (unit)->hp != 0)               \

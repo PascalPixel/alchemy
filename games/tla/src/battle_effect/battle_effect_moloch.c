@@ -536,10 +536,10 @@ void btIrisChangeBackdrop(void)
 typedef enum IRIS_SPLASH_PICTURE
 {
     IRIS_LARGE_RINGS = 0,
-    IRIS_SMALL_RINGS = IRIS_LARGE_RINGS
-        + IRIS_RING_FADES * PICTURE_BYTES(IRIS_LARGE_RING),
-    IRIS_DOTS = IRIS_SMALL_RINGS
-        + IRIS_RING_FADES * PICTURE_BYTES(IRIS_SMALL_RING),
+    IRIS_SMALL_RINGS =
+        IRIS_LARGE_RINGS + IRIS_RING_FADES * PICTURE_BYTES(IRIS_LARGE_RING),
+    IRIS_DOTS =
+        IRIS_SMALL_RINGS + IRIS_RING_FADES * PICTURE_BYTES(IRIS_SMALL_RING),
     IRIS_SPRAY = IRIS_DOTS + IRIS_DOT_FADES * PICTURE_BYTES(IRIS_DOT)
 } IRIS_SPLASH_PICTURE;
 
@@ -2799,8 +2799,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     state->particles[slot].velocityY = (syRandom() & 15) << 14;
                     state->particles[slot].velocityZ = toFIXED(1) / 2;
                     state->particles[slot].variant   = ((syRandom() & 3) + 1)
-                                                     | IRIS_MOTE_GLOWING
-                                                     | IRIS_MOTE_FADING;
+                                                   | IRIS_MOTE_GLOWING
+                                                   | IRIS_MOTE_FADING;
                 }
             }
         }

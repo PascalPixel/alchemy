@@ -10,11 +10,11 @@
 
 // The window tiles the Status menu saves and restores, more where it draws its
 // text into extra tiles.
-#define STATUS_SAVED_TILE_BYTES WHEN(STATUS_MENU_EXTRA_TEXT_TILES, 8192, 2048)
+#define STATUS_SAVED_TILE_BYTES     WHEN(STATUS_MENU_EXTRA_TEXT_TILES, 8192, 2048)
 
 // Background palettes 0 and 1, which the Status menu fills with the element
 // icons' colours: two palettes of PALETTE_COLORS two-byte colours.
-#define STATUS_SAVED_PALETTE_BYTES (2 * PALETTE_COLORS * 2)
+#define STATUS_SAVED_PALETTE_BYTES  (2 * PALETTE_COLORS * 2)
 
 // The page modes of mnStatusScreenDrawStatusPage and mnStatusScreenDrawTopRows,
 // in the mode's low byte: the party row's summary, or the full status page,
@@ -80,13 +80,13 @@ enum
 // it in order. STATUS_ELEMENT_TILE is its map entry in palette 1, as
 // TILEMAP_ENTRY_ICON gives it.
 #define ELEMENT_ICON_FIRST_TILE       1
-#define STATUS_ELEMENT_TILE   (BG_TILE_PALETTE(1) | ELEMENT_ICON_FIRST_TILE)
+#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(1) | ELEMENT_ICON_FIRST_TILE)
 
 // The switch help's two lines, drawn above the status window's interior.
-#define SWITCH_HELP_Y         -24
+#define SWITCH_HELP_Y                 -24
 
 // The status page's ailments, one a row of 16 pixels from y 40.
-#define STATUS_AILMENT_Y(row) ((row) * 16 + 40)
+#define STATUS_AILMENT_Y(row)         ((row) * 16 + 40)
 
 // The two sides of the status page: the statuses on the left, the stats on the
 // right.
@@ -122,8 +122,8 @@ enum
 {
     PSYNERGY_USABLE_IN_BATTLE = 1,
     PSYNERGY_USABLE_IN_FIELD  = 2,
-    PSYNERGY_USABLE_ANYWHERE  = PSYNERGY_USABLE_IN_BATTLE
-        | PSYNERGY_USABLE_IN_FIELD
+    PSYNERGY_USABLE_ANYWHERE =
+        PSYNERGY_USABLE_IN_BATTLE | PSYNERGY_USABLE_IN_FIELD
 };
 
 // The equipment window's four slots, from the top, under the game's labels
@@ -1475,7 +1475,7 @@ void mnBuildPatternTiles(void)
         {
             Uint32 *tile = vram + set * RANGE_ICON_PAIRS * RANGE_ICON_PAIR_WORDS
                          + tileIndex * RANGE_ICON_PAIR_WORDS;
-            Sint32  rowIndex;
+            Sint32 rowIndex;
 
             syWordsFill(tile, 2 * TILE_SIZE_4BPP, TEXT_CANVAS_BACKGROUND_WORD);
             for (rowIndex = 1; rowIndex <= 7; rowIndex++)
@@ -1494,7 +1494,7 @@ void mnBuildPatternTiles(void)
                         mask = 0;
                     }
                 }
-                tile[rowIndex] = mnXorWord(tile[rowIndex],
+                tile[rowIndex]     = mnXorWord(tile[rowIndex],
                                            MenuPatternRowMasks[mask].firstTile);
                 tile[rowIndex + 8] = mnXorWord(
                     tile[rowIndex + 8], MenuPatternRowMasks[mask].secondTile);
@@ -1736,8 +1736,8 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW           *window,
             action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK
                                                 & menu->psynergies[entryIndex]);
             msgId  = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK)
-                   + MsgAbilityName;
-            y      = row * 16 + STATUS_PSYNERGY_LIST_FIRST_ROW * 8;
+                  + MsgAbilityName;
+            y = row * 16 + STATUS_PSYNERGY_LIST_FIRST_ROW * 8;
 
             mnTextDrawMessageAsTilesStub(
                 msgId, window, STATUS_PSYNERGY_LIST_NAME_X, y);
@@ -1866,7 +1866,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
                 sySynch(1);
             }
             sySynch(1);
-            navigationResult = mnPagedListHandleInput(0,
+            navigationResult          = mnPagedListHandleInput(0,
                                                       state.entryCount,
                                                       STATUS_LIST_PAGE_ROWS,
                                                       &state.row,

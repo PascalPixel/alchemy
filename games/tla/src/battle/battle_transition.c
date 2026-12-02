@@ -89,9 +89,9 @@ Sint32 btTransitionRunMosaicFadeOut(void)
     *registerCursor  = bg3cnt | BGCNT_MOSAIC;
     registerCursor  += &REG_BLDCNT - &REG_BG3CNT;
     *registerCursor  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
-                     | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG1
-                     | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ
-                     | BLDCNT_TGT2_BD;
+                    | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG1
+                    | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ
+                    | BLDCNT_TGT2_BD;
 
     syScreenFadeToBlack(16);
     for (mosaicSize = 0; mosaicSize <= MOSAIC_SIZE_MAX; mosaicSize++)
@@ -245,7 +245,7 @@ void btTransitionDrawRows(void)
         tileEntry = (7 & tick) + TRANSITION_CURTAIN_ENTRY(1);
         tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - tick / 8;
         tilemap   = (Uint16 *)BG_SCREEN_BLOCK(TRANSITION_CURTAIN_SCREEN)
-                  + tileRow * BG_SCREEN_WIDTH;
+                + tileRow * BG_SCREEN_WIDTH;
         for (column = 0; column != BG_SCREEN_WIDTH; column++)
             tilemap[column] = tileEntry;
 
@@ -342,13 +342,13 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
         sySynch(1);
         // Both windows cover the battle view above the status window, lines 0
         // to 135.
-        REG_WIN0H  = WIN_RANGE(0, DISPLAY_WIDTH);
-        REG_WIN0V  = WIN_RANGE(0, 136);
-        REG_WIN1H  = WIN_RANGE(0, DISPLAY_WIDTH);
-        REG_WIN1V  = WIN_RANGE(0, 136);
-        REG_WININ  = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
-                   | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
-                   | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+        REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
+        REG_WIN0V = WIN_RANGE(0, 136);
+        REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
+        REG_WIN1V = WIN_RANGE(0, 136);
+        REG_WININ = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
+                  | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
+                  | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
         REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL;
         syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                               DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
@@ -454,6 +454,6 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
     REG_BG0CNT        &= ~BGCNT_PRIORITY(2);
     BgScrollWork[1].x  = 8;
     REG_DISPCNT        = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
-                       | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
+                | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     syHeapSlotRelease(HEAP_SLOT_BATTLE_ENTRY_TIMER);
 }

@@ -880,10 +880,10 @@ static void scSolSanctumEruptionStepShards(void)
             shard->z.fixed = syMulFX(sySin((Uint16)angle),
                                      toFIXED(syRandomBelow(256)) + toFIXED(256))
                            + toFIXED(302);
-            x              = syMulFX(syCos((Uint16)angle),
-                                     toFIXED(syRandomNext() & 63) + toFIXED(8));
-            z              = syMulFX(sySin((Uint16)angle),
-                                     toFIXED(syRandomNext() & 63) + toFIXED(8));
+            x = syMulFX(syCos((Uint16)angle),
+                        toFIXED(syRandomNext() & 63) + toFIXED(8));
+            z = syMulFX(sySin((Uint16)angle),
+                        toFIXED(syRandomNext() & 63) + toFIXED(8));
             scFieldActorSetMoveTargetFX(
                 shard, x + toFIXED(325), 0, z + toFIXED(286));
             fdActorSetSpriteColor(shard, SPRITE_COLOR_NORMAL);
@@ -1402,9 +1402,9 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
 
     starOrigin = fdActorGet(ACTOR_PARTY_LEADER);
     star       = scFieldActorCreate(SPRITE_BLANK,
-                                    starOrigin->x.fixed,
-                                    starOrigin->y.fixed + toFIXED(36),
-                                    starOrigin->z.fixed);
+                              starOrigin->x.fixed,
+                              starOrigin->y.fixed + toFIXED(36),
+                              starOrigin->z.fixed);
     if (star != NULL)
     {
         glyph =
@@ -2004,9 +2004,9 @@ static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent)
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
         child             = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                               parent->x.fixed,
-                                               parent->y.fixed,
-                                               parent->z.fixed);
+                                   parent->x.fixed,
+                                   parent->y.fixed,
+                                   parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)
         {

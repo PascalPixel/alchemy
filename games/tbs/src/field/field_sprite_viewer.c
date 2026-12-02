@@ -73,7 +73,7 @@ void fdSpriteViewerRun(void)
     editMode       = SPRITE_VIEWER_EDIT_SPRITE;
     shadowsEnabled = 1;
     selectedLayer  = 0;
-    ring = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE,
+    ring           = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE,
                                    SPRITE_VIEWER_COPY_COUNT * sizeof(*ring));
     // A sprite animation in SPRITE_COLOR_FILL is painted in colour 3.
     DecodeFillByte = 3;
@@ -521,7 +521,7 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
             for (; facingIndex < SPRITE_VIEWER_COPY_COUNT; facingIndex++)
                 positions++;
             break;
-        case ANIM_FACING_FIVE_PICTURES :
+        case ANIM_FACING_FIVE_PICTURES:
         case ANIM_FACING_EIGHT_PICTURES:
         case ANIM_FACING_EIGHT_NO_TABLE:
         case ANIM_FACING_EIGHT_PICTURES_MIRRORED:
@@ -719,7 +719,7 @@ void fdSpriteViewerPlaceRing(void)
             step  = DEGtoANG(60);
             count = 6;
             break;
-        case ANIM_FACING_FIVE_PICTURES :
+        case ANIM_FACING_FIVE_PICTURES:
         case ANIM_FACING_EIGHT_PICTURES:
         case ANIM_FACING_EIGHT_NO_TABLE:
         case ANIM_FACING_EIGHT_PICTURES_MIRRORED:

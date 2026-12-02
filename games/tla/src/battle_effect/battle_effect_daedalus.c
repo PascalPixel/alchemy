@@ -554,11 +554,11 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         object = state->sprites[j * DAEDALUS_CANOPY_ROW
                                                 + CANOPY_PICTURES];
                         v      = state
-                                     ->particles[j * DAEDALUS_CANOPY_ROW
-                                                 + (canopyPhase + CANOPY_WRAP
-                                                    + CANOPY_PICTURES - 1)
-                                                       % CANOPY_PICTURES]
-                                     .variant;
+                                ->particles[j * DAEDALUS_CANOPY_ROW
+                                            + (canopyPhase + CANOPY_WRAP
+                                               + CANOPY_PICTURES - 1)
+                                                  % CANOPY_PICTURES]
+                                .variant;
                     }
                     else
                     {
@@ -566,7 +566,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         k       = row;
                         k      += i;
                         object  = state->sprites[k];
-                        v = state
+                        v       = state
                                 ->particles[row
                                             + (canopyPhase + CANOPY_WRAP + i)
                                                   % CANOPY_PICTURES]
@@ -606,9 +606,9 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         syWordsClearEntry((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
         REG_BG2CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(7);
-        REG_BG2PA  = Q_8_8(0.5);
-        REG_BG2X   = 0;
-        blits      = blit;
+        REG_BG2PA = Q_8_8(0.5);
+        REG_BG2X  = 0;
+        blits     = blit;
         btEffectBuildCanvasBlitters(0, blits);
         state->scrollTimer    = 0;
         state->scrollInterval = 5;
@@ -695,10 +695,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 {
                     PARTICLE *p;
 
-                    p    = &state->particles[DAEDALUS_MISSILE_MOTIONS
-                                             + DAEDALUS_MISSILE_COUNT / 2 + i];
-                    p->x = toFIXED((i / 3) * 4) + toFIXED(112);
-                    p->y = toFIXED((i % 3) * 3 * 2) + toFIXED(82);
+                    p            = &state->particles[DAEDALUS_MISSILE_MOTIONS
+                                          + DAEDALUS_MISSILE_COUNT / 2 + i];
+                    p->x         = toFIXED((i / 3) * 4) + toFIXED(112);
+                    p->y         = toFIXED((i % 3) * 3 * 2) + toFIXED(82);
                     p->velocityX = 0;
                     p->velocityY = 0;
                     p->variant   = 0;
@@ -752,16 +752,16 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 REG_BG2PA  = Q_8_8(0.5);
                 REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                            | BGCNT_SCREEN_BASE(7);
-                REG_BG2PA  = Q_8_8(0.5);
+                REG_BG2PA = Q_8_8(0.5);
             }
             // The hull falls away.
             if (tick == DAEDALUS_HULL_OFF)
                 state->particles[DAEDALUS_HULL_MOTION].variant = 1;
             if (tick == DAEDALUS_MISSILES_GONE)
             {
-                REG_BG2PA          = Q_8_8(0.5);
-                REG_BG2CNT         = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                                   | BGCNT_SCREEN_BASE(7);
+                REG_BG2PA  = Q_8_8(0.5);
+                REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                           | BGCNT_SCREEN_BASE(7);
                 state->scrollStepX = 0;
             }
             if (tick == DAEDALUS_CANVAS_BEHIND)
@@ -834,8 +834,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 v;
 
-                    v    = tick * DAEDALUS_LURCH_STEP
-                         - DAEDALUS_GLOW_START * DAEDALUS_LURCH_STEP;
+                    v = tick * DAEDALUS_LURCH_STEP
+                      - DAEDALUS_GLOW_START * DAEDALUS_LURCH_STEP;
                     bobX = sySin(v) * 3;
                     bobY = sySin(v) * 2;
                 }
@@ -843,8 +843,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 v;
 
-                    v    = tick * DAEDALUS_LURCH_STEP
-                         - DAEDALUS_RECOIL_START * DAEDALUS_LURCH_STEP;
+                    v = tick * DAEDALUS_LURCH_STEP
+                      - DAEDALUS_RECOIL_START * DAEDALUS_LURCH_STEP;
                     bobX = sySin(v) * 2;
                     bobY = sySin(v) * 3;
                 }
@@ -896,7 +896,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     }
                     if (p->velocityX > -toFIXED(8))
                         p->velocityX -= toFIXED(1) / 2;
-                    q = &EXTRA_PARTICLES[i * DAEDALUS_TRAIL_LENGTH
+                    q            = &EXTRA_PARTICLES[i * DAEDALUS_TRAIL_LENGTH
                                          + (p->variant
                                             & (DAEDALUS_TRAIL_LENGTH - 1))];
                     q->variant   = 0;
@@ -912,7 +912,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     sySoundPlayStub(SE_ITEM_BREAK);
                     p->variant  = 1;
                     p->x       += swayX;
-                    p->y += swayY
+                    p->y       += swayY
                           - toFIXED(DaedalusShakeOffsets[state->shakeFrame]);
                     p->velocityY =
                         (syRandom() & TRIG_ANGLE_MASK) - toFIXED(0.5);
@@ -1044,7 +1044,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     {
                         PARTICLE *q;
 
-                        q = &EXTRA_PARTICLES[DAEDALUS_EXHAUST
+                        q          = &EXTRA_PARTICLES[DAEDALUS_EXHAUST
                                              + (p->variant
                                                 & (DAEDALUS_EXHAUST_FLAMES
                                                    - 1))];
@@ -1073,7 +1073,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     {
                         PARTICLE *q;
 
-                        q = &EXTRA_PARTICLES[DAEDALUS_BURSTS
+                        q            = &EXTRA_PARTICLES[DAEDALUS_BURSTS
                                              + (p->variant
                                                 & (DAEDALUS_BURST_COUNT - 1))];
                         q->variant   = 0;

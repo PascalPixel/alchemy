@@ -85,11 +85,9 @@ typedef enum APOJII_ISLANDS_VILLAGE_ACTOR_ID
 typedef enum APOJII_ISLANDS_HOUSES_ACTOR_ID
 {
     ACTOR_WOMAN_ABOUT_THE_STARING_MAN =
-        ACTOR_FIRST_PLACED,                   // "There's this guy in
-                                              // town who spends his
-                                              // time at the spring,
-                                              // staring at the Aqua
-                                              // Stone."
+        ACTOR_FIRST_PLACED,                   // "There's this guy in town who
+                                              // spends his time at the spring,
+                                              // staring at the Aqua Stone."
     ACTOR_SON,                                // His son
                                               // (scApojiiIslandsTalkToSon).
     ACTOR_STRICT_FATHER,                      // "I absolutely refuse to let my
@@ -1146,7 +1144,7 @@ void scApojiiIslandsDrawMetatileMarkers(void)
             *attribute++ = link;
             *attribute++ = top | OBJ_X(left) | flip | OBJ_SIZE_16X16
                          | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-            *attribute   = palette | (tile + picture);
+            *attribute = palette | (tile + picture);
             syOAMAddSpriteAtDepth(record->oam, 0);
         }
     }

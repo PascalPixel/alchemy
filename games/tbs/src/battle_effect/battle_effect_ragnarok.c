@@ -1,36 +1,36 @@
 // Ragnarok. Part of battle_effect.c.
 
 // FlameBladeSheet's blade, then FlashBurstSheet's pictures.
-#define RAGNAROK_BLADE_WIDTH      64
-#define RAGNAROK_BLADE_HEIGHT     128
-#define RAGNAROK_FLASH_PICTURES   PICTURE_BYTES(RAGNAROK_BLADE)
+#define RAGNAROK_BLADE_WIDTH       64
+#define RAGNAROK_BLADE_HEIGHT      128
+#define RAGNAROK_FLASH_PICTURES    PICTURE_BYTES(RAGNAROK_BLADE)
 // The blade comes down to RAGNAROK_BLADE_HOLD_TOP, and is cut off at the canvas
 // row RAGNAROK_BLADE_FLOOR as it sinks into the ground.
-#define RAGNAROK_BLADE_HOLD_TOP   16
-#define RAGNAROK_BLADE_FLOOR      104
+#define RAGNAROK_BLADE_HOLD_TOP    16
+#define RAGNAROK_BLADE_FLOOR       104
 // A flash waits out its life, the ring's inner ones least, and in its last
 // RAGNAROK_FLASH_BURN_TICKS burns down through six pictures, three ticks each.
-#define RAGNAROK_FLASH_LIFE       25
-#define RAGNAROK_FLASH_BURN_TICKS 18
+#define RAGNAROK_FLASH_LIFE        25
+#define RAGNAROK_FLASH_BURN_TICKS  18
 // The canvas row the sparks bounce on.
-#define RAGNAROK_GROUND_Y         108
+#define RAGNAROK_GROUND_Y          108
 
 // Columns and particles.
-#define RAGNAROK_COLUMNS          2 // columns that strike
-#define RAGNAROK_SEEDED       3  // columns given particles; the third is unused
-#define RAGNAROK_FLASHES      16 // flashes kept per column
-#define RAGNAROK_RING         12 // of which drawn as the ring
-#define RAGNAROK_SPARKS       340     // sparks kept per column
-#define RAGNAROK_DRAWN_SPARKS 256     // of which flown
+#define RAGNAROK_COLUMNS           2 // columns that strike
+#define RAGNAROK_SEEDED            3 // columns given particles; the third is unused
+#define RAGNAROK_FLASHES           16  // flashes kept per column
+#define RAGNAROK_RING              12  // of which drawn as the ring
+#define RAGNAROK_SPARKS            340 // sparks kept per column
+#define RAGNAROK_DRAWN_SPARKS      256 // of which flown
 
-#define RAGNAROK_TICKS        80
-#define RAGNAROK_BLADE_SWING_TICKS 10 // the blade comes down
-#define RAGNAROK_BLADE_HOLD_TICK   20 // then holds, then creeps on
-#define RAGNAROK_BLADE_LAST_TICK   39 // the blade is gone after it
+#define RAGNAROK_TICKS             80
+#define RAGNAROK_BLADE_SWING_TICKS 10  // the blade comes down
+#define RAGNAROK_BLADE_HOLD_TICK   20  // then holds, then creeps on
+#define RAGNAROK_BLADE_LAST_TICK   39  // the blade is gone after it
 #define RAGNAROK_FIRST_STRIKE_TICK                                             \
-    16                                // each column strikes 8 ticks after the
-                                      // last
-#define RAGNAROK_DAMAGE_TICK 40       // the damage is shown
+    16                                 // each column strikes 8 ticks after the
+                                       // last
+#define RAGNAROK_DAMAGE_TICK 40        // the damage is shown
 
 // A huge flaming blade swings down over the targets and light bursts over them
 // twice.
@@ -223,9 +223,9 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
                     Sint32 life;
                     Sint32 y;
 
-                    y    = FIXEDtoINT(flash->y);
-                    x    = FIXEDtoINT(flash->x)
-                         + RagnarokStrikeColumns[state->args->side][column];
+                    y = FIXEDtoINT(flash->y);
+                    x = FIXEDtoINT(flash->x)
+                      + RagnarokStrikeColumns[state->args->side][column];
                     life = flash->variant;
                     if (life >= 0 && life < RAGNAROK_FLASH_BURN_TICKS)
                     {

@@ -32,17 +32,17 @@ typedef enum MERCURY_LIGHTHOUSE_POOL_BEHAVIOR
 // active.
 typedef struct MERCURY_LIGHTHOUSE_LIGHTS
 {
-    Sint32 levels;           // The leader's lights, 0 to 3: the heart gives
-                             // three and each hop into the pool spends one.
-    Sint32 poolBehavior;     // The pool's metatile behavior, the floor's
-                             // region.
-    Sint32 rippleTimer;      // Ticks to the next ripple in
-                             // METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER,
-                             // 10 to 39; a hop zeroes it.
-    FIXED  targetX;          // 16.16 fixed-point pixels: the centre of the
+    Sint32        levels;       // The leader's lights, 0 to 3: the heart gives
+                                // three and each hop into the pool spends one.
+    Sint32        poolBehavior; // The pool's metatile behavior, the floor's
+                                // region.
+    Sint32        rippleTimer;  // Ticks to the next ripple in
+                        // METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER,
+                        // 10 to 39; a hop zeroes it.
+    FIXED         targetX;   // 16.16 fixed-point pixels: the centre of the
                              // column's metatile, where a sinking leader is put
                              // back.
-    FIXED  targetZ;
+    FIXED         targetZ;
     struct ACTOR *column;    // The column of light over the leader, or null.
     struct ACTOR *poolLight; // The light holding the leader up where they
                              // landed in the pool, or null.

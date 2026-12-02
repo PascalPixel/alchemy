@@ -191,16 +191,16 @@ static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction,
             {
                 Sint32 x, z, left, top, right, bottom;
                 *rectangle = j;
-                x     = ((FIXEDtoINT(player->x.fixed))
-                         + (FIXEDtoINT(PushedActorDirectionSteps[*direction])))
-                     >> 4;
-                z     = ((FIXEDtoINT(player->z.fixed))
-                         + (Sint16)PushedActorDirectionSteps[*direction])
-                     >> 4;
-                left  = (actor->x.part[0].integer + PushedActorRectangles[j].x0)
-                     >> 4;
-                top   = (actor->z.part[0].integer + PushedActorRectangles[j].z0)
-                     >> 4;
+                x          = ((FIXEDtoINT(player->x.fixed))
+                     + (FIXEDtoINT(PushedActorDirectionSteps[*direction])))
+                 >> 4;
+                z = ((FIXEDtoINT(player->z.fixed))
+                     + (Sint16)PushedActorDirectionSteps[*direction])
+                 >> 4;
+                left = (actor->x.part[0].integer + PushedActorRectangles[j].x0)
+                    >> 4;
+                top = (actor->z.part[0].integer + PushedActorRectangles[j].z0)
+                   >> 4;
                 right = (actor->x.part[0].integer + PushedActorRectangles[j].x1)
                      >> 4;
                 bottom =
@@ -289,7 +289,7 @@ UNUSED static Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
 
         pos.y   = y;
         pos.z   = actor->z.fixed
-                + DIRECTION_STEP_Z_FIXED(PushedActorDirectionSteps[direction]);
+              + DIRECTION_STEP_Z_FIXED(PushedActorDirectionSteps[direction]);
         probe->pos.y = y;
     }
     for (;;)
@@ -378,7 +378,7 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
     actor->acceleration = toFIXED(1) / 10;
     originalPos.x       = actor->x.fixed;
     originalPos.z       = actor->z.fixed;
-    tilePos.x = actor->x.fixed
+    tilePos.x           = actor->x.fixed
               + toFIXED(PushedActorRectangles[probe.rectangleIndex].x0);
     tilePos.z = actor->z.fixed
               + toFIXED(PushedActorRectangles[probe.rectangleIndex].z0);

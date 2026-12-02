@@ -29,28 +29,28 @@
 // A metatile's top tile row or left tile column in a layer's BG map, even,
 // wrapping at the map's 32; its row as tile entries from the map's start.
 #define MAPGRID_SCREEN_TILE_MASK       (BG_SCREEN_WIDTH - 2)
-#define MAPGRID_SCREEN_ROW_MASK   (MAPGRID_SCREEN_TILE_MASK * BG_SCREEN_WIDTH)
+#define MAPGRID_SCREEN_ROW_MASK        (MAPGRID_SCREEN_TILE_MASK * BG_SCREEN_WIDTH)
 // The three layers' BG maps, one after another MAPGRID_LAYER_SCREEN_BYTES apart
 // from screen block 5.
-#define MAPGRID_SCREEN_MAPS       BG_SCREEN_BLOCK(5)
+#define MAPGRID_SCREEN_MAPS            BG_SCREEN_BLOCK(5)
 // The 8-pixel tile a 16.16 layer coordinate lies in, as FIELD_METATILE the
 // 16-pixel metatile, and a map's width and height in those tiles.
-#define MAPGRID_TILE(coordinate)  ((Uint32)(coordinate) >> 19)
-#define MAPGRID_TILES             (MAPGRID_SIZE * MAPGRID_METATILE_PIXELS / 8)
+#define MAPGRID_TILE(coordinate)       ((Uint32)(coordinate) >> 19)
+#define MAPGRID_TILES                  (MAPGRID_SIZE * MAPGRID_METATILE_PIXELS / 8)
 // A map's palette: the first 14 of the 16 BG palettes, 224 colours.
-#define MAP_PALETTE_BYTES         (14 * 16 * sizeof(Uint16))
+#define MAP_PALETTE_BYTES              (14 * 16 * sizeof(Uint16))
 // The metatile shapes' buffer, four bytes a shape, cleared to -1 before a map's
 // shapes are decoded into it; the map's script is decoded after it.
-#define MAPGRID_SHAPE_TABLE_BYTES 8192
+#define MAPGRID_SHAPE_TABLE_BYTES      8192
 // A world map tile's 16 by 16 blocks, as fdWorldMapWriteLayerMetatileTile
 // decodes one.
-#define WORLD_MAP_TILE_METATILES  16
+#define WORLD_MAP_TILE_METATILES       16
 
 // The world map's two tile maps, of 64 by 64 one-byte tiles: BG3's, the lower
 // layer, and BG2's, the upper, right after it (fdWorldMapEndStillImage).
-#define WORLD_MAP_LOWER_TILE_MAP  BG_SCREEN_BLOCK(8)
-#define WORLD_MAP_UPPER_TILE_MAP  BG_SCREEN_BLOCK(10)
-#define WORLD_MAP_TILE_MAP_WIDTH  64
+#define WORLD_MAP_LOWER_TILE_MAP       BG_SCREEN_BLOCK(8)
+#define WORLD_MAP_UPPER_TILE_MAP       BG_SCREEN_BLOCK(10)
+#define WORLD_MAP_TILE_MAP_WIDTH       64
 // The world map metatiles in view (RamMapBlocks): WORLD_MAP_VIEW_METATILES
 // square for the lower layer, then as many for the upper, each metatile 2 by 2
 // tiles of its tile map.
@@ -359,7 +359,7 @@ void fdMapGridCenterOnFollowedPoint(void)
                 // The box widened by the view about the followed point.
                 FIXED left = toFIXED(rect[0]) - FIELD_VIEW_FOCUS_X;
                 FIXED top  = toFIXED(rect[1]) + height
-                           - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+                          - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
                 FIXED right =
                     toFIXED(rect[2]) + (FIELD_VIEW_WIDTH - FIELD_VIEW_FOCUS_X);
                 FIXED bottom = toFIXED(rect[3]) + height + FIELD_VIEW_FOCUS_Y;
@@ -436,11 +436,11 @@ void fdMapGridRenderMetatileTilesRow(Uint32 layer, Sint32 tileX, Sint32 tileY)
         Uint8  *screenTile;
         Uint32  metatileTilesWordOffset;
 
-        srcMetatile              = metatiles + sourceRow + srcColumn;
-        metatileTilesWordOffset  = (*srcMetatile << MAPGRID_DRAWN_PICTURE_SHIFT)
-                                >> (MAPGRID_DRAWN_PICTURE_SHIFT - 1);
-        metatileTilesRows        = (Uint32 *)RamMapBlocks;
-        metatileTilesRows       += metatileTilesWordOffset;
+        srcMetatile             = metatiles + sourceRow + srcColumn;
+        metatileTilesWordOffset = (*srcMetatile << MAPGRID_DRAWN_PICTURE_SHIFT)
+                               >> (MAPGRID_DRAWN_PICTURE_SHIFT - 1);
+        metatileTilesRows  = (Uint32 *)RamMapBlocks;
+        metatileTilesRows += metatileTilesWordOffset;
         screenTile = screenMap + (screenRowOffset + screenColumnOffset) * 2;
         *(Uint32 *)screenTile  = *metatileTilesRows;
         metatileTilesRows      = (Uint32 *)(RamMapBlocks + 4);
@@ -464,9 +464,9 @@ fdMapGridCopyMetatileTilesHalfColumn(Uint32 *metatile,
 {
     Uint16 *metatileTilesEntry;
     Uint8  *screenTile;
-    Uint32  index       = ((*metatile << MAPGRID_DRAWN_PICTURE_SHIFT)
-                           >> (MAPGRID_DRAWN_PICTURE_SHIFT - 2))
-                        + tileHalf;
+    Uint32  index = ((*metatile << MAPGRID_DRAWN_PICTURE_SHIFT)
+                    >> (MAPGRID_DRAWN_PICTURE_SHIFT - 2))
+                 + tileHalf;
 
     metatileTilesEntry  = (Uint16 *)RamMapBlocks;
     metatileTilesEntry += index;
@@ -656,8 +656,8 @@ fdMapGridCopyMetatileTilesToScreen(Uint32 *metatile,
 {
     Uint32 *metatileTilesRows;
     Uint8  *screenTile;
-    Uint32  index      = (*metatile << MAPGRID_DRAWN_PICTURE_SHIFT)
-                      >> (MAPGRID_DRAWN_PICTURE_SHIFT - 1);
+    Uint32  index = (*metatile << MAPGRID_DRAWN_PICTURE_SHIFT)
+                >> (MAPGRID_DRAWN_PICTURE_SHIFT - 1);
 
     metatileTilesRows  = (Uint32 *)RamMapBlocks;
     metatileTilesRows += index;
@@ -716,12 +716,12 @@ void fdMapGridSetCameraCenter(FIXED x, FIXED y)
             x         /= toFIXED(8);
             y         /= toFIXED(8);
             screenMap  = (Uint8 *)MAPGRID_SCREEN_MAPS
-                       + layerIndex * MAPGRID_LAYER_SCREEN_BYTES;
-            maskY      = layer->maskY;
-            maskX      = layer->maskX;
-            originY    = layer->originY;
-            originX    = layer->originX;
-            metatiles  = (Uint32 *)RamMapMetatileBuffer;
+                      + layerIndex * MAPGRID_LAYER_SCREEN_BYTES;
+            maskY     = layer->maskY;
+            maskX     = layer->maskX;
+            originY   = layer->originY;
+            originX   = layer->originX;
+            metatiles = (Uint32 *)RamMapMetatileBuffer;
             if (maskX != MAPGRID_SIZE - 1)
                 metatiles = (Uint32 *)RamMapMetatileBuffer + originX;
             if (maskY != MAPGRID_ROW_MASK)
@@ -1009,7 +1009,7 @@ void fdMapGridCopyDrawnPicturesRect(Sint32 srcX,
                         metatileTilesRows      = (Uint8 *)metatileTilesAddr;
                         metatileTilesRows     += bytes;
                         screenAddr             = (Uint32)MAPGRID_SCREEN_MAPS
-                                               + MAPGRID_SCREEN_ROW_BYTES;
+                                   + MAPGRID_SCREEN_ROW_BYTES;
                         screenTile             = (Uint8 *)screenAddr;
                         screenTile            += offset;
                         *(Uint32 *)screenTile  = *(Uint32 *)metatileTilesRows;

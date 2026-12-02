@@ -30,7 +30,7 @@ extern Sint16 JupiterLighthouseWestPathMetatiles[][2];
 
 void          scJupiterLighthouseLightWestPath(Sint32 how);
 void          scJupiterLighthouseThrowOutBlock(
-    Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz);
+             Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz);
 void scLeaderCenterInMetatile(void);
 
 // Where the first two path blocks lie, each block in each of the east hall's

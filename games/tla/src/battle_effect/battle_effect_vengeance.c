@@ -43,9 +43,9 @@ typedef enum GEYSER_MODE
 #define VENGEANCE_FLAME_TIP_HEIGHT 12
 #define VENGEANCE_ARROW                                                        \
     (VENGEANCE_FLAME_TIP + PICTURE_BYTES(VENGEANCE_FLAME_TIP))
-#define VENGEANCE_ARROW_WIDTH  51
-#define VENGEANCE_ARROW_HEIGHT 12
-#define VENGEANCE_SHOULDER (VENGEANCE_ARROW + PICTURE_BYTES(VENGEANCE_ARROW))
+#define VENGEANCE_ARROW_WIDTH     51
+#define VENGEANCE_ARROW_HEIGHT    12
+#define VENGEANCE_SHOULDER        (VENGEANCE_ARROW + PICTURE_BYTES(VENGEANCE_ARROW))
 #define VENGEANCE_SHOULDER_WIDTH  14
 #define VENGEANCE_SHOULDER_HEIGHT 13
 // Where the archer stands on the canvas on the enemies' side, and her shoulder
@@ -162,8 +162,8 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
     REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
     REG_WIN1V =
         WIN_RANGE(VENGEANCE_TOP, VENGEANCE_TOP + VENGEANCE_ARCHER_HEIGHT);
-    REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-               | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
+              | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_OBJ
                | WINOUT_WIN01_CLR | WINOUT_WINOBJ_CLR;
     btResourceLoadAndDecompress(RESOURCE_ARCHER_SHEET, state->sheet, 1, 1);
@@ -1647,11 +1647,11 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         {                                                                      \
             Uint8 *src_ = state->sheet + COATLICUE_BUBBLE_PICTURES             \
                         + CoatlicuePictures[n_];                               \
-            Sint32 x0_  = FIXED_INTEGER_PART((p)->x);                          \
-            Uint8  w_   = CoatlicuePictureWidths[n_];                          \
-            Sint32 x_   = x0_ - (w_ >> 1);                                     \
-            Sint32 y_   = FIXED_INTEGER_PART((p)->y);                          \
-            Uint8  h_   = CoatlicuePictureHeights[n_];                         \
+            Sint32 x0_ = FIXED_INTEGER_PART((p)->x);                           \
+            Uint8  w_  = CoatlicuePictureWidths[n_];                           \
+            Sint32 x_  = x0_ - (w_ >> 1);                                      \
+            Sint32 y_  = FIXED_INTEGER_PART((p)->y);                           \
+            Uint8  h_  = CoatlicuePictureHeights[n_];                          \
             blit[0](canvas, src_, x_, y_ - (h_ >> 1), w_, h_);                 \
         }                                                                      \
         btParticleAdvanceWithGravity2D(p, 63, -toFIXED(1) / 4);                \
@@ -1799,7 +1799,7 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 #define COATLICUE_WASH_COGS          3
 #define COATLICUE_WASH_BLUE          11
 
-#define COATLICUE_TICKS 602 // ticks of the summon after its opening
+#define COATLICUE_TICKS              602 // ticks of the summon after its opening
 
 // Coatlicue: the battle gives way to deep blue, where two coils of scaled water
 // turn and a ring of light flashes. From tick 210 a cog of light rises; a white
@@ -2497,7 +2497,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 picture = BUBBLE_PICTURE_COUNT - 1
                                    - FIXED_INTEGER_PART(rising->z);
-                    Sint32 x       = FIXEDtoINT(
+                    Sint32 x = FIXEDtoINT(
                         rising->x
                         + (sySin((tick - (i % COATLICUE_BURST_BUBBLES) * 8)
                                  * (TRIG_TURN / 64))
@@ -2512,9 +2512,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         picture = 0;
                     }
                     {
-                        Uint8 *src    = state->sheet
-                                      + COATLICUE_DIM_BUBBLE_PICTURES
-                                      + CoatlicuePictures[picture];
+                        Uint8 *src = state->sheet
+                                   + COATLICUE_DIM_BUBBLE_PICTURES
+                                   + CoatlicuePictures[picture];
                         Uint8  width  = CoatlicuePictureWidths[picture];
                         Sint32 left   = x - (width >> 1);
                         Sint32 topY   = FIXEDtoINT(top);
@@ -2564,8 +2564,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 pitch;
 
-                rise  = tick * (toFIXED(3) / 8)
-                      - COATLICUE_COG_TICK * (toFIXED(3) / 8);
+                rise = tick * (toFIXED(3) / 8)
+                     - COATLICUE_COG_TICK * (toFIXED(3) / 8);
                 pitch = COATLICUE_TILT;
                 if (rise > toFIXED(24))
                 {
@@ -2637,7 +2637,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 state->transferMode = CANVAS_COPY_AND_CLEAR;
                 value               = &state->transferValue;
                 *value              = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST)
-                                    - (CANVAS_FILL_WORD(age) << 2);
+                       - (CANVAS_FILL_WORD(age) << 2);
             }
             if (tick == COATLICUE_COG_SWELL_TICK + 7 && skip == 0)
             {
@@ -2734,7 +2734,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         texture.pixels = cellBuf;
                         model->kind    = MODEL_SHADED_ADDITIVE;
                         shade          = age * COATLICUE_FLASH_SHADE_STEP
-                                       + COATLICUE_FLASH_SHADE;
+                              + COATLICUE_FLASH_SHADE;
                         if (shade > 0)
                         {
                             shade = 0;

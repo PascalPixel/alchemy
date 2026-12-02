@@ -52,9 +52,9 @@ UNREAD_RESULT fdWorldMapStepZoom(void)
     from  = &perspective->prevZoom;
     delta = perspective->zoom - *from;
     perspective->zoomTransitionStep++;
-    zoom                  = *from
-                          + delta * perspective->zoomTransitionStep
-                                / perspective->zoomTransitionTicks;
+    zoom = *from
+         + delta * perspective->zoomTransitionStep
+               / perspective->zoomTransitionTicks;
     perspective->distance = syMulFX(perspective->farPlane, zoom);
     ScanlinePitch         = perspective->pitch + 1;
     if (perspective->zoomTransitionStep == perspective->zoomTransitionTicks)

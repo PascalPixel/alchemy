@@ -118,9 +118,9 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 #define FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN        FLAG_AREA_TEMP(0x09)
 
 // The blue the room of Luna is bathed in.
-#define SOL_SANCTUM_BLUE_TINT (PALETTE_TINT_CUSTOM | RGB(12, 14, 20))
+#define SOL_SANCTUM_BLUE_TINT                       (PALETTE_TINT_CUSTOM | RGB(12, 14, 20))
 // The warm brown the passage between the rooms is dimmed to.
-#define SOL_SANCTUM_WARM_TINT (PALETTE_TINT_CUSTOM | RGB(17, 13, 11))
+#define SOL_SANCTUM_WARM_TINT                       (PALETTE_TINT_CUSTOM | RGB(17, 13, 11))
 
 // A falling light in the Luna room is a column of five metatiles kept in a
 // staging column on row 59, with the ten metatiles it falls through, unlit, ten
@@ -218,8 +218,7 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_PLAIN = 15, // Fades to plain
                                                              // colours.
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BLACK_BACKDROP =
-        19, // Turns the backdrop
-            // black
+        19, // Turns the backdrop black
     // (scSolSanctumLunaSolRoomsClearBackdropColor).
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BEAM_WALL = 20, // The north
                                                                  // wall where

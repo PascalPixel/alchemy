@@ -99,17 +99,17 @@
 // The level the wave's rings are drawn at.
 #define JUDGMENT_RING_LEVEL              20
 // Where the canvas sits on the screen in the sweep: the wave picture centred.
-#define JUDGMENT_SWEEP_CANVAS_X ((DISPLAY_WIDTH - JUDGMENT_WAVE_SIZE) / 2)
+#define JUDGMENT_SWEEP_CANVAS_X          ((DISPLAY_WIDTH - JUDGMENT_WAVE_SIZE) / 2)
 // The column of the wave picture the flare falls down and the aerial view's
 // rings spread from, at JUDGMENT_AERIAL_RINGS_Y; the beach's rings spread from
 // further right and higher.
-#define JUDGMENT_FLARE_X        (JUDGMENT_WAVE_SIZE / 2)
-#define JUDGMENT_AERIAL_RINGS_Y 44
-#define JUDGMENT_BEACH_RINGS_X  112
-#define JUDGMENT_BEACH_RINGS_Y  32
+#define JUDGMENT_FLARE_X                 (JUDGMENT_WAVE_SIZE / 2)
+#define JUDGMENT_AERIAL_RINGS_Y          44
+#define JUDGMENT_BEACH_RINGS_X           112
+#define JUDGMENT_BEACH_RINGS_Y           32
 // Where the blast and its debris sweep back in from as the battle returns,
 // beyond the screen's right edge.
-#define JUDGMENT_RETURN_BLAST_X (DISPLAY_WIDTH + 32)
+#define JUDGMENT_RETURN_BLAST_X          (DISPLAY_WIDTH + 32)
 
 // Sets a ring's four mirrored points (left or right, top or bottom) of the wave
 // picture to JUDGMENT_RING_LEVEL.
@@ -475,9 +475,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 Sint32 k     = i & 3;
                 Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
                 Sint32 x     = FIXEDtoINT(sySin(angle) * JUDGMENT_SHARD_RADIUS)
-                             - JudgmentShardWidths[k] / 2;
-                Sint32 y     = FIXEDtoINT(syCos(angle) * JUDGMENT_SHARD_RADIUS)
-                             - JudgmentShardHeights[k] / 2;
+                         - JudgmentShardWidths[k] / 2;
+                Sint32 y = FIXEDtoINT(syCos(angle) * JUDGMENT_SHARD_RADIUS)
+                         - JudgmentShardHeights[k] / 2;
                 draw[0](canvas,
                         state->sheet + JudgmentShardPictures[k],
                         x + JUDGMENT_BURST_X,
@@ -524,7 +524,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 Sint32 picture = n * MOTE_SET_BYTES
                                + BattleEffectMotePictures[7]
                                + JUDGMENT_SHEET_BYTES;
-                Sint32 high    = 8;
+                Sint32 high = 8;
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                     EFFECT_CLIP_BOUNDS,
                                     COMPOSITE_LIGHTEN);

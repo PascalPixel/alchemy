@@ -24,10 +24,10 @@ void          WAVE_SCROLL(void)
         // A sine of the line and the tick, (WAVE_SCROLL_CALM_LINE - i) / 2
         // pixels either way, less 4, jittered by up to a quarter of the lines
         // below.
-        *line  = (syMulFX(sySin((i + (Uint8)TickCount) * (TRIG_TURN / 256)),
-                          (WAVE_SCROLL_CALM_LINE - i) * (toFIXED(1) / 64))
-                  >> 11)
-               - 4;
+        *line = (syMulFX(sySin((i + (Uint8)TickCount) * (TRIG_TURN / 256)),
+                         (WAVE_SCROLL_CALM_LINE - i) * (toFIXED(1) / 64))
+                 >> 11)
+              - 4;
         *line += syRandom() % (range * 2) - range;
         if (*line > WAVE_SCROLL_MAX)
             *line -= WAVE_SCROLL_MAX;

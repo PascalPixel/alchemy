@@ -97,7 +97,8 @@ typedef enum DEHKAN_PLATEAU_TIGHTROPES_ACTOR_ID
     ACTOR_TIGHTROPES_FOURTH_VINE_PILLAR,
     ACTOR_TIGHTROPES_STAKE,  // The stake Cannon Pounds down as he flees.
     ACTOR_TIGHTROPES_PILLAR, // The stone pillar Moved on the raised ground.
-    // The stone pillar at the foot of the cliff, pushed off the vine behind it.
+                             // The stone pillar at the foot of the cliff,
+                             // pushed off the vine behind it.
     ACTOR_TIGHTROPES_SECOND_PILLAR,
     ACTOR_TIGHTROPES_FIRST_CRUMBLING_PILLAR,
     ACTOR_TIGHTROPES_CANNON = ACTOR_FIRST_PLACED + 17,

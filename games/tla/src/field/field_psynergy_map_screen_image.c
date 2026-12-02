@@ -233,7 +233,7 @@ void fdMapScreenUpdateMarkers(void)
     places          = fdWorldMapPlacesGetTable();
     scrollX         = state->scrollX & FIELD_PIXEL_MASK;
     scrollY         = state->scrollZ & FIELD_PIXEL_MASK;
-    blend = WorldMapMarkerBlendCycle[(TickCount >> 1)
+    blend           = WorldMapMarkerBlendCycle[(TickCount >> 1)
                                      & (WORLD_MAP_MARKER_BLEND_STEPS - 1)];
 
     if (MapScreenGlideTargetX != 0)
@@ -641,7 +641,7 @@ void fdMapScreenDrawRow(Uint32 column, Sint32 row)
     metatile = row * IMAGE_TILES_ACROSS + column;
     tile     = (column & (BG_SCREEN_WIDTH - 1)) + row * BG_SCREEN_WIDTH;
     tile     = (tile + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES
-             + MAP_SCREEN_FIRST_TILE;
+         + MAP_SCREEN_FIRST_TILE;
     syDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
                          RamMapMetatileBuffer + row * IMAGE_ROW_BYTES);
     // In every edition but the Japanese the copy stops at the image's last
@@ -679,7 +679,7 @@ void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
         if (line >= MAP_SCREEN_TILE_ROWS)
             line -= MAP_SCREEN_TILE_ROWS;
         metatile = column + line * IMAGE_TILES_ACROSS;
-        tile = ((column & (BG_SCREEN_WIDTH - 1))
+        tile     = ((column & (BG_SCREEN_WIDTH - 1))
                 + (row + (Sint32)i) * BG_SCREEN_WIDTH + MAP_SCREEN_MAP_START)
              % MAP_SCREEN_TILES;
         metatile *= TILE_SIZE_8BPP;

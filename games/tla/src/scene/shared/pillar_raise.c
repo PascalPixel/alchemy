@@ -22,13 +22,13 @@ void scPillarRaise(Uint16 *list)
         Uint8  newShape;
         Uint8 *grid;
 
-        level                 = METATILE_HEIGHT_STEPS(level);
-        index                 = fdActorGetMetatileIndex(actor);
-        metatiles             = (Uint8 *)map->layers[*layer].metatiles;
-        grid                  = RamMapShapeGrid;
-        shapes                = grid
-                              + (((MAP_METATILE *)metatiles)
-                                 - (MAP_METATILE *)RamMapMetatileBuffer);
+        level     = METATILE_HEIGHT_STEPS(level);
+        index     = fdActorGetMetatileIndex(actor);
+        metatiles = (Uint8 *)map->layers[*layer].metatiles;
+        grid      = RamMapShapeGrid;
+        shapes    = grid
+               + (((MAP_METATILE *)metatiles)
+                  - (MAP_METATILE *)RamMapMetatileBuffer);
         actor->motionFlags    = 0;
         actor->collisionFlags = 0;
         fdActorSetSpriteFlags(actor, 0);

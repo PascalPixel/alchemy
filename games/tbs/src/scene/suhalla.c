@@ -82,46 +82,52 @@ typedef enum SUHALLA_ACTOR_ID
     // A man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), who warns the
     // party off the desert.
     //
-    ACTOR_MAN_THIS_IS_SUHALLA = ACTOR_FIRST_PLACED, // Later he says "Welcome to
-                                                    // Suhalla. I bet the
-                                                    // sandstorms were
-                                                    // terrible..."
-    // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR), who asks whether
-    // the party is trying to get to Lalivero (scSuhallaAskIfGoingToLalivero).
-    //
+    ACTOR_MAN_THIS_IS_SUHALLA =
+        ACTOR_FIRST_PLACED, // Later he says "Welcome to Suhalla. I bet the
+                            // sandstorms were terrible..." A woman with fair
+                            // hair (SPRITE_WOMAN_WITH_FAIR_HAIR), who asks
+                            // whether the party is trying to get to Lalivero
+                            // (scSuhallaAskIfGoingToLalivero).
+                            //
     ACTOR_WOMAN_ASKING_ABOUT_LALIVERO, // Later she says "The desert is
                                        // enveloped in sandstorms! It's
-                                       // frightening!"
-    // A bearded man in a white turban (SPRITE_MAN_IN_WHITE_TURBAN), who
-    // distrusts Angara for taking Sheba as a hostage.
-    //
+                                       // frightening!" A bearded man in a white
+                                       // turban (SPRITE_MAN_IN_WHITE_TURBAN),
+                                       // who distrusts Angara for taking Sheba
+                                       // as a hostage.
+                                       //
     ACTOR_MAN_NEVER_TRUSTING_ANGARA, // Later he says "Soldiers from Tolbi were
                                      // caught in the sandstorms, and nearly all
-                                     // perished!"
-    // A woman in a green dress (SPRITE_WOMAN_IN_GREEN_DRESS), placed off the
-    // map until Babi's audience.
-    //
+                                     // perished!" A woman in a green dress
+                                     // (SPRITE_WOMAN_IN_GREEN_DRESS), placed
+                                     // off the map until Babi's audience.
+                                     //
     ACTOR_WOMAN_BROUGHT_BY_SANDSTORMS, // After it she is one of those the
-                                       // sandstorms have brought here.
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), who speaks of the
-    // desert spirits.
-    //
-    ACTOR_OLD_MAN_ON_DESERT_SPIRITS, // Later he says "This sandstorm is the
-                                     // fault of the Angarans!"
-    // An old woman with white hair (SPRITE_OLD_WOMAN), who doubts there is a
-    // way to southern Gondowan.
-    //
+                                       // sandstorms have brought here. A bent
+                                       // old man with a cane
+                                       // (SPRITE_OLD_MAN_WITH_CANE), who speaks
+                                       // of the desert spirits.
+                                       //
+    ACTOR_OLD_MAN_ON_DESERT_SPIRITS,   // Later he says "This sandstorm is the
+                                       // fault of the Angarans!" An old woman
+                                       // with white hair
+                                     // (SPRITE_OLD_WOMAN), who doubts there is
+                                     // a way to southern Gondowan.
+                                     //
     ACTOR_OLD_WOMAN_ON_SOUTHERN_GONDOWAN, // Later she asks whether a sandstorm
                                           // brought the party
                                           // (scSuhallaAskIfBroughtBySandstorm).
-    // A small boy with fair hair (SPRITE_BOY_WITH_FAIR_HAIR), who would like to
-    // see Tolbi's festivals.
-    //
-    ACTOR_BOY_ON_TOLBI_FESTIVALS, // Later he says "Why are the sandstorms
-                                  // attacking humans?"
-    // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS), who
-    // worries about the storms.
-    //
+                                          // A small boy with fair hair
+                                          // (SPRITE_BOY_WITH_FAIR_HAIR), who
+                                          // would like to see Tolbi's
+                                          // festivals.
+                                          //
+    ACTOR_BOY_ON_TOLBI_FESTIVALS,    // Later he says "Why are the sandstorms
+                                     // attacking humans?" A little girl with
+                                     // orange pigtails
+                                     // (SPRITE_GIRL_WITH_PIGTAILS), who worries
+                                     // about the storms.
+                                     //
     ACTOR_GIRL_SANDSTORMS_INCREASED, // Later she says "Those soldiers kept
                                      // mumbling about monsters..."
     ACTOR_SPROUT                     // The sprout beside the inn's door, which

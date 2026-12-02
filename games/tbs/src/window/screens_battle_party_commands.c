@@ -85,7 +85,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
     largeIconSlot = syVRAMCacheAllocateEntry(COMMAND_ICON_BYTES);
     smallIconSlot = syVRAMCacheAllocateEntry(512);
     state         = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MENU,
-                                            sizeof(BATTLE_MENU_STATE));
+                                    sizeof(BATTLE_MENU_STATE));
     mnCommandIconReloadSlot(largeIconSlot, 0);
     mnGraphicsExpandVRAMTilesByColorTable(
         (Uint16 *)(BG_CHAR_BLOCK(0) + PAGE_DIGITS_TILE * TILE_SIZE_4BPP));
@@ -418,8 +418,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     {
                         goto mark_visible;
                     }
-                    parameter   = unit->psynergy[pick[mode]].encodedAction
-                                & ACTION_ID_MASK;
+                    parameter = unit->psynergy[pick[mode]].encodedAction
+                              & ACTION_ID_MASK;
                     ability     = gmAbilityGetDefinitionStub(parameter);
                     range       = ability->range;
                     iconSprite  = &state->icons[BATTLE_MENU_ICON_ABILITY];

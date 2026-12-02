@@ -235,8 +235,8 @@ void btEffectRunVolcano(BATTLE_EFFECT_PARM *args)
                 y = spark->y     += spark->velocityY;
                 spark->z          = spark->z * 60 / DAMPING_SCALE;
                 spark->velocityY  = spark->velocityY * 60 / DAMPING_SCALE
-                                  - VOLCANO_SPARK_GRAVITY;
-                drawY             = y / 256;
+                                 - VOLCANO_SPARK_GRAVITY;
+                drawY = y / 256;
                 // A spark bounces at half its speed off the foot of the battle
                 // view.
                 if (drawY > BATTLE_VIEW_HEIGHT)

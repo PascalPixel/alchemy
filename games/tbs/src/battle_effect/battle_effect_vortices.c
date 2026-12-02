@@ -140,7 +140,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
             // until 85 ticks out.
             if (frame > i * 2 + 48 && struck[i] == 0)
             {
-                aim = &state->particles[FROTH_FIRST_TARGET
+                aim                = &state->particles[FROTH_FIRST_TARGET
                                         + i % state->args->targetCount];
                 bubble->velocityX += (aim->x - bubble->x) >> 9;
                 bubble->velocityY += (aim->y - bubble->y) >> 9;

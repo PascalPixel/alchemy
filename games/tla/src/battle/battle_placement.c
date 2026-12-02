@@ -119,17 +119,17 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
         case ENEMY_SLIME_WORLD_MAP:
             battleObject->scale = toFIXED(9) / 10;
             break;
-        case ENEMY_OOZE         : battleObject->scale = toFIXED(9) / 10; break;
-        case ENEMY_SLIME_BEAST  : battleObject->scale = toFIXED(9) / 10; break;
-        case ENEMY_KILLER_APE   : battleObject->scale = toFIXED(8) / 5; break;
-        case ENEMY_MANTICORE    : battleObject->scale = toFIXED(31) / 20; break;
-        case ENEMY_LIVING_STATUE: battleObject->scale = toFIXED(6) / 5; break;
-        case ENEMY_HYDROS_STATUE: battleObject->scale = toFIXED(8) / 5; break;
-        case ENEMY_ANT_LION     : battleObject->scale = toFIXED(3) / 2; break;
-        case ENEMY_TRET         : battleObject->scale = toFIXED(9) / 5; break;
-        case ENEMY_DEADBEARD    : battleObject->scale = toFIXED(9) / 5; break;
-        case ENEMY_BANDIT       : battleObject->scale = toFIXED(1); break;
-        case ENEMY_THIEF        : battleObject->scale = toFIXED(9) / 10; break;
+        case ENEMY_OOZE            : battleObject->scale = toFIXED(9) / 10; break;
+        case ENEMY_SLIME_BEAST     : battleObject->scale = toFIXED(9) / 10; break;
+        case ENEMY_KILLER_APE      : battleObject->scale = toFIXED(8) / 5; break;
+        case ENEMY_MANTICORE       : battleObject->scale = toFIXED(31) / 20; break;
+        case ENEMY_LIVING_STATUE   : battleObject->scale = toFIXED(6) / 5; break;
+        case ENEMY_HYDROS_STATUE   : battleObject->scale = toFIXED(8) / 5; break;
+        case ENEMY_ANT_LION        : battleObject->scale = toFIXED(3) / 2; break;
+        case ENEMY_TRET            : battleObject->scale = toFIXED(9) / 5; break;
+        case ENEMY_DEADBEARD       : battleObject->scale = toFIXED(9) / 5; break;
+        case ENEMY_BANDIT          : battleObject->scale = toFIXED(1); break;
+        case ENEMY_THIEF           : battleObject->scale = toFIXED(9) / 10; break;
         case ENEMY_BANDIT_WORLD_MAP: battleObject->scale = toFIXED(1); break;
         case ENEMY_THIEF_WORLD_MAP:
             battleObject->scale = toFIXED(9) / 10;
@@ -189,70 +189,70 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
         case ENEMY_TEMPEST_LIZARD:
             battleObject->scale = toFIXED(31) / 20;
             break;
-        case ENEMY_RECLUSE    : battleObject->scale = toFIXED(5) / 4; break;
-        case ENEMY_CERBERUS   : battleObject->scale = toFIXED(5) / 4; break;
-        case ENEMY_SIREN      :
-        case ENEMY_SUCCUBUS   :
-        case ENEMY_NIGHTMARE  :
-        case ENEMY_MYSTERY_MAN:
+        case ENEMY_RECLUSE                   : battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_CERBERUS                  : battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_SIREN                     :
+        case ENEMY_SUCCUBUS                  :
+        case ENEMY_NIGHTMARE                 :
+        case ENEMY_MYSTERY_MAN               :
         case ENEMY_SATUROS_MERCURY_LIGHTHOUSE:
         case ENEMY_SATUROS_VENUS_LIGHTHOUSE  :
         case ENEMY_MYSTERY_WOMAN             :
-        case ENEMY_MENARDI   : battleObject->scale = toFIXED(9) / 10; break;
-        case ENEMY_RUFFIAN   :
-        case ENEMY_RUFFIAN_2 :
-        case ENEMY_RUFFIAN_3 : battleObject->scale = toFIXED(19) / 20; break;
-        case ENEMY_DULLAHAN  :
+        case ENEMY_MENARDI                   : battleObject->scale = toFIXED(9) / 10; break;
+        case ENEMY_RUFFIAN                   :
+        case ENEMY_RUFFIAN_2                 :
+        case ENEMY_RUFFIAN_3                 : battleObject->scale = toFIXED(19) / 20; break;
+        case ENEMY_DULLAHAN:
         case ENEMY_DULLAHAN_B:
         case ENEMY_DULLAHAN_C:
-        case ENEMY_SENTINEL  :
+        case ENEMY_SENTINEL:
         case ENEMY_SENTINEL_UNUSED_A:
         case ENEMY_SENTINEL_UNUSED_B:
             battleObject->scale = toFIXED(13) / 10;
             break;
-        case ENEMY_VALUKAR         :
+        case ENEMY_VALUKAR:
         case ENEMY_VALUKAR_UNUSED_A:
         case ENEMY_VALUKAR_UNUSED_B:
             battleObject->scale = toFIXED(29) / 20;
             break;
-        case ENEMY_SERPENT            :
-        case ENEMY_SERPENT_ONE_BEAM   :
-        case ENEMY_SERPENT_TWO_BEAMS  :
+        case ENEMY_SERPENT:
+        case ENEMY_SERPENT_ONE_BEAM:
+        case ENEMY_SERPENT_TWO_BEAMS:
         case ENEMY_SERPENT_THREE_BEAMS:
-        case ENEMY_SERPENT_FOUR_BEAMS :
-        case ENEMY_SERPENT_6          :
-        case ENEMY_SERPENT_7: battleObject->scale = toFIXED(11) / 10; break;
-        case ENEMY_POSEIDON :
+        case ENEMY_SERPENT_FOUR_BEAMS:
+        case ENEMY_SERPENT_6:
+        case ENEMY_SERPENT_7             : battleObject->scale = toFIXED(11) / 10; break;
+        case ENEMY_POSEIDON              :
         case ENEMY_POSEIDON_SECOND_ACTION:
-        case ENEMY_POSEIDON_3   : battleObject->scale = toFIXED(3) / 2; break;
-        case ENEMY_AQUA_HYDRA   : battleObject->scale = toFIXED(3) / 2; break;
-        case ENEMY_HYDRA        :
-        case ENEMY_PYRODRA      : battleObject->scale = toFIXED(11) / 10; break;
-        case ENEMY_WILD_WOLF    :
-        case ENEMY_DINO         : battleObject->scale = toFIXED(23) / 20; break;
-        case ENEMY_DIRE_WOLF    :
-        case ENEMY_DINOX        : battleObject->scale = toFIXED(6) / 5; break;
-        case ENEMY_WHITE_WOLF   :
-        case ENEMY_DINOSAURUS   : battleObject->scale = toFIXED(5) / 4; break;
-        case ENEMY_SEA_DRAGON   :
-        case ENEMY_TURTLE_DRAGON:
-        case ENEMY_OCEAN_DRAGON : battleObject->scale = toFIXED(5) / 4; break;
-        case ENEMY_DEVIL_SCORPION:
-        case ENEMY_SAND_SCORPION : battleObject->scale = toFIXED(3) / 4; break;
-        case ENEMY_MOAPA         :
-        case ENEMY_MOAPA_B       :
+        case ENEMY_POSEIDON_3            : battleObject->scale = toFIXED(3) / 2; break;
+        case ENEMY_AQUA_HYDRA            : battleObject->scale = toFIXED(3) / 2; break;
+        case ENEMY_HYDRA                 :
+        case ENEMY_PYRODRA               : battleObject->scale = toFIXED(11) / 10; break;
+        case ENEMY_WILD_WOLF             :
+        case ENEMY_DINO                  : battleObject->scale = toFIXED(23) / 20; break;
+        case ENEMY_DIRE_WOLF             :
+        case ENEMY_DINOX                 : battleObject->scale = toFIXED(6) / 5; break;
+        case ENEMY_WHITE_WOLF            :
+        case ENEMY_DINOSAURUS            : battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_SEA_DRAGON            :
+        case ENEMY_TURTLE_DRAGON         :
+        case ENEMY_OCEAN_DRAGON          : battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_DEVIL_SCORPION        :
+        case ENEMY_SAND_SCORPION         : battleObject->scale = toFIXED(3) / 4; break;
+        case ENEMY_MOAPA:
+        case ENEMY_MOAPA_B:
         case ENEMY_MOAPA_C:
             battleObject->shadow = SPRITE_MOAPA_SHADOW;
             battleObject->scale  = toFIXED(23) / 20;
             break;
-        case ENEMY_KNIGHT     :
-        case ENEMY_KNIGHT_B   :
-        case ENEMY_KNIGHT_3   : battleObject->scale = toFIXED(101) / 100; break;
-        case ENEMY_BRIGGS     : battleObject->scale = toFIXED(5) / 4; break;
-        case ENEMY_SEA_FIGHTER:
-        case ENEMY_CHAMPA_2   :
-        case ENEMY_CHAMPA_3   :
-        case ENEMY_MINOTAURUS :
+        case ENEMY_KNIGHT:
+        case ENEMY_KNIGHT_B:
+        case ENEMY_KNIGHT_3     : battleObject->scale = toFIXED(101) / 100; break;
+        case ENEMY_BRIGGS       : battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_SEA_FIGHTER  :
+        case ENEMY_CHAMPA_2     :
+        case ENEMY_CHAMPA_3     :
+        case ENEMY_MINOTAURUS   :
         case ENEMY_MINOS_WARRIOR:
         case ENEMY_MINOS_KNIGHT :
         case ENEMY_AKA_MANAH    :
@@ -264,21 +264,21 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
         case ENEMY_FLAME_DRAGON_KARST: battleObject->scale = toFIXED(1); break;
         case ENEMY_PIXIE             :
         case ENEMY_FAERY             :
-        case ENEMY_WEIRD_NYPMH   : battleObject->scale = toFIXED(4) / 5; break;
-        case ENEMY_REFRESH_BALL  :
-        case ENEMY_THUNDER_BALL  :
-        case ENEMY_ANGER_BALL    :
-        case ENEMY_GUARDIAN_BALL : battleObject->scale = toFIXED(4) / 5; break;
-        case ENEMY_CHESTBEATER   :
-        case ENEMY_WILD_GORILLA  :
-        case ENEMY_CRAZY_GORILLA :
-        case ENEMY_AVIMANDER     :
-        case ENEMY_BRUTAL_TROLL  :
-        case ENEMY_LIZARD_FIGHTER:
-        case ENEMY_LIZARD_KING   :
-        case ENEMY_DOOM_DRAGON_A :
-        case ENEMY_DOOM_DRAGON_E :
-        case ENEMY_DOOM_DRAGON_H : battleObject->scale = toFIXED(7) / 5; break;
+        case ENEMY_WEIRD_NYPMH       : battleObject->scale = toFIXED(4) / 5; break;
+        case ENEMY_REFRESH_BALL      :
+        case ENEMY_THUNDER_BALL      :
+        case ENEMY_ANGER_BALL        :
+        case ENEMY_GUARDIAN_BALL     : battleObject->scale = toFIXED(4) / 5; break;
+        case ENEMY_CHESTBEATER       :
+        case ENEMY_WILD_GORILLA      :
+        case ENEMY_CRAZY_GORILLA     :
+        case ENEMY_AVIMANDER         :
+        case ENEMY_BRUTAL_TROLL      :
+        case ENEMY_LIZARD_FIGHTER    :
+        case ENEMY_LIZARD_KING       :
+        case ENEMY_DOOM_DRAGON_A     :
+        case ENEMY_DOOM_DRAGON_E     :
+        case ENEMY_DOOM_DRAGON_H     : battleObject->scale = toFIXED(7) / 5; break;
     }
 
     battleObject->object         = object;

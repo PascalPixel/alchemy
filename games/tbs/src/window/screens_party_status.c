@@ -206,7 +206,7 @@ mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length)
                 PIXELS_4BPP(BAR_FILLED_COLOR) >> (TILE_ROW_BITS - length * 4);
             shadow <<= length * 4;
             shadow  |= PIXELS_4BPP(BAR_FILLED_SHADOW_COLOR)
-                    >> (TILE_ROW_BITS - length * 4);
+                   >> (TILE_ROW_BITS - length * 4);
         }
         for (row = 0; row <= (fullLength != 0 ? 2 : 0); row++)
         {

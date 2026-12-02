@@ -1138,7 +1138,7 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
     previousSprite = NULL;
     switch (KolimaForestTreeSparkTick)
     {
-        case 0 :
+        case 0:
         case 10:
         case 20:
         case 30:

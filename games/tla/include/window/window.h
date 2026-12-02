@@ -161,7 +161,7 @@ void    mnWindowSpritePrepareForRedraw(WINDOW *window);
 // and bottom are pixels inside the window, and the area covers every tile they
 // touch.
 void    mnWindowClearInteriorTiles(
-    const WINDOW *window, Uint32 left, Uint32 top, Uint32 right, Uint32 bottom);
+       const WINDOW *window, Uint32 left, Uint32 top, Uint32 right, Uint32 bottom);
 // Draws a divider line from tile (x1, y1) to (x2, y2), joining the border and
 // the dividers already drawn.
 void mnWindowDrawDividerLine(
@@ -410,7 +410,7 @@ void   mnWindowSpriteClearList(void *sprites);
 // Writes value into a window's tilemap at tile (x, y) of its interior, in the
 // palette mode given (TILEMAP_ENTRY_).
 void   mnWindowSetTilemapEntry(
-    WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
+      WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
 // The debug destination menu: picks a scene and an entrance, starting from the
 // scene the party came from, and sends the party there with A; returns -1 after
 // setting the destination and -2 when B cancels.
@@ -533,7 +533,7 @@ Sint32 mnPauseMenuRun(void);
 // Fills the top-left `width` x `height` tiles of WINDOW_TILEMAP_VRAM, a
 // BG_SCREEN_WIDTH-tile map, with the tilemap entry `value`.
 void   mnBgScreenFillRect(
-    Sint32 unusedA, Sint32 unusedB, Uint32 width, Uint32 height, Sint32 value);
+      Sint32 unusedA, Sint32 unusedB, Uint32 width, Uint32 height, Sint32 value);
 // Selects a shop command (Buy, Sell, Artifacts, Repair), centred on the bottom
 // row, starting on position `selection`, and returns the position chosen.
 Sint32 mnSelectShopCommand(Sint32 selection);
@@ -564,7 +564,7 @@ void   mnTextMeasureMessage(Sint32 msg, Sint32 *width, Sint32 *height);
 // the rest of each entry: the menus' row highlight. `paletteBit` is the
 // palette, of which only the low bit counts.
 void   mnWindowHighlightRect(
-    Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 paletteBit);
+      Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 paletteBit);
 // Builds the Psynergy icon of a battle action, as mnIconBuildAbilityIconTiles.
 void mnAbilityBuildIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
@@ -622,7 +622,7 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas);
 // Draws character as a glyph sprite on the window at x, y and returns its
 // width, or 0 when no window sprite is free.
 Sint32
-mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y);
+     mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y);
 // Draws the glyph of the character code passed in `character` into a 16x16 tile
 // pair and copies it to dest.
 void mnGlyphDrawToTiles(Sint32 character, void *dest);
@@ -1150,13 +1150,13 @@ void               mnPartyStatusOpenAndWait(void);
 #define ICON_BASE            1 // the base under the icon
 #define ICON_COUNT_ABOVE_ONE 2 // the count, unless it is 1
 #define ICON_COUNT           4 // the count, always
-#define ICON_BROKEN 8 // mark 1, the cross, on an item with INVENTORY_BROKEN
+#define ICON_BROKEN          8 // mark 1, the cross, on an item with INVENTORY_BROKEN
 #define ICON_EQUIPPED                                                          \
-    16                // mark 0, the equip mark, on an item with
-                      // INVENTORY_EQUIPPED
+    16                         // mark 0, the equip mark, on an item with
+                               // INVENTORY_EQUIPPED
 #define ICON_CURSED                                                            \
-    32                // mark 2: ITEM_CURSED + ITEM_CANNOT_UNEQUIP on
-                      // INVENTORY_EQUIPPED
+    32                         // mark 2: ITEM_CURSED + ITEM_CANNOT_UNEQUIP on
+                               // INVENTORY_EQUIPPED
 
 // An action's id in its encoded list entry, below its flags.
 #define ACTION_ID_MASK 0x3fff
@@ -1225,22 +1225,22 @@ typedef enum PAUSE_MENU_ENTRY
     PAUSE_MENU_DEBUG_L         = 21
 } PAUSE_MENU_ENTRY;
 
-#define WINDOW_COLOR_COUNT        24 // "Window color" takes 0 to 23
-#define WINDOW_BRIGHTNESS_COUNT   15 // "Window brightness" takes 0 to 14
+#define WINDOW_COLOR_COUNT              24 // "Window color" takes 0 to 23
+#define WINDOW_BRIGHTNESS_COUNT         15 // "Window brightness" takes 0 to 14
 
 // The brightness that adds nothing to the hue's colour.
-#define WINDOW_BRIGHTNESS_NEUTRAL 7
+#define WINDOW_BRIGHTNESS_NEUTRAL       7
 
 // Steps round WindowColorWaveTable's colour wheel; each hue is four.
-#define WINDOW_COLOR_WHEEL_STEPS  96
+#define WINDOW_COLOR_WHEEL_STEPS        96
 
 // How many levels HIGHLIGHT_PALETTE lightens each channel of
 // WINDOW_BACKGROUND_COLOR by (mnPaletteLightenHighlight).
-#define HIGHLIGHT_LIGHTEN_STEPS   9
+#define HIGHLIGHT_LIGHTEN_STEPS         9
 
 // The bob of a prompt or cursor: up and down by up to 2 pixels, a sine every 16
 // ticks.
-#define CURSOR_BOB_Y() (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
+#define CURSOR_BOB_Y()                  (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
 
 // mnMessageOpenWindow's packed argument: the speaker's voice in bits 16 to 27,
 // above the window options.

@@ -158,8 +158,8 @@ typedef struct FIELD_EFFECT_STATE
     Uint8          savedSpritePriority;
     Uint8          unusedAfterSavedSpritePriority[170]; // No code names it.
     Sint16         stage;                               // A lasting Psynergy's
-                          // stage and tick, passed to
-                          // its script as it runs.
+                  // stage and tick, passed to
+                  // its script as it runs.
     Sint16         frame;
     EFFECT_SPR     sprite;         // A field Psynergy's own sprite on screen.
     Sint16         spriteVramSlot; // Its VRAM cache entry.

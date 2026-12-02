@@ -26,10 +26,10 @@ void fdPsynergyCheckCloakTile(void)
         Uint32 tx;
         Uint32 ty;
 
-        tx       = leader->x.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
-                 & (WORLD_MAP_BLOCKS_ACROSS - 1);
-        ty       = leader->z.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
-                 & (WORLD_MAP_BLOCKS_ACROSS - 1);
+        tx = leader->x.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
+           & (WORLD_MAP_BLOCKS_ACROSS - 1);
+        ty = leader->z.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
+           & (WORLD_MAP_BLOCKS_ACROSS - 1);
 
         metatile = (Uint8 *)&MetatileTiles[tx + ty * WORLD_MAP_BLOCKS_ACROSS];
     }
@@ -51,10 +51,10 @@ void fdPsynergyCheckCloakTile(void)
             y         = leader->z.fixed;
 
             metatile  = (Uint8 *)(metatile
-                                  + ((tx
-                                      + y / toFIXED(MAPGRID_METATILE_PIXELS)
-                                            * MAPGRID_SIZE)
-                                     << 2));
+                                 + ((tx
+                                     + y / toFIXED(MAPGRID_METATILE_PIXELS)
+                                           * MAPGRID_SIZE)
+                                    << 2));
         }
     }
 

@@ -95,7 +95,7 @@ static void emitArenaCopies(const Buffer *data,
         {
             size_t   distance = base - sources[at];
             unsigned value    = (unsigned)distance
-                              | (step <= 17 ? (unsigned)(step - 2) << 12 : 0);
+                           | (step <= 17 ? (unsigned)(step - 2) << 12 : 0);
             byte(coded, value >> 8);
             byte(coded, value);
             if (step >= 18)

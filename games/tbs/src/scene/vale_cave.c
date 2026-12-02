@@ -148,7 +148,7 @@ typedef enum VALE_CAVE_METATILE_BEHAVIOR
     // (scValeCaveKiteKeepsAway),
     // one for each of
     // ValeCaveWalkTargets.
-    METATILE_BEHAVIOR_VALE_CAVE_HALT_GEM_CHEST = 100, // In Kite's part, the
+    METATILE_BEHAVIOR_VALE_CAVE_HALT_GEM_CHEST   = 100, // In Kite's part, the
                                                       // chests of the Halt Gem
                                                       // and of the Nut.
     METATILE_BEHAVIOR_VALE_CAVE_NUT_CHEST
@@ -886,8 +886,8 @@ static void scValeCaveApplyEntryState(void)
         switch (MainRoutineStateWork.entrance)
         {
             case VALE_CAVE_KITE_FROM_VALE_CAVE_MOUTH:
-            case VALE_CAVE_KITE_WEST_FROM_EAST      :
-            case VALE_CAVE_KITE_WEST_FROM_SOUTH     :
+            case VALE_CAVE_KITE_WEST_FROM_EAST:
+            case VALE_CAVE_KITE_WEST_FROM_SOUTH:
             case VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_WEST:
                 fdActorSetSpritePriority(ACTOR_SECOND_STANDING_LOG, 3);
                 fdActorSetSpritePriority(ACTOR_SECOND_STANDING_CRATES, 3);
@@ -897,7 +897,7 @@ static void scValeCaveApplyEntryState(void)
                 // neither actor is solid or a target.
                 scPlaceHiddenActor(120, 0, 232, SPRITE_CRATE);
                 break;
-            case VALE_CAVE_KITE_EAST_FROM_WEST :
+            case VALE_CAVE_KITE_EAST_FROM_WEST:
             case VALE_CAVE_KITE_EAST_FROM_SOUTH:
             case VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_EAST:
                 if (gmFlagGet(FLAG_KITE) != 0)
@@ -952,7 +952,7 @@ static void scValeCaveApplyEntryState(void)
         switch (MainRoutineStateWork.entrance)
         {
             case VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_WEST:
-            case VALE_CAVE_LOGS_NORTH_FROM_SOUTH        :
+            case VALE_CAVE_LOGS_NORTH_FROM_SOUTH:
             case VALE_CAVE_LOGS_FROM_VALE_CAVE_KITE_EAST:
                 // Each log already pushed leaves open floor; else its rectangle
                 // blocks its metatiles again.

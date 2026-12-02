@@ -266,37 +266,37 @@ static void scColossoDrawGauge(void)
         actor = fdActorLookup(gauge->opponentActorId);
         if (actor != NULL)
         {
-            x        = ((actor->x.fixed - gauge->finishX)
-                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
-                     + 112;
-            y        = ((actor->z.fixed - gauge->finishZ)
-                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
-                     + gauge->level * 6 - 4;
+            x = ((actor->x.fixed - gauge->finishX)
+                 / toFIXED(GAUGE_COURSE_PER_PIXEL))
+              + 112;
+            y = ((actor->z.fixed - gauge->finishZ)
+                 / toFIXED(GAUGE_COURSE_PER_PIXEL))
+              + gauge->level * 6 - 4;
             y       &= 255;
             *dest++  = 0;
             y       |= OBJ_X(x);
             y       |= shape;
             *dest++  = y;
             *dest++  = (tile + GAUGE_TILE_OPPONENT_MARK) | OBJ_PRIORITY(1)
-                     | OBJ_PALETTE(GAUGE_PALETTE);
+                    | OBJ_PALETTE(GAUGE_PALETTE);
             syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
         }
         actor = fdActorLookup(gauge->playerActorId);
         if (actor != NULL)
         {
-            x        = ((actor->x.fixed - gauge->finishX)
-                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
-                     + 112;
-            y        = ((actor->z.fixed - gauge->finishZ)
-                        / toFIXED(GAUGE_COURSE_PER_PIXEL))
-                     + gauge->level * 6 - 4;
+            x = ((actor->x.fixed - gauge->finishX)
+                 / toFIXED(GAUGE_COURSE_PER_PIXEL))
+              + 112;
+            y = ((actor->z.fixed - gauge->finishZ)
+                 / toFIXED(GAUGE_COURSE_PER_PIXEL))
+              + gauge->level * 6 - 4;
             y       &= 255;
             *dest++  = 0;
             y       |= OBJ_X(x);
             y       |= shape;
             *dest++  = y;
             *dest++  = (tile + GAUGE_TILE_PLAYER_MARK) | OBJ_PRIORITY(1)
-                     | OBJ_PALETTE(GAUGE_PALETTE);
+                    | OBJ_PALETTE(GAUGE_PALETTE);
             syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
         }
     }

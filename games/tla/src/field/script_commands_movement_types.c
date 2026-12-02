@@ -151,10 +151,10 @@ Sint32 fdActorTurnTowardWatchedActor(ACTOR *actor)
     {
         // Clear ACTOR_FACES_MOTION, so moving does not turn it away again.
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
-        targetAngle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
-                                      target->x.fixed - actor->x.fixed);
-        currentAngle = actor->facing;
-        turnStep     = targetAngle - currentAngle;
+        targetAngle           = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+                                     target->x.fixed - actor->x.fixed);
+        currentAngle          = actor->facing;
+        turnStep              = targetAngle - currentAngle;
         if (turnStep != 0)
         {
             if (turnStep > FACING_STEP)

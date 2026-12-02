@@ -390,19 +390,19 @@ void fdLuckyDiceRun(void)
         bgPalette, (Uint16 *)BG_PLTT, 0, BG_PLTT_COLORS);
 
     // Show the board on BG1, sprites and windows, with the board blended.
-    REG_BG1CNT   = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                 | BGCNT_SCREEN_BASE(6);
-    REG_WININ    = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
-                 | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
-                 | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
-                 | WININ_WIN1_CLR;
-    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_CLR
-                 | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
-                 | WINOUT_WINOBJ_CLR;
-    REG_DISPCNT  = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
-                 | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
-    REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BLDALPHA = BLEND_ALPHA(16, 8);
+    REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(6);
+    REG_WININ = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
+              | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
+              | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
+              | WININ_WIN1_CLR;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_CLR
+               | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
+               | WINOUT_WINOBJ_CLR;
+    REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
+                | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON;
+    REG_BLDCNT        = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDALPHA      = BLEND_ALPHA(16, 8);
     BgScrollWork[1].x = 0;
     BgScrollWork[1].y = 0;
     REG_BG1HOFS       = 0;
@@ -547,7 +547,7 @@ void fdLuckyDiceRun(void)
                     Sint32 labelX;
                     Sint32 labelY = 96;
 
-                    labelX = DICE_RESULT_LABEL_CENTER_X
+                    labelX        = DICE_RESULT_LABEL_CENTER_X
                            - LuckyDiceLabelCounts[resultKind] * 16 + index * 32;
                     labelY = 96;
                     sprites->oam[spriteCount].attr01 =
@@ -806,10 +806,10 @@ void fdLuckyDiceRun(void)
             }
             spriteDepth[drawOrder[index]] = screen[2] - DICE_NEAREST_DEPTH;
             // Half a die's 16 pixels, at its scale.
-            halfSize = 8 * AFFINE_SCALE_ONE
+            halfSize                      = 8 * AFFINE_SCALE_ONE
                      / (spriteDepth[drawOrder[index]] / 2 + DICE_NEAREST_SCALE);
-            dieX     = screen[0] - halfSize;
-            dieY     = screen[1] - halfSize;
+            dieX = screen[0] - halfSize;
+            dieY = screen[1] - halfSize;
             // Each die has its own affine matrix (attr1 bits 9 to 13); 632 and
             // 352 wrap in OAM's 9- and 8-bit fields to 120 across and 96 down.
             if (dieY + 96 > -16)
@@ -1018,7 +1018,7 @@ void fdLuckyDiceRun(void)
                         spinRate[index]       = 0;
                         rollAngle             = rollingDie->variant;
                         faceTile              = rollAngle / DICE_ROLL_PER_TILE
-                                              % DICE_TILES_PER_FACE;
+                                 % DICE_TILES_PER_FACE;
                         if (faceTile == 1)
                         {
                             rollingDie->variant =

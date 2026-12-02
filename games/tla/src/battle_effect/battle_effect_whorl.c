@@ -2,23 +2,23 @@
 // Flood, and the Djinn Core and Cannon. Part of battle_effect.c.
 
 // The ticks Whorl and Gale last, and the others.
-#define TWISTING_COLUMN_DJINN_TICKS 38
-#define TWISTING_COLUMN_TICKS       52
+#define TWISTING_COLUMN_DJINN_TICKS                  38
+#define TWISTING_COLUMN_TICKS                        52
 
 // The column's rows of corners, two (x, y, z, pad) each, as the strip's quads
 // join them: TWISTING_COLUMN_QUADS quads, one row more. They are built at the
 // start of the map cell buffer, which the transform reads as
 // MapGridMetatileBuffer.
-#define TWISTING_COLUMN_CORNERS     ((Sint8 (*)[2][4])RamMapMetatileBuffer)
-#define TWISTING_COLUMN_QUADS       32
-#define TWISTING_COLUMN_ROWS        (TWISTING_COLUMN_QUADS + 1)
-#define TWISTING_COLUMN_VERTICES    (TWISTING_COLUMN_ROWS * 2)
+#define TWISTING_COLUMN_CORNERS                      ((Sint8 (*)[2][4])RamMapMetatileBuffer)
+#define TWISTING_COLUMN_QUADS                        32
+#define TWISTING_COLUMN_ROWS                         (TWISTING_COLUMN_QUADS + 1)
+#define TWISTING_COLUMN_VERTICES                     (TWISTING_COLUMN_ROWS * 2)
 
 // The column's transformed corners, its strip's mesh and the second sprite
 // sheet, in the map cell buffer.
-#define TWISTING_COLUMN_TRANSFORMED (RamMapMetatileBuffer + 4096)
-#define TWISTING_COLUMN_MESH        (RamMapMetatileBuffer + 8192)
-#define TWISTING_COLUMN_SHEET       (RamMapMetatileBuffer + 16384)
+#define TWISTING_COLUMN_TRANSFORMED                  (RamMapMetatileBuffer + 4096)
+#define TWISTING_COLUMN_MESH                         (RamMapMetatileBuffer + 8192)
+#define TWISTING_COLUMN_SHEET                        (RamMapMetatileBuffer + 16384)
 
 // Where JupiterDjinnSmallSheet is decoded in the effect's pictures.
 #define TWISTING_COLUMN_JUPITER_DJINN_SMALL_PICTURES 8192
@@ -69,18 +69,18 @@
 // TWISTING_COLUMN_WAVE_RISE pixels and settle again over the cast, half a turn
 // of a sine.
 #define TWISTING_COLUMN_WAVE_RISE                    64
-#define TWISTING_COLUMN_WAVE_RISE_STEP   (TRIG_TURN / 2 / TWISTING_COLUMN_TICKS)
+#define TWISTING_COLUMN_WAVE_RISE_STEP               (TRIG_TURN / 2 / TWISTING_COLUMN_TICKS)
 
 // How far Whorl's and Gale's funnel turns about its length from the upright,
 // about 17 degrees: it slants down from the top right onto the target.
-#define TWISTING_COLUMN_LEAN             3096
+#define TWISTING_COLUMN_LEAN                         3096
 
 // The column's brightest shades (RENDER_MODEL.shade), and the ticks it starts
 // to fade out.
-#define TWISTING_COLUMN_BAND_SHADE       (-20)
-#define TWISTING_COLUMN_FLOOD_SHADE      (-8)
-#define TWISTING_COLUMN_FADE_TICK        46
-#define TWISTING_COLUMN_FUNNEL_FADE_TICK 30
+#define TWISTING_COLUMN_BAND_SHADE                   (-20)
+#define TWISTING_COLUMN_FLOOD_SHADE                  (-8)
+#define TWISTING_COLUMN_FADE_TICK                    46
+#define TWISTING_COLUMN_FUNNEL_FADE_TICK             30
 
 // The twisting column shared by the Djinn Whorl and Gale, Lethe Albion, Poison
 // Flow and Raging Flood, a textured strip turned about its length. For the
@@ -194,7 +194,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
     {
         REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(7);
-        ticks      = TWISTING_COLUMN_TICKS;
+        ticks = TWISTING_COLUMN_TICKS;
     }
     if (args->side == EFFECT_SIDE_ENEMIES)
     {
@@ -327,7 +327,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                + sySin(frame * (TRIG_TURN / 32))
                                      * TWISTING_COLUMN_DJINNI_SWAY;
                 // It bobs 4 pixels, and from tick 40 a pixel more each tick.
-                bob            = 4;
+                bob = 4;
                 if (frame > 39)
                 {
                     bob = frame - 36;

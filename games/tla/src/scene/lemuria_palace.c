@@ -250,9 +250,9 @@ void scLemuriaPalaceCastMapSparks(Sint32 actorId)
     scFieldScriptWait(28);
     fdScriptPlaySound(SE_MENU_CONFIRM);
     first               = fdActorSpawn(SPRITE_GLINT,
-                                       actor->x.fixed + toFIXED(10),
-                                       actor->y.fixed + toFIXED(16),
-                                       actor->z.fixed);
+                         actor->x.fixed + toFIXED(10),
+                         actor->y.fixed + toFIXED(16),
+                         actor->z.fixed);
     first->speedLimit   = toFIXED(2);
     first->acceleration = toFIXED(2);
     first->motionFlags  = 0;
@@ -261,9 +261,9 @@ void scLemuriaPalaceCastMapSparks(Sint32 actorId)
                                 first->y.fixed + toFIXED(8),
                                 first->z.fixed);
     second               = fdActorSpawn(SPRITE_GLINT,
-                                        actor->x.fixed + toFIXED(10),
-                                        actor->y.fixed + toFIXED(16),
-                                        actor->z.fixed);
+                          actor->x.fixed + toFIXED(10),
+                          actor->y.fixed + toFIXED(16),
+                          actor->z.fixed);
     second->speedLimit   = toFIXED(2);
     second->acceleration = toFIXED(2);
     second->motionFlags  = 0;

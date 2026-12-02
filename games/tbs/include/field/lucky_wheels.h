@@ -33,7 +33,7 @@ void   fdLuckyWheelsTransferCanvas(void);
 void   fdLuckyWheelsDarkenStep(void);
 void   fdLuckyWheelsStepSparkColors(Sint32 resource);
 void   fdLuckyWheelsDrawCanvasLine(
-    Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color);
+      Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color);
 extern const Uint16 LuckyWheelsSparkPictures[];
 extern const Uint8  LuckyWheelsSymbolPrizes[];
 extern const Uint8  LuckyWheelsMachineSpriteX[];

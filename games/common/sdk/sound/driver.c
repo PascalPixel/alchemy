@@ -112,8 +112,8 @@ void SampleFreqSet(u32 mode)
     // hertz (rounded), and half its reciprocal in 24-bit fixed point
     work->transferPeriod = __divsi3(SOUND_PCM_BUFFER_SIZE, pcmSamplesPerVBlank);
     work->outputRate     = __divsi3(SOUND_VBLANK_RATE_E4 * pcmSamplesPerVBlank
-                                        + SOUND_RATE_E4_UNIT / 2,
-                                    SOUND_RATE_E4_UNIT);
+                                    + SOUND_RATE_E4_UNIT / 2,
+                                SOUND_RATE_E4_UNIT);
     work->rateStep = (__divsi3(SOUND_RATE_STEP_ONE, work->outputRate) + 1) >> 1;
     // Timer 0 counts the CPU cycles of one sample: it overflows, and the FIFOs
     // take their next sample, pcmSamplesPerVBlank times a frame.
@@ -164,8 +164,8 @@ void m4aSoundMode(u32 mode)
     modeField = mode & SOUND_MODE_DA_BIT;
     if (modeField != 0)
     {
-        modeField       = (modeField & SOUND_MODE_DA_BIT_RESOLUTION)
-                       >> (SOUND_MODE_DA_BIT_SHIFT - SOUNDBIAS_H_RESOLUTION_SHIFT);
+        modeField = (modeField & SOUND_MODE_DA_BIT_RESOLUTION)
+                 >> (SOUND_MODE_DA_BIT_SHIFT - SOUNDBIAS_H_RESOLUTION_SHIFT);
         REG_SOUNDBIAS_H = (REG_SOUNDBIAS_H & SOUNDBIAS_H_LEVEL) | modeField;
     }
     modeField = mode & SOUND_MODE_FREQ;

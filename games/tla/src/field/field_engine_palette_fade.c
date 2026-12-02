@@ -145,13 +145,13 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
             case PALETTE_TINT_GRAYSCALE: // grey of brightness (2R + 4G + B) / 7
                 for (i = 0; i < colorCount; i++)
                 {
-                    color = *src++;
-                    red   = ((color << BRIGHTNESS_RED_SHIFT)
-                             & (RED_BITS << BRIGHTNESS_RED_SHIFT));
-                    green = ((color << BRIGHTNESS_GREEN_SHIFT)
+                    color           = *src++;
+                    red             = ((color << BRIGHTNESS_RED_SHIFT)
+                           & (RED_BITS << BRIGHTNESS_RED_SHIFT));
+                    green           = ((color << BRIGHTNESS_GREEN_SHIFT)
                              & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
-                    blue  = (color & BLUE_BITS);
-                    color = syIntegerDivide(red + green + blue, 7);
+                    blue            = (color & BLUE_BITS);
+                    color           = syIntegerDivide(red + green + blue, 7);
                     dest[i * 3 + 0] = color;
                     dest[i * 3 + 1] = color;
                     dest[i * 3 + 2] = color;
@@ -377,7 +377,7 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
         {
             color = *src++;
             red   = ((color << BRIGHTNESS_RED_SHIFT)
-                     & (RED_BITS << BRIGHTNESS_RED_SHIFT));
+                   & (RED_BITS << BRIGHTNESS_RED_SHIFT));
             green = ((color << BRIGHTNESS_GREEN_SHIFT)
                      & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
             blue  = (color & BLUE_BITS);
@@ -420,11 +420,11 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
                 syIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
                                 tintRed + tintGreen + tintBlue);
             blendedRed   = syMulFX(toFIXED((color * tintRed) >> 4),
-                                   (Sint32)toFIXED(tintRed) >> 4);
+                                 (Sint32)toFIXED(tintRed) >> 4);
             blendedGreen = syMulFX(toFIXED((color * tintGreen) >> 4),
                                    (Sint32)toFIXED(tintGreen) >> 4);
             blendedBlue  = syMulFX(toFIXED((color * tintBlue) >> 4),
-                                   (Sint32)toFIXED(tintBlue) >> 4);
+                                  (Sint32)toFIXED(tintBlue) >> 4);
             clampedRed =
                 fdPaletteFadeClampComponent(FIXEDtoINT((Uint32)blendedRed));
             clampedGreen =

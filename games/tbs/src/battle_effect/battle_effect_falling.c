@@ -76,7 +76,7 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
     btEffectConfigureEffectDisplay();
     REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
 
     // Line the shards up above the screen, each 8 pixels higher and further out
     // than the one before, with a little scatter.
@@ -281,18 +281,18 @@ typedef struct DROP_SPLASH_BUFFER
 } DROP_SPLASH_BUFFER;
 
 // RamMapGridMetatileBuffer seen as Douse's DROP_SPLASH_BUFFER.
-#define DOUSE_SPLASH_BUFFER ((DROP_SPLASH_BUFFER *)RamMapGridMetatileBuffer)
+#define DOUSE_SPLASH_BUFFER        ((DROP_SPLASH_BUFFER *)RamMapGridMetatileBuffer)
 
 // BlueBeamSheet, after BlueGlowSheet's ten flare pictures (as many bytes as two
 // sets of motes): the falling drop, a blue bubble; the white flash it lands in,
 // as large as the drop; then the white splash that spreads.
-#define DOUSE_DROP_WIDTH    24
-#define DOUSE_DROP_HEIGHT   24
+#define DOUSE_DROP_WIDTH           24
+#define DOUSE_DROP_HEIGHT          24
 #define DOUSE_BURST_PICTURE_WIDTH  42
 #define DOUSE_BURST_PICTURE_HEIGHT 42
 #define DOUSE_FALLING_PICTURE      (2 * MOTE_SET_BYTES)
-#define DOUSE_FLASH_PICTURE (DOUSE_FALLING_PICTURE + PICTURE_BYTES(DOUSE_DROP))
-#define DOUSE_BURST_PICTURE (DOUSE_FLASH_PICTURE + PICTURE_BYTES(DOUSE_DROP))
+#define DOUSE_FLASH_PICTURE        (DOUSE_FALLING_PICTURE + PICTURE_BYTES(DOUSE_DROP))
+#define DOUSE_BURST_PICTURE        (DOUSE_FLASH_PICTURE + PICTURE_BYTES(DOUSE_DROP))
 
 // Drops of water fall diagonally onto the targets' side of the field, 8 pixels
 // down and 4 across a tick, each bursting in a splash that throws up droplets
@@ -322,7 +322,7 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
     btEffectConfigureEffectDisplay();
     REG_BLDCNT = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
 
     // Drops draw at their maximum; droplets add their light.
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, BLITTER_CLIP_Y, COMPOSITE_LIGHTEN);

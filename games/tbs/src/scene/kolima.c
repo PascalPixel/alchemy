@@ -117,8 +117,7 @@ static void scKolimaRestoreBridgeState(void);
 typedef enum KOLIMA_ACTOR_ID
 {
     ACTOR_YOUNG_MAN_VILLAGE_OF_LUMBERJACKS =
-        ACTOR_FIRST_PLACED,              // A young man with
-                                         // brown hair.
+        ACTOR_FIRST_PLACED,              // A young man with brown hair.
     ACTOR_VILLAGER_RELYING_ON_FORESTS,   // A woman with fair hair, whose mind
                                          // Ivan reads in
                                          // scKolimaWitnessForestCurse.

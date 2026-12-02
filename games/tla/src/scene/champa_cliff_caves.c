@@ -147,9 +147,8 @@ typedef enum CHAMPA_CLIFF_CAVES_OBABAS_LEVEL_SAILOR_ACTOR_ID
 typedef enum CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID
 {
     ACTOR_WOMAN_MISSING_HER_SWEETHEART =
-        ACTOR_FIRST_PLACED,              // "All of our men went
-                                         // to sea with Briggs,
-                                         // even my sweetheart!"
+        ACTOR_FIRST_PLACED,              // "All of our men went to sea with
+                                         // Briggs, even my sweetheart!"
     ACTOR_WOMAN_SCORNING_HARBOR_SAILORS, // "The Champa sailors who don't live
                                          // in the cliffs are no better than
                                          // cowards."
@@ -170,10 +169,8 @@ typedef enum CHAMPA_CLIFF_CAVES_LOWEST_ACTOR_ID
 typedef enum CHAMPA_CLIFF_CAVES_LOWEST_BRIGGS_HOME_ACTOR_ID
 {
     ACTOR_SAILOR_CALLING_FELIX_A_BULLY =
-        ACTOR_FIRST_PLACED,      // "Why do you have to
-                                 // be so stubborn? Quit
-                                 // following us, you
-                                 // big bully!"
+        ACTOR_FIRST_PLACED,      // "Why do you have to be so stubborn? Quit
+                                 // following us, you big bully!"
     ACTOR_SAILOR_WHO_SURRENDERS, // The sailor who gives in
                                  // (scChampaCliffCavesSailorSurrenders).
     ACTOR_WOMAN_IN_HER_DOORWAY   // The woman in her doorway
@@ -1300,7 +1297,7 @@ void scChampaCliffCavesFightAvimander(void)
         dark[3]  = *color++;
         dark[4]  = *color++;
         color    = (const Uint16 *)&BG_PLTT_COLOR(FORGE_FIERY_PALETTE,
-                                                  FORGE_FIRST_COLOR);
+                                               FORGE_FIRST_COLOR);
         fiery[0] = *color++;
         fiery[1] = *color++;
         fiery[2] = *color++;
@@ -2144,8 +2141,8 @@ void scChampaCliffCavesDrawForgeFire(void)
         Sint32 red   = RGB_LEVEL_MAX;
         Sint32 green = sySin((state->frame + i) * (TRIG_TURN / 32)) * 6;
         Sint32 blue  = sySin((state->frame / 2 + i) * (TRIG_TURN / 32)
-                             + TRIG_TURN * 9 / 32)
-                     * 3;
+                            + TRIG_TURN * 9 / 32)
+                    * 3;
         Sint32 color;
         green  = FIXEDtoINT(green);
         blue   = FIXEDtoINT(blue);

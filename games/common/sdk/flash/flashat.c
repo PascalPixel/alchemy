@@ -28,10 +28,10 @@ const struct FlashSetupInfo Flash_ChipAtmel = {
     .eraseSector = EraseAtmelFlashBlock,
     .wait        = WaitForFlashWrite,
     .maxTime     = (u16 *)Flash_MaxTimeAtmel,
-    .type = {.romSize = 65536,
-             .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
-             .wait    = {3, 3},
-             .id      = {.joined = FLASH_ID_ATMEL}},
+    .type        = {.romSize = 65536,
+                    .sector  = {.size = 4096, .shift = 12, .count = 16, .top = 0},
+                    .wait    = {3, 3},
+                    .id      = {.joined = FLASH_ID_ATMEL}},
 };
 
 // The Atmel chip in its own 128-byte sectors, which its functions work in.

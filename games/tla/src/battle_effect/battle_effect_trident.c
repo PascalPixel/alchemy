@@ -99,8 +99,8 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btEffectShowLivingTargets(state->args);
     btEffectCreateSprites(TRIDENT_SPRITES, SPRITE_TRIDENT, 1);
-    REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-               | WININ_WIN1_BG2 | WININ_WIN1_CLR;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
+              | WININ_WIN1_BG2 | WININ_WIN1_CLR;
     REG_WINOUT = EFFECT_WINOUT;
     REG_WIN0V  = WIN_RANGE(TRIDENT_WINDOW_TOP, TRIDENT_WINDOW_BOTTOM);
     REG_WIN1V  = WIN_RANGE(BATTLE_VIEW_TOP, BATTLE_VIEW_BOTTOM);
@@ -569,10 +569,10 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                 Sint32 k     = i & 3;
                 Sint32 angle = syRandom();
                 Sint32 x     = centerX + (FIXEDtoINT(sySin(angle) << 3))
-                             - (BattleEffectGlintPictureWidths[k] >> 1);
-                Sint32 y     = (i << 5) + (FIXEDtoINT(syCos(angle) << 4))
-                             - (BattleEffectGlintPictureHeights[k] >> 1);
-                Uint32 flip  = syRandom();
+                         - (BattleEffectGlintPictureWidths[k] >> 1);
+                Sint32 y = (i << 5) + (FIXEDtoINT(syCos(angle) << 4))
+                         - (BattleEffectGlintPictureHeights[k] >> 1);
+                Uint32 flip = syRandom();
 
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                     TridentGlintFlips[flip & 3]

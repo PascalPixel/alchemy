@@ -1210,7 +1210,7 @@ static void scTreeRoomsSpawnSwirlSparks(void)
     wave                  = (Sint32)tick / 10;
     switch (tick)
     {
-        case 0 :
+        case 0:
         case 10:
         case 20:
         case 30:

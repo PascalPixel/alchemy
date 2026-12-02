@@ -302,11 +302,11 @@ typedef enum LETTERING_SHAPE
 // windows.
 #define LETTERING_OBJ_MODE                                                     \
     (OBJ_AFFINE | OBJ_DOUBLE_SIZE | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT))
-#define LETTERING_PALETTE    15
-#define LETTERING_ATTRIBUTES (OBJ_PALETTE(LETTERING_PALETTE) | OBJ_PRIORITY(1))
-#define LETTERING_DEPTH      (OAM_DEPTH_WINDOW - 4)
+#define LETTERING_PALETTE       15
+#define LETTERING_ATTRIBUTES    (OBJ_PALETTE(LETTERING_PALETTE) | OBJ_PRIORITY(1))
+#define LETTERING_DEPTH         (OAM_DEPTH_WINDOW - 4)
 // The lettering's x and speed are kept in 256ths of a pixel.
-#define LETTERING_SUBPIXELS  256
+#define LETTERING_SUBPIXELS     256
 // The lettering's pieces are 32 pixels wide: piece i of a row of n lies this
 // far from the row's centre.
 #define LETTERING_PIECE_X(i, n) ((i) * 32 - ((n) - 1) * 16)
@@ -669,8 +669,8 @@ void          scShamanVillageBlowAwaySand(void)
         BG_SCREEN_BLOCK(5), BG_SCREEN_BLOCK(6), DMA_COPY_WORDS(512), REG_DMA3);
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1
-                 | BLDCNT_TGT2_BG3;
-    i            = 0;
+               | BLDCNT_TGT2_BG3;
+    i = 0;
     do
     {
         fdMapGridCopyMetatilesTo(

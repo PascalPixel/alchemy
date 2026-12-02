@@ -537,8 +537,8 @@ void btEffectRunCool(BATTLE_EFFECT_PARM *args)
 
                     if (cell > COOL_PUFF_LAST_PICTURE)
                         cell = COOL_PUFF_LAST_PICTURE;
-                    src  = state->sheet + CoolSparkPictures[cell]
-                         + COOL_PUFF_PICTURES;
+                    src = state->sheet + CoolSparkPictures[cell]
+                        + COOL_PUFF_PICTURES;
                     size = CoolSparkSizes[cell];
                     draw[0](
                         canvas, src, x - size / 2, y - size / 2, size, size);
@@ -718,7 +718,7 @@ void btEffectRunWyrdCurse(BATTLE_EFFECT_PARM *args)
                 drop->z         = (syRandom() & 3) + 4;
                 drop->velocityZ = WYRD_CURSE_FIRST_DROP_SHARE
                                 - i * WYRD_CURSE_DROP_SHARE_STEP;
-                drop->variant   = 0;
+                drop->variant = 0;
             }
             {
                 PARTICLE *glow =
@@ -828,7 +828,7 @@ void btEffectRunWyrdCurse(BATTLE_EFFECT_PARM *args)
 
                 model->shade     = shade;
                 texture.pixels   = state->sheet + WYRD_CURSE_SKULL_PICTURES
-                                 + (i % 2) * PICTURE_BYTES(BURNING_SKULL);
+                               + (i % 2) * PICTURE_BYTES(BURNING_SKULL);
                 syInitMatrix();
                 syTranslate(drop->x - toFIXED(64), drop->y - toFIXED(48), 0);
                 syScale(skullScale >> 1, skullScale, skullScale >> 1);
@@ -1035,7 +1035,7 @@ void btEffectRunRadiantFire(BATTLE_EFFECT_PARM *args)
                              * 2;
                     // Drawn 2 to 62 across: at its widest the first burst skips
                     // a tick.
-                    index    = diameter - 2;
+                    index = diameter - 2;
                     if ((Uint32)index < 2 * RADIANT_FIRE_DISCS - 2)
                         btCanvasBlitMirroredQuarters(
                             (void *)(*(Sint16 *)(index + (Sint32)discs)

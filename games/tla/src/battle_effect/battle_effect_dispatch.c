@@ -159,8 +159,8 @@ void btEffectSetupBlendedDisplay(void)
     sySynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
-    REG_DISPCNT  = EFFECT_DISPCNT;
+               | BLDCNT_TGT2_ALL;
+    REG_DISPCNT            = EFFECT_DISPCNT;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
 }

@@ -162,8 +162,8 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
                 drawY   = FIXED_INTEGER_PART(particle->y);
                 if (picture > 6)
                     picture = 6;
-                src  = state->sheet + UndeadSwordPuffPictures[picture]
-                     + UNDEAD_SWORD_SPARK_SHEET;
+                src = state->sheet + UndeadSwordPuffPictures[picture]
+                    + UNDEAD_SWORD_SPARK_SHEET;
                 size = UndeadSwordPuffSizes[picture];
                 draw[0](canvas,
                         src,
@@ -606,30 +606,30 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 WATER_TRIANGLE *quad = (WATER_TRIANGLE *)mesh
                                      + (row * (WATER_COLUMNS - 1) + column) * 2;
-                Sint32          b    = q + column + 1;
-                Sint32          d    = q + column + WATER_COLUMNS + 1;
-                Sint32          c    = q + column + WATER_COLUMNS;
+                Sint32 b        = q + column + 1;
+                Sint32 d        = q + column + WATER_COLUMNS + 1;
+                Sint32 c        = q + column + WATER_COLUMNS;
 
                 // FAKEMATCH(dead): a store the tick count below overwrites.
-                ticks                = (column * 8 - 60) & 1;
-                quad[0].u0           = u + WATER_QUAD_TEXELS_ACROSS - 1;
-                quad[0].v0           = q;
-                quad[0].u1           = u + WATER_QUAD_TEXELS_ACROSS - 1;
-                quad[0].v1           = v + WATER_QUAD_TEXELS_DOWN - 1;
-                quad[0].u2           = u;
-                quad[0].v2           = v + WATER_QUAD_TEXELS_DOWN - 1;
-                quad[1].u0           = u;
-                quad[1].v0           = q;
-                quad[1].u1           = u + WATER_QUAD_TEXELS_ACROSS - 1;
-                quad[1].v1           = q;
-                quad[1].u2           = u;
-                quad[1].v2           = v + WATER_QUAD_TEXELS_DOWN - 1;
-                quad[0].vertexA      = b;
-                quad[0].vertexB      = d;
-                quad[0].vertexC      = c;
-                quad[1].vertexA      = a;
-                quad[1].vertexB      = b;
-                quad[1].vertexC      = c;
+                ticks           = (column * 8 - 60) & 1;
+                quad[0].u0      = u + WATER_QUAD_TEXELS_ACROSS - 1;
+                quad[0].v0      = q;
+                quad[0].u1      = u + WATER_QUAD_TEXELS_ACROSS - 1;
+                quad[0].v1      = v + WATER_QUAD_TEXELS_DOWN - 1;
+                quad[0].u2      = u;
+                quad[0].v2      = v + WATER_QUAD_TEXELS_DOWN - 1;
+                quad[1].u0      = u;
+                quad[1].v0      = q;
+                quad[1].u1      = u + WATER_QUAD_TEXELS_ACROSS - 1;
+                quad[1].v1      = q;
+                quad[1].u2      = u;
+                quad[1].v2      = v + WATER_QUAD_TEXELS_DOWN - 1;
+                quad[0].vertexA = b;
+                quad[0].vertexB = d;
+                quad[0].vertexC = c;
+                quad[1].vertexA = a;
+                quad[1].vertexB = b;
+                quad[1].vertexC = c;
             }
         }
     }
@@ -1475,12 +1475,12 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
                     {
                         PARTICLE *shard;
 
-                        shard    = &state->particles
-                                        [((t - 7) / 8 * DIAMOND_BERG_BLOW_SHARDS
-                                          + k + DIAMOND_BERG_CRASH_SHARDS)
-                                         & (ARRAY_COUNT(state->particles) - 1)];
-                        shard->y = toFIXED(96);
-                        shard->x = toFIXED(centerX);
+                        shard = &state->particles
+                                     [((t - 7) / 8 * DIAMOND_BERG_BLOW_SHARDS
+                                       + k + DIAMOND_BERG_CRASH_SHARDS)
+                                      & (ARRAY_COUNT(state->particles) - 1)];
+                        shard->y         = toFIXED(96);
+                        shard->x         = toFIXED(centerX);
                         shard->velocityX = ((syRandom() & 127) - 64) << 11;
                         shard->velocityY = -((syRandom() & 127) + 64) << 11;
                         shard->z         = 32;
@@ -1544,9 +1544,9 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
                 {
                     continue;
                 }
-                cell    = i % 5 * 3 + shard->variant / SHARD_TURN % 3;
-                pixels  = state->sheet + PRISM_SHARD_PICTURES
-                        + PrismShardPictures[cell];
+                cell   = i % 5 * 3 + shard->variant / SHARD_TURN % 3;
+                pixels = state->sheet + PRISM_SHARD_PICTURES
+                       + PrismShardPictures[cell];
                 width   = PrismShardWidths[cell];
                 x       = FIXED_INTEGER_PART(shard->x) - (width >> 1);
                 y       = FIXED_INTEGER_PART(shard->y);

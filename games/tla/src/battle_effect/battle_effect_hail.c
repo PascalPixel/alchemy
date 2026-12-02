@@ -87,8 +87,8 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
 
             orbit = frame * (TRIG_TURN / 32);
             x     = FIXEDtoINT(-sySin(orbit) * 4) + screen[0] / 2
-                  - SMALL_DJINNI_WIDTH / 2;
-            y     = FIXEDtoINT(syCos(orbit) * 2) + screen[1] - 22;
+              - SMALL_DJINNI_WIDTH / 2;
+            y = FIXEDtoINT(syCos(orbit) * 2) + screen[1] - 22;
             // DEAD: tick never passes 69, the loop ending at tick 63; the ROM
             // keeps the compare and the rise.
             if (frame > 69)
@@ -265,8 +265,8 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 angle = frame * (TRIG_TURN / 32);
                 Sint32 x     = FIXEDtoINT(-sySin(angle) * 4) + screen[0] / 2
-                             - SMALL_DJINNI_WIDTH / 2;
-                Sint32 y     = FIXEDtoINT(syCos(angle) * 2) + screen[1] - 22;
+                         - SMALL_DJINNI_WIDTH / 2;
+                Sint32 y = FIXEDtoINT(syCos(angle) * 2) + screen[1] - 22;
 
                 if (frame > 16)
                     y = y - frame * 2 + 32;

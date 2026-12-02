@@ -183,9 +183,10 @@ typedef enum AIRS_ROCK_INSIDE_GUST_STOP
 // metatile he has left, as CUE_LEFT_METATILE plus its collision code.
 typedef enum AIRS_ROCK_INSIDE_RAISED_CUE
 {
-    CUE_PUFF_REACHES_LEADER   = 201,
-    CUE_LEFT_METATILE         = 200,
-    CUE_FIRST_VANISHING_STONE = CUE_LEFT_METATILE
+    CUE_PUFF_REACHES_LEADER = 201,
+    CUE_LEFT_METATILE       = 200,
+    CUE_FIRST_VANISHING_STONE =
+        CUE_LEFT_METATILE
         + METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_FIRST_VANISHING_STONE
 } AIRS_ROCK_INSIDE_RAISED_CUE;
 
@@ -594,7 +595,7 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
                    DMA_COPY_WORDS(STAKE_TOP_ROWS * STAKE_ROW_BYTES / 4),
                    REG_DMA3);
         first->watchedActor  = (void *)((Uint8 *)first->watchedActor
-                                        + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
+                                       + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
         second->watchedActor = (void *)((Uint8 *)second->watchedActor
                                         + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
     }
@@ -1418,7 +1419,7 @@ void scAirsRockInsideBlowGust(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = syImportActorCreate(SPRITE_PARTICLE,
+            spark                 = syImportActorCreate(SPRITE_PARTICLE,
                                         TARGET(effect)->x.fixed,
                                         TARGET(effect)->y.fixed,
                                         TARGET(effect)->z.fixed);
@@ -2742,8 +2743,8 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     sprite->objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
-                 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+               | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     sySoundPlay(SE_DRIP);
     for (i = 0; i != BLEND_WEIGHT_MAX / 2; i++)
@@ -2786,8 +2787,8 @@ void scAirsRockInsideStepOffVanishingStone(void)
 
     leader    = fdActorGetById(MainRoutineStateWork.leaderActorId);
     metatile  = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                           FIELD_METATILE(leader->x.fixed),
-                                           FIELD_METATILE(leader->z.fixed));
+                                          FIELD_METATILE(leader->x.fixed),
+                                          FIELD_METATILE(leader->z.fixed));
     // The stone's row in half metatiles: the first's is 50, each next four
     // north.
     row      -= (state->raisedCue - CUE_FIRST_VANISHING_STONE + 1) << 2;
@@ -3286,7 +3287,7 @@ void          scAirsRockInsideStepOntoStake(void)
                DMA_COPY_WORDS(STAKE_TOP_ROWS * STAKE_ROW_BYTES / 4),
                REG_DMA3);
     first->watchedActor  = (void *)((Uint8 *)first->watchedActor
-                                    + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
+                                   + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
     second->watchedActor = (void *)((Uint8 *)second->watchedActor
                                     + STAKE_TOP_ROWS * STAKE_ROW_BYTES);
     leader->motionFlags  = busy;
@@ -3447,9 +3448,9 @@ void scAirsRockInsideRiseOnLift(void)
     leader->speedLimit   = toFIXED(3) / 2;
     leader->acceleration = toFIXED(3) / 2;
     lift                 = syImportActorCreate(SPRITE_WHIRLWIND,
-                                               leader->x.fixed,
-                                               leader->y.fixed - toFIXED(8),
-                                               leader->z.fixed);
+                               leader->x.fixed,
+                               leader->y.fixed - toFIXED(8),
+                               leader->z.fixed);
     fdActorSelectAnimation(lift, 2);
     fdActorSetSpriteFlags(lift, 0);
     lift->motionFlags  = 0;

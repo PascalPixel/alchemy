@@ -89,14 +89,14 @@ UNUSED void mnWindowColorCalculateTint(SETTINGS_MENU_STATE *state)
     Sint32 red;
     Sint32 green;
 
-    step    = (MainRoutineStateWork.windowHue + WINDOW_COLOR_COUNT / 2)
-            % WINDOW_COLOR_COUNT * 4;
+    step = (MainRoutineStateWork.windowHue + WINDOW_COLOR_COUNT / 2)
+         % WINDOW_COLOR_COUNT * 4;
     offset  = MainRoutineStateWork.windowBrightness - WINDOW_BRIGHTNESS_NEUTRAL;
     red     = WindowColorWaveTable[(step % WINDOW_COLOR_WHEEL_STEPS)];
     green   = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3)
-                                   % WINDOW_COLOR_WHEEL_STEPS];
+                                 % WINDOW_COLOR_WHEEL_STEPS];
     blue    = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3)
-                                   % WINDOW_COLOR_WHEEL_STEPS];
+                                % WINDOW_COLOR_WHEEL_STEPS];
     red    += offset;
     green  += offset;
     blue   += offset;
@@ -204,11 +204,11 @@ void mnWindowColorApply(Sint32 windowColor, Sint32 brightness)
     offset = brightness - WINDOW_BRIGHTNESS_NEUTRAL;
     red    = WindowColorWaveTable[(step % WINDOW_COLOR_WHEEL_STEPS)] + offset;
     green  = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3)
-                                  % WINDOW_COLOR_WHEEL_STEPS]
-           + offset;
-    blue   = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3)
-                                  % WINDOW_COLOR_WHEEL_STEPS]
-           + offset;
+                                 % WINDOW_COLOR_WHEEL_STEPS]
+          + offset;
+    blue = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3)
+                                % WINDOW_COLOR_WHEEL_STEPS]
+         + offset;
     CLAMP(red, 0, RGB_LEVEL_MAX);
     CLAMP(green, 0, RGB_LEVEL_MAX);
     CLAMP(blue, 0, RGB_LEVEL_MAX);
@@ -459,8 +459,8 @@ WINDOW *mnSettingsMenuOpen(void)
         y      = 0;
         marker = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
-        marker->sprite.oam.palette = WINDOW_COLOR_SLIDER_PALETTE;
-        marker = mnWindowSpriteCreate(cacheSlot,
+        marker->sprite.oam.palette  = WINDOW_COLOR_SLIDER_PALETTE;
+        marker                      = mnWindowSpriteCreate(cacheSlot,
                                       WINDOW_SPRITE_SIZE_32X8,
                                       window,
                                       OPTION_SLIDER_X + 26,
@@ -470,8 +470,8 @@ WINDOW *mnSettingsMenuOpen(void)
         y                           = 16;
         marker                      = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
-        marker->sprite.oam.palette = WINDOW_BRIGHTNESS_SLIDER_PALETTE;
-        marker = mnWindowSpriteCreate(cacheSlot,
+        marker->sprite.oam.palette  = WINDOW_BRIGHTNESS_SLIDER_PALETTE;
+        marker                      = mnWindowSpriteCreate(cacheSlot,
                                       WINDOW_SPRITE_SIZE_32X8,
                                       window,
                                       OPTION_SLIDER_X + 26,
@@ -493,7 +493,7 @@ WINDOW *mnSettingsMenuOpen(void)
         x                            = window->x * 8 + OPTION_SLIDER_X;
         x += state->option[SETTINGS_ROW_WINDOW_COLOR] * OPTION_SLIDER_WIDTH
            / state->optionCount[SETTINGS_ROW_WINDOW_COLOR];
-        y  = window->y * 8 + 4;
+        y = window->y * 8 + 4;
         mnCursorSetPosImmediateStub(&state->marker[0].cursor, x, y);
     }
 
@@ -508,7 +508,7 @@ WINDOW *mnSettingsMenuOpen(void)
         x                            = window->x * 8 + OPTION_SLIDER_X;
         x += state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS] * OPTION_SLIDER_WIDTH
            / state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-        y  = window->y * 8 + 20;
+        y = window->y * 8 + 20;
         mnCursorSetPosImmediateStub(&state->marker[1].cursor, x, y);
     }
 
@@ -619,12 +619,12 @@ Sint32 mnSettingsMenuRun(void)
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
             x += (*windowColor * OPTION_SLIDER_WIDTH)
                / state->optionCount[SETTINGS_ROW_WINDOW_COLOR];
-            y  = settingsWindow->y * 8 + 4;
+            y = settingsWindow->y * 8 + 4;
             mnCursorSetStub(&state->marker[0].cursor, x, y, 1);
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
             x += (*brightness * OPTION_SLIDER_WIDTH)
                / state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-            y  = settingsWindow->y * 8 + 20;
+            y = settingsWindow->y * 8 + 20;
             mnCursorSetStub(&state->marker[1].cursor, x, y, 1);
 
             x = state->option[SETTINGS_ROW_MESSAGE_SPEED]

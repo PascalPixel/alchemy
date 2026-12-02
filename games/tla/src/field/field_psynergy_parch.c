@@ -168,12 +168,12 @@ void fdPsynergyParch(void)
         result = PARCH_NOTHING;
     }
 loaded:
-    {
-        void *src = syResourceGetTableEntry(RESOURCE_GLOW_DISC);
-        dest      = (Uint8 *)OBJ_VRAM0 + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
-                  + windowState->glyphTiles * TILE_SIZE_4BPP;
-        syDecompressTaggedLZ(src, state);
-    }
+{
+    void *src = syResourceGetTableEntry(RESOURCE_GLOW_DISC);
+    dest      = (Uint8 *)OBJ_VRAM0 + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
+         + windowState->glyphTiles * TILE_SIZE_4BPP;
+    syDecompressTaggedLZ(src, state);
+}
     syDMAXCopy(state, dest, DMA_COPY_WORDS(sizeof(state->tiles) / 4), REG_DMA3);
     screen[0] = pos[0];
     screen[1] = pos[1];
@@ -264,7 +264,7 @@ loaded:
             blue  = sySin((elapsed / 2 + i) * (TRIG_TURN / 32)); // green's sine
             green = FIXEDtoINT(blue * GLOW_GREEN_SWING) + GLOW_GREEN;
             blue  = sySin((elapsed / 4 + i) * (TRIG_TURN / 32)
-                          + TRIG_TURN * 9 / 32);
+                         + TRIG_TURN * 9 / 32);
             blue  = FIXEDtoINT(blue * GLOW_BLUE_SWING) + GLOW_BLUE;
             red   = brighten + GLOW_RED;
             if (red > RGB_LEVEL_MAX)

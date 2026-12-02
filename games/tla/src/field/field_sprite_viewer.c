@@ -457,7 +457,7 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
             for (; i < SPRITE_VIEWER_COPY_COUNT; i++)
                 positions++;
             break;
-        case ANIM_FACING_FIVE_PICTURES :
+        case ANIM_FACING_FIVE_PICTURES:
         case ANIM_FACING_EIGHT_PICTURES:
         case ANIM_FACING_EIGHT_NO_TABLE:
         case ANIM_FACING_EIGHT_PICTURES_MIRRORED:
@@ -656,7 +656,7 @@ void fdSpriteViewerPlaceRing(void)
             step  = DEGtoANG(60);
             count = 6;
             break;
-        case ANIM_FACING_FIVE_PICTURES :
+        case ANIM_FACING_FIVE_PICTURES:
         case ANIM_FACING_EIGHT_PICTURES:
         case ANIM_FACING_EIGHT_NO_TABLE:
         case ANIM_FACING_EIGHT_PICTURES_MIRRORED:

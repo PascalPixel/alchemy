@@ -207,8 +207,8 @@ Sint32 mnGlyphDrawArm(
         // Main-font entries begin with their advance width, then rows of 16
         // pixels, the leftmost in the top bit.
         glyphRows  = (const Uint16 *)((const Uint8 *)FontGlyphs
-                                      + (character - FONT_FIRST_CODE)
-                                            * MAIN_FONT_GLYPH_BYTES);
+                                     + (character - FONT_FIRST_CODE)
+                                           * MAIN_FONT_GLYPH_BYTES);
         glyphWidth = *glyphRows++;
     }
     else
@@ -216,8 +216,8 @@ Sint32 mnGlyphDrawArm(
 #if (LANGUAGE == LANGUAGE_JAPANESE)
         glyphWidth = KANJI_WIDTH;
         glyphRows  = (const Uint16 *)(FontKanjiGlyphs
-                                      + (character - KANJI_FIRST_CODE)
-                                            * KANJI_GLYPH_SIZE);
+                                     + (character - KANJI_FIRST_CODE)
+                                           * KANJI_GLYPH_SIZE);
 #else
         // Its glyph's last MAIN_FONT_GLYPH_ROWS rows, after the width and the
         // first three.

@@ -203,7 +203,7 @@ void scSolSanctumStartFloatingLights(Sint32 first, Uint32 count)
     Sint32                   cleared;
 
     list  = syHeapSlotAllocateEWRAM(HEAP_SLOT_SOL_SANCTUM_LIGHTS,
-                                    sizeof(SOL_SANCTUM_LIGHT_LIST));
+                                   sizeof(SOL_SANCTUM_LIGHT_LIST));
     entry = list->entries;
     DMA_FILL32(0, list, sizeof(SOL_SANCTUM_LIGHT_LIST));
     if (count > SOL_SANCTUM_LIGHT_MAX)

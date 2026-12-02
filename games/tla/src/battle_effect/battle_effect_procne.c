@@ -2,10 +2,10 @@
 
 // v % 3, through the multiply-high function and the reciprocal of 3, sparing a
 // division.
-#define MODULO_THREE(v) syMathUnsignedMultiplyHighAdd((v), RECIPROCAL_OF(3), -3)
+#define MODULO_THREE(v)         syMathUnsignedMultiplyHighAdd((v), RECIPROCAL_OF(3), -3)
 
 // Ticks of Procne.
-#define PROCNE_TICKS    400
+#define PROCNE_TICKS            400
 // Procne appears in the violet sky, and the targets it lifted drop.
 #define PROCNE_ARRIVAL_TICK     160
 #define PROCNE_DROP_TICK        395
@@ -32,40 +32,40 @@
 #define PROCNE_DUST_SIZE             16
 #define PROCNE_COMET_PICTURES        13824
 
-#define PROCNE_DUST_MOTES        24 // dust motes that swirl up the whirlwind
+#define PROCNE_DUST_MOTES            24 // dust motes that swirl up the whirlwind
 // How much faster a dust mote circles the whirlwind each tick, up to
 // PROCNE_DUST_SPIN_MAX, in 1/65536 turns a tick.
-#define PROCNE_DUST_SPIN_GAIN    50
-#define PROCNE_DUST_SPIN_MAX     (TRIG_TURN / 16)
+#define PROCNE_DUST_SPIN_GAIN        50
+#define PROCNE_DUST_SPIN_MAX         (TRIG_TURN / 16)
 // The distance from the whirlwind's centre, in half pixels, that the lifted
 // targets spiral in to.
-#define PROCNE_CORE_RADIUS       16
+#define PROCNE_CORE_RADIUS           16
 // How much faster the lifted targets circle each tick, in 1/65536 turns a tick,
 // and how fast they circle once Procne arrives.
-#define PROCNE_SPIN_GAIN         48
-#define PROCNE_SKY_SPIN          6000
+#define PROCNE_SPIN_GAIN             48
+#define PROCNE_SKY_SPIN              6000
 
 // Procne's sway: sixty-fourths of the wave's sine, as 16.16 pixels a tick,
 // across and up and down; it bobs twice as far over its first 64 ticks.
-#define PROCNE_SWAY              32
-#define PROCNE_BOB               16
+#define PROCNE_SWAY                  32
+#define PROCNE_BOB                   16
 
 // Procne's particles in state->particles: the sparks that gather on it, the
 // ring of light each comet leaves, then one per comet.
-#define PROCNE_GATHERING_SPARKS  32
-#define PROCNE_RING              PROCNE_GATHERING_SPARKS
-#define PROCNE_RING_MOTES        28
-#define PROCNE_COMET_PARTICLES   (PROCNE_RING + PROCNE_RING_MOTES)
+#define PROCNE_GATHERING_SPARKS      32
+#define PROCNE_RING                  PROCNE_GATHERING_SPARKS
+#define PROCNE_RING_MOTES            28
+#define PROCNE_COMET_PARTICLES       (PROCNE_RING + PROCNE_RING_MOTES)
 
 // The four strikes, at ProcneTicks: each throws out its sparks from its own
 // rows of PARTICLES.
-#define PROCNE_STRIKES           4
-#define PROCNE_STRIKE_SPARKS     96
-#define PROCNE_STRIKE_SPARK_ROWS 128
+#define PROCNE_STRIKES               4
+#define PROCNE_STRIKE_SPARKS         96
+#define PROCNE_STRIKE_SPARK_ROWS     128
 
 // The depths a spark is drawn between.
-#define PROCNE_DEPTH_NEAR        170
-#define PROCNE_DEPTH_FAR         350
+#define PROCNE_DEPTH_NEAR            170
+#define PROCNE_DEPTH_FAR             350
 // A spark's mote size at `depth`: `largest` at PROCNE_DEPTH_NEAR, down to 1 at
 // PROCNE_DEPTH_FAR.
 #define PROCNE_SPARK_SIZE(depth, largest)                                      \
@@ -139,10 +139,10 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             home[index].y    = target->z;
             baseAngle[index] = target->angle;
             heading[index]   = (Uint16)syAtan(target->x, target->z);
-            radius[index] = sySquartIWRAM((target->x >> 8) * (target->x >> 8)
+            radius[index]    = sySquartIWRAM((target->x >> 8) * (target->x >> 8)
                                           + (target->z >> 8) * (target->z >> 8))
                          >> 7;
-            spin[index]   = 0;
+            spin[index]                    = 0;
             target->verticalMotionStrength = 0;
         }
 
@@ -452,10 +452,10 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             {
                                 btEffectPosProjectPoint(&point->x, &screen);
                                 // The canvas is shown at twice its width.
-                                screen.x     = (FIXEDtoINT(screen.x) >> 1)
-                                             + (FIXEDtoINT(wave.x) >> 1) + 32;
-                                screen.y     = FIXEDtoINT(screen.y)
-                                             + FIXEDtoINT(wave.y) - 4;
+                                screen.x = (FIXEDtoINT(screen.x) >> 1)
+                                         + (FIXEDtoINT(wave.x) >> 1) + 32;
+                                screen.y = FIXEDtoINT(screen.y)
+                                         + FIXEDtoINT(wave.y) - 4;
                                 screen.depth = FIXEDtoINT(screen.depth);
                                 CLAMP(screen.depth,
                                       PROCNE_DEPTH_NEAR,

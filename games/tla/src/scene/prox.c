@@ -116,7 +116,8 @@ typedef enum PROX_NORTH_ACTOR_ID
                                               // Agatio and his men to
                                               // return..."
     ACTOR_VILLAGER_WITH_WEAK_PSYNERGY,        // "Our Psynergy feels weak..."
-    // "Puelle promised that he would return our hostages to Vale."
+                                       // "Puelle promised that he would return
+                                       // our hostages to Vale."
     ACTOR_VILLAGER_ON_THE_HOSTAGES,
     ACTOR_MOLD_KRADEN,
     ACTOR_MOLD_CRATE,
@@ -129,8 +130,7 @@ typedef enum PROX_NORTH_ACTOR_ID
 typedef enum PROX_HOUSES_ACTOR_ID
 {
     ACTOR_VILLAGER_ON_THE_RIFT_GETTING_WIDER =
-        ACTOR_FIRST_PLACED,              // "The rift at Mars
-                                         // Lighthouse gets
+        ACTOR_FIRST_PLACED,              // "The rift at Mars Lighthouse gets
                                          // wider every day."
     ACTOR_VILLAGER_TOLD_OF_THE_RIFT,     // "Our chieftain told me that the rift
                                          // is growing larger by the day..."
@@ -407,7 +407,7 @@ scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
     if (scPosDistance(targetPos, actorPos) < range || force != 0)
     {
         Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
-                                       *targetPos - *actorPos);
+                                      *targetPos - *actorPos);
         Uint32 left   = (angle - FACING_STEP) & HEADING_SECTOR_MASK;
         Uint32 right  = (angle + FACING_STEP) & HEADING_SECTOR_MASK;
         Uint32 ahead  = angle & HEADING_SECTOR_MASK;

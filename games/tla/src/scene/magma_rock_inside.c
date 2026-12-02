@@ -974,10 +974,10 @@ void scMagmaRockInsideFireFromStatue(ACTOR *source)
     {
         position[0] += step;
         metatile     = scMapMetatileGetAttributes(
-                           MAPGRID_LAYER_OVERHEAD,
-                           FIELD_METATILE(position[0]),
-                           FIELD_METATILE(position[2] - position[1]))
-                    >> 8;
+                       MAPGRID_LAYER_OVERHEAD,
+                       FIELD_METATILE(position[0]),
+                       FIELD_METATILE(position[2] - position[1]))
+                >> 8;
         if (metatile == METATILE_BEHAVIOR_MAGMA_ROCK_FIRE_EDGE
             || metatile == METATILE_BEHAVIOR_MAGMA_ROCK_LAVA_FALL)
             goto end;
@@ -2115,8 +2115,8 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     ((FIELD_SPR *)actor->sprite)->objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
-                 | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+               | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
     fdScriptPlaySound(SE_DRIP);
     for (i = 0; i != BLEND_WEIGHT_MAX / 2; i++)
@@ -2157,8 +2157,8 @@ void scMagmaRockInsideStepOnMarker(void)
 
     leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
     marker   = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
-                                          FIELD_METATILE(leader->x.fixed),
-                                          FIELD_METATILE(leader->z.fixed));
+                                        FIELD_METATILE(leader->x.fixed),
+                                        FIELD_METATILE(leader->z.fixed));
     cue      = &state->raisedCue;
     // The marker's row in 8-pixel steps: 54 for the first, two metatiles up for
     // each after it.

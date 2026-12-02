@@ -9,13 +9,13 @@
 #include "system/globals.h"
 #include "system/mul_fx.h"
 
-#define ACTOR_SLOTS 8                // script-driven actors updated each tick
-#define TURN_MAX    (TRIG_TURN / 16) // the most an actor turns in one tick
+#define ACTOR_SLOTS               8 // script-driven actors updated each tick
+#define TURN_MAX                  (TRIG_TURN / 16) // the most an actor turns in one tick
 
 // Calls a resident IWRAM function at its absolute address, which this code
 // still reaches when it runs from its copy in RAM.
 #define IWRAM_ENTRY(type, offset) ((type)(syIWRAMIRQMain + (offset)))
-#define syIWRAMSquart IWRAM_ENTRY(Sint32 (*)(Sint32 value), sySquartOffset)
+#define syIWRAMSquart             IWRAM_ENTRY(Sint32 (*)(Sint32 value), sySquartOffset)
 #define syIWRAMDivFX                                                           \
     IWRAM_ENTRY(Sint32 (*)(Sint32 divisor, Sint32 value), syDivFXOffset)
 

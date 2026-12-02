@@ -812,9 +812,9 @@ void scIsletsTradeWithCow(void)
                     MainRoutineStateWork.leaderActorId, FACING_NORTH);
                 fdActorJump(MainRoutineStateWork.leaderActorId, 4, 10);
                 item  = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
-                                           toFIXED(104),
-                                           toFIXED(24),
-                                           toFIXED(160));
+                                          toFIXED(104),
+                                          toFIXED(24),
+                                          toFIXED(160));
                 // Nothing handed back yet: HAND_BACK sets it.
                 given = 0;
                 if (item != 0)

@@ -140,9 +140,9 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         for (column = 0; column != YELLOW_ORB_WIDTH; column++)
         {
-            Sint32 src         = row * YELLOW_ORB_WIDTH + column;
-            Sint32 dest        = row * YELLOW_ORB_PACKED_WIDTH + column / 2
-                               + FLURRY_ORB_PICTURES;
+            Sint32 src  = row * YELLOW_ORB_WIDTH + column;
+            Sint32 dest = row * YELLOW_ORB_PACKED_WIDTH + column / 2
+                        + FLURRY_ORB_PICTURES;
 
             state->sheet[dest] = state->sheet[src];
         }

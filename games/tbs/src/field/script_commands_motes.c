@@ -108,10 +108,10 @@ void fdEffectUpdateSparkles(void)
             a     = syRandom();
             b     = syRandom();
             x     = FIXEDtoINT(sparkle->posX - cameraX)
-                  + (((a & 1) + (b & 1)) >> 1);
-            sx    = x - 1;
-            sy    = (sparkle->posZ - sparkle->posY - cameraZ) / toFIXED(1)
-                  + *(const Sint16 *)frame;
+              + (((a & 1) + (b & 1)) >> 1);
+            sx = x - 1;
+            sy = (sparkle->posZ - sparkle->posY - cameraZ) / toFIXED(1)
+               + *(const Sint16 *)frame;
             frame++;
             if ((Uint32)(x + 15) <= 255 && sy >= -32
                 && sy <= DISPLAY_HEIGHT - 1)
@@ -226,7 +226,7 @@ void fdWeatherStartLightning(void)
     PALETTE_FADE      *buffers;
 
     state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
-                                      sizeof(FIELD_BLEND_STATE));
+                                    sizeof(FIELD_BLEND_STATE));
     buffers = PaletteFadeState;
     DMA_FILL32(0, state, sizeof(FIELD_BLEND_STATE));
     fdPaletteFadeBuild(PALETTE_TINT_DIM, buffers, state, 1);
@@ -277,7 +277,7 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
     Sint16            *target;
 
     state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
-                                      sizeof(FIELD_BLEND_STATE));
+                                    sizeof(FIELD_BLEND_STATE));
     buffers = PaletteFadeState;
     DMA_FILL32(0, state, sizeof(FIELD_BLEND_STATE));
     fdPaletteFadeBuild(from, buffers, state, 1);

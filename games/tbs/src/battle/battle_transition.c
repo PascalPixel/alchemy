@@ -79,9 +79,9 @@ Sint32 btTransitionRunMosaicFadeOut(void)
     *registerCursor  = bg3cnt | BGCNT_MOSAIC;
     registerCursor  += &REG_BLDCNT - &REG_BG3CNT;
     *registerCursor  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
-                     | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG1
-                     | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ
-                     | BLDCNT_TGT2_BD;
+                    | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN | BLDCNT_TGT2_BG1
+                    | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ
+                    | BLDCNT_TGT2_BD;
 
     syScreenFadeToBlack(16);
     for (mosaicSize = 0; mosaicSize <= MOSAIC_SIZE_MAX; mosaicSize++)
@@ -143,7 +143,7 @@ void btTransitionBuildFlatTilemap(void *tilemap)
         pairs, 2 * MAP_ROW_BYTES, MAP_ENTRY_PAIR(BG1_EDGE_TILE, BG1_EDGE_TILE));
     pairs += 2 * MAP_ROW_WORDS;
     pair   = MAP_ENTRY_PAIR(BACKGROUND_BG1_FIRST_TILE,
-                            BACKGROUND_BG1_FIRST_TILE + 1);
+                          BACKGROUND_BG1_FIRST_TILE + 1);
     for (i = 0; i < BACKGROUND_TILE_ROWS * MAP_ROW_WORDS; i++)
     {
         *pairs++  = pair;
@@ -231,7 +231,7 @@ void btTransitionDrawRows(void)
         tileEntry = (7 & tick) + TRANSITION_CURTAIN_ENTRY(1);
         tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - tick / 8;
         tilemap   = (Uint16 *)BG_SCREEN_BLOCK(TRANSITION_CURTAIN_SCREEN)
-                  + tileRow * BG_SCREEN_WIDTH;
+                + tileRow * BG_SCREEN_WIDTH;
         for (column = 0; column != BG_SCREEN_WIDTH; column++)
             tilemap[column] = tileEntry;
 
@@ -448,7 +448,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 encounterId)
     REG_BG0CNT        &= ~BGCNT_PRIORITY(2);
     BgScrollWork[1].x  = BACKGROUND_SCROLL_X;
     REG_DISPCNT        = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
-                       | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
+                | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     syHeapSlotRelease(HEAP_SLOT_BATTLE_ENTRY_TIMER);
 }
 

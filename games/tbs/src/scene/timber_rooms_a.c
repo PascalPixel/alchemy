@@ -70,27 +70,27 @@ typedef enum TIMBER_ROOMS_A_ACTOR_ID
     // A little girl with orange pigtails (SPRITE_GIRL_WITH_PIGTAILS) in the
     // south-east house, the daughter of the man who aids anyone in trouble.
     //
-    ACTOR_FATHERS_DAUGHTER = ACTOR_FIRST_PLACED, // She says "My father loves
-                                                 // people so much, he can't
-                                                 // help but aid anyone in
-                                                 // trouble."
-    // The man who aids anyone in trouble, a man with brown hair
-    // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), in whose house the wounded soldiers
-    // lie after the audience.
-    //
+    ACTOR_FATHERS_DAUGHTER =
+        ACTOR_FIRST_PLACED, // She says "My father loves people so much, he
+                            // can't help but aid anyone in trouble." The man
+                            // who aids anyone in trouble, a man with brown hair
+                            // (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR), in whose
+                            // house the wounded soldiers lie after the
+                            // audience.
+                            //
     ACTOR_FATHER_WHO_WANTS_TO_HELP, // He says "Let me know if you have any
                                     // problems. I'll do anything I can to
-                                    // help."
-    // A bent old man with a cane (SPRITE_OLD_MAN_WITH_CANE), in the old
-    // couple's house. He says Tolbi probably ignores small villages like
-    // Suhalla.
-    //
+                                    // help." A bent old man with a cane
+                                    // (SPRITE_OLD_MAN_WITH_CANE), in the old
+                                    // couple's house. He says Tolbi probably
+                                    // ignores small villages like Suhalla.
+                                    //
     ACTOR_OLD_MAN_IGNORED_BY_TOLBI, // After the audience he says "Do not
                                     // approach the large cyclones in the middle
-                                    // of the Suhalla."
-    // An old woman with white hair (SPRITE_OLD_WOMAN), in the old couple's
-    // house.
-    //
+                                    // of the Suhalla." An old woman with white
+                                    // hair (SPRITE_OLD_WOMAN), in the old
+                                    // couple's house.
+                                    //
     ACTOR_OLD_WOMAN, // She says "If you head east across Suhalla, Lalivero is
                      // so close you can see it across the Nol River..." After
                      // the audience she half remembers a saying about the death
@@ -103,9 +103,9 @@ typedef enum TIMBER_ROOMS_A_ACTOR_ID
                      // (scTimberRoomsATalkToInnkeeper).
     ACTOR_INN_WOMAN, // A woman at the inn, with red-brown hair in a white apron
                      // (SPRITE_WOMAN_IN_PINK_APRON), the sprite of Kalay's
-                     // innkeeper's wife.
-    // Travelers the sandstorms blew back, out of sight until the audience.
-    //
+                     // innkeeper's wife. Travelers the sandstorms blew back,
+                     // out of sight until the audience.
+                     //
     ACTOR_LIGHTHOUSE_WORKER,        // Two stocky strong men (SPRITE_STRONGMAN)
                                     // in the inn's east guest room. This one
                                     // says "We went into the Suhalla to go

@@ -171,7 +171,7 @@ void btPaletteMirrorBgColors(void)
 #define ULYSSES_FLAKE_ANIMATION 7
 
 // The particle the last flake flies by: the state's last.
-#define ULYSSES_FLAKE (state->particles[ARRAY_COUNT(state->particles) - 1])
+#define ULYSSES_FLAKE           (state->particles[ARRAY_COUNT(state->particles) - 1])
 
 // A tick event of Ulysses's end (btEffectRunUlysses adds and removes it): the
 // white flake flutters away from where the mage stood, its speed in depth
@@ -417,9 +417,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     REG_BG2PA    = Q_8_8(1);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
-    REG_BG1CNT   = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
-                 | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
+               | BLDCNT_TGT2_ALL;
+    REG_BG1CNT = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
     sySynch(1);
     blit = blits;
     btEffectBuildCanvasBlitters(0, blit);
@@ -534,9 +534,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 pictureIndex = flame->variant / 3;
                     Sint32 side         = i & 1;
-                    Uint8 *src = state->sheet
+                    Uint8 *src          = state->sheet
                                + BattleEffectEmberStreakPictures[pictureIndex];
-                    Uint8  width =
+                    Uint8 width =
                         BattleEffectEmberStreakPictureWidths[pictureIndex];
 
                     blit[side](
@@ -652,10 +652,10 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             }
             REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                         | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON;
-            REG_BG2X    = -(8 << 8);
-            REG_BG2Y    = -(BATTLE_VIEW_TOP << 8);
-            REG_BG2PA   = Q_8_8(0.8);
-            REG_BG2PD   = Q_8_8(1);
+            REG_BG2X  = -(8 << 8);
+            REG_BG2Y  = -(BATTLE_VIEW_TOP << 8);
+            REG_BG2PA = Q_8_8(0.8);
+            REG_BG2PD = Q_8_8(1);
             REG_BG2CNT =
                 BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
             REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -673,7 +673,7 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             REG_DISPCNT = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                         | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                         | DISPCNT_WIN1_ON;
-            spark       = (PARTICLE *)(state->sheet + ULYSSES_SPARKS);
+            spark = (PARTICLE *)(state->sheet + ULYSSES_SPARKS);
             for (i = 0; i != ULYSSES_STRIKES; i++)
             {
                 strike          = &state->particles[i];
@@ -757,9 +757,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                 if ((Uint32)strikeTick < ULYSSES_STRIKE_FLAME_TICKS)
                 {
                     Sint32 pictureIndex = (strikeTick / 6) % 6;
-                    Uint8 *src = state->sheet
+                    Uint8 *src          = state->sheet
                                + BattleEffectEmberStreakPictures[pictureIndex];
-                    Uint8  width =
+                    Uint8 width =
                         BattleEffectEmberStreakPictureWidths[pictureIndex];
 
                     blits[0](
@@ -780,8 +780,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     Sint32 pictureIndex =
                         ((strikeTick - ULYSSES_STRIKE_FLAKE_TICK) / 4)
                         % ULYSSES_FLAKE_PICTURES;
-                    Uint8 *src    = state->sheet + ULYSSES_PICTURES
-                                  + UlyssesPictures[pictureIndex];
+                    Uint8 *src = state->sheet + ULYSSES_PICTURES
+                               + UlyssesPictures[pictureIndex];
                     Sint32 x      = FIXEDtoINT(particle->x);
                     Uint8  width  = UlyssesPictureWidths[pictureIndex];
                     Sint32 left   = x - (width >> 1);
@@ -1059,9 +1059,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     && draw)
                 {
                     Sint32 pictureIndex = (particle->variant / 4) % 6;
-                    Uint8 *src = state->sheet
+                    Uint8 *src          = state->sheet
                                + BattleEffectEmberStreakPictures[pictureIndex];
-                    Uint8  width =
+                    Uint8 width =
                         BattleEffectEmberStreakPictureWidths[pictureIndex];
 
                     blits[0](
@@ -1108,8 +1108,8 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     sySynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
-    REG_DISPCNT  = EFFECT_DISPCNT;
+               | BLDCNT_TGT2_ALL;
+    REG_DISPCNT = EFFECT_DISPCNT;
     syCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     background->busy = 0;

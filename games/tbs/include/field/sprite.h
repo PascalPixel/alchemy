@@ -251,39 +251,40 @@ typedef enum ACTOR_ANIMATION
                                           // every party member's sprite sheet
                                           // maps this number to such a pose
                                           // (isaac.png to mia.png).
-    ANIM_LEADER_LEAN_BACK           = 22, // Leaning back, his head thrown back.
-    // The arrivals and leavings of the animated exits (EXIT_STYLE), each four
-    // ticks of the leader turning: an arrival grows from a small figure seen
-    // side-on to full size facing the player, a leaving turns from his back to
-    // side-on as he shrinks and is then hidden.
-    ANIM_LEADER_ARRIVE_ALTERNATE    = 23,
-    ANIM_LEADER_ARRIVE              = 24,
-    ANIM_LEADER_LEAVE_ALTERNATE     = 25,
-    ANIM_LEADER_LEAVE               = 26,
-    ANIM_LEADER_WALK_BACKWARDS      = 27, // ANIM_WALK's six pictures in reverse
-                                          // order, three ticks each, played as
-                                          // a log carries the leader across
-                                          // water or a torn leaf drops him. XXX
-                                          // (no evidence): what the player sees
-                                          // of it; render script reaches
-                                          // neither a torn leaf's fall (the
-                                          // second touch of one leaf) nor a
-                                          // ride on Crossbone Isle's floating
-                                          // logs.
-    ANIM_LEADER_ARMS_RAISED         = 28, // Both arms raised over his head.
-    ANIM_LEADER_TOSS                = 29, // Swinging an arm out to throw, as he
-                                          // tosses a coin or medal at Tolbi's
-                                          // spring.
-    ANIM_PARTY_RUN                  = 30, // ANIM_LEADER_RUN again, on every
-                                          // party member's sprite sheet: the
-                                          // shops run the chosen party member
-                                          // in place with it.
-    ANIM_LEADER_CROUCH              = 35, // Held in ANIM_LEADER_SPRING's
-                                          // crouch, knees bent, as after a lost
-                                          // match.
-    // Staggering, reeling back, then lying flat (isaac.png), as he collapses at
-    // the end of a Colosso match.
-    ANIM_LEADER_FALL                = 36
+    ANIM_LEADER_LEAN_BACK =
+        22,                               // Leaning back, his head thrown back.
+            // The arrivals and leavings of the animated exits (EXIT_STYLE),
+            // each four ticks of the leader turning: an arrival grows from a
+            // small figure seen side-on to full size facing the player, a
+            // leaving turns from his back to side-on as he shrinks and is then
+            // hidden.
+    ANIM_LEADER_ARRIVE_ALTERNATE = 23,
+    ANIM_LEADER_ARRIVE           = 24,
+    ANIM_LEADER_LEAVE_ALTERNATE  = 25,
+    ANIM_LEADER_LEAVE            = 26,
+    ANIM_LEADER_WALK_BACKWARDS   = 27, // ANIM_WALK's six pictures in reverse
+                                       // order, three ticks each, played as a
+                                       // log carries the leader across water or
+                                       // a torn leaf drops him. XXX (no
+                                       // evidence): what the player sees of it;
+                                       // render script reaches neither a torn
+                                       // leaf's fall (the second touch of one
+                                       // leaf) nor a ride on Crossbone Isle's
+                                       // floating logs.
+    ANIM_LEADER_ARMS_RAISED      = 28, // Both arms raised over his head.
+    ANIM_LEADER_TOSS             = 29, // Swinging an arm out to throw, as he
+                                       // tosses a coin or medal at Tolbi's
+                                       // spring.
+    ANIM_PARTY_RUN               = 30, // ANIM_LEADER_RUN again, on every
+                                       // party member's sprite sheet: the
+                                       // shops run the chosen party member
+                                       // in place with it.
+    ANIM_LEADER_CROUCH =
+        35,                            // Held in ANIM_LEADER_SPRING's crouch,
+                                       // knees bent, as after a lost match.
+            // Staggering, reeling back, then lying flat (isaac.png), as he
+            // collapses at the end of a Colosso match.
+    ANIM_LEADER_FALL = 36
 } ACTOR_ANIMATION;
 
 #endif

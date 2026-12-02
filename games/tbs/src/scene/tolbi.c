@@ -248,7 +248,7 @@ scTolbiKidStopForTarget(ACTOR *kid, ACTOR *target, Sint32 range, Sint32 force)
     {
         // The heading to the target, and the eight-way directions around it.
         Uint32 heading  = (Uint16)syAtan(target->z.fixed - kid->z.fixed,
-                                         target->x.fixed - kid->x.fixed);
+                                        target->x.fixed - kid->x.fixed);
         Uint32 farLeft  = FACING_SIXTEENTH(heading - 2 * FACING_STEP);
         Uint32 farRight = FACING_SIXTEENTH(heading + 2 * FACING_STEP);
         Uint32 left     = FACING_SIXTEENTH(heading - FACING_STEP);

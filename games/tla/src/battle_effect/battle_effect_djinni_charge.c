@@ -503,7 +503,7 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                          row != DJINNI_CHARGE_FIREBALL_RINGS;
                          angle += DJINNI_CHARGE_FIREBALL_RING_TURN, row++)
                     {
-                        Sint32 y = FIXEDtoINT(-syCos(angle)
+                        Sint32 y      = FIXEDtoINT(-syCos(angle)
                                               * DJINNI_CHARGE_FIREBALL_RADIUS);
                         Sint32 radius = FIXEDtoINT(
                             sySin(angle) * DJINNI_CHARGE_FIREBALL_RADIUS);

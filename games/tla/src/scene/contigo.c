@@ -146,10 +146,8 @@ typedef enum CONTIGO_DICE_HALL_ENTRANCE
 typedef enum CONTIGO_VILLAGE_ACTOR_ID
 {
     ACTOR_YOUNG_MAN_ON_THE_WIND_LEGEND =
-        ACTOR_FIRST_PLACED,            // "The Anemos blood in
-                                       // our veins often
-                                       // brings about
-                                       // strange..."
+        ACTOR_FIRST_PLACED,            // "The Anemos blood in our veins often
+                                       // brings about strange..."
     ACTOR_WOMAN_FORESEEING_THE_BEACON, // "The beacon within Jupiter Lighthouse
                                        // will soon be lit. I know this because
                                        // of a strange premonition I had three
@@ -2867,8 +2865,8 @@ void scContigoInitVillage(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case CONTIGO_FROM_WORLD_MAP              :
-            case CONTIGO_FROM_CONTIGO_SHOPS_SOUTH    :
+            case CONTIGO_FROM_WORLD_MAP:
+            case CONTIGO_FROM_CONTIGO_SHOPS_SOUTH:
             case CONTIGO_FROM_CONTIGO_SHOPS_SOUTHWEST:
             case CONTIGO_FROM_CONTIGO_LUCKY_DICE_SOUTHWEST:
                 syGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);

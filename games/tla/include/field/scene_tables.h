@@ -212,7 +212,7 @@ typedef enum MOVEMENT_TYPE
                                        // stretches for ever.
     MOVEMENT_TYPE_TAKE_LEADER_LAYER  = 9,  // MovementTypeTakeLeaderLayerScript.
     MOVEMENT_TYPE_IGNORE_RISES       = 10, // MovementTypeIgnoreRisesScript.
-    // MovementTypeClearSpriteFlagsScript.
+                                     // MovementTypeClearSpriteFlagsScript.
     MOVEMENT_TYPE_CLEAR_SPRITE_FLAGS = 11
 } MOVEMENT_TYPE;
 

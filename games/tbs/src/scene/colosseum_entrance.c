@@ -135,13 +135,10 @@ static void scColosseumEntranceInitContestants(void);
 typedef enum COLOSSEUM_ENTRANCE_ACTOR_ID
 {
     ACTOR_VILLAGER_PRELIMINARY_HEATS =
-        ACTOR_FIRST_PLACED,          // A young man with
-                                     // brown hair in a
-                                     // purple shirt who
-                                     // talks of the heats.
-                                     // "They're holding the
-                                     // preliminary Colosso
-                                     // heats right now."
+        ACTOR_FIRST_PLACED,          // A young man with brown hair in a purple
+                                     // shirt who talks of the heats. "They're
+                                     // holding the preliminary Colosso heats
+                                     // right now."
     ACTOR_WOMAN_CANNOT_GET_IN,       // A woman with fair hair who cannot get
                                      // into the packed colosseum. "Sigh... The
                                      // colosseum is packed with people. I'll
@@ -239,29 +236,26 @@ typedef enum COLOSSEUM_TRIAL_ACTOR_ID
     // Two of them take the
     // trials the party is
     // shown.
-    ACTOR_FAILING_WARRIOR     = ACTOR_FIRST_TRIAL_WARRIOR
-        + 2,                // The warrior the
-                            // party first watches,
-                            // of whom the
-                            // attendant then says
-                            // "That warrior failed
-                            // his trial, so he's
-                            // disqualified here."
-    ACTOR_CLEARING_WARRIOR, // The warrior the party
-                            // watches second, of
-                            // whom the attendant
-                            // then says "That
-                            // warrior cleared this
-                            // trial, but I doubt
-                            // he'll make the
-                            // finals."
-    ACTOR_FIRST_FLAG_BEARER = ACTOR_FIRST_PLACED
-        + 11,               // Two young men with fair hair
-                            // (SPRITE_YOUNG_MAN_WITH_FAIR_HAIR, drawn mirrored)
-                            // who judge the trial with flags. They raise a red
-                            // flag when the warrior fails and a white one when
-                            // he clears it (enum FLAG_BEARER_ANIMATION). No
-                            // text names them.
+    ACTOR_FAILING_WARRIOR =
+        ACTOR_FIRST_TRIAL_WARRIOR + 2, // The warrior the party first watches,
+                                       // of whom the attendant then says "That
+                                       // warrior failed his trial, so he's
+                                       // disqualified here."
+    ACTOR_CLEARING_WARRIOR,            // The warrior the party
+                                       // watches second, of
+                                       // whom the attendant
+                                       // then says "That
+                                       // warrior cleared this
+                                       // trial, but I doubt
+                                       // he'll make the
+                                       // finals."
+    ACTOR_FIRST_FLAG_BEARER =
+        ACTOR_FIRST_PLACED + 11,       // Two young men with fair hair
+                                 // (SPRITE_YOUNG_MAN_WITH_FAIR_HAIR, drawn
+                                 // mirrored) who judge the trial with flags.
+                                 // They raise a red flag when the warrior fails
+                                 // and a white one when he clears it (enum
+                                 // FLAG_BEARER_ANIMATION). No text names them.
     // A capped pillar (SPRITE_CAPPED_PILLAR) the clearing warrior heaves up and
     // drops.
     ACTOR_TRIAL_PILLAR = ACTOR_FIRST_PLACED + 13
@@ -418,10 +412,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             // exit or code enters by them, only the debug scene selector can.
             // The second takes the soldiers' table, as the arrivals of the
             // finals day do.
-            case COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM      :
-            case COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_EAST    :
-            case COLOSSEUM_FROM_COLOSSEUM_SATRAGE_MATCH_NORTH :
-            case COLOSSEUM_FROM_COLOSSEUM_ENTRANCE            :
+            case COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM:
+            case COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_EAST:
+            case COLOSSEUM_FROM_COLOSSEUM_SATRAGE_MATCH_NORTH:
+            case COLOSSEUM_FROM_COLOSSEUM_ENTRANCE:
             case COLOSSEUM_LONG_PASSAGE_FROM_WAITING_ROOM_EAST:
             case COLOSSEUM_LONG_PASSAGE_FROM_WAITING_ROOM_WEST:
                 table = ColosseumSoldiersActorPlacements;

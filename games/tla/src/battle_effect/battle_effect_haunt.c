@@ -227,11 +227,11 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
 
                     spin = frame * (TRIG_TURN / 128)
                          + i * (TRIG_TURN / ORBITING_SPIRALS);
-                    x    = (screen.x
-                            + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS))
-                         + offsetX;
-                    y    = screen.y
-                         + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
+                    x = (screen.x
+                         + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS))
+                      + offsetX;
+                    y = screen.y
+                      + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
                     half = frame / 16;
                     draw[half & 1](canvas,
                                    state->sheet

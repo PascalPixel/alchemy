@@ -58,15 +58,15 @@ void mnSelectionMenuCreate(void)
     Sint32                i;
     Uint16                clear = 0;
 
-    state              = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
-                                                 sizeof(SELECTION_MENU_STATE));
-    state->head        = NULL;
-    state->path        = NULL;
-    state->window      = NULL;
-    state->unread      = clear;
-    state->top         = clear;
+    state                 = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
+                                    sizeof(SELECTION_MENU_STATE));
+    state->head           = NULL;
+    state->path           = NULL;
+    state->window         = NULL;
+    state->unread         = clear;
+    state->top            = clear;
     // The first list starts from its first entry.
-    state->cursorIndex = SELECTION_CURSOR_RESET;
+    state->cursorIndex    = SELECTION_CURSOR_RESET;
     state->verticalScroll = SELECTION_ROW_HIDDEN;
     state->count          = clear;
     state->locked         = SELECTION_YES_NO_AT_BOTTOM;

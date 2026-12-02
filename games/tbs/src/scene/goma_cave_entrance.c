@@ -176,8 +176,8 @@ static void scGomaCaveEntrancePushWestPillar(void)
     sySoundPlay(SE_PUSH);
     // A metatile east from CUE_PUSH_WEST_PILLAR_EAST, west from
     // CUE_PUSH_WEST_PILLAR_WEST.
-    offsetX  = CUE_PUSH_WEST_PILLAR_EAST + CUE_PUSH_WEST_PILLAR_WEST
-             - state->stepCue * 2;
+    offsetX = CUE_PUSH_WEST_PILLAR_EAST + CUE_PUSH_WEST_PILLAR_WEST
+            - state->stepCue * 2;
     offsetX *= MAPGRID_METATILE_PIXELS;
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, offsetX, 0);
     fdActorSetDestinationOffset(ACTOR_WEST_PILLAR, offsetX, 0);

@@ -50,11 +50,11 @@ void fdSpriteSkipToStop(SPR *sprite)
                     continue;
                 case ANIMCMD_UNUSED_FIRST ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                               : continue;
-                default: spriteAnimation->pictureBase = command; continue;
-                case ANIMCMD_END :
-                case ANIMCMD_HOLD:
-                case ANIMCMD_JUMP:
-                case ANIMCMD_PLAY: break;
+                default                                          : spriteAnimation->pictureBase = command; continue;
+                case ANIMCMD_END                                 :
+                case ANIMCMD_HOLD                                :
+                case ANIMCMD_JUMP                                :
+                case ANIMCMD_PLAY                                : break;
             }
             break;
         }
@@ -138,7 +138,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                     sprite->count--;
                     picture = SPRITE_PICTURE_NONE;
                     goto select_direction;
-                case ANIMCMD_UNUSED_FIRST                    :
+                case ANIMCMD_UNUSED_FIRST:
                 case ANIMCMD_WAIT + 1 ... ANIMCMD_UNUSED_LAST: break;
                 default:
                     layer->pictureBase  = picture;

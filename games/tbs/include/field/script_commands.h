@@ -195,7 +195,7 @@ void          fdPsynergyDouseOnTarget(Sint32 unused);
 void          fdPsynergyDouse(void);
 void          fdEffectSpawnFallingParticles(void);
 void          fdPsynergySteerLiftedTarget(Sint32 targetId);
-struct ACTOR *
+struct ACTOR        *
 fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle);
 void   fdEffectSpawnRadialParticleRing(struct ACTOR *origin);
 void   fdEffectWanderAroundAnchor(struct ACTOR *actor);

@@ -12,21 +12,21 @@
 #include "field/effect_sprite.h"
 
 // The canvas: 64x64 pixels of 8 bits, in 8x8 tiles.
-#define CANVAS_WIDTH             64
-#define CANVAS_SPRITE_BYTES      4096
+#define CANVAS_WIDTH                         64
+#define CANVAS_SPRITE_BYTES                  4096
 
 // How the sprite is drawn.
-#define CANVAS_SPRITE_16_COLORS  1 // rebuilt each tick, in OBJ palette 14
-#define CANVAS_SPRITE_256_COLORS 2 // rebuilt each tick, in 256 colours
-#define CANVAS_SPRITE_KEPT       3 // drawn as the effect left it
+#define CANVAS_SPRITE_16_COLORS              1 // rebuilt each tick, in OBJ palette 14
+#define CANVAS_SPRITE_256_COLORS             2 // rebuilt each tick, in 256 colours
+#define CANVAS_SPRITE_KEPT                   3 // drawn as the effect left it
 
 // The OBJ palette a 16-colour canvas is drawn in. The effects that draw in 256
 // colours keep their own colours in it and the next, colours 224 to 255.
-#define CANVAS_PALETTE           14
+#define CANVAS_PALETTE                       14
 
 // What fdBattleEffectUploadCanvas does with the canvas in the next tick.
-#define CANVAS_UPLOAD_AND_CLEAR  1
-#define CANVAS_UPLOAD            2
+#define CANVAS_UPLOAD_AND_CLEAR              1
+#define CANVAS_UPLOAD                        2
 #define CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL   3
 #define CANVAS_UPLOAD_AND_DARKEN_TWO_LEVELS  4
 #define CANVAS_UPLOAD_AND_DARKEN_FOUR_LEVELS 5

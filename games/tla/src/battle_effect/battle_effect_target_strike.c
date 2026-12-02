@@ -287,14 +287,14 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     0);
     switch (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_COLOR))
     {
-        case STRIKE_COLOR_BLUE : resource = RESOURCE_BLUE_BEAM_SHEET; break;
-        case STRIKE_COLOR_LIME : resource = RESOURCE_LIME_PALETTE; break;
-        case STRIKE_COLOR_PINK : resource = RESOURCE_PINK_PALETTE; break;
-        case STRIKE_COLOR_EMBER: resource = RESOURCE_EMBER_STREAK_SHEET; break;
-        case STRIKE_COLOR_MARS : resource = RESOURCE_MARS_DJINN_SHEET; break;
+        case STRIKE_COLOR_BLUE     : resource = RESOURCE_BLUE_BEAM_SHEET; break;
+        case STRIKE_COLOR_LIME     : resource = RESOURCE_LIME_PALETTE; break;
+        case STRIKE_COLOR_PINK     : resource = RESOURCE_PINK_PALETTE; break;
+        case STRIKE_COLOR_EMBER    : resource = RESOURCE_EMBER_STREAK_SHEET; break;
+        case STRIKE_COLOR_MARS     : resource = RESOURCE_MARS_DJINN_SHEET; break;
         case STRIKE_COLOR_LIGHTNING:
-        default: resource = RESOURCE_LIGHTNING_BOLT_SHEET; break;
-        case STRIKE_COLOR_ORANGE: resource = RESOURCE_ORANGE_PALETTE_B; break;
+        default                    : resource = RESOURCE_LIGHTNING_BOLT_SHEET; break;
+        case STRIKE_COLOR_ORANGE   : resource = RESOURCE_ORANGE_PALETTE_B; break;
     }
     syWordsCopyEntry((void *)BG_PLTT,
                      syResourceGetTableEntry(resource),
@@ -409,8 +409,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     for (frame = 0; frame != TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_TICKS);
          frame++)
     {
-        Sint32 span   = TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_HITS)
-                      * TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_PICTURE_TICKS);
+        Sint32 span = TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_HITS)
+                    * TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_PICTURE_TICKS);
         Sint32 length = span * 4;
         Sint32 glint  = 0;
 
@@ -736,10 +736,10 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 y;
                 Uint32 flip;
 
-                x    = center.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
-                     - (BattleEffectGlintPictureWidths[image] / 2);
-                y    = center.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)
-                     - (BattleEffectGlintPictureHeights[image] / 2);
+                x = center.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
+                  - (BattleEffectGlintPictureWidths[image] / 2);
+                y = center.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)
+                  - (BattleEffectGlintPictureHeights[image] / 2);
                 flip = syRandom();
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                     TargetStrikeGlintDrawFlags[flip & 3]

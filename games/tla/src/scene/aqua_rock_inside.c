@@ -1548,7 +1548,7 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     sySynch(16);
     for (i = 2; i != ORBIT_HALF_TURN; i += 2)
     {
-        swirl = scFieldActorCreate(SPRITE_PARTICLE,
+        swirl                = scFieldActorCreate(SPRITE_PARTICLE,
                                    adept->x.fixed,
                                    adept->y.fixed + i * toFIXED(1) - toFIXED(8),
                                    adept->z.fixed);
@@ -2565,8 +2565,8 @@ void scAquaRockInsideDrawPillars(void)
                         column   = entry->column;
                         if ((Uint32)rise > PILLAR_COLUMN_PIECES - 1)
                             rise = PILLAR_COLUMN_PIECES - 1;
-                        rise              = rise * PILLAR_COLUMN_TILES
-                                          + SPOUT_KINDS * PILLAR_TOP_TILES;
+                        rise = rise * PILLAR_COLUMN_TILES
+                             + SPOUT_KINDS * PILLAR_TOP_TILES;
                         column[0]         = 0;
                         screenY          |= OBJ_X(x);
                         screenY          |= OBJ_SIZE_16X8 | OBJ_256_COLORS;
@@ -2642,11 +2642,11 @@ void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel)
                         if (kind != 0 && kind >= first
                             && kind < first + SPOUT_KINDS)
                         {
-                            spout->x    = FIELD_METATILE_ORIGIN((Uint16)column)
-                                        + originX + toFIXED(8);
-                            spout->z    = FIELD_METATILE_ORIGIN((Uint16)row)
-                                        + originZ + toFIXED(8);
-                            spout->base = baseLevel * toFIXED(8);
+                            spout->x = FIELD_METATILE_ORIGIN((Uint16)column)
+                                     + originX + toFIXED(8);
+                            spout->z = FIELD_METATILE_ORIGIN((Uint16)row)
+                                     + originZ + toFIXED(8);
+                            spout->base   = baseLevel * toFIXED(8);
                             spout->height = level * toFIXED(8);
                             spout->kind   = kind - first;
                             spout->pos    = 0;
@@ -2731,9 +2731,9 @@ void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
             {
                 Uint8 *ids = map->layers[MAPGRID_LAYER_GROUND].terrainIds;
                 Sint32 at  = FIELD_METATILE(entry->x)
-                           + FIELD_METATILE(entry->z) * MAPGRID_SIZE;
-                Sint32 v   = MAP_SHAPE_RAISED_ALONE;
-                ids[at]    = v;
+                          + FIELD_METATILE(entry->z) * MAPGRID_SIZE;
+                Sint32 v = MAP_SHAPE_RAISED_ALONE;
+                ids[at]  = v;
             }
             entry->height = height;
         }
@@ -2958,7 +2958,7 @@ void scVentPuff(Sint32 *pos, Sint32 base)
     if (actor != 0)
     {
         actor->bounce  = syCos(((Uint32)(syRandom() * (toFIXED(3) / 16)) >> 16)
-                               + (toFIXED(3) / 16));
+                              + (toFIXED(3) / 16));
         actor->gravity = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() << 1) + base;
         angle            = (Uint16)syRandom() - DEGtoANG(180);

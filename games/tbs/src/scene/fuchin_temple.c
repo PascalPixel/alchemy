@@ -110,8 +110,8 @@ enum
                                                     // south door.
     METATILE_BEHAVIOR_FUCHIN_TEMPLE_UNICORN_RING_JAR =
         101,                                        // Inside: the jar in
-                                                    // Nyunpa's hall,
-                                                    // metatile (12, 27).
+                                                    // Nyunpa's hall, metatile
+                                                    // (12, 27).
     METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR      = 2,   // Inside: the school's
                                                          // south door, out to
                                                          // Xian.

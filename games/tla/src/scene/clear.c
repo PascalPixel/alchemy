@@ -1465,16 +1465,16 @@ Sint32 scClearEnterPassword(void)
                     decodedLength = scClearDecodePassword(
                         ClearPasswordText, length, ClearDecodedPassword);
                     crcLength = decodedLength - PASSWORD_CRC_BYTES;
-                    check = scClearCalculatePasswordCrc16(crcLength,
+                    check     = scClearCalculatePasswordCrc16(crcLength,
                                                           ClearDecodedPassword);
 
-                    stage = PASSWORD_STAGE_ENTERING;
-                    box   = mnWindowCreate(CHECK_WINDOW_X,
-                                           12,
-                                           CHECK_WINDOW_WIDTH,
-                                           3,
-                                           WINDOW_FLAG_INSTANT);
-                    crc   = check;
+                    stage     = PASSWORD_STAGE_ENTERING;
+                    box       = mnWindowCreate(CHECK_WINDOW_X,
+                                         12,
+                                         CHECK_WINDOW_WIDTH,
+                                         3,
+                                         WINDOW_FLAG_INSTANT);
+                    crc       = check;
                     if (ClearDecodedPassword[crcLength] == (Uint16)crc >> 8
                         && ClearDecodedPassword[decodedLength - 1]
                                == (Uint16)crc % 256)

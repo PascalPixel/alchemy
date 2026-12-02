@@ -160,11 +160,11 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
         return;
     sprite    = cursor->anchor;
     ticksDone = ++cursor->elapsed;
-    cursorX = cursor->x
+    cursorX   = cursor->x
             + (cursor->targetX - (Sint16)cursor->x) * ticksDone / durationTicks;
     sprite->x            = cursorX;
     sprite->sprite.oam.x = cursorX;
-    cursorY = cursor->y
+    cursorY              = cursor->y
             + (cursor->targetY - (Sint16)cursor->y) * ticksDone / durationTicks;
     sprite->y            = cursorY;
     sprite->sprite.oam.y = cursorY;

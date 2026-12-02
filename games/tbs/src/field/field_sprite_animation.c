@@ -461,7 +461,7 @@ void fdActorSystemConfigure(Sint32 mode)
         sprites = syHeapSlotAllocate(HEAP_SLOT_SPRITES,
                                      ANIM_OBJECT_COUNT * sizeof(SPR));
         layers  = syHeapSlotAllocate(HEAP_SLOT_SPRITE_ANIMATIONS,
-                                     ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
+                                    ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
     // Load the sprites' basic colours, clear both pools, then load the shared
     // shadow (128 bytes: the two 8x8 tiles of a 16x8, 256-colour sprite) and
@@ -630,7 +630,7 @@ SPR *fdSpriteCreate(Sint32 id)
     *attribute++ = 0;
     *attribute++ = OBJ_SIZE_16X8 | OBJ_256_COLORS;
     *attribute   = (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
-                 | ANIM_OAM_FIELD_PRIORITY;
+               | ANIM_OAM_FIELD_PRIORITY;
 #endif
     // DEAD: a test of the call's result for -1 that does nothing either way;
     // the ROM keeps the -1 it builds after the call.

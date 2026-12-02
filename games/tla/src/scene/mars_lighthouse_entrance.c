@@ -1172,7 +1172,7 @@ void scMarsLighthouseEntranceStartHoleMask(void)
                       | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ                    \
                       | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1                  \
                       | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3;                 \
-        REG_WINOUT    = winout;                                                \
+        REG_WINOUT = winout;                                                   \
     } while (0)
 
 // Felix walks onto one of the purple holes on the upper floor of the dragon
@@ -2189,7 +2189,7 @@ void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry)
                       | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2
                       | WINOUT_WINOBJ_BG3;
 
-        REG_WINOUT    = winout;
+        REG_WINOUT = winout;
     }
     REG_DISPCNT  |= DISPCNT_OBJWIN_ON;
     table->shown  = 1;

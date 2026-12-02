@@ -40,7 +40,7 @@ struct BATTLE_EFFECT_PARM;
 // The flash picture for each three ticks at the end of a flash's life.
 #define FLASH_FADE_PICTURES        {5, 5, 4, 3, 2, 1}
 // The flips a glint may be drawn in: none, and mirrored each way and both.
-#define GLINT_FLIPS {0, COMPOSITE_FLIP_X, COMPOSITE_FLIP_Y, COMPOSITE_FLIP}
+#define GLINT_FLIPS                {0, COMPOSITE_FLIP_X, COMPOSITE_FLIP_Y, COMPOSITE_FLIP}
 // Where Condemn and Mortal Danger draw the reaper's seven pictures (enum
 // REAPER_SHEET_PICTURE, then RED_CRESCENT_PICTURE) as it sways: an x for each
 // casting side (BATTLE_EFFECT_SIDE), and a y.
@@ -1060,16 +1060,16 @@ Uint8  HailPictureHeights[]             = {8, 8, 8, 8};
 Uint16 HailPictures[]                   = {2308, 2372, 2436, 2500};
 // The blitter flags a crackle may take, chosen at random: clipped at the canvas
 // edges, and drawn as is, mirrored across, mirrored down or both.
-Uint8  GroundCrackleFlips[]   = {EFFECT_CLIP_BOUNDS,
-                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
-                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
-                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP};
+Uint8  GroundCrackleFlips[]             = {EFFECT_CLIP_BOUNDS,
+                                           EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                           EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
+                                           EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP};
 // The portal (picture 0), its white core (1 and 2) and its crackles (3 to 8) in
 // the portal sprite sheet: size, where each begins in the sprite sheet, and its
 // offset from the portal's corner.
-Uint8  GroundPortalWidths[]   = {24, 7, 7, 8, 6, 13, 10, 11, 7};
-Uint8  GroundPortalHeights[]  = {48, 13, 14, 24, 24, 17, 20, 14, 20};
-Uint16 GroundPortalPictures[] = {
+Uint8  GroundPortalWidths[]             = {24, 7, 7, 8, 6, 13, 10, 11, 7};
+Uint8  GroundPortalHeights[]            = {48, 13, 14, 24, 24, 17, 20, 14, 20};
+Uint16 GroundPortalPictures[]           = {
     0, 1152, 1243, 1341, 1533, 1677, 1898, 2098, 2252};
 Uint8 GroundPortalX[]          = {0, 9, 9, 11, 10, 0, 3, 13, 7};
 Uint8 GroundPortalY[]          = {0, 18, 18, 0, 24, 20, 5, 22, 26};

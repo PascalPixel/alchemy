@@ -198,9 +198,9 @@ const Uint8 TitlePromptBlendLevels[PROMPT_PULSE_TICKS] = {
 // Writes OAM entries i to i + 3: four sprites of `size` pixels, mirrored into
 // the four quarters of one picture at (x, y)
 #define MIRRORED_QUAD(i, size, shape, tile)                                    \
-    INTRO_OBJ(i).attr01       = OBJ_X(x + 4) | y | (shape)                     \
-                              | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT)            \
-                              | OBJ_256_COLORS;                                \
+    INTRO_OBJ(i).attr01 = OBJ_X(x + 4) | y | (shape)                           \
+                        | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT)                  \
+                        | OBJ_256_COLORS;                                      \
     INTRO_OBJ((i) + 1).attr01 = OBJ_X(x + 4 + (size)) | y | (shape)            \
                               | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT)            \
                               | OBJ_256_COLORS | OBJ_HFLIP;                    \
@@ -210,10 +210,10 @@ const Uint8 TitlePromptBlendLevels[PROMPT_PULSE_TICKS] = {
     INTRO_OBJ((i) + 3).attr01 = OBJ_X(x + 4 + (size)) | (Uint8)(y + (size))    \
                               | (shape) | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT)  \
                               | OBJ_256_COLORS | OBJ_HFLIP | OBJ_VFLIP;        \
-    INTRO_OBJ(i).attr2        = (tile);                                        \
-    INTRO_OBJ((i) + 1).attr2  = (tile);                                        \
-    INTRO_OBJ((i) + 2).attr2  = (tile);                                        \
-    INTRO_OBJ((i) + 3).attr2  = (tile)
+    INTRO_OBJ(i).attr2       = (tile);                                         \
+    INTRO_OBJ((i) + 1).attr2 = (tile);                                         \
+    INTRO_OBJ((i) + 2).attr2 = (tile);                                         \
+    INTRO_OBJ((i) + 3).attr2 = (tile)
 
 // Where the sun stands over the clouds, which it scrolls with.
 #define SUN_X 92
@@ -256,7 +256,7 @@ void mnTitleUpdateIntroSprites(void)
             INTRO_OBJ(spriteCount).attr01 = OBJ_X(x + 4) | y | OBJ_SIZE_32X32
                                           | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT)
                                           | OBJ_256_COLORS;
-            INTRO_OBJ(spriteCount).attr2  = FLARE_ORANGE_DISC_TILE;
+            INTRO_OBJ(spriteCount).attr2 = FLARE_ORANGE_DISC_TILE;
             spriteCount++;
             PLACE_ON_FLARE_LINE(4, FLARE_RING_RADIUS);
             MIRRORED_QUAD(spriteCount,
@@ -387,12 +387,12 @@ void mnTitleLoadIntroBackgrounds(void)
                    | BGCNT_SCREEN_BASE(INTRO_BACK_SCREEN);
         REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(INTRO_FRONT_SCREEN);
-        REG_WIN0H  = WIN_RANGE(0, DISPLAY_WIDTH);
-        REG_WIN0V  = WIN_RANGE(0, DISPLAY_HEIGHT - 1);
-        REG_WIN1H  = WIN_RANGE(0, DISPLAY_WIDTH);
-        REG_WIN1V  = WIN_RANGE(0, DISPLAY_HEIGHT - 1);
-        REG_WININ  = WININ_WIN0_BG1 | WININ_WIN0_BG2 | WININ_WIN0_OBJ
-                   | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ;
+        REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
+        REG_WIN0V = WIN_RANGE(0, DISPLAY_HEIGHT - 1);
+        REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
+        REG_WIN1V = WIN_RANGE(0, DISPLAY_HEIGHT - 1);
+        REG_WININ = WININ_WIN0_BG1 | WININ_WIN0_BG2 | WININ_WIN0_OBJ
+                  | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ;
         for (row = 0; row < 4; row++)
         {
             BgScrollWork[row].y = 0;
@@ -610,8 +610,8 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
             syCloseEvent(mnTitleUpdateIntroSprites);
             OamCopyEnabled = 1;
             sySynch(1);
-            REG_BG2CNT  = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
-                        | BGCNT_SCREEN_BASE(PICTURE_SCREEN);
+            REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
+                       | BGCNT_SCREEN_BASE(PICTURE_SCREEN);
             REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
             BgScrollWork[2].y = 0;
             resourceData      = syResourceGetTableEntry(RESOURCE_TITLE_SCREEN);
@@ -768,8 +768,8 @@ Sint32 mnTitleShowPublisherLogo(Sint32 fadeOut)
     syScreenFadeToBlack(1);
     syPrintClear();
     sySynch(1);
-    REG_BG2CNT        = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
-                      | BGCNT_SCREEN_BASE(PICTURE_SCREEN);
+    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(PICTURE_SCREEN);
     REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     result            = 0;
     BgScrollWork[2].y = result;
@@ -879,9 +879,9 @@ Sint32 mnTitleShowCamelotLogo(void)
     syScreenFadeToBlack(1);
     syPrintClear();
     sySynch(1);
-    REG_BG2CNT  = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                | BGCNT_SCREEN_BASE(PICTURE_SCREEN);
-    REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
+    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(PICTURE_SCREEN);
+    REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     BgScrollWork[2].y = result;
     resourceData      = syResourceGetTableEntry(resourceId);
     syDecompressTaggedLZ(resourceData, RamMapGridMetatileBuffer);
@@ -1099,9 +1099,9 @@ void mnTitlePaletteFadeBuildColors(Uint32  mode,
                 {
                     color   = *src++;
                     red     = ((color << BRIGHTNESS_RED_SHIFT)
-                               & (RED_BITS << BRIGHTNESS_RED_SHIFT));
+                           & (RED_BITS << BRIGHTNESS_RED_SHIFT));
                     green   = ((color << BRIGHTNESS_GREEN_SHIFT)
-                               & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
+                             & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
                     blue    = (color & BLUE_BITS);
                     color   = syIntegerDivide(red + green + blue, 7);
                     *dest++ = color;
@@ -1181,7 +1181,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  mode,
                     green = RGB_GREEN(color);
                     blue  = RGB_BLUE(color);
                     mean  = mnTitlePaletteFadeClampChannel((red + green + blue)
-                                                           / 3);
+                                                          / 3);
                     red   = (red >> 1) + mean;
                     green = (green >> 1) + mean;
                     blue  = (blue >> 1) + mean;
@@ -1241,9 +1241,9 @@ void mnTitlePaletteFadeBuildColors(Uint32  mode,
         {
             color   = *src++;
             red     = ((color << BRIGHTNESS_RED_SHIFT)
-                       & (RED_BITS << BRIGHTNESS_RED_SHIFT));
+                   & (RED_BITS << BRIGHTNESS_RED_SHIFT));
             green   = ((color << BRIGHTNESS_GREEN_SHIFT)
-                       & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
+                     & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
             blue    = (color & BLUE_BITS);
             color   = syIntegerDivide(red + green + blue, CUSTOM_TINT_DIVISOR);
             red     = color * tintRed;
@@ -1277,11 +1277,11 @@ void mnTitlePaletteFadeBuildColors(Uint32  mode,
                 syIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
                                 tintRed + tintGreen + tintBlue);
             blendedRed   = syMulFX(toFIXED((color * tintRed) >> 4),
-                                   (Sint32)toFIXED(tintRed) >> 4);
+                                 (Sint32)toFIXED(tintRed) >> 4);
             blendedGreen = syMulFX(toFIXED((color * tintGreen) >> 4),
                                    (Sint32)toFIXED(tintGreen) >> 4);
             blendedBlue  = syMulFX(toFIXED((color * tintBlue) >> 4),
-                                   (Sint32)toFIXED(tintBlue) >> 4);
+                                  (Sint32)toFIXED(tintBlue) >> 4);
             blendedRed =
                 mnTitlePaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedRed));
             blendedGreen = mnTitlePaletteFadeClampChannel(

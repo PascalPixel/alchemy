@@ -63,9 +63,9 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(0);
     btEffectConfigureEffectDisplay();
-    REG_BG2CNT    = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                  | BGCNT_SCREEN_BASE(7);
-    PLTT_BACKDROP = 0;
+    REG_BG2CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
+    PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
@@ -225,7 +225,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 angle = i * (TRIG_TURN / KIRIN_HOOP_MOTES);
                 Sint32 x     = FIXEDtoINT(sySin(angle) * ((scrolled + 4) * 2))
-                             + scrolled + 96;
+                         + scrolled + 96;
                 Sint32 y =
                     FIXEDtoINT(syCos(angle) * ((scrolled + 4) * 12)) + 64;
 
@@ -341,8 +341,8 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
 
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-        REG_BG2CNT   = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                     | BGCNT_SCREEN_BASE(7);
+        REG_BG2CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+                   | BGCNT_SCREEN_BASE(7);
         REG_BLDALPHA = EFFECT_BLEND_ADD;
 
         for (tick = 0; tick != KIRIN_CHARGE_TICKS; tick++)

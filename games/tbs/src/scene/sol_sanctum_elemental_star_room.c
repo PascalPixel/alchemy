@@ -180,9 +180,7 @@ typedef enum SOL_SANCTUM_ELEMENTAL_STAR_ROOM_METATILE_BEHAVIOR
                                                                     // (14,
                                                                     // 8).
     METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUMP_EAST =
-        10, // A pillar's edge to
-            // jump east from: (15,
-            // 21) and (45, 28).
+        10, // A pillar's edge to jump east from: (15, 21) and (45, 28).
     // The middle platform's south edge, to jump south from: (29, 22).
     METATILE_BEHAVIOR_SOL_SANCTUM_ELEMENTAL_STAR_ROOM_JUMP_SOUTH = 11
 } SOL_SANCTUM_ELEMENTAL_STAR_ROOM_METATILE_BEHAVIOR;

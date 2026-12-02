@@ -843,9 +843,8 @@ typedef enum YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION
     YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_LIE = 5, // Lying on his side on the
                                                  // ground.
     YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_LOOK_HIMSELF_OVER =
-        6,                                       // Standing with his
-                                                 // arms held out,
-                                                 // turning his head to
+        6,                                       // Standing with his arms held
+                                                 // out, turning his head to
                                                  // look himself over.
     YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_TIED_UP   = 7, // Sitting bound,
                                                        // squirming.

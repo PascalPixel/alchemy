@@ -441,7 +441,7 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     REG_BG2PA   = Q_8_8(0.5);
     REG_BG2X    = 0;
     REG_BLDCNT  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                | BLDCNT_TGT2_ALL;
+               | BLDCNT_TGT2_ALL;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     maxBlend = RamHeapSlots->ramCode;
     EFFECT_LOAD_BLITTER(
@@ -754,13 +754,15 @@ void btEffectRunOuterSpace(BATTLE_EFFECT_PARM *args)
 // Where each picture begins in FlameSheetB, in bytes.
 typedef enum FLAME_SHEET_B_PICTURE
 {
-    STARFIELD_FALL_FLAMES     = 0, // The six 32x32 flames, in a row
+    STARFIELD_FALL_FLAMES = 0, // The six 32x32 flames, in a row
     // The brightest 24x24 glow
-    STARFIELD_FALL_LARGE_GLOW = STARFIELD_FALL_FLAMES
+    STARFIELD_FALL_LARGE_GLOW =
+        STARFIELD_FALL_FLAMES
         + 6 * STARFIELD_FALL_FLAME_SIZE * STARFIELD_FALL_FLAME_SIZE
         + 2 * STARFIELD_FALL_LARGE_GLOW_SIZE * STARFIELD_FALL_LARGE_GLOW_SIZE,
     // The brightest 8x8 glow
-    STARFIELD_FALL_SMALL_GLOW = STARFIELD_FALL_LARGE_GLOW
+    STARFIELD_FALL_SMALL_GLOW =
+        STARFIELD_FALL_LARGE_GLOW
         + STARFIELD_FALL_LARGE_GLOW_SIZE * STARFIELD_FALL_LARGE_GLOW_SIZE
         + 2 * STARFIELD_FALL_SMALL_GLOW_SIZE * STARFIELD_FALL_SMALL_GLOW_SIZE
 } FLAME_SHEET_B_PICTURE;
@@ -895,7 +897,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         for (i = 0; i != 2; i++)
         {
             SPR *sprite       = fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON
-                                                   + i * SPRITE_SECOND_PART);
+                                             + i * SPRITE_SECOND_PART);
 
             state->sprites[i] = sprite;
             if (sprite != 0)
@@ -1126,7 +1128,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 angle   = (syRandom() & 0x7fff) + DEGtoANG(90);
 
                     flame->variant = 0;
-                    flame->x = INTtoFIXED(x + 96)
+                    flame->x       = INTtoFIXED(x + 96)
                              + sySin(angle) * 30 / toFIXED(1) * spriteScale;
                     flame->y = toFIXED(y)
                              - syCos(angle) * 30 / toFIXED(1) * spriteScale;
@@ -1232,7 +1234,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BG2Y     = -(BATTLE_VIEW_TOP << 8);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BG2CNT   = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7)
-                 | BGCNT_WRAP;
+               | BGCNT_WRAP;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw = RamHeapSlots->ramCode;
     btResourceLoadAndDecompress(RESOURCE_BLAST_SHEET, state->sheet, 1, 0);

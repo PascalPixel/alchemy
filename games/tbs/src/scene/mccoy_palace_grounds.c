@@ -105,10 +105,8 @@ enum
                                             // (scMcCoyPalaceGroundsOpenDoor),
                                             // until the scene is left.
     FLAG_GUARD_ASKED_WHERE_YOU_WERE =
-        FLAG_SCENE_TEMP(0x01),              // The east guard has
-                                            // scolded the party
-                                            // for keeping McCoy
-                                            // waiting.
+        FLAG_SCENE_TEMP(0x01),              // The east guard has scolded the
+                                            // party for keeping McCoy waiting.
     // Set by Bilibin (bilibin.c) while the guards have let the party in but it
     // has not yet entered the palace. The grounds are in another area than
     // Bilibin, so entering them clears it before the guard can read it.

@@ -521,7 +521,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
                                                     clear);
                             break;
-                        case MESSAGE_END     :
+                        case MESSAGE_END:
                         case MESSAGE_END_WAIT:
                         case MESSAGE_END_NOW : running = FALSE; break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
@@ -541,7 +541,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
                                                     clear);
                             break;
-                        case MESSAGE_TEXT_COLOR :
+                        case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
                         case MESSAGE_ACTOR_NAME : decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
@@ -631,10 +631,10 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                 {
                     switch (code)
                     {
-                        case MESSAGE_END        :
-                        case MESSAGE_END_WAIT   :
-                        case MESSAGE_END_NOW    : running = FALSE; break;
-                        case MESSAGE_TEXT_COLOR :
+                        case MESSAGE_END:
+                        case MESSAGE_END_WAIT:
+                        case MESSAGE_END_NOW : running = FALSE; break;
+                        case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT:
                         case MESSAGE_ARTICLE_CLASS:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
@@ -793,10 +793,10 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
                             articleForm = decode(&reader) - 1;
                             nameBytes   = (gmUnitGet(mnMessageArgumentLookup(
-                                               MESSAGE_ARGUMENT_ACTOR, clear)))
-                                              ->name;
-                            nameOutput  = name;
-                            j           = 0;
+                                             MESSAGE_ARGUMENT_ACTOR, clear)))
+                                            ->name;
+                            nameOutput = name;
+                            j          = 0;
                             do
                             {
                                 *nameOutput = *nameBytes;
@@ -960,7 +960,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             writePos = (writePos + 1) & TEXT_BUFFER_MASK;
 #        endif
                             break;
-                        case -1                : break;
+                        case -1: break;
                         case MESSAGE_PAGE_BREAK:
                         default:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
@@ -1125,8 +1125,8 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
                                                     clear);
                             break;
-                        case MESSAGE_END        :
-                        case MESSAGE_END_WAIT   :
+                        case MESSAGE_END:
+                        case MESSAGE_END_WAIT:
                         case MESSAGE_END_NOW    : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
@@ -1146,7 +1146,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
                                                     clear);
                             break;
-                        case MESSAGE_ACTOR_NAME: decode(&reader); break;
+                        case MESSAGE_ACTOR_NAME         : decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME: break;
                         case MESSAGE_PAGE_BREAK:
                             running = FALSE;
@@ -1205,9 +1205,9 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                 {
                     switch (code)
                     {
-                        case MESSAGE_END       :
-                        case MESSAGE_END_WAIT  :
-                        case MESSAGE_END_NOW   : running = FALSE; break;
+                        case MESSAGE_END:
+                        case MESSAGE_END_WAIT:
+                        case MESSAGE_END_NOW : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT:
                             TEXT_APPEND(entry, writePos, (Uint16)code);

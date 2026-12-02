@@ -78,13 +78,13 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     drawnFirstEntry = -1;
     drawnRow        = -1;
     cursorHandle    = syVRAMCacheAllocateEntry(128);
-    msgWindow = mnWindowCreate(0,
+    msgWindow       = mnWindowCreate(0,
                                5,
                                30,
                                4,
                                WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
                                    | WINDOW_FLAG_BORDERED_CANVAS);
-    iconCount = 0;
+    iconCount       = 0;
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
     window =
         mnWindowCreate(15, 9, 15, BATTLE_LIST_ROWS * 2 + 1, MENU_WINDOW_FLAGS);

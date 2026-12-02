@@ -239,12 +239,10 @@ typedef enum MOGALL_FOREST_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_MOGALL_FOREST_LOG = 20, // Under each log the party pushes
                                               // by walking into it.
     METATILE_BEHAVIOR_MOGALL_FOREST_BESIDE_LONE_STUMP =
-        22,                                   // Beside the lone
-                                              // stump on the island
-                                              // between the two log
-                                              // bridges, metatiles
-                                              // (12, 22) and (12,
-                                              // 23).
+        22,                                   // Beside the lone stump on the
+                                              // island between the two log
+                                              // bridges, metatiles (12, 22) and
+                                              // (12, 23).
     METATILE_BEHAVIOR_MOGALL_FOREST_BELOW_LONE_STUMP = 23, // At the top of the
                                                            // south log bridge
                                                            // below the lone
@@ -1491,8 +1489,8 @@ Sint32 scInit(void)
         entrance = MainRoutineStateWork.entrance;
         switch (entrance)
         {
-            case MOGALL_FOREST_SIGN_FROM_WORLD_MAP                     :
-            case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST :
+            case MOGALL_FOREST_SIGN_FROM_WORLD_MAP:
+            case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_WEST:
             case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH:
             case MOGALL_FOREST_SIGN_ENTRANCE_FROM_SOUTHWEST_CLEARING:
                 if (fdScriptGetFlag(FLAG_MOGALL_FOREST_FIRST_APE_SEEN) == 0)
@@ -1539,7 +1537,7 @@ Sint32 scInit(void)
                 fdActorSetPos(ACTOR_FIRST_AREA_NORTH_APE, 136, 116);
                 break;
 
-            case MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING     :
+            case MOGALL_FOREST_SIGN_RIVER_FROM_SOUTHWEST_CLEARING:
             case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_SIDE_PATHS_EAST:
             case MOGALL_FOREST_SIGN_FROM_MOGALL_FOREST_QUARTZ:
                 actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1587,8 +1585,8 @@ Sint32 scInit(void)
         switch (entrance)
         {
             case MOGALL_FOREST_QUARTZ_FROM_MOGALL_FOREST_SIDE_PATHS_NORTH:
-            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING     :
-            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND                   :
+            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHWEST_CLEARING:
+            case MOGALL_FOREST_QUARTZ_STUMPS_FROM_POND:
             case MOGALL_FOREST_QUARTZ_STUMPS_FROM_NORTHEAST_CLEARING:
                 if (gmFlagGet(FLAG_MOGALL_FOREST_SECOND_AREA_WEST_APE_OUT) == 0)
                 {
@@ -1671,8 +1669,8 @@ Sint32 scInit(void)
         switch (entrance)
         {
             case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_WEST:
-            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST                 :
-            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING    :
+            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_CHEST:
+            case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_NORTHWEST_CLEARING:
             case MOGALL_FOREST_KILLER_APE_STUMPS_FROM_RIVER:
                 sySynch(1);
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT)
@@ -1724,8 +1722,8 @@ Sint32 scInit(void)
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_LOG);
                 break;
 
-            case MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS                  :
-            case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST :
+            case MOGALL_FOREST_KILLER_APE_RIVER_FROM_STUMPS:
+            case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_EAST:
             case MOGALL_FOREST_KILLER_APE_FROM_MOGALL_FOREST_SIDE_PATHS_SOUTH:
             case MOGALL_FOREST_KILLER_APE_RIVER_FROM_BRIDGES:
                 // XXX (no evidence): what these two crates are for; they are

@@ -123,7 +123,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                 case ANIMCMD_WAIT:
                     layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP;
                     break;
-                case ANIMCMD_HOLD: layer->scriptOffset -= 2; goto show_picture;
+                case ANIMCMD_HOLD    : layer->scriptOffset -= 2; goto show_picture;
                 case ANIMCMD_SET_KIND: layer->kind = operand; break;
                 case ANIMCMD_BLANK:
                     layer->pictureBase = SPRITE_PICTURE_NONE;
@@ -138,7 +138,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                     // count, as if the last had ended.
                     sprite->count--;
                     goto select_direction;
-                case ANIMCMD_HOLD + 1 ... ANIMCMD_WAIT - 1   :
+                case ANIMCMD_HOLD + 1 ... ANIMCMD_WAIT - 1:
                 case ANIMCMD_WAIT + 1 ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                           : break;
                 default:

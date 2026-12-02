@@ -34,7 +34,7 @@ typedef struct MESH_VERTEX
 #define JAGGED_STREAK_HEIGHT             128
 #define BOLT_TEXTURE_WIDTH               32
 #define BOLT_TEXTURE_HEIGHT              128
-#define CATASTROPHE_BOLT_TEXTURES (CATASTROPHE_SWEEP_PICTURES + GLINT_SET_BYTES)
+#define CATASTROPHE_BOLT_TEXTURES        (CATASTROPHE_SWEEP_PICTURES + GLINT_SET_BYTES)
 #define CATASTROPHE_BOLT_TEXTURE_COUNT   4
 
 // Catastrophe's sprites, all 32x32: the chained demon (ChainedDemonTiles), its
@@ -761,7 +761,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     if (j == 0)
                     {
                         src   = (Uint16 *)(state->sheet
-                                           + CATASTROPHE_SAVED_OBJ_PALETTE + 2);
+                                         + CATASTROPHE_SAVED_OBJ_PALETTE + 2);
                         count = CATASTROPHE_SAVED_OBJ_COLORS;
                         dest  = (Uint16 *)&OBJ_PLTT_COLOR(0, 1);
                     }
@@ -1100,8 +1100,8 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                                     particle->x * (toFIXED(1) / 8) + half;
                                 fragment->y = particle->y * (toFIXED(1) / 8)
                                             + cameraZ + sway;
-                                angle       = syRandom();
-                                speed       = (syRandom() & 255) + 127;
+                                angle               = syRandom();
+                                speed               = (syRandom() & 255) + 127;
                                 fragment->velocityX = sySin(angle) * speed >> 6;
                                 fragment->velocityY = syCos(angle) * speed >> 6;
                                 fragment->variant   = (syRandom() & 7) + 16;
@@ -1639,7 +1639,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
 
                             x -= BattleEffectGlintPictureWidths[glint] >> 1;
                             y  = top + (FIXEDtoINT(syCos(angle) * radius) >> 1)
-                               - (BattleEffectGlintPictureHeights[glint] >> 1);
+                              - (BattleEffectGlintPictureHeights[glint] >> 1);
                             flip = syRandom();
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                 CatastropheGlintFlips[flip & 3]

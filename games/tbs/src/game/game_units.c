@@ -399,8 +399,8 @@ void gmUnitCalculate(Sint32 unitId)
     // Then the battle's changes apply: the Attack, Defense and Agility stages,
     // a summon's boost to each element's power (10, 30, 60 or 100 points for a
     // boost of 1 to 4), and the Resistance stage.
-    stats->attack  = stats->attack * (unit->attackStage + STAT_STAGE_EIGHTHS)
-                   / STAT_STAGE_EIGHTHS;
+    stats->attack = stats->attack * (unit->attackStage + STAT_STAGE_EIGHTHS)
+                  / STAT_STAGE_EIGHTHS;
     stats->defense = stats->defense * (unit->defenseStage + STAT_STAGE_EIGHTHS)
                    / STAT_STAGE_EIGHTHS;
     stats->agility = stats->agility * (unit->agilityStage + STAT_STAGE_EIGHTHS)

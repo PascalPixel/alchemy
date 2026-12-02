@@ -73,9 +73,9 @@ void fdEffectSpawnScaledArcActors(ACTOR *watched)
     for (arcIndex = 0; arcIndex <= 1; arcIndex++)
     {
         arc            = fdActorCreateStub(SPRITE_GOLDEN_RINGS,
-                                           watched->x.fixed,
-                                           watched->y.fixed,
-                                           watched->z.fixed);
+                                watched->x.fixed,
+                                watched->y.fixed,
+                                watched->z.fixed);
         arcs[arcIndex] = arc;
         if (arc == 0)
             continue;

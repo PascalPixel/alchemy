@@ -203,11 +203,11 @@ extern const Uint8                NewGameSceneStateTable[4][5];
 // flags it copies, and the chance of each of its Djinn being handed out when
 // the player transfers none (experience_table.c).
 extern const Uint16               DataTransferFlags[TRANSFERRED_FLAG_COUNT];
-extern const Sint16 DataTransferDjinnChances[ELEMENT_COUNT]
+extern const Sint16               DataTransferDjinnChances[ELEMENT_COUNT]
                                             [TRANSFERRED_DJINN_PER_ELEMENT];
 // Moves Djinn between the party members until each holds within one of the
 // others.
-void                gmPartyBalanceDjinn(void);
+void gmPartyBalanceDjinn(void);
 
 // Where InventorySnapshot's spare space begins, past the party's equipment
 // gmInventorySnapshotSave keeps and the Trial Road's state: the scenes keep

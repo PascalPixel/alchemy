@@ -56,8 +56,8 @@ void scGeyserUpdate(void)
             if (++entry->timer >= entry->period)
                 entry->timer = 0;
         }
-        index          = FIELD_METATILE(actor->x.fixed)
-                       + FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
+        index = FIELD_METATILE(actor->x.fixed)
+              + FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
         terrain[index] = (Uint8)state->firstTerrain + i;
         *collision     = ((actor->y.part[0].integer + entry->height) / 8) << 8;
         metatile       = &metatiles[index];

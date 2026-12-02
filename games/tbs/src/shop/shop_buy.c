@@ -161,7 +161,7 @@ choose_item:
             redraw         = FALSE;
             selectionIndex = (selectionIndex + shop->partyMemberCount)
                            % shop->partyMemberCount;
-            unitId         = shop->partyMemberIds[selectionIndex];
+            unitId = shop->partyMemberIds[selectionIndex];
             mnCursorPlace(partyWindow, selectionIndex * 24 - 12, 0);
             shop->cursorMoveTicks = 3;
             mnShopDrawParty(partyWindow, selectionIndex, shop->selectedItem);

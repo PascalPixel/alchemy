@@ -67,7 +67,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_TAINT                   = 32,
     BATTLE_EFFECT_DELUDE                  = 33,
     BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34, // No ability uses it.
-    // No ability uses it.
+                                                // No ability uses it.
     BATTLE_EFFECT_UNUSED_HEARTRENDER      = 35,
     BATTLE_EFFECT_PARALYZE                = 36,
     BATTLE_EFFECT_SLEEP                   = 37,
@@ -80,7 +80,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_REGENERATE              = 44,
     BATTLE_EFFECT_REFLECT                 = 45,
     BATTLE_EFFECT_UNUSED_IMPACT           = 46, // No ability uses it.
-    // No ability uses it.
+                                                // No ability uses it.
     BATTLE_EFFECT_UNUSED_IMPAIR           = 47,
     BATTLE_EFFECT_DRAGON_CLOUD            = 49,
     BATTLE_EFFECT_DEMON_NIGHT             = 50,

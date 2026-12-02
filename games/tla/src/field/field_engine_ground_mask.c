@@ -163,9 +163,9 @@ void fdBlankOverlayDrawMarks(void)
         VramCacheEntries[VRAM_CACHE_ENTRY_GROUND_MASK].offset / TILE_SIZE_4BPP;
     metatiles = map->layers[2].metatiles;
     right     = metatiles + (x + 8) / MAPGRID_METATILE_PIXELS
-              + (row / MAPGRID_METATILE_PIXELS - 2) * MAPGRID_SIZE;
-    left      = metatiles + (x - 8) / MAPGRID_METATILE_PIXELS
-              + (row / MAPGRID_METATILE_PIXELS - 2) * MAPGRID_SIZE;
+          + (row / MAPGRID_METATILE_PIXELS - 2) * MAPGRID_SIZE;
+    left = metatiles + (x - 8) / MAPGRID_METATILE_PIXELS
+         + (row / MAPGRID_METATILE_PIXELS - 2) * MAPGRID_SIZE;
     if ((right->attributeB & METATILE_BLANK_OVERLAY)
         || (left->attributeB & METATILE_BLANK_OVERLAY))
     {
@@ -180,8 +180,8 @@ void fdBlankOverlayDrawMarks(void)
     }
     right = metatiles + (x + 8) / MAPGRID_METATILE_PIXELS
           + (row / MAPGRID_METATILE_PIXELS - 1) * MAPGRID_SIZE;
-    left  = metatiles + (x - 8) / MAPGRID_METATILE_PIXELS
-          + (row / MAPGRID_METATILE_PIXELS - 1) * MAPGRID_SIZE;
+    left = metatiles + (x - 8) / MAPGRID_METATILE_PIXELS
+         + (row / MAPGRID_METATILE_PIXELS - 1) * MAPGRID_SIZE;
     if ((right->attributeB & METATILE_BLANK_OVERLAY)
         || (left->attributeB & METATILE_BLANK_OVERLAY))
     {

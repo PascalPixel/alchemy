@@ -219,7 +219,7 @@ void fdActorSystemProjectSprites(void)
     // target in whole pixels; each sprite's facing is drawn relative to it, so
     // a sprite keeps its world heading as the camera turns.
     angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x),
-                                  FIXEDtoINT(eye->z - target->z));
+                           FIXEDtoINT(eye->z - target->z));
     system->used = 0;
     syInitMatrix();
     // Under the fixed view matrix every sprite also faces an eighth of a turn

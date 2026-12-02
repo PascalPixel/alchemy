@@ -477,9 +477,9 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
         && (phase = MarsLighthouseAerieBeaconFlameTick & 15) == 0)
     {
         actor  = scFieldActorCreate(SPRITE_PARTICLE,
-                                    anchor->x.fixed + toFIXED(8),
-                                    anchor->y.fixed + offset + toFIXED(8),
-                                    anchor->z.fixed);
+                                   anchor->x.fixed + toFIXED(8),
+                                   anchor->y.fixed + offset + toFIXED(8),
+                                   anchor->z.fixed);
         offset = INTtoFIXED(offset / toFIXED(6));
         if (actor != NULL)
         {
@@ -493,7 +493,7 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
             actor->update       = scMarsLighthouseAerieSwingBeaconFlame;
             actor->watchedActor = (union FIELD_OBJECT *)anchor;
             actor->speedLimit   = FIXEDtoINT(sySin((offset & 0xfffff) >> 4)
-                                             * BEACON_FLAME_SWING_SPREAD);
+                                           * BEACON_FLAME_SWING_SPREAD);
             sprite->flags       = 0;
             sprite->priority    = ((FIELD_SPR *)anchor->sprite)->priority;
         }
@@ -2239,9 +2239,9 @@ void          scMarsLighthouseAerieLightBeacon(void)
     gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_MARS_STAR);
     anchor = fdActorGet(ACTOR_FELIX);
     star   = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
-                                anchor->x.fixed,
-                                anchor->y.fixed + toFIXED(8),
-                                anchor->z.fixed);
+                              anchor->x.fixed,
+                              anchor->y.fixed + toFIXED(8),
+                              anchor->z.fixed);
     if (star != NULL)
     {
         sprite                   = (MARS_LIGHTHOUSE_AERIE_SPR *)star->sprite;

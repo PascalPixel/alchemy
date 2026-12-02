@@ -222,7 +222,7 @@ typedef struct BATTLE_STATE
                                                          // background's id.
     Uint8             unusedAfterBg[4];                  // No code names it.
     Uint16            highlightStep;                     // Index into
-                                     // BattleHighlightBlendRamp.
+                          // BattleHighlightBlendRamp.
     Uint16            highlightMode;            // Nonzero while the units are
                                                 // highlighted.
     Uint8             paddingAfterHighlight[2]; // Up to the word actionRun

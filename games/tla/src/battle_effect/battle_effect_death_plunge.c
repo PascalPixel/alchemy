@@ -168,7 +168,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != DEATH_PLUNGE_RING_FLASHES; i++)
                 {
                     Sint32 angle = i * (TRIG_TURN / DEATH_PLUNGE_RING_FLASHES);
-                    Sint32 rx = screen.x
+                    Sint32 rx    = screen.x
                               + (FIXEDtoINT(sySin(angle) * (frame - 46) * 2));
                     Sint32 ry = (FIXEDtoINT(syCos(angle) * (frame - 46) * 2))
                               - frame + 100;
@@ -233,9 +233,9 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             model    = btRenderAllocateModelList(1);
             if (frame >= DEATH_PLUNGE_BURST_TICK)
             {
-                FIXED  scale = ((frame - DEATH_PLUNGE_BURST_TICK)
-                                << DEATH_LEAP_RING_GROWTH_SHIFT)
-                             + toFIXED(1) / 4;
+                FIXED scale = ((frame - DEATH_PLUNGE_BURST_TICK)
+                               << DEATH_LEAP_RING_GROWTH_SHIFT)
+                            + toFIXED(1) / 4;
                 Sint32 shade = 0;
 
                 if (frame >= DEATH_PLUNGE_LAND_TICK)

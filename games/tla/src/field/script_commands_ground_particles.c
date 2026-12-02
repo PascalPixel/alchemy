@@ -198,7 +198,7 @@ void fdMotesUpdate(void)
             // it further.
             firstJitterDraw  = syRandom();
             secondJitterDraw = syRandom();
-            x = FIXEDtoINT(mote->posX - cameraX)
+            x                = FIXEDtoINT(mote->posX - cameraX)
               + (((firstJitterDraw & 1) + (secondJitterDraw & 1)) >> 1) - 1;
             y = FIXEDtoINT(mote->posZ - mote->posY - cameraZ) - (Uint16)age;
             if (x >= -16 && x < DISPLAY_WIDTH && y >= -32 && y < DISPLAY_HEIGHT)

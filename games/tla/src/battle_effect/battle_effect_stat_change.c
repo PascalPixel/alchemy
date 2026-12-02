@@ -642,8 +642,8 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                          7,
                                          lowerFlags,
                                          BLITTER_MAX);
-                    wisp    = state->sheet + picture * PICTURE_BYTES(WISP)
-                            + STAT_BOOST_PICTURE;
+                    wisp = state->sheet + picture * PICTURE_BYTES(WISP)
+                         + STAT_BOOST_PICTURE;
                     draw[1] = RamHeapSlots->ramCodePaired;
                     draw[0](canvas,
                             wisp,

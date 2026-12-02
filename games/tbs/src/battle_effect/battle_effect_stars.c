@@ -1,9 +1,9 @@
 // Astral Blast and Shining Star. Part of battle_effect.c.
 
-#define SHINING_STAR_TICKS      128 // ticks of Shining Star
-#define ASTRAL_BLAST_TICKS      60  // ticks of Astral Blast
-#define ASTRAL_BLAST_STARS      3
-#define SHINING_STARS           8
+#define SHINING_STAR_TICKS         128 // ticks of Shining Star
+#define ASTRAL_BLAST_TICKS         60  // ticks of Astral Blast
+#define ASTRAL_BLAST_STARS         3
+#define SHINING_STARS              8
 
 // Astral Blast flies three five-pointed stars at the target; Shining Star drops
 // eight that bounce near it. Each outline's corners are projected onto the
@@ -11,11 +11,11 @@
 
 // A star outline's corners, its five points and the five between, and the turn
 // from one to the next, a tenth of a turn rounded up.
-#define STAR_CORNERS            10
-#define STAR_CORNER_ANGLE       ((TRIG_TURN + STAR_CORNERS - 1) / STAR_CORNERS)
+#define STAR_CORNERS               10
+#define STAR_CORNER_ANGLE          ((TRIG_TURN + STAR_CORNERS - 1) / STAR_CORNERS)
 
 // How fast the camera swings round, slowing from tick 40 to a stop.
-#define ASTRAL_BLAST_TURN_SPEED 128
+#define ASTRAL_BLAST_TURN_SPEED    128
 // A new star leaves every 12 ticks, spinning a 64th of a turn a tick.
 #define ASTRAL_BLAST_STAR_INTERVAL 12
 #define ASTRAL_BLAST_SPIN          (TRIG_TURN / 64)

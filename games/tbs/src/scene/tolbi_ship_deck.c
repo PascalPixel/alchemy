@@ -208,52 +208,48 @@ typedef enum TOLBI_SHIP_DECK_ACTOR_ID
     // Four oars, with the same sprite as the others, that keep the strokes of
     // TolbiShipDeckRowerStrokes.
     //
-    ACTOR_FIRST_STROKE_OAR = ACTOR_FIRST_PLACED, // There is one for each
-                                                 // OAR_STROKE, from the still
-                                                 // oar to the fastest, drawn
-                                                 // under the deck. Each oar at
-                                                 // the sides copies the
-                                                 // pictures of its seat's
-                                                 // stroke
-                                                 // (scTolbiShipDeckSwingOar).
-                                                 // At rest the first stands in
-                                                 // for the first oar.
-    // The eight oars at the ship's sides (SPRITE_OAR).
-    //
-    ACTOR_FIRST_OAR        = ACTOR_FIRST_STROKE_OAR + 4, // There are four at x
-                                                         // 132, then four at x
-                                                         // 300, which are drawn
-                                                         // mirrored. They stand
-                                                         // out from the hull
-                                                         // while the ship is
-                                                         // rowed.
+    ACTOR_FIRST_STROKE_OAR =
+        ACTOR_FIRST_PLACED, // There is one for each OAR_STROKE, from the still
+                            // oar to the fastest, drawn under the deck. Each
+                            // oar at the sides copies the pictures of its
+                            // seat's stroke (scTolbiShipDeckSwingOar). At rest
+                            // the first stands in for the first oar. The eight
+                            // oars at the ship's sides (SPRITE_OAR).
+                            //
+    ACTOR_FIRST_OAR = ACTOR_FIRST_STROKE_OAR + 4, // There are four at x 132,
+                                                  // then four at x 300, which
+                                                  // are drawn mirrored. They
+                                                  // stand out from the hull
+                                                  // while the ship is rowed.
 
-    ACTOR_KALAY_CREWMAN    = ACTOR_FIRST_OAR
-        + 8,                                             // At Kalay:
-             // TolbiShipDeckActorPlacements,
-             // then
-             // TolbiShipDeckActorPlacementsWaiting.
-             // The crewman, a man in a blue
-             // bandana
-             // (SPRITE_MAN_IN_BLUE_BANDANA),
-             // who hid the captain's anchor
-             // charm on the mast and denies
-             // everything.
-    // One of the crew, a man in a yellow bandana
-    // (SPRITE_MAN_IN_YELLOW_BANDANA), who answers the tour guide beside him.
-    //
+    ACTOR_KALAY_CREWMAN =
+        ACTOR_FIRST_OAR + 8,                      // At Kalay:
+                             // TolbiShipDeckActorPlacements,
+                             // then
+                             // TolbiShipDeckActorPlacementsWaiting.
+                             // The crewman, a man in a blue
+                             // bandana
+                             // (SPRITE_MAN_IN_BLUE_BANDANA),
+                             // who hid the captain's anchor
+                             // charm on the mast and denies
+                             // everything.
+                             // One of the crew, a man in a yellow bandana
+                             // (SPRITE_MAN_IN_YELLOW_BANDANA), who answers the
+                             // tour guide beside him.
+                             //
     ACTOR_KALAY_CREW_MEMBER, // When the ship leaves he calls "Preparations...
                              // Ready!" (MsgTolbiShipPreparationsReady).
     ACTOR_KALAY_CAPTAIN,     // The captain, an old man with a white beard in
                              // green (SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN).
-    ACTOR_KALAY_KAJA,        // Kaja, a bald man with a beard (SPRITE_KAJA).
-    // The tour group's guide, a man carrying a pack
-    // (SPRITE_MAN_CARRYING_A_PACK) as on the Tolbi Docks.
-    //
+    ACTOR_KALAY_KAJA,        // Kaja, a bald man with a beard (SPRITE_KAJA). The
+                             // tour group's guide, a man carrying a pack
+                      // (SPRITE_MAN_CARRYING_A_PACK) as on the Tolbi Docks.
+                      //
     ACTOR_KALAY_TOUR_GUIDE, // Mind Read hears "I just hope we don't have to
-                            // refund their money at the end of the trip."
-    // Three of the tour group's passengers, named by what they say first.
-    //
+                            // refund their money at the end of the trip." Three
+                            // of the tour group's passengers, named by what
+                            // they say first.
+                            //
     ACTOR_KALAY_PASSENGER_WAITING_LONG,   // This one is a chef (SPRITE_CHEF).
     ACTOR_KALAY_PASSENGER_SEEING_COLOSSO, // A young woman in green
                                           // (SPRITE_YOUNG_WOMAN_IN_GREEN).
@@ -268,60 +264,68 @@ typedef enum TOLBI_SHIP_DECK_ACTOR_ID
                                           // (SPRITE_YOUNG_MAN_WITH_RED_HAIR).
     ACTOR_SEA_SEAN,                       // Sean, a young man with blue hair
                                           // (SPRITE_YOUNG_MAN_WITH_BLUE_HAIR).
-    // With ACTOR_KALAY_CREW_MEMBER's sprite.
-    //
+                    // With ACTOR_KALAY_CREW_MEMBER's sprite.
+                    //
     ACTOR_SEA_CREW_MEMBER, // At anchor, Mind Read hears "I want to be a sailor
                            // like Kaja". On later departures he calls
-                           // "Preparations... Ready!"
-    // The first attack's three monsters, all of one sprite.
-    //
+                           // "Preparations... Ready!" The first attack's three
+                           // monsters, all of one sprite.
+                           //
     ACTOR_SEA_FIRST_ATTACK_MONSTER, // They belong to
                                     // TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_MONSTERS_BOARD
                                     // (TolbiShipDeckMonstersBoardActorPlacements).
                                     // They leap aboard and go below by the
                                     // carved door at the north end, where
                                     // ShipRoomsFirstAttackMonsters places them.
-    // Four monsters of one sprite that hover by the deck.
-    //
-    ACTOR_SEA_FIRST_HOVERING_MONSTER = ACTOR_SEA_CREW_MEMBER
+                                    // Four monsters of one sprite that hover by
+                                    // the deck.
+                                    //
+    ACTOR_SEA_FIRST_HOVERING_MONSTER =
+        ACTOR_SEA_CREW_MEMBER
         + 1, // They belong to
              // TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_SECOND_ATTACK
              // (TolbiShipDeckSecondAttackActorPlacements). The first two dive
              // at Sean and the others at Ouranos.
-    // Then the second attack's three come aboard and go below.
-    //
-    ACTOR_SEA_SECOND_ATTACK_MONSTER = ACTOR_SEA_FIRST_HOVERING_MONSTER
+             // Then the second attack's three come aboard and go below.
+             //
+    ACTOR_SEA_SECOND_ATTACK_MONSTER =
+        ACTOR_SEA_FIRST_HOVERING_MONSTER
         + 4, // Two are of the hovering monsters' sprite and one other, as
              // ShipRoomsSecondAttackMonsters places them.
-    ACTOR_SEA_SPLASH = ACTOR_SEA_SECOND_ATTACK_MONSTER + 3, // The splash that
-                                                            // swells for 24
-                                                            // ticks at the rail
-                                                            // where the last of
-                                                            // them leaps aboard
-                                                            // out of the sea
-                                                            // (SPRITE_SPLASH).
-    // Four monsters with the first attack's sprite, that leap at Sean, the
-    // first two, and at Ouranos.
-    //
-    ACTOR_SEA_FIRST_LEAPING_MONSTER = ACTOR_SEA_CREW_MEMBER
+    ACTOR_SEA_SPLASH = ACTOR_SEA_SECOND_ATTACK_MONSTER
+                     + 3, // The splash that
+                          // swells for 24
+                          // ticks at the rail
+                          // where the last of
+                          // them leaps aboard
+                          // out of the sea
+                          // (SPRITE_SPLASH).
+                          // Four monsters with the first attack's sprite, that
+                          // leap at Sean, the first two, and at Ouranos.
+                          //
+    ACTOR_SEA_FIRST_LEAPING_MONSTER =
+        ACTOR_SEA_CREW_MEMBER
         + 1, // They belong to TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_THIRD_ATTACK
              // (TolbiShipDeckThirdAttackActorPlacements).
-    // Then the third attack's three, which go below.
-    //
-    ACTOR_SEA_THIRD_ATTACK_MONSTER = ACTOR_SEA_FIRST_LEAPING_MONSTER
+             // Then the third attack's three, which go below.
+             //
+    ACTOR_SEA_THIRD_ATTACK_MONSTER =
+        ACTOR_SEA_FIRST_LEAPING_MONSTER
         + 4, // Two have the first attack's sprite and one other, as
              // ShipRoomsThirdAttackMonsters places them. The last drops onto
              // the deck.
-    // The falling monster's shadow, standing in for its own while it drops.
-    //
-    ACTOR_SEA_FALLING_MONSTER_SHADOW = ACTOR_SEA_THIRD_ATTACK_MONSTER
+             // The falling monster's shadow, standing in for its own while it
+             // drops.
+             //
+    ACTOR_SEA_FALLING_MONSTER_SHADOW =
+        ACTOR_SEA_THIRD_ATTACK_MONSTER
         + 3, // A blank sprite (SPRITE_BLANK) draws only its shadow, which grows
              // from a tenth of its size where the monster will land. It goes
              // the moment the monster lands and its own shadow is switched on.
-    // The Kraken, which the party charges.
-    //
-    ACTOR_SEA_KRAKEN = ACTOR_SEA_CREW_MEMBER
-        + 1,                           // It belongs to
+             // The Kraken, which the party charges.
+             //
+    ACTOR_SEA_KRAKEN =
+        ACTOR_SEA_CREW_MEMBER + 1,     // It belongs to
                                        // TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_KRAKEN
                                        // and at anchor
                                        // (TolbiShipDeckKrakenActorPlacements,
@@ -329,24 +333,26 @@ typedef enum TOLBI_SHIP_DECK_ACTOR_ID
                                        // slots). At anchor the same rows place
                                        // it only for it to be released at once.
     ACTOR_INVISIBLE_SEA_CAMERA_TARGET, // An invisible actor (SPRITE_BLANK) the
-                                       // camera follows across the deck.
-    // The tour guide, who comes up from below at anchor, back from the island
-    // (TolbiShipDeckTourGuideActorPlacements).
-    //
+                                       // camera follows across the deck. The
+                                       // tour guide, who comes up from below at
+                                       // anchor, back from the island
+                                       // (TolbiShipDeckTourGuideActorPlacements).
+                                       //
     ACTOR_TOUR_GUIDE_AT_ANCHOR, // Kaja says "Tell our tourists they can enjoy a
                                 // nice, long break after we arrive."
 
-    ACTOR_ARRIVED_KAJA = ACTOR_FIRST_OAR
-        + 8,                    // At Tolbi:
-                                // TolbiShipDeckActorPlacementsArrived.
-    // A man in a blue bandana (SPRITE_MAN_IN_BLUE_BANDANA).
-    //
+    ACTOR_ARRIVED_KAJA =
+        ACTOR_FIRST_OAR
+        + 8, // At Tolbi: TolbiShipDeckActorPlacementsArrived. A man in a blue
+             // bandana (SPRITE_MAN_IN_BLUE_BANDANA).
+             //
     ACTOR_ARRIVED_ASKS_ABOUT_COLOSSO, // Mind Read hears "I'm just going to hang
                                       // out in Tolbi and enjoy myself for a
                                       // while."
     ACTOR_ARRIVED_CREW_MEMBER,        // With ACTOR_KALAY_CREW_MEMBER's sprite.
-    // The first of the nine passengers who could promise to row.
-    //
+                               // The first of the nine passengers who could
+                               // promise to row.
+                               //
     ACTOR_ARRIVED_FIRST_PASSENGER, // They come in the order of each seat's
                                    // group of flags
                                    // (FLAG_TOLBI_SHIP_FIRST_SEAT_ROWERS and the
@@ -357,8 +363,8 @@ typedef enum TOLBI_SHIP_DECK_ACTOR_ID
                                    // young man with brown hair, the woman with
                                    // fair hair and an old man with a cane
                                    // (SPRITE_OLD_MAN_WITH_CANE).
-    // An invisible actor (SPRITE_BLANK) the camera follows as the rowers come
-    // up.
+                                   // An invisible actor (SPRITE_BLANK) the
+                                   // camera follows as the rowers come up.
     ACTOR_INVISIBLE_ARRIVED_CAMERA_TARGET = ACTOR_ARRIVED_FIRST_PASSENGER + 9
 } TOLBI_SHIP_DECK_ACTOR_ID;
 
@@ -383,13 +389,12 @@ typedef enum TOLBI_SHIP_DECK_METATILE_BEHAVIOR
                                                     // comes upon the crew
                                                     // talking over the delay.
     METATILE_BEHAVIOR_TOLBI_SHIP_DECK_WEST_OF_CABIN_DOOR =
-        11,                                         // Beside the door of
-                                                    // the cabin at the
-                                                    // south end, which the
-                                                    // crewman slipped
+        11,                                         // Beside the door of the
+                                                    // cabin at the south end,
+                                                    // which the crewman slipped
                                                     // through: west of it,
-                                                    // metatiles (12, 50)
-                                                    // and (12, 51)...
+                                                    // metatiles (12, 50) and
+                                                    // (12, 51)...
     // ...and east of it, metatiles (14, 50) and (14, 51).
     METATILE_BEHAVIOR_TOLBI_SHIP_DECK_EAST_OF_CABIN_DOOR = 12
 } TOLBI_SHIP_DECK_METATILE_BEHAVIOR;

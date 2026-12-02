@@ -413,9 +413,9 @@ void fdMapGridSetMetatileHeight(Sint32 x, Sint32 z, Sint32 layer, Sint32 height)
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Uint8     *shape;
 
-    shape   = MapShapeGrid
-            + (map->layers[layer & 3].metatiles
-               - (MAP_METATILE *)RamMapMetatileBuffer);
+    shape = MapShapeGrid
+          + (map->layers[layer & 3].metatiles
+             - (MAP_METATILE *)RamMapMetatileBuffer);
     shape  += (FIELD_METATILE(x)) + FIELD_METATILE(z) * MAPGRID_SIZE;
     *shape  = fdMapShapeFindOrAddStub(layer, 0, height);
 }
@@ -692,10 +692,10 @@ Sint32 fdWorldMapGetCollision(WORLD_POS *pos)
     collisionMetatile = ((halfPixelY / 8) & (WORLD_MAP_TILE_MAP_WIDTH - 1))
                           * WORLD_MAP_TILE_MAP_WIDTH
                       + ((halfPixelX / 8) & (WORLD_MAP_TILE_MAP_WIDTH - 1));
-    pixelOffset       = (((halfPixelY / 2) & 3) << 1) + ((halfPixelX / 4) & 1);
+    pixelOffset   = (((halfPixelY / 2) & 3) << 1) + ((halfPixelX / 4) & 1);
 
     // The upper layer's collision tiles follow the lower layer's.
-    collisionTile     = WORLD_MAP_UPPER_TILE_MAP[collisionMetatile];
+    collisionTile = WORLD_MAP_UPPER_TILE_MAP[collisionMetatile];
     packedCollisions =
         *(RamMapCollision
           + WORLD_MAP_COLLISION_TILES * WORLD_MAP_COLLISION_TILE_BYTES

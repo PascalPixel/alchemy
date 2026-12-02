@@ -257,7 +257,7 @@ select_again:
         {
             switch (request->command)
             {
-                case COMMAND_DEFEND       :
+                case COMMAND_DEFEND:
                 case COMMAND_TOTAL_DEFENSE: break;
                 default                   : goto done;
             }
@@ -309,7 +309,7 @@ select_again:
                 request->param = summons[summonIndex];
                 abilityId = gmSummonDefinitionGetNearStub(summons[summonIndex])
                                 ->abilityId;
-                ability   = gmAbilityGetDefinitionStub(abilityId);
+                ability = gmAbilityGetDefinitionStub(abilityId);
             }
         }
 

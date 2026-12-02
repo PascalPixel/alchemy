@@ -621,7 +621,7 @@ struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
     *attribute++ = 0;
     *attribute++ = OBJ_SIZE_16X8 | OBJ_256_COLORS;
     *attribute   = (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
-                 | ANIM_OAM_FIELD_PRIORITY;
+               | ANIM_OAM_FIELD_PRIORITY;
     // DEAD: a test of the call's result for -1 that does nothing either way;
     // the ROM keeps the -1 it builds after the call.
     if (fdSpriteAddAnimation(sprite, id) == -1)

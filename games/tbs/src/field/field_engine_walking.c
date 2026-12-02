@@ -96,7 +96,7 @@ Sint32 fdGetCollisionAheadOfLeader(void)
 
             fixedZ       = pos.vector.z;
 
-            tile = (Uint8 *)((Uint32)tile
+            tile         = (Uint8 *)((Uint32)tile
                              + ((tileX
                                  + fixedZ / toFIXED(MAPGRID_METATILE_PIXELS)
                                        * MAPGRID_SIZE)

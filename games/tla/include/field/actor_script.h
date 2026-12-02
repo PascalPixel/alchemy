@@ -86,7 +86,7 @@ typedef enum ACTOR_SCRIPT_COMMAND
 // Stand at x and z 0, keeping the height.
 #define SC_POSITION_ORIGIN SCRIPT_COMMAND_POSITION_ORIGIN
 // Move toward (x, y, z).
-#define SC_MOVE(x, y, z) SCRIPT_COMMAND_MOVE, toFIXED(x), toFIXED(y), toFIXED(z)
+#define SC_MOVE(x, y, z)   SCRIPT_COMMAND_MOVE, toFIXED(x), toFIXED(y), toFIXED(z)
 // Move toward the actor's place plus (x, y, z).
 #define SC_MOVE_BY(x, y, z)                                                    \
     SCRIPT_COMMAND_MOVE_BY, toFIXED(x), toFIXED(y), toFIXED(z)

@@ -97,24 +97,25 @@ typedef enum TUNDARIA_TOWER_WAY
                                               // sliding puzzle's room, where
                                               // Reflux waits.
     REFLUX_PUZZLE_ROOM_DOORWAY           = 6,
-    REFLUX_FROM_SLIDE                    = 7, // Where the party lands in the
+    REFLUX_FROM_SLIDE =
+        7,                                    // Where the party lands in the
                                               // sliding puzzle's room from the
                                               // slide.
-    // The ice columns' floor: the foot of the room of chests and ice columns,
-    // to the north room's east doorway; the great hall's west doorway, to the
-    // corridor's south one.
-    ICE_COLUMNS_CHEST_ROOM_FOOT          = 1,
-    ICE_COLUMNS_NORTH_ROOM_EAST_DOORWAY  = 3,
-    ICE_COLUMNS_HALL_WEST_DOORWAY        = 4,
-    ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY   = 8,
+           // The ice columns' floor: the foot of the room of chests and ice
+           // columns, to the north room's east doorway; the great hall's west
+           // doorway, to the corridor's south one.
+    ICE_COLUMNS_CHEST_ROOM_FOOT         = 1,
+    ICE_COLUMNS_NORTH_ROOM_EAST_DOORWAY = 3,
+    ICE_COLUMNS_HALL_WEST_DOORWAY       = 4,
+    ICE_COLUMNS_CORRIDOR_SOUTH_DOORWAY  = 8,
     // The room of pillars' floor: the foot of the room whose ice floor reflects
     // Felix, to the lower corridor's middle doorway; and the hole in the floor
     // of the room by the Burst Brooch's south door, metatile (29, 7), down a
     // black ice slide to the lower corridor's west end.
-    PILLARS_MIRROR_ROOM_FOOT             = 7,
-    PILLARS_CORRIDOR_DOORWAY             = 8,
-    PILLARS_FROM_SLIDE                   = 10,
-    PILLARS_SLIDE_HOLE                   = 30
+    PILLARS_MIRROR_ROOM_FOOT            = 7,
+    PILLARS_CORRIDOR_DOORWAY            = 8,
+    PILLARS_FROM_SLIDE                  = 10,
+    PILLARS_SLIDE_HOLE                  = 30
 } TUNDARIA_TOWER_WAY;
 
 #include "../field/field_effect_move.c"
@@ -167,7 +168,7 @@ typedef enum TUNDARIA_TOWER_METATILE_BEHAVIOR
         31, // While Reveal shows the hidden way through the icy wall, the
             // metatile just past it on the far side, where stepping ends Reveal
             // (scTundariaTowerLeaveHiddenWay).
-    METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE = 50, // Black ice, slid across
+    METATILE_BEHAVIOR_TUNDARIA_TOWER_ICE        = 50, // Black ice, slid across
                                                // (scTundariaTowerSlideOnIce).
     METATILE_BEHAVIOR_TUNDARIA_TOWER_BROWN_WALL = 50, // In the Burst Brooch's
                                                       // room, the metatile
@@ -1020,18 +1021,18 @@ extern Sint16                     SlideOnIceAnglesByKey[];
 extern Uint32                     DustScatterScript[];
 extern Uint32                     DustBurstScript[];
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void                              scFieldEffectSpawn(Sint32                x,
+                                                     Sint32                y,
+                                                     Sint32                z,
+                                                     Sint32                velocityX,
+                                                     Sint32                velocityY,
+                                                     Sint32                velocityZ,
+                                                     Uint32                flags,
+                                                     const EFFECT_OPTIONS *options);
 
 // At the foot of a black ice slide, Felix drops in from above and lands in a
 // puff of dust with a thump that shakes the screen.
-void scTundariaTowerLandFromSlide(void)
+void                              scTundariaTowerLandFromSlide(void)
 {
     ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     EFFECT_OPTIONS options;
@@ -1136,8 +1137,8 @@ Sint32        scInit(void)
         {
             // The first hall, by its four ways in.
             case TUNDARIA_TOWER_CENTER_PRONG_FROM_TUNDARIA_TOWER_ENTRANCE:
-            case CENTER_PRONG_HALL_NORTH_DOORWAY                         :
-            case CENTER_PRONG_LEFT_POOL_DOOR                             :
+            case CENTER_PRONG_HALL_NORTH_DOORWAY:
+            case CENTER_PRONG_LEFT_POOL_DOOR:
             case CENTER_PRONG_RIGHT_POOL_DOOR:
                 if (syGameFlagGet(FLAG_LEFT_WATER_PARCHED))
                     scTundariaTowerParchLeftWater();

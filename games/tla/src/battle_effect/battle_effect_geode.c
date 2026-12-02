@@ -36,7 +36,7 @@
 // The effect's pictures open with the clod's projected corners, then its
 // corners and its mesh; BillowTexture and VenusDjinnSmallSheet are decoded
 // further on.
-#define GEODE_CLOD_CORNERS (GEODE_CLOD_VERTICES * sizeof(PROJECTED_VERTEX))
+#define GEODE_CLOD_CORNERS       (GEODE_CLOD_VERTICES * sizeof(PROJECTED_VERTEX))
 #define GEODE_CLOD_MESH                                                        \
     (GEODE_CLOD_CORNERS + GEODE_CLOD_VERTICES * sizeof(MODEL_VERTEX))
 #define GEODE_BILLOW         18192
@@ -87,10 +87,10 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                               screenA,
                               screenB);
     btEffectConfigureEffectDisplay();
-    REG_WININ      = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
-                   | WININ_WIN1_OBJ | WININ_WIN1_CLR;
-    REG_WINOUT     = WINOUT_WIN01_BG0 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR
-                   | WINOUT_WINOBJ_ALL;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_OBJ | WINOUT_WIN01_CLR
+               | WINOUT_WINOBJ_ALL;
     backdrop->busy = 1;
     if (args->side == EFFECT_SIDE_ENEMIES)
     {

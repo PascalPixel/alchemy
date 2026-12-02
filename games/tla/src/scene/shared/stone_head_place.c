@@ -2,12 +2,12 @@
 // pixels, and makes that hold solid rock.
 void scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z)
 {
-    ACTOR        *actor      = fdActorGet(id);
-    MAP_METATILE *metatile   = ((MAP_STATE *)RamHeapSlots->mapGrid)
-                                   ->layers[MAPGRID_LAYER_OVERHEAD]
-                                   .metatiles;
-    Sint32        metatileX  = x / toFIXED(16);
-    Sint32        metatileZ  = (z - y + toFIXED(1) / 2 - 1) / toFIXED(16);
+    ACTOR        *actor    = fdActorGet(id);
+    MAP_METATILE *metatile = ((MAP_STATE *)RamHeapSlots->mapGrid)
+                                 ->layers[MAPGRID_LAYER_OVERHEAD]
+                                 .metatiles;
+    Sint32 metatileX         = x / toFIXED(16);
+    Sint32 metatileZ         = (z - y + toFIXED(1) / 2 - 1) / toFIXED(16);
 
     metatile                += metatileX + metatileZ * MAPGRID_SIZE;
     metatile->collisionCode  = METATILE_BEHAVIOR_WALL;

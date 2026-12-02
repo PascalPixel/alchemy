@@ -139,7 +139,7 @@ typedef enum CREDITS_ALIGNMENT
 #define ENDING_IMAGE_ROW_OFFSET(scroll)                                        \
     ((FIXEDtoINT(scroll) / 8) * ENDING_IMAGE_ROW_BYTES)
 // The map buffer: every column's strip.
-#define ENDING_IMAGE_MAP_BYTES (ENDING_IMAGE_COLUMNS * ENDING_IMAGE_STRIP_BYTES)
+#define ENDING_IMAGE_MAP_BYTES      (ENDING_IMAGE_COLUMNS * ENDING_IMAGE_STRIP_BYTES)
 // mnEndingImageWaitForScroll gives up after five seconds.
 #define ENDING_IMAGE_SCROLL_TIMEOUT (5 * TICKS_PER_SECOND)
 // The image's border strips: eight sprites across at y 120, 136 and 152.
@@ -414,8 +414,8 @@ void mnCreditsUpdateCrawlSprites(void)
 
         for (column = 0; column < CREDITS_COLUMNS; column++)
         {
-            *words++  = (row * 8 + CREDITS_TEXT_TOP - fine)
-                      | OBJ_X(column * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            *words++ = (row * 8 + CREDITS_TEXT_TOP - fine)
+                     | OBJ_X(column * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
             *words++  = tile;
             tile     += 4;
             if (tile == CREDITS_RING_TILES)
@@ -483,11 +483,11 @@ void mnCreditsInitCrawlSprites(void)
     Uint32          i;
     Uint32          j;
 
-    void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
-                                         * sizeof(DISPLAY_SCROLL_OBJECT));
-    void **cell    = (void **)&DisplayScrollObjects;
-    *cell          = objects;
-    fill           = 0;
+    void           *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
+                                        * sizeof(DISPLAY_SCROLL_OBJECT));
+    void          **cell    = (void **)&DisplayScrollObjects;
+    *cell                   = objects;
+    fill                    = 0;
     syDMAXCopy((void *)&fill,
                (void *)OBJ_VRAM0,
                DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
@@ -536,13 +536,13 @@ void mnCreditsInitCrawlSprites(void)
     {
         for (j = 0; j < CREDITS_COLUMNS; j++)
         {
-            Uint32 *q     = entry;
-            Uint32  tile  = (i * 3) * 8 + j * 4;
+            Uint32 *q    = entry;
+            Uint32  tile = (i * 3) * 8 + j * 4;
 
-            *q++          = (i * 8 + CREDITS_TEXT_TOP)
-                          | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
-            *q            = tile;
-            entry        += 2;
+            *q++         = (i * 8 + CREDITS_TEXT_TOP)
+                 | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            *q     = tile;
+            entry += 2;
         }
     }
     for (i = 0; i < 8; i++)
@@ -638,13 +638,13 @@ void mnCreditsUpdateTextSprites(void)
 
         for (color = 0; color < CREDITS_COLUMNS; color++)
         {
-            Uint32 *q  = entry;
+            Uint32 *q = entry;
 
-            *q++       = (row * 8 + CREDITS_TEXT_TOP - fine)
-                       | OBJ_X(color * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
-            entry     += 2;
-            *q         = tile;
-            tile      += 4;
+            *q++      = (row * 8 + CREDITS_TEXT_TOP - fine)
+                 | OBJ_X(color * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            entry += 2;
+            *q     = tile;
+            tile  += 4;
             if (tile == CREDITS_RING_TILES)
                 tile = 0;
         }
@@ -726,7 +726,7 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
 
     {
         void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
-                                             * sizeof(DISPLAY_SCROLL_OBJECT));
+                                            * sizeof(DISPLAY_SCROLL_OBJECT));
         void **cell    = (void **)&DisplayScrollObjects;
 
         *cell          = objects;
@@ -782,13 +782,13 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     {
         for (j = 0; j < CREDITS_COLUMNS; j++)
         {
-            Uint32 *q     = entry;
-            Uint32  tile  = (i * 3) * 8 + j * 4;
+            Uint32 *q    = entry;
+            Uint32  tile = (i * 3) * 8 + j * 4;
 
-            *q++          = (i * 8 + CREDITS_TEXT_TOP)
-                          | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
-            *q            = tile;
-            entry        += 2;
+            *q++         = (i * 8 + CREDITS_TEXT_TOP)
+                 | OBJ_X(j * 32 + CREDITS_TEXT_LEFT) | OBJ_SIZE_32X8;
+            *q     = tile;
+            entry += 2;
         }
     }
     for (i = 0; i < 8; i++)
@@ -1089,8 +1089,8 @@ void mnEndingImageScroll(void)
         scroll = EndingImageScroll;
         if (scroll > old)
         {
-            from   = ENDING_IMAGE_ROW_OFFSET((Uint32)scroll)
-                   + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES;
+            from = ENDING_IMAGE_ROW_OFFSET((Uint32)scroll)
+                 + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES;
             offset = ENDING_IMAGE_WRAP(
                 start + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES);
             for (i = 0; i < ENDING_IMAGE_COLUMNS; i++)

@@ -55,7 +55,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     drawnRow        = -1;
     drawnFirstEntry = -1;
     cursorHandle    = (Sint16)syVRAMCacheAllocateEntry(128);
-    description = mnWindowCreate(0,
+    description     = mnWindowCreate(0,
                                  4,
                                  30,
                                  4,

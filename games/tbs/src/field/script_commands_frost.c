@@ -171,8 +171,8 @@ void fdPsynergyFrost(void)
 
         target->update = fdEffectUpdateFrostGlint;
         event          = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
-                                           FIELD_PSYNERGY_FROST,
-                                           &eventTarget);
+                                  FIELD_PSYNERGY_FROST,
+                                  &eventTarget);
         if (event != NULL)
         {
             fdRunPsynergyScript(

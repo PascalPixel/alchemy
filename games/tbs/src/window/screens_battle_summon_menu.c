@@ -45,14 +45,14 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     drawnFirstEntry = -1;
     // One 16x16 sprite.
     cursorHandle    = (Sint16)syVRAMCacheAllocateEntry(128);
-    description = mnWindowCreate(0,
+    description     = mnWindowCreate(0,
                                  4,
                                  30,
                                  4,
                                  WINDOW_FLAG_INSTANT | WINDOW_FLAG_TEXT_CANVAS
                                      | WINDOW_FLAG_BORDERED_CANVAS);
-    counts      = mnWindowCreate(20, 8, 10, 3, MENU_WINDOW_FLAGS);
-    mask        = 0;
+    counts          = mnWindowCreate(20, 8, 10, 3, MENU_WINDOW_FLAGS);
+    mask            = 0;
     BATTLE_MENU_GET_CURSOR(firstEntry, selectedRow, preferredRow);
     window = mnWindowCreate(SUMMON_MENU_WINDOW_X,
                             11,

@@ -588,10 +588,10 @@ void scWorldMapLeaveShip(void)
     syVectorAddPolarOffset(toFIXED(24), ship->facing, pos);
     blocked = 0;
     block   = &blocks->blocks[(pos[0] / toFIXED(WORLD_MAP_METATILE_PIXELS)
+                             & WORLD_MAP_VIEW_METATILES - 1)
+                            + (pos[2] / toFIXED(WORLD_MAP_METATILE_PIXELS)
                                & WORLD_MAP_VIEW_METATILES - 1)
-                              + (pos[2] / toFIXED(WORLD_MAP_METATILE_PIXELS)
-                                 & WORLD_MAP_VIEW_METATILES - 1)
-                                    * WORLD_MAP_VIEW_METATILES];
+                                  * WORLD_MAP_VIEW_METATILES];
     if (metatile > WORLD_MAP_COLLISION_WALKABLE_LAST)
     {
         blocked = 1;
@@ -973,7 +973,7 @@ Sint32        scInit(void)
             if (syGameFlagGet(FLAG_SERPENT_SLAIN))
                 syGameFlagSet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
             break;
-        case WORLD_MAP_FROM_MADRA   :
+        case WORLD_MAP_FROM_MADRA:
         case WORLD_MAP_BANDIT_BEATEN:
         case WORLD_MAP_BANDIT_LOST:
             if (syGameFlagGet(FLAG_BANDIT_ON_WORLD_MAP))
@@ -1691,30 +1691,30 @@ void scWorldMapMeetEcho(void)
         fdMessageShowAtActor(ACTOR_ECHO, 0);
         count = 0;
     plead:
-        {
-            i = fdScriptAskYesNoWithActorAnimation(owner, 0);
+    {
+        i = fdScriptAskYesNoWithActorAnimation(owner, 0);
 
-            if (count == 7)
-            {
-                if (i == 0)
-                {
-                    fdActorJump(ACTOR_ECHO, 2, 20);
-                    fdActorJump(ACTOR_ECHO, 2, 20);
-                    fdScriptSetMessageId(TUTORIAL_MESSAGE(MsgOhAllRight));
-                    fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
-                    goto joined;
-                }
-            }
-            else if (i == 1)
+        if (count == 7)
+        {
+            if (i == 0)
             {
                 fdActorJump(ACTOR_ECHO, 2, 20);
                 fdActorJump(ACTOR_ECHO, 2, 20);
-                fdScriptSetMessageId(count + TUTORIAL_MESSAGE(MsgOhComeOn));
-                fdMessageShowAtActor(ACTOR_ECHO, 0);
-                count++;
-                goto plead;
+                fdScriptSetMessageId(TUTORIAL_MESSAGE(MsgOhAllRight));
+                fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
+                goto joined;
             }
         }
+        else if (i == 1)
+        {
+            fdActorJump(ACTOR_ECHO, 2, 20);
+            fdActorJump(ACTOR_ECHO, 2, 20);
+            fdScriptSetMessageId(count + TUTORIAL_MESSAGE(MsgOhComeOn));
+            fdMessageShowAtActor(ACTOR_ECHO, 0);
+            count++;
+            goto plead;
+        }
+    }
         fdActorSetAnimationById(owner, ANIM_LEADER_LEAN_BACK);
         fdActorJump(ACTOR_ECHO, 2, 20);
         fdActorJump(ACTOR_ECHO, 4, 20);
@@ -1957,9 +1957,9 @@ void          scWorldMapSpawnIdejimaWake(void)
         return;
     island = fdActorGet(ACTOR_DRIFTING_IDEJIMA);
     spray  = scFieldActorCreate(SPRITE_DUST_CLOUD,
-                                island->x.fixed - toFIXED(32),
-                                island->y.fixed,
-                                island->z.fixed - toFIXED(16));
+                               island->x.fixed - toFIXED(32),
+                               island->y.fixed,
+                               island->z.fixed - toFIXED(16));
     if (spray == NULL)
         return;
     spray->scaleX = toFIXED(1) / 2;
@@ -2837,9 +2837,9 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
     for (i = 0; i < 2; ++i)
     {
         child   = (scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                      parent->x.fixed,
-                                      parent->y.fixed,
-                                      parent->z.fixed));
+                                    parent->x.fixed,
+                                    parent->y.fixed,
+                                    parent->z.fixed));
         pair[i] = child;
         if (child != NULL)
         {
@@ -2855,10 +2855,10 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
                 syVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = state->vramBlock;
                 sprite->retainCacheEntry = 1;
-                sprite->tile      = (VramCacheEntries[sprite->slot].offset >> 5)
-                                  & OBJ_TILE_MASK;
-                sprite->fullColor = 0;
-                sprite->shape     = 1;
+                sprite->tile = (VramCacheEntries[sprite->slot].offset >> 5)
+                             & OBJ_TILE_MASK;
+                sprite->fullColor                          = 0;
+                sprite->shape                              = 1;
                 ((WORLD_MAP_OAM *)sprite)->size            = 2;
                 ((SPR_ANIMATION *)sprite->record)->picture = 0;
             }

@@ -11,11 +11,11 @@ Bool gmItemRaisesStat(Sint32 id)
 {
     switch (id & INVENTORY_ITEM_ID_MASK)
     {
-        case ITEM_POWER_BREAD :
-        case ITEM_COOKIE      :
-        case ITEM_APPLE       :
-        case ITEM_HARD_NUT    :
-        case ITEM_MINT        :
+        case ITEM_POWER_BREAD:
+        case ITEM_COOKIE:
+        case ITEM_APPLE:
+        case ITEM_HARD_NUT:
+        case ITEM_MINT:
         case ITEM_LUCKY_PEPPER: return TRUE;
     }
     return FALSE;

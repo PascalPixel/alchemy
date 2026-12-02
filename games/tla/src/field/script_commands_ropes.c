@@ -96,9 +96,9 @@ void fdRopeDraw(void)
                 Sint32 depth;
                 Sint32 screenY;
 
-                angle   = ((Uint16)syAtan(prevX - x, (z - prevZ) + (prevY - y))
-                           + DEGtoANG(90))
-                        & TRIG_ANGLE_MASK;
+                angle = ((Uint16)syAtan(prevX - x, (z - prevZ) + (prevY - y))
+                         + DEGtoANG(90))
+                      & TRIG_ANGLE_MASK;
                 screenX = (prevX + x) / 2 - viewX;
                 prevY   = (prevY + y) / 2 - originY;
                 depth   = (prevZ + z) / 2 - viewZ - originY;
@@ -778,7 +778,7 @@ Sint32 fdRopeRecoil(Sint32 index,
                 Sint32 dz = (lastZ - node->z) >> 8;
 
                 radius    = sySquartEntry(syMulFX(dx, dx) + syMulFX(dy, dy)
-                                          + syMulFX(dz, dz));
+                                       + syMulFX(dz, dz));
 
                 if (radius <= 6)
                     break;
@@ -1625,7 +1625,7 @@ HANGING_VINE_WORK *fdHangingVineInit(Sint32 spriteId)
     Sint32             size;
 
     state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_HANGING_VINE,
-                                       sizeof(HANGING_VINE_WORK));
+                                    sizeof(HANGING_VINE_WORK));
     size     = 4 * VINE_LINK_PICTURE_SIZE;
     pictures = syHeapAllocate(size);
     DMA_FILL32(0, state, sizeof(HANGING_VINE_WORK));
@@ -1696,9 +1696,9 @@ void fdHangingVineDraw(void)
                     angle = (Uint16)syAtan(prevX - x, dy);
                 else
                     angle = (Uint16)syAtan(prevX - x, dz);
-                tile    = tiles
-                        + (link->kind - VINE_LINK_TOP)
-                              * (VINE_LINK_PICTURE_SIZE / TILE_SIZE_4BPP);
+                tile = tiles
+                     + (link->kind - VINE_LINK_TOP)
+                           * (VINE_LINK_PICTURE_SIZE / TILE_SIZE_4BPP);
                 screenX = (prevX + x) / 2 - viewX;
                 prevY   = (prevY + y) / 2 - height;
                 prevZ   = (prevZ + z) / 2 - viewZ - height;
@@ -1802,7 +1802,7 @@ void fdHangingVineUpdate(void)
         {
             radius   = i * slot->spacing;
             angle    = syMulFX(sySin(slot->phase - i * VINE_LINK_LAG),
-                               swing + sway / 2);
+                            swing + sway / 2);
             link->x  = x - syMulFX(sySin(angle), radius);
             sway    += swing;
             link->y  = y - syMulFX(syCos(angle), radius);
@@ -2082,8 +2082,8 @@ void fdHangingVineSwing(Sint32 id)
                 slot->spacing    = toFIXED(29) / 2;
                 sprite->rotation = direction * (TRIG_TURN / 64);
                 break;
-            case 1 :
-            case 2 :
+            case 1:
+            case 2:
             case 17:
             case 18:
                 slot->swing      += TRIG_TURN / 4096;

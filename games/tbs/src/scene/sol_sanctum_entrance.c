@@ -183,9 +183,7 @@ typedef enum SOL_SANCTUM_RELIEFS_METATILE_BEHAVIOR
                                                                   // pushed from
                                                                   // any side.
     METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_FIRST_ROOM_STATUE_EAST =
-        23, // The statue hall's
-            // statues, pushed east
-            // only.
+        23, // The statue hall's statues, pushed east only.
     METATILE_BEHAVIOR_SOL_SANCTUM_RELIEFS_ROW_STATUE = 24, // The second relief
                                                            // room's row of
                                                            // statues.
@@ -742,13 +740,13 @@ static void scSolSanctumEntrancePushStatue(void)
             fdActorSelectAnimation(leader, ANIM_STAND);
             switch (MainRoutineStateWork.entrance)
             {
-                case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM :
+                case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM:
                 case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STATUE_NOOK:
                 case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM:
                     scSolSanctumEntranceWestStatueMoved();
                     scSolSanctumEntranceEastStatueMoved();
                     break;
-                case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST           :
+                case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST:
                 case SOL_SANCTUM_RELIEFS_SECOND_RELIEF_ROOM_FROM_ROUND_PASSAGE:
                 case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS:
                     scSolSanctumEntranceRowStatueAMoved();
@@ -855,7 +853,7 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
                 scSolSanctumEntranceIntroduceSanctum();
             break;
 
-        case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM :
+        case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_CHEST_ROOM:
         case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STATUE_NOOK:
         case SOL_SANCTUM_RELIEFS_STATUE_HALL_FROM_STEPS_ROOM:
             fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_STATUE), 0);
@@ -881,7 +879,7 @@ static void scSolSanctumEntranceRestoreInteriorState(void)
                 fdActorSetPos(ACTOR_EAST_STATUE, 1848, 136);
             break;
 
-        case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST           :
+        case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_MAZE_EAST:
         case SOL_SANCTUM_RELIEFS_SECOND_RELIEF_ROOM_FROM_ROUND_PASSAGE:
         case SOL_SANCTUM_RELIEFS_FROM_SOL_SANCTUM_LUNA_SOL_ROOMS:
             fdActorSetSpriteFlags(fdActorGet(ACTOR_ROW_STATUE_A), 0);

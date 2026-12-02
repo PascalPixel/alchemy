@@ -6,231 +6,231 @@
 // story's and the treasures', place by place.
 
 // Set while `character` (character_ids.h) is in the party (gmPartyAddMember).
-#define FLAG_IN_PARTY(character)          (character)
+#define FLAG_IN_PARTY(character)                              (character)
 // The prologue: Isaac and Garet are children. It ends with the caption "Three
 // years later..." over Vale's repairs.
-#define FLAG_CHILDHOOD                    0x20
+#define FLAG_CHILDHOOD                                        0x20
 // The young Isaac wears the tunic Dora made him take on the stormy night:
 // placed child sprites get its child part (226), and Isaac's grown sprite is
 // SPRITE_ISAAC_TUNIC. gmPartyEndChildhood clears it.
-#define FLAG_ISAAC_WEARS_TUNIC            0x21
+#define FLAG_ISAAC_WEARS_TUNIC                                0x21
 // The first of the 80 Djinn flags, DJINNI_FLINT's.
-#define FLAG_DJINN_FIRST                  0x30
+#define FLAG_DJINN_FIRST                                      0x30
 // Set once the party has `djinni` (djinn_ids.h), whose DJINNI_ID counts from
 // FLAG_DJINN_FIRST.
-#define FLAG_DJINNI(djinni)               (FLAG_DJINN_FIRST + (djinni))
+#define FLAG_DJINNI(djinni)                                   (FLAG_DJINN_FIRST + (djinni))
 // The first of the 80 hiding flags after the Djinn's own, DJINNI_FLINT's.
-#define FLAG_DJINN_HIDING_FIRST           0x80
+#define FLAG_DJINN_HIDING_FIRST                               0x80
 // Set while `djinni` is hiding, its DJINNI_ID counting from
 // FLAG_DJINN_HIDING_FIRST: fdDjinnResolvePending sets it after a lost or fled
 // Djinni battle, and the Djinni's actor stays away until the scene is entered
 // normally again, which clears it.
-#define FLAG_DJINNI_HIDING(djinni)        (FLAG_DJINN_HIDING_FIRST + (djinni))
+#define FLAG_DJINNI_HIDING(djinni)                            (FLAG_DJINN_HIDING_FIRST + (djinni))
 // The last of the 96 flags from FLAG_DJINN_HIDING_FIRST that gmArrive clears on
 // every arrival: the 80 hiding flags and the 16 after them.
-#define FLAG_ARRIVAL_CLEARED_LAST         0xdf
+#define FLAG_ARRIVAL_CLEARED_LAST                             0xdf
 // The system flags, after the party's and the Djinn's: what the field, battles
 // and menus keep about their own working, shared with the scenes that set or
 // test them, rather than the story's progress.
-#define FLAG_SYSTEM_FIRST                 0x100
+#define FLAG_SYSTEM_FIRST                                     0x100
 // The last of the 256 system flags.
-#define FLAG_SYSTEM_LAST                  0x1ff
+#define FLAG_SYSTEM_LAST                                      0x1ff
 // The next scene change is silent: the scene loader clears it in place of
 // playing SE_STOP_ACTION_SE, once. The world map sets it after its lighthouse
 // transition.
-#define FLAG_SKIP_SCENE_CHANGE_SOUND      0x101
+#define FLAG_SKIP_SCENE_CHANGE_SOUND                          0x101
 // Set as a battle starts, cleared as a field scene starts.
-#define FLAG_IN_BATTLE                    0x103
+#define FLAG_IN_BATTLE                                        0x103
 // Set while the field engine handles its requests, and cleared while the party
 // walks (fdEngineRun); the deserts' heat gauges and the Colosso's wall test it.
-#define FLAG_FIELD_HANDLING_REQUESTS      0x104
+#define FLAG_FIELD_HANDLING_REQUESTS                          0x104
 // Set while the field menu is open; scenes hold their moving actors still.
-#define FLAG_MENU_OPEN                    0x106
+#define FLAG_MENU_OPEN                                        0x106
 // While set, opening the field menu or the Pause menu, or pressing a shortcut,
 // raises FIELD_RAISED_CUE_MENUS instead (fdEngineRun, fdRequestShortcut);
 // Vault's inn sets it while the party corners the suspects.
-#define FLAG_MENUS_RAISE_CUE              0x107
+#define FLAG_MENUS_RAISE_CUE                                  0x107
 // The next field scene starts where the party was, as after a battle: the
 // scene's flags are not reset, the actors come back from their snapshot, and
 // the music saved in MainRoutineStateWork.returnMusic resumes if there is one
 // (a random battle clears it, so the scene's own music plays). fdEngineRun
 // clears it once the scene starts.
-#define FLAG_KEEP_PARTY_POSITION          0x109
+#define FLAG_KEEP_PARTY_POSITION                              0x109
 // The party is inside a lighthouse, where the Adepts of its element regain PP
 // faster (game_units.c). Each lighthouse's scenes set its flag on every
 // arrival, and gmArrive clears all four when the party enters another area, so
 // a flag is set only while the party is inside.
 
 // The party is inside Venus Lighthouse.
-#define FLAG_IN_VENUS_LIGHTHOUSE          0x110
+#define FLAG_IN_VENUS_LIGHTHOUSE                              0x110
 // The party is inside Mercury Lighthouse.
-#define FLAG_IN_MERCURY_LIGHTHOUSE        0x111
+#define FLAG_IN_MERCURY_LIGHTHOUSE                            0x111
 // The party is inside Mars Lighthouse; no scene in The Broken Seal sets it.
-#define FLAG_IN_MARS_LIGHTHOUSE           0x112
+#define FLAG_IN_MARS_LIGHTHOUSE                               0x112
 // The party is inside Jupiter Lighthouse; no scene in The Broken Seal sets it.
-#define FLAG_IN_JUPITER_LIGHTHOUSE        0x113
+#define FLAG_IN_JUPITER_LIGHTHOUSE                            0x113
 // The next scene keeps the music that is playing; main_routine.c clears
 // FLAG_KEEP_MUSIC_ONCE as it does, and leaves FLAG_KEEP_MUSIC_HELD set.
-#define FLAG_KEEP_MUSIC_ONCE              0x11a
+#define FLAG_KEEP_MUSIC_ONCE                                  0x11a
 // As FLAG_KEEP_MUSIC_ONCE, for as long as it is set.
-#define FLAG_KEEP_MUSIC_HELD              0x11b
+#define FLAG_KEEP_MUSIC_HELD                                  0x11b
 // The current scene is not the World Map.
-#define FLAG_WORLD_MAP_LEFT               0x11c
+#define FLAG_WORLD_MAP_LEFT                                   0x11c
 // The leader left through an EXIT_STYLE_STAIRS_UP exit; the next scene plays
 // the leader's arrival (fdEntrancePlayArrival), unless its setup clears this
 // first.
-#define FLAG_ARRIVAL_STAIRS_UP            0x120
+#define FLAG_ARRIVAL_STAIRS_UP                                0x120
 // As FLAG_ARRIVAL_STAIRS_UP, for an EXIT_STYLE_STAIRS_DOWN exit.
-#define FLAG_ARRIVAL_STAIRS_DOWN          0x121
+#define FLAG_ARRIVAL_STAIRS_DOWN                              0x121
 // The leader falls into the next scene from 160 pixels above
 // (fdEntrancePlayArrival), as when the world map's airborne travel ends.
-#define FLAG_ARRIVE_FALLING               0x122
+#define FLAG_ARRIVE_FALLING                                   0x122
 // The party is in a town (SCENE_TYPE_TOWN); the scene loader sets and clears
 // it, and the Colosso's log sets it as it ends.
-#define FLAG_IN_TOWN                      0x123
+#define FLAG_IN_TOWN                                          0x123
 // The scene shows its area's name once it is on screen; entering a new area
 // sets it.
-#define FLAG_SHOW_AREA_NAME               0x12f
+#define FLAG_SHOW_AREA_NAME                                   0x12f
 // Two flags the file screen's scInit sets as a file continues from its last
 // Sanctum by the player's choice; nothing in the game reads either, by name, by
 // number or as part of a byte.
 
 // The file was loaded with L and Start held, which restarts it at its last
 // Sanctum.
-#define FLAG_SAVE_RESTARTED_AT_SANCTUM    0x13e
+#define FLAG_SAVE_RESTARTED_AT_SANCTUM                        0x13e
 // The file's two play times differed and the player answered Yes to "Do you
 // wish to try to recover from a Sanctum?".
-#define FLAG_SAVE_RECOVERED_AT_SANCTUM    0x13f
+#define FLAG_SAVE_RECOVERED_AT_SANCTUM                        0x13f
 // Play the kind's usual cast. fdUsePsynergy sets it for each use and clears it
 // when the after cue has PSYNERGY_SCRIPT_PLAYS_CAST and plays its own; the
 // before script may clear it too.
-#define FLAG_PLAY_PSYNERGY_CAST           0x140
+#define FLAG_PLAY_PSYNERGY_CAST                               0x140
 // Aim the field Psynergy at the actor ahead (fdPsynergyDispatch) rather than
 // run the kind's untargeted body (fdPsynergyRun, where Halt still stops the
 // nearest actor when it has a talk cue, and Force and Reveal run their
 // PSYNERGY_PHASE_ACTS script). fdUsePsynergy keeps it set only when a cue
 // applies to what the leader faces.
-#define FLAG_PSYNERGY_TARGET              0x141
+#define FLAG_PSYNERGY_TARGET                                  0x141
 // Set before the party acts on the field; still set afterwards, nothing came of
 // it and the game says so. A script that acts clears it.
-#define FLAG_NOTHING_HAPPENS              0x142
+#define FLAG_NOTHING_HAPPENS                                  0x142
 // The item just used is removed afterwards.
-#define FLAG_ITEM_USED_UP                 0x143
+#define FLAG_ITEM_USED_UP                                     0x143
 // Retreat is blocked, whether cast or used from an item, and the game says "It
 // doesn't work here." Cleared on every normal scene entry (not a return keeping
 // the party's position); the scenes that forbid Retreat set it.
-#define FLAG_RETREAT_BLOCKED              0x144
+#define FLAG_RETREAT_BLOCKED                                  0x144
 // The Psynergy comes from an item.
-#define FLAG_PSYNERGY_FROM_ITEM           0x145
+#define FLAG_PSYNERGY_FROM_ITEM                               0x145
 // No random encounters while set (fdEncounterCountStepsAndSelectFormation),
 // unless FLAG_IGNORE_ENCOUNTER_CHECKS is set; debug entrances set it.
-#define FLAG_NO_ENCOUNTERS                0x160
+#define FLAG_NO_ENCOUNTERS                                    0x160
 // No random battles until the party enters another area: Venus Lighthouse sets
 // it on its Reveal path, the world map's debug entrance too, and gmArrive
 // clears it with a new area.
-#define FLAG_NO_ENCOUNTERS_IN_AREA        0x161
+#define FLAG_NO_ENCOUNTERS_IN_AREA                            0x161
 // Set before every debug battle.
-#define FLAG_DEBUG_BATTLE                 0x162
+#define FLAG_DEBUG_BATTLE                                     0x162
 // In debug mode, steps on the field are not processed (fdEngineRun) and the
 // world map's places do not react to the leader; debug entrances set it.
-#define FLAG_DEBUG_STEPS_OFF              0x163
+#define FLAG_DEBUG_STEPS_OFF                                  0x163
 // Set while the Lure Cap is worn: random encounters come twice as fast.
-#define FLAG_LURE_CAP                     0x167
+#define FLAG_LURE_CAP                                         0x167
 // Auto battle: every living unit, party and enemies, makes a plain attack each
 // turn with no command menu (btAutoBattleBuildActions). The debug battle menu
 // sets it, and clears it again for its chooser.
-#define FLAG_AUTO_BATTLE                  0x16a
+#define FLAG_AUTO_BATTLE                                      0x16a
 // Set while the commands are chosen.
-#define FLAG_CHOOSING_COMMANDS            0x16b
+#define FLAG_CHOOSING_COMMANDS                                0x16b
 // The next battle is a link battle (btRun); the Battle Arena sets it, and every
 // normal scene entry (not a return keeping the party's position) clears it.
-#define FLAG_LINK_BATTLE                  0x16c
+#define FLAG_LINK_BATTLE                                      0x16c
 // Battle cheats for testing: in debug mode, with it set, holding R as an action
 // is planned defeats every enemy, and R with Select the party
 // (btActionRunBuild, its only reader). The debug story preset for Vale's plaza
 // sets it, and so do the colosseum's escorts when they find Jenna in the party
 // and swap Mia in, which only a debug preset brings about: she is never with
 // the party at Colosso in normal play. Outside debug mode it changes nothing.
-#define FLAG_DEBUG_BATTLE_KEYS            0x16d
+#define FLAG_DEBUG_BATTLE_KEYS                                0x16d
 // The highest of these that is set picks the tint a field Psynergy fades
 // toward, FieldPsynergyCastColors[n], in place of the tick counter's pick
 // (fdPsynergyFadeToCastColor).
-#define FLAG_PSYNERGY_TINT(n)             (0x148 + (n))
+#define FLAG_PSYNERGY_TINT(n)                                 (0x148 + (n))
 // Holds the field's palette blend still (fdPaletteFadeUpdate), while a menu is
 // open (mnSuspendFieldEvents).
-#define FLAG_PALETTE_BLEND_HELD           0x152
+#define FLAG_PALETTE_BLEND_HELD                               0x152
 // Holds the field's weather still, its particles and its next burst, while a
 // menu is open (mnSuspendFieldEvents).
-#define FLAG_WEATHER_HELD                 0x166
+#define FLAG_WEATHER_HELD                                     0x166
 // In debug mode, each step beeps (SE_CLICK) while fewer than 136 of the 512
 // resource blocks are free.
-#define FLAG_DEBUG_RESOURCE_BEEP          0x15e
+#define FLAG_DEBUG_RESOURCE_BEEP                              0x15e
 // Encounters are rolled even where FLAG_NO_ENCOUNTERS,
 // FLAG_NO_ENCOUNTERS_IN_AREA, a zone of 0 or Cloak would stop them
 // (fdEncounterCountStepsAndSelectFormation).
-#define FLAG_IGNORE_ENCOUNTER_CHECKS      0x15f
+#define FLAG_IGNORE_ENCOUNTER_CHECKS                          0x15f
 // Flint's lesson on Djinn, after he joins on the world map: in its battle the
 // party strikes first, two of Flint's messages follow each turn, and no spoils
 // are handed out. The world map sets it.
-#define FLAG_DJINN_LESSON                 0x16e
+#define FLAG_DJINN_LESSON                                     0x16e
 // With FLAG_DJINN_LESSON set, these two choose the part of the lesson the Djinn
 // menu plays: neither, DJINN_TUTORIAL_GIVE; only the second,
 // DJINN_TUTORIAL_POWERS; only the first, DJINN_TUTORIAL_RECOVERY; both,
 // DJINN_TUTORIAL_CLOSE (mnDjinnMenuRun). With only the first, Flint says "After
 // a Djinni has been used to summon, it must spend time in recovery."
-#define FLAG_DJINN_LESSON_PART_A          0x16f
+#define FLAG_DJINN_LESSON_PART_A                              0x16f
 // The next layout keeps the palette and tiles already loaded, once.
-#define FLAG_KEEP_LAYER_GRAPHICS          0x170
+#define FLAG_KEEP_LAYER_GRAPHICS                              0x170
 // The second part flag; with only this one set, Flint begins with "Each Djinni
 // has different powers."
-#define FLAG_DJINN_LESSON_PART_B          0x171
+#define FLAG_DJINN_LESSON_PART_B                              0x171
 // A linked battle has been arranged in the Battle Arena, with FLAG_LINK_BATTLE:
 // only the first three party members take part.
-#define FLAG_LINK_BATTLE_ARRANGED         0x172
+#define FLAG_LINK_BATTLE_ARRANGED                             0x172
 // The Battle Arena's battle against a monster when no opponent is linked:
 // formations matched to the party's level, and no spoils.
-#define FLAG_MONSTER_BATTLE               0x173
+#define FLAG_MONSTER_BATTLE                                   0x173
 // Lets the monster battles choose enemies above level 3 the party has never
 // defeated (btFormationAverageLevel). Nothing in this game sets it.
-#define FLAG_MONSTER_BATTLE_ANY_ENEMY     0x174
+#define FLAG_MONSTER_BATTLE_ANY_ENEMY                         0x174
 // Set when the cleared game's menu goes to the Battle Arena: there Psynergy has
 // no effect and the Pause menu offers only Change settings.
-#define FLAG_IN_BATTLE_ARENA              0x17e
+#define FLAG_IN_BATTLE_ARENA                                  0x17e
 // With it set, holding B on the field walks the leader at 4 pixels a tick
 // (fdActorUpdatePlayerControl). Nothing in the game sets it.
-#define FLAG_FAST_WALK                    0x17f
+#define FLAG_FAST_WALK                                        0x17f
 // The areas the party has visited, one flag for each, set by gmArrive as the
 // party enters the area; the map screen shows a marker for each.
-#define FLAG_AREA_VISITED(group)          (0x180 + (group))
+#define FLAG_AREA_VISITED(group)                              (0x180 + (group))
 // A scene's own flags, cleared on every ordinary entry (gmArrive): puzzles
 // reset when the party walks back in.
-#define FLAG_SCENE_TEMP_FIRST             0x200
+#define FLAG_SCENE_TEMP_FIRST                                 0x200
 // Scene flag n, from 0x00 to 0xff: a scene says beside its uses what each one
 // holds there.
-#define FLAG_SCENE_TEMP(n)                (FLAG_SCENE_TEMP_FIRST + (n))
+#define FLAG_SCENE_TEMP(n)                                    (FLAG_SCENE_TEMP_FIRST + (n))
 // The last of the scene's 256 flags.
-#define FLAG_SCENE_TEMP_LAST              0x2ff
+#define FLAG_SCENE_TEMP_LAST                                  0x2ff
 // An area's flags, kept while the party moves between the scenes of one area
 // and cleared when it enters another. Each area uses the numbers for its own,
 // so the scenes name them.
-#define FLAG_AREA_TEMP_FIRST              0x300
+#define FLAG_AREA_TEMP_FIRST                                  0x300
 // Area flag n, from 0x00 to 0xff: a scene says beside its uses what each one
 // holds there.
-#define FLAG_AREA_TEMP(n)                 (FLAG_AREA_TEMP_FIRST + (n))
+#define FLAG_AREA_TEMP(n)                                     (FLAG_AREA_TEMP_FIRST + (n))
 // The last of the area's 256 flags.
-#define FLAG_AREA_TEMP_LAST               0x3ff
+#define FLAG_AREA_TEMP_LAST                                   0x3ff
 
 // The Battle Arena keeps two counts in the last sixteen area flags, each read
 // and written as a byte, eight flags at a time.
 
 // The party members the linked opponent sent.
-#define FLAG_LINK_PARTY_COUNT             0x3f0
+#define FLAG_LINK_PARTY_COUNT                                 0x3f0
 // Monster Battles won in a row, added to the monsters' level; -1 after the
 // series ends.
-#define FLAG_MONSTER_BATTLE_WINS          0x3f8
+#define FLAG_MONSTER_BATTLE_WINS                              0x3f8
 // Plus a row of the shop stock table: that place's artifacts are in stock, for
 // the shop counter's Artifacts list.
-#define FLAG_SHOP_ARTIFACTS_STOCKED       0x400
+#define FLAG_SHOP_ARTIFACTS_STOCKED                           0x400
 
 // The story's flags, from 0x800, and the treasures', from 0xec0.
 
@@ -238,25 +238,25 @@
 // and come out of his cottage ready to go (scValeKradensCottageKradenSetsOff).
 // Until then Jenna stops Isaac on the path to Mt. Aleph; afterwards Kraden,
 // Saturos and Menardi are gone from outside the cottage.
-#define FLAG_SANCTUM_VISIT_PLANNED        0x801
+#define FLAG_SANCTUM_VISIT_PLANNED                            0x801
 // The party has come in through Sol Sanctum's door the first time, and Kraden
 // has welcomed everyone to it; until then that welcome plays at
 // SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE.
-#define FLAG_SOL_SANCTUM_ENTERED          0x802
+#define FLAG_SOL_SANCTUM_ENTERED                              0x802
 // In Sol Sanctum's statue hall, Kraden has recalled the hidden passage Saturos
 // and Menardi spoke of and the four have agreed to look for it together; until
 // then his talk plays each time the party enters the hall.
-#define FLAG_SEARCHING_FOR_HIDDEN_PASSAGE 0x804
+#define FLAG_SEARCHING_FOR_HIDDEN_PASSAGE                     0x804
 // Isaac, Garet and Jenna have overheard the two strangers outside Kraden's
 // cottage and been let go (scValeKradensCottageMeetSaturosAndMenardi).
 // Afterwards the two stand watching the leader, and Vale's barking puppies are
 // gone.
-#define FLAG_MET_SATUROS_AND_MENARDI      0x808
+#define FLAG_MET_SATUROS_AND_MENARDI                          0x808
 // Set once the party has left Vale (WORLD_MAP_FROM_VALE_PLAZA): Vale's scenes
 // then place their later actors and lines, the Sanctum takes another cue table
 // and Healer line, and the Sol Sanctum approach moves its sentry, changes cell
 // behaviors and stops sending its way down to SceneIdValeEruption.
-#define FLAG_VALE_PARTY_LEFT              0x815
+#define FLAG_VALE_PARTY_LEFT                                  0x815
 // The first Small Jewel is set in the empty eye of Sol Sanctum's first minotaur
 // relief, which opened the passage beside it; the relief then shows both eyes
 // sparkling, and the passage stays open on later visits.

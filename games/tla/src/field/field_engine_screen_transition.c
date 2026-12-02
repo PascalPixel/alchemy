@@ -361,12 +361,12 @@ void fdScreenTransitionUpdateScanlineTable(void)
                     delta = -TRANSITION_RIPPLE_LINES_MAX;
                 if (delta > TRANSITION_RIPPLE_LINES_MAX)
                     delta = TRANSITION_RIPPLE_LINES_MAX;
-                delta *= delta;
-                horizontalExtent = sySquartIWRAM(radiusSquaredFixed
+                delta            *= delta;
+                horizontalExtent  = sySquartIWRAM(radiusSquaredFixed
                                                  - delta * 3 * (toFIXED(1) / 2))
                                 >> 8;
-                left             = centerX - horizontalExtent;
-                right            = centerX + horizontalExtent;
+                left  = centerX - horizontalExtent;
+                right = centerX + horizontalExtent;
                 if (left < right)
                 {
                     value  = k & (TRANSITION_EDGE_OFFSETS - 1);

@@ -20,13 +20,13 @@
 #define ICON_ROW_LINES                 24
 // The most icons a menu shows, and so the row length of
 // FileListActionByPosition, which has an action for each place.
-#define ICON_MENU_MAX_ICONS ((Sint32)ARRAY_COUNT(IconMenuStateWork->entries))
+#define ICON_MENU_MAX_ICONS            ((Sint32)ARRAY_COUNT(IconMenuStateWork->entries))
 
 // How far the selected icon overhangs its place while it pulses at the 8.8
 // `scale`: on each side, half its 24-pixel width grown by the scale, rounded
 // up; and past its row, half its 32-pixel height grown by the scale, rounded,
 // and a line more.
-#define PULSE_OVERHANG_X(scale) ((((scale) - Q_8_8(1)) * 12 + 255) / 256)
+#define PULSE_OVERHANG_X(scale)        ((((scale) - Q_8_8(1)) * 12 + 255) / 256)
 #define PULSE_OVERHANG_LINES(scale)                                            \
     ((((scale) - Q_8_8(1)) * 32 + 255) / 512 + 1)
 
@@ -82,11 +82,11 @@ void mnIconMenuDrawIcons(void)
                 spriteY = entry->y + pulseScale * 3 / 256 - 20;
             else
                 spriteY = (pulseScale * 15 / 256 - 30) & 255;
-            word      = entry->sprite;
-            *word++   = 0;
-            *word++   = OBJ_MATRIX(affineIndex) | spriteY | OBJ_X(left)
-                      | OBJ_SIZE_32X32 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE
-                      | OBJ_AFFINE;
+            word    = entry->sprite;
+            *word++ = 0;
+            *word++ = OBJ_MATRIX(affineIndex) | spriteY | OBJ_X(left)
+                    | OBJ_SIZE_32X32 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE
+                    | OBJ_AFFINE;
             *word     = VramCacheEntries[entry->slot].offset >> 5;
             drawLayer = OAM_DEPTH_WINDOW + 6;
         }
@@ -766,10 +766,10 @@ Sint32 mnIconMenuChooseSendOption(Sint32 menu)
         sySetEvent(mnPasswordLevelDrawHelp, EVENT_PASS_TICK - 10);
         state->drawnSelection = -1;
         window                = mnWindowCreate(PASSWORD_LEVEL_WINDOW_X,
-                                               0,
-                                               PASSWORD_LEVEL_WINDOW_WIDTH,
-                                               4,
-                                               WINDOW_FLAG_INSTANT);
+                                0,
+                                PASSWORD_LEVEL_WINDOW_WIDTH,
+                                4,
+                                WINDOW_FLAG_INSTANT);
         msg                   = MsgPasswordSelection;
         upper                 = &state->upperWindow;
         *upper                = window;
@@ -778,10 +778,10 @@ Sint32 mnIconMenuChooseSendOption(Sint32 menu)
         mnTextDrawMessage(msg, window, 0, 4);
 #if LANGUAGE != LANGUAGE_JAPANESE
         window             = mnWindowCreate(PASSWORD_HELP_WINDOW_X,
-                                            4,
-                                            PASSWORD_HELP_WINDOW_WIDTH,
-                                            12,
-                                            WINDOW_FLAG_INSTANT);
+                                4,
+                                PASSWORD_HELP_WINDOW_WIDTH,
+                                12,
+                                WINDOW_FLAG_INSTANT);
         state->lowerWindow = window;
         mnTextDrawMessage(msg + 1, window, 8, 0);
         mnTextDrawMessage(msg + 2, state->lowerWindow, 8, 11);
@@ -800,10 +800,10 @@ Sint32 mnIconMenuChooseSendOption(Sint32 menu)
         sySetEvent(mnTransferMethodDrawHelp, EVENT_PASS_TICK - 10);
         state->drawnSelection = -1;
         window                = mnWindowCreate(TRANSFER_METHOD_WINDOW_X,
-                                               0,
-                                               TRANSFER_METHOD_WINDOW_WIDTH,
-                                               4,
-                                               WINDOW_FLAG_INSTANT);
+                                0,
+                                TRANSFER_METHOD_WINDOW_WIDTH,
+                                4,
+                                WINDOW_FLAG_INSTANT);
         upper                 = &state->upperWindow;
         *upper                = window;
         // "Transfer Method"

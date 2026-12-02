@@ -130,7 +130,7 @@ enum
                                // lower pillar in the room of three flame
                                // pillars. The drop's metatile matched the
                                // pillar's (scVaultCaveCatchDropOnActor).
-    // Whirlwind has blown the ivy away.
+                               // Whirlwind has blown the ivy away.
     FLAG_VAULT_CAVE_IVY_BLOWN_AWAY = FLAG_AREA_TEMP(0x00)
 };
 
@@ -182,11 +182,9 @@ typedef enum VAULT_CAVE_VAMBRACE_ACTOR_ID
 typedef enum VAULT_CAVE_MOUTH_ACTOR_ID
 {
     ACTOR_PILLAR_EAST_OF_NORTHERN_SWITCH =
-        ACTOR_FIRST_PLACED,                // The burning pillar
-                                           // beside the wooden
-                                           // gate, two metatiles
-                                           // east of the floor
-                                           // switch.
+        ACTOR_FIRST_PLACED,                // The burning pillar beside the
+                                           // wooden gate, two metatiles east of
+                                           // the floor switch.
     ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH, // The unlit pillar two metatiles
                                            // south of the floor switch, in the
                                            // way.
@@ -303,9 +301,9 @@ static void scVaultCavePushPillarAhead(void)
     column = (leader->x.part[0].integer
               + (FIXEDtoINT(PushedActorDirectionSteps[direction])))
           >> 4;
-    row    = (leader->z.part[0].integer
-              + (Sint16)PushedActorDirectionSteps[direction])
-          >> 4;
+    row = (leader->z.part[0].integer
+           + (Sint16)PushedActorDirectionSteps[direction])
+       >> 4;
     pillar = scVaultCaveFindCollidableActorAtMetatile(column, row);
     // UB: the pillar's collisionFlags is read before the test for no pillar.
 #if FIX_NULL_DEREFERENCE
@@ -329,9 +327,9 @@ static void scVaultCavePushPillarAhead(void)
     column = (pillar->x.part[0].integer
               + (FIXEDtoINT(PushedActorDirectionSteps[direction])))
           >> 4;
-    row    = (pillar->z.part[0].integer
-              + (Sint16)PushedActorDirectionSteps[direction])
-          >> 4;
+    row = (pillar->z.part[0].integer
+           + (Sint16)PushedActorDirectionSteps[direction])
+       >> 4;
     beyond = scVaultCaveFindCollidableActorAtMetatile(column, row);
     if (beyond != NULL && (beyond->collisionFlags & ACTOR_SOLID))
     {
@@ -1032,10 +1030,10 @@ Sint32 scInit(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_NORTH_WEST        :
-            case VAULT_CAVE_PASSAGE_FROM_VAULT_CAVE_VAMBRACE_EAST     :
+            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_NORTH_WEST:
+            case VAULT_CAVE_PASSAGE_FROM_VAULT_CAVE_VAMBRACE_EAST:
             case VAULT_CAVE_PASSAGE_FROM_VAULT_CAVE_VAMBRACE_SOUTHEAST:
-            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_CHEST             :
+            case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_CHEST:
             case VAULT_CAVE_PASSAGE_WATER_ROOM_FROM_NORTH_EAST:
                 if (gmFlagGet(FLAG_VAULT_CAVE_SWITCH_FLIPPED) == 0)
                 {
@@ -1066,8 +1064,8 @@ Sint32 scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_PASSAGE_NORTH:
-            case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_MOUTH_NORTH  :
-            case VAULT_CAVE_VAMBRACE_NORTH_FROM_FROST_ROOM        :
+            case VAULT_CAVE_VAMBRACE_FROM_VAULT_CAVE_MOUTH_NORTH:
+            case VAULT_CAVE_VAMBRACE_NORTH_FROM_FROST_ROOM:
             case VAULT_CAVE_VAMBRACE_NORTH_FROM_WEST:
                 if (gmFlagGet(FLAG_VAULT_CAVE_SWITCH_FLIPPED) == 0)
                 {

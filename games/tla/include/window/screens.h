@@ -33,7 +33,7 @@ static __inline__ Uint32 mnXorWord(Uint32 word, Uint32 mask)
 // RANGE_ICON_ALL.
 #define RANGE_PATTERN_SET_COUNT 2
 #define RANGE_PATTERN_COUNT     6
-#define RANGE_ICON_ALL (RANGE_PATTERN_SET_COUNT * RANGE_PATTERN_COUNT - 1)
+#define RANGE_ICON_ALL          (RANGE_PATTERN_SET_COUNT * RANGE_PATTERN_COUNT - 1)
 
 Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon);
 void   mnBattleMenuUpdateEachTick(void);
@@ -91,7 +91,7 @@ typedef enum MENU_TITLE_PICTURE
     MENU_TITLE_SETTINGS
 } MENU_TITLE_PICTURE;
 
-struct WINDOW_SPR *
+struct WINDOW_SPR      *
 mnTitleCreate(Sint32 picture, struct WINDOW *window, Sint32 x, Sint32 y);
 void mnWindowSpritePulse(struct WINDOW_SPR *object);
 

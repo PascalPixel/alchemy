@@ -3,14 +3,14 @@
 
 // The ring of fire's texture, 128x128, after the quarter of the circle of runes
 // (64x64) that the pillar's picture then replaces.
-#define FIRE_RING_PIXELS        (RamMapMetatileBuffer + 64 * 64)
+#define FIRE_RING_PIXELS                 (RamMapMetatileBuffer + 64 * 64)
 // The embers, after the ring of fire's texture.
-#define EMBERS                  ((PARTICLE *)(FIRE_RING_PIXELS + 128 * 128))
-#define RAGING_HEAT_EMBER_COUNT 256
+#define EMBERS                           ((PARTICLE *)(FIRE_RING_PIXELS + 128 * 128))
+#define RAGING_HEAT_EMBER_COUNT          256
 
-#define RAGING_HEAT_TICKS       96
+#define RAGING_HEAT_TICKS                96
 // The pillar starts to fall and the ring of fire to spread.
-#define RAGING_HEAT_PILLAR_TICK 56
+#define RAGING_HEAT_PILLAR_TICK          56
 // FlashBurstSheet's pictures, after the circle of runes (128x128) in the
 // effect's sprite sheet.
 #define RAGING_HEAT_FLASH_BURST_PICTURES (128 * 128)
@@ -326,9 +326,9 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
 #define JUGGLE_RING_HIT_TICK     88 // it strikes; sparks burst
 #define JUGGLE_SPARKS_PER_TARGET 128
 #define JUGGLE_SPARK_COUNT       768
-#define JUGGLE_TILT 500 // The ring's tilt toward the viewer, beside its turn
-#define JUGGLE_FLAME_WIDTH  16 // SmallFlameSheet's four pictures of a flame
-#define JUGGLE_FLAME_HEIGHT 64
+#define JUGGLE_TILT              500 // The ring's tilt toward the viewer, beside its turn
+#define JUGGLE_FLAME_WIDTH       16 // SmallFlameSheet's four pictures of a flame
+#define JUGGLE_FLAME_HEIGHT      64
 
 // JuggleStyles[variant]: seven bytes for each strength.
 enum

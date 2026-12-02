@@ -12,7 +12,7 @@ scVaultStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
     if (fdActorDistance(target, actor) < range || force != 0)
     {
         Uint32 angle   = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
-                                        target->x.fixed - actor->x.fixed);
+                                      target->x.fixed - actor->x.fixed);
         Uint32 left    = FACING_SIXTEENTH(angle - FACING_STEP);
         Uint32 right   = FACING_SIXTEENTH(angle + FACING_STEP);
         Uint32 forward = FACING_SIXTEENTH(angle);

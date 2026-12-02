@@ -93,11 +93,11 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
                 value   = decode(&reader) + delta;
 #endif
                 break;
-            case MESSAGE_TEXT_COLOR  :
-            case MESSAGE_TEXT_EFFECT :
+            case MESSAGE_TEXT_COLOR:
+            case MESSAGE_TEXT_EFFECT:
             case MESSAGE_LINE_SPACING:
-            case MESSAGE_UNUSED_11   :
-            case MESSAGE_UNUSED_12   :
+            case MESSAGE_UNUSED_11:
+            case MESSAGE_UNUSED_12:
             case MESSAGE_WINDOW_EFFECT:
 #if defined(DECODE_EUROPEAN)
             case MESSAGE_ARTICLE_CLASS:
@@ -631,7 +631,7 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
                     x  = 0;
                     y += TEXT_LINE_HEIGHT;
                     break;
-                case TEXT_UNUSED_14       :
+                case TEXT_UNUSED_14:
                 case TEXT_WINDOW_ANIMATION:
                 case TEXT_ACTOR_NAME_START: text++; goto skip;
             }
@@ -874,10 +874,10 @@ mnPortraitOpenWindow(Sint32 speaker, Sint32 portraitOption, Sint32 x, Sint32 y)
     if (state->mindRead != 0)
     {
         window    = mnWindowCreate(x,
-                                   y,
-                                   PORTRAIT_WINDOW_TILES + 1,
-                                   PORTRAIT_WINDOW_TILES,
-                                   WINDOW_FLAG_INSTANT);
+                                y,
+                                PORTRAIT_WINDOW_TILES + 1,
+                                PORTRAIT_WINDOW_TILES,
+                                WINDOW_FLAG_INSTANT);
         portraitX = 0;
     }
     else

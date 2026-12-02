@@ -362,9 +362,9 @@ void mnWindowSetTilemapEntry(
 
     switch (mode)
     {
-        case TILEMAP_ENTRY_NONE     : return;
+        case TILEMAP_ENTRY_NONE: return;
         case TILEMAP_ENTRY_HIGHLIGHT:
-        case TILEMAP_ENTRY_WINDOW   :
+        case TILEMAP_ENTRY_WINDOW:
         case TILEMAP_ENTRY_ICON:
             index = (window->y + y) * BG_SCREEN_WIDTH + (window->x + x);
             if ((Uint32)index >= TILEMAP_ENTRIES)
@@ -589,7 +589,7 @@ void mnWindowSpriteUpdateAll(void)
                         - WindowSpriteBounceOffsets[windowSprite->animationStep
                                                     & (HOP_STEPS - 1)];
                     break;
-                case WINDOW_SPRITE_MOTION_HOP_DOWN          :
+                case WINDOW_SPRITE_MOTION_HOP_DOWN:
                 case WINDOW_SPRITE_MOTION_HOP_DOWN_NEXT_PAGE:
                 case WINDOW_SPRITE_MOTION_HOP_DOWN_UNUSED:
                     windowSprite->animationStep++;
@@ -629,9 +629,9 @@ void mnWindowSpriteUpdateAll(void)
                     sprite->oam.x          = windowSprite->x;
                     sprite->oam.y          = windowSprite->y;
                     break;
-                case WINDOW_SPRITE_MOTION_SWELL     :
+                case WINDOW_SPRITE_MOTION_SWELL:
                 case WINDOW_SPRITE_MOTION_SWELL_HALF:
-                case WINDOW_SPRITE_MOTION_SHRINK    :
+                case WINDOW_SPRITE_MOTION_SHRINK:
                 case WINDOW_SPRITE_MOTION_SHRINK_HALF:
                     mnWindowSpriteUpdateScaleAnimation(
                         (WINDOW_SPR *)windowSprite);

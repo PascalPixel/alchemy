@@ -179,11 +179,12 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 {
     // On every floor.
     //
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR = 25, // A locked door, from
-                                                         // the second floor up.
-    // Sand flowing south, which carries the party with it.
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH = 30,
-    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST       = 100,
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_LOCKED_DOOR =
+        25, // A locked door, from
+            // the second floor up.
+            // Sand flowing south, which carries the party with it.
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_SOUTH    = 30,
+    METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CHEST          = 100,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_PSYNERGY_STONE = 110,
 
     // VenusLighthouseGroundFloor.
@@ -202,18 +203,16 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOOR_SWITCH = 46,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_PILLAR  = 50, // Walking into the
                                                           // grey pillar
-    // (ACTOR_WALL_PILLAR).
+                                                         // (ACTOR_WALL_PILLAR).
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SECOND_CHEST = 101,
 
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_HOLE = 35, // VenusLighthouseFirstFloor.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_BESIDE_CAPPED_PILLARS =
-        31,                                       // The floor bounding
-                                                  // the rows where the
-                                                  // capped pillars
-                                                  // stand, where
-                                                  // stepping back out
-                                                  // ends
-    // scVenusLighthouseEnterCappedPillarRows.
+        31,                                       // The floor bounding the rows
+                                                  // where the capped pillars
+                                                  // stand, where stepping back
+                                                  // out ends
+            // scVenusLighthouseEnterCappedPillarRows.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AMONG_CAPPED_PILLARS =
         32, // The rows where the
             // capped pillars
@@ -222,8 +221,7 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
             // kind of metatile
             // pushes it.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_CARRY_PILLARS =
-        45, // The gap and the two
-            // pillars beside it.
+        45, // The gap and the two pillars beside it.
 
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WALL_SWITCH =
         35, // VenusLighthouseSecondFloor.
@@ -235,7 +233,7 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
 
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_RISING_PASSAGE =
         18, // VenusLighthouseFourthFloor.
-    // The sand maze's flowing sand, by the way it carries the party.
+            // The sand maze's flowing sand, by the way it carries the party.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_NORTH      = 31,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_WEST       = 32,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_DRIFT_EAST       = 33,
@@ -246,7 +244,7 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
         36,                                                   // A gap among the
             // floating pillars,
             // jumped west or east.
-    // A gap jumped only east.
+            // A gap jumped only east.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_FLOATING_PILLARS_EAST_GAP = 37,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_WEST_WALL_SWITCH          = 40,
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_EAST_WALL_SWITCH          = 41,
@@ -342,14 +340,14 @@ typedef enum VENUS_LIGHTHOUSE_GROUND_FLOOR_ACTOR_ID
                                                         // but then came back
                                                         // and said this isn't
                                                         // the entrance."
-    ACTOR_DOOR_SCHOLAR, // "I thought I'd explore after the door opened..."
-                        // (scVenusLighthouseTalkToScholarByDoor)
+    ACTOR_DOOR_SCHOLAR,    // "I thought I'd explore after the door opened..."
+                           // (scVenusLighthouseTalkToScholarByDoor)
     ACTOR_WALL_PILLAR = ACTOR_FIRST_PLACED
-        + 4,            // The pillar Move pushes to the wall and Carry sets
-                        // down beyond it
-                        // (scVenusLighthouseMovePillarTowardWall). The row
-                        // before it is a second spiral-marked pillar, at pixel
-                        // (872, 120), that no script here moves.
+                      + 4, // The pillar Move pushes to the wall and Carry sets
+                           // down beyond it
+                           // (scVenusLighthouseMovePillarTowardWall). The row
+                           // before it is a second spiral-marked pillar, at
+                           // pixel (872, 120), that no script here moves.
     ACTOR_FLOOR_SWITCH_STATUE // The lady statue Move pushes onto the floor
                               // switch (SPRITE_LADY_STATUE)
                               // (scVenusLighthouseMoveStatueOntoSwitch).
@@ -413,17 +411,17 @@ typedef enum VENUS_LIGHTHOUSE_FOURTH_FLOOR_ACTOR_ID
     ACTOR_BALANCE_EAST,
     ACTOR_FIRST_FLOATING_PILLAR, // The four floating pillars Carry sets down
                                  // (scVenusLighthouseCarryFloatingPillar).
-    ACTOR_SOCKET_STATUE = ACTOR_FIRST_FLOATING_PILLAR
-        + 4,                     // A lady statue (SPRITE_LADY_STATUE), where
-                                 // the first light sets out once all four
-                                 // socket pillars have sunk. The camera goes to
-                                 // it first.
-    ACTOR_FIRST_SOCKET_PILLAR,   // The four pillars of the pillar room
-                                 // (scVenusLighthouseMoveSocketPillar).
-    ACTOR_SOCKET_GATE_SPARKLE = ACTOR_FIRST_SOCKET_PILLAR
-        + 4,                     // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE,
-                                 // placed where the lights end once the gate is
-                                 // open.
+    ACTOR_SOCKET_STATUE =
+        ACTOR_FIRST_FLOATING_PILLAR + 4, // A lady statue (SPRITE_LADY_STATUE),
+                                         // where the first light sets out once
+                                         // all four socket pillars have sunk.
+                                         // The camera goes to it first.
+    ACTOR_FIRST_SOCKET_PILLAR,           // The four pillars of the pillar room
+                                         // (scVenusLighthouseMoveSocketPillar).
+    ACTOR_SOCKET_GATE_SPARKLE =
+        ACTOR_FIRST_SOCKET_PILLAR + 4,   // SPRITE_PARTICLE, as
+                                         // ACTOR_GATE_SPARKLE, placed where the
+                                         // lights end once the gate is open.
     ACTOR_RISING_PLATFORM // The platform, SPRITE_FLOATING_PLATFORM as the
                           // floating platforms of Mercury Lighthouse's aerie.
                           // It dips as the leader lands on it at
@@ -3014,7 +3012,7 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_WEST:
                 gmFlagClear(FLAG_ARRIVAL_STAIRS_UP);
                 // fall through: the scholar lies here on this arrival too
-            case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM      :
+            case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_FRONT_ROOM:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_CARRY_STONE_EAST:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FROM_PILLARS:
                 scVenusLighthouseLayDownHurtActor(
@@ -3044,9 +3042,9 @@ Sint32 scInit(void)
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH))
                     fdMapGridCopyMetatilesTo(44, 117, 41, 117, 3, 5);
                 break;
-            case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS         :
-            case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_CARRY_STONE     :
-            case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_FLOOR_SWITCH    :
+            case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_RELIEFS:
+            case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_CARRY_STONE:
+            case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_FLOOR_SWITCH:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_NORTH:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_PILLARS_FROM_STATUE_ROW_WEST:
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PILLAR_CARRIED))
@@ -3106,7 +3104,7 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_GAP:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_NORTH:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_THUNDER_CROWN:
-            case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PILLARS      :
+            case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PILLARS:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_FROM_PSYNERGY_STONE:
                 fdQueueMusic(SE_AMBIENT_WATER);
                 fdEffectStartGroundMask(0);
@@ -3126,7 +3124,7 @@ Sint32 scInit(void)
                 }
                 break;
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_LOWER_ROOM:
-            case VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_GAP       :
+            case VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_GAP:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_FROM_THUNDER_CROWN:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_LOWER_ROOM_FROM_DRIFTING_FLOOR:
@@ -3339,7 +3337,7 @@ Sint32 scInit(void)
                     for (pillarIndex = 0; pillarIndex <= 3; pillarIndex++)
                     {
                         actor  = fdActorGet(pillarIndex
-                                            + ACTOR_FIRST_FLOATING_PILLAR);
+                                           + ACTOR_FIRST_FLOATING_PILLAR);
                         column = FIELD_METATILE(actor->x.fixed);
                         if (column == 13)
                         {

@@ -612,9 +612,9 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id,
     for (row = 0; row <= rows; row++)
     {
         top  = fdMapGridGetTerrainHeight(actor->layer,
-                                         actor->x.fixed,
-                                         FIELD_METATILE_ORIGIN(row)
-                                             + actor->z.fixed);
+                                        actor->x.fixed,
+                                        FIELD_METATILE_ORIGIN(row)
+                                            + actor->z.fixed);
         top /= toFIXED(16);
         if (level < top)
         {
@@ -636,7 +636,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id,
                 row += 3;
                 z = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed))
                   - toFIXED(2);
-                y = FIELD_METATILE_ORIGIN(top);
+                y              = FIELD_METATILE_ORIGIN(top);
                 temporaryActor = scPlaceTranslucentBlackActorFX(
                     x, y, z, SPRITE_CAPPED_PILLAR);
                 height = actor->z.fixed - z + y;

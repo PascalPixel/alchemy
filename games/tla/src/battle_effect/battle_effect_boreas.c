@@ -49,11 +49,11 @@ typedef enum ICE_BLOCK_SHEET_PICTURE
 {
     // After the three crystals and the four large shards.
     BOREAS_BIG_BLOCK = PICTURE_BYTES(BOREAS_CRYSTAL) + 24 * 38 + 20 * 26
-        + 12 * 10 + 11 * 16 + 8 * 14 + 10 * 15,
+                     + 12 * 10 + 11 * 16 + 8 * 14 + 10 * 15,
     // After the big block, the three spray pictures and the seven small shards.
     BOREAS_STREAK = BOREAS_BIG_BLOCK + PICTURE_BYTES(BOREAS_BIG_BLOCK)
-        + 3 * (16 * 16) + 8 * 4 + 12 * 4 + 5 * 3 + 7 * 4 + 7 * 6 + 6 * 12
-        + 7 * 10
+                  + 3 * (16 * 16) + 8 * 4 + 12 * 4 + 5 * 3 + 7 * 4 + 7 * 6
+                  + 6 * 12 + 7 * 10
 } ICE_BLOCK_SHEET_PICTURE;
 
 // BoreasPoints has an x and a y for each of BOREAS_POINTS crystals: the mass's
@@ -73,7 +73,7 @@ typedef enum ICE_BLOCK_SHEET_PICTURE
 #define BOREAS_SPRAY_SIZE               16
 // Boreas is three rows of three 32x32 sprites.
 #define BOREAS_SPRITE_ROWS              3
-#define BOREAS_SPRITES (BOREAS_SPRITE_ROWS * BOREAS_SPRITE_ROWS)
+#define BOREAS_SPRITES                  (BOREAS_SPRITE_ROWS * BOREAS_SPRITE_ROWS)
 
 // The screen opens on Boreas standing in a mass of ice crystals over the violet
 // sky; the crystals break away, a big ice block drops onto its head and a spray

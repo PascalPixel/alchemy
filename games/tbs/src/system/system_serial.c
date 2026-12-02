@@ -651,8 +651,8 @@ void sySerialStepBlockTransfer(void)
         {
             if (peer->active & SERIAL_BLOCK_REWIND)
             {
-                gap                = (SerialBlockNumber - peer->active)
-                                   & SERIAL_BLOCK_NUMBER_MASK;
+                gap = (SerialBlockNumber - peer->active)
+                    & SERIAL_BLOCK_NUMBER_MASK;
                 SerialSendSource  -= gap * SERIAL_BLOCK_BYTES;
                 SerialSendSize    += gap * SERIAL_BLOCK_BYTES;
                 SerialBlockNumber -= gap;

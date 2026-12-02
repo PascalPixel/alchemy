@@ -207,12 +207,12 @@ typedef struct VENT_WORK
 } VENT_WORK;
 
 // The vents' state, kept in the inventory snapshot's spare space.
-#define VENT_STATE ((VENT_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
+#define VENT_STATE    ((VENT_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
 
 // How far apart a and b are, never negative, as a vent's thrown object tests
 // whether it rests on another in x and z (scene/shared/actor_vent_bounce.c).
 // Each is read twice.
-#define DIFF(a, b) ((a) - (b) >= 0 ? (a) - (b) : (b) - (a))
+#define DIFF(a, b)    ((a) - (b) >= 0 ? (a) - (b) : (b) - (a))
 // The names scene/shared/actor_vent_bounce.c's two functions take in both
 // rooms' copies: whether a thrown object rests on another, and its motion.
 #define VENT_TOUCHING VentIsTouching

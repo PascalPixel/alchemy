@@ -86,20 +86,20 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     unit->side = BATTLE_SIDE_ENEMY;
     switch (unit->id)
     {
-        case ENEMY_VENUS_DJINNI_QUARTZ     :
-        case ENEMY_VENUS_DJINNI_VINE       :
+        case ENEMY_VENUS_DJINNI_QUARTZ:
+        case ENEMY_VENUS_DJINNI_VINE:
         case ENEMY_VENUS_DJINNI_UNUSED_BANE:
-        case ENEMY_MERCURY_DJINNI_SLEET    :
-        case ENEMY_MERCURY_DJINNI_SPRITZ   :
-        case ENEMY_MERCURY_DJINNI_HAIL     :
-        case ENEMY_MERCURY_DJINNI_DEW      :
-        case ENEMY_MARS_DJINNI_FORGE       :
-        case ENEMY_MARS_DJINNI_CORONA      :
-        case ENEMY_MARS_DJINNI_FLASH       :
-        case ENEMY_JUPITER_DJINNI_BREEZE   :
-        case ENEMY_JUPITER_DJINNI_ZEPHYR   :
-        case ENEMY_JUPITER_DJINNI_SQUALL   :
-        case ENEMY_JUPITER_DJINNI_LUFF: unit->side = BATTLE_SIDE_PARTY; break;
+        case ENEMY_MERCURY_DJINNI_SLEET:
+        case ENEMY_MERCURY_DJINNI_SPRITZ:
+        case ENEMY_MERCURY_DJINNI_HAIL:
+        case ENEMY_MERCURY_DJINNI_DEW:
+        case ENEMY_MARS_DJINNI_FORGE:
+        case ENEMY_MARS_DJINNI_CORONA:
+        case ENEMY_MARS_DJINNI_FLASH:
+        case ENEMY_JUPITER_DJINNI_BREEZE:
+        case ENEMY_JUPITER_DJINNI_ZEPHYR:
+        case ENEMY_JUPITER_DJINNI_SQUALL:
+        case ENEMY_JUPITER_DJINNI_LUFF     : unit->side = BATTLE_SIDE_PARTY; break;
     }
     return TRUE;
 }

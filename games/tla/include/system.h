@@ -150,7 +150,7 @@ void   syScreenFadeToWhite(Sint32 frames);
 void   syScreenFadeFromWhite(Sint32 frames);
 // Starts a fade of any layers, toward white when `bright` is 1, black when 0.
 void   syScreenFadeStart(
-    Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames);
+      Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames);
 void               syScreenFadeWait(void);
 // Unused: five empty exports the stub table reserves.
 void               syDummyReservedNoOperationA(void);

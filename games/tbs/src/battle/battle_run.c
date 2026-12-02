@@ -76,7 +76,7 @@ Sint32 btRun(Sint32 enemyGroup)
     battle->arrowTiles = -1;
     battle->formation  = enemyGroup;
     display            = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE,
-                                                 sizeof(BATTLE_MESSAGE_STATE));
+                                      sizeof(BATTLE_MESSAGE_STATE));
     DMA_FILL32_CELL(fill, 0, display, sizeof(BATTLE_MESSAGE_STATE));
     battle->bg = fdBattleBackgroundGetSelectedStub();
     syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, 3584);

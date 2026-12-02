@@ -34,11 +34,11 @@ static void scMapGridDrawMetatilePanel(Sint32 x,
             // A metatile's tiles are four tile map entries, two rows of two, 8
             // bytes; a metatile row of the screen block is two rows of
             // BG_SCREEN_WIDTH entries, BG_SCREEN_WIDTH words.
-            Uint32  tile  = *metatile++ & MAPGRID_METATILE_TILES_ID_MASK;
-            Sint32  index = (plane * SCREEN_BLOCK_METATILES
-                             + (row & (SCREEN_BLOCK_METATILES - 1)))
-                              * BG_SCREEN_WIDTH
-                          + (column & (SCREEN_BLOCK_METATILES - 1));
+            Uint32 tile  = *metatile++ & MAPGRID_METATILE_TILES_ID_MASK;
+            Sint32 index = (plane * SCREEN_BLOCK_METATILES
+                            + (row & (SCREEN_BLOCK_METATILES - 1)))
+                             * BG_SCREEN_WIDTH
+                         + (column & (SCREEN_BLOCK_METATILES - 1));
             Uint32 *from;
             Uint32 *to;
             Uint32  picture;

@@ -195,7 +195,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     paletteId = RESOURCE_PINK_PALETTE;
                     break;
                 case BURST_SHOWER_MODE_DJINNI:
-                default: paletteId = RESOURCE_MARS_DJINN_SHEET; break;
+                default                      : paletteId = RESOURCE_MARS_DJINN_SHEET; break;
             }
             syWordsCopy(BG_PLTT,
                         syResourceGetTableEntry(paletteId),

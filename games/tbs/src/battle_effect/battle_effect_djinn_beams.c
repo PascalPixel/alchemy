@@ -136,9 +136,9 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         {
             Sint32 angle = tick * (TRIG_TURN / 32);
             Sint32 x     = FIXEDtoINT(-sySin(angle) * DJINN_BEAMS_DJINNI_SWAY_X)
-                         + djinniX + offsetX - DJINNI_WIDTH / 2;
-            Sint32 y     = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
-                         + djinniY - 24;
+                     + djinniX + offsetX - DJINNI_WIDTH / 2;
+            Sint32 y = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
+                     + djinniY - 24;
 
             btEffectBuildCanvasBlitters(state->args->side ^ 1, draw);
             if (tick > 32)

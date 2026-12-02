@@ -110,9 +110,8 @@ enum
                               // storms, five from
                               // this one.
     FLAG_SUHALLA_DESERT_SANDSTORMS_RISEN =
-        FLAG_AREA_TEMP(0x40), // A storm has risen,
-                              // so the sand haze
-                              // stays faded in.
+        FLAG_AREA_TEMP(0x40), // A storm has risen, so the sand haze stays faded
+                              // in.
     // The Psynergy Stone has been found, an area flag.
     FLAG_SUHALLA_DESERT_PSYNERGY_STONE = FLAG_AREA_TEMP(0x51)
 };

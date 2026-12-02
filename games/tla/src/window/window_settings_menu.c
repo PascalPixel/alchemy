@@ -62,11 +62,11 @@ void mnWindowColorApply(Sint32 color, Sint32 brightness)
     offset = brightness - WINDOW_BRIGHTNESS_NEUTRAL;
     red    = WindowColorWaveTable[(step % WINDOW_COLOR_WHEEL_STEPS)] + offset;
     green  = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS / 3)
-                                  % WINDOW_COLOR_WHEEL_STEPS]
-           + offset;
-    blue   = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3)
-                                  % WINDOW_COLOR_WHEEL_STEPS]
-           + offset;
+                                 % WINDOW_COLOR_WHEEL_STEPS]
+          + offset;
+    blue = WindowColorWaveTable[(step + WINDOW_COLOR_WHEEL_STEPS * 2 / 3)
+                                % WINDOW_COLOR_WHEEL_STEPS]
+         + offset;
     CLAMP(red, 0, RGB_LEVEL_MAX);
     CLAMP(green, 0, RGB_LEVEL_MAX);
     CLAMP(blue, 0, RGB_LEVEL_MAX);
@@ -226,7 +226,7 @@ extern Uint8        MsgSpeechLabel[];
 extern Uint8        MsgAutoSleepLabel[];
 
 WINDOW_SPR         *mnCommandIconCreate(
-    Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
+            Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
 
 // Opens the settings menu's window: the labels, the hue and brightness sliders
 // with their markers, the cursor and the setting icons. Returns the window. Its
@@ -309,7 +309,7 @@ WINDOW *mnSettingsMenuOpen(void)
         x                         = window->x * 8 + OPTION_SLIDER_X;
         x += state->option[SETTINGS_ROW_WINDOW_COLOR] * OPTION_SLIDER_WIDTH
            / state->optionCount[SETTINGS_ROW_WINDOW_COLOR];
-        y  = window->y * 8 + 4;
+        y = window->y * 8 + 4;
         mnCursorSetPosImmediateStub(&state->marker[0].cursor, x, y);
     }
 
@@ -323,7 +323,7 @@ WINDOW *mnSettingsMenuOpen(void)
         x                         = window->x * 8 + OPTION_SLIDER_X;
         x += state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS] * OPTION_SLIDER_WIDTH
            / state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-        y  = window->y * 8 + 20;
+        y = window->y * 8 + 20;
         mnCursorSetPosImmediateStub(&state->marker[1].cursor, x, y);
     }
 
@@ -410,10 +410,10 @@ Sint32 mnSettingsMenuRun(void)
     mnSettingsMenuInitState();
     state          = RamHeapSlots->settingsMenu;
     helpWindow     = mnWindowCreate(SETTINGS_HELP_WINDOW_X,
-                                    2,
-                                    SETTINGS_HELP_WINDOW_WIDTH,
-                                    3,
-                                    WINDOW_FLAG_INSTANT);
+                                2,
+                                SETTINGS_HELP_WINDOW_WIDTH,
+                                3,
+                                WINDOW_FLAG_INSTANT);
     settingsWindow = mnSettingsMenuOpen();
     pair           = mnTitleCreate(SETTINGS_HEADING, settingsWindow, 64, -48);
     sySynch(1);
@@ -478,12 +478,12 @@ Sint32 mnSettingsMenuRun(void)
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
             x += (*windowColor * OPTION_SLIDER_WIDTH)
                / state->optionCount[SETTINGS_ROW_WINDOW_COLOR];
-            y  = settingsWindow->y * 8 + 4;
+            y = settingsWindow->y * 8 + 4;
             mnCursorSetStub(&state->marker[0].cursor, x, y, 1);
             x  = settingsWindow->x * 8 + OPTION_SLIDER_X;
             x += (*brightness * OPTION_SLIDER_WIDTH)
                / state->optionCount[SETTINGS_ROW_WINDOW_BRIGHTNESS];
-            y  = settingsWindow->y * 8 + 20;
+            y = settingsWindow->y * 8 + 20;
             mnCursorSetStub(&state->marker[1].cursor, x, y, 1);
 
             x = state->option[SETTINGS_ROW_MESSAGE_SPEED]

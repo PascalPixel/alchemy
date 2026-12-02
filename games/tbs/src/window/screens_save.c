@@ -193,10 +193,10 @@ Uint32 mnSaveBuildFileSummary(void)
     Uint8            *dest;
     Uint32           *word;
     Sint32            i;
-    Uint32            sum = 0;
+    Uint32            sum           = 0;
 
     // The summary's header comes before the save buffer.
-    summary = (BUP_FILE_SUMMARY *)((Uint32)BupBuffer
+    summary                         = (BUP_FILE_SUMMARY *)((Uint32)BupBuffer
                                    - offsetof(BUP_FILE_SUMMARY, name));
     MainRoutineStateWork.buildStamp = gmBuildStampGetTimeStub(0);
     MainRoutineStateWork.playTime   = PlayTimeTicks;
@@ -226,7 +226,7 @@ Uint32 mnSaveBuildFileSummary(void)
     summary->level    = leader->level;
     summary->playTime = MainRoutineStateWork.playTime;
     summary->area     = fdAreaGetNameIndexStub(MainRoutineStateWork.next,
-                                               MainRoutineStateWork.entrance);
+                                           MainRoutineStateWork.entrance);
     summary->classId  = leader->classId;
     summary->coins    = MainRoutineStateWork.holdings.coins;
     summary->djinn[ELEMENT_VENUS] = gmPartySumDjinnCountsStub(ELEMENT_VENUS);

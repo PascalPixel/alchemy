@@ -277,7 +277,7 @@ Sint32             fdWorldMapGetCollisionStub(Sint32 *pos);
 void               fdWorldMapApplyAffinePage(void);
 void               fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant);
 Sint32             fdWorldMapWriteLayerMetatileTile(
-    Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, Sint32 update);
+                Sint32 layer, Sint32 x, Sint32 y, Sint32 tile, Sint32 update);
 
 // The arrival fdEntrancePlayArrival played, for the way the last scene was
 // left.

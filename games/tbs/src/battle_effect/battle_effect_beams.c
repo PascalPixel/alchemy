@@ -125,7 +125,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         switch (kind)
         {
             case BEAM_PLAIN_ATTACK:
-            case BEAM_ARC_A       :
+            case BEAM_ARC_A:
             case BEAM_ARC_A_INVERTED:
                 btResourceLoadAndDecompress(
                     RESOURCE_BLUE_ARC_SHEET_A, state->sheet, 1, 1);

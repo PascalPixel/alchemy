@@ -254,8 +254,8 @@ Sint32 fdClimbDown(void)
         Sint32        radius;
         Sint32        i;
 
-        ground   = &map->layers[leader->layer]
-                        .metatiles[metatileX + metatileZ * MAPGRID_SIZE];
+        ground = &map->layers[leader->layer]
+                      .metatiles[metatileX + metatileZ * MAPGRID_SIZE];
         metatile = ground;
         south    = metatile + MAPGRID_SIZE;
         if (!(metatile->attributeB & MAP_METATILE_CLIMBABLE)
@@ -363,8 +363,8 @@ Sint32 fdClimbUp(void)
         Sint32        metatileY = gridY >> 4;
         Sint32        metatileZ = gridZ >> 4;
 
-        ground   = &map->layers[leader->layer]
-                        .metatiles[metatileX + metatileZ * MAPGRID_SIZE];
+        ground                  = &map->layers[leader->layer]
+                      .metatiles[metatileX + metatileZ * MAPGRID_SIZE];
         metatile = ground;
         north    = metatile - MAPGRID_SIZE;
         if (!(metatile->attributeB & MAP_METATILE_CLIMBABLE)

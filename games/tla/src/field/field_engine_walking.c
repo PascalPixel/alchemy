@@ -241,13 +241,13 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        tile  = &((MAP_METATILE *)
-                      RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
-                                     & (WORLD_MAP_VIEW_METATILES - 1))
-                                    + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
-                                        & (WORLD_MAP_VIEW_METATILES - 1))
-                                       * WORLD_MAP_VIEW_METATILES)];
-        event = tile->collisionCode;
+        tile       = &((MAP_METATILE *)
+                     RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                    & (WORLD_MAP_VIEW_METATILES - 1))
+                                   + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
+                                       & (WORLD_MAP_VIEW_METATILES - 1))
+                                      * WORLD_MAP_VIEW_METATILES)];
+        event      = tile->collisionCode;
         attributes = 0;
     }
     else
@@ -256,9 +256,9 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             tile = map->layers[layer].metatiles;
         else
             tile = (MAP_METATILE *)RamMapMetatileBuffer;
-        tile  = &tile[x / toFIXED(MAPGRID_METATILE_PIXELS)
-                      + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE];
-        event = tile->collisionCode;
+        tile       = &tile[x / toFIXED(MAPGRID_METATILE_PIXELS)
+                     + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE];
+        event      = tile->collisionCode;
         attributes = tile->attributeB;
     }
     state->prevMetatile    = state->currentMetatile;

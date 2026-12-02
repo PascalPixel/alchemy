@@ -197,12 +197,12 @@ UNUSED void btEffectRunOrbitingSkulls(void)
                     Sint32    x;
                     Sint32    y;
 
-                    x                 = screen.x
-                                      + FIXEDtoINT((
-                                          sySin(skull->velocityX + i * (DEGtoANG(120))) * 8));
-                    y                 = screen.y
-                                      + FIXEDtoINT((
-                                          syCos(skull->velocityX + i * (DEGtoANG(120))) * 8));
+                    x = screen.x
+                      + FIXEDtoINT((
+                          sySin(skull->velocityX + i * (DEGtoANG(120))) * 8));
+                    y = screen.y
+                      + FIXEDtoINT((
+                          syCos(skull->velocityX + i * (DEGtoANG(120))) * 8));
                     skull->velocityX += TRIG_TURN / 128;
                     draw[0](canvas,
                             state->sheet + i * PICTURE_BYTES(SKULL),

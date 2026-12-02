@@ -243,15 +243,15 @@ typedef struct SHOP_STATE
     Uint8          menuIcons[72];                   // ITEM_MENU_STATE's five
                                                     // menu icons; not named
                                                     // here.
-    ICON_SPR iconSprites[INVENTORY_SLOTS];          // The item icon grid
+    ICON_SPR       iconSprites[INVENTORY_SLOTS];    // The item icon grid
                                            // (mnItemIconGridShowInventory): a
                                            // sprite and a VRAM cache slot
                                            // (ICON_NONE when empty) for each
                                            // inventory slot.
-    Uint16   iconSlots[INVENTORY_SLOTS];
-    Sint8    iconsVisible; // Nonzero while mnItemIconGridDraw queues the icons.
-    void    *listWindow;   // The party row's window at the sell and forge
-                           // counters.
+    Uint16         iconSlots[INVENTORY_SLOTS];
+    Sint8 iconsVisible; // Nonzero while mnItemIconGridDraw queues the icons.
+    void *listWindow;   // The party row's window at the sell and forge
+                        // counters.
 } SHOP_STATE;
 
 STATIC_ASSERT(offsetof(SHOP_STATE, itemWindow) == 36);

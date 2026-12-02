@@ -1005,7 +1005,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                             MODEL_VERTEX *corner = (MODEL_VERTEX *)cells
                                                  + j * HAURES_SHARD_CORNERS + i;
 
-                            corner->z            = 0;
+                            corner->z = 0;
                             corner->x = HauresPartPoints[j * HAURES_SHARD_ROW
                                                          + i * 2 + 2]
                                       - HauresPartPoints[j * HAURES_SHARD_ROW];
@@ -1370,9 +1370,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
             if (tick >= start && tick < start + HAURES_STREAK_TICKS)
             {
-                FIXED  swell = sySin((tick - start)
-                                     * (DEGtoANG(180) / HAURES_STREAK_TICKS))
-                             / 8;
+                FIXED swell = sySin((tick - start)
+                                    * (DEGtoANG(180) / HAURES_STREAK_TICKS))
+                            / 8;
                 Sint32 x;
                 Sint32 m;
 

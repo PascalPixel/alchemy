@@ -31,21 +31,21 @@
 #define ODYSSEY_SWORD_TICK         24
 #define ODYSSEY_SWORD_INTERVAL     16
 #define ODYSSEY_SWORD_PLUNGE_TICKS 8
-#define ODYSSEY_SWORD_HIT_TICK (ODYSSEY_SWORD_TICK + ODYSSEY_SWORD_PLUNGE_TICKS)
+#define ODYSSEY_SWORD_HIT_TICK     (ODYSSEY_SWORD_TICK + ODYSSEY_SWORD_PLUNGE_TICKS)
 // The sparks each sword's hit scatters, in its half of the particles.
-#define ODYSSEY_SWORD_SPARKS   16
+#define ODYSSEY_SWORD_SPARKS       16
 
 // The rings of light, FireRingTexture flashing out from the caster as the
 // effect starts and from the target as each sword strikes. Each is drawn for
 // ODYSSEY_RING_TICKS: it shines for ODYSSEY_RING_SHINE_TICKS, then fades 8
 // levels a tick.
-#define ODYSSEY_RING_TICKS     16
-#define ODYSSEY_RING_SHINE_TICKS  8
+#define ODYSSEY_RING_TICKS         16
+#define ODYSSEY_RING_SHINE_TICKS   8
 
 // From ODYSSEY_GATHER_TICK, two rings of light close in on the caster, each for
 // ODYSSEY_GATHER_RING_TICKS, and the caster flashes white with each.
-#define ODYSSEY_GATHER_TICK       64
-#define ODYSSEY_GATHER_RING_TICKS 11
+#define ODYSSEY_GATHER_TICK        64
+#define ODYSSEY_GATHER_RING_TICKS  11
 
 // "Pierce a foe with a colossal sword." The red haze, turned blue, scrolls
 // behind the caster and the target alone; two rings of light flash out from the
@@ -593,13 +593,13 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
     savedScrollX                   = BgScrollWork[1].x;
     transition                     = RamHeapSlots->battleBg;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(3));
-    REG_DISPCNT   = EFFECT_DISPCNT;
-    REG_BLDALPHA  = EFFECT_BLEND_ADD;
-    REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BG2CNT    = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                  | BGCNT_SCREEN_BASE(7);
-    REG_BG1CNT   &= ~BGCNT_PRIORITY(3);
-    REG_BG1CNT   |= BGCNT_PRIORITY(0);
+    REG_DISPCNT  = EFFECT_DISPCNT;
+    REG_BLDALPHA = EFFECT_BLEND_ADD;
+    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BG2CNT   = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(7);
+    REG_BG1CNT &= ~BGCNT_PRIORITY(3);
+    REG_BG1CNT |= BGCNT_PRIORITY(0);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
     // The cloud sprite sheet, moved to the battle background's palettes (which

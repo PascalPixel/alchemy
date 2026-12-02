@@ -646,7 +646,7 @@ void fdActorTurnPairToFaceEachOther(ACTOR *first, ACTOR *second)
     if (first == NULL || second == NULL)
         return;
     firstTargetAngle  = (Uint16)syAtan(second->z.fixed - first->z.fixed,
-                                       second->x.fixed - first->x.fixed);
+                                      second->x.fixed - first->x.fixed);
     // The second actor faces the opposite way, half a turn round.
     secondTargetAngle = firstTargetAngle + DEGtoANG(180);
     for (frame = 0; frame < 60; frame++)

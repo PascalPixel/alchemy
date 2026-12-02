@@ -28,7 +28,7 @@ FIXED  fdMapGridGetTerrainHeightAboveStub(FIXED  x,
                                           FIXED  base);
 // Creates an actor at (x, y, z), in 16.16 pixels, or returns 0 when every slot
 // is in use; encodedSprite is the kind of actor and its sprite.
-struct ACTOR *
+struct ACTOR        *
 fdActorCreateStub(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z);
 // Loads the pictures of animation id number into picture cache slot's buffer,
 // their colours remapped for variant.

@@ -393,13 +393,13 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 Sint32 force;
                 Sint32 index;
 
-                index       = ((frame * 4 + i) & (EPICENTER_SPARK_BATCH - 1))
-                            + EPICENTER_SPARK_BATCH * 2;
-                particle    = &EXTRA_PARTICLES[index];
-                particle->x = toFIXED(pos.x);
-                particle->y = toFIXED(pos.y);
-                angle       = syRandom();
-                force       = (syRandom() & 255) + 127;
+                index = ((frame * 4 + i) & (EPICENTER_SPARK_BATCH - 1))
+                      + EPICENTER_SPARK_BATCH * 2;
+                particle            = &EXTRA_PARTICLES[index];
+                particle->x         = toFIXED(pos.x);
+                particle->y         = toFIXED(pos.y);
+                angle               = syRandom();
+                force               = (syRandom() & 255) + 127;
                 particle->velocityX = (sySin(angle) * force) >> 7;
                 particle->velocityY = (syCos(angle) * force) >> 5;
                 particle->variant   = (syRandom() & 15) + 24;

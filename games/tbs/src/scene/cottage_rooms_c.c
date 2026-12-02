@@ -83,9 +83,8 @@ enum
 typedef enum COTTAGE_ROOMS_C_ACTOR_ID
 {
     ACTOR_BILIBIN_YOUNG_MAN_ON_THE_CURSED_MAN =
-        ACTOR_FIRST_PLACED,                    // A young man with
-                                               // brown hair, in the
-                                               // house east.
+        ACTOR_FIRST_PLACED,                    // A young man with brown hair,
+                                               // in the house east.
     ACTOR_BILIBIN_WOMAN_ON_MCCOYS_PALACE,      // A woman with fair hair. "McCoy
                                                // had the trees cut down so he
                                                // could build" his wife a

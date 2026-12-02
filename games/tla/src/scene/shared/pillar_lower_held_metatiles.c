@@ -22,13 +22,13 @@ void scPillarLowerHeldMetatiles(Uint16 *list)
     {
         if (held == fdActorGetById(*list))
         {
-            Uint8 *metatile      = (Uint8 *)((MAP_STATE *)RamHeapSlots->mapGrid)
-                                       ->layers[held->layer]
-                                       .metatiles;
+            Uint8 *metatile = (Uint8 *)((MAP_STATE *)RamHeapSlots->mapGrid)
+                                  ->layers[held->layer]
+                                  .metatiles;
             SHAPE_METATILE *slot = grid
                                  + ((MAP_METATILE *)metatile
                                     - (MAP_METATILE *)RamMapMetatileBuffer);
-            Sint32          kind = fdMapGridGetTerrainKind(
+            Sint32 kind = fdMapGridGetTerrainKind(
                 held->layer, held->x.fixed, held->z.fixed);
             Sint32 height = fdMapGetTerrainHeight(
                 held->layer, held->x.fixed, held->z.fixed);

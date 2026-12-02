@@ -1,24 +1,24 @@
 // Crystal. Part of battle_effect.c.
 
-#define CRYSTAL_TICKS         103
+#define CRYSTAL_TICKS                      103
 // From this tick the canvas fades out, two sixteenths a tick, from the level it
 // is shown at.
-#define CRYSTAL_FADE_TICK     96
-#define CRYSTAL_BLEND_LEVEL   ((CRYSTAL_TICKS - CRYSTAL_FADE_TICK) * 2)
+#define CRYSTAL_FADE_TICK                  96
+#define CRYSTAL_BLEND_LEVEL                ((CRYSTAL_TICKS - CRYSTAL_FADE_TICK) * 2)
 // The orbs of light that rise around the target.
-#define CRYSTAL_ORBS          32
+#define CRYSTAL_ORBS                       32
 // Sixteen shaded discs, 2 to 32 pixels across, the orbs' pictures, drawn into
 // the map cell buffer; where each starts is kept in the effect's pictures at
 // CRYSTAL_DISC_OFFSETS.
-#define CRYSTAL_DISCS         16
-#define CRYSTAL_DISC_OFFSETS  10000
+#define CRYSTAL_DISCS                      16
+#define CRYSTAL_DISC_OFFSETS               10000
 // Where the cog's picture is made in the map cell buffer: CogTexture's quarter
 // mirrored into a picture twice as wide and as tall.
-#define CRYSTAL_COG_PICTURE   16384
+#define CRYSTAL_COG_PICTURE                16384
 // The cog's largest scale, about 1.74, which the model is drawn at half of.
-#define CRYSTAL_COG_SCALE_MAX 114000
+#define CRYSTAL_COG_SCALE_MAX              114000
 // The cog's tilt about the x axis, about 16 degrees.
-#define CRYSTAL_COG_TILT      3000
+#define CRYSTAL_COG_TILT                   3000
 
 // Where VenusDjinnSmallSheet is decoded in the effect's pictures.
 #define CRYSTAL_VENUS_DJINN_SMALL_PICTURES 26048
@@ -136,12 +136,12 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
             // over its first four ticks.
             if (frame <= 19)
             {
-                Sint32 x  = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * 8))
-                          + center[0] / 2 - 10;
-                Sint32 y  = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4))
-                          + center[1] - 24;
+                Sint32 x = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * 8))
+                         + center[0] / 2 - 10;
+                Sint32 y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4))
+                         + center[1] - 24;
 
-                y        += frame * 3;
+                y += frame * 3;
 
                 draw[0](canvas,
                         state->sheet + CRYSTAL_VENUS_DJINN_SMALL_PICTURES,

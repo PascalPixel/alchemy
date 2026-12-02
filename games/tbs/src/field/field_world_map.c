@@ -98,8 +98,8 @@ Sint32 fdWorldMapWriteLayerMetatileTile(
         return 0;
     *shownQuarter = tile;
     decodedTile   = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH,
-                                       WORLD_MAP_TILE_METATILES
-                                           * WORLD_MAP_TILE_METATILES * 4);
+                                     WORLD_MAP_TILE_METATILES
+                                         * WORLD_MAP_TILE_METATILES * 4);
     syDecompressByteLZ((Uint8 *)tileOffsets + tileOffsets[tile], decodedTile);
 
     // A tile is 16 by 16 metatiles of 4 bytes.
@@ -204,7 +204,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     perspective->shownLayers = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
                              | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
     // The world map's tileset animations copy 64-byte tiles.
-    perspective->wideTiles   = WORLD_MAP_WIDE_TILES;
+    perspective->wideTiles = WORLD_MAP_WIDE_TILES;
     fdIOWrite16Inline(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2)
                           | BGCNT_SCREEN_BASE(8) | BGCNT_WRAP | BGCNT_SIZE(2),
                       &REG_BG3CNT);
@@ -227,7 +227,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 
     camera = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     affineState            = syHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE,
-                                                sizeof(WORLD_MAP_AFFINE_STATE));
+                                     sizeof(WORLD_MAP_AFFINE_STATE));
     cameraPos              = camera->focus;
     affinePages            = affineState->pages;
     farPlane               = toFIXED(510);
@@ -423,7 +423,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     DMA_FILL32(WINDOW_TILE_PAIR(WINDOW_TILE(127)), BG_SCREEN_BLOCK(5), 1536);
     screenTiles = (Uint32 *)BG_SCREEN_BLOCK(6);
     tilePair    = MAP_ENTRY_PAIR(WORLD_MAP_STILL_FIRST_TILE,
-                                 WORLD_MAP_STILL_FIRST_TILE + 1);
+                              WORLD_MAP_STILL_FIRST_TILE + 1);
     for (screenRow = 0; screenRow < DISPLAY_TILE_HEIGHT; screenRow++)
     {
         for (screenColumn = 0; screenColumn < DISPLAY_TILE_WIDTH / 2;

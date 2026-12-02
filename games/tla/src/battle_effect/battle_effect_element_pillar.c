@@ -220,8 +220,8 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
     REG_BG2PC           = 0;
     REG_BG2PD           = Q_8_8(1);
     EFFECT_SET_BATTLE_WINDOWS();
-    REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
-               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT = EFFECT_WINOUT;
 
     i          = 0;
@@ -362,8 +362,8 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
     REG_BG2PC           = 0;
     REG_BG2PD           = Q_8_8(1);
     EFFECT_SET_BATTLE_WINDOWS();
-    REG_WININ  = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
-               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT = EFFECT_WINOUT;
 
     i          = 0;

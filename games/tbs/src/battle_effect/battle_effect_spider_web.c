@@ -143,8 +143,8 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
 // middle; the quarters to its left and above take its column and row too.
 #define SPIDER_WEB_CENTER_X       (CANVAS_SIZE / 2)
 #define SPIDER_WEB_CENTER_Y       72
-#define SPIDER_WEB_LEFT (SPIDER_WEB_CENTER_X - SPIDER_WEB_QUARTER_WIDTH + 1)
-#define SPIDER_WEB_TOP  (SPIDER_WEB_CENTER_Y - SPIDER_WEB_QUARTER_HEIGHT + 1)
+#define SPIDER_WEB_LEFT           (SPIDER_WEB_CENTER_X - SPIDER_WEB_QUARTER_WIDTH + 1)
+#define SPIDER_WEB_TOP            (SPIDER_WEB_CENTER_Y - SPIDER_WEB_QUARTER_HEIGHT + 1)
 
 // A spider web spreads over the targets in four mirrored quarters.
 //

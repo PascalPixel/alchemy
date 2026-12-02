@@ -2016,10 +2016,10 @@ static void scMercuryLighthouseAerieUpdateBeaconSpark(ACTOR *spark)
     ACTOR *beacon;
     Uint16 angle;
 
-    beacon          = (ACTOR *)spark->watchedActor;
-    angle           = spark->timer;
-    spark->x.fixed  = beacon->x.fixed
-                    + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
+    beacon         = (ACTOR *)spark->watchedActor;
+    angle          = spark->timer;
+    spark->x.fixed = beacon->x.fixed
+                   + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
     spark->z.fixed  = (sySin(angle) << 4) + toFIXED(144);
     spark->targetX  = spark->x.fixed;
     spark->targetZ  = spark->z.fixed;
@@ -2071,9 +2071,9 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
         return;
     }
     spark    = scFieldActorCreate(SPRITE_PARTICLE,
-                                  beacon->x.fixed + toFIXED(8),
-                                  beacon->y.fixed + height + toFIXED(8),
-                                  beacon->z.fixed);
+                               beacon->x.fixed + toFIXED(8),
+                               beacon->y.fixed + height + toFIXED(8),
+                               beacon->z.fixed);
     height   = height / toFIXED(6);
     height <<= 16;
     if (spark == NULL)

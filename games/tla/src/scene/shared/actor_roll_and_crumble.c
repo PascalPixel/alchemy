@@ -68,11 +68,11 @@ void scActorRollAndCrumble(ACTOR *actor)
                 ((void (*)(ACTOR *))actor->watchedActor)(actor);
         }
 
-        map               = RamHeapSlots->mapGrid;
-        tileX             = FIELD_METATILE(actor->x.fixed);
-        tileZ             = FIELD_METATILE(actor->z.fixed);
-        middleMetatiles   = &map->layers[MAPGRID_LAYER_MIDDLE]
-                                 .metatiles[tileX + tileZ * MAPGRID_SIZE];
+        map             = RamHeapSlots->mapGrid;
+        tileX           = FIELD_METATILE(actor->x.fixed);
+        tileZ           = FIELD_METATILE(actor->z.fixed);
+        middleMetatiles = &map->layers[MAPGRID_LAYER_MIDDLE]
+                               .metatiles[tileX + tileZ * MAPGRID_SIZE];
         overheadMetatiles = &map->layers[MAPGRID_LAYER_OVERHEAD]
                                  .metatiles[tileX + tileZ * MAPGRID_SIZE];
         middleOffsetX =

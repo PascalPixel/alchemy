@@ -302,9 +302,8 @@ typedef enum COTTAGE_ROOMS_B_BABI_SCHOLAR_ACTOR_ID
 typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 {
     FLAG_VALE_INNKEEPER_WELCOMED_ISAAC =
-        FLAG_AREA_TEMP(0x00), // Back from Kalay, the
-                              // innkeeper welcomed
-                              // Isaac home.
+        FLAG_AREA_TEMP(0x00), // Back from Kalay, the innkeeper welcomed Isaac
+                              // home.
     // Back from Kalay, ACTOR_MAN_ISAAC_HAS_GROWN remarked how much Isaac has
     // grown.
     FLAG_VALE_MAN_SAW_ISAAC_GROWN = FLAG_AREA_TEMP(0x01)
@@ -1369,9 +1368,9 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
         child             = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                               parent->x.fixed,
-                                               parent->y.fixed,
-                                               parent->z.fixed);
+                                   parent->x.fixed,
+                                   parent->y.fixed,
+                                   parent->z.fixed);
         pair[effectIndex] = child;
         if (child != NULL)
         {

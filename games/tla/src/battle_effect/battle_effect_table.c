@@ -636,7 +636,7 @@ void        (*const BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1])(
     [BATTLE_EFFECT_TAINT - 1]               = btEffectRunTaint,
     [BATTLE_EFFECT_DELUDE - 1]              = btEffectRunDelude,
     [BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS
-     - 1]                                   = btEffectRunUnusedOrbitingSpirals,
+        - 1]                                = btEffectRunUnusedOrbitingSpirals,
     [BATTLE_EFFECT_UNUSED_HEARTRENDER - 1]  = btEffectRunHeartrender,
     [BATTLE_EFFECT_PARALYZE - 1]            = btEffectRunParalyze,
     [BATTLE_EFFECT_SLEEP - 1]               = btEffectRunSleep,
@@ -669,7 +669,7 @@ void        (*const BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1])(
     [BATTLE_EFFECT_VORPAL_SLASH - 1]        = btEffectRunVorpalSlash,
     [BATTLE_EFFECT_DROWN - 1]               = btEffectRunDrown,
     [BATTLE_EFFECT_UNUSED_TRIANGLE_STRIKE
-     - 1]                                   = btEffectRunUnusedTriangleStrike,
+        - 1]                                = btEffectRunUnusedTriangleStrike,
     [BATTLE_EFFECT_ASTRAL_BLAST - 1]        = btEffectRunAstralBlast,
     [BATTLE_EFFECT_HEARTBREAK - 1]          = btEffectRunHeartbreak,
     [BATTLE_EFFECT_AURA - 1]                = btEffectRunAura,
@@ -1224,125 +1224,125 @@ const Uint8  ProjectileVolleyCometHeights[]                     = {24, 36, 48};
 // takes to reach it, the ticks between shots and between targets, and the
 // sparks each hit throws.
 const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
-    [PROJECTILE_VOLLEY_SLASH]    = {[PROJECTILE_VOLLEY_SHOTS]   = 6,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 10,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 3,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Slash
-    [PROJECTILE_VOLLEY_SHURIKEN] = {[PROJECTILE_VOLLEY_SHOTS]   = 4,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 10,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 5,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] = 8  }, // Shuriken
-    [PROJECTILE_VOLLEY_CRAZY_VOICE] = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 32,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 3,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] = 4  }, // Crazy
+    [PROJECTILE_VOLLEY_SLASH]         = {[PROJECTILE_VOLLEY_SHOTS]   = 6,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 10,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 3,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Slash
+    [PROJECTILE_VOLLEY_SHURIKEN]      = {[PROJECTILE_VOLLEY_SHOTS]   = 4,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 10,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 5,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] = 8  }, // Shuriken
+    [PROJECTILE_VOLLEY_CRAZY_VOICE]   = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 32,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 3,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] = 4  }, // Crazy
                                                                         // Voice
-    [PROJECTILE_VOLLEY_WING_FLUTTER] = {[PROJECTILE_VOLLEY_SHOTS]   = 5,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 10,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 5,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            4                       }, // Wing
-                                                // Flutter
-    [PROJECTILE_VOLLEY_WING_BEAT]    = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 10,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Wing
-                                                                         // Beat
-    [PROJECTILE_VOLLEY_CUTTING_EDGE] = {[PROJECTILE_VOLLEY_SHOTS]   = 1,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 5,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 0,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            80                      }, // Cutting
-                                                 // Edge
-    [PROJECTILE_VOLLEY_HEAT_WAVE] = {[PROJECTILE_VOLLEY_SHOTS]   = 7,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 8,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 2,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS]  = 40}, // Heat
-                                                                        // Wave
-    [PROJECTILE_VOLLEY_SLEET]     = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 24,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Sleet
+    [PROJECTILE_VOLLEY_WING_FLUTTER]  = {[PROJECTILE_VOLLEY_SHOTS]   = 5,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 10,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 5,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              4                          }, // Wing
+                                                 // Flutter
+    [PROJECTILE_VOLLEY_WING_BEAT]     = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 10,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Wing
+                                                                      // Beat
+    [PROJECTILE_VOLLEY_CUTTING_EDGE]  = {[PROJECTILE_VOLLEY_SHOTS]   = 1,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 5,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 0,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              80                         }, // Cutting
+                                                  // Edge
+    [PROJECTILE_VOLLEY_HEAT_WAVE]     = {[PROJECTILE_VOLLEY_SHOTS]   = 7,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 8,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 2,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 40}, // Heat
+                                                                       // Wave
+    [PROJECTILE_VOLLEY_SLEET]         = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 24,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Sleet
     // a casting impact's comets
     [PROJECTILE_VOLLEY_IMPACT_COMETS] = {[PROJECTILE_VOLLEY_SHOTS]   = 6,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 2,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 3,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS]  = 4 },
-    [PROJECTILE_VOLLEY_BLIZZARD] = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 10,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] = 4  }, // Blizzard
-    [PROJECTILE_VOLLEY_ICE_BLESSING] = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 12,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            4                       }, // Ice
-                                                // Blessing
-    [PROJECTILE_VOLLEY_WING_STROKE]  = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 10,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            4                       }, // Wing
-                                                // Stroke
-    [PROJECTILE_VOLLEY_BLAZE_RUSH] = {[PROJECTILE_VOLLEY_SHOTS]   = 7,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 8,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 2,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] = 40 }, // Blaze
+                                         [PROJECTILE_VOLLEY_STEPS]   = 2,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 3,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 },
+    [PROJECTILE_VOLLEY_BLIZZARD]      = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 10,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] = 4  }, // Blizzard
+    [PROJECTILE_VOLLEY_ICE_BLESSING]  = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 12,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              4                          }, // Ice
+                                                 // Blessing
+    [PROJECTILE_VOLLEY_WING_STROKE]   = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 10,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              4                          }, // Wing
+                                                 // Stroke
+    [PROJECTILE_VOLLEY_BLAZE_RUSH]    = {[PROJECTILE_VOLLEY_SHOTS]   = 7,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 8,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 2,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] = 40 }, // Blaze
                                                                         // Rush
-    [PROJECTILE_VOLLEY_HYDRO_SLASH]  = {[PROJECTILE_VOLLEY_SHOTS]   = 20,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 12,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            40                      }, // Hydro
-                                                 // Slash
-    [PROJECTILE_VOLLEY_DIAMOND_DUST] = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 24,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 2,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            8                       }, // Diamond
-                                                // Dust
-    [PROJECTILE_VOLLEY_BEAST_NEEDLE] = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 16,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            8                       }, // Beast
-                                                // Needle
-    [PROJECTILE_VOLLEY_POISON_STING] = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 16,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            8                       }, // Poison
-                                                // Sting
-    [PROJECTILE_VOLLEY_STUN_STING] = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 16,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS]  = 8 }, // Stun
-                                                                        // Sting
-    [PROJECTILE_VOLLEY_CHILL_BREATH] = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
-                                    [PROJECTILE_VOLLEY_STEPS]   = 12,
-                                    [PROJECTILE_VOLLEY_STAGGER] = 1,
-                                    [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                    [PROJECTILE_VOLLEY_SPARKS] =
-                                            4                       }, // Chill
-                                                // Breath
+    [PROJECTILE_VOLLEY_HYDRO_SLASH]   = {[PROJECTILE_VOLLEY_SHOTS]   = 20,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 12,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              40                         }, // Hydro
+                                                  // Slash
+    [PROJECTILE_VOLLEY_DIAMOND_DUST]  = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 24,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 2,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              8                          }, // Diamond
+                                                 // Dust
+    [PROJECTILE_VOLLEY_BEAST_NEEDLE]  = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 16,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              8                          }, // Beast
+                                                 // Needle
+    [PROJECTILE_VOLLEY_POISON_STING]  = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 16,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              8                          }, // Poison
+                                                 // Sting
+    [PROJECTILE_VOLLEY_STUN_STING]    = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 16,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 8 }, // Stun
+                                                                       // Sting
+    [PROJECTILE_VOLLEY_CHILL_BREATH]  = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
+                                         [PROJECTILE_VOLLEY_STEPS]   = 12,
+                                         [PROJECTILE_VOLLEY_STAGGER] = 1,
+                                         [PROJECTILE_VOLLEY_DELAY]   = 32,
+                                         [PROJECTILE_VOLLEY_SPARKS] =
+                                              4                          }, // Chill
+                                                 // Breath
 };
 
 // Each flash picture's width, in pixels.
@@ -2375,9 +2375,9 @@ const Uint16 BattleEffectColumnMesh[] = {
     MESH_END};
 
 // The sword's mesh.
-const Uint16 HeavyBlowSwordMesh[] = {MESH_FACE(0, 1, 2, 0, 0, 31, 0, 0, 127),
-                                     MESH_FACE(1, 3, 2, 31, 0, 31, 127, 0, 127),
-                                     MESH_END};
+const Uint16 HeavyBlowSwordMesh[]   = {MESH_FACE(0, 1, 2, 0, 0, 31, 0, 0, 127),
+                                       MESH_FACE(1, 3, 2, 31, 0, 31, 127, 0, 127),
+                                       MESH_END};
 
 // A tall quad's mesh.
 const Uint16 BattleEffectTallMesh[] = {MESH_FACE(0, 1, 2, 0, 1, 31, 1, 0, 63),
@@ -3138,76 +3138,76 @@ const Sint16 MegiddoFlashYaws[] = {
     0, -DEGtoANG(26.71875), 0, -DEGtoANG(26.71875), -DEGtoANG(26.71875)};
 
 // The tick each of the five rings starts on.
-const Uint16 MegiddoFlashStarts[]  = {4, 8, 171, 175, 176};
+const Uint16       MegiddoFlashStarts[]  = {4, 8, 171, 175, 176};
 
 // Each ray's pitch.
-const Sint16 MegiddoRayPitches[]   = {-DEGtoANG(68.90625),
-                                      -DEGtoANG(57.65625),
-                                      -DEGtoANG(47.8125),
-                                      DEGtoANG(47.8125),
-                                      -DEGtoANG(46.40625),
-                                      DEGtoANG(70.3125),
-                                      DEGtoANG(59.0625),
-                                      DEGtoANG(61.875)};
+const Sint16       MegiddoRayPitches[]   = {-DEGtoANG(68.90625),
+                                            -DEGtoANG(57.65625),
+                                            -DEGtoANG(47.8125),
+                                            DEGtoANG(47.8125),
+                                            -DEGtoANG(46.40625),
+                                            DEGtoANG(70.3125),
+                                            DEGtoANG(59.0625),
+                                            DEGtoANG(61.875)};
 
 // Each ray's yaw.
-const Sint16 MegiddoRayYaws[]      = {0,
-                                      DEGtoANG(64.6875),
-                                      0,
-                                      -DEGtoANG(78.75),
-                                      DEGtoANG(61.875),
-                                      -DEGtoANG(109.6875),
-                                      -DEGtoANG(120.9375),
-                                      -DEGtoANG(122.34375)};
+const Sint16       MegiddoRayYaws[]      = {0,
+                                            DEGtoANG(64.6875),
+                                            0,
+                                            -DEGtoANG(78.75),
+                                            DEGtoANG(61.875),
+                                            -DEGtoANG(109.6875),
+                                            -DEGtoANG(120.9375),
+                                            -DEGtoANG(122.34375)};
 
 // Each ray's roll, mirrored on the other side; the third ray's, a little off
 // its neighbours' 256ths of a turn, is in 65,536ths.
-const Sint16 MegiddoRayRolls[]     = {-DEGtoANG(118.125),
-                                      DEGtoANG(73.125),
-                                      22224,
-                                      -DEGtoANG(104.0625),
-                                      -DEGtoANG(180),
-                                      DEGtoANG(46.40625),
-                                      DEGtoANG(140.625),
-                                      -DEGtoANG(158.90625)};
+const Sint16       MegiddoRayRolls[]     = {-DEGtoANG(118.125),
+                                            DEGtoANG(73.125),
+                                            22224,
+                                            -DEGtoANG(104.0625),
+                                            -DEGtoANG(180),
+                                            DEGtoANG(46.40625),
+                                            DEGtoANG(140.625),
+                                            -DEGtoANG(158.90625)};
 
 // Each ray's x, in pixels.
-const Sint8  MegiddoRayX[]         = {6, 9, 6, 2, 6, 3, 6, 7};
+const Sint8        MegiddoRayX[]         = {6, 9, 6, 2, 6, 3, 6, 7};
 
 // Each ray's y, in pixels.
-const Sint8  MegiddoRayY[]         = {-6, -4, -7, -9, -6, -7, -9, -7};
+const Sint8        MegiddoRayY[]         = {-6, -4, -7, -9, -6, -7, -9, -7};
 
 // Each flash's pitch: Megiddo's first two rings'.
-const Sint16 OdysseyFlashPitches[] = {0, -DEGtoANG(56.25)};
+const Sint16       OdysseyFlashPitches[] = {0, -DEGtoANG(56.25)};
 
 // Each flash's yaw: Megiddo's first two rings', and a third nothing reads.
-const Sint16 OdysseyFlashYaws[]    = {0, -DEGtoANG(26.71875), 0};
+const Sint16       OdysseyFlashYaws[]    = {0, -DEGtoANG(26.71875), 0};
 
 // The tick each ring starts on, counted from MOLOCH_SPREAD_TICK.
-const Uint8  MolochRingStarts[]    = {0, 6, 8, 9};
+const Uint8        MolochRingStarts[]    = {0, 6, 8, 9};
 
 // How fast each ring grows: its scale gains this many times 2000/65536 a tick,
 // from a half.
-const Uint8  MolochRingGrowth[]    = {7, 8, 7, 8};
+const Uint8        MolochRingGrowth[]    = {7, 8, 7, 8};
 
 // Each ring's height, in pixels.
-const Sint8  MolochRingHeights[]   = {24, 12, -24, 0};
+const Sint8        MolochRingHeights[]   = {24, 12, -24, 0};
 
 // A splash's size, a large one's then a small one's: its ring starts twice this
 // many pixels out and closes a pixel a tick, then its drops spread out for this
 // many ticks.
-const Sint32 IrisSplashRadii[]     = {24, 16};
+const Sint32       IrisSplashRadii[]     = {24, 16};
 
 // How far below the splash's point its wider ring of drops is centred, in steps
 // of two pixels: a large one's, then a small one's.
-const Uint8  IrisSplashOffsetsY[]  = {7, 5, 0, 0};
+const Uint8        IrisSplashOffsetsY[]  = {7, 5, 0, 0};
 
 // The pillar's mesh.
-const Uint16 IrisPillarMesh[]      = {MESH_FACE(0, 1, 2, 0, 0, 15, 0, 0, 15),
-                                      MESH_FACE(2, 1, 3, 0, 15, 15, 0, 15, 15),
-                                      MESH_FACE(2, 3, 4, 0, 14, 15, 14, 0, 15),
-                                      MESH_FACE(4, 3, 5, 0, 15, 15, 14, 15, 15),
-                                      MESH_END};
+const Uint16       IrisPillarMesh[] = {MESH_FACE(0, 1, 2, 0, 0, 15, 0, 0, 15),
+                                       MESH_FACE(2, 1, 3, 0, 15, 15, 0, 15, 15),
+                                       MESH_FACE(2, 3, 4, 0, 14, 15, 14, 0, 15),
+                                       MESH_FACE(4, 3, 5, 0, 15, 15, 14, 15, 15),
+                                       MESH_END};
 
 // The particle's corners, as signed x, y and z.
 const MODEL_VERTEX IrisParticleCorners[] = {
@@ -3218,9 +3218,9 @@ const MODEL_VERTEX IrisParticleCorners[] = {
 };
 
 // The particle's mesh.
-const Uint16 IrisParticleMesh[] = {MESH_FACE(0, 1, 2, 0, 0, 31, 0, 0, 63),
-                                   MESH_FACE(2, 1, 3, 0, 63, 31, 0, 31, 63),
-                                   MESH_END};
+const Uint16 IrisParticleMesh[]       = {MESH_FACE(0, 1, 2, 0, 0, 31, 0, 0, 63),
+                                         MESH_FACE(2, 1, 3, 0, 63, 31, 0, 31, 63),
+                                         MESH_END};
 
 // The ticks the Psynergy sound plays on.
 const Uint8  IrisPsynergySoundTicks[] = {
@@ -3324,15 +3324,15 @@ const MODEL_VERTEX IrisRightStripCorners[] = {
 };
 
 // The strip's mesh.
-const Uint16       IrisStripMesh[] = {MESH_FACE(0, 1, 2, 0, 0, 31, 0, 0, 15),
-                                      MESH_FACE(2, 1, 3, 0, 15, 31, 0, 31, 15),
-                                      MESH_FACE(2, 3, 4, 0, 15, 31, 15, 0, 31),
-                                      MESH_FACE(4, 3, 5, 0, 31, 31, 15, 31, 31),
-                                      MESH_FACE(4, 5, 6, 0, 31, 31, 31, 0, 47),
-                                      MESH_FACE(6, 5, 7, 0, 47, 31, 31, 31, 47),
-                                      MESH_FACE(6, 7, 8, 0, 47, 31, 47, 0, 63),
-                                      MESH_FACE(8, 7, 9, 0, 63, 31, 47, 31, 63),
-                                      MESH_END};
+const Uint16       IrisStripMesh[]   = {MESH_FACE(0, 1, 2, 0, 0, 31, 0, 0, 15),
+                                        MESH_FACE(2, 1, 3, 0, 15, 31, 0, 31, 15),
+                                        MESH_FACE(2, 3, 4, 0, 15, 31, 15, 0, 31),
+                                        MESH_FACE(4, 3, 5, 0, 31, 31, 15, 31, 31),
+                                        MESH_FACE(4, 5, 6, 0, 31, 31, 31, 0, 47),
+                                        MESH_FACE(6, 5, 7, 0, 47, 31, 31, 31, 47),
+                                        MESH_FACE(6, 7, 8, 0, 47, 31, 47, 0, 63),
+                                        MESH_FACE(8, 7, 9, 0, 63, 31, 47, 31, 63),
+                                        MESH_END};
 
 // The cone's corners, as signed x, y and z.
 const MODEL_VERTEX IrisConeCorners[] = {

@@ -24,20 +24,20 @@ void btEffectRunPlanetary(BATTLE_EFFECT_PARM *args)
     btEffectRunLeapingStrike(args, LEAPING_STRIKE_PLANETARY);
 }
 
-#define LEAPING_STRIKE_TICKS       88
+#define LEAPING_STRIKE_TICKS           88
 
 // The caster leaps at tick 4 and comes down at 16, sliding to the target over
 // the next 16 ticks.
-#define LEAPING_STRIKE_LEAP_TICK   4
-#define LEAPING_STRIKE_LAND_TICK   16
-#define LEAPING_STRIKE_SLIDE_TICKS 16
+#define LEAPING_STRIKE_LEAP_TICK       4
+#define LEAPING_STRIKE_LAND_TICK       16
+#define LEAPING_STRIKE_SLIDE_TICKS     16
 
 // The flames that ring the caster as it leaps.
-#define LEAPING_STRIKE_FLAMES      16
+#define LEAPING_STRIKE_FLAMES          16
 
 // The sparks that burst from the caster as it lands, in the map cell buffer.
-#define LEAPING_STRIKE_SPARKS      ((PARTICLE *)(RamMapMetatileBuffer + 24576))
-#define LEAPING_STRIKE_SPARK_COUNT 256
+#define LEAPING_STRIKE_SPARKS          ((PARTICLE *)(RamMapMetatileBuffer + 24576))
+#define LEAPING_STRIKE_SPARK_COUNT     256
 #define LEAPING_STRIKE_SPARK_MIN_SPEED 32
 
 // Planetary's claw: tilted, and drawn about two and a half times its size.
@@ -366,10 +366,10 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         {
                             Sint32 scale;
 
-                            start        = frame - start;
-                            scale        = start * LeapingStrikeWaveGrowth[i]
-                                             * LEAPING_STRIKE_WAVE_GROWTH
-                                         + toFIXED(1) / 2;
+                            start = frame - start;
+                            scale = start * LeapingStrikeWaveGrowth[i]
+                                      * LEAPING_STRIKE_WAVE_GROWTH
+                                  + toFIXED(1) / 2;
 
                             model->shade = shade;
                             syInitMatrix();
@@ -418,10 +418,10 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             Sint32 scale;
                             Sint32 scroll;
 
-                            start           = frame - start;
-                            scale           = start * LeapingStrikeRingGrowth[i]
-                                                * CYLINDER_RING_GROWTH
-                                            + CYLINDER_RING_START_SCALE;
+                            start = frame - start;
+                            scale = start * LeapingStrikeRingGrowth[i]
+                                      * CYLINDER_RING_GROWTH
+                                  + CYLINDER_RING_START_SCALE;
 
                             model->shade    = shade;
                             // Masked in place, the mask assigned first.

@@ -65,16 +65,16 @@ typedef struct FIELD_EFFECT
     Uint8         frozen;
     Uint8         sceneCount;
     Uint8         sceneByte;
-    Uint16        spin;              // Added to the sprite's rotation each tick
-                                     // by the update hooks, in 1/65536 turns
-                                     // per tick; zeroed by the spawner.
-    Sint16        userValue;         // Actor's.
-    Sint32        countdown;         // No code names it.
+    Uint16        spin;      // Added to the sprite's rotation each tick by the
+                             // update hooks, in 1/65536 turns per tick; zeroed
+                             // by the spawner.
+    Sint16        userValue; // Actor's.
+    Sint32        countdown; // No code names it.
     void          (*update)(
         union FIELD_OBJECT *object); // Called each tick while the effect is
-                                     // live: the spawner sets
-                                     // fdEffectUpdateMotionScaleAndSpin, or
-                                     // options.update.
+                                              // live: the spawner sets
+    // fdEffectUpdateMotionScaleAndSpin, or
+    // options.update.
 } FIELD_EFFECT;
 
 STATIC_ASSERT(offsetof(FIELD_EFFECT, scaleRateX) == 48);

@@ -38,7 +38,7 @@ void   mnFileListUpdateGlow(void);
 void   mnFileListStartGlow(void);
 void   mnFileListStopGlow(void);
 void   mnWindowFillTilemapRect(
-    struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
+      struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 void mnFileListShowPartySprites(struct WINDOW           *window,
                                 Sint32                   x,
                                 Sint32                   y,
@@ -80,10 +80,10 @@ Sint32 mnTextSetString(const Uint8 *str);
 void   mnNameEntryDrawName(struct WINDOW *window, Uint8 *name);
 Sint32 mnPartyGetMemberPortraitSprite(Uint32 member);
 void   mnTitleLoad(Sint32 picture, Sint32 slot);
-struct WINDOW_SPR *
+struct WINDOW_SPR      *
 mnTitleCreate(Sint32 picture, struct WINDOW *window, Sint32 x, Sint32 y);
-void               mnTitleBob(struct WINDOW_SPR *sprite);
-void               mnCommandIconLoad(Sint32 icon, Sint32 slot, Sint32 remap);
+void mnTitleBob(struct WINDOW_SPR *sprite);
+void mnCommandIconLoad(Sint32 icon, Sint32 slot, Sint32 remap);
 struct WINDOW_SPR *mnCommandIconCreate(
     Sint32 icon, Sint32 remap, struct WINDOW *window, Sint32 x, Sint32 y);
 void mnWindowSpritePulse(struct WINDOW_SPR *sprite);

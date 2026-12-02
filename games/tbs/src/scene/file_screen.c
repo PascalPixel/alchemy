@@ -1289,9 +1289,9 @@ scFileScreenPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
         // Shift as unsigned: the permitted HP and Defense maxima exceed the
         // signed 32-bit range after packing, while their bit patterns are
         // valid.
-        packedStats[i * 2]     = (Uint32)stats->baseHp << PASSWORD_HP_SHIFT
-                               | stats->basePp << PASSWORD_PP_SHIFT
-                               | stats->baseAttack;
+        packedStats[i * 2] = (Uint32)stats->baseHp << PASSWORD_HP_SHIFT
+                           | stats->basePp << PASSWORD_PP_SHIFT
+                           | stats->baseAttack;
         packedStats[i * 2 + 1] = (Uint32)stats->baseDefense
                                   << PASSWORD_DEFENSE_SHIFT
                                | stats->baseAgility << PASSWORD_AGILITY_SHIFT

@@ -140,7 +140,7 @@ void fdActorUpdateAllMotion(void)
                         }
                         else
                         {
-                            ratio = syDivFX(distance,
+                            ratio            = syDivFX(distance,
                                             distance - actor->acceleration);
                             actor->velocityX = syMulFX(dx, ratio);
                             actor->velocityZ = syMulFX(dz, ratio);
@@ -715,11 +715,11 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
 #endif
     // A layered map draws a point at screen row z - y, so the z bounds move
     // with the leader's height and the clamp keeps that row inside the map.
-    minX                = bounds->minX + FIELD_VIEW_FOCUS_X;
-    minZ                = bounds->minZ + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
-    maxX                = bounds->maxX - FIELD_VIEW_FOCUS_X;
-    maxZ                = bounds->maxZ + leader->y.fixed
-                        - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+    minX = bounds->minX + FIELD_VIEW_FOCUS_X;
+    minZ = bounds->minZ + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
+    maxX = bounds->maxX - FIELD_VIEW_FOCUS_X;
+    maxZ = bounds->maxZ + leader->y.fixed
+         - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
     camera->motionFlags = 0;
     if (leader != NULL && leader->script != NULL)
     {
@@ -930,7 +930,7 @@ Bool fdActorApproachWatchedActor(ACTOR *actor)
     deltaXPixels        = FIXEDtoINT(dx);
     deltaZPixels        = FIXEDtoINT(dz);
     distancePixels      = sySquartIWRAM((deltaXPixels * deltaXPixels)
-                                        + (deltaZPixels * deltaZPixels));
+                                   + (deltaZPixels * deltaZPixels));
     if (distancePixels > SCRIPT_APPROACH_DISTANCE)
     {
         remainingDistance = distancePixels - SCRIPT_APPROACH_DISTANCE;

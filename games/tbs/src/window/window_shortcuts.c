@@ -193,8 +193,8 @@ void mnDebugSelectShortcuts(void)
                 mnTextDrawMessageAsTiles(MsgPsynergyNeedMorePp, info, 0, 16);
                 if (row != 0)
                 {
-                    cost    = gmAbilityGetDefinitionStub(list[second].ability)
-                                  ->ppCost;
+                    cost = gmAbilityGetDefinitionStub(list[second].ability)
+                               ->ppCost;
                     ability = list[second].ability;
                 }
                 else
@@ -370,7 +370,7 @@ UNUSED void mnAllocateSelectionState(void)
     SELECTION_STATE *state;
 
     state               = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_STATE,
-                                                  sizeof(SELECTION_STATE));
+                                    sizeof(SELECTION_STATE));
     state->firstActive  = 0;
     state->secondActive = 0;
 }

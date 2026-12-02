@@ -143,7 +143,7 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 #endif
 
 // The canvas added to the battle under it: both blend weights whole.
-#define EFFECT_BLEND_ADD BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX)
+#define EFFECT_BLEND_ADD           BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX)
 // The canvas at `level` sixteenths over the whole battle under it.
 #define EFFECT_BLEND_CANVAS(level) BLEND_ALPHA(level, BLEND_WEIGHT_MAX)
 // The canvas's usual weight over the battle, in sixteenths: every canvas opens
@@ -161,16 +161,16 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 #define WINDOW_EDGE_RIGHT          ((Uint16 *)MapGridMetatileBuffer)
 #define WINDOW_EDGE_INSETS         (RamMapMetatileBuffer + 2)
 #define WINDOW_EDGE_INSET_LINES    128
-#define WINDOW_EDGE_LINES (WINDOW_EDGE_INSETS + WINDOW_EDGE_INSET_LINES)
+#define WINDOW_EDGE_LINES          (WINDOW_EDGE_INSETS + WINDOW_EDGE_INSET_LINES)
 
 // The particles an effect keeps in the map cell buffer, from its start.
-#define PARTICLES         ((PARTICLE *)RamMapMetatileBuffer)
+#define PARTICLES                  ((PARTICLE *)RamMapMetatileBuffer)
 // The particles an effect keeps in the map cell buffer from its second 16 KB
 // on, past PARTICLES or the pictures and meshes it keeps in the first: a
 // second, larger table, always reached at its fixed address, where the effects
 // that throw more sparks, motes or trails than the state's 64 particles keep
 // them.
-#define EXTRA_PARTICLES   ((PARTICLE *)(RamMapMetatileBuffer + 16384))
+#define EXTRA_PARTICLES            ((PARTICLE *)(RamMapMetatileBuffer + 16384))
 
 // The VRAM address of a sprite's tiles, from its VRAM cache entry.
 #define OBJ_TILES(sprite)                                                      \
@@ -443,10 +443,10 @@ typedef enum MODEL_KIND
 typedef enum REAPER_SHEET_PICTURE
 {
     REAPER_SHEET_RAISED = 0,
-    REAPER_SHEET_SWUNG  = REAPER_SHEET_RAISED
-        + PICTURE_BYTES(REAPER_SHEET_RAISED),
-    REAPER_SHEET_CRESCENT = REAPER_SHEET_SWUNG
-        + PICTURE_BYTES(REAPER_SHEET_SWUNG)
+    REAPER_SHEET_SWUNG =
+        REAPER_SHEET_RAISED + PICTURE_BYTES(REAPER_SHEET_RAISED),
+    REAPER_SHEET_CRESCENT =
+        REAPER_SHEET_SWUNG + PICTURE_BYTES(REAPER_SHEET_SWUNG)
 } REAPER_SHEET_PICTURE;
 
 // RedCrescentSheetA: the swing's crescent fading in four pictures.
@@ -463,12 +463,12 @@ typedef enum REAPER_SHEET_PICTURE
 typedef enum RED_CRESCENT_PICTURE
 {
     RED_CRESCENT_FADE_A = 0,
-    RED_CRESCENT_FADE_B = RED_CRESCENT_FADE_A
-        + PICTURE_BYTES(RED_CRESCENT_FADE_A),
-    RED_CRESCENT_FADE_C = RED_CRESCENT_FADE_B
-        + PICTURE_BYTES(RED_CRESCENT_FADE_B),
-    RED_CRESCENT_FADE_D = RED_CRESCENT_FADE_C
-        + PICTURE_BYTES(RED_CRESCENT_FADE_C)
+    RED_CRESCENT_FADE_B =
+        RED_CRESCENT_FADE_A + PICTURE_BYTES(RED_CRESCENT_FADE_A),
+    RED_CRESCENT_FADE_C =
+        RED_CRESCENT_FADE_B + PICTURE_BYTES(RED_CRESCENT_FADE_B),
+    RED_CRESCENT_FADE_D =
+        RED_CRESCENT_FADE_C + PICTURE_BYTES(RED_CRESCENT_FADE_C)
 } RED_CRESCENT_PICTURE;
 
 // The slash pictures as wide and tall as the canvas's view: StarBurstSheet's,
@@ -664,13 +664,13 @@ typedef enum TARGET_STRIKE_COLUMN
                             // close on it
 
 // A target strike style's extras.
-#define STRIKE_SMOKE  1  // each hit raises smoke puffs from the target's feet
-#define STRIKE_ABSORB 2  // motes fly out of the target and back into the user
-#define STRIKE_GLINTS 4  // glints sparkle around the target
-#define STRIKE_SPARKS 8  // each hit scatters sparks
-#define STRIKE_HEAVY  16 // one heavy hit: a big shake and the target recoils
-#define STRIKE_FLASH  32 // as heavy, with flash pictures for the smoke
-#define STRIKE_STAR   64 // a star swells on the target
+#define STRIKE_SMOKE           1 // each hit raises smoke puffs from the target's feet
+#define STRIKE_ABSORB          2 // motes fly out of the target and back into the user
+#define STRIKE_GLINTS          4 // glints sparkle around the target
+#define STRIKE_SPARKS          8 // each hit scatters sparks
+#define STRIKE_HEAVY           16 // one heavy hit: a big shake and the target recoils
+#define STRIKE_FLASH           32 // as heavy, with flash pictures for the smoke
+#define STRIKE_STAR            64 // a star swells on the target
 
 // The palettes a target strike's background takes (TARGET_STRIKE_COLOR).
 #define STRIKE_COLOR_BLUE      0 // BlueBeamSheet's

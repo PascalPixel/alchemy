@@ -313,13 +313,13 @@ void   fdActorResetForLeader(Sint32 table)
             && (metatile->attributeB & MAP_METATILE_CLIMBABLE)
             && (above->attributeB & MAP_METATILE_CLIMBABLE))
         {
-            MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_KEYS;
-            height                             = fdMapGridGetTerrainHeightStub(
-                                                     0, actor->x.fixed, actor->z.fixed - toFIXED(16))
-                                               - toFIXED(32);
-            actor->y.fixed                    += height;
-            actor->groundHeight                = actor->y.fixed;
-            actor->motionFlags                 = 0;
+            MainRoutineStateWork.movementMode = LEADER_MOVEMENT_KEYS;
+            height                            = fdMapGridGetTerrainHeightStub(
+                         0, actor->x.fixed, actor->z.fixed - toFIXED(16))
+                   - toFIXED(32);
+            actor->y.fixed      += height;
+            actor->groundHeight  = actor->y.fixed;
+            actor->motionFlags   = 0;
             fdActorSetSpriteFlagsStub(actor, 0);
             fdActorSelectAnimationStub(actor, ANIM_LEADER_CLING);
         }

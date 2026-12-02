@@ -82,43 +82,43 @@ typedef enum ENCOUNTER_ZONE_ID
     ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN   = 53,
     ENCOUNTER_ZONE_WORLD_MAP_KALAY                 = 54,
     ENCOUNTER_ZONE_WORLD_MAP_KALAY_FOREST          = 55,
-    ENCOUNTER_ZONE_TOLBI_SHIP                      = 62, // The monster attacks
-                                                         // on the Tolbi-bound
-                                                         // ship, the Kraken's
-                                                         // last.
-    // The monsters behind the east doors of Crossbone Isle Cave's first four
-    // floors, one slot a floor.
-    ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS     = 63,
-    ENCOUNTER_ZONE_WORLD_MAP_TOLBI                 = 64,
-    ENCOUNTER_ZONE_WORLD_MAP_TOLBI_FOREST          = 65,
+    ENCOUNTER_ZONE_TOLBI_SHIP =
+        62, // The monster attacks
+            // on the Tolbi-bound
+            // ship, the Kraken's
+            // last.
+            // The monsters behind the east doors of Crossbone Isle Cave's first
+            // four floors, one slot a floor.
+    ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS = 63,
+    ENCOUNTER_ZONE_WORLD_MAP_TOLBI             = 64,
+    ENCOUNTER_ZONE_WORLD_MAP_TOLBI_FOREST      = 65,
     // The battles that end the Colosso finals' matches, the slot chosen by how
     // the match went.
-    ENCOUNTER_ZONE_COLOSSO                         = 72,
-    ENCOUNTER_ZONE_WORLD_MAP_SUHALLA               = 80,
-    ENCOUNTER_ZONE_WORLD_MAP_SUHALLA_FOREST        = 81,
-    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS      = 84, // The monsters behind
-                                                         // the east doors of
-                                                         // Crossbone Isle
-                                                         // Cave's next five
-                                                         // floors, one slot a
-                                                         // floor, then
-                                                         // Deadbeard on the
-                                                         // Pirate Ship.
-    ENCOUNTER_ZONE_SCRIPTED                        = 98, // The script battles:
-                                                         // Lunpa Fortress,
-                                                         // Suhalla Desert,
-                                                         // Venus Lighthouse
-                                                         // Aerie and the World
-                                                         // Map; its first slot
-                                                         // is the Aerie's
-                                                         // second battle.
-    ENCOUNTER_ZONE_MIMIC                           = 99, // Mimic chests, by the
-                                                         // chest's slot.
-    // The Djinn battles, one zone for each element in element order.
-    ENCOUNTER_ZONE_VENUS_DJINN                     = 100,
-    ENCOUNTER_ZONE_MERCURY_DJINN                   = 101,
-    ENCOUNTER_ZONE_MARS_DJINN                      = 102,
-    ENCOUNTER_ZONE_JUPITER_DJINN                   = 103
+    ENCOUNTER_ZONE_COLOSSO                     = 72,
+    ENCOUNTER_ZONE_WORLD_MAP_SUHALLA           = 80,
+    ENCOUNTER_ZONE_WORLD_MAP_SUHALLA_FOREST    = 81,
+    ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS  = 84, // The monsters behind the
+                                                     // east doors of Crossbone
+                                                     // Isle Cave's next five
+                                                     // floors, one slot a
+                                                     // floor, then Deadbeard on
+                                                     // the Pirate Ship.
+    ENCOUNTER_ZONE_SCRIPTED                    = 98, // The script battles:
+                                                     // Lunpa Fortress,
+                                                     // Suhalla Desert,
+                                                     // Venus Lighthouse
+                                                     // Aerie and the World
+                                                     // Map; its first slot
+                                                     // is the Aerie's
+                                                     // second battle.
+    ENCOUNTER_ZONE_MIMIC =
+        99,                                          // Mimic chests, by the
+                                                     // chest's slot.
+            // The Djinn battles, one zone for each element in element order.
+    ENCOUNTER_ZONE_VENUS_DJINN   = 100,
+    ENCOUNTER_ZONE_MERCURY_DJINN = 101,
+    ENCOUNTER_ZONE_MARS_DJINN    = 102,
+    ENCOUNTER_ZONE_JUPITER_DJINN = 103
 } ENCOUNTER_ZONE_ID;
 
 // A cue result below it is a message number, and from it on the address of the

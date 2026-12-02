@@ -144,24 +144,24 @@ enum
         71,                            // After the talk at the tiller
             // (LEMURIAN_SHIP_TILLER_TO_WORLD_MAP_AFTER_TALK),
             // where the ship lies at its berth.
-    WORLD_MAP_JUPITER_BEACON               = 72, // From Jupiter Lighthouse's
-                                                 // beacon once it is lit: the
-                                                 // World Map shows the
-                                                 // lighthouse shining, Piers
-                                                 // marvels at it, and the party
-                                                 // goes back up to the beacon.
-    WORLD_MAP_IDEJIMA_DRIFTING             = 77, // After the collapse
-                                                 // (WORLD_MAP_VENUS_COLLAPSE):
-                                                 // the camera follows Idejima
-                                                 // as it drifts away north.
+    WORLD_MAP_JUPITER_BEACON                  = 72, // From Jupiter Lighthouse's
+                                   // beacon once it is lit: the
+                                   // World Map shows the
+                                   // lighthouse shining, Piers
+                                   // marvels at it, and the party
+                                   // goes back up to the beacon.
+    WORLD_MAP_IDEJIMA_DRIFTING                = 77, // After the collapse
+                                     // (WORLD_MAP_VENUS_COLLAPSE):
+                                     // the camera follows Idejima
+                                     // as it drifts away north.
     // From the Apojii Islands: the party, hidden in a trail of sparkles, is
     // carried across the sea to Aqua Rock.
-    WORLD_MAP_CARRIED_TO_AQUA_ROCK         = 78,
-    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_B    = 80,
-    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_C    = 81,
-    WORLD_MAP_FROM_OSENIA_CAVERN           = 82,
-    WORLD_MAP_FROM_INDRA_CAVERN            = 83,
-    WORLD_MAP_FROM_MARS_LIGHTHOUSE_OUTSIDE = 84,
+    WORLD_MAP_CARRIED_TO_AQUA_ROCK            = 78,
+    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_B       = 80,
+    WORLD_MAP_FROM_NORTH_OSENIA_ISLET_C       = 81,
+    WORLD_MAP_FROM_OSENIA_CAVERN              = 82,
+    WORLD_MAP_FROM_INDRA_CAVERN               = 83,
+    WORLD_MAP_FROM_MARS_LIGHTHOUSE_OUTSIDE    = 84,
     WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH = 85,
     WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH = 86,
     WORLD_MAP_FROM_TREASURE_ISLE_ENTRANCE     = 87,
@@ -1685,9 +1685,7 @@ enum
 {
     YAMPI_DESERT_SCORPION_PIT_FROM_YAMPI_DESERT_KING_SCORPION = 1,
     YAMPI_DESERT_SCORPION_PIT_AFTER_KING_SCORPION_BATTLE =
-        2, // Where the party
-           // lands after the King
-           // Scorpion's battle.
+        2, // Where the party lands after the King Scorpion's battle.
 };
 
 // SceneIdYampiDesertScorpionPit's exits.
@@ -2669,16 +2667,9 @@ enum
 {
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_EAST = 1,
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_A =
-        10, // From 10 on, the
-            // offering's steps out
-            // of the eyes room,
-            // none of them a door.
-            // This one's row leads
-            // where 17's does, to
-            // the face as it
-            // answers; no script
-            // here requests it by
-            // name.
+        10, // From 10 on, the offering's steps out of the eyes room, none of
+            // them a door. This one's row leads where 17's does, to the face as
+            // it answers; no script here requests it by name.
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B = 11, // Once Akafubu
                                                             // calls "Focus your
                                                             // energies!": the
@@ -2704,9 +2695,7 @@ enum
     GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E = 16,
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_B            = 17,
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST =
-        18, // Once the party has
-            // told Akafubu how it
-            // mended the channel.
+        18, // Once the party has told Akafubu how it mended the channel.
 };
 
 // SceneIdGabombaStatueChamberLift's entrances.
@@ -5868,10 +5857,7 @@ enum
     MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_DRAGON_FACE_WEST        = 10,
     MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_B = 11,
     MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE =
-        20, // Where the battle
-            // with the Flame
-            // Dragons returns the
-            // party.
+        20, // Where the battle with the Flame Dragons returns the party.
 };
 
 // SceneIdMarsLighthouseStarRoom's exits.
@@ -6056,11 +6042,10 @@ enum
 {
     MARS_LIGHTHOUSE_AERIE_TO_MARS_LIGHTHOUSE_HALL = 1,
     MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A =
-        3,                                    // Once the Mars Star
-                                              // lights the beacon:
-                                              // to Imil, where two
-                                              // children hear the
-                                              // party's voices.
+        3,                                    // Once the Mars Star lights the
+                                              // beacon: to Imil, where two
+                                              // children hear the party's
+                                              // voices.
     MARS_LIGHTHOUSE_AERIE_TO_PROX_HOUSES = 4, // Once the Golden Sun begins to
                                               // rise: to Prox, where the elder
                                               // thanks the party.

@@ -169,9 +169,9 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                         BLITTER_MAX);
-    draw[1]      = RamHeapSlots->ramCodePaired;
-    REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
+    draw[1]    = RamHeapSlots->ramCodePaired;
+    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+               | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);

@@ -304,9 +304,9 @@ static void scLemurianShipUpdateGlowSwellAndSpray(void)
         z               += toFIXED(30);
         sprayPosition.z  = z;
         actor            = scFieldActorCreate(SPRITE_WATER_DROP,
-                                              sprayPosition.x,
-                                              sprayPosition.y,
-                                              sprayPosition.z);
+                                   sprayPosition.x,
+                                   sprayPosition.y,
+                                   sprayPosition.z);
         if (actor != NULL)
         {
             actor->update                 = scLemurianShipSprayUpdate;

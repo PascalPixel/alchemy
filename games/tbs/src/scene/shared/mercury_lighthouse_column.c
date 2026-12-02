@@ -334,9 +334,9 @@ void scMercuryLighthouseHopAcrossPool(void)
     {
         column = state->column;
         light  = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                    column->x.fixed,
-                                    column->y.fixed,
-                                    column->z.fixed);
+                                   column->x.fixed,
+                                   column->y.fixed,
+                                   column->z.fixed);
         if (light != NULL)
         {
             sprite              = light->sprite;

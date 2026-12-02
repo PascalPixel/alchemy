@@ -245,7 +245,7 @@ void fdMapScreenUpdateMarkers(void)
 #endif
     nearestMarker          = -1;
     nearestDistanceSquared = MAP_SCREEN_NAME_RANGE;
-    blend = WorldMapMarkerBlendCycle[(TickCount >> 1)
+    blend                  = WorldMapMarkerBlendCycle[(TickCount >> 1)
                                      & (MAP_SCREEN_MARKER_BLEND_STEPS - 1)];
 
     // fdEngineRun creates the selected actor before FIELD_RAISED_CUE_MAP_SCREEN
@@ -338,10 +338,10 @@ void fdMapScreenUpdateMarkers(void)
             continue;
 
         // Field x starts at 4096; the image covers 4096 square world pixels.
-        x                  = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN)
-                           * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE;
-        y                  = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT
-                           / WORLD_MAP_WORLD_SIZE;
+        x = FIXEDtoINT(areaActor->x.fixed - WORLD_MAP_X_ORIGIN)
+          * MAP_SCREEN_WIDTH / WORLD_MAP_WORLD_SIZE;
+        y = areaActor->z.part[0].integer * MAP_SCREEN_HEIGHT
+          / WORLD_MAP_WORLD_SIZE;
         marker->objectMode = mode;
         marker->tile       = tileBase + tile;
         marker->x          = x - 1;
@@ -469,7 +469,7 @@ void fdMapScreenShow(Sint32 picture)
     Sint32              resource = RESOURCE_WORLD_MAP_PICTURE;
     TILESET_ANIM       *layer;
     Uint8               savedFlags[sizeof(gridState->animations)
-                                   / sizeof(gridState->animations[0])];
+                     / sizeof(gridState->animations[0])];
     Sint32              i;
     Uint8              *graphics;
     Sint32              savedTransitionTicks;

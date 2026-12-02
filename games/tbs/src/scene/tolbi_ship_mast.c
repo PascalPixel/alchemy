@@ -204,8 +204,8 @@ static Sint32 scTolbiShipMastTurnSparkle(ACTOR *actor)
 
     actor->x.fixed =
         TolbiShipMastCameraCenter[0] + (cameraX - TolbiShipMastCameraOrigin[0]);
-    actor->y.fixed           = TolbiShipMastCameraCenter[1]
-                             + (cameraY - TolbiShipMastCameraOrigin[1]) / 2;
+    actor->y.fixed = TolbiShipMastCameraCenter[1]
+                   + (cameraY - TolbiShipMastCameraOrigin[1]) / 2;
     actor->sprite->rotation += TRIG_TURN * 3 / 128;
     return 0;
 }

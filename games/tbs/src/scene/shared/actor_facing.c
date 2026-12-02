@@ -19,7 +19,7 @@ static Sint32 scTurnTowardTarget(ACTOR *actor)
         actor->steeringFlags =
             ((Uint8)~ACTOR_FACES_MOTION & actor->steeringFlags);
         angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
-                                target->x.fixed - actor->x.fixed);
+                               target->x.fixed - actor->x.fixed);
         facing = actor->facing;
         delta  = (Sint16)(angle - facing);
         if (delta != 0)

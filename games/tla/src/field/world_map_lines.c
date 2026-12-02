@@ -127,7 +127,7 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
                 // FAKEMATCH(dead): sampleOffset set to line->pa, never read.
                 sampleOffset = line->pa;
                 affine->y    = ((originZ + line->offsetY) >> 8) + line->pa / 4
-                             + line->pc / 2;
+                          + line->pc / 2;
             }
             else
             {

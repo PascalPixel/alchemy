@@ -562,10 +562,10 @@ Uint32 gmBuildStampGetTime(void)
     seconds  = (digits[0] - '0') * 10;
     seconds += digits[1] - '0';
     time     = (hours * BUILD_STAMP_MINUTES_PER_HOUR + minutes)
-                 * BUILD_STAMP_SECONDS_PER_MINUTE
-             + seconds;
-    time    |= BUILD_STAMP_MARK;
-    stamp    = time;
+             * BUILD_STAMP_SECONDS_PER_MINUTE
+         + seconds;
+    time  |= BUILD_STAMP_MARK;
+    stamp  = time;
 
     if (DebugMode != 0)
         stamp |= BUILD_STAMP_DEBUG;

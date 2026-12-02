@@ -1402,7 +1402,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                  i++)
             {
                 x       = FIXEDtoINT(sySin(i * (TRIG_TURN / CHARON_RING_MOTES))
-                                     * radius * 2);
+                               * radius * 2);
                 cosine  = syCos(i * (TRIG_TURN / CHARON_RING_MOTES));
                 y       = (FIXEDtoINT(cosine * radius)) + 68;
                 x      += 66;
@@ -1515,9 +1515,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
 
                 for (i = 0; i != PALETTE_COLORS; i++, color++, entry++)
                 {
-                    Sint32 glow  = (FIXEDtoINT(syCos(sealTick << 9)
-                                               * CHARON_SEAL_GLOW_PULSE))
-                                 + CHARON_SEAL_GLOW;
+                    Sint32 glow = (FIXEDtoINT(syCos(sealTick << 9)
+                                              * CHARON_SEAL_GLOW_PULSE))
+                                + CHARON_SEAL_GLOW;
                     Sint32 red   = RGB_RED(*color) + glow;
                     Sint32 green = RGB_GREEN(*color) + glow;
                     Sint32 blue  = RGB_BLUE(*color) + glow;
@@ -1702,7 +1702,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 4);
     REG_BG2X     = 0;
     REG_BG2CNT   = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
-                 | BGCNT_SCREEN_BASE(7);
+               | BGCNT_SCREEN_BASE(7);
     // The attack's ramp runs from a pink violet down to black.
     for (i = 1; i != SHEET_PALETTE_COLORS; i++)
     {

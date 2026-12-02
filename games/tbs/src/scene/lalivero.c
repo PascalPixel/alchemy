@@ -130,12 +130,10 @@ typedef enum LALIVERO_METATILE_BEHAVIOR
         LALIVERO_TO_TIMBER_ROOMS_B_NORTHEAST, // The Sanctum's door, a gate two
                                               // metatiles wide.
     METATILE_BEHAVIOR_LALIVERO_OUTSIDE_FARANS_HOUSE =
-        50,                                   // Two metatiles a few
-                                              // steps from Faran's
-                                              // door, (6, 23) and
-                                              // (6, 24), where Garet
-                                              // stops Isaac for
-                                              // Iodem's farewell.
+        50,                                   // Two metatiles a few steps from
+                                              // Faran's door, (6, 23) and (6,
+                                              // 24), where Garet stops Isaac
+                                              // for Iodem's farewell.
     // The south gateway, metatiles (12, 25) to (18, 25), where after the
     // farewell Garet turns Isaac back toward the ship.
     METATILE_BEHAVIOR_LALIVERO_SOUTH_GATE = 51

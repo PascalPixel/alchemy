@@ -1533,8 +1533,8 @@ static Sint32 scBattleArenaTalkToVisitor(Sint32 actorId)
     fdScriptStart();
     switch (actorId)
     {
-        case ACTOR_TRAVELING_WARRIOR: msg = MsgLobbyTravelingWarrior; break;
-        case ACTOR_FINALS_VISITOR   : msg = MsgLobbyThreeAlliesFight; break;
+        case ACTOR_TRAVELING_WARRIOR     : msg = MsgLobbyTravelingWarrior; break;
+        case ACTOR_FINALS_VISITOR        : msg = MsgLobbyThreeAlliesFight; break;
         case ACTOR_OLD_MANS_ARENA_VISITOR:
         default                          : msg = MsgLobbyBattleArenaOld; break;
     }

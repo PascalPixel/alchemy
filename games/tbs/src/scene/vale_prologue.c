@@ -165,13 +165,16 @@ typedef enum VALE_PROLOGUE_ACTOR_ID
                           // shrinking with its bounds
                           // (scValePrologueUpdateBoulderShadow). During the
                           // frozen flashes it is twice its size
-                          // (scValePrologueFlickerBoulderShadow).
-    // The elders holding back the Boulder with their Psynergy ("Go aid the
-    // elders!", vale_plaza.c), from ValePrologueBoulderElders, which
-    // scValePrologueWatchBoulderFall places after the scene's own actors and
-    // removes. Two invisible actors stand on the spots of ACTOR_ELDER_EAST and
-    // ACTOR_ELDER_WEST, and some of the elders' lines come from them.
-    //
+                          // (scValePrologueFlickerBoulderShadow). The elders
+                          // holding back the Boulder with their Psynergy ("Go
+                          // aid the elders!", vale_plaza.c), from
+                          // ValePrologueBoulderElders, which
+                          // scValePrologueWatchBoulderFall places after the
+                          // scene's own actors and removes. Two invisible
+                          // actors stand on the spots of ACTOR_ELDER_EAST and
+                          // ACTOR_ELDER_WEST, and some of the elders' lines
+                          // come from them.
+                          //
     ACTOR_ELDER_EAST_STAND_IN, // This first one stands on ACTOR_ELDER_EAST's
                                // spot and speaks the elders' first and third
                                // lines. "Ahhh! The Boulder! It's falling!",
@@ -343,13 +346,11 @@ typedef enum VALE_PROLOGUE_AREA_FLAG
                               // for help and could
                               // not.
     FLAG_VALE_STORM_GARET_SAW_BLOCKED_PATH =
-        FLAG_AREA_TEMP(0x0c), // Garet has said once
-                              // that they cannot get
-                              // around a fallen
-                              // rock.
-    FLAG_VALE_STORM_KYLE_GREETED_ISAAC = FLAG_AREA_TEMP(0x0d), // Kyle has
-                                                               // greeted Isaac
-                                                               // at the river.
+        FLAG_AREA_TEMP(0x0c), // Garet has said once that they cannot get around
+                              // a fallen rock.
+    FLAG_VALE_STORM_KYLE_GREETED_ISAAC =
+        FLAG_AREA_TEMP(0x0d), // Kyle has greeted
+                              // Isaac at the river.
     // The party has passed each rock's spot since coming to Vale, so its script
     // does not play again.
     FLAG_VALE_STORM_FIRST_ROCK_PASSED  = FLAG_AREA_TEMP(0x10),

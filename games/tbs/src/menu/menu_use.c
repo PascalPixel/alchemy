@@ -245,13 +245,13 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                 }
                 break;
 
-            case ABILITY_FORMULA_EFFECT           :
-            case ABILITY_FORMULA_ATTACK           :
+            case ABILITY_FORMULA_EFFECT:
+            case ABILITY_FORMULA_ATTACK:
             case ABILITY_FORMULA_ATTACK_MULTIPLIED:
-            case ABILITY_FORMULA_DAMAGE           :
-            case ABILITY_FORMULA_ENEMY_DAMAGE     :
-            case ABILITY_FORMULA_EFFECT_ONLY      :
-            case ABILITY_FORMULA_SUMMON           :
+            case ABILITY_FORMULA_DAMAGE:
+            case ABILITY_FORMULA_ENEMY_DAMAGE:
+            case ABILITY_FORMULA_EFFECT_ONLY:
+            case ABILITY_FORMULA_SUMMON:
             case ABILITY_FORMULA_PP_DAMAGE        : break;
         }
 

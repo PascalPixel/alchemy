@@ -164,9 +164,9 @@ typedef enum ALHAFRA_ACTOR_ID
 // is caught and again once the ship is stolen.
 typedef enum ALHAFRA_ONCE_BRIGGS_IS_CAUGHT_ACTOR_ID
 {
-    ACTOR_YOUNG_MAN_WAITING_AT_THE_INN = ACTOR_SAILOR_BUILDING_HOUSES
-        + 1,                        // "Once they fix the old folks' home, it'll
-                                    // be our turn..."
+    ACTOR_YOUNG_MAN_WAITING_AT_THE_INN =
+        ACTOR_SAILOR_BUILDING_HOUSES + 1, // "Once they fix the old folks' home,
+                                          // it'll be our turn..."
     ACTOR_WOMAN_WAITING_AT_THE_INN, // "I was afraid my house would never get
                                     // repaired..."
     ACTOR_HUNGRY_BOY,               // The boy too hungry to move.

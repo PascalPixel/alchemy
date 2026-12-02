@@ -68,8 +68,8 @@ typedef enum THORN_VINE_SHEET_PICTURE
 {
     CYBELE_VINE_STEM = CYBELE_VINE_WIDTH * CYBELE_VINE_TIP_HEIGHT,
     // a thinner vine: its tip, then its stem
-    CYBELE_THIN_VINE = CYBELE_VINE_STEM
-        + CYBELE_VINE_WIDTH * CYBELE_VINE_STEM_HEIGHT
+    CYBELE_THIN_VINE =
+        CYBELE_VINE_STEM + CYBELE_VINE_WIDTH * CYBELE_VINE_STEM_HEIGHT
 } THORN_VINE_SHEET_PICTURE;
 
 // Cybele drops in at the right and thorns fly from her mouth; flowering vines
@@ -546,8 +546,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             draw[1]    = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
             REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
                        | BLDCNT_TGT2_ALL;
-            REG_BG2PA  = Q_8_8(0.5);
-            REG_BG2X   = 0;
+            REG_BG2PA = Q_8_8(0.5);
+            REG_BG2X  = 0;
             EFFECT_START_TRANSFER(
                 state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
             EFFECT_FOR_EACH_TARGET(i, state->args)

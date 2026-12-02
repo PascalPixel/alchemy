@@ -1811,7 +1811,7 @@ Sint32 scInit(void)
                 sySetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
                                EVENT_PASS_TICK);
                 break;
-            case TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_FROM_FIRST_PILLARS :
+            case TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_FROM_FIRST_PILLARS:
             case TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_FROM_SECOND_PILLARS:
             case TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_FROM_SINKING_PILLARS:
                 // Each path the great statue has opened stands one more stone
@@ -1933,7 +1933,7 @@ Sint32 scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case ENTRANCE_DEFAULT: break;
-            case TUNNEL_RUINS_LADY_STATUES_FROM_BABI_LIGHTHOUSE_ENTRY_WEST :
+            case TUNNEL_RUINS_LADY_STATUES_FROM_BABI_LIGHTHOUSE_ENTRY_WEST:
             case TUNNEL_RUINS_LADY_STATUES_FROM_BABI_LIGHTHOUSE_ENTRY_NORTH:
             case TUNNEL_RUINS_LADY_STATUES_FROM_BABI_LIGHTHOUSE_ENTRY_SOUTH:
                 MainRoutineStateWork.retreatEntrance =

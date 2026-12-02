@@ -163,7 +163,7 @@ typedef enum TOLBI_SPRING_ACTOR_ID
     ACTOR_TOLBI_SPRING_FIRST_OBSTACLE, // They are two crabs (SPRITE_CRAB), then
                                        // two turtles (SPRITE_TURTLE).
     ACTOR_TOLBI_SPRING_MEDAL_SIGN = ACTOR_TOLBI_SPRING_FIRST_OBSTACLE
-        + 4,                           // The sign east of the white step, on
+                                  + 4, // The sign east of the white step, on
                                        // Lucky Medals (SPRITE_SIGNPOST).
     ACTOR_TOLBI_SPRING_COIN_SIGN,      // The sign west of the white step, on
                                        // tossing a coin.
@@ -1219,8 +1219,8 @@ static Sint32 scStuccoRoomsCSelectLuckyWheelsPrize(Sint32 category)
                       .wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category];
 
     // One or two items on from the last, round the three of the kind.
-    variant     = (prevVariant + (Sint32)syRandomBelow(2) + 4)
-                % LUCKY_WHEELS_ITEMS_PER_KIND;
+    variant = (prevVariant + (Sint32)syRandomBelow(2) + 4)
+            % LUCKY_WHEELS_ITEMS_PER_KIND;
 
     MainRoutineStateWork.holdings
         .wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category] = variant;
@@ -1380,12 +1380,12 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 toss->velocity.x += ((toFIXED(1) / 10) * deltaX) / distance;
                 toss->velocity.z += ((toFIXED(1) / 10) * deltaZ) / distance;
                 toss->velocity.x  = toss->velocity.x
-                                  * SPRING_TOKEN_PULLED_DAMPING
-                                  / SPRING_TOKEN_DAMPING_SCALE;
-                toss->velocity.z  = toss->velocity.z
-                                  * SPRING_TOKEN_PULLED_DAMPING
-                                  / SPRING_TOKEN_DAMPING_SCALE;
-                toss->pullTicks   = toss->pullTicks - 1;
+                                 * SPRING_TOKEN_PULLED_DAMPING
+                                 / SPRING_TOKEN_DAMPING_SCALE;
+                toss->velocity.z = toss->velocity.z
+                                 * SPRING_TOKEN_PULLED_DAMPING
+                                 / SPRING_TOKEN_DAMPING_SCALE;
+                toss->pullTicks = toss->pullTicks - 1;
             }
             else
             {

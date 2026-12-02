@@ -201,7 +201,7 @@ Sint32 gmBattleGetEffectBaseSuccessRate(Sint32 effectId)
 
     switch (effectId)
     {
-        case ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY   :
+        case ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY:
         case ABILITY_EFFECT_DEFENSE_DOWN           : return 70;
         case ABILITY_EFFECT_RESISTANCE_DOWN_SHARPLY:
         case ABILITY_EFFECT_RESISTANCE_DOWN        : return 75;
@@ -357,11 +357,11 @@ restore_checked:
     score = gmBattleGetEffectBaseSuccessRate(effectId);
     if (score > 0)
     {
-        Sint32 difference  = gmUnitGetElementLevel(caster, element)
-                           - gmUnitGetElementLevel(target, element)
-                           - (unit->luck >> 1);
+        Sint32 difference = gmUnitGetElementLevel(caster, element)
+                          - gmUnitGetElementLevel(target, element)
+                          - (unit->luck >> 1);
 
-        score             += difference * 3;
+        score += difference * 3;
         if (gmBattleAbilityIsWeakToEffect(unit, effectId) != 0)
         {
             score += WEAKNESS_BONUS;

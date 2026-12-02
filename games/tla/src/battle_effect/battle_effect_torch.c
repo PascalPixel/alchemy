@@ -54,8 +54,8 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
                         DJINNI_ANCHOR_OVER_USER),
         screen,
         world);
-    REG_BG2CNT   = BGCNT_WRAP | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS
-                 | BGCNT_CHAR_BASE(1);
+    REG_BG2CNT = BGCNT_WRAP | BGCNT_SCREEN_BASE(7) | BGCNT_256_COLORS
+               | BGCNT_CHAR_BASE(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(0);
     REG_BG2PA    = Q_8_8(1.0 / 1.5);
     btEffectBuildCanvasBlitters(args->side, draw);

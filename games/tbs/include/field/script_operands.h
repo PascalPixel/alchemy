@@ -85,8 +85,8 @@ STATIC_ASSERT(sizeof(SCRIPT_OPERANDS) == 112);
 // field_script_commands.c) it sets the actor field it names to value, adds
 // value to it, or stores whether it equals value in conditionResult.
 typedef void              (*OPERAND_FUNC)(SCRIPT_OPERANDS *state,
-                                          Sint32           operation,
-                                          Sint32           value);
+                             Sint32           operation,
+                             Sint32           value);
 
 // The handler for each state value number (actor_script_operands.c).
 extern const OPERAND_FUNC ActorScriptOperandHandlerTable[41];

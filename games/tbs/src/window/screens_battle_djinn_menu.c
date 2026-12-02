@@ -2,11 +2,11 @@
 
 // A recovering Djinni's turns left: its digits and their x in the list, in
 // pixels.
-#define DJINN_RECOVERY_DIGITS JAPANESE_OR(2, 1)
-#define DJINN_RECOVERY_X      JAPANESE_OR(40, 48)
+#define DJINN_RECOVERY_DIGITS             JAPANESE_OR(2, 1)
+#define DJINN_RECOVERY_X                  JAPANESE_OR(40, 48)
 
 // The party status window's layout, whose Djinn column the menu blinks.
-#define PARTY_STATUS_LAYOUT   (*(PARTY_STAT_WINDOW **)PartyStatusState)
+#define PARTY_STATUS_LAYOUT               (*(PARTY_STAT_WINDOW **)PartyStatusState)
 
 // A battle Djinn entry packs a Djinni's DJINN_COMMAND (bits 11..8 its element,
 // 7..0 its number in the element, DJINN_COMMAND_INDEX), its standby bit and its
@@ -80,7 +80,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
     previewPages    = 0;
     redraw          = FALSE;
     alreadySelected = FALSE;
-    msgWindow = mnWindowCreate(0,
+    msgWindow       = mnWindowCreate(0,
                                4,
                                30,
                                4,
@@ -125,9 +125,9 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 djinnEntries[djinnCount] = v;
                 if (list->entries[k].turns > 0)
                 {
-                    v |= (Uint32)(list->entries[k].turns
+                    v                        |= (Uint32)(list->entries[k].turns
                                   << BATTLE_DJINN_ENTRY_RECOVERY_SHIFT);
-                    djinnEntries[djinnCount] = v;
+                    djinnEntries[djinnCount]  = v;
                 }
                 djinnCount++;
             }
@@ -645,8 +645,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 }
                 else
                 {
-                    firstEntry  = ((djinnCount - 1) / BATTLE_LIST_ROWS)
-                                * BATTLE_LIST_ROWS;
+                    firstEntry = ((djinnCount - 1) / BATTLE_LIST_ROWS)
+                               * BATTLE_LIST_ROWS;
                     selectedRow = preferredRow;
                     if (firstEntry != 0)
                     {

@@ -662,7 +662,7 @@ void fdActorUpdateAllMotion(void)
                         }
                         else
                         {
-                            ratio = syDivFX(distance,
+                            ratio            = syDivFX(distance,
                                             distance - actor->acceleration);
                             actor->velocityX = syMulFX(dx, ratio);
                             actor->velocityZ = syMulFX(dz, ratio);

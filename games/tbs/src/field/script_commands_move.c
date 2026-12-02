@@ -347,9 +347,9 @@ ACTOR *fdEffectSpawnMoveHand(ACTOR *caster)
 
     angle = FACING_NEAREST_CARDINAL(caster->facing);
     hand  = fdActorSpawn(SPRITE_MOVE_HAND,
-                         caster->x.fixed,
-                         caster->y.fixed + toFIXED(16),
-                         caster->z.fixed);
+                        caster->x.fixed,
+                        caster->y.fixed + toFIXED(16),
+                        caster->z.fixed);
     if (hand == 0)
         return 0;
     hand->scaleY       = toFIXED(1) / 4;

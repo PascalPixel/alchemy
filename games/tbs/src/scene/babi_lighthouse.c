@@ -160,8 +160,8 @@ typedef enum BABI_LIGHTHOUSE_METATILE_BEHAVIOR
                                                         // (8, 12).
     METATILE_BEHAVIOR_BABI_LIGHTHOUSE_NORTHWEST_SLIDE =
         28,                                             // The second floor's
-                                                        // north-west slide,
-                                                        // (9, 9).
+                                                        // north-west slide, (9,
+                                                        // 9).
     METATILE_BEHAVIOR_BABI_LIGHTHOUSE_CAVE_MOUTH = 10, // The stone door's cave:
                                                        // across its mouth, (17,
                                                        // 23) to (20, 23).
@@ -181,7 +181,7 @@ typedef enum BABI_LIGHTHOUSE_METATILE_BEHAVIOR
                                                           // where the grey
                                                           // pillar stands, (15,
                                                           // 13) to (25, 16).
-    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LADDER = 51,        // The road: the
+    METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LADDER        = 51, // The road: the
                                                    // ladders up to and on
                                                    // the ledge, (16, 12)
                                                    // to (16, 13), (22,
@@ -189,9 +189,7 @@ typedef enum BABI_LIGHTHOUSE_METATILE_BEHAVIOR
                                                    // (24, 13) to (24,
                                                    // 14).
     METATILE_BEHAVIOR_BABI_LIGHTHOUSE_LUCKY_PEPPER_CHEST =
-        100, // The road: the chest
-             // with the Lucky
-             // Pepper, (23, 12).
+        100, // The road: the chest with the Lucky Pepper, (23, 12).
 } BABI_LIGHTHOUSE_METATILE_BEHAVIOR;
 
 enum
@@ -1625,7 +1623,7 @@ Sint32 scInit(void)
                     BABI_LIGHTHOUSE_LUFF_TO_BABI_LIGHTHOUSE_STONE_DOOR_EAST);
                 break;
             case BABI_LIGHTHOUSE_LUFF_EAST_ROOM_FROM_WEST_ROOM_PIT_EAST:
-            case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_PIT    :
+            case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_PIT:
             case BABI_LIGHTHOUSE_LUFF_SOUTH_ROOM_FROM_EAST_ROOM_FALL_SOUTH:
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
                 {

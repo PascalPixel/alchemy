@@ -496,12 +496,12 @@ void scAirsRockSpiralGust(ACTOR *actor)
 // two ticks.
 void scAirsRockSpiralSpark(ACTOR *actor)
 {
-    Sint32 radius   = actor->y.fixed;
-    Sint32 step     = actor->speedLimit;
+    Sint32 radius    = actor->y.fixed;
+    Sint32 step      = actor->speedLimit;
 
-    radius        >>= 2;
-    radius         += toFIXED(12);
-    actor->x.fixed = actor->bounce
+    radius         >>= 2;
+    radius          += toFIXED(12);
+    actor->x.fixed   = actor->bounce
                    + syMulFX(syCos((step & 0xff) * GUST_LAP_STEP), radius) * 2;
     actor->z.fixed =
         actor->sceneWord
@@ -571,9 +571,9 @@ void scAirsRockBlowGust(void)
         if ((TickCount & 3) == 0)
         {
             spark                 = scFieldActorCreate(SPRITE_PARTICLE,
-                                                       effect->target->x.fixed,
-                                                       0,
-                                                       effect->target->z.fixed);
+                                       effect->target->x.fixed,
+                                       0,
+                                       effect->target->z.fixed);
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -928,7 +928,7 @@ void scAirsRockWhirlwindClearsWall(void)
     scFieldScriptWait(60);
     REG_BLDALPHA = BLEND_ALPHA(15, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG2
-                 | BLDCNT_TGT2_BG3;
+               | BLDCNT_TGT2_BG3;
     fdMapGridSetShake(3, 3, 1);
     {
         Uint32 j = 0;
@@ -1712,8 +1712,8 @@ void scAirsRockLiftFog(void)
         // jittered by up to a quarter of the lines below; a line swung past
         // WAVE_SCROLL_MAX or WAVE_SCROLL_MIN is pulled back by as much.
         value  = (syMulFX(wave, (WAVE_SCROLL_CALM_LINE - i) * (toFIXED(1) / 64))
-                  >> 11)
-               - 4;
+                 >> 11)
+              - 4;
         line[0]  = value;
         line[0] += syRandom() % (spread * 2) - spread;
         if (line[0] > WAVE_SCROLL_MAX)
@@ -1980,7 +1980,7 @@ Sint32 scInit(void)
     {
         switch (MainRoutineStateWork.entrance)
         {
-            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST  :
+            case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_WEST:
             case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_A:
             case AIRS_ROCK_ENTRANCE_FROM_AIRS_ROCK_CLIFF_EAST_B:
                 scLeaderLift(toFIXED(88));
@@ -2096,7 +2096,7 @@ Sint32 scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case AIRS_ROCK_SUMMIT_FROM_AIRS_ROCK_CLIFF:
-            case ENTRANCE_LEDGES_FROM_LOWER_PATH      :
+            case ENTRANCE_LEDGES_FROM_LOWER_PATH:
             case ENTRANCE_LEDGES_FROM_UPPER_PATH:
                 sySetTickEvent(scAirsRockSetLedgeMetatilesByLevel,
                                EVENT_PASS_TICK);
@@ -2146,7 +2146,7 @@ Sint32 scInit(void)
                 if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->y.fixed += toFIXED(24);
             case ENTRANCE_BELOW_THE_FOG_EAST: scLeaderLift(toFIXED(72));
-            case ENTRANCE_LOWER_PATH        :
+            case ENTRANCE_LOWER_PATH:
             case ENTRANCE_UPPER_PATH:
                 fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
                 break;

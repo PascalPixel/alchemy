@@ -398,7 +398,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
     switch (MainRoutineStateWork.entrance)
     {
-        case LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM        :
+        case LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM:
         case LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES:
         case LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED:
             table = LogRoomsALoftActorPlacements;
@@ -627,7 +627,7 @@ const CUE *scGetCues(void)
 {
     switch (MainRoutineStateWork.entrance)
     {
-        case LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM        :
+        case LOG_ROOMS_A_LOFT_FROM_CRATE_ROOM:
         case LOG_ROOMS_A_LOFT_AFTER_LOSING_TO_THIEVES:
         case LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED : return LogRoomsALoftCues;
     }
@@ -2553,7 +2553,7 @@ static void scLogRoomsAFaceSuspectsTowardLeader(void)
     ACTOR *second  = fdActorGet(ACTOR_SUSPECTED_THIEF);
 
     first->facing  = syAtan(origin->z.fixed - first->z.fixed,
-                            origin->x.fixed - first->x.fixed);
+                           origin->x.fixed - first->x.fixed);
     second->facing = syAtan(origin->z.fixed - second->z.fixed,
                             origin->x.fixed - second->x.fixed);
 }

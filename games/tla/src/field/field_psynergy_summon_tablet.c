@@ -295,8 +295,8 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                          summonTabletState->pictures);
     runeEntry = syVRAMCacheFindFreeEntry();
     runeTile  = syVRAMCacheLoad(runeEntry,
-                                sizeof(summonTabletState->pictures),
-                                summonTabletState->pictures);
+                               sizeof(summonTabletState->pictures),
+                               summonTabletState->pictures);
     piece     = summonTabletState->runes;
     i         = 0;
     sprite    = summonTabletState->runeSprites;
@@ -324,10 +324,10 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     }
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_PEBBLES),
                          summonTabletState->pictures);
-    pebbleEntry = syVRAMCacheFindFreeEntry();
-    pebbleTile  = syVRAMCacheLoad(pebbleEntry,
-                                  sizeof(summonTabletState->pictures),
-                                  summonTabletState->pictures);
+    pebbleEntry                   = syVRAMCacheFindFreeEntry();
+    pebbleTile                    = syVRAMCacheLoad(pebbleEntry,
+                                 sizeof(summonTabletState->pictures),
+                                 summonTabletState->pictures);
     summonTabletState->pebbleTile = pebbleTile;
     piece                         = summonTabletState->pebbles;
     sprite                        = summonTabletState->pebbleSprites;

@@ -106,8 +106,8 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
         case ENEMY_LIZARD_FIGHTER: battleObject->scale = toFIXED(7) / 5; break;
         case ENEMY_LIZARD_KING   : battleObject->scale = toFIXED(7) / 5; break;
         case ENEMY_HOBGOBLIN     : battleObject->scale = toFIXED(3) / 2; break;
-        case ENEMY_GRYPHON: battleObject->scale = toFIXED(13) / 10; break;
-        case ENEMY_CHIMERA: battleObject->scale = toFIXED(6) / 5; break;
+        case ENEMY_GRYPHON       : battleObject->scale = toFIXED(13) / 10; break;
+        case ENEMY_CHIMERA       : battleObject->scale = toFIXED(6) / 5; break;
         case ENEMY_AZART_IRON_SHIELD:
             battleObject->scale = toFIXED(21) / 20;
             break;
@@ -132,8 +132,8 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
         case ENEMY_TEMPEST_LIZARD:
             battleObject->scale = toFIXED(31) / 20;
             break;
-        case ENEMY_RECLUSE: battleObject->scale = toFIXED(5) / 4; break;
-        case ENEMY_CEREBUS: battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_RECLUSE                   : battleObject->scale = toFIXED(5) / 4; break;
+        case ENEMY_CEREBUS                   : battleObject->scale = toFIXED(5) / 4; break;
         case ENEMY_SLIME_SOL_SANCTUM         :
         case ENEMY_SLIME_WORLD_MAP           :
         case ENEMY_OOZE                      :
@@ -147,7 +147,7 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
         case ENEMY_SATUROS_MERCURY_LIGHTHOUSE:
         case ENEMY_SATUROS_VENUS_LIGHTHOUSE  :
         case ENEMY_MYSTERY_WOMAN             :
-        case ENEMY_MENARDI: battleObject->scale = toFIXED(9) / 10; break;
+        case ENEMY_MENARDI                   : battleObject->scale = toFIXED(9) / 10; break;
     }
 
     battleObject->actor          = actor;

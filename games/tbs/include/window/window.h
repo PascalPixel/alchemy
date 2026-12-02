@@ -225,7 +225,7 @@ typedef enum MESSAGE_DECODE_FLAG
 #define WINDOW_STATE_MIND_READ_OFFSET offsetof(WIN_STATE, mindRead)
 
 // The window renderer's state, heap slot HEAP_SLOT_WINDOW under its own name.
-#define WindowStateWork (*(Uint8 *(*)[]) & HeapSlots[HEAP_SLOT_WINDOW])
+#define WindowStateWork               (*(Uint8 *(*)[]) & HeapSlots[HEAP_SLOT_WINDOW])
 
 struct ABILITY_LIST_ENTRY;
 struct BATTLE_ACTION;
@@ -369,18 +369,18 @@ enum
     WINDOW_TILE_BORDER_RIGHT        = WINDOW_TILE(23),
     WINDOW_TILE_BORDER_ROUND_CORNER = WINDOW_TILE(28),
     WINDOW_TILE_WINDOW_FILL         = WINDOW_TILE(32),
-    WINDOW_TILE_DIVIDER_TEE_DOWN  = WINDOW_TILE(9), // Divider lines
-                                                    // (mnWindowDrawDividerLine)
-                                                    // and their joins: a
-                                                    // vertical line leaving
-                                                    // below
-    WINDOW_TILE_DIVIDER_TEE_UP    = WINDOW_TILE(10), // a vertical line leaving
-                                                     // above
-    WINDOW_TILE_DIVIDER_TEE_RIGHT = WINDOW_TILE(11), // a horizontal line
-                                                     // leaving right
+    WINDOW_TILE_DIVIDER_TEE_DOWN    = WINDOW_TILE(9), // Divider lines
+                                                   // (mnWindowDrawDividerLine)
+                                                   // and their joins: a
+                                                   // vertical line leaving
+                                                   // below
+    WINDOW_TILE_DIVIDER_TEE_UP     = WINDOW_TILE(10), // a vertical line leaving
+                                                      // above
+    WINDOW_TILE_DIVIDER_TEE_RIGHT  = WINDOW_TILE(11), // a horizontal line
+                                                      // leaving right
     // a horizontal line leaving left
-    WINDOW_TILE_DIVIDER_TEE_LEFT  = WINDOW_TILE(12),
-    WINDOW_TILE_DIVIDER_CROSS     = WINDOW_TILE(13),
+    WINDOW_TILE_DIVIDER_TEE_LEFT   = WINDOW_TILE(12),
+    WINDOW_TILE_DIVIDER_CROSS      = WINDOW_TILE(13),
     WINDOW_TILE_DIVIDER_HORIZONTAL = WINDOW_TILE(14),
     WINDOW_TILE_DIVIDER_VERTICAL   = WINDOW_TILE(15),
     WINDOW_TILE_BORDER_TOP_TEE     = WINDOW_TILE(24), // the top edge meeting a
@@ -625,7 +625,7 @@ Bool    mnWindowIsClosed(WINDOW *window);
 void    mnMessageSetDecodeFlags(Sint32 flags);
 void    mnWindowSpritePrepareForRedraw(WINDOW *window);
 void    mnWindowClearInteriorTiles(
-    const WINDOW *window, Uint32 left, Uint32 top, Uint32 right, Uint32 bottom);
+       const WINDOW *window, Uint32 left, Uint32 top, Uint32 right, Uint32 bottom);
 void mnWindowDrawDividerLine(
     WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Uint32 y2);
 void mnTextDrawMessage(Sint32 msg, WINDOW *window, Sint32 x, Sint32 y);
@@ -724,7 +724,7 @@ void   mnScanlineWindowFillSpans(void *spans);
 void   mnWindowSpriteRedrawSavedRect(WINDOW *window);
 void   mnWindowSpriteClearList(void *sprites);
 void   mnWindowSetTilemapEntry(
-    WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
+      WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
 #if FIX_FUNCTION_SIGNATURES
 void mnDebugSceneSelectRun(void);
 #else
@@ -775,7 +775,7 @@ void   mnWindowColorApply(Sint32 phase, Sint32 brightness);
 Sint32 mnSettingsMenuRun(void);
 Sint32 mnPauseMenuRun(void);
 void   mnBgScreenFillRect(
-    Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 value);
+      Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 value);
 Sint32 mnSelectShopCommand(Sint32 selection);
 Sint32 mnSelectSanctumService(Sint32 selection);
 Sint32
@@ -787,7 +787,7 @@ Sint32 mnYesNoMenuRunAt(Sint32 x, Sint32 y, Sint32 selection);
 Sint32 mnPointingHandLoadIntoFreeSlot(void);
 void   mnTextMeasureMessage(Sint32 msg, Sint32 *x, Sint32 *y);
 void   mnWindowHighlightRect(
-    Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 paletteBit);
+      Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 paletteBit);
 void mnAbilityBuildIconTiles(
     Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
 void   mnGraphicsExpandVRAMTilesByColorTable(Uint16 *dest);
@@ -829,14 +829,14 @@ void     mnWindowUpdateZooms(void);
 void     mnWindowDrawZoomBorder(void *windowArg, Sint32 savePos);
 Uint16  *mnMemoryFillHalfwordsDMA(Uint16 *dest, Sint32 value, Sint32 count);
 void     mnWindowMapTextCanvasTiles(
-    Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 fullWidth);
+        Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 fullWidth);
 void mnTextResetStyle(void);
 void mnWindowSystemStartFieldUpdate(void);
 void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles);
 
 // The bob of a prompt or cursor: up and down by up to 2 pixels, a sine every 16
 // ticks.
-#define CURSOR_BOB_Y() (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
+#define CURSOR_BOB_Y()                  (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
 
 // mnMessageOpenWindow's packed argument: the speaker's voice in bits 16 to 27,
 // above the window options.
@@ -958,7 +958,7 @@ void   mnIconBuildCommandIconTiles(Sint32  overlayIcon,
                                    Sint32 *tileOut,
                                    Sint32  reuse);
 void   mnAbilityBuildItemIconTiles(
-    Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
+      Sint32 action, Sint32 withBase, Sint32 *slot, Sint32 *tile, Sint32 reuse);
 Sint32 mnItemIconLoadLayersIntoSlot(Sint32 inventoryCode,
                                     Sint32 layers,
                                     Sint32 cacheSlot);
@@ -978,7 +978,7 @@ struct SELECTION_NODE *mnSelectionMenuFindFreeIcon(Sint32 kind);
 void                   mnSelectionMenuDraw(void);
 void mnSelectionMenuDrawArrow(struct SELECTION_MENU_STATE *state, Sint32 side);
 void mnSelectionMenuSetupArrow(struct SELECTION_MENU_STATE *state, Sint32 side);
-struct SELECTION_NODE *
+struct SELECTION_NODE      *
 mnSelectionMenuGetCursorNode(struct SELECTION_MENU_STATE *state);
 void mnMoveSelectionForward(struct SELECTION_MENU_STATE *state);
 void mnMoveSelectionBackward(struct SELECTION_MENU_STATE *state);

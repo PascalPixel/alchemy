@@ -260,19 +260,19 @@ typedef enum WORLD_MAP_ACTOR_ID
     ACTOR_TO_MOGALL_FOREST_SIGN, // The way into Mogall Forest by its broken
                                  // sign (SceneIdMogallForestSign).
     ACTOR_TO_KALAY_TUNNEL_ENTRANCE,
-    ACTOR_TO_KOLIMA_BRIDGE = ACTOR_TO_KALAY_TUNNEL_ENTRANCE
-        + 4,                     // After three
-                                 // signposts
-                                 // (SPRITE_SIGNPOST).
-                                 // Unused: they
-                                 // stand at the
-                                 // map's
-                                 // origin, out
-                                 // of the
-                                 // player's
-                                 // reach, and
-                                 // no code
-                                 // moves them.
+    ACTOR_TO_KOLIMA_BRIDGE =
+        ACTOR_TO_KALAY_TUNNEL_ENTRANCE + 4,           // After three
+                                                      // signposts
+                                                      // (SPRITE_SIGNPOST).
+                                                      // Unused: they
+                                                      // stand at the
+                                                      // map's
+                                                      // origin, out
+                                                      // of the
+                                                      // player's
+                                                      // reach, and
+                                                      // no code
+                                                      // moves them.
     ACTOR_TO_GONDOWAN_PASSAGE,
     ACTOR_TOLBI_SHIP = ACTOR_TO_GONDOWAN_PASSAGE + 2, // The Tolbi-bound Ship at
                                                       // anchor off Crossbone
@@ -349,8 +349,8 @@ typedef enum WORLD_MAP_CARAVAN_ACTOR_ID
                                                // has been destroyed..."
     ACTOR_CARAVAN_FIRST_WAGON,                 // The caravan's four wagons, in
                                                // the sprite of Bunza's wagon.
-    ACTOR_INVISIBLE_ROCK_GUIDE = ACTOR_CARAVAN_FIRST_WAGON
-        + 4,                                   // A blank actor (SPRITE_BLANK)
+    ACTOR_INVISIBLE_ROCK_GUIDE =
+        ACTOR_CARAVAN_FIRST_WAGON + 4,         // A blank actor (SPRITE_BLANK)
                                                // that the falling rock is held
                                                // above as it drops
                                                // (scWorldMapUpdateFallingRock).
@@ -683,10 +683,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         case WORLD_MAP_BEFORE_SHEBAS_FALL:
             return WorldMapActorPlacementsBeforeShebasFall;
         case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_SECOND_ATTACK:
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK :
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN       :
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND         :
-        case WORLD_MAP_FROM_SHIP_ROOMS: return WorldMapActorPlacementsCrossing;
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK:
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN:
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND:
+        case WORLD_MAP_FROM_SHIP_ROOMS                      : return WorldMapActorPlacementsCrossing;
         case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT:
             return WorldMapActorPlacementsJennaAndKradenAdrift;
         default: break;
@@ -1006,7 +1006,7 @@ Sint32 scInit(void)
                 scWorldMapShakeVenusLighthouse();
                 break;
             case WORLD_MAP_FROM_TOLBI_SHIP_DECK_CROSSBONE_ISLE:
-            case WORLD_MAP_FROM_CROSSBONE_ISLE                :
+            case WORLD_MAP_FROM_CROSSBONE_ISLE:
             case WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM:
                 gmFlagSet(FLAG_WORLD_MAP_LEFT);
                 if (scFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT)
@@ -2666,9 +2666,9 @@ static void scWorldMapSpawnIslandWake(void)
         return;
     island = fdActorGet(ACTOR_DRIFTING_ISLAND);
     puff   = scFieldActorCreate(SPRITE_DUST_PUFF,
-                                island->x.fixed - toFIXED(32),
-                                island->y.fixed,
-                                island->z.fixed - toFIXED(16));
+                              island->x.fixed - toFIXED(32),
+                              island->y.fixed,
+                              island->z.fixed - toFIXED(16));
     if (puff == NULL)
         return;
     puff->scaleX = toFIXED(1) / 2;

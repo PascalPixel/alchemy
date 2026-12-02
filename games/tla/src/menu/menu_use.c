@@ -233,13 +233,13 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                 }
                 break;
 
-            case ABILITY_FORMULA_EFFECT           :
-            case ABILITY_FORMULA_ATTACK           :
+            case ABILITY_FORMULA_EFFECT:
+            case ABILITY_FORMULA_ATTACK:
             case ABILITY_FORMULA_ATTACK_MULTIPLIED:
-            case ABILITY_FORMULA_DAMAGE           :
-            case ABILITY_FORMULA_ENEMY_DAMAGE     :
-            case ABILITY_FORMULA_EFFECT_ONLY      :
-            case ABILITY_FORMULA_SUMMON           :
+            case ABILITY_FORMULA_DAMAGE:
+            case ABILITY_FORMULA_ENEMY_DAMAGE:
+            case ABILITY_FORMULA_EFFECT_ONLY:
+            case ABILITY_FORMULA_SUMMON:
             case ABILITY_FORMULA_PP_DAMAGE        : break;
         }
 
@@ -415,7 +415,7 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
                 // (ability_table.c), and the drains are battle attacks.
                 case ABILITY_EFFECT_RESTORE_HP:
                 case ABILITY_EFFECT_RESTORE_PP:
-                case ABILITY_EFFECT_DRAIN_HP  :
+                case ABILITY_EFFECT_DRAIN_HP:
                 case ABILITY_EFFECT_DRAIN_PP  : return;
             }
             break;

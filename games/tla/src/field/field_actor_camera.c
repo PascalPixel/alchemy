@@ -351,7 +351,7 @@ void fdActorSystemProjectSprites(void)
     if (camera->followPos != NULL)
         target = camera->followPos;
     angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x),
-                                  FIXEDtoINT(eye->z - target->z));
+                           FIXEDtoINT(eye->z - target->z));
     system->used = 0;
     if (syGameFlagGet(FLAG_CHOOSING_COMMANDS))
     {

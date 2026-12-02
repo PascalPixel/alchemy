@@ -10,11 +10,11 @@
 
 // A pixel step packed as one word: X in the upper halfword, Z in the lower.
 // Packed through Uint32, so a negative step is its two's-complement bits.
-#define DIRECTION_STEP(dx, dz) (((Uint32)(dx) << 16) | ((Uint32)(dz) & 0xffff))
+#define DIRECTION_STEP(dx, dz)       (((Uint32)(dx) << 16) | ((Uint32)(dz) & 0xffff))
 // A DIRECTION_STEP's X, in pixels.
-#define DIRECTION_STEP_X(step) ((Sint32)(step) >> 16)
+#define DIRECTION_STEP_X(step)       ((Sint32)(step) >> 16)
 // A DIRECTION_STEP's Z, in pixels.
-#define DIRECTION_STEP_Z(step) ((Sint16)(step))
+#define DIRECTION_STEP_Z(step)       ((Sint16)(step))
 // A DIRECTION_STEP's X as a 16.16 offset: its upper halfword, kept in place.
 #define DIRECTION_STEP_X_FIXED(step) ((step) & 0xffff0000)
 // A DIRECTION_STEP's Z as a 16.16 offset: its lower halfword, shifted up.

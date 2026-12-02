@@ -67,8 +67,8 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
         // Cycle the eight pictures, one every four ticks.
         pictureTiles = ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES
                      + (Sint32)BattleMessageAdvanceArrowTiles;
-        window       = BattleMessageStateWork->window;
-        offset       = BattleMessageStateWork->offset;
+        window = BattleMessageStateWork->window;
+        offset = BattleMessageStateWork->offset;
         // Outside the windows, sprites show and BG2 does not.
         syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
         syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);

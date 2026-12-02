@@ -101,7 +101,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_TAINT                   = 32,
     BATTLE_EFFECT_DELUDE                  = 33,
     BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS = 34, // No ability uses it.
-    // No ability uses it.
+                                                // No ability uses it.
     BATTLE_EFFECT_UNUSED_HEARTRENDER      = 35,
     BATTLE_EFFECT_PARALYZE                = 36,
     BATTLE_EFFECT_SLEEP                   = 37,
@@ -114,7 +114,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_REGENERATE              = 44, // Played by btEffectRunWish.
     BATTLE_EFFECT_REFLECT                 = 45, // Played by btEffectRunWish.
     BATTLE_EFFECT_UNUSED_IMPACT           = 46, // No ability uses it.
-    // No ability uses it.
+                                                // No ability uses it.
     BATTLE_EFFECT_UNUSED_IMPAIR           = 47,
     BATTLE_EFFECT_DRAGON_CLOUD            = 49,
     BATTLE_EFFECT_DEMON_NIGHT             = 50,
@@ -209,7 +209,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_TONIC                   = 208,
     BATTLE_EFFECT_DEW                     = 209,
     BATTLE_EFFECT_FORGE                   = 210, // Played by btEffectRunImpact.
-    // Played by btEffectRunGuard.
+                                                 // Played by btEffectRunGuard.
     BATTLE_EFFECT_CORONA                  = 211,
     BATTLE_EFFECT_PSY_CRYSTAL             = 212,
     BATTLE_EFFECT_FLASH                   = 213,
@@ -308,7 +308,7 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_POISON_INK              = 340,
     BATTLE_EFFECT_COUNTERSTRIKE           = 342, // Played by
                                                  // btEffectRunBearClaw.
-    // Played by btEffectRunRansack.
+                                       // Played by btEffectRunRansack.
     BATTLE_EFFECT_MAD_DASH                = 343,
     BATTLE_EFFECT_SOOTHING_STAR           = 344,
     BATTLE_EFFECT_SPIDER_WEB              = 345,
@@ -380,43 +380,44 @@ typedef enum BATTLE_EFFECT_ID
     BATTLE_EFFECT_PHOENIX                 = 436,
     BATTLE_EFFECT_HUMAN_HUNT              = 437,
     BATTLE_EFFECT_UNUSED_HEAVY_BITE       = 438, // No ability uses it.
-    BATTLE_EFFECT_UNUSED_FLASH_BITE       = 439, // No ability uses it.
-    // ABILITY_POISON_STING, played by btEffectRunPoisonTail.
-    BATTLE_EFFECT_POISON_STING_TAIL       = 440,
-    BATTLE_EFFECT_KILL_STING              = 441,
-    BATTLE_EFFECT_BEAST_NEEDLE            = 442,
-    BATTLE_EFFECT_POISON_STING            = 443,
-    BATTLE_EFFECT_STUN_STING              = 444,
-    BATTLE_EFFECT_DEMON_EYE               = 445,
-    BATTLE_EFFECT_EMU                     = 446,
-    BATTLE_EFFECT_OCEAN_FIST              = 447,
-    BATTLE_EFFECT_CALL_DULLAHAN           = 448,
-    BATTLE_EFFECT_GHOST_SOLDIER           = 449,
-    BATTLE_EFFECT_RISING_DRAGON_ENEMY     = 450,
-    BATTLE_EFFECT_TRUE_COLLIDE            = 451,
-    BATTLE_EFFECT_STAR_MINE               = 452,
-    BATTLE_EFFECT_FORMIC_ACID             = 453,
-    BATTLE_EFFECT_CLAW_ATTACK             = 454,
-    BATTLE_EFFECT_BEAT_DANCE              = 455,
+    BATTLE_EFFECT_UNUSED_FLASH_BITE =
+        439,                                     // No ability uses it.
+             // ABILITY_POISON_STING, played by btEffectRunPoisonTail.
+    BATTLE_EFFECT_POISON_STING_TAIL   = 440,
+    BATTLE_EFFECT_KILL_STING          = 441,
+    BATTLE_EFFECT_BEAST_NEEDLE        = 442,
+    BATTLE_EFFECT_POISON_STING        = 443,
+    BATTLE_EFFECT_STUN_STING          = 444,
+    BATTLE_EFFECT_DEMON_EYE           = 445,
+    BATTLE_EFFECT_EMU                 = 446,
+    BATTLE_EFFECT_OCEAN_FIST          = 447,
+    BATTLE_EFFECT_CALL_DULLAHAN       = 448,
+    BATTLE_EFFECT_GHOST_SOLDIER       = 449,
+    BATTLE_EFFECT_RISING_DRAGON_ENEMY = 450,
+    BATTLE_EFFECT_TRUE_COLLIDE        = 451,
+    BATTLE_EFFECT_STAR_MINE           = 452,
+    BATTLE_EFFECT_FORMIC_ACID         = 453,
+    BATTLE_EFFECT_CLAW_ATTACK         = 454,
+    BATTLE_EFFECT_BEAT_DANCE          = 455,
     // No ability uses it.
-    BATTLE_EFFECT_UNUSED_SPARK_BITE       = 456,
-    BATTLE_EFFECT_LIVING_ARMOR            = 457,
-    BATTLE_EFFECT_HEAT_STUN               = 458,
-    BATTLE_EFFECT_EARTH_FORCE             = 459,
-    BATTLE_EFFECT_GUARD_AURA              = 460,
-    BATTLE_EFFECT_DJINN_BLAST             = 461,
-    BATTLE_EFFECT_DJINN_STORM             = 462,
-    BATTLE_EFFECT_MINE_BALL               = 463,
-    BATTLE_EFFECT_ELEMENT_SWAP            = 464,
-    BATTLE_EFFECT_DJINN_STUN              = 465,
-    BATTLE_EFFECT_MYSTIC_CALL             = 466,
-    BATTLE_EFFECT_CLARION_CRY             = 467,
-    BATTLE_EFFECT_PSY_BOOST               = 468,
-    BATTLE_EFFECT_STRONG_HIT              = 469,
-    BATTLE_EFFECT_CHILL_BREATH            = 470,
-    BATTLE_EFFECT_STORM_BREATH_STRONG     = 471,
+    BATTLE_EFFECT_UNUSED_SPARK_BITE   = 456,
+    BATTLE_EFFECT_LIVING_ARMOR        = 457,
+    BATTLE_EFFECT_HEAT_STUN           = 458,
+    BATTLE_EFFECT_EARTH_FORCE         = 459,
+    BATTLE_EFFECT_GUARD_AURA          = 460,
+    BATTLE_EFFECT_DJINN_BLAST         = 461,
+    BATTLE_EFFECT_DJINN_STORM         = 462,
+    BATTLE_EFFECT_MINE_BALL           = 463,
+    BATTLE_EFFECT_ELEMENT_SWAP        = 464,
+    BATTLE_EFFECT_DJINN_STUN          = 465,
+    BATTLE_EFFECT_MYSTIC_CALL         = 466,
+    BATTLE_EFFECT_CLARION_CRY         = 467,
+    BATTLE_EFFECT_PSY_BOOST           = 468,
+    BATTLE_EFFECT_STRONG_HIT          = 469,
+    BATTLE_EFFECT_CHILL_BREATH        = 470,
+    BATTLE_EFFECT_STORM_BREATH_STRONG = 471,
     // One more than the last kind.
-    BATTLE_EFFECT_COUNT                   = 472
+    BATTLE_EFFECT_COUNT               = 472
 } BATTLE_EFFECT_ID;
 
 #endif

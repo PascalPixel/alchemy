@@ -16,6 +16,6 @@ void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id)
     height += level;
 
     shape  += actor->x.fixed / toFIXED(MAPGRID_METATILE_PIXELS)
-            + actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE;
-    *shape  = fdMapShapeFindOrAdd(actor->layer, kind, height);
+           + actor->z.fixed / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE;
+    *shape = fdMapShapeFindOrAdd(actor->layer, kind, height);
 }

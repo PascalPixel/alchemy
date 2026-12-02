@@ -374,9 +374,9 @@ Buffer grid(const char *pictures)
         Strings f = split(lines.items[i], '\t');
         if (f.len != 4)
             fail("a grid actor is a column, row, layer and priority");
-        size_t   x        = number(f.items[0], 10, wide - 1),
-                 y        = number(f.items[1], 10, squares / wide - 1),
-                 square   = y * wide + x;
+        size_t x          = number(f.items[0], 10, wide - 1),
+               y          = number(f.items[1], 10, squares / wide - 1),
+               square     = y * wide + x;
         unsigned layer    = number(f.items[2], 10, 3),
                  priority = number(f.items[3], 10, 3);
         if (!layer && !priority)

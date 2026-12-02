@@ -52,11 +52,11 @@ enum
 #define STATUS_LIST_PAGE_ROWS         JAPANESE_OR(6, 5)
 // The window map entry of the first element icon, in STATUS_COLORS_PALETTE as
 // TILEMAP_ENTRY_ICON gives it; the four elements follow it in order.
-#define STATUS_ELEMENT_TILE       (BG_TILE_PALETTE(STATUS_COLORS_PALETTE) | 1)
+#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(STATUS_COLORS_PALETTE) | 1)
 
 // The status page's four element columns, 4 tiles apart from tile 15, where
 // each element's icon stands; its figures end left of it.
-#define STATUS_ELEMENT_X(element) (((element) * 4 + 15) * 8)
+#define STATUS_ELEMENT_X(element)     (((element) * 4 + 15) * 8)
 
 // The info window under the Psynergy and item lists describes the row under the
 // cursor: Japanese draws its text as text and takes it away to clear it, the
@@ -1606,8 +1606,8 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32            window,
             action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK
                                                 & menu->psynergies[entryIndex]);
             msg    = (menu->psynergies[entryIndex] & PSYNERGY_ABILITY_MASK)
-                   + (Sint32)MsgAbilityName;
-            y      = row * 16 + FIRST_ROW_Y;
+                + (Sint32)MsgAbilityName;
+            y = row * 16 + FIRST_ROW_Y;
 
             mnTextDrawMessageAsTilesStub(
                 msg, window, STATUS_PSYNERGY_NAME_X, y);

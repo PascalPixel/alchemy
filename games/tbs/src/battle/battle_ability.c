@@ -9,8 +9,8 @@ Bool btAbilityEffectAppliesToDowned(Sint32 effect)
 {
     switch (effect)
     {
-        case ABILITY_EFFECT_DRAIN_HP     :
-        case ABILITY_EFFECT_DRAIN_PP     :
+        case ABILITY_EFFECT_DRAIN_HP:
+        case ABILITY_EFFECT_DRAIN_PP:
         case ABILITY_EFFECT_DRAIN_HALF_HP:
         case ABILITY_EFFECT_PSY_LEECH    : return TRUE;
         default                          : return FALSE;
@@ -559,7 +559,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
 
             // HP damage from the ability's power, each ability kind with its
             // own fall-off by distance.
-            case ABILITY_FORMULA_DAMAGE      :
+            case ABILITY_FORMULA_DAMAGE:
             case ABILITY_FORMULA_ENEMY_DAMAGE:
             case ABILITY_FORMULA_SUMMON:
             {
@@ -585,9 +585,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
 
                         switch (abilityId)
                         {
-                            case ABILITY_VENUS   :
-                            case ABILITY_MERCURY :
-                            case ABILITY_MARS    :
+                            case ABILITY_VENUS:
+                            case ABILITY_MERCURY:
+                            case ABILITY_MARS:
                             case ABILITY_JUPITER : maxHpPercent = 3; break;
                             case ABILITY_RAMSES  :
                             case ABILITY_NEREID  :
@@ -598,8 +598,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                             case ABILITY_TIAMAT  :
                             case ABILITY_PROCNE  : maxHpPercent = 9; break;
                             case ABILITY_JUDGMENT:
-                            case ABILITY_BOREAS  :
-                            case ABILITY_METEOR  :
+                            case ABILITY_BOREAS:
+                            case ABILITY_METEOR:
                             case ABILITY_THOR:
                                 maxHpPercent = 12;
                                 break;
@@ -697,7 +697,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             }
 
             // The ability kinds with no damage or healing.
-            case ABILITY_FORMULA_BLANK      :
+            case ABILITY_FORMULA_BLANK:
             case ABILITY_FORMULA_EFFECT_ONLY:
             case ABILITY_FORMULA_NO_POWER   : break;
 

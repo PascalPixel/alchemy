@@ -52,14 +52,14 @@ extern const SCALE JudgmentUnitScale;
 #define JUDGMENT_SHEET_TORNADO           PICTURE_BYTES(JUDGMENT_BEAM)
 // The glow, a shaded disc up to JUDGMENT_GLOW_SIZE pixels tall, drawn over the
 // tornado sprite sheet's strips after its six glints.
-#define JUDGMENT_SHEET_GLOW      (JUDGMENT_SHEET_TORNADO + GLINT_SET_BYTES)
-#define JUDGMENT_GLOW_SIZE       80
+#define JUDGMENT_SHEET_GLOW              (JUDGMENT_SHEET_TORNADO + GLINT_SET_BYTES)
+#define JUDGMENT_GLOW_SIZE               80
 // The explosion's four pictures, loaded over the flares on the sweep's tick 64.
-#define JUDGMENT_SHEET_EXPLOSION 16384
+#define JUDGMENT_SHEET_EXPLOSION         16384
 // The two flare pictures, from the crescent sprite sheet the sweep loads.
-#define JUDGMENT_FLARE_WIDTH     24
-#define JUDGMENT_FLARE_HEIGHT    24
-#define JUDGMENT_SHEET_FLARE_A   16384
+#define JUDGMENT_FLARE_WIDTH             24
+#define JUDGMENT_FLARE_HEIGHT            24
+#define JUDGMENT_SHEET_FLARE_A           16384
 #define JUDGMENT_SHEET_FLARE_B                                                 \
     (JUDGMENT_SHEET_FLARE_A + PICTURE_BYTES(JUDGMENT_FLARE))
 // JudgmentFlashSheet's three flash pictures, a byte a pixel, one after another
@@ -103,17 +103,17 @@ extern const SCALE JudgmentUnitScale;
 // The level the wave's rings are drawn at.
 #define JUDGMENT_RING_LEVEL              20
 // Where the canvas sits on the screen in the sweep: the wave picture centred.
-#define JUDGMENT_SWEEP_CANVAS_X     ((DISPLAY_WIDTH - JUDGMENT_WAVE_SIZE) / 2)
+#define JUDGMENT_SWEEP_CANVAS_X          ((DISPLAY_WIDTH - JUDGMENT_WAVE_SIZE) / 2)
 // The column of the wave picture the flare falls down and the aerial view's
 // rings spread from, at JUDGMENT_AERIAL_RINGS_Y; the beach's rings spread from
 // further right and higher.
-#define JUDGMENT_FLARE_X            (JUDGMENT_WAVE_SIZE / 2)
-#define JUDGMENT_AERIAL_RINGS_Y     44
-#define JUDGMENT_BEACH_RINGS_X      112
-#define JUDGMENT_BEACH_RINGS_Y      32
+#define JUDGMENT_FLARE_X                 (JUDGMENT_WAVE_SIZE / 2)
+#define JUDGMENT_AERIAL_RINGS_Y          44
+#define JUDGMENT_BEACH_RINGS_X           112
+#define JUDGMENT_BEACH_RINGS_Y           32
 // Where the blast and its debris sweep back in from as the battle returns,
 // beyond the screen's right edge.
-#define JUDGMENT_RETURN_BLAST_X     (DISPLAY_WIDTH + 32)
+#define JUDGMENT_RETURN_BLAST_X          (DISPLAY_WIDTH + 32)
 
 // The explosion, on the sweep's clock. The flare lands at (JUDGMENT_FLARE_X,
 // JUDGMENT_FLARE_LAND_Y) and flashes there twice: the small flash, then from
@@ -127,29 +127,29 @@ extern const SCALE JudgmentUnitScale;
 // its glows, which spread out, at JUDGMENT_SECOND_GLOWS_TICK; at
 // JUDGMENT_WAVE_TICK the wave's rings and a fan of bursts spread from the
 // aerial view's rings' centre.
-#define JUDGMENT_FLARE_LAND_Y       60
-#define JUDGMENT_FLASH_LARGE_TICK   66
-#define JUDGMENT_FLASH_GLOWS_TICK   68
-#define JUDGMENT_FLASH_WHITE_TICK   69
-#define JUDGMENT_FLASH_RESTORE_TICK 70
-#define JUDGMENT_FLASH_RING_TICK    72
-#define JUDGMENT_FLASH_RING_TICKS   16
-#define JUDGMENT_FLASH_GLOWS_END    76
-#define JUDGMENT_SECOND_FLASH_TICK  78
-#define JUDGMENT_SECOND_LARGE_TICK  80
-#define JUDGMENT_SECOND_GLOWS_TICK  82
-#define JUDGMENT_WAVE_TICK          86
+#define JUDGMENT_FLARE_LAND_Y            60
+#define JUDGMENT_FLASH_LARGE_TICK        66
+#define JUDGMENT_FLASH_GLOWS_TICK        68
+#define JUDGMENT_FLASH_WHITE_TICK        69
+#define JUDGMENT_FLASH_RESTORE_TICK      70
+#define JUDGMENT_FLASH_RING_TICK         72
+#define JUDGMENT_FLASH_RING_TICKS        16
+#define JUDGMENT_FLASH_GLOWS_END         76
+#define JUDGMENT_SECOND_FLASH_TICK       78
+#define JUDGMENT_SECOND_LARGE_TICK       80
+#define JUDGMENT_SECOND_GLOWS_TICK       82
+#define JUDGMENT_WAVE_TICK               86
 // The flashes' places, each centred on the flare's landing point, the small one
 // a pixel high.
-#define JUDGMENT_FLASH_LEFT(name)   (JUDGMENT_FLARE_X - name##_WIDTH / 2)
-#define JUDGMENT_FLASH_TOP(name)    (JUDGMENT_FLARE_LAND_Y - name##_HEIGHT / 2)
-#define JUDGMENT_FLASH_SMALL_X JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_SMALL)
+#define JUDGMENT_FLASH_LEFT(name)        (JUDGMENT_FLARE_X - name##_WIDTH / 2)
+#define JUDGMENT_FLASH_TOP(name)         (JUDGMENT_FLARE_LAND_Y - name##_HEIGHT / 2)
+#define JUDGMENT_FLASH_SMALL_X           JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_SMALL)
 #define JUDGMENT_FLASH_SMALL_Y                                                 \
     (JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_SMALL) - 1)
-#define JUDGMENT_FLASH_LARGE_X JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_LARGE)
-#define JUDGMENT_FLASH_LARGE_Y JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_LARGE)
-#define JUDGMENT_FLASH_GLOW_X  JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_GLOW)
-#define JUDGMENT_FLASH_GLOW_Y  JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_GLOW)
+#define JUDGMENT_FLASH_LARGE_X     JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_LARGE)
+#define JUDGMENT_FLASH_LARGE_Y     JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_LARGE)
+#define JUDGMENT_FLASH_GLOW_X      JUDGMENT_FLASH_LEFT(JUDGMENT_SHEET_FLASH_GLOW)
+#define JUDGMENT_FLASH_GLOW_Y      JUDGMENT_FLASH_TOP(JUDGMENT_SHEET_FLASH_GLOW)
 // The sweep's sounds after the explosion's: SE_WATER_DRAIN over the aerial
 // view, SE_WAVE on the beach and SE_SWITCH_MECHANISM in the forest.
 #define JUDGMENT_DRAIN_SOUND_TICK  88
@@ -460,9 +460,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 Sint32 shard = i & 3;
                 Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
                 Sint32 x     = (FIXEDtoINT(radius * sySin(angle)))
-                             - (JudgmentShardWidths[shard] >> 1);
-                Sint32 y     = (FIXEDtoINT(radius * syCos(angle)))
-                             - (JudgmentShardHeights[shard] / 2);
+                         - (JudgmentShardWidths[shard] >> 1);
+                Sint32 y = (FIXEDtoINT(radius * syCos(angle)))
+                         - (JudgmentShardHeights[shard] / 2);
 
                 draw[0](canvas,
                         state->sheet + JudgmentShardPictures[shard],
@@ -1037,7 +1037,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             vertices = syHeapAllocateEWRAM(32);
             model    = btRenderAllocateModelList(1);
             growth   = (tick - JUDGMENT_FLASH_RING_TICK) * (toFIXED(1) / 8)
-                     + toFIXED(1) / 32;
+                   + toFIXED(1) / 32;
             glare.logWidth  = 7;
             glare.logHeight = 7;
             glare.pixels    = RamMapMetatileBuffer + JUDGMENT_FIRE_RING;

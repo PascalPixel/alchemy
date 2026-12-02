@@ -54,9 +54,9 @@ void mnPartyStatusCreateWindow(Sint32 flags)
     PARTY_STAT_WINDOW *window;
     WIN_STATE         *state;
 
-    window = syHeapSlotAllocateEWRAM(HEAP_SLOT_PARTY_STATUS,
+    window                   = syHeapSlotAllocateEWRAM(HEAP_SLOT_PARTY_STATUS,
                                      sizeof(PARTY_STAT_WINDOW));
-    state  = (WIN_STATE *)RamHeapSlots->windowState;
+    state                    = (WIN_STATE *)RamHeapSlots->windowState;
     state->holdTilemapUpload = 1;
     mnPartyStatusBuildLayoutBounds(flags);
     window->window =
@@ -130,8 +130,8 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
             // * store to column, which the next lines set again.
             if (shown > 255)
                 column = 0;
-            cell    = windowState->tilemap[window->y + window->height - 1]
-                    + window->x;
+            cell = windowState->tilemap[window->y + window->height - 1]
+                 + window->x;
             *cell++ = WINDOW_TILE_BATTLE_BORDER_BOTTOM_LEFT;
             for (column = 1; column < lastColumn; column++)
                 *cell++ = WINDOW_TILE_BATTLE_BORDER_BOTTOM;
@@ -216,7 +216,7 @@ mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length)
                 PIXELS_4BPP(BAR_FILLED_COLOR) >> (TILE_ROW_BITS - length * 4);
             shadow <<= length * 4;
             shadow  |= PIXELS_4BPP(BAR_FILLED_SHADOW_COLOR)
-                    >> (TILE_ROW_BITS - length * 4);
+                   >> (TILE_ROW_BITS - length * 4);
         }
         for (row = 0; row <= (fullLength != 0 ? 2 : 0); row++)
         {

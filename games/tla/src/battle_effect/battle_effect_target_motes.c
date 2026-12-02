@@ -287,7 +287,7 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
                     Sint32 picture = frame & 3;
                     Sint32 radius  = (syRandom() & 31) + 4;
-                    Sint32 x = base.x / 2
+                    Sint32 x       = base.x / 2
                              + (FIXEDtoINT(sySin(angle) * radius) >> 1)
                              - (BattleEffectGlintPictureWidths[picture] >> 1);
                     Sint32 y = base.y - FIXEDtoINT(syCos(angle) * radius)
@@ -596,8 +596,8 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-#define CURSE_CANDLE_TICKS 72 // how long each target's candle burns
-#define CURSE_STAGGER 16 // The ticks between one target's candle and the next's
+#define CURSE_CANDLE_TICKS   72 // how long each target's candle burns
+#define CURSE_STAGGER        16 // The ticks between one target's candle and the next's
 
 // FlameColumnSheet: the flame's nine pictures, then the candle.
 #define CURSE_FLAME_WIDTH    16

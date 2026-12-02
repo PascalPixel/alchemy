@@ -207,7 +207,7 @@ scYampiDesertDigUpTreasure(Sint32 mode, Sint32 actorId, Sint32 flag)
 // A row of a room's stake list, as fdPoundSinkTarget and fdActorSetMetatileOpen
 // read it: the stake, its look (all the desert's are STAKE_WOOD) and its flag.
 // A list ends at ACTOR_LIST_END.
-#define STAKE_ROW(n) STAKE(n), STAKE_WOOD, FLAG_YAMPI_DESERT_STAKE_POUNDED(n)
+#define STAKE_ROW(n)                       STAKE(n), STAKE_WOOD, FLAG_YAMPI_DESERT_STAKE_POUNDED(n)
 
 // The travelers from Madra resting by the spring (SceneIdYampiDesertSpring), by
 // the rows of YampiDesertSpringActorPlacements and
@@ -215,10 +215,8 @@ scYampiDesertDigUpTreasure(Sint32 mode, Sint32 actorId, Sint32 flag)
 typedef enum YAMPI_DESERT_TRAVELERS_ACTOR_ID
 {
     ACTOR_TRAVELER_FOLLOWING_THE_PIRATES =
-        ACTOR_FIRST_PLACED,             // "We followed the
-                                        // pirates here from
-                                        // Madra... Are you
-                                        // going to Alhafra?"
+        ACTOR_FIRST_PLACED,             // "We followed the pirates here from
+                                        // Madra... Are you going to Alhafra?"
     ACTOR_TRAVELER_SEEKING_EVIDENCE,    // Who is to find evidence that Piers is
                                         // a Champa.
     ACTOR_DIZZY_TRAVELER,               // "Ooooh... This desert... It's so hot

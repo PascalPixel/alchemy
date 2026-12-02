@@ -58,8 +58,8 @@ void scJupiterLighthousePlaceRaisedActors(void)
         leftAngel->y.fixed  += LID_LIFT_TICKS * (toFIXED(1) / 10);
         rightAngel->y.fixed += LID_LIFT_TICKS * (toFIXED(1) / 10);
         {
-            FIXED step    = ANGEL_RISE_TICKS * (toFIXED(3) / 100)
-                          + LID_LIFT_TICKS * (toFIXED(1) / 10);
+            FIXED step = ANGEL_RISE_TICKS * (toFIXED(3) / 100)
+                       + LID_LIFT_TICKS * (toFIXED(1) / 10);
 
             lid->y.fixed += step;
         }

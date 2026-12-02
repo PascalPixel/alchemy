@@ -277,28 +277,28 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
             break;
         scale = syIntegerDivideUnsigned(dividend, sySquartFX(scale - t)) << 1;
     } while (0);
-    ux       = syMulFX(dz, scale);
-    uz       = syMulFX(uz, scale);
+    ux    = syMulFX(dz, scale);
+    uz    = syMulFX(uz, scale);
 
     // The up axis v, the cross product of d and u, normalized.
-    vx       = syMulFX(dy, uz);
-    vy       = syMulFX(dz, ux) - syMulFX(dx, uz);
-    vz       = -syMulFX(dy, ux);
-    scale    = syIntegerDivideUnsigned(dividend,
-                                       sySquartFX(dot(vx, vx, vy, vy, vz, vz)))
-            << 1;
-    vx       = syMulFX(vx, scale);
-    vy       = syMulFX(vy, scale);
-    vz       = syMulFX(vz, scale);
+    vx    = syMulFX(dy, uz);
+    vy    = syMulFX(dz, ux) - syMulFX(dx, uz);
+    vz    = -syMulFX(dy, ux);
+    scale = syIntegerDivideUnsigned(dividend,
+                                    sySquartFX(dot(vx, vx, vy, vy, vz, vz)))
+         << 1;
+    vx                        = syMulFX(vx, scale);
+    vy                        = syMulFX(vy, scale);
+    vz                        = syMulFX(vz, scale);
 
     // The three axes are the matrix columns; the translation is each axis's dot
     // product with the eye, negated.
-    ex       = eye[0];
-    ey       = eye[1];
-    ez       = eye[2];
-    out[M00] = ux;
-    out[M10] = uy;
-    out[M20] = uz;
+    ex                        = eye[0];
+    ey                        = eye[1];
+    ez                        = eye[2];
+    out[M00]                  = ux;
+    out[M10]                  = uy;
+    out[M20]                  = uz;
     out[MATRIX_TRANSLATION_X] = -dot(ex, ux, ez, uz, uy, uy);
     out[M11]                  = vy;
     out[M21]                  = vz;

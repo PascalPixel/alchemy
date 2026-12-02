@@ -45,14 +45,14 @@ void btUnitBuildStatusFlags(Sint32 id, BATTLE_OBJECT *object)
             flags |= ICON_STUN;
             switch (unit->enemyId)
             {
-                case ENEMY_SERPENT            :
-                case ENEMY_SERPENT_ONE_BEAM   :
-                case ENEMY_SERPENT_TWO_BEAMS  :
+                case ENEMY_SERPENT:
+                case ENEMY_SERPENT_ONE_BEAM:
+                case ENEMY_SERPENT_TWO_BEAMS:
                 case ENEMY_SERPENT_THREE_BEAMS:
-                case ENEMY_SERPENT_FOUR_BEAMS :
-                case ENEMY_SERPENT_6          :
-                case ENEMY_SERPENT_7          :
-                case ENEMY_KRAKEN             :
+                case ENEMY_SERPENT_FOUR_BEAMS:
+                case ENEMY_SERPENT_6:
+                case ENEMY_SERPENT_7:
+                case ENEMY_KRAKEN:
                 case ENEMY_FUSION_DRAGON      : flags &= ~ICON_STUN; break;
             }
         }
@@ -294,9 +294,9 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
             // A two-part enemy: its two sprites in the actor system's next
             // group table. BUG: a failed create leaves record null, and its
             // flags are still written.
-            records  = (SPR **)RamHeapSlots->actorSystem->spriteGroups
-                     + RamHeapSlots->actorSystem->count;
-            spriteId = battleObject->resource;
+            records = (SPR **)RamHeapSlots->actorSystem->spriteGroups
+                    + RamHeapSlots->actorSystem->count;
+            spriteId                  = battleObject->resource;
             object->recordStorageKind = ACTOR_SPRITE_GROUP;
             object->records           = records;
             syWordsClearEntry(records, ACTOR_SPRITE_GROUP_SIZE * sizeof(SPR *));

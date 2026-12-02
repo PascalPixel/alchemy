@@ -170,7 +170,7 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
             width = width * 2 / 3;
         facing     = (self->facing + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
         angle      = (Uint16)syAtan(other->z.fixed - self->z.fixed,
-                                    other->x.fixed - self->x.fixed);
+                               other->x.fixed - self->x.fixed);
         difference = (Sint16)(angle - facing);
         if (difference < 0)
             difference = -difference;

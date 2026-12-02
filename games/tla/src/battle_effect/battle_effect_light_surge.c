@@ -232,7 +232,7 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                                          * (DEGtoANG(180) / SURGE_DISC_TICKS))
                                    * disc->velocityX))
                      * 2;
-            index    = discSize - 2;
+            index = discSize - 2;
             disc->variant++;
             // A disc with no size, or as large as the largest circle, is not
             // drawn.
@@ -389,10 +389,10 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                 // camera: across the screen, and into it drawn as up and down.
                 FIXED  sway = sySin((frame << 8) + TRIG_TURN / 16);
                 Sint32 x    = INTtoFIXED(center.x / 2 - CANVAS_SIZE / 2)
-                            - (LightSurgeRingSways[i] * sway / toFIXED(1))
-                                  * sySin(camera->yaw);
-                Sint32 z    = -((LightSurgeRingSways[i] * sway / toFIXED(1))
-                                * syCos(camera->yaw));
+                         - (LightSurgeRingSways[i] * sway / toFIXED(1))
+                               * sySin(camera->yaw);
+                Sint32 z = -((LightSurgeRingSways[i] * sway / toFIXED(1))
+                             * syCos(camera->yaw));
 
                 // FAKEMATCH(dead): a store both arms below overwrite.
                 if (i == 300)

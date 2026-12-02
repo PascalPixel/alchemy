@@ -113,7 +113,7 @@ parameter(const SequenceEvent *event, size_t i, const char *kind)
 {
     int64_t n    = eventArgument(event, i);
     bool    sign = !strcmp(kind, "key_shift") || !strcmp(kind, "pan")
-                || !strcmp(kind, "pitch_bend") || !strcmp(kind, "tuning");
+             || !strcmp(kind, "pitch_bend") || !strcmp(kind, "tuning");
     if (n < (sign ? -128 : 0) || n > (sign ? 127 : 255))
         fail("%s parameter out of range", kind);
     return (uint8_t)n;

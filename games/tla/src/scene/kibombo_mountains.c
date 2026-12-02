@@ -160,15 +160,17 @@ typedef enum KIBOMBO_MOUNTAINS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOUTH_OF_LOWER_GUARD,
     METATILE_BEHAVIOR_SOUTH_EAST_OF_LOWER_GUARD,
     METATILE_BEHAVIOR_SOUTH_END_OF_DOG_RUN,
-    METATILE_BEHAVIOR_JUMP_WEST           = 33, // The north room: the edge
-                                                // Felix jumps west from,
-                                                // metatile (43, 30).
-    // The south room: the first guard's ledge west of where he paces, metatiles
-    // (8, 18) to (10, 19), and east of it, (16, 18) to (19, 18); east of the
-    // second guard, (18, 28) to (18, 30), and south of him, (14, 30) to (17,
-    // 32); between the torches below him, (15, 33) to (16, 34); and the rope's
-    // line above the third guard, (26, 12) and (27, 12), and the metatiles west
-    // of him, (25, 15), (24, 16) and (25, 16).
+    METATILE_BEHAVIOR_JUMP_WEST =
+        33, // The north room: the edge
+            // Felix jumps west from,
+            // metatile (43, 30).
+            // The south room: the first guard's ledge west of where he paces,
+            // metatiles (8, 18) to (10, 19), and east of it, (16, 18) to (19,
+            // 18); east of the second guard, (18, 28) to (18, 30), and south of
+            // him, (14, 30) to (17, 32); between the torches below him, (15,
+            // 33) to (16, 34); and the rope's line above the third guard, (26,
+            // 12) and (27, 12), and the metatiles west of him, (25, 15), (24,
+            // 16) and (25, 16).
     METATILE_BEHAVIOR_WEST_OF_FIRST_GUARD = 30,
     METATILE_BEHAVIOR_EAST_OF_FIRST_GUARD,
     METATILE_BEHAVIOR_EAST_OF_SECOND_GUARD,

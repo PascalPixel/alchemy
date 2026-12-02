@@ -30,10 +30,9 @@
                                           // ship"
 #define FLAG_HAMMA_SHOWED_THE_WINGS 0x9b1 // Hamma showed the ship's wings
 #define FLAG_HAMMETS_GIFT_DELIVERED 0x9ad // Master Hammet's messenger came
-#define FLAG_GEODE_UNCOVERED FLAG_AREA_TEMP(0x00) // Cyclone uncovered Geode
+#define FLAG_GEODE_UNCOVERED        FLAG_AREA_TEMP(0x00) // Cyclone uncovered Geode
 #define FLAG_TOLD_KRADEN_NOT_YET                                               \
-    FLAG_SCENE_TEMP(0x01)                         // "Please don't rush on my
-                                                  // account."
+    FLAG_SCENE_TEMP(0x01) // "Please don't rush on my account."
 
 // The map metatiles the inlet's step and Cyclone cues answer.
 typedef enum ATTEKA_INLET_METATILE_BEHAVIOR
@@ -43,12 +42,14 @@ typedef enum ATTEKA_INLET_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_GANGPLANK_FOOT   = 10,
     METATILE_BEHAVIOR_BEFORE_THE_WHEEL = 11,
     METATILE_BEHAVIOR_GANGPLANK_HEAD   = 12,
-    METATILE_BEHAVIOR_WAY_WEST         = 10, // The heights: the way west out to
-                                             // the world map, where the
-                                             // shipwrights stop the party.
-    // The bush beside the round boulder, where Geode hides, and the nine clumps
-    // of weeds, in the order of scAttekaInletCycloneFirstWeeds and the rest.
-    METATILE_BEHAVIOR_GEODES_BUSH      = 20,
+    METATILE_BEHAVIOR_WAY_WEST =
+        10, // The heights: the way west out to
+            // the world map, where the
+            // shipwrights stop the party.
+            // The bush beside the round boulder, where Geode hides, and the
+            // nine clumps of weeds, in the order of
+            // scAttekaInletCycloneFirstWeeds and the rest.
+    METATILE_BEHAVIOR_GEODES_BUSH = 20,
     METATILE_BEHAVIOR_FIRST_WEEDS,
     METATILE_BEHAVIOR_SECOND_WEEDS,
     METATILE_BEHAVIOR_THIRD_WEEDS,

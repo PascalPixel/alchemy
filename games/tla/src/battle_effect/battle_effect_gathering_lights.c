@@ -45,13 +45,13 @@ void btEffectRunThornyGrave(BATTLE_EFFECT_PARM *args)
     btEffectRunGatheringLights(args, GATHERING_SPIRITS_THORNY_GRAVE);
 }
 
-#define GATHERING_SPIRITS_SLOTS        128 // particles reserved for each target
+#define GATHERING_SPIRITS_SLOTS          128 // particles reserved for each target
 // The targets' turns, this many ticks apart: each is struck by its spirits from
 // GATHERING_SPIRITS_HIT_TICK.
-#define GATHERING_SPIRITS_TARGET_TICKS 20
-#define GATHERING_SPIRITS_HIT_TICK     70
+#define GATHERING_SPIRITS_TARGET_TICKS   20
+#define GATHERING_SPIRITS_HIT_TICK       70
 // The background's widest sway, in pixels, at the effect's midpoint.
-#define GATHERING_SPIRITS_SWAY         16
+#define GATHERING_SPIRITS_SWAY           16
 // A layer's BGnHOFS and BGnVOFS as one word, as an HBlank DMA writes them.
 #define BG_OFFSETS(horizontal, vertical) ((horizontal) | (vertical) << 16)
 // The spirits' pictures, three of the sprite sheet's four drawn.

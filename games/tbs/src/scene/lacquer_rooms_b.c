@@ -42,9 +42,8 @@ extern CUE            LacquerRoomsBSchoolRoomCues[];
 typedef enum LACQUER_ROOMS_B_ACTOR_ID
 {
     ACTOR_MAN_ON_THE_MULBERRY_HARVEST =
-        ACTOR_FIRST_PLACED,          // A man with a
-                                     // topknot, at the
-                                     // table of his house.
+        ACTOR_FIRST_PLACED,          // A man with a topknot, at the table of
+                                     // his house.
     ACTOR_FARM_WORKER,               // A woman in a green apron, in the same
                                      // house.
     ACTOR_YOUNG_MAN_ON_SILK_ROAD,    // A young man in a blue jacket, at the

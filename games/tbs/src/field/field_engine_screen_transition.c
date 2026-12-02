@@ -407,9 +407,9 @@ void fdScreenTransitionUpdateScanlineTable(void)
             // Centred on state->centerX and centerY; each line's edges move out
             // by ScreenTransitionEdgeOffsets, indexed two entries a line and
             // one a tick, so the outline ripples.
-            centerX         = (state->centerX - rippleCameraX) / toFIXED(1);
-            centerY         = (state->centerY - rippleCameraY) / toFIXED(1)
-                            - TRANSITION_ELLIPSE_RISE;
+            centerX = (state->centerX - rippleCameraX) / toFIXED(1);
+            centerY = (state->centerY - rippleCameraY) / toFIXED(1)
+                    - TRANSITION_ELLIPSE_RISE;
             k               = -centerY * 2 + TickCount;
             *scanlineData++ = state->insideLayers;
             *scanlineData++ = state->outsideLayers;

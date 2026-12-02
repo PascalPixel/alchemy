@@ -226,7 +226,7 @@ Sint32 scYallamStopIfFacingNear(ACTOR *actor,
     if (scPosDistance(targetPos, actorPos) < range || force != 0)
     {
         Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
-                                       *targetPos - *actorPos);
+                                      *targetPos - *actorPos);
         Uint32 left   = FACING_SIXTEENTH(angle - FACING_STEP);
         Uint32 right  = FACING_SIXTEENTH(angle + FACING_STEP);
         Uint32 ahead  = FACING_SIXTEENTH(angle);
@@ -698,8 +698,8 @@ void scYallamRunSongPath(Sint32 actorId)
     songStep = &actor->songStep;
     switch (state)
     {
-        case RUNNER_GOING : fdActorSelectAnimation(actor, ANIM_WALK); break;
-        case RUNNER_HALTED: break;
+        case RUNNER_GOING           : fdActorSelectAnimation(actor, ANIM_WALK); break;
+        case RUNNER_HALTED          : break;
         case RUNNER_HALTING_TO_STAND: fdActorSelectAnimation(actor, ANIM_STAND);
         case RUNNER_HALTING:
             // Back to the step that sets out for the point, so the runner heads

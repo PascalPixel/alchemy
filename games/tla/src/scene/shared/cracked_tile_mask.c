@@ -50,16 +50,16 @@ void                   scCrackedTileUpdate(void)
     }
     if (table->shown == 0)
         return;
-    map      = RamHeapSlots->mapGrid;
-    viewX    = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
-    viewZ    = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
-    viewY    = map->origin[1];
-    tile     = VramCacheEntries[table->tile].offset >> 5;
-    screenX  = FIELD_METATILE_ORIGIN(entry->x) - viewX;
-    height   = fdMapGetTerrainHeight(0,
-                                     FIELD_METATILE_ORIGIN(entry->x),
-                                     FIELD_METATILE_ORIGIN(entry->z))
-             - viewY;
+    map     = RamHeapSlots->mapGrid;
+    viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
+    viewZ   = fdMapStateView(map)[1] & FIELD_PIXEL_MASK;
+    viewY   = map->origin[1];
+    tile    = VramCacheEntries[table->tile].offset >> 5;
+    screenX = FIELD_METATILE_ORIGIN(entry->x) - viewX;
+    height  = fdMapGetTerrainHeight(0,
+                                   FIELD_METATILE_ORIGIN(entry->x),
+                                   FIELD_METATILE_ORIGIN(entry->z))
+           - viewY;
     z        = FIELD_METATILE_ORIGIN(entry->z) - viewZ - viewY;
     screenY  = z - height;
     screenX  = FIXEDtoINT(screenX);

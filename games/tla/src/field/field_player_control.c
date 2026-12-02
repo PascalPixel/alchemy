@@ -60,9 +60,9 @@ typedef enum FIELD_SHORTCUT_KIND
 // The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point,
 // as The Broken Seal's; on the world map this game runs with twice the walk's
 // acceleration.
-#define FIELD_WALK_SPEED   toFIXED(1)       // 1 pixel a tick
-#define FIELD_RUN_SPEED    (toFIXED(3) / 2) // 1.5, with a dash key held
-#define FIELD_ACCELERATION (toFIXED(1) / 4) // a quarter pixel faster each tick
+#define FIELD_WALK_SPEED             toFIXED(1)       // 1 pixel a tick
+#define FIELD_RUN_SPEED              (toFIXED(3) / 2) // 1.5, with a dash key held
+#define FIELD_ACCELERATION           (toFIXED(1) / 4) // a quarter pixel faster each tick
 #define FIELD_FAST_WALK_SPEED        toFIXED(4) // 4, B held with FLAG_FAST_WALK
 #define FIELD_FAST_WALK_ACCELERATION toFIXED(1)
 #define WORLD_MAP_WALK_SPEED         (toFIXED(1) / 2) // half a pixel a tick
@@ -795,15 +795,15 @@ record_step:
             metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         metatiles += actor->x.fixed / toFIXED(16)
                    + (actor->z.fixed / toFIXED(16)) * MAPGRID_SIZE;
-        attribute  = metatiles->attributeB;
-        oldFlags   = sprite->flags;
+        attribute = metatiles->attributeB;
+        oldFlags  = sprite->flags;
         if (attribute & MAP_METATILE_WATER)
         {
             if (!(oldFlags & SPRITE_FLAG_SUNK))
             {
                 sprite->sunkRows = 4;
                 sprite->flags    = ((Uint8)oldFlags | SPRITE_FLAG_SHADED)
-                                 & ~SPRITE_FLAG_SHADOW;
+                              & ~SPRITE_FLAG_SHADOW;
             }
             if (actor->footprintTicks == 0 && collision == 0 && !onPlatform)
             {

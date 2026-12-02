@@ -512,7 +512,7 @@ static void tileLayouts(void)
         {
             size_t width = shapes[shape][0], height = shapes[shape][1];
             Image  image = {
-                .width = width * 2, .height = height * 2, .depth = depth};
+                 .width = width * 2, .height = height * 2, .depth = depth};
             for (unsigned i = 0; i < (1u << depth); i++)
             {
                 byte(&image.palette, i & 248);
@@ -800,14 +800,14 @@ static void catalog(void)
     Buffer markup = readFile("text.inc");
     po            = formatString(
         "%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\n"
-        "msgstr \"\"\n\"{text_color:yellow}Hello\\n\"\n"
-        "\"there{text_color:1}{actor_name:2}{end_wait}{text_color:red}red"
-        "{text_color:blue}blue{text_color:white}white{end_wait}\"\n\n"
-        "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
-        "msgstr \"Now{page_break}go!{end_now}\"\n\n"
-        "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
-        "msgstr \"Literal\\\\n\"\n\n"
-        "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
+                   "msgstr \"\"\n\"{text_color:yellow}Hello\\n\"\n"
+                   "\"there{text_color:1}{actor_name:2}{end_wait}{text_color:red}red"
+                   "{text_color:blue}blue{text_color:white}white{end_wait}\"\n\n"
+                   "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
+                   "msgstr \"Now{page_break}go!{end_now}\"\n\n"
+                   "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
+                   "msgstr \"Literal\\\\n\"\n\n"
+                   "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
         header);
     textFile("text.po", po);
     free(po);
@@ -982,7 +982,7 @@ static void overlays(void)
     uint8_t filtered[] = {0, 0xf0, 1, 0xf8, 0, 0xf0, 2, 0xf8};
     Buffer  input      = {filtered, sizeof(filtered), 0};
     Buffer  expected   = compressLz(&input, &input, "tagged", packer),
-            actual     = readFile("overlay.lz");
+           actual      = readFile("overlay.lz");
     equal(&expected,
           &actual,
           "overlay filter handles forward calls and wrapped negative "

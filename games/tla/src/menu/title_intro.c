@@ -292,9 +292,9 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
             *map++ = tile++ | BG_TILE_PALETTE(1);
         }
     }
-    REG_BG1CNT   = BGCNT_PRIORITY(2) | BGCNT_SCREEN_BASE(INTRO_BACK_SCREEN);
-    REG_BG2CNT   = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1)
-                 | BGCNT_SCREEN_BASE(INTRO_FRONT_SCREEN);
+    REG_BG1CNT = BGCNT_PRIORITY(2) | BGCNT_SCREEN_BASE(INTRO_BACK_SCREEN);
+    REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1)
+               | BGCNT_SCREEN_BASE(INTRO_FRONT_SCREEN);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1;
     REG_BLDALPHA = BLEND_ALPHA(CLOUD_FRONT_WEIGHT, CLOUD_BACK_WEIGHT);
     for (i = 0; i < 4; i++)
@@ -444,8 +444,8 @@ Bool mnTitleIntroShowPresentsCard(void)
                 *map++ = BG_TILE_PALETTE(2);
         }
     }
-    REG_BG3CNT   = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2)
-                 | BGCNT_SCREEN_BASE(INTRO_CARD_SCREEN);
+    REG_BG3CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2)
+               | BGCNT_SCREEN_BASE(INTRO_CARD_SCREEN);
     REG_BLDCNT   = 0;
     REG_BLDALPHA = 0;
     for (i = 0; i < 4; i++)
@@ -516,10 +516,10 @@ Bool mnTitleIntroShowBookTwoCard(void)
                 *map++ = BG_TILE_PALETTE(3) | CARD_BLANK_TILE;
         }
     }
-    REG_BG3CNT   = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2)
-                 | BGCNT_SCREEN_BASE(INTRO_CARD_SCREEN);
-    REG_BG0CNT   = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(2)
-                 | BGCNT_SCREEN_BASE(INTRO_CARD_BLEND_SCREEN);
+    REG_BG3CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2)
+               | BGCNT_SCREEN_BASE(INTRO_CARD_SCREEN);
+    REG_BG0CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(2)
+               | BGCNT_SCREEN_BASE(INTRO_CARD_BLEND_SCREEN);
     REG_BLDCNT   = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG3;
     REG_BLDALPHA = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
     for (i = 0; i < 4; i++)
@@ -1088,8 +1088,8 @@ Sint32 mnTitleIntroShowLighthouse(void)
         *map++ = OFFSCREEN_TILE;
         *map++ = OFFSCREEN_TILE;
     }
-    REG_BG1CNT   = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
-                 | BGCNT_SCREEN_BASE(INTRO_BACK_SCREEN);
+    REG_BG1CNT = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
+               | BGCNT_SCREEN_BASE(INTRO_BACK_SCREEN);
     REG_BLDCNT   = 0;
     REG_BLDALPHA = 0;
     for (i = 0; i < 4; i++)
@@ -1725,9 +1725,9 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
                 {
                     color   = *src++;
                     red     = ((color << BRIGHTNESS_RED_SHIFT)
-                               & (RED_BITS << BRIGHTNESS_RED_SHIFT));
+                           & (RED_BITS << BRIGHTNESS_RED_SHIFT));
                     green   = ((color << BRIGHTNESS_GREEN_SHIFT)
-                               & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
+                             & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
                     blue    = (color & BLUE_BITS);
                     color   = syIntegerDivide(red + green + blue, 2 + 4 + 1);
                     *dest++ = color;
@@ -1827,7 +1827,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
                     green = RGB_GREEN(color);
                     blue  = RGB_BLUE(color);
                     mean  = mnTitlePaletteFadeClampChannel((red + green + blue)
-                                                           / 3);
+                                                          / 3);
                     red   = (red >> 1) + mean;
                     green = (green >> 1) + mean;
                     blue  = (blue >> 1) + mean;
@@ -1908,7 +1908,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
         {
             color = *src++;
             red   = ((color << BRIGHTNESS_RED_SHIFT)
-                     & (RED_BITS << BRIGHTNESS_RED_SHIFT));
+                   & (RED_BITS << BRIGHTNESS_RED_SHIFT));
             green = ((color << BRIGHTNESS_GREEN_SHIFT)
                      & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
             blue  = (color & BLUE_BITS);
@@ -1945,13 +1945,13 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
             green        = RGB_GREEN(color);
             blue         = RGB_BLUE(color);
             color        = syIntegerDivide((red + green + blue) << 4,
-                                           tintRed + tintGreen + tintBlue);
+                                    tintRed + tintGreen + tintBlue);
             tintedRed    = syMulFX(toFIXED((color * tintRed) >> 4),
-                                   (Sint32)toFIXED(tintRed) >> 4);
+                                (Sint32)toFIXED(tintRed) >> 4);
             scaledGreen  = syMulFX(toFIXED((color * tintGreen) >> 4),
-                                   (Sint32)toFIXED(tintGreen) >> 4);
+                                  (Sint32)toFIXED(tintGreen) >> 4);
             scaledBlue   = syMulFX(toFIXED((color * tintBlue) >> 4),
-                                   (Sint32)toFIXED(tintBlue) >> 4);
+                                 (Sint32)toFIXED(tintBlue) >> 4);
             tintedRed    = FIXEDtoINT((Uint32)tintedRed);
             clampedRed   = mnTitlePaletteFadeClampChannel(tintedRed);
             scaledGreen  = FIXEDtoINT((Uint32)scaledGreen);

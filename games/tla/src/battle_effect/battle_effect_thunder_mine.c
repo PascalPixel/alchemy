@@ -282,7 +282,7 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 half    = ballSize / 2;
                 Sint32 angle   = syRandom();
                 Sint32 glintX  = x + (FIXEDtoINT(sySin(angle) * half))
-                               - (BattleEffectGlintPictureWidths[picture] >> 1);
+                              - (BattleEffectGlintPictureWidths[picture] >> 1);
                 Sint32 glintY = y + (FIXEDtoINT(syCos(angle) * half))
                               - (BattleEffectGlintPictureHeights[picture] >> 1);
                 Sint32 flags =
@@ -1207,8 +1207,8 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
                 Sint32 angle = i * (TRIG_TURN / VOID_BEAM_RING_MOTES);
 
                 point[1]     = caster->y - syCos(angle) * VOID_BEAM_RING_RADIUS
-                             + toFIXED(32);
-                point[2]     = caster->z + sySin(angle) * VOID_BEAM_RING_RADIUS;
+                         + toFIXED(32);
+                point[2] = caster->z + sySin(angle) * VOID_BEAM_RING_RADIUS;
                 btEffectPosProjectPoint(point, &ring);
                 ring.x >>= 1;
                 // DEAD: the depth clamped to the range other effects size motes

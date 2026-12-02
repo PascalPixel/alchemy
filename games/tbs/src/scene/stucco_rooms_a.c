@@ -190,9 +190,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
         switch (entrance)
         {
-            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE                 :
-            case STUCCO_ROOMS_A_INN                                  :
-            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN                 :
+            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE:
+            case STUCCO_ROOMS_A_INN:
+            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHEAST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST:
@@ -224,9 +224,9 @@ const CUE *scGetCues(void)
 
         switch (entrance)
         {
-            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE                 :
-            case STUCCO_ROOMS_A_INN                                  :
-            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN                 :
+            case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE:
+            case STUCCO_ROOMS_A_INN:
+            case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHEAST:
             case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST:
@@ -424,9 +424,9 @@ static void scStuccoRoomsAApplyRoomState(void)
             fdMapGridCopyMetatilesTo(30, 14, 30, 16, 4, 2);
             return;
         }
-        case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE                 :
-        case STUCCO_ROOMS_A_INN                                  :
-        case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN                 :
+        case STUCCO_ROOMS_A_INN_FROM_INN_PASSAGE:
+        case STUCCO_ROOMS_A_INN:
+        case STUCCO_ROOMS_A_INN_PASSAGE_FROM_INN:
         case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHWEST:
         case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_NORTHEAST:
         case STUCCO_ROOMS_A_INN_PASSAGE_FROM_GUEST_ROOM_SOUTHWEST:

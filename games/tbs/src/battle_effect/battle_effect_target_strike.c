@@ -201,13 +201,13 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     0);
     switch (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_COLOR))
     {
-        case STRIKE_COLOR_BLUE : resource = RESOURCE_BLUE_BEAM_SHEET; break;
-        case STRIKE_COLOR_LIME : resource = RESOURCE_LIME_PALETTE; break;
-        case STRIKE_COLOR_PINK : resource = RESOURCE_PINK_PALETTE; break;
-        case STRIKE_COLOR_EMBER: resource = RESOURCE_EMBER_STREAK_SHEET; break;
-        case STRIKE_COLOR_MARS : resource = RESOURCE_MARS_DJINN_SHEET; break;
+        case STRIKE_COLOR_BLUE     : resource = RESOURCE_BLUE_BEAM_SHEET; break;
+        case STRIKE_COLOR_LIME     : resource = RESOURCE_LIME_PALETTE; break;
+        case STRIKE_COLOR_PINK     : resource = RESOURCE_PINK_PALETTE; break;
+        case STRIKE_COLOR_EMBER    : resource = RESOURCE_EMBER_STREAK_SHEET; break;
+        case STRIKE_COLOR_MARS     : resource = RESOURCE_MARS_DJINN_SHEET; break;
         case STRIKE_COLOR_LIGHTNING:
-        default: resource = RESOURCE_LIGHTNING_BOLT_SHEET; break;
+        default                    : resource = RESOURCE_LIGHTNING_BOLT_SHEET; break;
     }
     syWordsCopy(
         BG_PLTT, syResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
@@ -301,8 +301,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     for (frame = 0; frame != TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_TICKS);
          frame++)
     {
-        Sint32 span   = TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_HITS)
-                      * TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_PICTURE_TICKS);
+        Sint32 span = TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_HITS)
+                    * TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_PICTURE_TICKS);
         Sint32 length = span * 4;
         Sint32 glint  = 0;
 
@@ -478,7 +478,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                * TARGET_STRIKE_SPARKS_PER_BITE
                                            + i];
 
-                    spark->variant  = (syRandom() & 15) + 7;
+                    spark->variant = (syRandom() & 15) + 7;
                 }
                 for (i = 0; i != TARGET_STRIKE_PUFFS_PER_HIT; i++)
                 {

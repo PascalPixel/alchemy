@@ -1,9 +1,9 @@
 // Dragon Cloud. Part of battle_effect.c.
 
-#define DRAGON_CLOUD_TICKS        150
-#define DRAGON_CLOUD_STRIKE_TICK  83 // the flame strikes the first target
-#define DRAGON_CLOUD_TRAIL_WIDTH  24 // The trail picture's size, in pixels
-#define DRAGON_CLOUD_TRAIL_HEIGHT 39
+#define DRAGON_CLOUD_TICKS               150
+#define DRAGON_CLOUD_STRIKE_TICK         83 // the flame strikes the first target
+#define DRAGON_CLOUD_TRAIL_WIDTH         24 // The trail picture's size, in pixels
+#define DRAGON_CLOUD_TRAIL_HEIGHT        39
 
 // Bytes in each trail copy.
 #define DRAGON_CLOUD_TRAIL_PICTURE_BYTES PICTURE_BYTES(DRAGON_CLOUD_TRAIL)

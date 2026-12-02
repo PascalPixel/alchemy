@@ -1,27 +1,27 @@
 // Fire Puppet and Whiplash. Part of battle_effect.c.
 
-#define FIRE_PUPPET_TICKS     103
+#define FIRE_PUPPET_TICKS       103
 // The ghost's trail is PUPPET_SEGMENTS pairs of corners, laid in the map cell
 // buffer: the corners, those btRenderTransformVertices makes of them at
 // PUPPET_STRIP_VERTICES, and the trail's mesh at PUPPET_STRIP_MESH, whose quads
 // each take 4 texels of StreakTexture across and its 32 down.
-#define PUPPET_SEGMENTS       33
-#define PUPPET_CORNERS        (PUPPET_SEGMENTS * 2)
-#define PUPPET_QUADS          (PUPPET_SEGMENTS - 1)
-#define PUPPET_STRIP_VERTICES (RamMapMetatileBuffer + 4096)
-#define PUPPET_STRIP_MESH     (RamMapMetatileBuffer + 8192)
+#define PUPPET_SEGMENTS         33
+#define PUPPET_CORNERS          (PUPPET_SEGMENTS * 2)
+#define PUPPET_QUADS            (PUPPET_SEGMENTS - 1)
+#define PUPPET_STRIP_VERTICES   (RamMapMetatileBuffer + 4096)
+#define PUPPET_STRIP_MESH       (RamMapMetatileBuffer + 8192)
 // The last particle keeps a copy of the target's place and scale.
-#define PUPPET_TARGET_COPY (state->particles[ARRAY_COUNT(state->particles) - 1])
+#define PUPPET_TARGET_COPY      (state->particles[ARRAY_COUNT(state->particles) - 1])
 
 // The ghost rises at PUPPET_RISE_TICK, its trail curling a further
 // PUPPET_CURL_SPEED a segment each tick up to PUPPET_CURL_MAX; it strikes at
 // PUPPET_STRIKE_TICK, and from PUPPET_RETURN_TICK it uncurls and shrinks back
 // into the caster over PUPPET_RETURN_TICKS.
-#define PUPPET_RISE_TICK   16
-#define PUPPET_CURL_SPEED  44
-#define PUPPET_CURL_MAX    1424
-#define PUPPET_STRIKE_TICK 54
-#define PUPPET_RETURN_TICK 74
+#define PUPPET_RISE_TICK        16
+#define PUPPET_CURL_SPEED       44
+#define PUPPET_CURL_MAX         1424
+#define PUPPET_STRIKE_TICK      54
+#define PUPPET_RETURN_TICK      74
 #define PUPPET_RETURN_TICKS     32
 // The caster kneels, grey, until this tick.
 #define PUPPET_CASTER_RISE_TICK 100
@@ -177,9 +177,9 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
                              - (FIXEDtoINT(sySin(j * PUPPET_PINCH_STEP
                                                  + PUPPET_PINCH_START)
                                            * PUPPET_PINCH));
-                Sint32 sway  = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 32))
-                                           * PUPPET_SWAY))
-                             * j / (PUPPET_SEGMENTS - 1);
+                Sint32 sway = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 32))
+                                          * PUPPET_SWAY))
+                            * j / (PUPPET_SEGMENTS - 1);
                 Sint32 outer;
 
                 i     = 0;
@@ -265,25 +265,25 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
     btEffectEndCanvasLayer();
 }
 
-#define WHIPLASH_TICKS         52
+#define WHIPLASH_TICKS              52
 // The tick the lash strikes the target.
-#define WHIPLASH_HIT_TICK      18
+#define WHIPLASH_HIT_TICK           18
 // SlashFlameSheet: the violet lash in five pictures, shown one after another
 // for WHIPLASH_LASH_PICTURE_TICKS apiece.
-#define WHIPLASH_LASH_A        0
-#define WHIPLASH_LASH_A_WIDTH  48
-#define WHIPLASH_LASH_A_HEIGHT 96
-#define WHIPLASH_LASH_B       (WHIPLASH_LASH_A + PICTURE_BYTES(WHIPLASH_LASH_A))
-#define WHIPLASH_LASH_B_WIDTH 38
-#define WHIPLASH_LASH_B_HEIGHT 92
-#define WHIPLASH_LASH_C       (WHIPLASH_LASH_B + PICTURE_BYTES(WHIPLASH_LASH_B))
-#define WHIPLASH_LASH_C_WIDTH 30
-#define WHIPLASH_LASH_C_HEIGHT 76
-#define WHIPLASH_LASH_D       (WHIPLASH_LASH_C + PICTURE_BYTES(WHIPLASH_LASH_C))
-#define WHIPLASH_LASH_D_WIDTH 56
-#define WHIPLASH_LASH_D_HEIGHT 96
-#define WHIPLASH_LASH_E       (WHIPLASH_LASH_D + PICTURE_BYTES(WHIPLASH_LASH_D))
-#define WHIPLASH_LASH_E_WIDTH 56
+#define WHIPLASH_LASH_A             0
+#define WHIPLASH_LASH_A_WIDTH       48
+#define WHIPLASH_LASH_A_HEIGHT      96
+#define WHIPLASH_LASH_B             (WHIPLASH_LASH_A + PICTURE_BYTES(WHIPLASH_LASH_A))
+#define WHIPLASH_LASH_B_WIDTH       38
+#define WHIPLASH_LASH_B_HEIGHT      92
+#define WHIPLASH_LASH_C             (WHIPLASH_LASH_B + PICTURE_BYTES(WHIPLASH_LASH_B))
+#define WHIPLASH_LASH_C_WIDTH       30
+#define WHIPLASH_LASH_C_HEIGHT      76
+#define WHIPLASH_LASH_D             (WHIPLASH_LASH_C + PICTURE_BYTES(WHIPLASH_LASH_C))
+#define WHIPLASH_LASH_D_WIDTH       56
+#define WHIPLASH_LASH_D_HEIGHT      96
+#define WHIPLASH_LASH_E             (WHIPLASH_LASH_D + PICTURE_BYTES(WHIPLASH_LASH_D))
+#define WHIPLASH_LASH_E_WIDTH       56
 #define WHIPLASH_LASH_E_HEIGHT      88
 #define WHIPLASH_LASH_PICTURE_TICKS 6
 // The motes the lash's crack sprays, kept as particles in the map cell buffer.

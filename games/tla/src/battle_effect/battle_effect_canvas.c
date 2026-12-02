@@ -566,8 +566,8 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         Sint32 radius = ECLIPSE_ORB.variant;
 
                         x             = (FIXEDtoINT(orbX)) - (along >> 1)
-                                      - (BattleEffectGlintPictureWidths[t] >> 1)
-                                      + syRandom() % radius - radius / 2 - 8;
+                          - (BattleEffectGlintPictureWidths[t] >> 1)
+                          + syRandom() % radius - radius / 2 - 8;
                         y = along + (FIXEDtoINT(orbY))
                           - (BattleEffectGlintPictureHeights[t] >> 1);
                     }
@@ -617,8 +617,8 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     sySynch(1);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
-    REG_DISPCNT  = EFFECT_DISPCNT;
+               | BLDCNT_TGT2_ALL;
+    REG_DISPCNT            = EFFECT_DISPCNT;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
     syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -812,19 +812,19 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             // tick.
             for (i = 0; i != ECLIPSE_MOTES_A_TICK; i++)
             {
-                PARTICLE *q      = EXTRA_PARTICLES
-                                 + ((frame * ECLIPSE_MOTES_A_TICK + i)
-                                    & (ECLIPSE_MOTE_COUNT - 1));
-                Sint32    angle  = 0;
-                Sint32    radius = 0;
+                PARTICLE *q = EXTRA_PARTICLES
+                            + ((frame * ECLIPSE_MOTES_A_TICK + i)
+                               & (ECLIPSE_MOTE_COUNT - 1));
+                Sint32 angle  = 0;
+                Sint32 radius = 0;
 
-                angle            = syRandom();
-                radius           = (syRandom() & 15) + frame * 2;
-                q->x             = sySin(angle) * radius + toFIXED(60);
-                q->y             = syCos(angle) * radius + toFIXED(60);
-                q->velocityX     = 0;
-                q->velocityY     = 0;
-                q->variant       = (syRandom() & 15) + 16;
+                angle         = syRandom();
+                radius        = (syRandom() & 15) + frame * 2;
+                q->x          = sySin(angle) * radius + toFIXED(60);
+                q->y          = syCos(angle) * radius + toFIXED(60);
+                q->velocityX  = 0;
+                q->velocityY  = 0;
+                q->variant    = (syRandom() & 15) + 16;
             }
             for (i = 0; i != ECLIPSE_MOTE_COUNT; i++)
             {
@@ -971,7 +971,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     Sint32 s = EclipseRingGrowth[i] * age * (toFIXED(1) / 64)
                              + toFIXED(0.25);
 
-                    shade    = 0;
+                    shade = 0;
                     if (age < ECLIPSE_RING_FADE_IN)
                     {
                         shade = age * 4 + MODEL_SHADE_INVISIBLE;
@@ -1875,7 +1875,7 @@ void btEffectStartTiledCanvas(Sint32 bgControl)
     btEffectStartCanvasLayer(bgControl);
     REG_BG2CNT = bgControl | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7) | BGCNT_SIZE(1);
-    offset     = 0;
+    offset = 0;
     for (row = 0; row != CANVAS_TILES; row++)
     {
         EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
@@ -1901,7 +1901,7 @@ void btEffectStartTiledCanvasFilled(Sint32 bgControl)
     btEffectStartCanvasLayer(bgControl);
     REG_BG2CNT = bgControl | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7) | BGCNT_SIZE(1);
-    offset     = 0;
+    offset = 0;
     for (row = 0; row != CANVAS_TILES; row++)
     {
         EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
@@ -2035,11 +2035,11 @@ void btEffectSetupCanvasTileMap(void)
     }
     REG_DISPCNT = EFFECT_DISPCNT;
     REG_BG1CNT  = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
-                | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
-    REG_BLDCNT  = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+               | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
+    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     EFFECT_SET_BATTLE_WINDOWS();
-    REG_WININ    = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
-                 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     syWordsClear(canvas, CANVAS_BYTES);

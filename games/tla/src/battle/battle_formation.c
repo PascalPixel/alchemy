@@ -652,7 +652,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
             enemyId            = unit->enemyId;
             switch (enemyId)
             {
-                case ENEMY_POSEIDON              :
+                case ENEMY_POSEIDON:
                 case ENEMY_POSEIDON_SECOND_ACTION:
                 case ENEMY_POSEIDON_3:
                     if (!syGameFlagGet(FLAG_MONSTER_BATTLE))

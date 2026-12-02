@@ -99,7 +99,7 @@ void fdPsynergySteerPushedTarget(Sint32 unused)
         return;
     }
 
-    event = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+    event                = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
                               scene->fieldPsynergy,
                               fdSelectPsynergyTarget(scene->fieldPsynergy));
     pusher->watchedActor = (union FIELD_OBJECT *)target;

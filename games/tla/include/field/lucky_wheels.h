@@ -25,18 +25,18 @@ typedef struct REEL_EFFECT_STATE
 {
     PARTICLE particles[LUCKY_WHEELS_TITLE_LETTERS];
     // No code names it.
-    Uint8 unusedAfterParticles[1792
+    Uint8    unusedAfterParticles[1792
                                - LUCKY_WHEELS_TITLE_LETTERS * sizeof(PARTICLE)];
-    Uint16 bgShade[256];
-    Uint16 spriteShade[256];
+    Uint16   bgShade[256];
+    Uint16   spriteShade[256];
     // No code names it.
-    Uint8  unusedAfterSpriteShade[27776];
-    Sint32 transferMode;
-    Sint32 transferValue;
-    Uint8  unusedAfterTransferValue[4]; // No code names it.
-    Sint32 frame;
-    Uint8  unusedAfterFrame[344];       // No code names it.
-    Sint32 transferPending;
+    Uint8    unusedAfterSpriteShade[27776];
+    Sint32   transferMode;
+    Sint32   transferValue;
+    Uint8    unusedAfterTransferValue[4]; // No code names it.
+    Sint32   frame;
+    Uint8    unusedAfterFrame[344];       // No code names it.
+    Sint32   transferPending;
 } REEL_EFFECT_STATE;
 
 // The main routine's state from PartyDjinnRecovery on, as Lucky Wheels reads

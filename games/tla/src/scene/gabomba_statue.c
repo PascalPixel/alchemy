@@ -1780,11 +1780,11 @@ void scGabombaStatuePauseCogsInMenus(void)
                 {
                     switch (part->animationId)
                     {
-                        case SPRITE_BLUE_COG   :
-                        case SPRITE_GREEN_COG  :
-                        case SPRITE_RED_COG    :
+                        case SPRITE_BLUE_COG:
+                        case SPRITE_GREEN_COG:
+                        case SPRITE_RED_COG:
                         case SPRITE_BLUE_PILLAR:
-                        case SPRITE_PINK_DRUM  :
+                        case SPRITE_PINK_DRUM:
                         case SPRITE_BROWN_COG:
                             fdActorSetAnimationSpeed(actor, step);
                             break;
@@ -3203,13 +3203,13 @@ retry:
     if (n != 0)
         goto retry;
     n  = scGabombaStatueLayPath(0,
-                                7,
-                                5,
-                                4,
-                                WEST_PATH_METATILES,
-                                HEADING_WEST,
-                                HEADING_NORTH,
-                                PATH_BIT_BLUE_WEST);
+                               7,
+                               5,
+                               4,
+                               WEST_PATH_METATILES,
+                               HEADING_WEST,
+                               HEADING_NORTH,
+                               PATH_BIT_BLUE_WEST);
     n |= scGabombaStatueLayPath(10,
                                 7,
                                 6,
@@ -3541,19 +3541,16 @@ Sint32       scGabombaStatueLayPath(Sint32 startX,
         }
     }
 done:
-    {
-        Sint32 offset =
-            (nextZ * CHANNEL_COLUMNS + nextX) * sizeof(PUZZLE_METATILE);
-        piece = scGabombaStatuePickPiece(
-            heading,
-            lastHeading,
-            ((PUZZLE_METATILE *)(metatiles + offset))->kind);
-        scGabombaStatueWritePiece(
-            nextX,
-            nextZ,
-            piece,
-            ((PUZZLE_METATILE *)(metatiles + offset))->state | 1 << pathBit);
-    }
+{
+    Sint32 offset = (nextZ * CHANNEL_COLUMNS + nextX) * sizeof(PUZZLE_METATILE);
+    piece         = scGabombaStatuePickPiece(
+        heading, lastHeading, ((PUZZLE_METATILE *)(metatiles + offset))->kind);
+    scGabombaStatueWritePiece(nextX,
+                              nextZ,
+                              piece,
+                              ((PUZZLE_METATILE *)(metatiles + offset))->state
+                                  | 1 << pathBit);
+}
     return 0;
 }
 
@@ -4099,9 +4096,9 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
             case CHARGE_STEP(HEADING_WEST, PIECE_SOCKET):
                 heading = row = column = 0;
                 break;
-            case CHARGE_STEP(HEADING_EAST, PIECE_STOP) :
+            case CHARGE_STEP(HEADING_EAST, PIECE_STOP):
             case CHARGE_STEP(HEADING_SOUTH, PIECE_STOP):
-            case CHARGE_STEP(HEADING_WEST, PIECE_STOP) :
+            case CHARGE_STEP(HEADING_WEST, PIECE_STOP):
             case CHARGE_STEP(HEADING_NORTH, PIECE_STOP):
                 if (charge->chargeState == CHARGE_RUNNING)
                 {

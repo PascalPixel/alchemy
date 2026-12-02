@@ -2,9 +2,9 @@
 void scActorSpawnWadingSplash(ACTOR *actor)
 {
     ACTOR     *child = scFieldActorCreate(SPRITE_WADING_SPLASH,
-                                          actor->x.fixed,
-                                          actor->y.fixed + toFIXED(4),
-                                          actor->z.fixed + toFIXED(4));
+                                      actor->x.fixed,
+                                      actor->y.fixed + toFIXED(4),
+                                      actor->z.fixed + toFIXED(4));
     FIELD_SPR *src   = actor->sprite;
 
     if (child != 0)

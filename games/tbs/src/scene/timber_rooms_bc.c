@@ -97,51 +97,52 @@ typedef enum TIMBER_ROOMS_BC_ACTOR_ID
     // brown hair in a purple shirt, in the house at
     // TIMBER_ROOMS_B_FROM_LALIVERO_WEST.
     //
-    ACTOR_VILLAGER_SAW_SHEBAS_POWER = ACTOR_FIRST_PLACED, // He says "Of course
-                                                          // I have seen Sheba's
-                                                          // power... It's
-                                                          // incredible!"
-    // A woman with fair hair, in the same house.
-    //
+    ACTOR_VILLAGER_SAW_SHEBAS_POWER =
+        ACTOR_FIRST_PLACED,      // He says "Of course I have seen Sheba's
+                                 // power... It's incredible!" A woman with fair
+                                 // hair, in the same house.
+                                 //
     ACTOR_WOMAN_DEFENDING_SHEBA, // She says "There are some who do not believe
                                  // Sheba has any powers... Doubting Sheba? That
-                                 // is foolish!"
-    // A man in a white turban, in the house at
-    // TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST.
-    //
+                                 // is foolish!" A man in a white turban, in the
+                                 // house at
+                                 // TIMBER_ROOMS_B_FROM_LALIVERO_SOUTHEAST.
+                                 //
     ACTOR_VILLAGER_DOUBTING_FARAN, // He says "Could Faran have tricked us all?"
-    // A woman in a green dress, in the same house.
-    //
-    ACTOR_WOMAN_DOUBTING_SHEBA, // She says "If Sheba can't use her powers in a
-                                // time like this, they're useless!"
-    // An old man with a cane, upstairs in the item shop at
-    // TIMBER_ROOMS_B_FROM_LALIVERO_NORTH.
-    //
+                                   // A woman in a green dress, in the same
+                                   // house.
+                                   //
+    ACTOR_WOMAN_DOUBTING_SHEBA,  // She says "If Sheba can't use her powers in a
+                                 // time like this, they're useless!" An old man
+                                 // with a cane, upstairs in the item shop at
+                                 // TIMBER_ROOMS_B_FROM_LALIVERO_NORTH.
+                                 //
     ACTOR_OLD_MAN_SHOOTING_STAR, // He says "Sheba came flying to the ruins like
-                                 // a shooting star."
-    // An old woman, in the same room.
-    //
+                                 // a shooting star." An old woman, in the same
+                                 // room.
+                                 //
     ACTOR_OLD_WOMAN_SIX_OF_THEM, // She says "Even Sheba couldn't have escaped
-                                 // six of them..."
-    // A bald, muscular man, in the house at
-    // TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
-    //
+                                 // six of them..." A bald, muscular man, in the
+                                 // house at
+                                 // TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
+                                 //
     ACTOR_WORKER, // He says "They say a man named Iodem is coming from Tolbi. I
-                  // guess he plans to make us do even more work!"
-    // A bald, muscular man lying asleep upstairs in that house.
-    //
+                  // guess he plans to make us do even more work!" A bald,
+                  // muscular man lying asleep upstairs in that house.
+                  //
     ACTOR_NAPPING_WORKER, // He says "No one's called me, so maybe I'll take a
                           // nap..." After Venus Lighthouse, Mind Read hears
                           // "I'm worried that we won't get paid now that the
-                          // construction has ended."
-    // A strongman, in the house at TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
-    //
+                          // construction has ended." A strongman, in the house
+                          // at TIMBER_ROOMS_B_FROM_LALIVERO_NORTHWEST.
+                          //
     ACTOR_STRONGMAN_RUINS_CAVE, // He says "Sheba said the cave at the ruins
                                 // leads to the southeast."
-    // A strongman who walks about the room upstairs in that house.
-    //
-    // He says "The ruins that form the lighthouse foundation are riddled with
-    // caves."
+                                // A strongman who walks about the room upstairs
+                                // in that house.
+                                //
+                                // He says "The ruins that form the lighthouse
+                                // foundation are riddled with caves."
     ACTOR_STRONGMAN_RUINS_RIDDLE,
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
@@ -153,13 +154,14 @@ typedef enum TIMBER_ROOMS_BC_ACTOR_ID
     ACTOR_FARANS_WIFE = ACTOR_FIRST_PLACED, // She says "We received Sheba from
                                             // the sky and raised her
                                             // lovingly... I know Faran will
-                                            // rescue that child."
-    // Faran's son, a small boy with fair hair, younger than Sheba.
-    //
+                                            // rescue that child." Faran's son,
+                                            // a small boy with fair hair,
+                                            // younger than Sheba.
+                                            //
     ACTOR_FARANS_SON, // He says "I just know that Father will save my elder
-                      // sister, Sheba."
-    // A young woman with long brown hair, worried for Sheba.
-    //
+                      // sister, Sheba." A young woman with long brown hair,
+                      // worried for Sheba.
+                      //
     ACTOR_WORRIED_YOUNG_WOMAN, // She says "His wife seems very calm,
                                // considering." Mind Read hears "When someone
                                // like Sheba is kidnapped, it worries us all!"
@@ -169,9 +171,9 @@ typedef enum TIMBER_ROOMS_BC_ACTOR_ID
     ACTOR_INN_WORKER,          // A woman in a pink dress and a white apron who
                                // works about the inn, too worried about Sheba
                                // to keep her mind on it.
-    // A young man with brown hair in a purple shirt who walks about the hall
-    // upstairs in the inn.
-    //
+                      // A young man with brown hair in a purple shirt who walks
+                      // about the hall upstairs in the inn.
+                      //
     ACTOR_COOK // After Venus Lighthouse he says "Fishing is so difficult
                // nowadays because the ocean is so rough. We have little to cook
                // when we can't fish."

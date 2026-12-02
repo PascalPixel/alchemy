@@ -175,10 +175,10 @@ static Buffer patched(const char *input, const Buffer *data)
 {
     const char *base = baseName(input);
     const char *dot  = strchr(base, '.');
-    char *name = formatString("%.*s_patch.tsv",
+    char       *name = formatString("%.*s_patch.tsv",
                               (int)(dot ? dot - base : (ptrdiff_t)strlen(base)),
                               base),
-         *path = sibling(input, name);
+         *path       = sibling(input, name);
     free(name);
     Buffer result = {0};
     append(&result, data->data, data->len);

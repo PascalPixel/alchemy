@@ -199,7 +199,7 @@ Sint32 fdFindNearbyPsynergyTarget(Sint32 id, Sint32 kind)
             continue;
 
         angle         = (Uint16)syAtan(candidate->z.fixed - src->z.fixed,
-                                       candidate->x.fixed - src->x.fixed);
+                               candidate->x.fixed - src->x.fixed);
         coneHalfAngle = DEGtoANG(33.75);
         if (distance > 19)
             coneHalfAngle = DEGtoANG(22.5);

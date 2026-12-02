@@ -892,9 +892,9 @@ Sint32 scMagmaRockLookUpMetatileStatue(Sint32 x, Sint32 z, Uint16 *table)
 {
     Sint32 result = 0;
     Sint32 code   = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND,
-                                               FIELD_METATILE(x),
-                                               FIELD_METATILE(z))
-                 >> 8;
+                                             FIELD_METATILE(x),
+                                             FIELD_METATILE(z))
+               >> 8;
 
     while (*table != ACTOR_LIST_END)
     {
@@ -1009,10 +1009,10 @@ Sint32 scMagmaRockFireFromStatue(ACTOR *source)
     {
         position[0] += step;
         attributes   = scMapMetatileGetAttributes(
-                           MAPGRID_LAYER_OVERHEAD,
-                           FIELD_METATILE(position[0]),
-                           FIELD_METATILE(position[2] - position[1]))
-                    >> 8;
+                         MAPGRID_LAYER_OVERHEAD,
+                         FIELD_METATILE(position[0]),
+                         FIELD_METATILE(position[2] - position[1]))
+                  >> 8;
         if (attributes == METATILE_BEHAVIOR_MAGMA_ROCK_FIRE_EDGE
             || attributes == METATILE_BEHAVIOR_MAGMA_ROCK_LAVA_FALL)
             goto stop;

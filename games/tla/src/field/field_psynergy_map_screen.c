@@ -75,7 +75,7 @@ void fdMapScreenInit(void)
         MAP_SCREEN_MARKER_ROW(15, 15, 15, 15, 1);
     markerTiles[MARKER_ROW_WORD(3, 3)] = MAP_SCREEN_MARKER_ROW(0, 15, 15, 1, 1);
     markerTiles[MARKER_ROW_WORD(3, 4)] = MAP_SCREEN_MARKER_ROW(0, 0, 1, 1, 0);
-    tileAttributes = syVRAMCacheLoad(state->vramBlock,
+    tileAttributes                     = syVRAMCacheLoad(state->vramBlock,
                                      WORLD_MAP_MARKER_TILE_BYTES,
                                      markerTiles)
                    | OBJ_PRIORITY(1);

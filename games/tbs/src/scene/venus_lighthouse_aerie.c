@@ -115,9 +115,10 @@ enum
     ACTOR_BEACON_ORB,        // The orb the rising particles circle as the party
                              // is lifted away: SPRITE_BLUE_ORB drawn in
                              // SPRITE_COLOR_GBR, which turns its blue to green,
-                             // and later solid white (SPRITE_COLOR_WHITE).
-    // The beacon's beam, in five segments (SPRITE_PIPE_NORTH_SOUTH) from the
-    // bottom up; particles circle the lowest.
+                             // and later solid white (SPRITE_COLOR_WHITE). The
+                             // beacon's beam, in five segments
+                      // (SPRITE_PIPE_NORTH_SOUTH) from the bottom up; particles
+                      // circle the lowest.
     ACTOR_BEAM_BOTTOM,
     ACTOR_BEAM_LOWER,
     ACTOR_BEAM_MIDDLE,
@@ -180,8 +181,7 @@ typedef enum VENUS_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
             // confronts Saturos
             // and Menardi
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_PLATFORM =
-        10, // a floating
-            // platform's metatiles
+        10, // a floating platform's metatiles
     // The floor beside the platforms, from which the leader jumps onto them.
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS = 11
 } VENUS_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR;
@@ -3502,7 +3502,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
     if (spawnParticles)
     {
         randomHeight = toFIXED(syRandomBelow(80));
-        effect = scFieldActorCreate(SPRITE_PARTICLE,
+        effect       = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     center->y.fixed - randomHeight - toFIXED(8),
                                     center->z.fixed);
@@ -3611,9 +3611,9 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
     if (phase != 0)
         return;
     effect  = scFieldActorCreate(SPRITE_PARTICLE,
-                                 center->x.fixed + toFIXED(8),
-                                 center->y.fixed + drift + toFIXED(8),
-                                 center->z.fixed);
+                                center->x.fixed + toFIXED(8),
+                                center->y.fixed + drift + toFIXED(8),
+                                center->z.fixed);
     drift  /= toFIXED(6);
     drift   = toFIXED(drift);
     if (effect == NULL)

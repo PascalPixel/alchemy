@@ -371,7 +371,7 @@ Sint32 mnMessageType(MESSAGE *msg)
                     msg->textIndex = (msg->textIndex + 1) & TEXT_BUFFER_MASK;
                     break;
 
-                case TEXT_END    :
+                case TEXT_END:
                 case TEXT_END_ALT: msg->ended = 1; return TYPING_ENDED;
             }
 

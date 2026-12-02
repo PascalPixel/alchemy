@@ -259,16 +259,16 @@ Sint32 btAIChooseRandomTarget(Sint32 requireLivingUnit)
                 if ((unit)->haunt == 0)                                        \
                     (applies) = 1;                                             \
                 break;                                                         \
-            case ABILITY_EFFECT_REVIVE     :                                   \
+            case ABILITY_EFFECT_REVIVE:                                        \
             case ABILITY_EFFECT_REVIVE_HALF:                                   \
             case ABILITY_EFFECT_DEW:                                           \
                 if ((unit)->hp == 0)                                           \
                     (applies) = 100;                                           \
                 break;                                                         \
-            case ABILITY_EFFECT_NONE      :                                    \
+            case ABILITY_EFFECT_NONE:                                          \
             case ABILITY_EFFECT_RESTORE_HP:                                    \
             case ABILITY_EFFECT_RESTORE_PP: break;                             \
-            default                       : (applies) = 1; break;              \
+            default                       : (applies) = 1; break;                                     \
         }                                                                      \
         if ((unit)->hp == 0                                                    \
             && gmBattleIsReviveEffectStub((action)->effect) == 0)              \

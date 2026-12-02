@@ -177,24 +177,24 @@ typedef enum ALTIN_PEAK_CUE_METATILE
                                                           // pillar, metatiles
                                                           // (25, 18) to (27,
                                                           // 19).
-    METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_FOOT       = 11,  // Spritz's room: the
-                                                         // foot of that ladder,
-                                                         // metatiles (25, 20)
-                                                         // to (27, 21).
-    METATILE_BEHAVIOR_ALTIN_PEAK_WEST_OF_PILLAR    = 12, // Spritz's room: west
-                                                         // of the stone
-                                                         // pillar's first
-                                                         // place, metatile (23,
-                                                         // 26).
-    METATILE_BEHAVIOR_ALTIN_PEAK_FALLING_ROCK_SIGN = 12, // The falling-rock
-                                                         // sign, metatile (49,
-                                                         // 6).
+    METATILE_BEHAVIOR_ALTIN_PEAK_LADDER_FOOT        = 11, // Spritz's room: the
+                                                   // foot of that ladder,
+                                                   // metatiles (25, 20)
+                                                   // to (27, 21).
+    METATILE_BEHAVIOR_ALTIN_PEAK_WEST_OF_PILLAR     = 12, // Spritz's room: west
+                                                          // of the stone
+                                                          // pillar's first
+    // place, metatile (23,
+    // 26).
+    METATILE_BEHAVIOR_ALTIN_PEAK_FALLING_ROCK_SIGN  = 12, // The falling-rock
+                                                          // sign, metatile (49,
+                                                          // 6).
     METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_HYDROS_STATUE =
-        10,                                              // The Hydros statue's
-                                                         // room: the top of the
-                                                         // steps before the
-                                                         // statue, metatiles
-                                                         // (19, 7) to (21, 7).
+        10,                                               // The Hydros statue's
+            // room: the top of the
+            // steps before the
+            // statue, metatiles
+            // (19, 7) to (21, 7).
     METATILE_BEHAVIOR_ALTIN_PEAK_CHEST             = 100, // A room's chest.
     // The Psy Crystal's chest, in the small cave behind Altin's first guardian
     // statue that is a corner of Spritz's room's map.

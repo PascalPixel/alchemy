@@ -49,56 +49,56 @@
 // its ring darkens through them once the beam has fallen.
 #define THOR_DIMMED_MOTES               10000
 
-#define THOR_SPRITES          9 // Thor's sprites, in SUMMON_FORMATION_THOR
+#define THOR_SPRITES                    9 // Thor's sprites, in SUMMON_FORMATION_THOR
 
 // The canvas point a projected (0, 0) is drawn at; the canvas is shown at twice
 // its width, so a projected x is halved first.
-#define THOR_CANVAS_CENTER_X  (CANVAS_SIZE / 2)
-#define THOR_CANVAS_CENTER_Y  60
+#define THOR_CANVAS_CENTER_X            (CANVAS_SIZE / 2)
+#define THOR_CANVAS_CENTER_Y            60
 
 // The ring of motes, and the three lines across it, between the points of
 // lineEnds, measured from the corner of the ring's square. Each line draws four
 // motes a tick from THOR_LINES_TICK, the next starting when one is whole.
-#define THOR_RING_RADIUS      96
-#define THOR_RING_MOTES       128
-#define THOR_LINE_MOTES       48
-#define THOR_LINES_TICK       64
+#define THOR_RING_RADIUS                96
+#define THOR_RING_MOTES                 128
+#define THOR_LINE_MOTES                 48
+#define THOR_LINES_TICK                 64
 
 // The level the canvas is left at the tick before the beam falls: the sky
 // floods with light.
-#define THOR_BEAM_FLASH_LEVEL 26
+#define THOR_BEAM_FLASH_LEVEL           26
 
 // The beam of light: a ramp of levels THOR_BEAM_WIDTH wide, brightest in its
 // middle, down from THOR_BEAM_TOP, its tip narrowing a pixel each side a row
 // over THOR_BEAM_TIP_ROWS rows, and THOR_BEAM_SPEED rows longer each tick; it
 // narrows a pixel each side a tick after its first.
-#define THOR_BEAM_WIDTH       32
-#define THOR_BEAM_X           ((CANVAS_SIZE - THOR_BEAM_WIDTH) / 2)
-#define THOR_BEAM_TOP         16
-#define THOR_BEAM_TIP_ROWS    9
-#define THOR_BEAM_SPEED       20
-#define THOR_BEAM_LAST_TICK   (THOR_BEAM_TICK + 16)
+#define THOR_BEAM_WIDTH                 32
+#define THOR_BEAM_X                     ((CANVAS_SIZE - THOR_BEAM_WIDTH) / 2)
+#define THOR_BEAM_TOP                   16
+#define THOR_BEAM_TIP_ROWS              9
+#define THOR_BEAM_SPEED                 20
+#define THOR_BEAM_LAST_TICK             (THOR_BEAM_TICK + 16)
 
 // A dead loop's step between pillars of lightning, of which Thor strikes one,
 // THOR_PILLAR_TICK ticks into the storm.
-#define THOR_PILLAR_INTERVAL  128
-#define THOR_PILLAR_TICK      8
+#define THOR_PILLAR_INTERVAL            128
+#define THOR_PILLAR_TICK                8
 
 // Violet bolts, one each 2 ticks on from THOR_BOLTS_TICK.
-#define THOR_BOLTS            30
+#define THOR_BOLTS                      30
 // The canvas flashes, one each 8 ticks from then.
-#define THOR_FLASHES          6
+#define THOR_FLASHES                    6
 // The level each flash fills the canvas to.
-#define THOR_BOLT_FLASH_LEVEL 16
+#define THOR_BOLT_FLASH_LEVEL           16
 
 // The crackles of lightning around Thor: within 8 pixels across and 40 up and
 // down of him.
-#define THOR_CRACKLE_RADIUS_X 8
-#define THOR_CRACKLE_RADIUS_Y 40
+#define THOR_CRACKLE_RADIUS_X           8
+#define THOR_CRACKLE_RADIUS_Y           40
 
 // The first particles of the effect's state, which the storm fills with random
 // offsets and nothing in Thor reads.
-#define THOR_STRAY_PARTICLES  16
+#define THOR_STRAY_PARTICLES            16
 
 // Launches up to max sparks from a point, each at angle at a random speed.
 #define THOR_LAUNCH_SPARKS(spark, index, startX, startY, angleExpr, max)       \

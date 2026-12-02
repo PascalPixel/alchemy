@@ -209,7 +209,7 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
     if (step >= SPARK_RISE_TICKS)
         return FALSE;
     scale           = syMulFX(sySin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)),
-                              toFIXED(5) / 4);
+                    toFIXED(5) / 4);
     actor->scaleX   = scale;
     actor->scaleY   = scale;
     actor->x.fixed  = parent->x.fixed;

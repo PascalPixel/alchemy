@@ -91,11 +91,11 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
                 value   = decode(&reader) + delta;
 #endif
                 break;
-            case MESSAGE_TEXT_COLOR  :
-            case MESSAGE_TEXT_EFFECT :
+            case MESSAGE_TEXT_COLOR:
+            case MESSAGE_TEXT_EFFECT:
             case MESSAGE_LINE_SPACING:
-            case MESSAGE_UNUSED_11   :
-            case MESSAGE_UNUSED_12   :
+            case MESSAGE_UNUSED_11:
+            case MESSAGE_UNUSED_12:
             case MESSAGE_WINDOW_EFFECT:
 #if defined(DECODE_EUROPEAN)
             case MESSAGE_ARTICLE_CLASS:

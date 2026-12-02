@@ -133,7 +133,7 @@ FIXED fdTerrainGetBendSumDiagonalHeight(const Uint8 *heightBytes,
     {
         x      -= (CURVE_FULL_STEPS - 1);
         height  = middleHeight
-                + (lastHeight - middleHeight) * x / (CURVE_FULL_STEPS - 1);
+               + (lastHeight - middleHeight) * x / (CURVE_FULL_STEPS - 1);
     }
     return height;
 }
@@ -322,9 +322,9 @@ FIXED fdMapGridGetTerrainHeight(Sint32 layer, FIXED x, FIXED y)
         metatile = grid->layers[layer & 3].metatiles;
     }
     // Metatiles are 16 pixels, 128 to a row.
-    metatile    += x / MAPGRID_METATILE_PIXELS
-                 + (y / MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE;
-    heightBytes  = RamMapGridShapes + metatile->shape * 4;
+    metatile += x / MAPGRID_METATILE_PIXELS
+              + (y / MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE;
+    heightBytes = RamMapGridShapes + metatile->shape * 4;
     // UB: read the kind byte before passing the remaining samples.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
     {
@@ -417,7 +417,7 @@ UNUSED Sint32 fdMapGridGetMetatileHighFlags(Sint32 x, Sint32 y)
     Sint32             metatileX = x / MAPGRID_METATILE_PIXELS;
     Sint32             metatileY = y / MAPGRID_METATILE_PIXELS;
     MAP_GRID_METATILE *metatile  = (MAP_GRID_METATILE *)MapGridMetatileBuffer
-                                 + (metatileX + metatileY * MAPGRID_SIZE);
+                                + (metatileX + metatileY * MAPGRID_SIZE);
 
     // The high byte of the metatile tiles halfword; its top two bits are flags.
     return ((Uint8 *)&metatile->metatileTilesAndFlags)[1] >> 6;
@@ -609,12 +609,12 @@ Sint32 fdWorldMapGetBattleEnvironment(WORLD_POS *pos, Sint32 *region)
 
     blockX =
         (x / toFIXED(WORLD_MAP_BLOCK_PIXELS)) & (WORLD_MAP_BLOCKS_ACROSS - 1);
-    y         = pos->y;
+    y     = pos->y;
 
-    index     = blockX
-              + ((y / toFIXED(WORLD_MAP_BLOCK_PIXELS))
-                 & (WORLD_MAP_BLOCKS_ACROSS - 1))
-                    * WORLD_MAP_BLOCKS_ACROSS;
+    index = blockX
+          + ((y / toFIXED(WORLD_MAP_BLOCK_PIXELS))
+             & (WORLD_MAP_BLOCKS_ACROSS - 1))
+                * WORLD_MAP_BLOCKS_ACROSS;
     blockWord = MetatileTiles + index;
     // Bit 31 of the block word selects the second bank; the snowfield the
     // third, whatever bit 31 says.

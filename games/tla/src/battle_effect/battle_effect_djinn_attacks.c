@@ -28,11 +28,12 @@ void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)
 // pictures turned on their side.
 typedef enum MERCURY_SHEET_PICTURE
 {
-    MERCURY_TURNED_SHAFT = SMALL_DJINNI_WIDTH
+    MERCURY_TURNED_SHAFT =
+        SMALL_DJINNI_WIDTH
         * MERCURY_SMALL_DJINNI_HEIGHT, // The shaft turned; never drawn.
     // The flame turned to fly left.
     MERCURY_TURNED_FLAME = MERCURY_TURNED_SHAFT
-        + BLUE_FLAME_COLUMN_HEIGHT * BLUE_FLAME_COLUMN_WIDTH
+                         + BLUE_FLAME_COLUMN_HEIGHT * BLUE_FLAME_COLUMN_WIDTH
 } MERCURY_SHEET_PICTURE;
 
 // Flames thrown.
@@ -682,7 +683,7 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
 
                 size = (index & 1) + 3;
                 x    = FIXED_INTEGER_PART(particle->x)
-                     + FIXEDtoINT(sySin(particle->z) * 4);
+                  + FIXEDtoINT(sySin(particle->z) * 4);
                 EFFECT_DRAW_MOTE(blitters[1],
                                  canvas,
                                  sheet,

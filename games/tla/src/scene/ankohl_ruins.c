@@ -921,8 +921,8 @@ void scAnkohlRuinsFlowWithSand(void)
         ground = map->layers[MAPGRID_LAYER_GROUND].metatiles;
         upper  = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
     }
-    index   = FIELD_METATILE(leader->x.fixed)
-            + (FIELD_METATILE(leader->z.fixed) << 7);
+    index = FIELD_METATILE(leader->x.fixed)
+          + (FIELD_METATILE(leader->z.fixed) << 7);
     ground += index;
     upper  += index;
     if (((ground->attributeB & MAP_METATILE_FLOWING_SAND)
@@ -1067,8 +1067,8 @@ void scAnkohlRuinsDrawSand(void)
                 screenY        &= 255;
                 sprite->oam[0]  = 0;
                 sprite->oam[1]  = screenY | OBJ_X(screenX) | OBJ_SIZE_16X16
-                                | OBJ_MODE(OBJ_MODE_WINDOW);
-                sprite->oam[2]  = tile | OBJ_PRIORITY(1);
+                               | OBJ_MODE(OBJ_MODE_WINDOW);
+                sprite->oam[2] = tile | OBJ_PRIORITY(1);
                 syOAMAddSpriteAtDepthClamped(sprite->oam, OAM_DEPTH_FRONT);
             }
             sprite++;
@@ -1230,7 +1230,7 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
         state->level += AnkohlRuinsSandStep;
         metatiles     = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
         metatiles    += leader->x.fixed / toFIXED(16)
-                      + ((leader->z.fixed / toFIXED(16)) << 7);
+                   + ((leader->z.fixed / toFIXED(16)) << 7);
         if (metatiles->collisionCode == METATILE_BEHAVIOR_SAND)
         {
             leader->y.fixed      += AnkohlRuinsSandStep;
@@ -1334,7 +1334,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
         state->level += AnkohlRuinsSandStep;
         metatiles     = map->layers[MAPGRID_LAYER_OVERHEAD].metatiles;
         metatiles    += leader->x.fixed / toFIXED(16)
-                      + ((leader->z.fixed / toFIXED(16)) << 7);
+                   + ((leader->z.fixed / toFIXED(16)) << 7);
         if (metatiles->collisionCode == METATILE_BEHAVIOR_SAND)
         {
             leader->y.fixed      += AnkohlRuinsSandStep;

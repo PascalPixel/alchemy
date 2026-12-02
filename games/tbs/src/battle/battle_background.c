@@ -4,7 +4,7 @@
 #include "battle_internal.h"
 
 // The value Select picks in the debug value editor.
-#define DEBUG_VALUE_SELECT WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 399, 480)
+#define DEBUG_VALUE_SELECT      WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 399, 480)
 // The debug value editor's step for up and down; left and right step by one.
 #define DEBUG_VALUE_COARSE_STEP 100
 
@@ -260,19 +260,19 @@ void btCameraSetRange(
     // The affine parameters: a plain zoom, the reference point moved so the
     // centre stays put and the picture's top row is the first line below the
     // plane's hidden lines.
-    line          = scanlines->lines[scanlines->page ^ 1];
-    ratio         = syDivFX(scale, toFIXED(1));
-    step          = ratio >> 8;
-    affine        = &scanlines->affine;
-    affine->pa    = step;
-    affine->pb    = 0;
-    affine->pc    = 0;
-    affine->pd    = step;
-    x             = syMulFX(ratio, syMulFX(centerX, scale - toFIXED(1)));
-    y             = syMulFX(ratio, syMulFX(centerY, scale - toFIXED(1)));
-    affine->x     = ((x + toFIXED(0.5) - 1) >> 8) + offsetX + panX;
-    y             = ((y + toFIXED(0.5) - 1) >> 8) + offsetY
-                  - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
+    line       = scanlines->lines[scanlines->page ^ 1];
+    ratio      = syDivFX(scale, toFIXED(1));
+    step       = ratio >> 8;
+    affine     = &scanlines->affine;
+    affine->pa = step;
+    affine->pb = 0;
+    affine->pc = 0;
+    affine->pd = step;
+    x          = syMulFX(ratio, syMulFX(centerX, scale - toFIXED(1)));
+    y          = syMulFX(ratio, syMulFX(centerY, scale - toFIXED(1)));
+    affine->x  = ((x + toFIXED(0.5) - 1) >> 8) + offsetX + panX;
+    y          = ((y + toFIXED(0.5) - 1) >> 8) + offsetY
+      - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
     affine->y     = y;
 
     // The first line that reaches the picture's lower half at this zoom.
@@ -280,7 +280,7 @@ void btCameraSetRange(
                                        (BACKGROUND_UPPER_HALF_LINES << 8) - y))
                   + 1;
 
-    scanline      = 0;
+    scanline = 0;
     if (!gmFlagGetStub(FLAG_CHOOSING_COMMANDS))
     {
         for (; scanline < BACKGROUND_PLANE_HIDDEN_LINES; scanline++)

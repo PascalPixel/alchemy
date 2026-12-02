@@ -1324,11 +1324,11 @@ void fdLuckyWheelsUpdate(void)
 
         for (line = 0; line != LUCKY_WHEELS_PAYLINES; line++)
         {
-            Sint32 symbolY  = line * LUCKY_WHEELS_SYMBOL_HEIGHT
-                            + reel->pos % LUCKY_WHEELS_SYMBOL_HEIGHT;
-            Sint32 index    = state->spriteCount;
+            Sint32 symbolY = line * LUCKY_WHEELS_SYMBOL_HEIGHT
+                           + reel->pos % LUCKY_WHEELS_SYMBOL_HEIGHT;
+            Sint32 index  = state->spriteCount;
 
-            symbolY        += 4;
+            symbolY      += 4;
             state->oam[index].attr01 =
                 symbolY | OBJ_X(i * 32 + 40) | OBJ_SIZE_32X16 | OBJ_256_COLORS;
             state->oam[state->spriteCount].attr2 =
@@ -1575,7 +1575,7 @@ void fdLuckyWheelsRun(void)
         syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, LUCKY_WHEELS_CANVAS_SIZE);
     reelEffectState = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
     state           = syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP,
-                                              sizeof(LUCKY_WHEELS_STATE));
+                                    sizeof(LUCKY_WHEELS_STATE));
     tiles           = RamMapMetatileBuffer;
     save            = (REEL_SAVE *)PartyDjinnRecovery;
     syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
@@ -1667,26 +1667,26 @@ void fdLuckyWheelsRun(void)
     BgScrollWork[2].x = 0;
     BgScrollWork[2].y = 0;
     REG_WININ         = WININ_WIN0_BG0 | WININ_WIN0_BG1 | WININ_WIN0_BG2
-                      | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
-                      | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
-                      | WININ_WIN1_CLR;
-    REG_WINOUT        = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
-                      | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
-                      | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_CLR;
-    REG_BLDCNT        = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    REG_BLDALPHA      = BLEND_ALPHA(16, 16);
-    REG_BG1HOFS       = 0;
-    REG_BG2HOFS       = 0;
-    REG_BG1VOFS       = -DISPLAY_HEIGHT;
-    REG_BG2VOFS       = -DISPLAY_HEIGHT;
+              | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
+              | WININ_WIN1_BG1 | WININ_WIN1_BG2 | WININ_WIN1_OBJ
+              | WININ_WIN1_CLR;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
+               | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
+               | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_CLR;
+    REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+    REG_BLDALPHA = BLEND_ALPHA(16, 16);
+    REG_BG1HOFS  = 0;
+    REG_BG2HOFS  = 0;
+    REG_BG1VOFS  = -DISPLAY_HEIGHT;
+    REG_BG2VOFS  = -DISPLAY_HEIGHT;
     // DEAD: a window round the opening, replaced at once by the whole screen;
     // the ROM keeps both stores.
-    REG_WIN0H         = WIN_RANGE(40, 200);
-    REG_WIN0V         = WIN_RANGE(24, 120);
-    REG_WIN0H         = WIN_RANGE(0, DISPLAY_WIDTH);
-    REG_WIN0V         = WIN_RANGE(0, DISPLAY_HEIGHT);
-    REG_WIN1H         = WIN_RANGE(0, DISPLAY_WIDTH);
-    REG_WIN1V         = WIN_RANGE(0, DISPLAY_HEIGHT);
+    REG_WIN0H    = WIN_RANGE(40, 200);
+    REG_WIN0V    = WIN_RANGE(24, 120);
+    REG_WIN0H    = WIN_RANGE(0, DISPLAY_WIDTH);
+    REG_WIN0V    = WIN_RANGE(0, DISPLAY_HEIGHT);
+    REG_WIN1H    = WIN_RANGE(0, DISPLAY_WIDTH);
+    REG_WIN1V    = WIN_RANGE(0, DISPLAY_HEIGHT);
 
     {
         Uint16 *bgShade        = reelEffectState->bgShade;

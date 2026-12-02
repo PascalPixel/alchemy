@@ -267,8 +267,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
     syWordsCopyEntry((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
     sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
-    REG_BLDCNT    = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                  | BLDCNT_TGT2_ALL;
+    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
+               | BLDCNT_TGT2_ALL;
     REG_BLDALPHA  = EFFECT_BLEND_ADD;
     coneProjected = state->sheet + METEOR_BLOW_CONE_PROJECTED;
     coneCorners   = state->sheet + METEOR_BLOW_CONE_CORNERS;
@@ -326,7 +326,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         {
             Sint32 latitude = (star & (METEOR_BLOW_STAR_COUNT - 1))
                             * (TRIG_TURN / 2) / METEOR_BLOW_STAR_COUNT;
-            Sint32 radius   = METEOR_BLOW_SKY_RADIUS;
+            Sint32 radius = METEOR_BLOW_SKY_RADIUS;
             Sint32 longitude;
 
             current->y = sySin(latitude) * radius;
@@ -646,11 +646,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BG2CNT   = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
     REG_WININ    = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
-                 | WININ_WIN1_BG2 | WININ_WIN1_CLR;
-    REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0
-                 | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2;
-    REG_WIN0V    = WIN_RANGE(16, 124);
-    REG_WIN1V    = WIN_RANGE(0, 136);
+              | WININ_WIN1_BG2 | WININ_WIN1_CLR;
+    REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_BG0
+               | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG2;
+    REG_WIN0V = WIN_RANGE(16, 124);
+    REG_WIN1V = WIN_RANGE(0, 136);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     blit[0] = RamHeapSlots->ramCode;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);

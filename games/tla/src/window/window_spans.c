@@ -71,7 +71,7 @@ Uint16 *mnScanlineWindowBuildSpans(Uint16 *scanlineBounds, Uint16 *tilemap)
                     // in every edition's window tiles and no code draws it; a
                     // tilemap that places it at a window's side would say why
                     // it counts as one.
-                    case WINDOW_TILE(7)         :
+                    case WINDOW_TILE(7):
                     case WINDOW_TILE_BORDER_LEFT:
                     case WINDOW_TILE_BORDER_LEFT_TEE:
                         left        = tileColumn * 8;
@@ -97,7 +97,7 @@ Uint16 *mnScanlineWindowBuildSpans(Uint16 *scanlineBounds, Uint16 *tilemap)
                         topRight    = right;
                         bottomRight = tileColumn * 8 + 7;
                         break;
-                    case WINDOW_TILE(7)          :
+                    case WINDOW_TILE(7):
                     case WINDOW_TILE_BORDER_RIGHT:
                     case WINDOW_TILE_BORDER_RIGHT_TEE:
                         bottomRight = tileColumn * 8 + 8;

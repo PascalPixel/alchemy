@@ -1100,9 +1100,9 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         {
                             continue;
                         }
-                        size  = (tick - start) * SeracRingGrowth[i]
-                                  * SERAC_RING_GROWTH
-                              + SERAC_RING_START_SCALE;
+                        size = (tick - start) * SeracRingGrowth[i]
+                                 * SERAC_RING_GROWTH
+                             + SERAC_RING_START_SCALE;
                         shade = (start - tick) * 8 + 56;
                         if (shade > 0)
                         {

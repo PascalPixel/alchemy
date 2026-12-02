@@ -95,113 +95,113 @@
 #define GASP_SWIRL_SCALE                 (toFIXED(375) / 512)
 // The swirl grows to its full scale over its first 32 ticks, and shrinks away
 // twice as fast.
-#define GASP_SWIRL_GROWTH             (GASP_SWIRL_SCALE / GASP_SWIRL_GROW_TICKS)
-#define GASP_SWIRL_SHRINK             (GASP_SWIRL_SCALE / 16)
-#define GASP_SWIRL_GROW_TICKS         32
+#define GASP_SWIRL_GROWTH                (GASP_SWIRL_SCALE / GASP_SWIRL_GROW_TICKS)
+#define GASP_SWIRL_SHRINK                (GASP_SWIRL_SCALE / 16)
+#define GASP_SWIRL_GROW_TICKS            32
 // The swirl shrinks from GASP_SWIRL_SHRINK_TICK for Reflux and Counter-rush,
 // and from GASP_COUNTER_SHRINK_TICK for Djinn Counter. Reflux's Djinni circles
 // until GASP_REFLUX_SET_TICK, when it goes and the Djinni's sound plays.
-#define GASP_SWIRL_SHRINK_TICK        60
-#define GASP_COUNTER_SHRINK_TICK      40
-#define GASP_REFLUX_SET_TICK          62
+#define GASP_SWIRL_SHRINK_TICK           60
+#define GASP_COUNTER_SHRINK_TICK         40
+#define GASP_REFLUX_SET_TICK             62
 // Djinn Counter: from GASP_COUNTER_STREAK_TICK the Djinni streaks to the
 // target, a step of GaspFamilyStreakSteps a tick up to the last of its
 // GASP_COUNTER_STREAK_STAGES, and the blow lands at GASP_COUNTER_BLOW_TICK.
-#define GASP_COUNTER_STREAK_TICK      32
-#define GASP_COUNTER_STREAK_STAGES    8
-#define GASP_COUNTER_BLOW_TICK        38
+#define GASP_COUNTER_STREAK_TICK         32
+#define GASP_COUNTER_STREAK_STAGES       8
+#define GASP_COUNTER_BLOW_TICK           38
 
 // Shine: the Djinni glides a GASP_SHINE_GLIDE-th of the way to over the user a
 // tick, then falls onto the target a GASP_SHINE_FALL-th of the way more each
 // tick, turning rays of light about it. Each ray's texture scrolls two texels a
 // tick, seven behind the last ray's, within the 32 texels its mesh spans.
-#define GASP_SHINE_GLIDE              40
-#define GASP_SHINE_FALL               32
-#define GASP_SHINE_RAYS               8
-#define GASP_SHINE_RAY_TICKS          32
-#define GASP_SHINE_RAY_SCROLL_MASK    0x1f
+#define GASP_SHINE_GLIDE                 40
+#define GASP_SHINE_FALL                  32
+#define GASP_SHINE_RAYS                  8
+#define GASP_SHINE_RAY_TICKS             32
+#define GASP_SHINE_RAY_SCROLL_MASK       0x1f
 // Shine's fall starts at GASP_SHINE_FALL_TICK and it strikes at
 // GASP_SHINE_STRIKE_TICK, where three rings flare, each GASP_SHINE_RING_STEP
 // ticks after the last.
-#define GASP_SHINE_FALL_TICK          48
-#define GASP_SHINE_STRIKE_TICK        55
-#define GASP_SHINE_RING_STEP          4
+#define GASP_SHINE_FALL_TICK             48
+#define GASP_SHINE_STRIKE_TICK           55
+#define GASP_SHINE_RING_STEP             4
 
 // Lull: a ring of music notes, leaning back GASP_LULL_TILT (about 100 degrees)
 // and righting itself a 1024th of a turn a tick, turning about 2 degrees a
 // tick, fades after GASP_LULL_RING_TICKS.
-#define GASP_LULL_NOTES               12
-#define GASP_LULL_RING_TICKS          64
-#define GASP_LULL_TILT                18288
+#define GASP_LULL_NOTES                  12
+#define GASP_LULL_RING_TICKS             64
+#define GASP_LULL_TILT                   18288
 
 // Mold: the Djinni's sprite shrinks GASP_MOLD_SHRINK a tick (about 7 percent of
 // its size); for its first GASP_MOLD_SLOW_FADE_TICKS the canvas keeps three
 // quarters of each pixel, then half.
-#define GASP_MOLD_SHRINK              4592
-#define GASP_MOLD_SLOW_FADE_TICKS     24
+#define GASP_MOLD_SHRINK                 4592
+#define GASP_MOLD_SLOW_FADE_TICKS        24
 // Mold's sprite shrinks from GASP_MOLD_SHRINK_TICK; the sound plays at
 // GASP_MOLD_SOUND_TICK and the target flashes white at GASP_MOLD_TINT_TICK.
-#define GASP_MOLD_SHRINK_TICK         16
-#define GASP_MOLD_SHRINK_TICKS        64
-#define GASP_MOLD_SOUND_TICK          14
-#define GASP_MOLD_TINT_TICK           24
+#define GASP_MOLD_SHRINK_TICK            16
+#define GASP_MOLD_SHRINK_TICKS           64
+#define GASP_MOLD_SOUND_TICK             14
+#define GASP_MOLD_TINT_TICK              24
 
 // Emu: puffs of dust trail the bird, one each two ticks for its first ten; the
 // blow scatters motes, each at least GASP_EMU_MOTE_SPEED_MIN fast.
-#define GASP_EMU_PUFFS                32
-#define GASP_EMU_MOTES                256
-#define GASP_EMU_MOTE_SPEED_MIN       64
+#define GASP_EMU_PUFFS                   32
+#define GASP_EMU_MOTES                   256
+#define GASP_EMU_MOTE_SPEED_MIN          64
 // The user reaches the target and strikes at GASP_EMU_BLOW_TICK; the ring of
 // fire fades from GASP_EMU_FADE_TICK.
-#define GASP_EMU_BLOW_TICK            10
-#define GASP_EMU_FADE_TICK            16
+#define GASP_EMU_BLOW_TICK               10
+#define GASP_EMU_FADE_TICK               16
 
 // Beat Dance and Clarion Cry: the notes that fly from their unit, one every two
 // ticks, each for GASP_NOTE_TICKS before it fades, at least GASP_NOTE_SPEED_MIN
 // fast.
-#define GASP_NOTE_SEEDS               32
-#define GASP_NOTES                    12
-#define GASP_NOTE_TICKS               24
-#define GASP_NOTE_SPEED_MIN           128
+#define GASP_NOTE_SEEDS                  32
+#define GASP_NOTES                       12
+#define GASP_NOTE_TICKS                  24
+#define GASP_NOTE_SPEED_MIN              128
 
 // Call Dullahan: the sparks his bolt scatters, each at least
 // GASP_DULLAHAN_SPARK_SPEED_MIN fast, and the first of them drawn; each bolt
 // flies out GASP_DULLAHAN_REACH steps, turning GASP_DULLAHAN_SWING (about 265
 // degrees) as it goes.
-#define GASP_DULLAHAN_SPARKS          128
-#define GASP_DULLAHAN_SPARKS_DRAWN    64
-#define GASP_DULLAHAN_SPARK_SPEED_MIN 32
-#define GASP_DULLAHAN_REACH           80
-#define GASP_DULLAHAN_SWING           48152
+#define GASP_DULLAHAN_SPARKS             128
+#define GASP_DULLAHAN_SPARKS_DRAWN       64
+#define GASP_DULLAHAN_SPARK_SPEED_MIN    32
+#define GASP_DULLAHAN_REACH              80
+#define GASP_DULLAHAN_SWING              48152
 // The user's leap is held until GASP_DULLAHAN_LEAP_TICK. A bolt grows at the
 // user over the first GASP_DULLAHAN_GROW_TICKS; from GASP_DULLAHAN_SWING_TICK,
 // with a second sound, the four swing out, each a little behind the last; the
 // target is struck at GASP_DULLAHAN_STRIKE_TICK and the sparks burst at
 // GASP_DULLAHAN_SPARKS_TICK; from GASP_DULLAHAN_SHRINK_TICK the bolts narrow
 // away.
-#define GASP_DULLAHAN_LEAP_TICK       14
-#define GASP_DULLAHAN_GROW_TICKS      24
-#define GASP_DULLAHAN_SWING_TICK      22
-#define GASP_DULLAHAN_STRIKE_TICK     26
-#define GASP_DULLAHAN_SPARKS_TICK     28
-#define GASP_DULLAHAN_SHRINK_TICK     32
+#define GASP_DULLAHAN_LEAP_TICK          14
+#define GASP_DULLAHAN_GROW_TICKS         24
+#define GASP_DULLAHAN_SWING_TICK         22
+#define GASP_DULLAHAN_STRIKE_TICK        26
+#define GASP_DULLAHAN_SPARKS_TICK        28
+#define GASP_DULLAHAN_SHRINK_TICK        32
 
 // Cage: its GASP_CAGE_RINGS rings lean, the first GASP_CAGE_TILT (about 22
 // degrees) and each next a further eighth of a turn, and close on the target
 // from GASP_CAGE_CLOSE_TICK, each two ticks after the last; the battle shows
 // the damage at GASP_CAGE_DAMAGE_TICK.
-#define GASP_CAGE_RINGS               8
-#define GASP_CAGE_TILT                4000
-#define GASP_CAGE_CLOSE_TICK          16
-#define GASP_CAGE_DAMAGE_TICK         26
+#define GASP_CAGE_RINGS                  8
+#define GASP_CAGE_TILT                   4000
+#define GASP_CAGE_CLOSE_TICK             16
+#define GASP_CAGE_DAMAGE_TICK            26
 
 // Element Swap: a mote's distance from the user is kept in sixteenths of a
 // pixel, GASP_SWAP_MOTE_SHIFT bits of fraction.
-#define GASP_SWAP_MOTE_SHIFT          4
+#define GASP_SWAP_MOTE_SHIFT             4
 
 // Psy Boost: each of its two rings shrinks onto the user over
 // GASP_PSY_BOOST_RING_TICKS.
-#define GASP_PSY_BOOST_RING_TICKS     16
+#define GASP_PSY_BOOST_RING_TICKS        16
 
 // Element Swap and Psy Boost: a ring shrinks onto the user over
 // GASP_SWAP_RING_TICKS (Element Swap's motes close in over the same), a glow
@@ -209,21 +209,21 @@
 // white at GASP_GLOW_TINT_TICK, and the battle shows the effect at
 // GASP_GLOW_DAMAGE_TICK. Element Swap's colours step towards each Djinni's for
 // GASP_SWAP_COLOR_TICKS from GASP_SWAP_COLORS_START.
-#define GASP_SWAP_RING_TICKS          16
-#define GASP_GLOW_START               12
-#define GASP_GLOW_TICKS               32
-#define GASP_GLOW_TINT_TICK           16
-#define GASP_GLOW_DAMAGE_TICK         28
-#define GASP_SWAP_COLORS_START        8
-#define GASP_SWAP_COLOR_TICKS         8
+#define GASP_SWAP_RING_TICKS             16
+#define GASP_GLOW_START                  12
+#define GASP_GLOW_TICKS                  32
+#define GASP_GLOW_TINT_TICK              16
+#define GASP_GLOW_DAMAGE_TICK            28
+#define GASP_SWAP_COLORS_START           8
+#define GASP_SWAP_COLOR_TICKS            8
 
 // The unused mode: the colours brighten from GASP_UNUSED_BRIGHTEN_TICK, twice
 // as fast from GASP_UNUSED_FAST_TICK.
-#define GASP_UNUSED_BRIGHTEN_TICK     32
-#define GASP_UNUSED_FAST_TICK         41
+#define GASP_UNUSED_BRIGHTEN_TICK        32
+#define GASP_UNUSED_FAST_TICK            41
 
 // Demon Eye: the targets flash at GASP_DEMON_EYE_FLASH_TICK.
-#define GASP_DEMON_EYE_FLASH_TICK     8
+#define GASP_DEMON_EYE_FLASH_TICK        8
 
 // The shared body of sixteen abilities' effects, named for the first; the
 // wrappers in battle_effect_rime.c pick a GASP_MODE: Gasp, Reflux, Djinn
@@ -267,7 +267,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             RESOURCE_BURNING_SKULL_SHEET, state->sheet, 0, 0);
         REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(7);
-        ticks      = GASP_TICKS;
+        ticks = GASP_TICKS;
     }
     else if (mode == GASP_MODE_UNUSED)
     {
@@ -443,7 +443,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                      64);
         REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(7);
-        ticks      = GASP_DEMON_EYE_TICKS;
+        ticks = GASP_DEMON_EYE_TICKS;
     }
     else if (mode == GASP_MODE_EMU)
     {
@@ -752,10 +752,10 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32 x =
                         (FIXEDtoINT(sySin(mote->z) * mote->velocityZ / 2))
                         + target.x / 2;
-                    Sint32 y  = (FIXEDtoINT(syCos(mote->z) * mote->velocityZ))
-                              + target.y;
+                    Sint32 y = (FIXEDtoINT(syCos(mote->z) * mote->velocityZ))
+                             + target.y;
 
-                    mote->z  += 512;
+                    mote->z         += 512;
                     mote->velocityZ -= 4;
                     if (mote->velocityZ > 0)
                         EFFECT_DRAW_MOTE(draw[0], canvas, sprites, x, y, size);
@@ -1218,7 +1218,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // FAKEMATCH(temporary): the puff's address summed by hand; as
                 // &state->particles[twice].
                 puff            = (void *)(twice * sizeof(PARTICLE)
-                                           + (Sint32)state->particles);
+                                + (Sint32)state->particles);
                 puff->x         = toFIXED(from.x / 2);
                 puff->y         = INTtoFIXED(from.y + 8);
                 speed           = ((syRandom() & mask) + 256) << 8;
@@ -1756,12 +1756,12 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     for (j = 0; j != 3; j++)
                     {
-                        Sint32 x    = (FIXEDtoINT(sySin(mote->y) * mote->x)
-                                       >> (GASP_SWAP_MOTE_SHIFT + 1))
-                                    + pos.x / 2;
-                        Sint32 y    = (FIXEDtoINT(mote->x * syCos(mote->y))
-                                       >> GASP_SWAP_MOTE_SHIFT)
-                                    + 60;
+                        Sint32 x = (FIXEDtoINT(sySin(mote->y) * mote->x)
+                                    >> (GASP_SWAP_MOTE_SHIFT + 1))
+                                 + pos.x / 2;
+                        Sint32 y = (FIXEDtoINT(mote->x * syCos(mote->y))
+                                    >> GASP_SWAP_MOTE_SHIFT)
+                                 + 60;
                         Sint32 size = 4;
 
                         EFFECT_DRAW_MOTE(draw[0], canvas, sprites, x, y, size);

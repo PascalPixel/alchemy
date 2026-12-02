@@ -15,7 +15,7 @@
 
 // The size of a kept set of colours: the palette fade's background and sprite
 // colours.
-#define KOLIMA_PALETTE_WORDS (2 * PALETTE_FADE_BG_COLORS * sizeof(Uint16) / 4)
+#define KOLIMA_PALETTE_WORDS           (2 * PALETTE_FADE_BG_COLORS * sizeof(Uint16) / 4)
 
 // The healthy colours, kept by scKolimaPaletteSaveHealthy; each scene defines
 // the 1792 bytes.

@@ -356,7 +356,7 @@ static void scTretTreeBranchUpdateBg3ScrollSplit(void)
 {
     MAP_GRID_LAYER_SCROLL *layer = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])
                                         ->layers[MAPGRID_LAYER_GROUND];
-    Sint32                 horizontalOffset;
+    Sint32 horizontalOffset;
 
     SplitLine          = BG3_SPLIT_Y - (Sint16)(FIXEDtoINT(layer->y));
     HofsAtOrAfterSplit = horizontalOffset = (Sint16)(FIXEDtoINT(layer->x));

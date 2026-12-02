@@ -252,7 +252,7 @@ static Sint32 scXianStopCarrierBeforeLeader(ACTOR *actor,
     if (fdActorDistance(target, actor) < distanceLimit || alwaysStop != 0)
     {
         Uint16 angle           = syAtan(target->z.fixed - actor->z.fixed,
-                                        target->x.fixed - actor->x.fixed);
+                              target->x.fixed - actor->x.fixed);
         Sint32 previousHeading = FACING_SIXTEENTH(angle - FACING_STEP);
         Sint32 nextHeading     = FACING_SIXTEENTH(angle + FACING_STEP);
         Sint32 targetHeading   = FACING_SIXTEENTH(angle);

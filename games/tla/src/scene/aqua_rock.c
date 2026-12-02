@@ -127,18 +127,18 @@ enum
 // The slopes (AquaRockSlopesPlacements).
 typedef enum AQUA_ROCK_SLOPES_ACTOR_ID
 {
-    ACTOR_FIRST_MOAI        = ACTOR_FIRST_PLACED,   // The slopes' sixteen moai:
+    ACTOR_FIRST_MOAI          = ACTOR_FIRST_PLACED, // The slopes' sixteen moai:
                                                     // four red ones, the first
                                                     // two at the top, then the
                                                     // dry one, two green ones
                                                     // and nine green ones lower
                                                     // down that share one
                                                     // sprite.
-    ACTOR_DRY_MOAI          = ACTOR_FIRST_MOAI + 4, // The grey moai Douse
-                                                    // fills, so that it pours a
-                                                    // stream
-                                                    // (scAquaRockDouseDryMoai).
-    ACTOR_FIRST_BOTTOM_MOAI = ACTOR_FIRST_MOAI + 7,
+    ACTOR_DRY_MOAI            = ACTOR_FIRST_MOAI + 4, // The grey moai Douse
+                                           // fills, so that it pours a
+                                           // stream
+                                           // (scAquaRockDouseDryMoai).
+    ACTOR_FIRST_BOTTOM_MOAI   = ACTOR_FIRST_MOAI + 7,
     ACTOR_FIRST_GUARDIAN_MOAI = ACTOR_FIRST_MOAI + 9, // The five guardian moai
                                                       // that stand in the way
                                                       // in, until they step

@@ -561,13 +561,13 @@ void scStaffCreditShowBeacon(Sint32 stage)
         }
         if (stage != BEACON_BEAMS_MEET)
         {
-            Uint16 *alpha       = &StaffCreditBlendLevel;
-            Uint32  scrollTicks = tick - 32;
+            Uint16 *alpha         = &StaffCreditBlendLevel;
+            Uint32  scrollTicks   = tick - 32;
 
             // DEAD: the fade-in's level, at once overwritten with full
             // strength; the ROM keeps the table read and its store.
-            *alpha              = tick <= 6 ? StaffCreditGlowFadeIn[tick % 6]
-                                            : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
+            *alpha                = tick <= 6 ? StaffCreditGlowFadeIn[tick % 6]
+                                              : BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
             StaffCreditBlendLevel = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
             // From tick 65 the glow brightens to white a step every other tick;
             // its blend steadies at tick 138, and from tick 141 it darkens
@@ -976,9 +976,9 @@ UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
     for (i = 0; i < 2; i++)
     {
         child   = (scFieldActorCreate(SPRITE_GOLDEN_RINGS,
-                                      parent->x.fixed,
-                                      parent->y.fixed,
-                                      parent->z.fixed));
+                                    parent->x.fixed,
+                                    parent->y.fixed,
+                                    parent->z.fixed));
         pair[i] = child;
         if (child != NULL)
         {

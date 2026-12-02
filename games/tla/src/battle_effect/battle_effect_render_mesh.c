@@ -201,9 +201,9 @@ typedef struct MESH_POLYGON
     {                                                                          \
         width = DIFF_ABS(syMulFX(dxB, ax[4] - ax[1]) - (ax[3] - ax[0]));       \
         dudx  = syDivFX(width,                                                 \
-                        syMulFX(duB, ax[4] - ax[1]) - (uv[1][0] - uv[0][0]));  \
+                       syMulFX(duB, ax[4] - ax[1]) - (uv[1][0] - uv[0][0]));  \
         dvdx  = syDivFX(width,                                                 \
-                        syMulFX(dvB, ax[4] - ax[1]) - (uv[1][1] - uv[0][1]));  \
+                       syMulFX(dvB, ax[4] - ax[1]) - (uv[1][1] - uv[0][1]));  \
     }
 
 // Unused: nothing calls it. Transforms vertexCount vertices (16.16 x, y, z in

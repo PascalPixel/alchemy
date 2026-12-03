@@ -29,7 +29,8 @@
 @ Line 160, b.n chk_adr_r2, jumps to another function: alchemy-gcc and old_agbcc print b only to
 @ a label of the function itself, and have no Thumb sibling call.
 @ Why ply_goto is assembly:
-@ Not shown to be assembly; C still to be written.
+@ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it, and ply_patt and ply_rept branch
+@ into it, ply_rept into the middle of its body.
 @ Why ply_patt is assembly:
 @ Line 197, b.n ply_goto, jumps to another function: alchemy-gcc and old_agbcc print b only to a
 @ label of the function itself, and have no Thumb sibling call.
@@ -53,7 +54,8 @@
 @ Why TrackStop is assembly:
 @ Line 789, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
-@ Not shown to be assembly; C still to be written.
+@ It takes the channel in r4 and the track in r5, outside the calling convention, as pret's
+@ m4a_1.s has it.
 @ Why ply_note is assembly:
 @ Line 898, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:

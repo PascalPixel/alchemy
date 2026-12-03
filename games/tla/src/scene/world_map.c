@@ -872,7 +872,8 @@ void scWorldMapPickUpGoldenBoots(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    // FAKEMATCH(wrapper): the pick-up called through Value3.
+    // The pick-up called through Value3, as the scenes call their script
+    // commands.
     if (Value3(fdScriptPickUpItem, ACTOR_GOLDEN_BOOTS, ITEM_GOLDEN_BOOTS, -1)
         == 0)
         fdScriptClearFlag(FLAG_GOLDEN_BOOTS_ON_MAP);

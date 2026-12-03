@@ -3,8 +3,8 @@
 @ Line 21, beq.n, reads the flags of lsrs r3, r1, #22 (line 20): alchemy-gcc and old_agbcc
 @ print a cmp or cmn right before each conditional branch.
 @ Why slHeapRelease is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: slHeapSlotRelease also loads its
-@ pool word, .L_heap_heads, reaching over its own bx lr.
+@ It shares its pool word with slHeapSlotRelease, which loads .L_heap_heads from past its own
+@ bx lr: C gives each function its own literal pool.
 @ The two zero bytes before slHeapRelease are this file's own fill: its .balign 4, 0 word-aligns
 @ slHeapRelease after the 22-byte slHeapSlotRelease.
 .syntax unified

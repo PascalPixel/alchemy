@@ -3,17 +3,17 @@
 @ In ROM, the C library's divides (`__divsi3` to `__umodsi3`) are Thumb stubs into them, each
 @ ldr r3, bx r3 and its target word (IwramEntry).
 @ Why slIWRAMSignedDivide is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core,
-@ branches by bcc on the carry of lsrs and returns by bx ip.
+@ Line 47, bcc, reads the carry of lsrs r0, ip, #32 (line 46): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 @ Why slIWRAMSignedRemainder is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core and
-@ reads its r1 result.
+@ Line 57, movs r2, r1: GCC 2.95.2 copies and tests as subs r2, r1, #0 (*movsi_compare0) and
+@ prints movs only with a shift, dropped by shift_op only for a shift of 0, which never reaches it.
 @ Why slIWRAMUnsignedRemainder is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it reads the divide's r1 result
-@ and returns by bx ip.
+@ Line 74, bx ip, after mov r0, r1 (line 73): GCC 2.95.2 prints bx only after mov lr, pc in a call,
+@ or in a return on lr or a popped ip.
 @ Why slIWRAMUnsignedDivide is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its callers enter .L_divide_core
-@ partway through it.
+@ Line 97, bxcc, reads the carry of rsbs r3, r2, r1 (line 96): GCC 2.95.2 sets flags from a subtract
+@ of registers into a register only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 @ Why __divsi3 to __umodsi3 are assembly:
 @ Line 114, bx r3, after ldr r3 of a pool word: alchemy-gcc and old_agbcc print Thumb bx only in an
 @ epilogue, on the return address in lr or a popped register, and jump through a register by mov pc.

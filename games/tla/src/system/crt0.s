@@ -17,7 +17,7 @@ slEntry:
 	msr	CPSR_fc, r0
 	ldr	sp, .L_sys_stack
 	ldr	r1, .L_irq_handler_ptr
-	add	r0, pc, #0x26c		@ IwramResidentRom (ROM copy of IrqHandler)
+	add	r0, pc, #0x26c		@ IwramResidentRom (slIWRAMIRQMain in ROM)
 	str	r0, [r1]
 	ldr	r1, .L_sl_init
 	mov	lr, pc

@@ -743,8 +743,6 @@ void slSerialTestDelay(void)
 {
 }
 
-extern Uint8 MapGridMetatileBuffer[];
-
 // The link test's block: LINK_TEST_TILES tiles' worth of bytes, shown from tile
 // LINK_TEST_TILE of character block 0.
 #define LINK_TEST_BYTES         640

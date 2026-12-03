@@ -1,14 +1,16 @@
 @ Why SoundMainRAM is assembly:
-@ Line 21, add r1, pc, #4: alchemy-gcc and old_agbcc print no Thumb adr. The ARM code its bx r1
-@ enters (lines 25-46) is not shown to be assembly; C still to be written.
+@ Line 23, add r1, pc, #4: alchemy-gcc and old_agbcc print no Thumb adr. In its ARM part, line 48,
+@ bx r0, after add r0, pc, #47 (line 47): GCC 2.95.2 prints bx only after mov lr, pc in a call,
+@ or in a return on lr or a popped ip.
 @ Why the code from .Lclear is assembly:
-@ Line 101, tst r0, r6: neither alchemy-gcc nor old_agbcc prints Thumb tst. In its ARM part,
-@ line 342, ldrsbne r0, [r3, r9]!: GCC 2.95.2 has no ldrsb with register writeback.
+@ Line 103, tst r0, r6: neither alchemy-gcc nor old_agbcc prints Thumb tst. In its ARM part,
+@ line 344, ldrsbne r0, [r3, r9]!: GCC 2.95.2 has no ldrsb with register writeback.
 @ Why .Lnext_channel is assembly:
-@ Line 374, pop {r0, r1, r2, r3, r4, r5, r6, r7}: alchemy-gcc and old_agbcc never pop r0-r2 with
+@ Line 376, pop {r0, r1, r2, r3, r4, r5, r6, r7}: alchemy-gcc and old_agbcc never pop r0-r2 with
 @ r4-r7.
 @ Why MixerCallViaR3 is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 385, bx r3, MixerCallViaR3's first instruction, sits two bytes past a word boundary:
+@ alchemy-gcc and old_agbcc align functions to 4.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb

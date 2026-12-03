@@ -1,8 +1,9 @@
+@ The sine and cosine, in Thumb in ROM (`slSin`, `slCos`), and their quarter-turn table.
 @ Why slSin is assembly:
-@ Line 41, adr r3, TrigSineTable (add r3, pc, #12): alchemy-gcc's adr is ARM-only; old_agbcc has
-@ none. .L_sin_on_axis is part of it.
+@ Line 42, adr r3, TrigSineTable (add r3, pc, #12): alchemy-gcc and old_agbcc print no Thumb adr.
+@ .L_sin_on_axis is part of it.
 @ Why slCos is assembly:
-@ Line 26, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
+@ Line 27, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
 @ function with a return, a noreturn one too.
 .syntax unified
 .text

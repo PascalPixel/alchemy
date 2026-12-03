@@ -1,12 +1,12 @@
-@ The byte LZ decoder, copied to RAM to run. ResourceDecodeByteLz's return pops the r1 saved at
+@ The byte LZ decoder, copied to RAM to run. slDecompressByteLZArm's return pops the r1 saved at
 @ entry into r0.
 @ Its Thumb entry is arm_entry's bx pc (stub.inc); the reason below is for the ARM body.
-@ Why ResourceDecodeByteLzCode is assembly:
+@ Why slDecompressByteLZArmCode is assembly:
 @ Line 64, add pc, pc, ip, lsl #3: GCC 2.95.2 adds into pc only for -fpic.
 	.include "games/tla/src/system/stub.inc"
 
 	.section .text,"ax",%progbits
-	arm_entry ResourceDecodeByteLzCode, ResourceDecodeByteLz
+	arm_entry slDecompressByteLZArmCode, slDecompressByteLZArm
 	push	{r1, r5, r6, r7, lr}
 .Lbyte_flags:
 	ldrb	lr, [r0], #1
@@ -97,5 +97,5 @@
 	pop	{r0, r5, r6, r7, ip}
 	sub	r0, r1, r0
 	bx	ip
-	.global ResourceDecodeByteLzCodeSize
-	.set ResourceDecodeByteLzCodeSize, . - ResourceDecodeByteLzCode
+	.global slDecompressByteLZCodeSize
+	.set slDecompressByteLZCodeSize, . - slDecompressByteLZArmCode

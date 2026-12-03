@@ -48,7 +48,7 @@ Sint32 slDecompressByteLZ(const void *src, void *dest)
     Sint32 result;
 
     RAM_CODE_LOAD(
-        routine, ResourceDecodeByteLzCode, ResourceDecodeByteLzCodeSize);
+        routine, slDecompressByteLZArmCode, slDecompressByteLZCodeSize);
     result = routine(src, dest);
     slHeapRelease(routine);
     return result;

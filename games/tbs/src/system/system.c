@@ -6,8 +6,8 @@
 //
 // sl_local.h holds what every part shares (its includes and helpers); the code
 // is in the sl_*.c files under system/, included here in link order, one group
-// of functions to a part, each named sl_ and a short word for its work.
-// README.md in this folder maps each part to its work. Where to start:
+// of functions to a part, each named sl_ and a short name; README.md in this
+// folder maps each to its work. Where to start:
 //
 // - power-up: slInit (sl_sys.c), slOverlayLoad (sl_module.c);
 // - ticks: slSynch() and slIntFunction (sl_frame.c), slVBlankHandler

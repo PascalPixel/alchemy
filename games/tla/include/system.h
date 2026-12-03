@@ -239,9 +239,9 @@ Sint32 slGetLanguage(void);
 extern Uint32 RandWork;
 // The function that runs the queued register writes, which
 // slIOWriteQueueFlushPending copies onto its stack and runs.
-extern Uint8  ResourceExecuteTransferCode[];
-// The size of ResourceExecuteTransferCode.
-extern Uint8  ResourceExecuteTransferSize[];
+extern Uint8  slResourceExecuteTransferCode[];
+// The size of slResourceExecuteTransferCode.
+extern Uint8  slResourceExecuteTransferCodeSize[];
 
 // The engines the main routine runs, how the game starts, and the overlays it
 // loads. Engine ids above the scene table's rows, as The Broken Seal's ENGINE_
@@ -845,7 +845,7 @@ void   slColorBufferScaleNonzeroThreeQuarters(Uint8 *src,
                                               Uint8 *dest,
                                               Sint32 size);
 // value plus multiplier times the high word of value times magic: a division by
-// a constant (system/sl_mul_arm.c).
+// a constant (system/sl_mul.s, its ARM part in system/sl_mul_arm.c).
 Sint32
 slMathUnsignedMultiplyHighAdd(Sint32 value, Uint32 magic, Sint32 multiplier);
 

@@ -1,7 +1,7 @@
 @ Three ARM tail jumps that share one literal pool, placed after the last.
 @ Why fdTrigAtanStubArm to fdFixedDivStubArm are assembly:
-@ Not shown to be assembly; C still to be written. May prove it: each is a tail jump by bx r4,
-@ and all three load from the one pool.
+@ Lines 10, 14 and 18, bx r4, after ldr r4 of a pool word: GCC 2.95.2 jumps through a register by
+@ mov pc, and prints bx only after mov lr, pc in a call, or in a return on lr or a popped ip.
 .syntax unified
 	.arm
 	.global fdTrigAtanStubArm

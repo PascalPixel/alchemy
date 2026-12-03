@@ -236,9 +236,8 @@ A function’s name begins with a two-letter subsystem prefix, followed by
 The system library keeps SGL’s prefix, `sl`, and where SGL defines the same
 routine, SGL’s own name (`slSetEvent`, `slSynch`, `slRotX`; see
 [`games/tbs/src/system/README.md`](games/tbs/src/system/README.md#sgl-lineage-and-call-reference)).
-Most of its files are named the same way: `sl_` and a short word for the work
-each does (`sl_frame.c`, `sl_vblank.c`, `sl_div.s`), so that a routine can be
-found by its work.
+Most of its files are named `sl_` and a short name (`sl_frame.c`,
+`sl_vblank.c`, `sl_div.s`), and the folder’s README maps each file to its work.
 
 - **Globals and tables:** `PascalCase` (`TickCount`, `Formations`)
 - **Types (`struct`/`enum`/`typedef`):** `UPPER_SNAKE_CASE` (`ACTOR`, `UNIT`)
@@ -249,7 +248,8 @@ found by its work.
   `min`, `max`, `num`, `tmp`, `err`, `ctx`, `args`, `info`, `pos`, `prev`,
   `addr`, `param`, `config`, and the loop counters `i`/`j`/`k`). Hardware and
   format abbreviations stay in capitals (`slIRQLock`, `slDecompressByteLZ`), and
-  the BIOS calls and the development kit’s libraries keep their own names.
+  the BIOS calls and the development kit’s libraries keep their own names. The
+  system library’s `sl_` file names keep their short forms.
 - **Order:** The linker places a global with no starting value by a hash of its
   name, so renaming one can move it; a name is chosen that keeps the ROM’s
   order.

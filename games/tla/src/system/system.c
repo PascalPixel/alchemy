@@ -7,7 +7,7 @@
 // sl_local.h holds what every part shares (its includes and helpers); the code
 // is in the sl_*.c files under system/, included here in the order it has in
 // the ROM, cut where The Broken Seal's parts are, each named sl_ and a short
-// word for its work. Where to start:
+// name; README.md in this folder maps each to its work. Where to start:
 // - power-up: slInit (sl_sys.c), slOverlayLoad (sl_module.c);
 // - ticks: slSynch() (sl_frame.c), the VBlank handler (sl_vblank.c), events
 //   (sl_event.c);
@@ -20,6 +20,8 @@
 // - the link cable: slSerialInit (sl_serial.c).
 
 #include "sl_local.h"
+
+// The parts, in ROM order (src/README.md, "Objects and parts").
 #include "sl_sys.c"
 #include "sl_module.c"
 #include "sl_frame.c"

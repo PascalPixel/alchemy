@@ -8,7 +8,7 @@ Every town theme, battle track, jingle, and spell sound runs through
 `slSoundPlay` in [`sound.c`](sound.c), which also manages BGM volume ramps, the
 debug sound test, and the heard-track bitfield for the Battle Arena. To hold the
 sequel's larger soundtrack, The Lost Age extends BGM into the `700+` range and
-layers five TLA-specific files into [`sdk/`](sdk).
+layers seven TLA-specific files into [`sdk/`](sdk).
 
 The notes below cover sound ID ranges, four-player SFX fallback, area and battle
 music rules, the IWRAM mixer, and MIDI and WAV naming, followed by the file map.

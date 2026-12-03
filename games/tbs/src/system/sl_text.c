@@ -1,11 +1,10 @@
-// Number text, the debug text screen and the window graphics. Part of system.c.
+// Number text, the debug text screen, the window graphics and the basic sprite
+// palettes. Part of system.c.
 
 // Debug text: a 32x20-character screen of window font tiles in BG0, written
 // from DebugTextCursor onwards; characters are tile numbers in WINDOW_PALETTE.
 
-// The screen block BG0 shows the debug text from, and its 32 by 20 entries'
-// bytes.
-#define DEBUG_TEXT_SCREEN       BG_SCREEN_BLOCK(4)
+// The debug text screen's bytes: 32 by 20 entries of a halfword.
 #define DEBUG_TEXT_SCREEN_BYTES (BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT * 2)
 
 // The number buffer's hexadecimal: eight digits.
@@ -88,19 +87,6 @@ void slPrintBlanks(Uint32 count)
     DebugTextCursor = dest;
 }
 
-#ifdef MODERN
-// Copies size bytes from source to destination, for the modern build.
-void *memcpy(void *destination, const void *source, unsigned long size)
-{
-    Uint8       *to   = destination;
-    const Uint8 *from = source;
-
-    while (size-- != 0)
-        *to++ = *from++;
-    return destination;
-}
-#endif
-
 // Prints the string `text` (at most DEBUG_TEXT_MAX_LENGTH characters) at the
 // debug text cursor, wrapping from the end of the screen to its start, when
 // debug text is on; the cursor moves past it.
@@ -122,8 +108,9 @@ void slPrint(const Uint8 *text)
             {
                 *cursor++ = c | palette;
                 if (cursor
-                    == (Uint16 *)(DEBUG_TEXT_SCREEN + DEBUG_TEXT_SCREEN_BYTES))
-                    cursor = (Uint16 *)DEBUG_TEXT_SCREEN;
+                    == (Uint16 *)(BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK)
+                                  + DEBUG_TEXT_SCREEN_BYTES))
+                    cursor = (Uint16 *)BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK);
                 if (++count > DEBUG_TEXT_MAX_LENGTH - 1)
                     break;
                 c = *text++;
@@ -157,10 +144,10 @@ void slPrintDecimal(Sint32 value, Sint32 digits)
 void slPrintClear(void)
 {
     DMA_FILL32(WINDOW_TILE_PAIR(WINDOW_TILE_BLANK),
-               DEBUG_TEXT_SCREEN,
+               BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK),
                DEBUG_TEXT_SCREEN_BYTES);
-    DebugTextCursor = (Uint16 *)DEBUG_TEXT_SCREEN;
-    IO_WRITE16(BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
+    DebugTextCursor = (Uint16 *)BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK);
+    IO_WRITE16(BGCNT_SCREEN_BASE(DEBUG_TEXT_SCREEN_BLOCK), &REG_BG0CNT);
 }
 
 // Loads the window font and border tiles into BG character block 0, the window
@@ -212,5 +199,4 @@ void slPaletteLoadBasicSpriteColors(void)
 #undef DECIMAL_DIGITS_MAX
 #undef DEBUG_TEXT_MAX_LENGTH
 #undef BASIC_SPRITE_COLORS
-#undef DEBUG_TEXT_SCREEN
 #undef DEBUG_TEXT_SCREEN_BYTES

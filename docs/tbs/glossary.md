@@ -126,7 +126,7 @@ slots** (`HeapSlots[64]`) cache subsystem state pointers.
 
 ### Resource directory and overlay
 
-`slResourceDirectoryTable` (`resource_directory.s`) is a flat **1,000-row** ROM
+`ResourceDirectoryTable` (`resource_directory.s`) is a flat **1,000-row** ROM
 pointer table for compressed assets and **96 scene overlays**. Entering a scene
 unpacks one overlay into EWRAM (`0x02008000`) and patches its long branches,
 exposing a fixed 6-stub entry table (`scene/entry.s`) and a build-generated

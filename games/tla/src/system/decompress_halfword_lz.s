@@ -6,7 +6,7 @@
 	.include "games/tla/src/system/stub.inc"
 
 	.section .text,"ax",%progbits
-	arm_entry slDecompressHalfwordLZ, ResourceDecodeHalfwordLz
+	arm_entry slDecompressHalfwordLZ
 	mov	r3, #0x80000000
 	b	.Lhalfword_next_flag
 .Lhalfword_literal:

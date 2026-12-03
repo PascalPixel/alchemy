@@ -1,8 +1,8 @@
 @ umul3232H32 and SoundMain are MusicPlayer2000's. SoundMain sets up one stack frame, then its
 @ bx r3 enters SoundMainRAM, which uses that live frame and returns for it.
 @ Why umul3232H32 is assembly:
-@ Line 14, add r2, pc, #0: alchemy-gcc and old_agbcc print no Thumb adr. The ARM code its bx r2
-@ enters is not shown to be assembly; C still to be written.
+@ Line 14, add r2, pc, #0: alchemy-gcc and old_agbcc print no Thumb adr. In its ARM part, line 18,
+@ add r0, r3, #0: GCC 2.95.2 copies a register with mov (*movsi_insn) and folds an add of 0 away.
 @ Why SoundMain is assembly:
 @ Line 39, push {r0, r1, r2, r3, r4}: alchemy-gcc and old_agbcc push r0-r3 only alone.
 	.include "games/common/sdk/sound/sound_info.inc"

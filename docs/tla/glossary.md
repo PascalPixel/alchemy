@@ -131,7 +131,7 @@ numbered heap slots** are accessed directly at a fixed address via
 
 ### Resource directory and overlay
 
-`slResourceDirectoryTable` (`resource_directory.s`) is a flat **2,048-row** ROM
+`ResourceDirectoryTable` (`resource_directory.s`) is a flat **2,048-row** ROM
 pointer table for compressed assets and **114 `-Os` scene overlays**. Entering a
 scene unpacks one overlay into EWRAM (`0x02008000`) and patches its long
 branches, exposing a fixed **7-stub** entry table (`scene/entry.s`, adding

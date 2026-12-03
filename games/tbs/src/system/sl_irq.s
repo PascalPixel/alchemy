@@ -1,5 +1,5 @@
-@ The IRQ dispatcher, which restores SPSR and the CPU modes, and in DE and ES the stop on a pulled
-@ cartridge (`slStopOnGamePakRemoved`), linked in ROM after the heap's fast paths (sl_memfast.s).
+@ The IRQ dispatcher, which restores SPSR and the CPU modes, and in DE and ES an unused stop on a
+@ pulled cartridge (`slStopOnGamePakRemoved`), after the heap's fast paths (sl_memfast.s) in ROM.
 @ Why slIWRAMIRQMain is assembly:
 @ Line 32, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern; its .L_irq_return also has
 @ mrs r3, CPSR (line 62).

@@ -4,8 +4,8 @@
 @ Why slOAMBuildBufferKernelCode is assembly:
 @ Line 86, strh r2, [r0], #32: GCC 2.95.2 post-increments a strh only by 2.
 @ Why slOAMBuildBuffer is assembly:
-@ Line 116, adr r1, .Loam_dma_params (add r1, pc, #16): alchemy-gcc and old_agbcc never add
-@ from pc.
+@ Line 116, adr r1, .Loam_dma_params (add r1, pc, #16):
+@ alchemy-gcc and old_agbcc print no Thumb adr.
 	.include "games/tla/src/system/stub.inc"
 
 	.equ REG_DMA3, 0x040000d4

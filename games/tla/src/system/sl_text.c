@@ -1,4 +1,5 @@
-// Number text, the debug text screen and the window graphics. Part of system.c.
+// Number text, the debug text screen, the window graphics and the basic sprite
+// palettes. Part of system.c.
 
 #include "window/window.h"
 

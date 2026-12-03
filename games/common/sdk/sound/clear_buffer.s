@@ -10,48 +10,52 @@
 @ ply_endtie, and the functions after each follow from the sections .text.ply_fine,
 @ .text.ply_rept and .text.ply_lfos.
 @ Why SoundMainBTM is assembly:
-@ Line 67, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
+@ Line 71, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
 @ Why ply_fine is assembly:
-@ Line 88, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 92, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MPlayJumpTableCopy is assembly:
-@ Line 119, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Line 123, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why ldrb_r3_r2 is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into chk_adr_r2.
+@ Line 129, ldrb r3, [r2, #0], its last instruction, falls into chk_adr_r2: alchemy-gcc and
+@ old_agbcc end a function with a return, a noreturn one too.
 @ Why chk_adr_r2 is assembly:
-@ Line 129, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
+@ Line 133, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
 @ function's arguments.
 @ Why ld_r3_tp_adr_i is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into
-@ ld_r3_tp_adr_i_r2.
+@ Line 153, ldr r2, [r1, #64], its last instruction, falls into ld_r3_tp_adr_i_r2: alchemy-gcc
+@ and old_agbcc end a function with a return, a noreturn one too.
 @ Why ld_r3_tp_adr_i_r2 is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it jumps to chk_adr_r2.
+@ Line 160, b.n chk_adr_r2, jumps to another function: alchemy-gcc and old_agbcc print b only to
+@ a label of the function itself, and have no Thumb sibling call.
 @ Why ply_goto is assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why ply_patt is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it jumps to ply_goto and
-@ ply_fine.
+@ Line 197, b.n ply_goto, jumps to another function: alchemy-gcc and old_agbcc print b only to a
+@ label of the function itself, and have no Thumb sibling call.
 @ Why ply_rept is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it enters ply_goto midway.
+@ Line 214, b.n .Lgoto_jump, jumps into ply_goto's body: alchemy-gcc and old_agbcc print b only
+@ to a label of the function itself.
 @ Why ply_prio to ply_port are assembly:
-@ Each returns with bx ip (lines 235, 249, 261, 286, 299, 313, 326, 338, 347,
-@ 364, 377 and 390): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Each returns with bx ip (lines 239, 253, 265, 290, 303, 317, 330, 342, 351,
+@ 368, 381 and 394): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why m4aSoundVSync is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
-@ MPlayMain.
+@ Line 410, bgt, reads the flags of subs r1, #1 (line 408) past a strb: alchemy-gcc and old_agbcc
+@ print a cmp or cmn right before each conditional branch.
 @ Why MPlayMain is assembly:
-@ Line 490, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 494, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why call_r3 is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 774, bx r3, its only instruction: alchemy-gcc and old_agbcc bx r3 only to return, after
+@ popping the return address into it.
 @ Why TrackStop is assembly:
-@ Line 785, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 789, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
 @ Not shown to be assembly; C still to be written.
 @ Why ply_note is assembly:
-@ Line 894, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 898, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
-@ Line 1151, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 1155, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_lfos and ply_mod are assembly:
-@ Each returns with bx ip (lines 1181 and 1194): alchemy-gcc and old_agbcc bx only to lr or
+@ Each returns with bx ip (lines 1185 and 1198): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified

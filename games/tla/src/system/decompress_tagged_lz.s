@@ -1,16 +1,19 @@
+@ Relocatable ARM decompressors and resource transfer/patch helpers copied into
+@ IWRAM (`slDecompressTaggedLZArm`, `slDecompressMoveToFrontLZCommands`,
+@ `slResourceExecuteTransfer`, `slResourcePatchThumbBranch`).
 @ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
 @ slResourcePatchThumbBranch patches Thumb BL instructions in place.
 @ Why slDecompressTaggedLZArmCode is assembly:
-@ Line 40, bcs, reads the carry of lsrs r2, r2, #1 (line 39): GCC 2.95.2 sets flags from a shift
+@ Line 43, bcs, reads the carry of lsrs r2, r2, #1 (line 42): GCC 2.95.2 sets flags from a shift
 @ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 @ Why slDecompressMoveToFrontLZCommandsCode is assembly:
-@ Line 226, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
+@ Line 229, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
 @ it enters are part of it.
-@ Why ResourceExecuteTransferCode is assembly:
-@ Line 452, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
+@ Why slResourceExecuteTransferCode is assembly:
+@ Line 455, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
 @ Why slResourcePatchThumbBranch is assembly:
-@ Line 483, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
+@ Line 486, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/tla/src/system/move_to_front.inc"
 
@@ -445,7 +448,7 @@
 	.global slDecompressMoveToFrontLZCommandsEnd
 slDecompressMoveToFrontLZCommandsEnd:
 
-	arm_entry ResourceExecuteTransferCode, ResourceExecuteTransfer
+	arm_entry slResourceExecuteTransferCode, slResourceExecuteTransfer
 	stmfd	sp!, {r5}
 	add	r0, r0, #4
 .Ltransfer_next:
@@ -476,8 +479,8 @@ slDecompressMoveToFrontLZCommandsEnd:
 	add	ip, ip, #212
 	stm	ip, {r2, r3, r4}
 	b	.Ltransfer_count
-	.global ResourceExecuteTransferSize
-	.set ResourceExecuteTransferSize, . - ResourceExecuteTransferCode
+	.global slResourceExecuteTransferCodeSize
+	.set slResourceExecuteTransferCodeSize, . - slResourceExecuteTransferCode
 
 	arm_entry slResourcePatchThumbBranch
 	push	{r5, r6}

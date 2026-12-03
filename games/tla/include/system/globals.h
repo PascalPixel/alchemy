@@ -84,10 +84,10 @@ extern const Uint8                   slDecompressMoveToFrontLZCommandsCode[];
 // slDecompressMoveToFrontLZ copies to the heap (ld_script.ld).
 extern Uint8                         DecompressMoveToFrontLzCommandsCodeSize[];
 // The byte LZ decoder, run by slDecompressByteLZ from a heap copy.
-extern const Uint8                   ResourceDecodeByteLzCode[];
-// The size of ResourceDecodeByteLzCode, which slDecompressByteLZ copies to the
+extern const Uint8                   slDecompressByteLZArmCode[];
+// The size of slDecompressByteLZArmCode, which slDecompressByteLZ copies to the
 // heap.
-extern Uint8                         ResourceDecodeByteLzCodeSize[];
+extern Uint8                         slDecompressByteLZCodeSize[];
 // The colour index fdRenderDecodePicture paints every pixel of a layer drawn
 // with SPRITE_COLOR_FILL; the sprite viewer sets it to 3.
 extern Uint8                         DecodeFillByte;

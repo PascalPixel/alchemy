@@ -4,8 +4,8 @@
 @ Line 37, bgt, reads the flags of subs r1, #1 (line 35) past a strb: alchemy-gcc and old_agbcc
 @ print a cmp or cmn right before each conditional branch.
 @ Why SoundDriverEnterVBlankUpdate is assembly:
-@ Line 70, adr r1, .L_vblank_params (add r1, pc, #20): alchemy-gcc and old_agbcc never add
-@ from pc.
+@ Line 70, adr r1, .L_vblank_params (add r1, pc, #20):
+@ alchemy-gcc and old_agbcc print no Thumb adr.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/common/sdk/sound/sound_info.inc"
 

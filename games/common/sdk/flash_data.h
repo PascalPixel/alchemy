@@ -84,7 +84,7 @@ extern const struct FlashSetupInfo *const Flash_Chips[];
 // Interrupts left before the running flash operation times out
 // (FlashTimerIntr).
 extern volatile u16                       FlashTimerCount;
-// The selected timer's counter, slREGTMnCNTL (SetFlashTimerIntr).
+// The selected timer's counter, REG_TMnCNT_L (SetFlashTimerIntr).
 extern u16                               *FlashTimerReg;
 // The last entry of Flash_Chips, taken for a chip not listed: SST's functions
 // and time limits with id 0 (pret's agb_flash calls it DefaultFlash).

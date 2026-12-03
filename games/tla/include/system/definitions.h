@@ -1147,7 +1147,7 @@ typedef struct IO_WRITE_QUEUE
 } IO_WRITE_QUEUE;
 
 // A control word's bits 16 and 17 give a register write's width and bits 18 and
-// 19 its operation, as ResourceExecuteTransfer reads them
+// 19 its operation, as slResourceExecuteTransfer reads them
 // (system/decompress_tagged_lz.s); a word with no width is a DMA.
 
 // Writes a byte.

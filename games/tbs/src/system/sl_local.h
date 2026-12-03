@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_SL_LOCAL_H
 #define ALCHEMY_SL_LOCAL_H
 
-// What every part of the system library's object shares: its includes, the one
-// call into the compiler's library that sl_obj.c makes, and the stack pointer
-// moves of slSynch (sl_frame.c). system.c includes it before the parts.
+// What every part of the system library's object shares: its includes, the
+// debug text's screen block, the one call into the compiler's library that
+// sl_obj.c makes, and the stack pointer moves of slSynch (sl_frame.c). system.c
+// includes it before the parts.
 
 #include "resource_ids.h"
 #include "battle/battle.h"
@@ -14,6 +15,9 @@
 #include "system/rom_header.h"
 #include "graphics/graphics.h"
 #include "window/window.h"
+
+// The screen block of the debug text's map, which the link test also draws on.
+#define DEBUG_TEXT_SCREEN_BLOCK 4
 
 // The compiler library's call through r3, which sl_obj.c uses to run code
 // copied to RAM.

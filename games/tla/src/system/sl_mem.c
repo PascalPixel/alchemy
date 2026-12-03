@@ -182,3 +182,8 @@ void *slHeapAllocateEWRAM(Sint32 size)
     }
     return (void *)addr;
 }
+
+// Unused: reserved empty memory export.
+UNUSED void slHeapReservedNoOperation(void)
+{
+}

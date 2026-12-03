@@ -1,8 +1,8 @@
 @ The 16.16 fixed-point divide and the integer square root, resident in IWRAM (`slIWRAMDivFX`,
 @ `slIWRAMSquart`), each a section of its own, linked where the ROM has it.
 @ Why slIWRAMDivFX is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it keeps r4 live across a bl,
-@ though -fcall-used-r4 makes r4 call-clobbered.
+@ Line 20, smull r3, r0, r4, r0: GCC 2.95.2 prints smull into a register pair, rN low and rN+1 high,
+@ or for the high word alone with a scratch low word, but the orr (line 23) reads the low from r3.
 @ Why slIWRAMSquart is assembly:
 @ Line 30, movs r1, r0: GCC 2.95.2 copies and tests as subs r1, r0, #0 (*movsi_compare0) and
 @ prints movs only with a shift, dropped by shift_op only for a shift of 0, which never reaches it.

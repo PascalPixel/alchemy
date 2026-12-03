@@ -12,7 +12,7 @@
 @ Line 132, stmia r2!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
 @ Why the colour buffer loaders (dma_stack_call) are assembly:
-@ Each runs line 37, adr r4, .Ldma_\name: alchemy-gcc and old_agbcc never add from pc.
+@ Each runs line 37, adr r4, .Ldma_\name: alchemy-gcc and old_agbcc print no Thumb adr.
 @ Why ColorBufferScaleNonzeroThreeQuartersKernelCode and ColorBufferHalveNonzeroKernelCode are
 @ assembly:
 @ Lines 161 and 188, ldm r0!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at
@@ -336,5 +336,5 @@
 
 	dma_stack_call slColorBufferScaleNonzeroThreeQuarters, ColorBufferScaleNonzeroThreeQuartersKernelCode, ColorBufferScaleNonzeroThreeQuartersKernelSize, 1
 	dma_stack_call slColorBufferHalveNonzero, ColorBufferHalveNonzeroKernelCode, ColorBufferHalveNonzeroKernelSize, 1
-	dma_stack_call ColorBufferBrightenPartial, ColorBufferBrightenPartialKernelCode, ColorBufferBrightenPartialKernelSize, 1
-	dma_stack_call ColorBufferDarkenPartial, ColorBufferDarkenPartialKernelCode, ColorBufferDarkenPartialKernelSize, 1
+	dma_stack_call slColorBufferBrightenPartial, ColorBufferBrightenPartialKernelCode, ColorBufferBrightenPartialKernelSize, 1
+	dma_stack_call slColorBufferDarkenPartial, ColorBufferDarkenPartialKernelCode, ColorBufferDarkenPartialKernelSize, 1

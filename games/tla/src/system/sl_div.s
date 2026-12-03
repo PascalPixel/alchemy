@@ -1,4 +1,4 @@
-@ Integer division, resident in IWRAM (`slIWRAMSignedDivide` through `slIWRAMUnsignedDivide`).
+@ Integer division, resident in IWRAM (`slIWRAMSignedRemainder` through `slIWRAMUnsignedDivide`).
 @ The divide core returns the quotient in r0 and the remainder in r1.
 @ Each Thumb entry is the bx pc of arm_entry or arm_entry_fallthrough (stub.inc); the first four
 @ reasons below are for the ARM bodies.

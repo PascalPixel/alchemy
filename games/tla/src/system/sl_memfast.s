@@ -1,10 +1,12 @@
+@ The heap's two releases, in Thumb in ROM (`slHeapSlotRelease`, `slHeapRelease`).
 @ Why slHeapSlotRelease is assembly:
-@ Line 16, lsls r4, r4, #24: alchemy-gcc and old_agbcc build 0x03000000 as movs #192 and lsls #18,
+@ Line 18, lsls r4, r4, #24: alchemy-gcc and old_agbcc build 0x03000000 as movs #192 and lsls #18,
 @ the least shift whose byte holds it, never as #3 and #24.
 @ Why slHeapRelease is assembly:
-@ Line 33, lsls r4, r4, #24, as in slHeapSlotRelease.
+@ Line 35, lsls r4, r4, #24, as in slHeapSlotRelease.
 @ The two zero bytes after slHeapRelease are this file's own fill: its .balign 4, 0 word-aligns the
-@ cartridge-removal code (sl_irq.s) linked after it.
+@ cartridge-removal code (sl_irq.s) linked after it. That code's halt loop branches back to
+@ slHeapRelease's bx lr and this fill, a word that ARM runs as andeq r4, r0, r0, ror r7.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

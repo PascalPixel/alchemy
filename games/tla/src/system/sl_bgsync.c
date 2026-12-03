@@ -45,12 +45,12 @@ void         slIOWriteQueueFlushPending(void)
         QUEUE_FLUSH_ROUTINE routine;
 
         {
-            Uint8 routineBytes[(Uint32)ResourceExecuteTransferSize];
+            Uint8 routineBytes[(Uint32)slResourceExecuteTransferCodeSize];
 
             // The function runs from its copy on the stack, which lasts until
             // it ends.
             routine = (QUEUE_FLUSH_ROUTINE)routineBytes;
-            slDMAXCopy(ResourceExecuteTransferCode,
+            slDMAXCopy(slResourceExecuteTransferCode,
                        (void *)routine,
                        DMA_COPY_WORDS(sizeof(routineBytes) / 4),
                        REG_DMA3);

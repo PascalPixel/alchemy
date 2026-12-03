@@ -90,7 +90,7 @@ slHalt:
 	.arm
 .L_halt_on_gamepak_removed:
 	swi	0x30000
-	b	. - 8
+	b	. - 8	@ Back to slHeapRelease's bx lr and fill (sl_memfast.s), run as andeq
 
 .L_stop_on_gamepak_removed:
 	mov	ip, #0x04000000

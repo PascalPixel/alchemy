@@ -16,11 +16,6 @@ typedef Sint32 (*DOT_PRODUCT_ROUTINE)(
 // The cosine: the sine a quarter turn on.
 #define COS(a)           slSin((a) + DEGtoANG(90))
 
-// An empty function.
-void slRenderNoOperationHook(void)
-{
-}
-
 // Allocates the one-level save area (heap slot HEAP_SLOT_MATRIX_STACK), clears
 // MatrixStackDepth and resets CurrentMatrix to the unit matrix.
 void slInitMatrix(void)

@@ -1,8 +1,9 @@
+@ The sine and cosine in 16.16 (`slSin`, `slCos`) and their table, 1024 entries for a whole turn.
 @ Why slCos is assembly:
-@ Line 15, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
+@ Line 16, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
 @ function with a return, a noreturn one too.
 @ Why slSin is assembly:
-@ Line 23, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
+@ Line 24, add r0, pc, #8: alchemy-gcc and old_agbcc print no Thumb adr.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

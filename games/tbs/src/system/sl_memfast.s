@@ -1,6 +1,7 @@
+@ The heap's two releases, in Thumb in ROM (`slHeapSlotRelease`, `slHeapRelease`).
 @ Why slHeapSlotRelease is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its beq (line 20) uses
-@ lsrs r3, r1, #22's flags with no compare.
+@ Line 21, beq.n, reads the flags of lsrs r3, r1, #22 (line 20): alchemy-gcc and old_agbcc
+@ print a cmp or cmn right before each conditional branch.
 @ Why slHeapRelease is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: slHeapSlotRelease also loads its
 @ pool word, .L_heap_heads, reaching over its own bx lr.

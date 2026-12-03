@@ -1030,25 +1030,33 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             Sint32  spriteScale;
             Sint32  x;
             Sint32  y;
-            Sint32  hold;
+            Sint32  firstHold;
+            Sint32  secondHold;
+            Sint32  thirdHold;
 
             // FAKEMATCH(temporary): the division written out on a copy of
             // * value.
             dividend = value;
-            // FAKEMATCH(dead): updates of value that cancel out.
+            // FAKEMATCH(dead): updates of value and three dead locals that
+            // cancel out, reserving registers across the rumble call and
+            // keeping glow out of the callee-saved registers.
             if (state)
             {
                 value++;
                 value--;
             }
+            thirdHold = value + 4;
             if (dividend < 0)
                 dividend += 3;
             glow = dividend >> 2;
-            // FAKEMATCH(barrier): an empty asm that reads value, sets hold and
-            // clobbers r1 and r6, keeping what lives across it out of those
-            // two; as no asm, 192 of 1580 instructions differ in tla-en.
-            __asm__("" : "=r"(hold) : "r"(value) : "r1", "r6");
-            line = state->backdropLines;
+            if (thirdHold)
+            {
+                thirdHold++;
+                thirdHold--;
+            }
+            firstHold  = value + 1;
+            secondHold = value + 2;
+            line       = state->backdropLines;
 
             if (mode == STARFIELD_FALL_OUTER_SPACE)
             {
@@ -1062,11 +1070,17 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (tick == 0)
                 slSoundPlayStub(SE_RUMBLE);
-            // FAKEMATCH(dead): updates of hold that cancel out.
-            if (hold)
+            // FAKEMATCH(dead): updates of firstHold and secondHold that cancel
+            // out.
+            if (firstHold)
             {
-                hold++;
-                hold--;
+                firstHold++;
+                firstHold--;
+            }
+            if (secondHold)
+            {
+                secondHold++;
+                secondHold--;
             }
 
             // The backdrop: a blue glow that climbs and pales as the fall goes

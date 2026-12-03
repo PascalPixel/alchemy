@@ -290,6 +290,10 @@ void scGarohWavePathLayer(void)
         Sint32           z;
         Sint32           i;
         volatile Uint16 *dma;
+        Sint32           stepA;
+        Sint32           stepB;
+        Sint32           a;
+        Sint32           b;
 
         layer->speedY = 0;
         tick          = (Uint8)TickCount;
@@ -303,51 +307,47 @@ void scGarohWavePathLayer(void)
         line -= i;
         z     = FIXEDtoINT(layer->y);
         x     = FIXEDtoINT(layer->x);
-        // FAKEMATCH(dead): a once-only block that places the two waves' steps
-        // * and angles around the loop; as them declared with z.
+        // The two waves: their angles at the top line, and the steps each line
+        // turns them on by.
+        stepA = TRIG_TURN * 51 / 256;
+        stepB = TRIG_TURN * 153 / 2048;
+        a     = z * stepA + tick * (TRIG_TURN / 64);
+        b     = z * stepB - tick * (TRIG_TURN / 64);
+
+        // FAKEMATCH(dead): cancelling updates of line that weight it for a low
+        // register.
+        if (line)
         {
-            // The two waves: their angles at the top line, and the steps each
-            // line turns them on by.
-            Sint32 stepA = TRIG_TURN * 51 / 256;
-            Sint32 stepB = TRIG_TURN * 153 / 2048;
-            Sint32 a     = z * stepA + tick * (TRIG_TURN / 64);
-            Sint32 b     = z * stepB - tick * (TRIG_TURN / 64);
+            line++;
+            line--;
+        }
+        if (line)
+        {
+            line++;
+            line--;
+        }
+        if (line)
+        {
+            line++;
+            line--;
+        }
+        for (; i != DISPLAY_HEIGHT;)
+        {
+            Sint32 s1 = sine(a);
+            Sint32 s2 = sine(b);
 
-            // FAKEMATCH(dead): cancelling updates of line that weight it for a
-            // low register.
-            if (line)
-            {
-                line++;
-                line--;
-            }
-            if (line)
-            {
-                line++;
-                line--;
-            }
-            if (line)
-            {
-                line++;
-                line--;
-            }
-            for (; i != DISPLAY_HEIGHT;)
-            {
-                Sint32 s1 = sine(a);
-                Sint32 s2 = sine(b);
-
-                i++;
-                // FAKEMATCH(dead): a store to z, which nothing reads again, and
-                // cancelling updates of line and i.
-                if (i == 300 || x == 300)
-                    z = 0;
-                line    += i & 1;
-                line    -= i & 1;
-                i       ^= x;
-                i       ^= x;
-                *line++  = FIXEDtoINT((s1 * 3 + s2 * 7) >> 3) + x;
-                a       += stepA;
-                b       += stepB;
-            }
+            i++;
+            // FAKEMATCH(dead): a store to z, which nothing reads again, and
+            // cancelling updates of line and i.
+            if (i == 300 || x == 300)
+                z = 0;
+            line    += i & 1;
+            line    -= i & 1;
+            i       ^= x;
+            i       ^= x;
+            *line++  = FIXEDtoINT((s1 * 3 + s2 * 7) >> 3) + x;
+            a       += stepA;
+            b       += stepB;
         }
         line         = GarohWaveLines;
         REG_BG2HOFS  = line[0];

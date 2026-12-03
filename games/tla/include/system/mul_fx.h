@@ -47,7 +47,7 @@ static __inline__ Uint32 slUnsignedMultiplyHighArm(Uint32 a, Uint32 b)
     Uint32 high;
 
     // GCC 2.95.2 prints umull and never umulls, whose flags nothing here reads:
-    // likely asm in Camelot's own library, as SGL's headers hold, rather than a
+    // likely asm written by hand in Camelot's own library, rather than a
     // device for the compiler. An umulls, the high word kept.
     __asm__("umulls %0, %1, %2, %3" : "=&r"(low), "=r"(high) : "r"(b), "r"(a));
     return high;

@@ -451,8 +451,8 @@ static __inline__ void slDMAXCopy(const void      *src,
                                   Uint32           control,
                                   volatile Uint32 *channel)
 {
-    // In the registers named, as SGL's inlines take them: dma to r3, srcReg to
-    // r0, destReg to r1 and count to r2.
+    // In the registers its instructions use: dma to r3, srcReg to r0,
+    // destReg to r1 and count to r2.
     register volatile Uint32 *dma __asm__("r3")     = channel;
     register Uint32           srcReg __asm__("r0")  = (Uint32)src;
     register Uint32           destReg __asm__("r1") = (Uint32)dest;
@@ -473,8 +473,7 @@ static __inline__ void slCopyWords(volatile void       *destination,
                                    const volatile void *source,
                                    Sint32               count)
 {
-    // In the registers named, as SGL's inlines take them: from to r0 and to to
-    // r1.
+    // In the registers its instructions use: from to r0 and to to r1.
     register const volatile void *from __asm__("r0") = source;
     register volatile void       *to __asm__("r1")   = destination;
 

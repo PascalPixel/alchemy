@@ -324,7 +324,7 @@ variable carrying two values in turn; a range test wider than its loop;
 `volatile` on hardware; a macro shared by four or more sites of one kind
 whose one plain definition matches them all; and inline helpers,
 the system library’s and the field’s Thumb call, whose asm and register names
-are the program, as SGL’s headers hold them.
+are the program.
 
 Code whose instructions are in the ROM but cannot change the result is
 Camelot’s: it is written as the ROM has it and marked `// DEAD:`. Camelot’s code
@@ -357,7 +357,7 @@ its comment says so, since matching C is the only proof that it was C:
 
 Assembly is in `.s` files, or inline in the system library function that does
 the work, in the header that declares it (`slDMAXCopy`, `slUnitMatrix`,
-`slMulFXArm`, `BiosStop`), as SGL’s headers have it. Assembly in C that is
+`slMulFXArm`, `BiosStop`). Assembly in C that is
 present only to steer the compiler, such as a local pinned to a register or a
 statement that emits nothing, is a fake match, written out where it is used
 under its `FAKEMATCH` comment.

@@ -53,7 +53,7 @@ static __inline__ void slMatrixStoreUnit(MATRIX matrix)
 // destroys the address goes to r5, which then needs saving.
 static __inline__ void slUnitMatrixCurrentInline(void)
 {
-    // In the registers named, as SGL's inlines take them: current to r3.
+    // In the registers its instructions use: current to r3.
     register FIXED *current __asm__("r3") = CurrentMatrix;
 
     // The current matrix made the unit matrix in three stmia.

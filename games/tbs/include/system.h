@@ -432,8 +432,8 @@ static __inline__ void slDMAXCopy(const volatile void *src,
                                   Uint32               control,
                                   volatile Uint32     *channel)
 {
-    // In the registers named, as SGL's inlines take them: dma to r3, srcReg to
-    // r0, destReg to r1 and count to r2.
+    // In the registers its instructions use: dma to r3, srcReg to r0,
+    // destReg to r1 and count to r2.
     register volatile Uint32 *dma __asm__("r3")     = channel;
     register Uint32           srcReg __asm__("r0")  = (Uint32)src;
     register Uint32           destReg __asm__("r1") = (Uint32)dest;
@@ -675,8 +675,7 @@ static inline Sint32 slMulFX(Sint32 left, Sint32 right)
 static __inline__ Sint32
 slCallReturnIp(Sint32 left, Sint32 right, void *routine)
 {
-    // In the registers named, as SGL's inlines take them: result to r0 and
-    // factor to r1.
+    // In the registers its instructions use: result to r0 and factor to r1.
     register Sint32 result __asm__("r0") = left;
     register Sint32 factor __asm__("r1") = right;
     // A call that returns through ip.
@@ -721,7 +720,7 @@ static __inline__ void slUnitMatrix(MATRIX matrix)
 // address goes to r5, which then needs saving.
 static __inline__ void slUnitMatrixCurrentInline(void)
 {
-    // In the registers named, as SGL's inlines take them: current to r3.
+    // In the registers its instructions use: current to r3.
     register FIXED *current __asm__("r3") = CurrentMatrix;
 
     // The current matrix made the unit matrix in three stmia.

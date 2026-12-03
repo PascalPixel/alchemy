@@ -377,7 +377,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             figureSprite.oam.word.attr23 = 0;
             // FAKEMATCH(barrier): an empty asm the compiler counts four bytes
             // for when it places the next literal pool, and nothing is
-            // scheduled across it.
+            // scheduled across it. The English, Japanese, German and French
+            // editions match without it; the Spanish and Italian need it.
             __asm__ volatile("");
             figureSprite.oam.f.tile = figure->image.tile;
             figureSprite.oam.f.x    = 172;

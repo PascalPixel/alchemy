@@ -441,7 +441,7 @@ typedef enum DISPLAY_CONTROL
 // CpuSet call (system/bios.s): copies or fills by halfwords or words, as the
 // CPU_SET_ flags above the count say.
 void   BiosCpuSet(const void *src, void *dest, Uint32 control);
-// The C library's signed division and remainder (system/iwram_entry.s), which
+// The C library's signed division and remainder (system/sl_div.s), which
 // `/` and `%` compile to; declared for the functions that call them by name.
 Sint32 __divsi3(Sint32 numerator, Sint32 denominator);
 Sint32 __modsi3(Sint32 numerator, Sint32 denominator);

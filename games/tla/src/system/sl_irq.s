@@ -1,18 +1,28 @@
-@ The IRQ dispatcher, which restores SPSR and the CPU modes, and the halt loop (`slHalt`).
+@ The IRQ dispatcher, which restores SPSR and the CPU modes, the halt loop (`slHalt`), and the
+@ cartridge-removal code, linked in ROM after the heap's fast paths (sl_memfast.s).
 @ Why slIWRAMIRQMain is assembly:
-@ Line 27, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 37, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern.
 @ Why .L_irq_return_thumb is assembly:
-@ Line 59, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. In its ARM part,
-@ line 68, msr SPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 69, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. In its ARM part,
+@ line 78, msr SPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
 @ Why slHalt is assembly:
-@ Line 76, svc 0x00030000: GCC 2.95.2 has no swi pattern.
+@ Line 86, svc 0x00030000: GCC 2.95.2 has no swi pattern.
+@ The cartridge-removal code is The Broken Seal's slStopOnGamePakRemoved after a halt loop. Every
+@ edition here keeps it (The Broken Seal only DE and ES). Unused: nothing in the game reaches it.
+@ Its halt loop runs swi 0x30000, the BIOS Stop.
+@ Why the halt loop is assembly:
+@ Line 92, swi 0x30000: GCC 2.95.2 has no swi pattern.
+@ Why the cartridge-removal check is assembly:
+@ Line 104, bne .L_gamepak_stop, its last instruction: when (IE & IF & 0x2000) is zero it falls into
+@ the next object, Thumb slInit, while the CPU is still in ARM mode. GCC 2.95.2 ends a function
+@ with a return, and one declared noreturn that can still return with bl abort.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4
 	.arm
 
 @ Test one IRQ bit in r1 and load its handler from IrqHandlers (linked
-@ immediately after this object at `.L_irq_handlers`).
+@ immediately after this section at `.L_irq_handlers`).
 	.macro irq_check mask:req, slot:req
 	ands	r0, r1, #\mask
 	ldrne	ip, .L_irq_handlers + (\slot * 4)
@@ -75,3 +85,20 @@ slIWRAMIRQMain:
 slHalt:
 	svc	0x00030000
 	b	slHalt
+
+	.section .text.gamepak_stop,"ax",%progbits
+	.arm
+.L_halt_on_gamepak_removed:
+	swi	0x30000
+	b	. - 8
+
+.L_stop_on_gamepak_removed:
+	mov	ip, #0x04000000
+	add	r3, ip, #0x200
+	ldr	r2, [r3]
+	and	r1, r2, r2, lsr #16
+	mov	r2, #0
+	ands	r0, r1, #0x2000
+	strbne	r0, [r3, #-0x17c]
+.L_gamepak_stop:
+	bne	.L_gamepak_stop

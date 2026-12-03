@@ -764,7 +764,7 @@ FIXED slIWRAMMulFX(FIXED a, FIXED b);
 FIXED slIWRAMMulFX(FIXED a, FIXED b) __attribute__((long_call));
 #endif
 // The compiler library's signed division and remainder, which the overlays
-// import from the IWRAM functions (system/iwram_entry.s).
+// import from the IWRAM functions (system/sl_div.s).
 Sint32 __divsi3(Sint32 numerator, Sint32 denominator);
 Sint32 __modsi3(Sint32 numerator, Sint32 denominator);
 #include "game/main_routine.h"
@@ -844,7 +844,7 @@ void   slColorBufferScaleNonzeroThreeQuarters(Uint8 *src,
                                               Uint8 *dest,
                                               Sint32 size);
 // value plus multiplier times the high word of value times magic: a division by
-// a constant (system/trig_arm.c).
+// a constant (system/sl_mul_arm.c).
 Sint32
 slMathUnsignedMultiplyHighAdd(Sint32 value, Uint32 magic, Sint32 multiplier);
 

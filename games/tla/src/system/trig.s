@@ -1,32 +1,9 @@
-@ The Thumb entries of the two high multiplies, slMathUnsignedMultiplyHigh and
-@ slMathUnsignedMultiplyHighAdd: each is bx pc, then its ARM part, C in trig_arm.c, linked straight
-@ after it from a section of its own.
-@ Why the two entries are assembly:
-@ Lines 18 and 27, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code.
 @ Why slCos is assembly:
-@ Line 38, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
+@ Line 15, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
 @ function with a return, a noreturn one too.
 @ Why slSin is assembly:
-@ Line 46, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
+@ Line 23, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
 	.syntax unified
-	.section .text.multiply_high_entry,"ax",%progbits
-	.balign 4
-	.thumb
-	.global slMathUnsignedMultiplyHigh
-	.thumb_func
-slMathUnsignedMultiplyHigh:
-	bx	pc
-	nop
-
-	.section .text.multiply_high_add_entry,"ax",%progbits
-	.balign 4
-	.thumb
-	.global slMathUnsignedMultiplyHighAdd
-	.thumb_func
-slMathUnsignedMultiplyHighAdd:
-	bx	pc
-	nop
-
 	.section .text,"ax",%progbits
 	.balign 4
 	.thumb
@@ -181,15 +158,3 @@ MathSineTable:
 	.hword	-2404, -2304, -2204, -2105, -2005, -1905, -1805, -1705
 	.hword	-1605, -1505, -1405, -1305, -1205, -1104, -1004, -904
 	.hword	-803, -703, -603, -502, -402, -301, -201, -100
-
-	.balign 4
-	.global SystemReciprocalTable
-	.type SystemReciprocalTable, %object
-SystemReciprocalTable:
-	.4byte	0
-	.set	.Ldivisor, 1
-	.rept	0x3fff
-	.4byte	((0x100000000 + .Ldivisor - 1) / .Ldivisor) & 0xffffffff
-	.set	.Ldivisor, .Ldivisor + 1
-	.endr
-	.size	SystemReciprocalTable, . - SystemReciprocalTable

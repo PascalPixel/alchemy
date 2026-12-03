@@ -38,7 +38,7 @@ static __inline__ FIXED slMulFXArm(FIXED left, FIXED right)
 }
 
 // The high word of a times b, by umulls: the ARM parts of
-// slMathUnsignedMultiplyHigh and slMathUnsignedMultiplyHighAdd (trig_arm.c)
+// slMathUnsignedMultiplyHigh and slMathUnsignedMultiplyHighAdd (sl_mul_arm.c)
 // written in place. The low word goes to a register of its own, apart from the
 // inputs.
 static __inline__ Uint32 slUnsignedMultiplyHighArm(Uint32 a, Uint32 b)

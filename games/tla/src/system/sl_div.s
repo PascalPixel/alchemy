@@ -2,17 +2,22 @@
 @ The divide core returns the quotient in r0 and the remainder in r1.
 @ Each Thumb entry is the bx pc of arm_entry or arm_entry_fallthrough (stub.inc); the reasons
 @ below are for the ARM bodies.
+@ In ROM, the C library's divides (`__divsi3` to `__umodsi3`) are Thumb stubs into them, each
+@ ldr r3, bx r3 and its target word (IwramEntry).
 @ Why slIWRAMSignedRemainder is assembly:
-@ Line 66, bmi .L_signed_rem_neg, its last instruction, falls into slIWRAMUnsignedRemainder:
+@ Line 71, bmi .L_signed_rem_neg, its last instruction, falls into slIWRAMUnsignedRemainder:
 @ GCC 2.95.2 ends a function with a return, or bl abort where a noreturn function can return.
 @ Why slIWRAMUnsignedRemainder is assembly:
-@ Line 67, arm_entry_fallthrough's andeq r4, r0, #120, 14 (stub.inc): as encodes a compiled
+@ Line 72, arm_entry_fallthrough's andeq r4, r0, #120, 14 (stub.inc): as encodes a compiled
 @ 0x1e00000 as #30, 12.
 @ Why slIWRAMSignedDivide is assembly:
-@ Line 75, bmi .L_signed_divide_neg, its last instruction, falls into slIWRAMUnsignedDivide:
+@ Line 80, bmi .L_signed_divide_neg, its last instruction, falls into slIWRAMUnsignedDivide:
 @ GCC 2.95.2 ends a function with a return, or bl abort where a noreturn function can return.
 @ Why slIWRAMUnsignedDivide is assembly:
-@ Line 88, umulls r3, r0, r1, r3: GCC 2.95.2 prints umull, never umulls.
+@ Line 93, umulls r3, r0, r1, r3: GCC 2.95.2 prints umull, never umulls.
+@ Why __divsi3 to __umodsi3 are assembly:
+@ Line 136, bx r3, after ldr r3 of a pool word: alchemy-gcc and old_agbcc print Thumb bx only in an
+@ epilogue, on the return address in lr or a popped register, and jump through a register by mov pc.
 	.include "games/tla/src/system/stub.inc"
 
 	.macro div_nibble shift:req, next:req
@@ -118,3 +123,22 @@
 	orrcs	r0, r0, #1
 	subcs	r1, r1, r2
 	bx	lr
+
+	.section .text.rom,"ax",%progbits
+.syntax unified
+	.thumb
+
+	.macro IwramEntry name, target
+	.global \name
+	.thumb_func
+\name:
+	ldr r3, 1f
+	bx r3
+1:
+	.4byte \target
+	.endm
+
+	IwramEntry __divsi3, slIWRAMSignedDivide
+	IwramEntry __udivsi3, slIWRAMUnsignedDivide
+	IwramEntry __modsi3, slIWRAMSignedRemainder
+	IwramEntry __umodsi3, slIWRAMUnsignedRemainder

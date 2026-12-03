@@ -1,8 +1,9 @@
-@ The resampler records below are unused and chain through bare branches with no return.
+@ Power-on entry point (`slEntry`), and unused resampler records after it that chain through bare
+@ branches with no return.
 @ Why slEntry is assembly:
-@ Line 13, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 14, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
 @ Why the resampler records are assembly:
-@ Line 90, ldrsb ip, [sl], #2: GCC 2.95.2 post-increments an ldrsb only by 1.
+@ Line 91, ldrsb ip, [sl], #2: GCC 2.95.2 post-increments an ldrsb only by 1.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

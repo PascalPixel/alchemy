@@ -1,10 +1,14 @@
 @ The current matrix and its two products, resident in IWRAM (`slIWRAMTransformVector`,
 @ `slIWRAMMultiMatrix`). CurrentMatrix is data placed inside this code, which both read through
 @ a pc-relative adr.
+@ In ROM, RelocatedInnerProduct is the 16.16 inner product that slMatrixBuildLookAt copies to the
+@ stack and runs there (sl_matrix2.c).
 @ Why slIWRAMTransformVector is assembly:
-@ Line 22, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal or umlal pattern.
+@ Line 26, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal or umlal pattern.
 @ Why slIWRAMMultiMatrix is assembly:
-@ Line 56, smlal r8, r9, r5, r3: GCC 2.95.2 has no smlal or umlal pattern.
+@ Line 60, smlal r8, r9, r5, r3: GCC 2.95.2 has no smlal or umlal pattern.
+@ Why RelocatedInnerProduct is assembly:
+@ Line 99, smlal r12, r0, r2, r3: GCC 2.95.2 has no smlal or umlal pattern.
 .syntax unified
 .text
 	.arm
@@ -86,3 +90,15 @@ CurrentMatrix:
 	.4byte	1 << 16, 0, 0, 0
 	.4byte	1 << 16, 0, 0, 0
 	.4byte	1 << 16, 0, 0, 0
+
+.section .text.rom,"ax",%progbits
+	.arm
+	.global RelocatedInnerProduct
+RelocatedInnerProduct:
+	smull	r12, r0, r1, r0
+	smlal	r12, r0, r2, r3
+	ldmia	sp, {r2, r3}
+	smlal	r12, r0, r2, r3
+	lsl	r0, r0, #16
+	orr	r0, r0, r12, lsr #16
+	bx	lr

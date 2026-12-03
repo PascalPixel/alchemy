@@ -1,5 +1,7 @@
 @ Integer division, resident in IWRAM (`slIWRAMSignedDivide` through `slIWRAMUnsignedDivide`).
 @ The divide core returns the quotient in r0 and the remainder in r1.
+@ In ROM, the C library's divides (`__divsi3` to `__umodsi3`) are Thumb stubs into them, each
+@ ldr r3, bx r3 and its target word (IwramEntry).
 @ Why slIWRAMSignedDivide is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core,
 @ branches by bcc on the carry of lsrs and returns by bx ip.
@@ -12,6 +14,9 @@
 @ Why slIWRAMUnsignedDivide is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: its callers enter .L_divide_core
 @ partway through it.
+@ Why __divsi3 to __umodsi3 are assembly:
+@ Line 114, bx r3, after ldr r3 of a pool word: alchemy-gcc and old_agbcc print Thumb bx only in an
+@ epilogue, on the return address in lr or a popped register, and jump through a register by mov pc.
 .syntax unified
 .text
 	.arm
@@ -97,3 +102,21 @@ slIWRAMUnsignedDivide:
 	orrcs	r0, r0, #1
 	subcs	r1, r1, r2
 	bx	lr
+
+.section .text.rom,"ax",%progbits
+	.thumb
+
+	.macro IwramEntry name, target
+	.global \name
+	.thumb_func
+\name:
+	ldr r3, 1f
+	bx r3
+1:
+	.4byte \target
+	.endm
+
+	IwramEntry __divsi3, slIWRAMSignedDivide
+	IwramEntry __udivsi3, slIWRAMUnsignedDivide
+	IwramEntry __modsi3, slIWRAMSignedRemainder
+	IwramEntry __umodsi3, slIWRAMUnsignedRemainder

@@ -3,14 +3,15 @@
 @ The mixer patches its code templates in place through pc-relative stores, and its normalize
 @ code stores the clip mask into SoundMixerClipped the same way.
 @ Why IwramSoundMixEntry is assembly:
-@ Line 94, tst r0, r6: alchemy-gcc has no Thumb tst; old_agbcc's tstsi prints cmp. Its other blocks
-@ have their own tells: umlal r1, r0, r4, r8 (line 222) and bvc .L_audio_normalize_high (line 452),
-@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 345); ldm r3!, {sl} (line 372); adr r0,
-@ .L_audio_render_vblank in Thumb code (line 445); and fp as data (line 500).
+@ Line 95, tst r0, r6: alchemy-gcc has no Thumb tst; old_agbcc's tstsi prints cmp. Its other blocks
+@ have their own tells: umlal r1, r0, r4, r8 (line 223) and bvc .L_audio_normalize_high (line 453),
+@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 346); ldm r3!, {sl} (line 373); adr r0,
+@ .L_audio_render_vblank in Thumb code (line 446); and fp as data (line 501).
 @ Why IwramSoundReverbCode is assembly:
-@ Line 518, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
+@ Line 519, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.
 .syntax unified
+	.include "games/common/sdk/sound/sound_info.inc"
 .text
 
 @ One lane of the 4-sample self-modifying interpolated PCM mix loop.
@@ -19,9 +20,9 @@
 .ifnb \patch_label
 \patch_label:
 .endif
-	.4byte	0xfedcba98, 0xfedcba98
+	.4byte	0xfedcba98, 0xfedcba98			@ patched at runtime from .L_audio_kernel_templates
 	mlane	\reg, fp, r9, \reg
-	.4byte	0xfedcba98, 0xfedcba98, 0xfedcba98, 0xfedcba98
+	.4byte	0xfedcba98, 0xfedcba98, 0xfedcba98, 0xfedcba98	@ patched at runtime
 	bic	r7, r7, r2, asr #1
 .endm
 
@@ -88,8 +89,8 @@
 	.thumb_func
 IwramSoundMixEntry:
 	str	r0, [sp, #4]
-	ldr	r3, [r4, #36]
-	ldrb	r6, [r4, #0]
+	ldr	r3, [r4, #SC_SAMPLE]
+	ldrb	r6, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r6
 	beq.n	.L_audio_skip_channel
@@ -98,43 +99,43 @@ IwramSoundMixEntry:
 	bmi.n	.L_audio_stop_channel
 	movs	r6, #3
 	adds	r0, r3, #0
-	adds	r0, #16
-	str	r0, [r4, #40]
-	ldr	r0, [r3, #12]
-	str	r0, [r4, #24]
+	adds	r0, #WAVE_DATA
+	str	r0, [r4, #SC_NEXT_SAMPLE]
+	ldr	r0, [r3, #WAVE_SIZE]
+	str	r0, [r4, #SC_SAMPLES_LEFT]
 	movs	r5, #0
-	strb	r5, [r4, #9]
-	str	r5, [r4, #28]
-	ldrb	r2, [r3, #3]
+	strb	r5, [r4, #SC_LEVEL]
+	str	r5, [r4, #SC_SAMPLE_FRACTION]
+	ldrb	r2, [r3, #WAVE_STATUS_HI]
 	lsrs	r0, r2, #6
 	beq.n	.L_audio_attack
 	movs	r0, #16
 	orrs	r6, r0
 	b.n	.L_audio_attack
 .L_audio_envelope:
-	ldrb	r5, [r4, #9]
+	ldrb	r5, [r4, #SC_LEVEL]
 	lsls	r0, r6, #29
 	bpl.n	.L_audio_release
-	ldrb	r0, [r4, #13]
+	ldrb	r0, [r4, #SC_ECHO_LENGTH]
 	subs	r0, #1
-	strb	r0, [r4, #13]
+	strb	r0, [r4, #SC_ECHO_LENGTH]
 	bhi.n	.L_audio_volume
 .L_audio_stop_channel:
 	movs	r0, #0
-	strb	r0, [r4, #0]
+	strb	r0, [r4, #SC_STATE]
 .L_audio_skip_channel:
 	b.n	.L_audio_mix_next_channel
 .L_audio_release:
 	lsls	r0, r6, #25
 	bpl.n	.L_audio_decay
-	ldrb	r0, [r4, #7]
+	ldrb	r0, [r4, #SC_RELEASE]
 	muls	r5, r0
 	lsrs	r5, r5, #8
-	ldrb	r0, [r4, #12]
+	ldrb	r0, [r4, #SC_ECHO_LEVEL]
 	cmp	r5, r0
 	bhi.n	.L_audio_volume
 .L_audio_echo:
-	ldrb	r5, [r4, #12]
+	ldrb	r5, [r4, #SC_ECHO_LEVEL]
 	cmp	r5, #0
 	beq.n	.L_audio_stop_channel
 	movs	r0, #4
@@ -145,10 +146,10 @@ IwramSoundMixEntry:
 	ands	r2, r6
 	cmp	r2, #2
 	bne.n	.L_audio_attack_check
-	ldrb	r0, [r4, #5]
+	ldrb	r0, [r4, #SC_DECAY]
 	muls	r5, r0
 	lsrs	r5, r5, #8
-	ldrb	r0, [r4, #6]
+	ldrb	r0, [r4, #SC_SUSTAIN]
 	cmp	r5, r0
 	bhi.n	.L_audio_volume
 	adds	r5, r0, #0
@@ -158,7 +159,7 @@ IwramSoundMixEntry:
 	cmp	r2, #3
 	bne.n	.L_audio_volume
 .L_audio_attack:
-	ldrb	r0, [r4, #4]
+	ldrb	r0, [r4, #SC_ATTACK]
 	adds	r5, r5, r0
 	cmp	r5, #255
 	bcc.n	.L_audio_store_status
@@ -166,21 +167,21 @@ IwramSoundMixEntry:
 .L_audio_next_phase:
 	subs	r6, #1
 .L_audio_store_status:
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 .L_audio_volume:
-	strb	r5, [r4, #9]
-	ldrb	r0, [r4, #2]
+	strb	r5, [r4, #SC_LEVEL]
+	ldrb	r0, [r4, #SC_OUT_RIGHT]
 	muls	r0, r5
 	lsrs	r0, r0, #9
 	mov	sl, r0
-	ldrb	r0, [r4, #3]
+	ldrb	r0, [r4, #SC_OUT_LEFT]
 	muls	r0, r5
 	lsrs	r0, r0, #9
 	mov	fp, r0
 	movs	r0, #16
 	ands	r0, r6
 	beq.n	.L_audio_loop_length
-	adds	r3, #8
+	adds	r3, #WAVE_LOOP_START
 	ldmia	r3!, {r0, r1}
 	adds	r3, r0, r3
 	str	r3, [sp, #12]
@@ -188,9 +189,9 @@ IwramSoundMixEntry:
 .L_audio_loop_length:
 	str	r0, [sp, #16]
 	ldr	r5, .L_audio_workspace_pointer
-	ldr	r2, [r4, #24]
-	ldr	r3, [r4, #40]
-	ldrb	r0, [r4, #1]
+	ldr	r2, [r4, #SC_SAMPLES_LEFT]
+	ldr	r3, [r4, #SC_NEXT_SAMPLE]
+	ldrb	r0, [r4, #SC_KIND]
 	lsrs	r1, r0, #4
 	adr	r1, .L_audio_mix_arm
 	bx	r1
@@ -206,8 +207,8 @@ IwramSoundMixEntry:
 	push	{r4, r9, ip}
 	movs	r2, r2
 	orreq	r0, r0, #64
-	strbeq	r0, [r4, #1]
-	add	r4, r4, #28
+	strbeq	r0, [r4, #SC_KIND]
+	add	r4, r4, #SC_SAMPLE_FRACTION
 	ldm	r4, {r7, lr}
 	mul	r4, ip, lr
 	ldrsb	r6, [r3], #1
@@ -334,7 +335,7 @@ IwramSoundMixEntry:
 .L_audio_mix_done:
 	sub	r3, r3, #1
 	pop	{r4, r9, ip}
-	str	r7, [r4, #28]
+	str	r7, [r4, #SC_SAMPLE_FRACTION]
 	b	.L_audio_save_channel
 .L_audio_refill_source:
 	add	r3, sp, #24
@@ -357,7 +358,7 @@ IwramSoundMixEntry:
 	movne	pc, lr
 	pop	{r4, r9}
 .L_audio_end_channel:
-	strb	r6, [r4]
+	strb	r6, [r4, #SC_STATE]
 	b	.L_audio_to_thumb
 
 @ Byte-extraction snippets patched into `.L_audio_block_four` by source align.
@@ -427,8 +428,8 @@ IwramSoundMixEntry:
 	bgt	.L_audio_block
 	pop	{r4, r9}
 .L_audio_save_channel:
-	str	r2, [r4, #24]
-	str	r3, [r4, #40]
+	str	r2, [r4, #SC_SAMPLES_LEFT]
+	str	r3, [r4, #SC_NEXT_SAMPLE]
 .L_audio_to_thumb:
 	adr	r0, .L_audio_mix_next_channel + 1
 	bx	r0
@@ -438,7 +439,7 @@ IwramSoundMixEntry:
 	ldr	r0, [sp, #4]
 	subs	r0, #1
 	ble.n	.L_audio_channels_done
-	adds	r4, #64
+	adds	r4, #SC_SIZE
 	b.n	IwramSoundMixEntry
 .L_audio_channels_done:
 	ldr	r5, [sp, #8]
@@ -504,8 +505,8 @@ SoundMixerClipped:
 	orr	fp, fp, r7, lsl #16
 	and	r7, r7, sl, asr #15
 	orr	r7, r7, r6, lsr #16
-	ldr	ip, [r5, #1584]
-	str	fp, [r5, #1584]
+	ldr	ip, [r5, #SOUND_PCM_BUFFER_SIZE]
+	str	fp, [r5, #SOUND_PCM_BUFFER_SIZE]
 	ldr	fp, [r5]
 	str	r7, [r5], #4
 @ Reverb pass overwritten at runtime by `slSoundLoadReverbCode`.

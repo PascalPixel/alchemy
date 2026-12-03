@@ -17,7 +17,7 @@
 	.global SoundMainRAM
 	.thumb_func
 SoundMainRAM:
-	ldrb	r3, [r0, #5]
+	ldrb	r3, [r0, #SI_REVERB]
 	cmp	r3, #0
 	beq .Lclear
 	add	r1, pc, #4
@@ -25,7 +25,7 @@ SoundMainRAM:
 @ Never run: .arm pads to a word; bx r1 enters the ARM code after it.
 	.arm
 	cmp	r4, #2
-	addeq	r7, r0, #848
+	addeq	r7, r0, #SI_BUFFERS
 	addne	r7, r5, r8
 	mov	r4, r8
 .Lreverb_sample:
@@ -74,13 +74,13 @@ SoundMainRAM:
 	subs	r1, #1
 	bgt .Lclear_four
 	ldr	r4, [sp, #24]
-	ldr	r0, [r4, #24]
+	ldr	r0, [r4, #SI_RATE_STEP]
 	mov	ip, r0
-	ldrb	r0, [r4, #6]
-	adds	r4, #80
+	ldrb	r0, [r4, #SI_PCM_NOTE_COUNT]
+	adds	r4, #SI_PCM_NOTES
 .Lchannel:
 	str	r0, [sp, #4]
-	ldr	r3, [r4, #36]
+	ldr	r3, [r4, #SC_SAMPLE]
 	ldr	r0, [sp, #20]
 	cmp	r0, #0
 	beq .Lchannel_status
@@ -98,7 +98,7 @@ SoundMainRAM:
 .Lvcount:
 	.4byte	0x04000006
 .Lchannel_status:
-	ldrb	r6, [r4, #0]
+	ldrb	r6, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r6
 	bne .Lchannel_on
@@ -111,122 +111,122 @@ SoundMainRAM:
 	tst	r0, r6
 	bne .Lchannel_stop
 	movs	r6, #3
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 	adds	r0, r3, #0
-	adds	r0, #16
-	str	r0, [r4, #40]
-	ldr	r0, [r3, #12]
-	str	r0, [r4, #24]
+	adds	r0, #WAVE_DATA
+	str	r0, [r4, #SC_NEXT_SAMPLE]
+	ldr	r0, [r3, #WAVE_SIZE]
+	str	r0, [r4, #SC_SAMPLES_LEFT]
 	movs	r5, #0
-	strb	r5, [r4, #9]
-	str	r5, [r4, #28]
-	ldrb	r2, [r3, #3]
+	strb	r5, [r4, #SC_LEVEL]
+	str	r5, [r4, #SC_SAMPLE_FRACTION]
+	ldrb	r2, [r3, #WAVE_STATUS_HI]
 	movs	r0, #192
 	tst	r0, r2
 	beq .Lattack
 	movs	r0, #16
 	orrs	r6, r0
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 	b .Lattack
 .Lenvelope:
-	ldrb	r5, [r4, #9]
+	ldrb	r5, [r4, #SC_LEVEL]
 	movs	r0, #4
 	tst	r0, r6
 	beq .Lrelease
-	ldrb	r0, [r4, #13]
+	ldrb	r0, [r4, #SC_ECHO_LENGTH]
 	subs	r0, #1
-	strb	r0, [r4, #13]
+	strb	r0, [r4, #SC_ECHO_LENGTH]
 	bhi .Lvolume
 .Lchannel_stop:
 	movs	r0, #0
-	strb	r0, [r4, #0]
+	strb	r0, [r4, #SC_STATE]
 	b .Lnext_channel
 .Lrelease:
 	movs	r0, #64
 	tst	r0, r6
 	beq .Ldecay
-	ldrb	r0, [r4, #7]
+	ldrb	r0, [r4, #SC_RELEASE]
 	muls	r5, r0
 	lsrs	r5, r5, #8
-	ldrb	r0, [r4, #12]
+	ldrb	r0, [r4, #SC_ECHO_LEVEL]
 	cmp	r5, r0
 	bhi .Lvolume
 .Lecho:
-	ldrb	r5, [r4, #12]
+	ldrb	r5, [r4, #SC_ECHO_LEVEL]
 	cmp	r5, #0
 	beq .Lchannel_stop
 	movs	r0, #4
 	orrs	r6, r0
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 	b .Lvolume
 .Ldecay:
 	movs	r2, #3
 	ands	r2, r6
 	cmp	r2, #2
 	bne .Lattack_check
-	ldrb	r0, [r4, #5]
+	ldrb	r0, [r4, #SC_DECAY]
 	muls	r5, r0
 	lsrs	r5, r5, #8
-	ldrb	r0, [r4, #6]
+	ldrb	r0, [r4, #SC_SUSTAIN]
 	cmp	r5, r0
 	bhi .Lvolume
 	adds	r5, r0, #0
 	beq .Lecho
 	subs	r6, #1
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 	b .Lvolume
 .Lattack_check:
 	cmp	r2, #3
 	bne .Lvolume
 .Lattack:
-	ldrb	r0, [r4, #4]
+	ldrb	r0, [r4, #SC_ATTACK]
 	adds	r5, r5, r0
 	cmp	r5, #255
 	bcc .Lvolume
 	movs	r5, #255
 	subs	r6, #1
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 .Lvolume:
-	strb	r5, [r4, #9]
+	strb	r5, [r4, #SC_LEVEL]
 	ldr	r0, [sp, #24]
-	ldrb	r0, [r0, #7]
+	ldrb	r0, [r0, #SI_VOLUME]
 	adds	r0, #1
 	muls	r0, r5
 	lsrs	r5, r0, #4
-	ldrb	r0, [r4, #2]
+	ldrb	r0, [r4, #SC_OUT_RIGHT]
 	muls	r0, r5
 	lsrs	r0, r0, #8
-	strb	r0, [r4, #10]
-	ldrb	r0, [r4, #3]
+	strb	r0, [r4, #SC_PEAK]
+	ldrb	r0, [r4, #SC_OUT_LEFT]
 	muls	r0, r5
 	lsrs	r0, r0, #8
-	strb	r0, [r4, #11]
+	strb	r0, [r4, #SC_LEVEL_LEFT]
 	movs	r0, #16
 	ands	r0, r6
 	str	r0, [sp, #16]
 	beq .Lmix
 	adds	r0, r3, #0
-	adds	r0, #16
-	ldr	r1, [r3, #8]
+	adds	r0, #WAVE_DATA
+	ldr	r1, [r3, #WAVE_LOOP_START]
 	adds	r0, r0, r1
 	str	r0, [sp, #12]
-	ldr	r0, [r3, #12]
+	ldr	r0, [r3, #WAVE_SIZE]
 	subs	r0, r0, r1
 	str	r0, [sp, #16]
 .Lmix:
 	ldr	r5, [sp, #8]
-	ldr	r2, [r4, #24]
-	ldr	r3, [r4, #40]
+	ldr	r2, [r4, #SC_SAMPLES_LEFT]
+	ldr	r3, [r4, #SC_NEXT_SAMPLE]
 	add	r0, pc, #4
 	bx	r0
 @ Never run: .arm pads to a word; bx r0 enters the ARM code after it.
 	.arm
 	str	r8, [sp]
-	ldrb	sl, [r4, #10]
-	ldrb	fp, [r4, #11]
+	ldrb	sl, [r4, #SC_PEAK]
+	ldrb	fp, [r4, #SC_LEVEL_LEFT]
 	lsl	sl, sl, #16
 	lsl	fp, fp, #16
-	ldrb	r0, [r4, #1]
+	ldrb	r0, [r4, #SC_KIND]
 	tst	r0, #8
 	beq .Lpitch
 .Lfixed_block:
@@ -243,7 +243,7 @@ SoundMainRAM:
 	moveq	r2, #4
 .Lfixed_word:
 	ldr	r6, [r5]
-	ldr	r7, [r5, #1584]
+	ldr	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 .Lfixed_sample:
 	ldrsb	r0, [r3], #1
 	mul	r1, sl, r0
@@ -254,7 +254,7 @@ SoundMainRAM:
 	add	r7, r1, r7, ror #8
 	adds	r5, r5, #1073741824
 	bcc .Lfixed_sample
-	str	r7, [r5, #1584]
+	str	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 	str	r6, [r5], #4
 	subs	r8, r8, #4
 	bgt .Lfixed_word
@@ -262,7 +262,7 @@ SoundMainRAM:
 	beq .Lsave_position
 .Lfixed_tail_word:
 	ldr	r6, [r5]
-	ldr	r7, [r5, #1584]
+	ldr	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 .Lfixed_tail_sample:
 	ldrsb	r0, [r3], #1
 	mul	r1, sl, r0
@@ -276,7 +276,7 @@ SoundMainRAM:
 .Lfixed_tail_next:
 	adds	r5, r5, #1073741824
 	bcc .Lfixed_tail_sample
-	str	r7, [r5, #1584]
+	str	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 	str	r6, [r5], #4
 	subs	r8, r8, #4
 	bgt .Lfixed_block
@@ -302,27 +302,27 @@ SoundMainRAM:
 	ldrne	r3, [sp, #12]
 	bne .Lfixed_tail_next
 .Lflush:
-	strb	r2, [r4]
+	strb	r2, [r4, #SC_STATE]
 	lsr	r0, r5, #30
 	bic	r5, r5, #-1073741824
 	rsb	r0, r0, #3
 	lsl	r0, r0, #3
 	ror	r6, r6, r0
 	ror	r7, r7, r0
-	str	r7, [r5, #1584]
+	str	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 	str	r6, [r5], #4
 	b .Lmix_done
 .Lpitch:
 	push	{r4, ip}
-	ldr	lr, [r4, #28]
-	ldr	r1, [r4, #32]
+	ldr	lr, [r4, #SC_SAMPLE_FRACTION]
+	ldr	r1, [r4, #SC_FREQUENCY]
 	mul	r4, ip, r1
 	ldrsb	r0, [r3]
 	ldrsb	r1, [r3, #1]!
 	sub	r1, r1, r0
 .Lpitch_word:
 	ldr	r6, [r5]
-	ldr	r7, [r5, #1584]
+	ldr	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 .Lpitch_sample:
 	mul	r9, lr, r1
 	add	r9, r0, r9, asr #23
@@ -347,16 +347,16 @@ SoundMainRAM:
 .Lpitch_next:
 	adds	r5, r5, #1073741824
 	bcc .Lpitch_sample
-	str	r7, [r5, #1584]
+	str	r7, [r5, #SOUND_PCM_BUFFER_SIZE]
 	str	r6, [r5], #4
 	subs	r8, r8, #4
 	bgt .Lpitch_word
 	sub	r3, r3, #1
 	pop	{r4, ip}
-	str	lr, [r4, #28]
+	str	lr, [r4, #SC_SAMPLE_FRACTION]
 .Lsave_position:
-	str	r2, [r4, #24]
-	str	r3, [r4, #40]
+	str	r2, [r4, #SC_SAMPLES_LEFT]
+	str	r3, [r4, #SC_NEXT_SAMPLE]
 .Lmix_done:
 	ldr	r8, [sp]
 	add	r0, pc, #1
@@ -366,12 +366,12 @@ SoundMainRAM:
 	ldr	r0, [sp, #4]
 	subs	r0, #1
 	ble .Lexit
-	adds	r4, #64
+	adds	r4, #SC_SIZE
 	b .Lchannel
 .Lexit:
 	ldr	r0, [sp, #24]
 	ldr	r3, .Lsignature
-	str	r3, [r0, #0]
+	str	r3, [r0, #SI_IDENT]
 	add	sp, #28
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
 	mov	r8, r0

@@ -84,7 +84,7 @@ umul3232H32WorkCopy:
 	.2byte	0x0000
 	.thumb_func
 SoundDriverMidiKeyToFrequency:
-	ldr	r0, [r0, #4]
+	ldr	r0, [r0, #WAVE_FREQ]
 	mov	ip, r4
 	cmp	r1, #179
 	bge.n	.Lmidi_clamp_key
@@ -137,23 +137,23 @@ SoundDriverMidiKeyToFrequency:
 	.thumb
 	.thumb_func
 SoundChannelUnlink:
-	ldr	r1, [r0, #44]
+	ldr	r1, [r0, #SC_TRACK]
 	subs	r1, #20
 	bcc.n	.Lunlink_done
-	adds	r0, #48
+	adds	r0, #SC_PREVIOUS
 	ldmia	r0!, {r2, r3}
 	cmp	r3, #0
 	beq.n	.Lunlink_check_prev
-	str	r2, [r3, #48]
+	str	r2, [r3, #SC_PREVIOUS]
 .Lunlink_check_prev:
 	cmp	r2, #0
 	bne.n	.Lunlink_store_next
 	adds	r2, r1, #0
 .Lunlink_store_next:
-	str	r3, [r2, #52]
+	str	r3, [r2, #SC_NEXT]
 	movs	r1, #0
 	subs	r0, #56
-	str	r1, [r0, #44]
+	str	r1, [r0, #SC_TRACK]
 	bx	lr
 .Lunlink_done:
 	bx	lr
@@ -162,17 +162,17 @@ SoundChannelUnlink:
 	.thumb_func
 clear_modM_note:
 	movs	r2, #0
-	strb	r2, [r1, #22]
-	strb	r2, [r1, #26]
-	ldrb	r3, [r1, #24]
+	strb	r2, [r1, #MPT_MOD_AMOUNT]
+	strb	r2, [r1, #MPT_LFO_PHASE]
+	ldrb	r3, [r1, #MPT_MOD_TARGET]
 	movs	r2, #3
 	cmp	r3, #0
 	bne.n	.Lclear_mod_note_flags
 	movs	r2, #12
 .Lclear_mod_note_flags:
-	ldrb	r3, [r1, #0]
+	ldrb	r3, [r1, #MPT_FLAGS]
 	orrs	r3, r2
-	strb	r3, [r1, #0]
+	strb	r3, [r1, #MPT_FLAGS]
 	bx	lr
 
 .Lstereo_clamp_right:
@@ -183,27 +183,27 @@ clear_modM_note:
 	b.n	.Lstereo_store_left
 	.thumb_func
 SoundDriverCalculateStereoVolume:
-	ldrb	r1, [r4, #18]
-	movs	r0, #20
+	ldrb	r1, [r4, #SC_VELOCITY]
+	movs	r0, #SC_RHYTHM_PAN
 	ldrsb	r2, [r4, r0]
 	muls	r2, r1
 	lsls	r1, r1, #7
-	ldrb	r0, [r5, #16]
+	ldrb	r0, [r5, #MPT_OUT_VOLUME_A]
 	adds	r3, r1, r2
 	muls	r0, r3
 	asrs	r0, r0, #14
 	cmp	r0, #255
 	bgt.n	.Lstereo_clamp_right
 .Lstereo_store_right:
-	strb	r0, [r4, #2]
-	ldrb	r0, [r5, #17]
+	strb	r0, [r4, #SC_OUT_RIGHT]
+	ldrb	r0, [r5, #MPT_OUT_VOLUME_B]
 	subs	r3, r1, r2
 	muls	r0, r3
 	asrs	r0, r0, #14
 	cmp	r0, #255
 	bgt.n	.Lstereo_clamp_left
 .Lstereo_store_left:
-	strb	r0, [r4, #3]
+	strb	r0, [r4, #SC_OUT_LEFT]
 	bx	lr
 	.global ply_note
 	.thumb_func
@@ -223,41 +223,41 @@ ply_note:
 	ldr	r1, .L_ply_note_clock_table
 	adds	r0, r0, r1
 	ldrb	r0, [r0, #0]
-	strb	r0, [r5, #4]
-	ldr	r3, [r5, #64]
+	strb	r0, [r5, #MPT_GATE]
+	ldr	r3, [r5, #MPT_CURSOR]
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
 	bcs.n	.Lnote_args_done
-	strb	r0, [r5, #5]
+	strb	r0, [r5, #MPT_KEY]
 	adds	r3, #1
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
 	bcs.n	.Lnote_store_cursor
-	strb	r0, [r5, #6]
+	strb	r0, [r5, #MPT_VELOCITY]
 	adds	r3, #1
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
 	bcs.n	.Lnote_store_cursor
-	ldrb	r1, [r5, #4]
+	ldrb	r1, [r5, #MPT_GATE]
 	adds	r1, r1, r0
-	strb	r1, [r5, #4]
+	strb	r1, [r5, #MPT_GATE]
 	adds	r3, #1
 .Lnote_store_cursor:
-	str	r3, [r5, #64]
+	str	r3, [r5, #MPT_CURSOR]
 .Lnote_args_done:
 	movs	r0, #0
 	str	r0, [sp, #20]
 	adds	r4, r5, #0
-	adds	r4, #36
-	ldrb	r2, [r4, #0]
+	adds	r4, #MPT_VOICE
+	ldrb	r2, [r4, #TONE_KIND]
 	movs	r0, #192
 	tst	r0, r2
 	beq.n	.Lnote_plain_voice
-	ldrb	r3, [r5, #5]
+	ldrb	r3, [r5, #MPT_KEY]
 	movs	r0, #64
 	tst	r0, r2
 	beq.n	.Lnote_key_index
-	ldr	r1, [r5, #44]
+	ldr	r1, [r5, #MPT_VOICE_ATTACK]
 	adds	r1, r1, r3
 	ldrb	r0, [r1, #0]
 	b.n	.Lnote_subvoice
@@ -266,11 +266,11 @@ ply_note:
 .Lnote_subvoice:
 	movs	r1, #12
 	muls	r1, r0
-	ldr	r0, [r5, #40]
+	ldr	r0, [r5, #MPT_VOICE_TARGET]
 	adds	r1, r1, r0
 	mov	r9, r1
 	mov	r6, r9
-	ldrb	r1, [r6, #0]
+	ldrb	r1, [r6, #TONE_KIND]
 	movs	r0, #192
 	tst	r0, r1
 	beq.n	.Lnote_subvoice_ok
@@ -279,7 +279,7 @@ ply_note:
 	movs	r0, #128
 	tst	r0, r2
 	beq.n	.Lnote_key_known
-	ldrb	r1, [r6, #3]
+	ldrb	r1, [r6, #TONE_PAN_OR_SWEEP]
 	movs	r0, #128
 	tst	r0, r1
 	beq.n	.Lnote_voice_key
@@ -287,16 +287,16 @@ ply_note:
 	lsls	r1, r1, #1
 	str	r1, [sp, #20]
 .Lnote_voice_key:
-	ldrb	r3, [r6, #1]
+	ldrb	r3, [r6, #TONE_BASE_KEY]
 	b.n	.Lnote_key_known
 .Lnote_plain_voice:
 	mov	r9, r4
-	ldrb	r3, [r5, #5]
+	ldrb	r3, [r5, #MPT_KEY]
 .Lnote_key_known:
 	str	r3, [sp, #8]
 	ldr	r6, [sp, #0]
-	ldrb	r1, [r6, #9]
-	ldrb	r0, [r5, #29]
+	ldrb	r1, [r6, #MP_PRIORITY]
+	ldrb	r0, [r5, #MPT_PRIORITY]
 	adds	r0, r0, r1
 	cmp	r0, #255
 	bls.n	.Lnote_priority_known
@@ -304,13 +304,13 @@ ply_note:
 .Lnote_priority_known:
 	str	r0, [sp, #16]
 	mov	r6, r9
-	ldrb	r0, [r6, #0]
+	ldrb	r0, [r6, #TONE_KIND]
 	movs	r6, #7
 	ands	r6, r0
 	str	r6, [sp, #12]
 	beq.n	.Lnote_find_pcm
 	ldr	r0, [sp, #4]
-	ldr	r4, [r0, #28]
+	ldr	r4, [r0, #SI_CGB_NOTES]
 	cmp	r4, #0
 	bne.n	.Lnote_cgb
 	b.n	.Lnote_done
@@ -318,34 +318,34 @@ ply_note:
 	subs	r6, #1
 	lsls	r0, r6, #6
 	adds	r4, r4, r0
-	ldrb	r1, [r4, #0]
+	ldrb	r1, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r1
 	beq.n	.Lnote_take
 	movs	r0, #64
 	tst	r0, r1
 	bne.n	.Lnote_take
-	ldrb	r1, [r4, #19]
+	ldrb	r1, [r4, #SC_PRIORITY]
 	ldr	r0, [sp, #16]
 	cmp	r1, r0
 	bcc.n	.Lnote_take
 	beq.n	.Lnote_cgb_tie
 	b.n	.Lnote_done
 .Lnote_cgb_tie:
-	ldr	r0, [r4, #44]
+	ldr	r0, [r4, #SC_TRACK]
 	cmp	r0, r5
 	bcs.n	.Lnote_take
 	b.n	.Lnote_done
 .Lnote_find_pcm:
 	ldr	r4, [sp, #4]
 	movs	r3, #10
-	adds	r4, #80
+	adds	r4, #SI_PCM_NOTES
 	movs	r7, #199
 	movs	r2, #0
 	movs	r6, #0
 	movs	r0, #3
 .Lnote_scan_free:
-	ldrb	r1, [r4, #0]
+	ldrb	r1, [r4, #SC_STATE]
 	tst	r1, r7
 	bne.n	.Lnote_scan_next
 	subs	r0, #1
@@ -357,7 +357,7 @@ ply_note_save_free:
 .Lnote_scan_next:
 	lsrs	r1, r1, #7
 	adcs	r2, r2
-	adds	r4, #64
+	adds	r4, #SC_SIZE
 	subs	r3, #1
 	bgt.n	.Lnote_scan_free
 	cmp	r6, #0
@@ -372,11 +372,11 @@ ply_note_save_free:
 	adds	r7, r5, #0
 	b.n	.Lnote_scan_stopped_next
 .Lnote_scan_stopped_check:
-	ldr	r0, [r4, #44]
+	ldr	r0, [r4, #SC_TRACK]
 	cmp	r0, r7
 	beq.n	.Lnote_take
 .Lnote_scan_stopped_next:
-	subs	r4, #64
+	subs	r4, #SC_SIZE
 	lsrs	r2, r2, #1
 	bcs.n	.Lnote_scan_stopped_check
 	bne.n	.Lnote_scan_stopped_next
@@ -394,10 +394,10 @@ ply_note_save_free:
 	subs	r2, #1
 	b.n	.Lnote_steal_next
 .Lnote_steal_compare:
-	ldrb	r0, [r4, #19]
+	ldrb	r0, [r4, #SC_PRIORITY]
 	cmp	r0, r6
 	bne.n	.Lnote_steal_lower
-	ldr	r0, [r4, #44]
+	ldr	r0, [r4, #SC_TRACK]
 	cmp	r0, r7
 	bcc.n	.Lnote_steal_next
 	adds	r7, r0, #0
@@ -405,11 +405,11 @@ ply_note_save_free:
 	b.n	.Lnote_steal_next
 .Lnote_steal_lower:
 	bhi.n	.Lnote_steal_next
-	ldr	r7, [r4, #44]
+	ldr	r7, [r4, #SC_TRACK]
 	adds	r6, r0, #0
 	mov	r8, r4
 .Lnote_steal_next:
-	subs	r4, #64
+	subs	r4, #SC_SIZE
 	lsrs	r2, r2, #1
 	bcs.n	.Lnote_steal_compare
 	bne.n	.Lnote_steal_next
@@ -420,17 +420,17 @@ ply_note_save_free:
 	adds	r0, r4, #0
 	bl	SoundChannelUnlink
 	movs	r1, #0
-	str	r1, [r4, #48]
-	ldr	r3, [r5, #32]
-	str	r3, [r4, #52]
+	str	r1, [r4, #SC_PREVIOUS]
+	ldr	r3, [r5, #MPT_NOTES]
+	str	r3, [r4, #SC_NEXT]
 	cmp	r3, #0
 	beq.n	.Lnote_linked
-	str	r4, [r3, #48]
+	str	r4, [r3, #SC_PREVIOUS]
 .Lnote_linked:
-	str	r4, [r5, #32]
-	str	r5, [r4, #44]
-	ldrb	r0, [r5, #27]
-	strb	r0, [r5, #28]
+	str	r4, [r5, #MPT_NOTES]
+	str	r5, [r4, #SC_TRACK]
+	ldrb	r0, [r5, #MPT_LFO_DELAY]
+	strb	r0, [r5, #MPT_LFO_DELAY_COUNTER]
 	cmp	r0, r1
 	beq.n	.Lnote_output
 	adds	r1, r5, #0
@@ -439,26 +439,26 @@ ply_note_save_free:
 	ldr	r0, [sp, #0]
 	adds	r1, r5, #0
 	bl	TrkVolPitSet
-	ldr	r0, [r5, #4]
-	str	r0, [r4, #16]
+	ldr	r0, [r5, #MPT_GATE]
+	str	r0, [r4, #SC_GATE]
 	ldr	r0, [sp, #16]
-	strb	r0, [r4, #19]
+	strb	r0, [r4, #SC_PRIORITY]
 	ldr	r0, [sp, #8]
-	strb	r0, [r4, #8]
+	strb	r0, [r4, #SC_KEY]
 	ldr	r0, [sp, #20]
-	strb	r0, [r4, #20]
+	strb	r0, [r4, #SC_RHYTHM_PAN]
 	mov	r6, r9
-	ldrb	r0, [r6, #0]
-	strb	r0, [r4, #1]
-	ldr	r7, [r6, #4]
-	str	r7, [r4, #36]
-	ldr	r0, [r6, #8]
-	str	r0, [r4, #4]
-	ldrh	r0, [r5, #30]
-	strh	r0, [r4, #12]
+	ldrb	r0, [r6, #TONE_KIND]
+	strb	r0, [r4, #SC_KIND]
+	ldr	r7, [r6, #TONE_TARGET]
+	str	r7, [r4, #SC_SAMPLE]
+	ldr	r0, [r6, #TONE_ATTACK]
+	str	r0, [r4, #SC_ATTACK]
+	ldrh	r0, [r5, #MPT_ECHO_LEVEL]
+	strh	r0, [r4, #SC_ECHO_LEVEL]
 	bl	SoundDriverCalculateStereoVolume
-	ldrb	r1, [r4, #8]
-	movs	r0, #8
+	ldrb	r1, [r4, #SC_KEY]
+	movs	r0, #MPT_PITCH_HI
 	ldrsb	r0, [r5, r0]
 	adds	r3, r1, r0
 	bpl.n	.Lnote_key_clamped
@@ -468,9 +468,9 @@ ply_note_save_free:
 	cmp	r6, #0
 	beq.n	.Lnote_pcm_frequency
 	mov	r6, r9
-	ldrb	r0, [r6, #2]
-	strb	r0, [r4, #30]
-	ldrb	r1, [r6, #3]
+	ldrb	r0, [r6, #TONE_LENGTH]
+	strb	r0, [r4, #SC_LENGTH]
+	ldrb	r1, [r6, #TONE_PAN_OR_SWEEP]
 	movs	r0, #128
 	tst	r0, r1
 	bne.n	.Lnote_sweep_default
@@ -480,27 +480,27 @@ ply_note_save_free:
 .Lnote_sweep_default:
 	movs	r1, #8
 .Lnote_sweep_store:
-	strb	r1, [r4, #31]
-	ldrb	r2, [r5, #9]
+	strb	r1, [r4, #SC_SWEEP]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
 	adds	r1, r3, #0
 	ldr	r0, [sp, #12]
 	ldr	r3, [sp, #4]
-	ldr	r3, [r3, #48]
+	ldr	r3, [r3, #SI_CGB_FREQUENCY]
 	bl_via	r3
 	b.n	.Lnote_start
 .Lnote_pcm_frequency:
-	ldrb	r2, [r5, #9]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
 	adds	r1, r3, #0
 	adds	r0, r7, #0
 	bl	SoundDriverMidiKeyToFrequency
 .Lnote_start:
-	str	r0, [r4, #32]
+	str	r0, [r4, #SC_FREQUENCY]
 	movs	r0, #128
-	strb	r0, [r4, #0]
-	ldrb	r1, [r5, #0]
+	strb	r0, [r4, #SC_STATE]
+	ldrb	r1, [r5, #MPT_FLAGS]
 	movs	r0, #240
 	ands	r0, r1
-	strb	r0, [r5, #0]
+	strb	r0, [r5, #MPT_FLAGS]
 .Lnote_done:
 	add	sp, #24
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
@@ -519,18 +519,18 @@ ply_note_save_free:
 	.thumb_func
 MPlayMain:
 	ldr	r2, .L_mplay_ident
-	ldr	r3, [r0, #52]
+	ldr	r3, [r0, #MP_IDENT]
 	cmp	r2, r3
 	beq	.Lmplay_ident_ok
 	bx	lr
 .Lmplay_ident_ok:
 	adds	r3, #1
-	str	r3, [r0, #52]
+	str	r3, [r0, #MP_IDENT]
 	push	{r0, lr}
-	ldr	r3, [r0, #56]
+	ldr	r3, [r0, #MP_MAIN_NEXT]
 	cmp	r3, #0
 	beq	.Lmplay_after_chain
-	ldr	r0, [r0, #60]
+	ldr	r0, [r0, #MP_PLAYER_NEXT]
 	bl_via	r3
 .Lmplay_after_chain:
 	pop	{r0}
@@ -541,7 +541,7 @@ MPlayMain:
 	mov	r7, r11
 	push	{r4, r5, r6, r7}
 	adds	r7, r0, #0
-	ldr	r0, [r7, #4]
+	ldr	r0, [r7, #MP_STATUS]
 	cmp	r0, #0
 	bge	.Lmplay_fade
 	b	.Lmplay_done
@@ -551,22 +551,22 @@ MPlayMain:
 	mov	r8, r0
 	adds	r0, r7, #0
 	bl	FadeOutBody
-	ldr	r0, [r7, #4]
+	ldr	r0, [r7, #MP_STATUS]
 	cmp	r0, #0
 	bge	.Lmplay_tempo_add
 	b	.Lmplay_done
 .Lmplay_tempo_add:
-	ldrh	r0, [r7, #34]
-	ldrh	r1, [r7, #32]
+	ldrh	r0, [r7, #MP_TEMPO_COUNT]
+	ldrh	r1, [r7, #MP_TEMPO_STEP]
 	adds	r0, r0, r1
 	b	.Lmplay_tempo_check
 .Lmplay_tick:
-	ldrb	r6, [r7, #8]
-	ldr	r5, [r7, #44]
+	ldrb	r6, [r7, #MP_TRACK_COUNT]
+	ldr	r5, [r7, #MP_TRACKS]
 	movs	r3, #1
 	movs	r4, #0
 .Lmplay_track:
-	ldrb	r0, [r5]
+	ldrb	r0, [r5, #MPT_FLAGS]
 	movs	r1, #128
 	tst	r1, r0
 	bne	.Lmplay_track_active
@@ -575,32 +575,32 @@ MPlayMain:
 	mov	r10, r3
 	orrs	r4, r3
 	mov	r11, r4
-	ldr	r4, [r5, #32]
+	ldr	r4, [r5, #MPT_NOTES]
 	cmp	r4, #0
 	beq	.Lmplay_track_start_check
 .Lmplay_gate_note:
-	ldrb	r1, [r4]
+	ldrb	r1, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r1
 	beq	.Lmplay_gate_unlink
-	ldrb	r0, [r4, #16]
+	ldrb	r0, [r4, #SC_GATE]
 	subs	r0, #1
 	bcc	.Lmplay_gate_next
-	strb	r0, [r4, #16]
+	strb	r0, [r4, #SC_GATE]
 	bne	.Lmplay_gate_next
 	movs	r0, #64
 	orrs	r1, r0
-	strb	r1, [r4]
+	strb	r1, [r4, #SC_STATE]
 	b	.Lmplay_gate_next
 .Lmplay_gate_unlink:
 	adds	r0, r4, #0
 	bl	SoundChannelUnlink
 .Lmplay_gate_next:
-	ldr	r4, [r4, #52]
+	ldr	r4, [r4, #SC_NEXT]
 	cmp	r4, #0
 	bne	.Lmplay_gate_note
 .Lmplay_track_start_check:
-	ldrb	r3, [r5]
+	ldrb	r3, [r5, #MPT_FLAGS]
 	lsrs	r0, r3, #7
 	.thumb_func
 MPlayMainTrackResetCheck:
@@ -608,30 +608,30 @@ MPlayMainTrackResetCheck:
 	adds	r0, r5, #0
 	bl	SoundMainBTM
 	movs	r0, #128
-	strb	r0, [r5]
+	strb	r0, [r5, #MPT_FLAGS]
 	movs	r0, #2
-	strb	r0, [r5, #15]
+	strb	r0, [r5, #MPT_BEND_RANGE]
 	movs	r0, #64
-	strb	r0, [r5, #19]
+	strb	r0, [r5, #MPT_VOLUME_SCALE]
 	movs	r0, #22
-	strb	r0, [r5, #25]
+	strb	r0, [r5, #MPT_LFO_SPEED]
 	movs	r0, #1
 	adds	r1, r5, #6
-	strb	r0, [r1, #30]
+	strb	r0, [r1, #MPT_VOICE - 6]
 	b	.Lmplay_wait_load
 .Lmplay_repeat_cmd:
-	ldrb	r1, [r5, #7]
+	ldrb	r1, [r5, #MPT_LAST_COMMAND]
 	b	.Lmplay_cmd_dispatch
 .Lmplay_cmd_fetch:
-	ldr	r2, [r5, #64]
+	ldr	r2, [r5, #MPT_CURSOR]
 	ldrb	r1, [r2]
 	cmp	r1, #128
 	bcc	.Lmplay_repeat_cmd
 	adds	r2, #1
-	str	r2, [r5, #64]
+	str	r2, [r5, #MPT_CURSOR]
 	cmp	r1, #189
 	bcc	.Lmplay_cmd_jump
-	strb	r1, [r5, #7]
+	strb	r1, [r5, #MPT_LAST_COMMAND]
 .Lmplay_cmd_dispatch:
 	cmp	r1, #207
 	bcc	.Lmplay_cmd_jump
@@ -644,45 +644,45 @@ MPlayMainTrackResetCheck:
 .Lmplay_cmd_wait:
 	ldr	r0, .Lmplay_wait_table
 	ldrb	r0, [r1, r0]
-	strb	r0, [r5, #1]
+	strb	r0, [r5, #MPT_WAIT]
 	b	.Lmplay_wait_step
 .Lmplay_wait_table:
 	.4byte ClockTable + 49
 .Lmplay_cmd_jump:
 	subs	r1, #177
 	bcc	.Lmplay_cmd_wait
-	strb	r1, [r7, #10]
+	strb	r1, [r7, #MP_LAST_COMMAND]
 	mov	r3, r8
-	ldr	r3, [r3, #52]
+	ldr	r3, [r3, #SI_COMMANDS]
 	lsls	r1, r1, #2
 	ldr	r3, [r3, r1]
 	adds	r0, r7, #0
 	adds	r1, r5, #0
 	bl_via	r3
-	ldrb	r0, [r5]
+	ldrb	r0, [r5, #MPT_FLAGS]
 	cmp	r0, #0
 	beq	.Lmplay_track_restore
 .Lmplay_wait_load:
-	ldrb	r0, [r5, #1]
+	ldrb	r0, [r5, #MPT_WAIT]
 .Lmplay_wait_step:
 	subs	r0, #1
 	bcc	.Lmplay_cmd_fetch
-	strb	r0, [r5, #1]
-	ldrb	r0, [r5, #23]
+	strb	r0, [r5, #MPT_WAIT]
+	ldrb	r0, [r5, #MPT_MOD_DEPTH]
 	cmp	r0, #0
 	beq	.Lmplay_track_restore
-	ldrb	r0, [r5, #28]
+	ldrb	r0, [r5, #MPT_LFO_DELAY_COUNTER]
 	subs	r0, #1
 	bcc	.Lmplay_lfo_step
-	strb	r0, [r5, #28]
+	strb	r0, [r5, #MPT_LFO_DELAY_COUNTER]
 	b	.Lmplay_track_restore
 .Lmplay_lfo_step:
-	ldrb	r1, [r5, #25]
+	ldrb	r1, [r5, #MPT_LFO_SPEED]
 	cmp	r1, #0
 	beq	.Lmplay_track_restore
-	ldrb	r0, [r5, #26]
+	ldrb	r0, [r5, #MPT_LFO_PHASE]
 	adds	r0, r0, r1
-	strb	r0, [r5, #26]
+	strb	r0, [r5, #MPT_LFO_PHASE]
 	adds	r1, r0, #0
 	subs	r0, #64
 	lsls	r0, r0, #24
@@ -694,16 +694,16 @@ MPlayMainTrackResetCheck:
 	movs	r0, #128
 	subs	r2, r0, r1
 .Lmplay_lfo_scale:
-	ldrb	r0, [r5, #23]
+	ldrb	r0, [r5, #MPT_MOD_DEPTH]
 	muls	r0, r2
 	asrs	r2, r0, #6
-	ldrb	r0, [r5, #22]
+	ldrb	r0, [r5, #MPT_MOD_AMOUNT]
 	eors	r0, r2
 	lsls	r0, r0, #24
 	beq	.Lmplay_track_restore
-	strb	r2, [r5, #22]
-	ldrb	r0, [r5]
-	ldrb	r1, [r5, #24]
+	strb	r2, [r5, #MPT_MOD_AMOUNT]
+	ldrb	r0, [r5, #MPT_FLAGS]
+	ldrb	r1, [r5, #MPT_MOD_TARGET]
 	cmp	r1, #0
 	bne	.Lmplay_lfo_vol_flag
 	movs	r1, #12
@@ -712,40 +712,40 @@ MPlayMainTrackResetCheck:
 	movs	r1, #3
 .Lmplay_lfo_apply_flag:
 	orrs	r0, r1
-	strb	r0, [r5]
+	strb	r0, [r5, #MPT_FLAGS]
 .Lmplay_track_restore:
 	mov	r3, r10
 	mov	r4, r11
 .Lmplay_track_next:
 	subs	r6, #1
 	ble	.Lmplay_tick_end
-	adds	r5, #80
+	adds	r5, #MPT_SIZE
 	lsls	r3, r3, #1
 	b	.Lmplay_track
 .Lmplay_tick_end:
-	ldr	r0, [r7, #12]
+	ldr	r0, [r7, #MP_CLOCK]
 	adds	r0, #1
-	str	r0, [r7, #12]
+	str	r0, [r7, #MP_CLOCK]
 	cmp	r4, #0
 	bne	.Lmplay_tempo_sub
 	movs	r0, #128
 	lsls	r0, r0, #24
-	str	r0, [r7, #4]
+	str	r0, [r7, #MP_STATUS]
 	b	.Lmplay_done
 .Lmplay_tempo_sub:
-	str	r4, [r7, #4]
-	ldrh	r0, [r7, #34]
+	str	r4, [r7, #MP_STATUS]
+	ldrh	r0, [r7, #MP_TEMPO_COUNT]
 	subs	r0, #150
 .Lmplay_tempo_check:
-	strh	r0, [r7, #34]
+	strh	r0, [r7, #MP_TEMPO_COUNT]
 	cmp	r0, #150
 	bcc	.Lmplay_update_init
 	b	.Lmplay_tick
 .Lmplay_update_init:
-	ldrb	r2, [r7, #8]
-	ldr	r5, [r7, #44]
+	ldrb	r2, [r7, #MP_TRACK_COUNT]
+	ldr	r5, [r7, #MP_TRACKS]
 .Lmplay_update_track:
-	ldrb	r0, [r5]
+	ldrb	r0, [r5, #MPT_FLAGS]
 	lsls	r1, r0, #24
 	bpl	.Lmplay_update_track_next
 	lsls	r1, r0, #28
@@ -754,11 +754,11 @@ MPlayMainTrackResetCheck:
 	adds	r0, r7, #0
 	adds	r1, r5, #0
 	bl	TrkVolPitSet
-	ldr	r4, [r5, #32]
+	ldr	r4, [r5, #MPT_NOTES]
 	cmp	r4, #0
 	beq	.Lmplay_update_track_clear
 .Lmplay_update_note:
-	ldrb	r1, [r4]
+	ldrb	r1, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r1
 	bne	.Lmplay_update_note_live
@@ -766,27 +766,27 @@ MPlayMainTrackResetCheck:
 	bl	SoundChannelUnlink
 	b	.Lmplay_update_note_next
 .Lmplay_update_note_live:
-	ldrb	r0, [r4, #1]
+	ldrb	r0, [r4, #SC_KIND]
 	movs	r6, #7
 	ands	r6, r0
-	ldrb	r3, [r5]
+	ldrb	r3, [r5, #MPT_FLAGS]
 	movs	r0, #3
 	tst	r0, r3
 	beq	.Lmplay_update_pitch
 	bl	SoundDriverCalculateStereoVolume
 	cmp	r6, #0
 	beq	.Lmplay_update_pitch
-	ldrb	r0, [r4, #29]
+	ldrb	r0, [r4, #SC_MODIFIED]
 	movs	r1, #1
 	orrs	r0, r1
-	strb	r0, [r4, #29]
+	strb	r0, [r4, #SC_MODIFIED]
 .Lmplay_update_pitch:
-	ldrb	r3, [r5]
+	ldrb	r3, [r5, #MPT_FLAGS]
 	movs	r0, #12
 	tst	r0, r3
 	beq	.Lmplay_update_note_next
-	ldrb	r1, [r4, #8]
-	movs	r0, #8
+	ldrb	r1, [r4, #SC_KEY]
+	movs	r0, #MPT_PITCH_HI
 	ldrsb	r0, [r5, r0]
 	adds	r2, r1, r0
 	bpl	.Lmplay_update_key_clamped
@@ -795,40 +795,40 @@ MPlayMainTrackResetCheck:
 	cmp	r6, #0
 	beq	.Lmplay_update_pcm_freq
 	mov	r0, r8
-	ldr	r3, [r0, #48]
+	ldr	r3, [r0, #SI_CGB_FREQUENCY]
 	adds	r1, r2, #0
-	ldrb	r2, [r5, #9]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
 	adds	r0, r6, #0
 	bl_via	r3
-	str	r0, [r4, #32]
-	ldrb	r0, [r4, #29]
+	str	r0, [r4, #SC_FREQUENCY]
+	ldrb	r0, [r4, #SC_MODIFIED]
 	movs	r1, #2
 	orrs	r0, r1
-	strb	r0, [r4, #29]
+	strb	r0, [r4, #SC_MODIFIED]
 	b	.Lmplay_update_note_next
 .Lmplay_update_pcm_freq:
 	adds	r1, r2, #0
-	ldrb	r2, [r5, #9]
-	ldr	r0, [r4, #36]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
+	ldr	r0, [r4, #SC_SAMPLE]
 	bl	SoundDriverMidiKeyToFrequency
-	str	r0, [r4, #32]
+	str	r0, [r4, #SC_FREQUENCY]
 .Lmplay_update_note_next:
-	ldr	r4, [r4, #52]
+	ldr	r4, [r4, #SC_NEXT]
 	cmp	r4, #0
 	bne	.Lmplay_update_note
 .Lmplay_update_track_clear:
-	ldrb	r0, [r5]
+	ldrb	r0, [r5, #MPT_FLAGS]
 	movs	r1, #240
 	ands	r0, r1
-	strb	r0, [r5]
+	strb	r0, [r5, #MPT_FLAGS]
 	mov	r2, r9
 .Lmplay_update_track_next:
-	adds	r5, #80
+	adds	r5, #MPT_SIZE
 	subs	r2, #1
 	bgt	.Lmplay_update_track
 .Lmplay_done:
 	ldr	r0, .L_mplay_ident
-	str	r0, [r7, #52]
+	str	r0, [r7, #MP_IDENT]
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
 	mov	r8, r0
 	mov	r9, r1

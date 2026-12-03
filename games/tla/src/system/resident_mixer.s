@@ -1,14 +1,15 @@
 @ PC-relative stores patch instruction templates into the mix and block loops and swap the VBlank
 @ render loop's dither branch, and addne pc, lr, #8 returns past its caller's next two instructions.
 @ Why IwramSoundMixEntry is assembly:
-@ Line 65, tst r0, r6: alchemy-gcc has no Thumb tst; old_agbcc's tstsi prints cmp. Other tells: in
-@ ARM, umlal r1, r0, r4, r8 (line 201), for which GCC 2.95.2 has no pattern; addne pc, lr, #8 (line
-@ 338), as it adds into pc only for -fpic; ldm r0!, {r6, r7, r9, sl} (line 385), as it writes back
-@ only lists that start at r0, and register pairs; and in Thumb, adr r5, .L_render_count (line 436).
+@ Line 66, tst r0, r6: alchemy-gcc has no Thumb tst; old_agbcc's tstsi prints cmp. Other tells: in
+@ ARM, umlal r1, r0, r4, r8 (line 202), for which GCC 2.95.2 has no pattern; addne pc, lr, #8 (line
+@ 339), as it adds into pc only for -fpic; ldm r0!, {r6, r7, r9, sl} (line 386), as it writes back
+@ only lists that start at r0, and register pairs; and in Thumb, adr r5, .L_render_count (line 437).
 @ Why IwramSoundRenderVBlank is assembly:
-@ Line 520, ldrsb fp, [r5, r3]!: GCC 2.95.2 never writes back an ldrsb by a register. Its Thumb
+@ Line 521, ldrsb fp, [r5, r3]!: GCC 2.95.2 never writes back an ldrsb by a register. Its Thumb
 @ entry is arm_entry's bx pc (stub.inc).
 	.include "games/tla/src/system/stub.inc"
+	.include "games/common/sdk/sound/sound_info.inc"
 
 	.macro mix_lane acc:req, first=0
 	.if \first
@@ -17,9 +18,9 @@
 	.else
 	mulne	r9, r7, ip
 	.endif
-	.4byte	0xfedcba98, 0xfedcba98
+	.4byte	0xfedcba98, 0xfedcba98			@ patched at runtime from .L_mix_templates
 	mlane	\acc, fp, r9, \acc
-	.4byte	0xfedcba98, 0xfedcba98, 0xfedcba98, 0xfedcba98
+	.4byte	0xfedcba98, 0xfedcba98, 0xfedcba98, 0xfedcba98	@ patched at runtime
 	bic	r7, r7, r2, asr #1
 	.endm
 
@@ -59,8 +60,8 @@
 	.thumb_func
 IwramSoundMixEntry:
 	str	r0, [sp, #4]
-	ldr	r3, [r4, #36]
-	ldrb	r6, [r4, #0]
+	ldr	r3, [r4, #SC_SAMPLE]
+	ldrb	r6, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r6
 	beq.n	.L_audio_skip_channel
@@ -69,45 +70,45 @@ IwramSoundMixEntry:
 	bmi.n	.L_audio_stop_channel
 	movs	r6, #3
 	adds	r0, r3, #0
-	adds	r0, #16
-	str	r0, [r4, #40]
-	ldr	r0, [r3, #12]
-	str	r0, [r4, #24]
+	adds	r0, #WAVE_DATA
+	str	r0, [r4, #SC_NEXT_SAMPLE]
+	ldr	r0, [r3, #WAVE_SIZE]
+	str	r0, [r4, #SC_SAMPLES_LEFT]
 	movs	r5, #0
-	strb	r5, [r4, #9]
-	str	r5, [r4, #28]
-	ldrb	r2, [r3, #3]
+	strb	r5, [r4, #SC_LEVEL]
+	str	r5, [r4, #SC_SAMPLE_FRACTION]
+	ldrb	r2, [r3, #WAVE_STATUS_HI]
 	lsrs	r0, r2, #6
 	beq.n	.L_audio_attack
 	movs	r0, #16
 	orrs	r6, r0
 	b.n	.L_audio_attack
 .L_audio_envelope:
-	ldrb	r5, [r4, #9]
+	ldrb	r5, [r4, #SC_LEVEL]
 	lsls	r0, r6, #29
 	bpl.n	.L_audio_release
-	ldrb	r0, [r4, #13]
+	ldrb	r0, [r4, #SC_ECHO_LENGTH]
 	subs	r0, #1
-	strb	r0, [r4, #13]
+	strb	r0, [r4, #SC_ECHO_LENGTH]
 	bhi.n	.L_audio_volume
 .L_audio_stop_channel:
 	movs	r0, #0
-	strb	r0, [r4, #0]
+	strb	r0, [r4, #SC_STATE]
 .L_audio_skip_channel:
 	b.n	.L_mix_next_channel
 .L_audio_release:
 	lsls	r0, r6, #25
 	bpl.n	.L_audio_decay
-	ldrb	r0, [r4, #7]
+	ldrb	r0, [r4, #SC_RELEASE]
 	subs	r0, #255
 	subs	r0, #1
 	adds	r5, r5, r0
 	bmi.n	.L_audio_echo
-	ldrb	r0, [r4, #12]
+	ldrb	r0, [r4, #SC_ECHO_LEVEL]
 	cmp	r5, r0
 	bhi.n	.L_audio_volume
 .L_audio_echo:
-	ldrb	r5, [r4, #12]
+	ldrb	r5, [r4, #SC_ECHO_LEVEL]
 	cmp	r5, #0
 	beq.n	.L_audio_stop_channel
 	movs	r0, #4
@@ -118,10 +119,10 @@ IwramSoundMixEntry:
 	ands	r2, r6
 	cmp	r2, #2
 	bne.n	.L_audio_attack_check
-	ldrb	r0, [r4, #5]
+	ldrb	r0, [r4, #SC_DECAY]
 	muls	r5, r0
 	lsrs	r5, r5, #8
-	ldrb	r0, [r4, #6]
+	ldrb	r0, [r4, #SC_SUSTAIN]
 	cmp	r5, r0
 	bhi.n	.L_audio_volume
 	adds	r5, r0, #0
@@ -131,7 +132,7 @@ IwramSoundMixEntry:
 	cmp	r2, #3
 	bne.n	.L_audio_volume
 .L_audio_attack:
-	ldrb	r0, [r4, #4]
+	ldrb	r0, [r4, #SC_ATTACK]
 	adds	r5, r5, r0
 	cmp	r5, #255
 	bcc.n	.L_audio_store_status
@@ -139,23 +140,23 @@ IwramSoundMixEntry:
 .L_audio_next_phase:
 	subs	r6, #1
 .L_audio_store_status:
-	strb	r6, [r4, #0]
+	strb	r6, [r4, #SC_STATE]
 .L_audio_volume:
-	strb	r5, [r4, #9]
+	strb	r5, [r4, #SC_LEVEL]
 	lsrs	r0, r5, #3
 	adds	r5, r5, r0
-	ldrb	r0, [r4, #2]
+	ldrb	r0, [r4, #SC_OUT_RIGHT]
 	muls	r0, r5
 	lsrs	r0, r0, #9
 	mov	sl, r0
-	ldrb	r0, [r4, #3]
+	ldrb	r0, [r4, #SC_OUT_LEFT]
 	muls	r0, r5
 	lsrs	r0, r0, #9
 	mov	fp, r0
 	movs	r0, #16
 	ands	r0, r6
 	beq.n	.L_audio_loop_length
-	adds	r3, #8
+	adds	r3, #WAVE_LOOP_START
 	ldmia	r3!, {r0, r1}
 	adds	r3, r0, r3
 	str	r3, [sp, #12]
@@ -163,9 +164,9 @@ IwramSoundMixEntry:
 .L_audio_loop_length:
 	str	r0, [sp, #16]
 	ldr	r5, .L_mix_workspace_ptr
-	ldr	r2, [r4, #24]
-	ldr	r3, [r4, #40]
-	ldrb	r0, [r4, #1]
+	ldr	r2, [r4, #SC_SAMPLES_LEFT]
+	ldr	r3, [r4, #SC_NEXT_SAMPLE]
+	ldrb	r0, [r4, #SC_KIND]
 	adr	r1, .L_mix_arm
 	bx	r1
 .L_mix_workspace_ptr:
@@ -185,8 +186,8 @@ IwramSoundMixEntry:
 	push	{r4, r9, ip}
 	movs	r2, r2
 	orreq	r0, r0, #64
-	strbeq	r0, [r4, #1]
-	add	r4, r4, #28
+	strbeq	r0, [r4, #SC_KIND]
+	add	r4, r4, #SC_SAMPLE_FRACTION
 	ldm	r4, {r7, lr}
 	mul	r4, ip, lr
 	ldrsb	r6, [r3], #1
@@ -327,7 +328,7 @@ IwramSoundMixEntry:
 .L_mix_done:
 	sub	r3, r3, #1
 	pop	{r4, r9, ip}
-	str	r7, [r4, #28]
+	str	r7, [r4, #SC_SAMPLE_FRACTION]
 	b	.L_save_channel
 .L_refill_interpolated:
 	add	r3, sp, #24
@@ -345,7 +346,7 @@ IwramSoundMixEntry:
 	bxne	lr
 	pop	{r4, r9}
 .L_end_channel:
-	strb	r6, [r4]
+	strb	r6, [r4, #SC_STATE]
 	b	.L_mix_skip_channel
 
 @ Sample-unpacking instruction templates copied into the block_lane nop slots.
@@ -418,8 +419,8 @@ IwramSoundMixEntry:
 	bgt	.L_block_loop
 	pop	{r4, r9}
 .L_save_channel:
-	str	r2, [r4, #24]
-	str	r3, [r4, #40]
+	str	r2, [r4, #SC_SAMPLES_LEFT]
+	str	r3, [r4, #SC_NEXT_SAMPLE]
 .L_mix_skip_channel:
 	adr	r0, .L_mix_next_channel + 1
 	bx	r0
@@ -429,7 +430,7 @@ IwramSoundMixEntry:
 	ldr	r0, [sp, #4]
 	subs	r0, #1
 	ble.n	.L_channels_done
-	adds	r4, #64
+	adds	r4, #SC_SIZE
 	b.n	IwramSoundMixEntry
 .L_channels_done:
 	pop	{r4, r5, r6}

@@ -24,13 +24,13 @@ SoundMain:
 	ldr	r0, .Lsound_info
 	ldr	r0, [r0, #0]
 	ldr	r2, .Lident
-	ldr	r3, [r0, #0]
+	ldr	r3, [r0, #SI_IDENT]
 	cmp	r2, r3
 	beq.n	.L0
 	bx	lr
 .L0:
 	adds	r3, #1
-	str	r3, [r0, #0]
+	str	r3, [r0, #SI_IDENT]
 	push	{r4, r5, r6, r7, lr}
 	mov	r1, r8
 	mov	r2, r9
@@ -38,7 +38,7 @@ SoundMain:
 	mov	r4, fp
 	push	{r0, r1, r2, r3, r4}
 	sub	sp, #24
-	ldrb	r1, [r0, #12]
+	ldrb	r1, [r0, #SI_LINE_LIMIT]
 	cmp	r1, #0
 	beq.n	.L1
 	ldr	r2, .Lvcount
@@ -50,24 +50,24 @@ SoundMain:
 	adds	r1, r1, r2
 .L1:
 	str	r1, [sp, #20]
-	ldr	r3, [r0, #32]
+	ldr	r3, [r0, #SI_MPLAY_MAIN_HEAD]
 	cmp	r3, #0
 	beq.n	.L3
-	ldr	r0, [r0, #36]
+	ldr	r0, [r0, #SI_MUSIC_PLAYER_HEAD]
 	bl	MixerCallViaR3Rom
 	ldr	r0, [sp, #24]
 .L3:
-	ldr	r3, [r0, #40]
+	ldr	r3, [r0, #SI_CGB_UPDATE]
 	bl	MixerCallViaR3Rom
 	ldr	r0, [sp, #24]
-	ldr	r3, [r0, #16]
+	ldr	r3, [r0, #SI_PCM_SAMPLES_PER_VBLANK]
 	mov	r8, r3
 	ldr	r5, .Lpcm_offset
 	adds	r5, r5, r0
-	ldrb	r4, [r0, #4]
+	ldrb	r4, [r0, #SI_TRANSFER_COUNTDOWN]
 	subs	r7, r4, #1
 	bls.n	.L4
-	ldrb	r1, [r0, #11]
+	ldrb	r1, [r0, #SI_TRANSFER_PERIOD]
 	subs	r1, r1, r7
 	mov	r2, r8
 	muls	r2, r1
@@ -88,6 +88,6 @@ SoundMain:
 .Lvcount:
 	.4byte 0x04000006
 .Lpcm_offset:
-	.4byte 0x00000350
+	.4byte SI_BUFFERS
 .Lpcm_size:
-	.4byte 0x00000630
+	.4byte SOUND_PCM_BUFFER_SIZE

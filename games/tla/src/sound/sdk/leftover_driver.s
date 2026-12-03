@@ -37,33 +37,33 @@
 	mov	r4, r11
 	subs	r6, #1
 	ble.n	.Lleftover_tick_end
-	movs	r0, #80
+	movs	r0, #MPT_SIZE
 	adds	r5, r5, r0
 	lsls	r3, r3, #1
 	b.n	. - 294
 .Lleftover_tick_end:
-	ldr	r0, [r7, #12]
+	ldr	r0, [r7, #MP_CLOCK]
 	adds	r0, #1
-	str	r0, [r7, #12]
+	str	r0, [r7, #MP_CLOCK]
 	cmp	r4, #0
 	bne.n	.Lleftover_tempo_sub
 	movs	r0, #128
 	lsls	r0, r0, #24
-	str	r0, [r7, #4]
+	str	r0, [r7, #MP_STATUS]
 	b.n	.Lleftover_mplay_done
 .Lleftover_tempo_sub:
-	str	r4, [r7, #4]
-	ldrh	r0, [r7, #34]
+	str	r4, [r7, #MP_STATUS]
+	ldrh	r0, [r7, #MP_TEMPO_COUNT]
 	subs	r0, #150
-	strh	r0, [r7, #34]
+	strh	r0, [r7, #MP_TEMPO_COUNT]
 	cmp	r0, #150
 	bcc.n	.Lleftover_update_init
 	b.n	. - 334
 .Lleftover_update_init:
-	ldrb	r2, [r7, #8]
-	ldr	r5, [r7, #44]
+	ldrb	r2, [r7, #MP_TRACK_COUNT]
+	ldr	r5, [r7, #MP_TRACKS]
 .Lleftover_update_track:
-	ldrb	r0, [r5, #0]
+	ldrb	r0, [r5, #MPT_FLAGS]
 	movs	r1, #128
 	tst	r1, r0
 	beq.n	.Lleftover_update_track_next
@@ -74,11 +74,11 @@
 	adds	r0, r7, #0
 	adds	r1, r5, #0
 	bl	slSoundUpdateBGMRamps + 0xc4
-	ldr	r4, [r5, #32]
+	ldr	r4, [r5, #MPT_NOTES]
 	cmp	r4, #0
 	beq.n	.Lleftover_update_track_clear
 .Lleftover_update_note:
-	ldrb	r1, [r4, #0]
+	ldrb	r1, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r1
 	bne.n	.Lleftover_update_note_live
@@ -86,28 +86,28 @@
 	bl	ply_note_save_free + 0x84
 	b.n	.Lleftover_update_note_next
 .Lleftover_update_note_live:
-	ldrb	r0, [r4, #1]
+	ldrb	r0, [r4, #SC_KIND]
 LeftoverSoundDriverStaleCallTarget:
 	movs	r6, #7
 	ands	r6, r0
-	ldrb	r3, [r5, #0]
+	ldrb	r3, [r5, #MPT_FLAGS]
 	movs	r0, #3
 	tst	r0, r3
 	beq.n	.Lleftover_update_pitch
 	bl	MusicTrackHandleNoteLeftover + 0x54
 	cmp	r6, #0
 	beq.n	.Lleftover_update_pitch
-	ldrb	r0, [r4, #29]
+	ldrb	r0, [r4, #SC_MODIFIED]
 	movs	r1, #1
 	orrs	r0, r1
-	strb	r0, [r4, #29]
+	strb	r0, [r4, #SC_MODIFIED]
 .Lleftover_update_pitch:
-	ldrb	r3, [r5, #0]
+	ldrb	r3, [r5, #MPT_FLAGS]
 	movs	r0, #12
 	tst	r0, r3
 	beq.n	.Lleftover_update_note_next
-	ldrb	r1, [r4, #8]
-	movs	r0, #8
+	ldrb	r1, [r4, #SC_KEY]
+	movs	r0, #MPT_PITCH_HI
 	ldrsb	r0, [r5, r0]
 	adds	r2, r1, r0
 	bpl.n	.Lleftover_update_key_clamped
@@ -116,44 +116,44 @@ LeftoverSoundDriverStaleCallTarget:
 	cmp	r6, #0
 	beq.n	.Lleftover_update_pcm_freq
 	mov	r0, r8
-	ldr	r3, [r0, #48]
+	ldr	r3, [r0, #SI_CGB_FREQUENCY]
 	adds	r1, r2, #0
-	ldrb	r2, [r5, #9]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
 	adds	r0, r6, #0
 	bl	MusicTrackHandleNoteLeftover
-	str	r0, [r4, #32]
-	ldrb	r0, [r4, #29]
+	str	r0, [r4, #SC_FREQUENCY]
+	ldrb	r0, [r4, #SC_MODIFIED]
 	movs	r1, #2
 	orrs	r0, r1
-	strb	r0, [r4, #29]
+	strb	r0, [r4, #SC_MODIFIED]
 	b.n	.Lleftover_update_note_next
 .Lleftover_update_pcm_freq:
 	adds	r1, r2, #0
-	ldrb	r2, [r5, #9]
-	ldr	r0, [r4, #36]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
+	ldr	r0, [r4, #SC_SAMPLE]
 	.thumb_func
 LeftoverSoundDriverStaleFreqCall:
 	bl	MidiKeyToFreqWorkCopy + 0x84
-	str	r0, [r4, #32]
+	str	r0, [r4, #SC_FREQUENCY]
 .Lleftover_update_note_next:
-	ldr	r4, [r4, #52]
+	ldr	r4, [r4, #SC_NEXT]
 	cmp	r4, #0
 	bne.n	.Lleftover_update_note
 .Lleftover_update_track_clear:
-	ldrb	r0, [r5, #0]
+	ldrb	r0, [r5, #MPT_FLAGS]
 	movs	r1, #240
 	ands	r0, r1
-	strb	r0, [r5, #0]
+	strb	r0, [r5, #MPT_FLAGS]
 	mov	r2, r9
 .Lleftover_update_track_next:
 	subs	r2, #1
 	ble.n	.Lleftover_mplay_done
-	movs	r0, #80
+	movs	r0, #MPT_SIZE
 	adds	r5, r5, r0
 	bgt.n	.Lleftover_update_track
 .Lleftover_mplay_done:
 	ldr	r0, [pc, #24]		@ truncated copy: reaches into MusicTrackHandleNoteLeftover
-	str	r0, [r7, #52]
+	str	r0, [r7, #MP_IDENT]
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
 	mov	r8, r0
 	mov	r9, r1
@@ -178,41 +178,41 @@ MusicTrackHandleNoteLeftover:
 	ldr	r1, .L_leftover_clock_table
 	adds	r0, r0, r1
 	ldrb	r0, [r0, #0]
-	strb	r0, [r5, #4]
-	ldr	r3, [r5, #64]
+	strb	r0, [r5, #MPT_GATE]
+	ldr	r3, [r5, #MPT_CURSOR]
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
 	bcs.n	.Lleftover_note_args_done
-	strb	r0, [r5, #5]
+	strb	r0, [r5, #MPT_KEY]
 	adds	r3, #1
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
 	bcs.n	.Lleftover_note_store_cursor
-	strb	r0, [r5, #6]
+	strb	r0, [r5, #MPT_VELOCITY]
 	adds	r3, #1
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
 	bcs.n	.Lleftover_note_store_cursor
-	ldrb	r1, [r5, #4]
+	ldrb	r1, [r5, #MPT_GATE]
 	adds	r1, r1, r0
-	strb	r1, [r5, #4]
+	strb	r1, [r5, #MPT_GATE]
 	adds	r3, #1
 .Lleftover_note_store_cursor:
-	str	r3, [r5, #64]
+	str	r3, [r5, #MPT_CURSOR]
 .Lleftover_note_args_done:
 	movs	r0, #0
 	str	r0, [sp, #20]
 	adds	r4, r5, #0
-	adds	r4, #36
-	ldrb	r2, [r4, #0]
+	adds	r4, #MPT_VOICE
+	ldrb	r2, [r4, #TONE_KIND]
 	movs	r0, #192
 	tst	r0, r2
 	beq.n	.Lleftover_note_plain_voice
-	ldrb	r3, [r5, #5]
+	ldrb	r3, [r5, #MPT_KEY]
 	movs	r0, #64
 	tst	r0, r2
 	beq.n	.Lleftover_note_key_index
-	ldr	r1, [r5, #44]
+	ldr	r1, [r5, #MPT_VOICE_ATTACK]
 	adds	r1, r1, r3
 	ldrb	r0, [r1, #0]
 	b.n	.Lleftover_note_subvoice
@@ -222,11 +222,11 @@ MusicTrackHandleNoteLeftover:
 	lsls	r1, r0, #1
 	adds	r1, r1, r0
 	lsls	r1, r1, #2
-	ldr	r0, [r5, #40]
+	ldr	r0, [r5, #MPT_VOICE_TARGET]
 	adds	r1, r1, r0
 	mov	r9, r1
 	mov	r6, r9
-	ldrb	r1, [r6, #0]
+	ldrb	r1, [r6, #TONE_KIND]
 	movs	r0, #192
 	tst	r0, r1
 	beq.n	.Lleftover_note_subvoice_ok
@@ -235,7 +235,7 @@ MusicTrackHandleNoteLeftover:
 	movs	r0, #128
 	tst	r0, r2
 	beq.n	.Lleftover_note_key_known
-	ldrb	r1, [r6, #3]
+	ldrb	r1, [r6, #TONE_PAN_OR_SWEEP]
 	movs	r0, #128
 	tst	r0, r1
 	beq.n	.Lleftover_note_voice_key
@@ -243,16 +243,16 @@ MusicTrackHandleNoteLeftover:
 	lsls	r1, r1, #1
 	str	r1, [sp, #20]
 .Lleftover_note_voice_key:
-	ldrb	r3, [r6, #1]
+	ldrb	r3, [r6, #TONE_BASE_KEY]
 	b.n	.Lleftover_note_key_known
 .Lleftover_note_plain_voice:
 	mov	r9, r4
-	ldrb	r3, [r5, #5]
+	ldrb	r3, [r5, #MPT_KEY]
 .Lleftover_note_key_known:
 	str	r3, [sp, #8]
 	ldr	r6, [sp, #0]
-	ldrb	r1, [r6, #9]
-	ldrb	r0, [r5, #29]
+	ldrb	r1, [r6, #MP_PRIORITY]
+	ldrb	r0, [r5, #MPT_PRIORITY]
 	adds	r0, r0, r1
 	cmp	r0, #255
 	bls.n	.Lleftover_note_priority_known
@@ -260,13 +260,13 @@ MusicTrackHandleNoteLeftover:
 .Lleftover_note_priority_known:
 	str	r0, [sp, #16]
 	mov	r6, r9
-	ldrb	r0, [r6, #0]
+	ldrb	r0, [r6, #TONE_KIND]
 	movs	r6, #7
 	ands	r6, r0
 	str	r6, [sp, #12]
 	beq.n	.Lleftover_note_find_pcm
 	ldr	r0, [sp, #4]
-	ldr	r4, [r0, #28]
+	ldr	r4, [r0, #SI_CGB_NOTES]
 	cmp	r4, #0
 	bne.n	.Lleftover_note_cgb
 	b.n	.Lleftover_note_done
@@ -274,21 +274,21 @@ MusicTrackHandleNoteLeftover:
 	subs	r6, #1
 	lsls	r0, r6, #6
 	adds	r4, r4, r0
-	ldrb	r1, [r4, #0]
+	ldrb	r1, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r1
 	beq.n	.Lleftover_note_take
 	movs	r0, #64
 	tst	r0, r1
 	bne.n	.Lleftover_note_take
-	ldrb	r1, [r4, #19]
+	ldrb	r1, [r4, #SC_PRIORITY]
 	ldr	r0, [sp, #16]
 	cmp	r1, r0
 	bcc.n	.Lleftover_note_take
 	beq.n	.Lleftover_note_cgb_tie
 	b.n	.Lleftover_note_done
 .Lleftover_note_cgb_tie:
-	ldr	r0, [r4, #44]
+	ldr	r0, [r4, #SC_TRACK]
 	cmp	r0, r5
 	bcs.n	.Lleftover_note_take
 	b.n	.Lleftover_note_done
@@ -298,10 +298,10 @@ MusicTrackHandleNoteLeftover:
 	movs	r2, #0
 	mov	r8, r2
 	ldr	r4, [sp, #4]
-	ldrb	r3, [r4, #6]
-	adds	r4, #80
+	ldrb	r3, [r4, #SI_PCM_NOTE_COUNT]
+	adds	r4, #SI_PCM_NOTES
 .Lleftover_note_scan:
-	ldrb	r1, [r4, #0]
+	ldrb	r1, [r4, #SC_STATE]
 	movs	r0, #199
 	tst	r0, r1
 	beq.n	.Lleftover_note_take
@@ -311,22 +311,22 @@ MusicTrackHandleNoteLeftover:
 	cmp	r2, #0
 	bne.n	.Lleftover_note_scan_compare
 	adds	r2, #1
-	ldrb	r6, [r4, #19]
-	ldr	r7, [r4, #44]
+	ldrb	r6, [r4, #SC_PRIORITY]
+	ldr	r7, [r4, #SC_TRACK]
 	b.n	.Lleftover_note_scan_take
 .Lleftover_note_scan_active:
 	cmp	r2, #0
 	bne.n	.Lleftover_note_scan_next
 .Lleftover_note_scan_compare:
-	ldrb	r0, [r4, #19]
+	ldrb	r0, [r4, #SC_PRIORITY]
 	cmp	r0, r6
 	bcs.n	.Lleftover_note_scan_tie
 	adds	r6, r0, #0
-	ldr	r7, [r4, #44]
+	ldr	r7, [r4, #SC_TRACK]
 	b.n	.Lleftover_note_scan_take
 .Lleftover_note_scan_tie:
 	bhi.n	.Lleftover_note_scan_next
-	ldr	r0, [r4, #44]
+	ldr	r0, [r4, #SC_TRACK]
 	cmp	r0, r7
 	bls.n	.Lleftover_note_scan_same
 	adds	r7, r0, #0
@@ -336,7 +336,7 @@ MusicTrackHandleNoteLeftover:
 .Lleftover_note_scan_take:
 	mov	r8, r4
 .Lleftover_note_scan_next:
-	adds	r4, #64
+	adds	r4, #SC_SIZE
 	subs	r3, #1
 	bgt.n	.Lleftover_note_scan
 	mov	r4, r8
@@ -346,17 +346,17 @@ MusicTrackHandleNoteLeftover:
 	adds	r0, r4, #0
 	bl	ply_note_save_free
 	movs	r1, #0
-	str	r1, [r4, #48]
-	ldr	r3, [r5, #32]
-	str	r3, [r4, #52]
+	str	r1, [r4, #SC_PREVIOUS]
+	ldr	r3, [r5, #MPT_NOTES]
+	str	r3, [r4, #SC_NEXT]
 	cmp	r3, #0
 	beq.n	.Lleftover_note_linked
-	str	r4, [r3, #48]
+	str	r4, [r3, #SC_PREVIOUS]
 .Lleftover_note_linked:
-	str	r4, [r5, #32]
-	str	r5, [r4, #44]
-	ldrb	r0, [r5, #27]
-	strb	r0, [r5, #28]
+	str	r4, [r5, #MPT_NOTES]
+	str	r5, [r4, #SC_TRACK]
+	ldrb	r0, [r5, #MPT_LFO_DELAY]
+	strb	r0, [r5, #MPT_LFO_DELAY_COUNTER]
 	cmp	r0, r1
 	beq.n	.Lleftover_note_output
 	adds	r1, r5, #0
@@ -365,26 +365,26 @@ MusicTrackHandleNoteLeftover:
 	ldr	r0, [sp, #0]
 	adds	r1, r5, #0
 	bl	slSoundUpdateBGMRamps + 0x40
-	ldr	r0, [r5, #4]
-	str	r0, [r4, #16]
+	ldr	r0, [r5, #MPT_GATE]
+	str	r0, [r4, #SC_GATE]
 	ldr	r0, [sp, #16]
-	strb	r0, [r4, #19]
+	strb	r0, [r4, #SC_PRIORITY]
 	ldr	r0, [sp, #8]
-	strb	r0, [r4, #8]
+	strb	r0, [r4, #SC_KEY]
 	ldr	r0, [sp, #20]
-	strb	r0, [r4, #20]
+	strb	r0, [r4, #SC_RHYTHM_PAN]
 	mov	r6, r9
-	ldrb	r0, [r6, #0]
-	strb	r0, [r4, #1]
-	ldr	r7, [r6, #4]
-	str	r7, [r4, #36]
-	ldr	r0, [r6, #8]
-	str	r0, [r4, #4]
-	ldrh	r0, [r5, #30]
-	strh	r0, [r4, #12]
+	ldrb	r0, [r6, #TONE_KIND]
+	strb	r0, [r4, #SC_KIND]
+	ldr	r7, [r6, #TONE_TARGET]
+	str	r7, [r4, #SC_SAMPLE]
+	ldr	r0, [r6, #TONE_ATTACK]
+	str	r0, [r4, #SC_ATTACK]
+	ldrh	r0, [r5, #MPT_ECHO_LEVEL]
+	strh	r0, [r4, #SC_ECHO_LEVEL]
 	bl	LeftoverSoundDriverStaleFreqCall
-	ldrb	r1, [r4, #8]
-	movs	r0, #8
+	ldrb	r1, [r4, #SC_KEY]
+	movs	r0, #MPT_PITCH_HI
 	ldrsb	r0, [r5, r0]
 	adds	r3, r1, r0
 	bpl.n	.Lleftover_note_key_clamped
@@ -394,9 +394,9 @@ MusicTrackHandleNoteLeftover:
 	cmp	r6, #0
 	beq.n	.Lleftover_note_pcm_frequency
 	mov	r6, r9
-	ldrb	r0, [r6, #2]
-	strb	r0, [r4, #30]
-	ldrb	r1, [r6, #3]
+	ldrb	r0, [r6, #TONE_LENGTH]
+	strb	r0, [r4, #SC_LENGTH]
+	ldrb	r1, [r6, #TONE_PAN_OR_SWEEP]
 	movs	r0, #128
 	tst	r0, r1
 	bne.n	.Lleftover_note_sweep_default
@@ -406,27 +406,27 @@ MusicTrackHandleNoteLeftover:
 .Lleftover_note_sweep_default:
 	movs	r1, #8
 .Lleftover_note_sweep_store:
-	strb	r1, [r4, #31]
-	ldrb	r2, [r5, #9]
+	strb	r1, [r4, #SC_SWEEP]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
 	adds	r1, r3, #0
 	ldr	r0, [sp, #12]
 	ldr	r3, [sp, #4]
-	ldr	r3, [r3, #48]
+	ldr	r3, [r3, #SI_CGB_FREQUENCY]
 	bl	LeftoverSoundDriverStaleCallTarget
 	b.n	.Lleftover_note_start
 .Lleftover_note_pcm_frequency:
-	ldrb	r2, [r5, #9]
+	ldrb	r2, [r5, #MPT_PITCH_LO]
 	adds	r1, r3, #0
 	adds	r0, r7, #0
 	bl	MidiKeyToFreqWorkCopy
 .Lleftover_note_start:
-	str	r0, [r4, #32]
+	str	r0, [r4, #SC_FREQUENCY]
 	movs	r0, #128
-	strb	r0, [r4, #0]
-	ldrb	r1, [r5, #0]
+	strb	r0, [r4, #SC_STATE]
+	ldrb	r1, [r5, #MPT_FLAGS]
 	movs	r0, #240
 	ands	r0, r1
-	strb	r0, [r5, #0]
+	strb	r0, [r5, #MPT_FLAGS]
 .Lleftover_note_done:
 	add	sp, #24
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
@@ -445,37 +445,37 @@ MusicTrackHandleNoteLeftover:
 	.thumb_func
 MusicTrackReleaseKeyLeftover:
 	push	{r4, r5}
-	ldr	r2, [r1, #64]
+	ldr	r2, [r1, #MPT_CURSOR]
 	ldrb	r3, [r2, #0]
 	cmp	r3, #128
 	bcs.n	.Lleftover_release_same_key
-	strb	r3, [r1, #5]
+	strb	r3, [r1, #MPT_KEY]
 	adds	r2, #1
-	str	r2, [r1, #64]
+	str	r2, [r1, #MPT_CURSOR]
 	b.n	.Lleftover_release_key_known
 .Lleftover_release_same_key:
-	ldrb	r3, [r1, #5]
+	ldrb	r3, [r1, #MPT_KEY]
 .Lleftover_release_key_known:
-	ldr	r1, [r1, #32]
+	ldr	r1, [r1, #MPT_NOTES]
 	cmp	r1, #0
 	beq.n	.Lleftover_release_done
 	movs	r4, #131
 	movs	r5, #64
 .Lleftover_release_note:
-	ldrb	r2, [r1, #0]
+	ldrb	r2, [r1, #SC_STATE]
 	tst	r2, r4
 	beq.n	.Lleftover_release_next
 	tst	r2, r5
 	bne.n	.Lleftover_release_next
-	ldrb	r0, [r1, #17]
+	ldrb	r0, [r1, #SC_SONG_KEY]
 	cmp	r0, r3
 	bne.n	.Lleftover_release_next
 	movs	r0, #64
 	orrs	r2, r0
-	strb	r2, [r1, #0]
+	strb	r2, [r1, #SC_STATE]
 	b.n	.Lleftover_release_done
 .Lleftover_release_next:
-	ldr	r1, [r1, #52]
+	ldr	r1, [r1, #SC_NEXT]
 	cmp	r1, #0
 	bne.n	.Lleftover_release_note
 .Lleftover_release_done:
@@ -487,9 +487,9 @@ MusicTrackReleaseKeyLeftover:
 	.thumb_func
 MusicTrackClearModulationStateLeftover:
 	movs	r2, #0
-	strb	r2, [r1, #22]
-	strb	r2, [r1, #26]
-	ldrb	r2, [r1, #24]
+	strb	r2, [r1, #MPT_MOD_AMOUNT]
+	strb	r2, [r1, #MPT_LFO_PHASE]
+	ldrb	r2, [r1, #MPT_MOD_TARGET]
 	cmp	r2, #0
 	bne.n	.Lleftover_modulation_volume
 	movs	r2, #12
@@ -497,18 +497,18 @@ MusicTrackClearModulationStateLeftover:
 .Lleftover_modulation_volume:
 	movs	r2, #3
 .Lleftover_modulation_flags:
-	ldrb	r3, [r1, #0]
+	ldrb	r3, [r1, #MPT_FLAGS]
 	orrs	r3, r2
-	strb	r3, [r1, #0]
+	strb	r3, [r1, #MPT_FLAGS]
 	bx	lr
 
 	.balign 4, 0
 	.thumb
 	.thumb_func
 MusicTrackReadCommandByteLeftover:
-	ldr	r2, [r1, #64]
+	ldr	r2, [r1, #MPT_CURSOR]
 	adds	r3, r2, #1
-	str	r3, [r1, #64]
+	str	r3, [r1, #MPT_CURSOR]
 	ldrb	r3, [r2, #0]
 	bx	lr
 
@@ -518,7 +518,7 @@ MusicTrackReadCommandByteLeftover:
 MusicTrackSetLfoSpeedFromCommandLeftover:
 	mov	ip, lr
 	bl	MusicTrackReadCommandByteLeftover
-	strb	r3, [r1, #25]
+	strb	r3, [r1, #MPT_LFO_SPEED]
 	cmp	r3, #0
 	bne.n	.Lleftover_lfo_speed_done
 	bl	MusicTrackClearModulationStateLeftover
@@ -529,7 +529,7 @@ MusicTrackSetLfoSpeedFromCommandLeftover:
 MusicTrackSetModulationFromCommandLeftover:
 	mov	ip, lr
 	bl	MusicTrackReadCommandByteLeftover
-	strb	r3, [r1, #23]
+	strb	r3, [r1, #MPT_MOD_DEPTH]
 	cmp	r3, #0
 	bne.n	.Lleftover_modulation_done
 	bl	MusicTrackClearModulationStateLeftover

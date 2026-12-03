@@ -8,58 +8,58 @@
 @ RealClearChain, ply_pend, clear_modM and ld_r3_tp_adr_i_unchecked sit where pret's m4a_1.s has
 @ them, after SoundMainBTM, ply_patt and ply_endtie.
 @ Why SoundMainBTM is assembly:
-@ Line 71, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
+@ Line 84, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
 @ Why RealClearChain is assembly:
 @ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it; its C matches too, but only with
 @ a local carrying the NULL the note's track takes.
 @ Why ply_fine is assembly:
-@ Line 92, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 130, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MPlayJumpTableCopy is assembly:
-@ Line 123, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Line 161, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why ldrb_r3_r2 is assembly:
-@ Line 129, ldrb r3, [r2, #0], its last instruction, falls into chk_adr_r2: alchemy-gcc and
+@ Line 167, ldrb r3, [r2, #0], its last instruction, falls into chk_adr_r2: alchemy-gcc and
 @ old_agbcc end a function with a return, a noreturn one too.
 @ Why chk_adr_r2 is assembly:
-@ Line 133, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
+@ Line 171, push {r0}: alchemy-gcc and old_agbcc push r0 only with r1-r3, to spill a variadic
 @ function's arguments.
 @ Why ld_r3_tp_adr_i is assembly:
-@ Line 153, ldr r2, [r1, #64], its last instruction, falls into ld_r3_tp_adr_i_r2: alchemy-gcc
+@ Line 191, ldr r2, [r1, #64], its last instruction, falls into ld_r3_tp_adr_i_r2: alchemy-gcc
 @ and old_agbcc end a function with a return, a noreturn one too.
 @ Why ld_r3_tp_adr_i_r2 is assembly:
-@ Line 160, b.n chk_adr_r2, jumps to another function: alchemy-gcc and old_agbcc print b only to
+@ Line 198, b.n chk_adr_r2, jumps to another function: alchemy-gcc and old_agbcc print b only to
 @ a label of the function itself, and have no Thumb sibling call.
 @ Why ply_goto is assembly:
 @ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it, and ply_patt and ply_rept branch
 @ into it, ply_rept into the middle of its body.
 @ Why ply_patt is assembly:
-@ Line 197, b.n ply_goto, jumps to another function: alchemy-gcc and old_agbcc print b only to a
+@ Line 235, b.n ply_goto, jumps to another function: alchemy-gcc and old_agbcc print b only to a
 @ label of the function itself, and have no Thumb sibling call.
 @ Why ply_pend is assembly:
 @ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it: it hands r0 and r1 back as it
 @ found them, and its C matched only with every value pinned to a register.
 @ Why ply_rept is assembly:
-@ Line 214, b.n .Lgoto_jump, jumps into ply_goto's body: alchemy-gcc and old_agbcc print b only
+@ Line 268, b.n .Lgoto_jump, jumps into ply_goto's body: alchemy-gcc and old_agbcc print b only
 @ to a label of the function itself.
 @ Why ply_prio to ply_port are assembly:
-@ Each returns with bx ip (lines 239, 253, 265, 290, 303, 317, 330, 342, 351,
-@ 368, 381 and 394): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Each returns with bx ip (lines 293, 307, 319, 344, 357, 371, 384, 396, 405,
+@ 422, 435 and 448): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 @ Why m4aSoundVSync is assembly:
-@ Line 410, bgt, reads the flags of subs r1, #1 (line 408) past a strb: alchemy-gcc and old_agbcc
+@ Line 464, bgt, reads the flags of subs r1, #1 (line 462) past a strb: alchemy-gcc and old_agbcc
 @ print a cmp or cmn right before each conditional branch.
 @ Why MPlayMain is assembly:
-@ Line 494, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 548, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why call_r3 is assembly:
-@ Line 774, bx r3, its only instruction: alchemy-gcc and old_agbcc bx r3 only to return, after
+@ Line 828, bx r3, its only instruction: alchemy-gcc and old_agbcc bx r3 only to return, after
 @ popping the return address into it.
 @ Why TrackStop is assembly:
-@ Line 789, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 843, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
 @ It takes the channel in r4 and the track in r5, outside the calling convention, as pret's
 @ m4a_1.s has it.
 @ Why ply_note is assembly:
-@ Line 898, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 952, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
-@ Line 1155, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 1209, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why clear_modM is assembly:
 @ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it: ply_lfos and ply_mod call it
 @ and keep using r0, r1 and ip after it, and its C matched only with every value pinned to a
@@ -68,7 +68,7 @@
 @ It gives the byte back in r3, outside the calling convention, and keeps r0 to r2 for its
 @ caller, as pret's m4a_1.s has it.
 @ Why ply_lfos and ply_mod are assembly:
-@ Each returns with bx ip (lines 1185 and 1198): alchemy-gcc and old_agbcc bx only to lr or
+@ Each returns with bx ip (lines 1271 and 1284): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified

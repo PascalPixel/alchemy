@@ -1,6 +1,6 @@
 // The ARM parts of the system library's two high multiplies, each entered in
-// Thumb through its bx pc in sl_mul.s and linked straight after it, so each sits
-// in a section of its own.
+// Thumb through its bx pc in sl_mul.s and linked straight after it, so each
+// sits in a section of its own.
 
 #include "types.h"
 #include "system/mul_fx.h"

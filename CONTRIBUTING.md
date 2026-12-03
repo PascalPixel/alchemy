@@ -236,6 +236,9 @@ A function’s name begins with a two-letter subsystem prefix, followed by
 The system library keeps SGL’s prefix, `sl`, and where SGL defines the same
 routine, SGL’s own name (`slSetEvent`, `slSynch`, `slRotX`; see
 [`games/tbs/src/system/README.md`](games/tbs/src/system/README.md#sgl-lineage-and-call-reference)).
+Most of its files are named the same way: `sl_` and a short word for the work
+each does (`sl_frame.c`, `sl_vblank.c`, `sl_div.s`), so that a routine can be
+found by its work.
 
 - **Globals and tables:** `PascalCase` (`TickCount`, `Formations`)
 - **Types (`struct`/`enum`/`typedef`):** `UPPER_SNAKE_CASE` (`ACTOR`, `UNIT`)

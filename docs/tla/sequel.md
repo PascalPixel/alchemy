@@ -91,8 +91,8 @@ build of _The Broken Seal_ rather than the later international builds:
   ([`game_units.c`](../../games/tbs/src/game/game_units.c)) reads its caller's
   return address and discards it. When Camelot moved `gmUnitGet` and
   `slGameFlag*` into TLA's system module
-  ([`system_flags.c`](../../games/tla/src/system/system_flags.c)), that dead
-  read disappeared.
+  ([`sl_flags.c`](../../games/tla/src/system/sl_flags.c)), that dead read
+  disappeared.
 
 ## Same architecture, different codegen
 
@@ -104,14 +104,16 @@ build of _The Broken Seal_ rather than the later international builds:
   identical functions therefore often compile to quite different instructions
   across the two games.
 - **Tick and event refinements:** Comparing
-  [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
-  [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c) shows
-  several cleanups. TLA expands `EventBuf` from 20 to 24 slots, drops
-  `slSynch()`'s IWRAM stack relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`)
-  ahead of `EVENT_PASS_TICK` (`0x480`) so that the VBlank IRQ handler stops at
-  the first tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10`
-  (bumping `fdActorUpdateAllOnField` to `+11`), and services field step and push
-  requests before random battles.
+  [TLA `sl_frame.c`](../../games/tla/src/system/sl_frame.c) and
+  [`sl_vblank.c`](../../games/tla/src/system/sl_vblank.c) beside
+  [TBS `sl_frame.c`](../../games/tbs/src/system/sl_frame.c) and
+  [`sl_vblank.c`](../../games/tbs/src/system/sl_vblank.c) shows several
+  cleanups. TLA expands `EventBuf` from 20 to 24 slots, drops `slSynch()`'s
+  IWRAM stack relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`) ahead of
+  `EVENT_PASS_TICK` (`0x480`) so that the VBlank IRQ handler stops at the first
+  tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10` (bumping
+  `fdActorUpdateAllOnField` to `+11`), and services field step and push requests
+  before random battles.
 - **Non-standard compiler indirect calls:** TBS called `slMulFX` through an
   `ip`-return helper macro to preserve `lr`. TLA's compiler emits inline 4-byte
   indirect calls (`mov lr, rN` plus the second half of `bl`, which no released

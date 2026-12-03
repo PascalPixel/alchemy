@@ -1044,10 +1044,10 @@ STATIC_ASSERT(offsetof(SYSTEM_STUB_TABLE, cos) == 96);
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU
 // load display and the VBlank flags.
 //
-// slSynch() (system/system_frame.c) and the VBlank handler share these
-// metatiles; those marked volatile are changed by an interrupt or counted by
-// slSynch() while other code reads them. Ticks in a second: the screen
-// refreshes about 60 times a second.
+// slSynch() (system/sl_frame.c) and the VBlank handler (system/sl_vblank.c)
+// share these globals; those marked volatile are changed by an interrupt or
+// counted by slSynch() while other code reads them. Ticks in a second: the
+// screen refreshes about 60 times a second.
 #define TICKS_PER_SECOND 60
 
 // The io_write_queue group. The register write queue that VBlank carries out
@@ -1263,7 +1263,7 @@ typedef struct BUP_SECTOR_HEADER
 {
     Uint8  signature[7]; // `CAMELOT`, unterminated
     Uint8  partId;       // parts n, n + BUP_FILE_COUNT; BUP_PART_NONE
-                         // (system/system_bup.c) free
+                         // (system/sl_bup.c) free
     Uint16 checksum;     // low half of the payload's checksum
     Uint16 count;        // the highest is the current copy; restarts after
                          // 65000
@@ -1432,12 +1432,12 @@ typedef struct SERIAL_STATE
     Uint8   reservedAfterPacketNumber[8];
     Sint32  sendIndex;                        // The halfword of sendBuf[1] sent
                                               // next; -1 between packets, when
-                                              // system_serial.c's
+                                              // sl_serial.c's
                                               // SERIAL_IDLE_HALFWORD is sent
                                               // and the two send buffers swap.
     Sint32  receiveIndex[2];                  // Each console's next halfword in
                                               // its incomingBuf; -1 after an
-                                              // idle system_serial.c's
+                                              // idle sl_serial.c's
                                               // SERIAL_IDLE_HALFWORD.
     Uint8   reservedAfterReceiveIndex[8];
     Uint16 *sendBuf[2];                       // The packet being built ([0])

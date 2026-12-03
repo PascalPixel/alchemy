@@ -1,8 +1,8 @@
 @ The halfword LZ decoder, copied to RAM to run (`slDecompressHalfwordLZ`).
 @
 @ Why slDecompressHalfwordLZ is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its bcc and adc use the carry of
-@ lsls.
+@ Line 20, bcc, reads the carry of lsls r3, r3, #1 (line 17): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 .syntax unified
 .text
 	.arm

@@ -9,7 +9,7 @@ weapon unleash, tracks rare artifact stock, or switches between the field,
 combat, and Contigo's minigames, it calls code here. Compared with The Broken
 Seal, these tables expand to eight party members, 72 named Djinn, 29 summons,
 and 16-bit ability IDs, while `gmUnitGet` and `slGameFlag*` moved into
-`../system/system_flags.c` ([System library](../system/README.md)).
+`../system/sl_flags.c` ([System library](../system/README.md)).
 
 The sections below give the seven RPG definition tables with their exact row
 counts, followed by a file map of every source file in the module. The

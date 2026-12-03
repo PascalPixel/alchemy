@@ -4,7 +4,8 @@
 @ Not shown to be assembly; C still to be written. May prove it: it keeps r4 live across a bl,
 @ though -fcall-used-r4 makes r4 call-clobbered.
 @ Why slIWRAMSquart is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: movs r1, r0 then bxmi lr.
+@ Line 30, movs r1, r0: GCC 2.95.2 copies and tests as subs r1, r0, #0 (*movsi_compare0) and
+@ prints movs only with a shift, dropped by shift_op only for a shift of 0, which never reaches it.
 .syntax unified
 .section .text.divide_fx,"ax",%progbits
 	.arm

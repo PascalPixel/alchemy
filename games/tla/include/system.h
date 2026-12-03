@@ -12,13 +12,13 @@
 // first, then the stub table's prototypes, then each other group's inlines and
 // macros in turn.
 //
-// The two inlines only the system library's own parts call,
-// slSerialAddErrorFlag and slUnitMatrixCurrentInline, are in
-// src/system/system_internal.h, not here: each inline that names a variable's
-// address takes a constant-pool label where it is defined, and a unit's later
-// functions number theirs after it. The game's units never defined those two,
-// and gmMainRoutineStateInitDefaults (game/game_units.c) compiles as the ROM
-// has it only with its labels numbered as they were.
+// The inlines only the system library's own parts call are in
+// src/system/sl_local.h, not here. Two of them, slSerialAddErrorFlag and
+// slUnitMatrixCurrentInline, name a variable's address, and each such inline
+// takes a constant-pool label where it is defined; a unit's later functions
+// number theirs after it. The game's units never defined those two, and
+// gmMainRoutineStateInitDefaults (game/game_units.c) compiles as the ROM has it
+// only with its labels numbered as they were.
 
 #include "types.h"
 #include "fixed_math.h"
@@ -497,8 +497,9 @@ static __inline__ void slCopyWords(volatile void       *destination,
 }
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU
-// load display and the VBlank flags, which slSynch() (system/system_frame.c)
-// and the VBlank handler share. Stops the sound DMA and its timer.
+// load display and the VBlank flags, which slSynch() (system/sl_frame.c) and
+// the VBlank handler (system/sl_vblank.c) share. Stops the sound DMA and its
+// timer.
 void slSoundSuspendDirectSoundStub(void);
 
 // The resident mixer in IWRAM, which the tick wait runs after
@@ -510,8 +511,8 @@ void IwramSoundRenderVBlank(Sint32);
 void IwramSoundRenderVBlank(Sint32) __attribute__((long_call));
 #endif
 
-// The heap_release group. The heap's allocators and releases
-// (system/system_heap.c).
+// The heap_release group. The heap's allocators (system/sl_mem.c) and releases
+// (system/sl_memfast.s).
 void                    slHeapFillFreeWords(Uint32 value);
 
 // A block of size bytes from the allocator given (slHeapAllocate or
@@ -524,13 +525,13 @@ static __inline__ void *slHeapCallAlternatePool(void  *(*allocate)(Sint32),
 
 // The input group. The keypad state the VBlank interrupt keeps.
 //
-// The VBlank handler reads the keypad into PerWork, and
+// The VBlank handler (system/sl_vblank.c) reads the keypad into PerWork, and
 // slInputUpdateKeyRepeatAndDirection turns it into repeats after each tick
-// (system/system_frame.c). data, push, repeat and repeatTimer are volatile
-// because the VBlank handler sets them while the code it interrupts reads them;
+// (system/sl_per.c). data, push, repeat and repeatTimer are volatile because
+// the VBlank handler sets them while the code it interrupts reads them;
 // direction and prevDirection the key repeat rebuilds and reads each tick.
 void slInputUpdateKeyRepeatAndDirection(void);
-// The keypad interrupt's handler.
+// The keypad interrupt's handler (system/sl_vblank.c).
 void slInputHandleKeyInterrupt(void);
 
 // The io_write group. The register writes and reads the whole game makes
@@ -823,9 +824,9 @@ static __inline__ void slUnitMatrix(MATRIX matrix)
                    REG_DMA3);                                                  \
     } while (0)
 
-// The colour buffer functions (system/decompress_byte_lz.s), each of which
-// copies its ARM kernel onto the stack by DMA and runs it there. Copies `size`
-// bytes of colour levels, halving each.
+// The colour buffer functions (system/sl_palcode.s), each of which copies its
+// ARM kernel onto the stack by DMA and runs it there. Copies `size` bytes of
+// colour levels, halving each.
 void   slColorBufferHalve(void *src, void *dest, Sint32 size);
 // Copies `size` bytes of colour levels at three quarters of each, returning
 // what the kernel leaves in r0.

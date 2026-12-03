@@ -45,8 +45,8 @@ messages. For everything else:
 | Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h` |
 
 Execution order from power-on begins at `slInit` in
-[`system/system_start_up.c`](system/system_start_up.c), which hands off to
-`gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c).
+[`system/sl_sys.c`](system/sl_sys.c), which hands off to `gmMainRoutineRun` in
+[`game/main_routine.c`](game/main_routine.c).
 
 ## Directory map
 

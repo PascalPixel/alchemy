@@ -115,7 +115,7 @@ void                   slDummyReservedNoOperationE(void);
 void                   slSerialInit(void);
 Sint32                 slSerialPollAndTransfer(void *send, void *receive);
 // Queue one register write of a width (8, 16 or 32 bits): a store, or the
-// value's bits set or cleared (system/system_io_write_queue.c).
+// value's bits set or cleared (system/sl_bgsync.c).
 void                   slIOWriteQueueStore8(Uint32 addr, Uint32 value);
 void                   slIOWriteQueueStore16(Uint32 addr, Uint32 value);
 void                   slIOWriteQueueStore32(Uint32 addr, Uint32 value);
@@ -217,7 +217,7 @@ extern Uint8       BupBuffer[];
 extern Sint16      BupSlot;
 // The five reverb codes' mixer code, SOUND_REVERB_CODE_SIZE bytes each.
 extern Uint8       IwramSoundReverbCodes[];
-// The size of slOAMBuildBufferKernel (decompress_byte_lz.s).
+// The size of slOAMBuildBufferKernel (sl_objsort.s).
 extern Uint8       slOAMBuildBufferKernelCodeSize[];
 // The ARM OAM list builder, run from a heap copy by slOAMBuildBuffer.
 extern const Uint8 slOAMBuildBufferKernel[];

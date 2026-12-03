@@ -43,7 +43,7 @@ entity is identified by a dense integer row index defined in `include/*_ids.h`
 ![Felix opens the Status screen in Daila: watch his class, derived stats, Echo set on him, and elemental levels update together from one UNIT record](https://alchemy.pascalpixel.com/tla/guides/menu/summary-screen.gif)
 
 Every fighter uses the same **332-byte `UNIT` struct**, fetched through
-`gmUnitGet` (which moved into `system/system_flags.c` in TLA). This covers all 8
+`gmUnitGet` (which moved into `system/sl_flags.c` in TLA). This covers all 8
 playable characters in `CharacterUnits` and up to 6 active enemies in battle.
 Each `UNIT` holds base stats, effective stats, HP and PP, class, Djinn, learned
 Psynergy, status ailments, and **15 packed inventory slots**.
@@ -103,9 +103,9 @@ HP or PP changes.
 ![In Mikasalla, Felix collects the Mars Djinni Spark; watch the room reload afterward with Spark gone because its game flag is now set](https://alchemy.pascalpixel.com/tla/guides/game/djinni-flag.gif)
 
 World persistence is held in **4,096 boolean flags** (`GameFlags`). In TLA,
-`slGameFlag*` moved from `game/` into `system/system_flags.c`, wrapping flag
-indices modulo 4,096 and adding 8-bit byte and 4-bit nibble counter helpers. As
-in TBS, two 256-bit temporary ranges clear themselves automatically:
+`slGameFlag*` moved from `game/` into `system/sl_flags.c`, wrapping flag indices
+modulo 4,096 and adding 8-bit byte and 4-bit nibble counter helpers. As in TBS,
+two 256-bit temporary ranges clear themselves automatically:
 
 - **256 scene temp flags** clear on every scene entry (for example, Frost
   pillars).

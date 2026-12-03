@@ -1,6 +1,6 @@
 @ The OAM build: its kernel, copied to RAM to run, walks the depth lists front to back into the
 @ OAM buffer and writes the affine matrices.
-@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ The kernel's Thumb entry is arm_entry's bx pc (stub.inc); its reason below is for its ARM body.
 @ Why slOAMBuildBufferKernelCode is assembly:
 @ Line 86, strh r2, [r0], #32: GCC 2.95.2 post-increments a strh only by 2.
 @ Why slOAMBuildBuffer is assembly:

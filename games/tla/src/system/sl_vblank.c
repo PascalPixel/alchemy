@@ -1,5 +1,5 @@
-// The VBlank handler, the reverb loader's range check and the keypad
-// interrupt. Part of system.c.
+// The VBlank handler, the reverb loader (only its range check is left), two
+// unused empty functions and the keypad interrupt. Part of system.c.
 
 // The VBlank interrupt handler, installed by slInit.
 void slVBlankHandler(void)

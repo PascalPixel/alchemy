@@ -1,6 +1,6 @@
 @ The byte LZ decoder, copied to RAM to run. ResourceDecodeByteLz's return pops the r1 saved at
 @ entry into r0.
-@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ Its Thumb entry is arm_entry's bx pc (stub.inc); the reason below is for the ARM body.
 @ Why ResourceDecodeByteLzCode is assembly:
 @ Line 64, add pc, pc, ip, lsl #3: GCC 2.95.2 adds into pc only for -fpic.
 	.include "games/tla/src/system/stub.inc"

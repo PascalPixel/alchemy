@@ -1,5 +1,5 @@
 @ The 16.16 fixed-point multiply, resident in IWRAM (`slIWRAMMulFX`).
-@ Its Thumb entry is arm_entry's bx pc (stub.inc); the reason below is for the ARM body.
+@ Its Thumb entry is arm_entry's bx pc (stub.inc); the first reason below is for the ARM body.
 @ In ROM, the Thumb entries of the two high multiplies, slMathUnsignedMultiplyHigh and
 @ slMathUnsignedMultiplyHighAdd: each is bx pc, then its ARM part, C in sl_mul_arm.c, linked
 @ straight after it from a section of its own.

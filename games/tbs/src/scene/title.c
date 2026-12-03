@@ -103,7 +103,7 @@ Sint32 scInit(void)
         return 0;
     }
     // The hook is handed the module whose stub table the logo and intro calls
-    // below go through, and does nothing with it (system/system_start_up.c).
+    // below go through, and does nothing with it (system/sl_sys.c).
     // XXX (no evidence): what the call once did; the stub is empty in every
     // edition, so only an earlier build of the game would show.
     slResourceReservedNoOperation(RESOURCE_TITLE_STUBS);

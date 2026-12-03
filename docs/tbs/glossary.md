@@ -91,7 +91,7 @@ only ever a setting, such as a colour mode or `DebugMode`.
 
 ### Wait, tick, frame, VBlank, and slowdown
 
-- **Wait:** Calling `slSynch(n)` (`system_frame.c`), which runs `n` game ticks
+- **Wait:** Calling `slSynch(n)` (`sl_frame.c`), which runs `n` game ticks
   inline and returns (combining SGL's `slExecuteEvent` and `slSynch`). Only
   foreground C may call `slSynch()`.
 - **Tick:** One logical game-loop step (`TickCount`) inside `slSynch()`.

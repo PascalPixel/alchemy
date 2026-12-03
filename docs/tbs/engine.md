@@ -17,8 +17,8 @@ multi-layered menus follow the same rhythm.
 ![Isaac walks through Goma Cave until a random battle starts, wins the battle, and returns to the same spot in the cave](https://alchemy.pascalpixel.com/guides/overworld/battle-return.gif)
 
 Power-on and soft reset (`A + B + Select + Start`) both begin at `slInit` in
-`system_start_up.c`. It clears RAM, copies fast ARM routines into on-chip
-**IWRAM** (32 KB), enables hardware interrupts, and calls `gmMainRoutineRun` in
+`sl_sys.c`. It clears RAM, copies fast ARM routines into on-chip **IWRAM** (32
+KB), enables hardware interrupts, and calls `gmMainRoutineRun` in
 `game/main_routine.c`, which never returns.
 
 `gmMainRoutineRun` is a coarse **engine loop**, not a frame-by-frame loop. Each
@@ -85,7 +85,7 @@ right destination.
 
 Rather than placing a `while (running)` loop at the top of `main()`, The Broken
 Seal places its tick loop inside one blocking function, `slSynch(Sint32 ticks)`
-in `system_frame.c`:
+in `sl_frame.c`:
 
 ```c
 void slSynch(Sint32 ticks)

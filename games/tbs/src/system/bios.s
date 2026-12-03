@@ -1,5 +1,5 @@
 @ Why assembly: each bios_call (lines 18, 19 and 21) runs svc (line 14): alchemy-gcc and
-@ old_agbcc have no swi.
+@ old_agbcc have no swi pattern.
 .syntax unified
 .text
 	.thumb

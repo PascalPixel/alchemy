@@ -18,8 +18,8 @@ easier to follow once these four ideas are understood.
 ![Felix walks through a cave in the Kandorean Temple until a random battle with an Angle Worm starts, wins, and returns to the same spot](https://alchemy.pascalpixel.com/tla/guides/overworld/battle-return.gif)
 
 Power-on and soft reset (`A + B + Select + Start`) both start at `slInit` in
-`system_start_up.c`. It clears RAM, copies hot ARM routines into fast on-chip
-**IWRAM** (32 KB), turns on interrupts, and enters `gmMainRoutineRun` in
+`sl_sys.c`. It clears RAM, copies hot ARM routines into fast on-chip **IWRAM**
+(32 KB), turns on interrupts, and enters `gmMainRoutineRun` in
 `game/main_routine.c`, which never returns.
 
 `gmMainRoutineRun` is a coarse **engine loop**, not a frame-by-frame loop. Each
@@ -69,7 +69,7 @@ change:
 - **`MainRoutineStateWork`:** Party order, coins, play time, settings,
   Sunshine's Forge state, the next engine or destination, and the last engine's
   outcome.
-- **`GameFlags`:** 4,096 boolean bits managed by `system_flags.c`, including two
+- **`GameFlags`:** 4,096 boolean bits managed by `sl_flags.c`, including two
   256-bit temporary ranges that clear themselves
   ([RPG Data & Rules](rpg-data.md#game-flags-and-auto-clearing-puzzle-state)).
 - **`CharacterUnits`:** Persistent 332-byte `UNIT` stats, inventory, Djinn, and
@@ -88,7 +88,7 @@ and launches a fresh field engine at the matching destination.
 ![Felix talks to the man by the pond in Daila: a dialogue box opens at the top of the screen, types two pages with a bobbing advance arrow, and closes](https://alchemy.pascalpixel.com/tla/guides/window/talk.gif)
 
 Rather than an inverted top-level frame loop, The Lost Age places its tick loop
-inside one blocking function, `slSynch(Sint32 ticks)` in `system_frame.c`:
+inside one blocking function, `slSynch(Sint32 ticks)` in `sl_frame.c`:
 
 ```c
 void slSynch(Sint32 ticks)
@@ -96,7 +96,7 @@ void slSynch(Sint32 ticks)
     for (Uint32 i = 0; i < (Uint32)ticks; i++)
     {
         slExecuteEvent(EVENT_PASS_TICK);      /* run tick-pass callbacks, highest priority first */
-        slRenderBuildOAMList(...);            /* flatten depth-sorted sprites into shadow OAM */
+        slOAMBuildBuffer(...);                /* flatten depth-sorted sprites into shadow OAM */
         TickRenderPending = 1;                /* mark this tick ready for VBlank */
         slWaitForVBlankInterrupt();           /* run music ramps & mix audio ahead of VBlank, then wait */
         /* clear OAM buckets, increment TickCount, update key repeat & idle sleep */
@@ -115,7 +115,7 @@ calling BIOS `Halt`.
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart LR
   caller(["Foreground C calls slSynch(n)"]) --> events(["Tick-pass events run by priority"])
-  events --> oam(["slRenderBuildOAMList flattens OAM"])
+  events --> oam(["slOAMBuildBuffer flattens OAM"])
   oam --> ready(["TickRenderPending = 1; mix audio ahead of VBlank"])
   ready --> vblank(["Wait until VBlank commits frame"])
   vblank -- "ticks left" --> events
@@ -270,6 +270,6 @@ remains intact.
 ## Code reference
 
 - **[System library (`games/tla/src/system/`)](../../games/tla/src/system/README.md):**
-  File map, `RamHeapSlots`, `system_flags.c`, TLA's non-standard GCC 4-byte
-  indirect calls and `r9`, `r10`, and `r11` register caching, TLA system call
-  additions, four hidden boot starts, and the 16 MB Game Pak layout.
+  File map, `RamHeapSlots`, `sl_flags.c`, TLA's non-standard GCC 4-byte indirect
+  calls and `r9`, `r10`, and `r11` register caching, TLA system call additions,
+  four hidden boot starts, and the 16 MB Game Pak layout.

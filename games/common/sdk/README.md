@@ -10,7 +10,7 @@ flash save chip (`flash/`), and for the MusicPlayer2000 (`sound/`, known as
 `m4a` in other GBA reconstructions) audio driver.
 
 Camelot's own higher-level wrappers stay inside each game's tree. Save sector
-management lives in `system_bup.c`, audio volume ramps live in `sound/`, and
+management lives in `sl_bup.c`, audio volume ramps live in `sound/`, and
 Camelot's custom IWRAM mixers sit beside each game's system library.
 
 ## Directory contents

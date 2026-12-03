@@ -1,7 +1,7 @@
 @ Integer division, resident in IWRAM (`slIWRAMSignedDivide` through `slIWRAMUnsignedDivide`).
 @ The divide core returns the quotient in r0 and the remainder in r1.
-@ Each Thumb entry is the bx pc of arm_entry or arm_entry_fallthrough (stub.inc); the reasons
-@ below are for the ARM bodies.
+@ Each Thumb entry is the bx pc of arm_entry or arm_entry_fallthrough (stub.inc); the first four
+@ reasons below are for the ARM bodies.
 @ In ROM, the C library's divides (`__divsi3` to `__umodsi3`) are Thumb stubs into them, each
 @ ldr r3, bx r3 and its target word (IwramEntry).
 @ Why slIWRAMSignedRemainder is assembly:

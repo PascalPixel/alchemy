@@ -1,7 +1,7 @@
 @ The glyph-row expander, resident in IWRAM (`slIWRAMExpandBitRuns`).
 @ Why slIWRAMExpandBitRuns is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its bcc and bcs use the carry of
-@ lsls.
+@ Line 22, bcc, reads the carry of lsls r3, r3, #17 (line 21): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 	.include "games/tbs/include/edition.inc"
 .syntax unified
 .text

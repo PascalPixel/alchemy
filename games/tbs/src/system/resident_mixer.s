@@ -3,10 +3,10 @@
 @ The mixer patches its code templates in place through pc-relative stores, and its normalize
 @ code stores the clip mask into SoundMixerClipped the same way.
 @ Why IwramSoundMixEntry is assembly:
-@ Line 94, tst r0, r6: alchemy-gcc's tst is ARM-only; old_agbcc has none. Its other blocks have
-@ their own tells: umlal r1, r0, r4, r8 (line 222) and bvc .L_audio_normalize_high (line 452),
-@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 345); ldm r3!, {sl} (line 372); adr
-@ r0, .L_audio_render_vblank in Thumb code (line 445); and fp as data (line 500).
+@ Line 94, tst r0, r6: alchemy-gcc has no Thumb tst; old_agbcc's tstsi prints cmp. Its other blocks
+@ have their own tells: umlal r1, r0, r4, r8 (line 222) and bvc .L_audio_normalize_high (line 452),
+@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 345); ldm r3!, {sl} (line 372); adr r0,
+@ .L_audio_render_vblank in Thumb code (line 445); and fp as data (line 500).
 @ Why IwramSoundReverbCode is assembly:
 @ Line 518, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.

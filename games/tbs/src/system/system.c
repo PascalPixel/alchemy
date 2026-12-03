@@ -4,11 +4,10 @@
 // events, maths, debug text, the heap, the 3D transform and the projection,
 // decoding, canvas fades, saving and the link cable.
 //
-// sl_local.h holds what every part shares (its includes); the code is in the
-// sl_*.c files under system/, included here in link order, one group of
-// functions to a part, each named as SGL4GBA names the file that does the same
-// work. README.md in this folder gives the words and prefixes the parts use.
-// Where to start:
+// sl_local.h holds what every part shares (its includes and helpers); the code
+// is in the sl_*.c files under system/, included here in link order, one group
+// of functions to a part, each named sl_ and a short word for its work.
+// README.md in this folder maps each part to its work. Where to start:
 //
 // - power-up: slInit (sl_sys.c), slOverlayLoad (sl_module.c);
 // - ticks: slSynch() and slIntFunction (sl_frame.c), slVBlankHandler

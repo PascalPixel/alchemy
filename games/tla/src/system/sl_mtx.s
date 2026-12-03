@@ -5,9 +5,9 @@
 @ stack and runs there (sl_matrix2.c).
 @ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
 @ Why slIWRAMTransformVector is assembly:
-@ Line 25, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal pattern.
+@ Line 25, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal or umlal pattern.
 @ Why slIWRAMMultiMatrix is assembly:
-@ Line 62, smlalne r8, r9, r5, r2: GCC 2.95.2 has no smlal pattern.
+@ Line 62, smlalne r8, r9, r5, r2: GCC 2.95.2 has no smlal or umlal pattern.
 @ Why RelocatedInnerProduct is assembly:
 @ Line 107, smlal ip, r0, r2, r3: GCC 2.95.2 has no smlal or umlal pattern.
 	.include "games/tla/src/system/stub.inc"

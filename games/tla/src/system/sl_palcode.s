@@ -1,7 +1,7 @@
 @ The canvas fades' colour-ramp kernels and their loaders, which copy a kernel to the stack and
 @ run it there. The first four loaders call their stack copy through lr with a lone BL suffix
 @ (bl_via sp); the nonzero and partial ones call _call_via_sp.
-@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ Each kernel's Thumb entry is arm_entry's bx pc (stub.inc); its reason below is for its ARM body.
 @ Why ColorBufferScaleThreeQuartersKernelCode and ColorBufferHalveKernelCode are assembly:
 @ Lines 66 and 88, stmia r1!, {r3, r4, r5, r6, r7, r8, r9, sl}: GCC 2.95.2 writes back only
 @ lists that start at r0, and register pairs.

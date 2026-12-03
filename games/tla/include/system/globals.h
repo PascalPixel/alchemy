@@ -104,10 +104,10 @@ extern const SYSTEM_STUB_TABLE       StubsSystem;
 extern Uint16                        CreditsGreyColors[];
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU
-// load display and the VBlank flags, which slSynch() (system/system_frame.c)
-// and the VBlank handler share. The build stamp slCopyBuildStamp copies to
-// IWRAM at power-on: twelve digits and a zero word, at the bottom of the
-// tick-wait stack.
+// load display and the VBlank flags, which slSynch() (system/sl_frame.c) and
+// the VBlank handler (system/sl_vblank.c) share. The build stamp
+// slCopyBuildStamp copies to IWRAM at power-on: twelve digits and a zero word,
+// at the bottom of the tick-wait stack.
 extern Sint32                        BuildStampWork[];
 // The VBlank handler copies the OAM list only while it is set; scenes clear it
 // to keep their own sprites on screen.
@@ -154,8 +154,8 @@ extern Uint32                        FrameCount;    // counted up by every
 // slWaitForVBlankInterrupt clears it and halts until it is set again.
 extern volatile Uint16               VBlankDone;
 
-// The heap_release group. The heap's allocators and releases
-// (system/system_heap.c). The EWRAM heap's space, 32 KB from 0x02030000.
+// The heap_release group. The heap's allocators (system/sl_mem.c) and releases
+// (system/sl_memfast.s). The EWRAM heap's space, 32 KB from 0x02030000.
 extern Uint8                         EwramHeap[];
 // The IWRAM heap's space, from 0x03001300 up to RamIwramHeapEnd.
 extern Uint8                         IwramHeap[];

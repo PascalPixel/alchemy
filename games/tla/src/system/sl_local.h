@@ -1,7 +1,8 @@
-#ifndef ALCHEMY_SYSTEM_INTERNAL_H
-#define ALCHEMY_SYSTEM_INTERNAL_H
+#ifndef ALCHEMY_SL_LOCAL_H
+#define ALCHEMY_SL_LOCAL_H
 
-// What every part of the system library's object shares: its includes. system.c
+// What every part of the system library's object shares: its includes, the
+// debug text's screen block and the inlines only the parts call. system.c
 // includes it before the parts; a part includes only what it adds.
 
 #include "game/game.h"
@@ -16,10 +17,10 @@
 // The screen block of the debug text's map, which the link test also draws on.
 #define DEBUG_TEXT_SCREEN_BLOCK 4
 
-// The system library's own inlines, which only its parts call (system_serial.c,
-// system_matrix.c and system_frame.c). A unit that includes only system.h does
-// not define them, which keeps its constant-pool labels numbered as the ROM's
-// build numbered them (see system.h).
+// The system library's own inlines, which only its parts call (sl_serial.c,
+// sl_matrix2.c and sl_frame.c). A unit that includes only system.h does not
+// define them, which keeps its constant-pool labels numbered as the ROM's build
+// numbered them (see system.h).
 
 // status, with LINK_STATUS_ERROR set when the link's last transfer failed.
 static inline Sint32 slSerialAddErrorFlag(Sint32 status)

@@ -1,4 +1,5 @@
-// Random numbers, angles and square roots. Part of system.c.
+// Random numbers, angles, square roots and the basic sprite palettes' address.
+// Part of system.c.
 
 // Advances the game's random number generator (the C library's classic linear
 // congruential one), stores the new seed and returns its bits 8 to 23, 0 to

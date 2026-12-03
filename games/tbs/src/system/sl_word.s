@@ -1,11 +1,12 @@
 @ Word fill and copy, resident in IWRAM (`slIWRAMWordsClear`, `slIWRAMWordsFill`,
 @ `slIWRAMWordsCopy`), each a section of its own, linked where the ROM has it.
 @ Why slIWRAMWordsClear is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into slIWRAMWordsFill.
+@ Line 16, mov r2, #0, its last instruction, falls into slIWRAMWordsFill (line 18): GCC 2.95.2
+@ ends a function with a return, or bl abort where a noreturn function can return.
 @ Why slIWRAMWordsFill is assembly:
-@ Line 28, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
+@ Line 29, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
 @ Why slIWRAMWordsCopy is assembly:
-@ Line 52, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
+@ Line 53, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
 .syntax unified
 .section .text.fill,"ax",%progbits
 	.arm

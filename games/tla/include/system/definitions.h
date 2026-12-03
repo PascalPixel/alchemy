@@ -1102,9 +1102,9 @@ typedef struct SYSTEM_STUB_TABLE
 } SYSTEM_STUB_TABLE;
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU
-// load display and the VBlank flags, which slSynch() (system/system_frame.c)
-// and the VBlank handler share. Ticks in a second: the screen refreshes about
-// 60 times a second.
+// load display and the VBlank flags, which slSynch() (system/sl_frame.c) and
+// the VBlank handler (system/sl_vblank.c) share. Ticks in a second: the screen
+// refreshes about 60 times a second.
 #define TICKS_PER_SECOND 60
 
 // The input group. The keypad state the VBlank interrupt keeps. The keypad
@@ -1852,12 +1852,12 @@ typedef struct SERIAL_STATE
     Uint8   reserved0c[8];
     Sint32  sendIndex;                        // The halfword of sendBuf[1] sent
                                               // next; -1 between packets, when
-                                              // system_serial.c's
+                                              // sl_serial.c's
                                               // SERIAL_IDLE_HALFWORD is sent
                                               // and the two send buffers swap.
     Sint32  receiveIndex[2];                  // Each console's next halfword in
                                               // its incomingBuf; -1 after an
-                                              // idle system_serial.c's
+                                              // idle sl_serial.c's
                                               // SERIAL_IDLE_HALFWORD.
     Uint8   reservedAfterReceiveIndex[8];
     Uint16 *sendBuf[2];                       // The packet being built ([0])

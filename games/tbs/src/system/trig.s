@@ -1,8 +1,9 @@
 @ Why slSin is assembly:
-@ Line 40, adr r3, TrigSineTable (add r3, pc, #12): alchemy-gcc's adr is ARM-only; old_agbcc has
+@ Line 41, adr r3, TrigSineTable (add r3, pc, #12): alchemy-gcc's adr is ARM-only; old_agbcc has
 @ none. .L_sin_on_axis is part of it.
 @ Why slCos is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into slSin.
+@ Line 26, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
+@ function with a return, a noreturn one too.
 .syntax unified
 .text
 	.thumb

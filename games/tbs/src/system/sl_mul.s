@@ -1,10 +1,8 @@
 @ The 16.16 fixed-point multiply, resident in IWRAM (`slIWRAMMulFXReturnIp`, `slIWRAMMulFX`).
-@ Why slIWRAMMulFXReturnIp is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it returns through
-@ add ip, ip, #1; bx ip.
-@ Why slIWRAMMulFX is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: the orr reads the low half that
-@ smull r2, r0 leaves in r2.
+@ Why slIWRAMMulFXReturnIp and slIWRAMMulFX are assembly:
+@ Lines 12 and 20, smull r2, r0, r1, r0: GCC 2.95.2 prints smull into a register pair, rN low and
+@ rN+1 high, or for the high word alone with a scratch low word, but each orr (lines 14 and 22)
+@ reads the low from r2.
 .syntax unified
 .text
 	.arm

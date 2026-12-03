@@ -7,8 +7,8 @@ still ship inside Golden Sun: The Broken Seal behind a single global flag.
 The developers appear not to have walked from Vale to Venus Lighthouse each time
 a room needed testing. Their scene selector, flag editor, palette editor,
 cheats, and 10 test rooms all sit behind one global byte, `DebugMode`. Boot code
-in `system/system_start_up.c` clears it to `0`, and only an unreachable sprite
-viewer ever turns it on.
+in `system/sl_sys.c` clears it to `0`, and only an unreachable sprite viewer
+ever turns it on.
 
 Once it is enabled, button combinations open live debugging tools over the field
 or jump directly into test rooms stocked with Djinn, items, and UI triggers. The
@@ -21,7 +21,7 @@ An overview of how `DebugMode` is gated is given in
 ![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
 When `DebugMode` is non-zero in memory (initialised to `0` inside `slInit()` in
-`system/system_start_up.c`), the retail game enables every hook below:
+`system/sl_sys.c`), the retail game enables every hook below:
 
 | Input or Flag                              | Where     | Effect                                                                                                                                                                              |
 | ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ When `DebugMode` is non-zero in memory (initialised to `0` inside `slInit()` in
 | `Start + L`                                | Field     | Opens the live **Palette editor** (`fdPaletteEditorRun` in `field/field_engine_palette_editor.c`)                                                                                   |
 | `Select + B`                               | Field     | Opens the **4,096-flag editor** (`mnDebugFlagEditorRun` in `window/screens_debug.c`)                                                                                                |
 | Hold `L` while moving                      | Field     | **Walk through walls** (skips collision checks in `field/field_player_control.c`, and stalls tick loops slightly for slowdown testing)                                              |
-| `Start + Select`                           | Anywhere  | **Freeze and single-tick step** (`DebugPaused` in `system/system_frame.c`): while frozen, `A`, `B`, `Select`, or D-pad advances 1 tick, and `Start` resumes                         |
+| `Start + Select`                           | Anywhere  | **Freeze and single-tick step** (`DebugPaused` in `system/sl_frame.c`): while frozen, `A`, `B`, `Select`, or D-pad advances 1 tick, and `Start` resumes                             |
 | `R` or `L`                                 | Cutscenes | **Fast-forward script waits** (`fdScriptUpdateDebugSkip`): `R` skips all `fdScriptWait` calls, and `L` restores normal waits                                                        |
 | Hold `R` _(with `FLAG_DEBUG_BATTLE_KEYS`)_ | Battle    | **Instant victory** (`battle/battle_action.c`), while holding **`R + Select`** defeats your own party                                                                               |
 | Hold `Start` + select Status               | Battle    | **Inspect enemy Status screens** (`window/screens_battle_party_commands.c`)                                                                                                         |

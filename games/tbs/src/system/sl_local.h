@@ -1,9 +1,9 @@
-#ifndef ALCHEMY_SYSTEM_INTERNAL_H
-#define ALCHEMY_SYSTEM_INTERNAL_H
+#ifndef ALCHEMY_SL_LOCAL_H
+#define ALCHEMY_SL_LOCAL_H
 
-// What every part of the system library's object shares: its includes and the
-// one call into the compiler's library that two parts make. system.c includes
-// it before the parts.
+// What every part of the system library's object shares: its includes, the one
+// call into the compiler's library that sl_obj.c makes, and the stack pointer
+// moves of slSynch (sl_frame.c). system.c includes it before the parts.
 
 #include "resource_ids.h"
 #include "battle/battle.h"
@@ -15,7 +15,7 @@
 #include "graphics/graphics.h"
 #include "window/window.h"
 
-// The compiler library's call through r3, which system_oam.c uses to run code
+// The compiler library's call through r3, which sl_obj.c uses to run code
 // copied to RAM.
 Sint32 _call_via_r3(Sint32, Sint32, Sint32, Sint32);
 

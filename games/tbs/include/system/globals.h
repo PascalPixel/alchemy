@@ -78,7 +78,8 @@ extern OAM_MATRIX              OamMatrices[];
 extern void                   *OamDepthLists[];
 
 // The decompress group. The decoders and canvas fades that the system library
-// runs from RAM copies (system/system_decompress.c), and their sizes.
+// runs from RAM copies (system/sl_expand.c and system/sl_palette.c), and their
+// sizes.
 //
 // Each is handwritten ARM code that the game never runs where it lies: its
 // loader copies it to the heap or the stack first and calls the copy, so it is
@@ -111,8 +112,8 @@ extern Uint8                   slDecompressHalfwordsCodeSize[];
 extern Uint8                   DecodeFillByte;
 
 // The canvas fades' ARM functions and their sizes: each slColorBuffer...
-// function in system/system_decompress.c copies its ARM code onto its own stack
-// and runs it there. slColorBufferBrightenArm, for slColorBufferBrighten.
+// function in system/sl_palette.c copies its ARM code onto its own stack and
+// runs it there. slColorBufferBrightenArm, for slColorBufferBrighten.
 extern Uint8                   slColorBufferBrightenCodeSize[];
 // slColorBufferBrightenPartialArm, for slColorBufferBrightenPartial.
 extern Uint8                   slColorBufferBrightenPartialCodeSize[];
@@ -222,9 +223,9 @@ extern Uint8                   SavedStack[];
 
 // The input group. The keypad state the VBlank interrupt keeps.
 //
-// The VBlank handler reads the keypad into these metatiles, and
-// slInputUpdateKeyRepeatAndDirection turns them into repeats after each tick
-// (system/system_frame.c). The first three are volatile because the VBlank
+// The VBlank handler (system/sl_vblank.c) reads the keypad into these globals,
+// and slInputUpdateKeyRepeatAndDirection turns them into repeats after each
+// tick (system/sl_per.c). The first three are volatile because the VBlank
 // handler sets them while the code it interrupts reads them; the next two the
 // key repeat rebuilds and reads each tick. Keys down now.
 extern volatile Uint32         PerData;
@@ -250,8 +251,8 @@ extern Uint32                  PerDataAtVBlank; // PerData at the previous
 extern Sint32                  PerRepeatTimer;
 
 // The screen_fade group. The brightness fade of the whole screen that the
-// VBlank handler steps (system/system_screen_fade.c). Which way the screen fade
-// goes: 0 towards black, 1 towards white.
+// VBlank handler steps (system/sl_coloff.c). Which way the screen fade goes: 0
+// towards black, 1 towards white.
 extern Uint8                   ScreenFadeToWhite;
 // The running fade's length in frames, 0 when no fade is running. volatile: the
 // VBlank handler's slScreenFadeUpdate clears it when the fade ends, while

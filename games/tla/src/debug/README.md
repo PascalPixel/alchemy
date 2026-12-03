@@ -7,8 +7,8 @@ retail Golden Sun: The Lost Age cartridge.
 Camelot's developers did not have to sail from Idejima to Mars Lighthouse each
 time a room needed testing. Their scene selector, flag editor, palette editor,
 battle cheats, four hidden boot starts, and 12 test rooms all remain inside the
-game behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
-`slInit()` clears it to `0`, and only an unreachable sprite viewer ever sets it.
+game behind one global byte, `DebugMode`. Inside `system/sl_sys.c`, `slInit()`
+clears it to `0`, and only an unreachable sprite viewer ever sets it.
 
 The two tables below list every `DebugMode` button shortcut across the game and
 describe the five debug overlays stored here. An overview of how `DebugMode` is
@@ -27,7 +27,7 @@ of `games/tla/src/` for `DebugMode` finds every hook):
 | `Start + L` (field)                               | `field/` (`fdPaletteEditorRun`)                        | Open the live hardware palette editor                                                                           |
 | `Select + B` (field)                              | `window/` (`mnDebugFlagEditorRun`)                     | Open the 4,096-flag grid editor                                                                                 |
 | Hold `L` while walking                            | `field/field_player_control.c`                         | Walk through walls                                                                                              |
-| `Start + Select`                                  | `system/system_frame.c`                                | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
+| `Start + Select`                                  | `system/sl_frame.c`                                    | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
 | `R` or `L` during cutscenes                       | `field/field_engine_script.c`                          | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
 | Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                               | Instant battle victory (`R + Select` defeats the party)                                                         |
 | Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`               | Inspect enemy Status screens                                                                                    |

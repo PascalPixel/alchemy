@@ -15,8 +15,8 @@
 //
 // - system.h: BiosStop, slDMAXCopy, slCopyWords and slUnitMatrix
 // - system/mul_fx.h: slMulFXArm
-// - src/system/system_internal.h: slMatrixStoreUnit (the system library's own
-//   unit matrix), slUnitMatrixCurrentInline and slCartJump
+// - src/system/sl_local.h: slMatrixStoreUnit (the system library's own unit
+//   matrix), slUnitMatrixCurrentInline and slCartJump
 
 // Registers and calls C cannot name
 

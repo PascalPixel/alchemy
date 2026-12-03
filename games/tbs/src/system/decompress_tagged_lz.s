@@ -3,8 +3,8 @@
 @ `slResourceExecuteTransfer`, `slResourcePatchThumbBranch`).
 @
 @ Why slDecompressTaggedLZArm is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: movs r2, r2, with bcs and bcc on
-@ a shift's carry.
+@ Line 44, bcs, reads the carry of lsrs r2, r2, #1 (line 43): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 @ Why slDecompressMoveToFrontLZCommands is assembly:
 @ Line 231, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
 @ it enters are part of it.

@@ -1,5 +1,5 @@
 @ The halfword LZ decoder, copied to RAM to run.
-@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ Its Thumb entry is arm_entry's bx pc (stub.inc); the reason below is for the ARM body.
 @ Why slDecompressHalfwordLZ is assembly:
 @ Line 18, bcc, reads the carry of lsls r3, r3, #1 (line 15): GCC 2.95.2 sets flags from a shift
 @ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.

@@ -1,5 +1,5 @@
-// Power-up, the cartridge's language, the build stamp and the resource table.
-// Part of system.c.
+// Power-up, the cartridge's language, the stub table's empty exports, the build
+// stamp and the resource table. Part of system.c.
 
 #include "sound/stubs.h"
 

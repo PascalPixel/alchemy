@@ -1,5 +1,5 @@
-// The VBlank handler, the reverb loader and the keypad interrupt. Part of
-// system.c.
+// The VBlank handler, the reverb loader, two unused empty functions and the
+// keypad interrupt. Part of system.c.
 
 #define SOUND_REVERB_CODE_COUNT 5   // reverb codes in IwramSoundReverbCodes
 #define SOUND_REVERB_CODE_SIZE  152 // bytes in each reverb code

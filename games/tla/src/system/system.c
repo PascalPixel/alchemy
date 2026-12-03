@@ -4,10 +4,10 @@
 // the 3D transform and the projection, decoding, saving, the link cable and the
 // game flags.
 //
-// sl_local.h holds what every part shares (its includes); the code is in the
-// sl_*.c files under system/, included here in the order it has in the ROM, cut
-// where The Broken Seal's parts are, each named as SGL4GBA names the file that
-// does the same work. Where to start:
+// sl_local.h holds what every part shares (its includes and helpers); the code
+// is in the sl_*.c files under system/, included here in the order it has in
+// the ROM, cut where The Broken Seal's parts are, each named sl_ and a short
+// word for its work. Where to start:
 // - power-up: slInit (sl_sys.c), slOverlayLoad (sl_module.c);
 // - ticks: slSynch() (sl_frame.c), the VBlank handler (sl_vblank.c), events
 //   (sl_event.c);

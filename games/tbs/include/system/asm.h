@@ -16,7 +16,7 @@
 // - system.h: BiosHalt and BiosStop, slDMAXCopy, slCallReturnIp (slMulFX),
 //   slUnitMatrix and slUnitMatrixCurrentInline
 // - system/mul_fx.h: slMulFXArm
-// - src/system/system_internal.h: slStackPointerGet and slStackPointerSet
+// - src/system/sl_local.h: slStackPointerGet and slStackPointerSet
 
 // Registers and calls C cannot name
 

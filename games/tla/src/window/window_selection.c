@@ -1066,8 +1066,8 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
             node = state->head;
             while (node->x != node->targetX)
                 slSynch(1);
-            // FAKEMATCH(temporary): the first entry of the last page, counted
-            // up to in a loop.
+            // DEAD: i counted up one at a time to the first of the last five
+            // entries, which comes to setting it there; the ROM keeps the loop.
             i = 0;
             while (i != state->count - SELECTION_ROW_PLACES)
                 i++;

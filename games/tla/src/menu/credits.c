@@ -1059,10 +1059,10 @@ void mnEndingImageScroll(void)
     }
     {
         // FAKEMATCH(temporary): the scroll read through a pointer to it.
-        volatile Sint32 *word   = &EndingImageScroll;
-        FIXED            target = toFIXED(EndingImageRow);
+        Sint32 *word   = &EndingImageScroll;
+        FIXED   target = toFIXED(EndingImageRow);
 
-        scroll                  = *word;
+        scroll         = *word;
         if (scroll != target)
         {
             d = target - scroll;

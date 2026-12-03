@@ -671,9 +671,6 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     ICON_TRANSFER *glyph;
     ACTOR         *actor;
     FIELD_SPR     *sprite;
-    // FAKEMATCH(temporary): size and clear, the icon buffer's size and a zero
-    // held in locals; as sizeof(ICON_TRANSFER) and 0 written in place.
-    Sint32         size;
     Uint8          clear = 0;
 
     actor =
@@ -688,10 +685,9 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     actor->motionFlags       = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
     actor->update            = scMarsLighthouseStarRoomDrawStarWithLeader;
-    size                     = sizeof(ICON_TRANSFER);
     sprite->flags            = clear;
     sprite->count            = clear;
-    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, size);
+    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     gmItemLoadIcon(ITEM_MARS_STAR);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
     slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
@@ -1192,51 +1188,26 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
     Uint32     tick = TickCount;
     ACTOR     *actor;
     FIELD_SPR *sprite;
-    Uint32     x, r;
-    Sint32     z;
-    Sint32     left;
 
     if (tick & 1)
         return;
     // Each side makes its own spark, in turn: x is a random 28 pixels from the
-    // strip's west edge, z a random 120 from SPARKS_Z. FAKEMATCH(temporary):
-    // the random numbers scaled by shifts of a local; as
-    // toFIXED(slRandomBelow(28)) and toFIXED(slRandomBelow(120)).
+    // strip's west edge, z a random 120 from SPARKS_Z.
     if ((tick >> 1) & 1)
     {
-        r       = slRandom();
-        x       = r << 3;
-        x      -= r;
-        z       = slRandom() * 15;
-        x     <<= 2;
-        x     >>= 16;
-        left    = toFIXED(WEST_SPARKS_X);
-        z     <<= 3;
-        x     <<= 16;
-        x      += left;
-        z       = FIXEDtoINT((Uint32)z);
-        z       = toFIXED(z);
-        z      += toFIXED(SPARKS_Z);
-        actor   = scMarsLighthouseStarRoomCreateActor(
-            SPRITE_DUST_CLOUD, x, toFIXED(32), z);
+        actor = scMarsLighthouseStarRoomCreateActor(
+            SPRITE_DUST_CLOUD,
+            toFIXED(slRandomBelow(28)) + toFIXED(WEST_SPARKS_X),
+            toFIXED(32),
+            toFIXED(slRandomBelow(120)) + toFIXED(SPARKS_Z));
     }
     else
     {
-        r       = slRandom();
-        x       = r << 3;
-        x      -= r;
-        z       = slRandom() * 15;
-        x     <<= 2;
-        x     >>= 16;
-        left    = toFIXED(EAST_SPARKS_X);
-        z     <<= 3;
-        x     <<= 16;
-        x      += left;
-        z       = FIXEDtoINT((Uint32)z);
-        z       = toFIXED(z);
-        z      += toFIXED(SPARKS_Z);
-        actor   = scMarsLighthouseStarRoomCreateActor(
-            SPRITE_DUST_CLOUD, x, toFIXED(32), z);
+        actor = scMarsLighthouseStarRoomCreateActor(
+            SPRITE_DUST_CLOUD,
+            toFIXED(slRandomBelow(28)) + toFIXED(EAST_SPARKS_X),
+            toFIXED(32),
+            toFIXED(slRandomBelow(120)) + toFIXED(SPARKS_Z));
     }
     if (actor != NULL)
     {

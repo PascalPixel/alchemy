@@ -34,7 +34,6 @@
 #include "field/script_inline.h"
 #include "edition.h"
 #include "macros.h"
-#include "field/call.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
 
@@ -1452,11 +1451,15 @@ Sint32        scInit(void)
             fdScriptWait(60);
             fdScriptSetFlag(FLAG_KEEP_PARTY_POSITION);
             // The tower is loaded afresh, the party at the dragon head room's
-            // doorway. FAKEMATCH(signature): the exit request, which returns
-            // nothing, called as returning a value, and its result returned; as
-            // the call and a plain return 0.
-            return Value1((Sint32 (*)())slImportScriptSetExitRequest,
-                          MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY);
+            // doorway. UB: no value is returned from Sint32 scInit;
+            // SCENE_ENTRIES->initialize() reads none.
+            slImportScriptSetExitRequest(
+                MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY);
+#if FIX_FUNCTION_SIGNATURES
+            return 0;
+#else
+            return;
+#endif
         }
         if (fdScriptGetFlag(FLAG_PIPELINE_MENDED))
         {

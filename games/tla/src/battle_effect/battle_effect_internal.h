@@ -2124,7 +2124,7 @@ extern const SCALE     IrisUnitScale;
 extern const Uint32    BlitterTemplate[];
 
 // The pixel fragments btEffectBuildBlitter copies into its blitters, from
-// blitter_fragments.c: Forward reads the picture left to right and Reverse
+// blitter_fragments.s: Forward reads the picture left to right and Reverse
 // right to left. None of them runs where it is. Loads the mask the
 // word-at-a-time additive fragments use: 0x40 in every byte, which caps an
 // additive word's pixels at the brightest canvas level.

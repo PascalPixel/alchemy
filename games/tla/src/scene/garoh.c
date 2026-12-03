@@ -294,7 +294,9 @@ void scGarohWavePathLayer(void)
         layer->speedY = 0;
         tick          = (Uint8)TickCount;
         i             = 0;
-        ASM_REWRITE_PAIR(i, line);
+        // FAKEMATCH(barrier): an empty asm that gives i and line back as if
+        // they were new and reads line, so the loop's first test of i stays in.
+        __asm__("" : "+r"(i), "+r"(line) : "r"(line));
         z = FIXEDtoINT(layer->y);
         x = FIXEDtoINT(layer->x);
         // FAKEMATCH(dead): a once-only block that places the two waves' steps

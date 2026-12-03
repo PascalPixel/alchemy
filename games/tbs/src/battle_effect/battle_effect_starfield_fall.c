@@ -666,7 +666,10 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (dividend < 0)
                 dividend += 3;
             glow = dividend >> 2;
-            ASM_CLOBBER_R1_R6(hold, value);
+            // FAKEMATCH(barrier): an empty asm that reads value, sets hold and
+            // clobbers r1 and r6, keeping what lives across it out of those
+            // two; as no asm, 197 of 1532 instructions differ in tbs-en.
+            __asm__("" : "=r"(hold) : "r"(value) : "r1", "r6");
             line = (Uint16 *)(state->sheet + STARFIELD_FALL_BACKDROP_LINES);
             if (mode == STARFIELD_FALL_OUTER_SPACE)
             {

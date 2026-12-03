@@ -8,7 +8,7 @@ Every town theme, battle track, jingle, and spell sound runs through
 `slSoundPlay` in [`sound.c`](sound.c), which also manages BGM volume ramps, the
 debug sound test, and the heard-track bitfield for the Battle Arena. To hold the
 sequel's larger soundtrack, The Lost Age extends BGM into the `700+` range and
-layers seven TLA-specific files into [`sdk/`](sdk).
+layers six TLA-specific files into [`sdk/`](sdk).
 
 The notes below cover sound ID ranges, four-player SFX fallback, area and battle
 music rules, the IWRAM mixer, and MIDI and WAV naming, followed by the file map.
@@ -35,11 +35,11 @@ Sound ID ranges, player fallback, and VBlank ducking concepts are explained in
   ([SDK notes](../../../common/sdk/README.md)). Camelot's 528-sample-per-frame
   IWRAM mixer (`31,536 Hz`) places
   [`../system/resident_mixer.s`](../system/resident_mixer.s) in `system/` to
-  share the `-fcall-used-r4` ABI. [`sdk/`](sdk) adds seven TLA-specific files:
+  share the `-fcall-used-r4` ABI. [`sdk/`](sdk) adds six TLA-specific files:
   - **`mplay_main.s`:** TLA's `MPlayMain`, `ply_note`, stereo volume
     calculation, channel unlink, and the unreferenced head of a second
     `m4aSongNumStart` copy and ARM high multiply.
-  - **`leftover_driver.s`, `leftover_modulation_helpers.c`,
+  - **`leftover_driver.s` and
     `midi_key_to_freq_work_copy.c`:** Unreferenced older fragments of
     `MPlayMain`, `ply_note`, the modulation commands' helpers, and
     `MidiKeyToFreq` preserved in ROM.

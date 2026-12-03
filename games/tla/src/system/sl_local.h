@@ -53,7 +53,8 @@ static __inline__ void slMatrixStoreUnit(MATRIX matrix)
 // destroys the address goes to r5, which then needs saving.
 static __inline__ void slUnitMatrixCurrentInline(void)
 {
-    ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
+    // FAKEMATCH(asm): current to r3, pinned by an asm register name.
+    register FIXED *current __asm__("r3") = CurrentMatrix;
 
     // FAKEMATCH(asm): the current matrix made the unit matrix in three stmia.
     __asm__ volatile(

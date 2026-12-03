@@ -340,20 +340,24 @@ worth trying; a mild fake match (`dead`) is never traded for a serious one
 
 ## Assembly or C
 
-Code is assembly only when it holds an instruction that no pattern of its
-compiler’s machine description can emit: alchemy-gcc’s `gcc/config/arm/arm.md`
-for the game’s Thumb C, `agbcc/gcc/thumb.md` for the sound and save libraries,
-and `gcc-2.95.2/gcc/config/arm/arm.md` for ARM code. That instruction and its
-line are cited in the routine’s `Why assembly:` comment. Anything else is C
-still to be written, and its comment says so, since matching C is the only proof
-that it was C: `grep -rn "C still to be written" games`.
+Source takes the form the original had. A routine is assembly when its authors
+wrote it so, as its library’s own source shows (MusicPlayer2000’s routines in
+pret’s `m4a_1.s`) or as no compiler of its time would emit it: registers shared
+across functions, a return through `ip`, a saved register used unsaved, or an
+instruction that no pattern of its compiler’s machine description can emit
+(alchemy-gcc’s `gcc/config/arm/arm.md` for the game’s Thumb C,
+`agbcc/gcc/thumb.md` for the sound and save libraries, and
+`gcc-2.95.2/gcc/config/arm/arm.md` for ARM code). That evidence is cited in the
+routine’s `Why assembly:` comment. Anything else is C still to be written, and
+its comment says so, since matching C is the only proof that it was C:
+`grep -rn "C still to be written" games`.
 
 Assembly is in `.s` files, or inline in the system library function that does
 the work, in the header that declares it (`slDMAXCopy`, `slUnitMatrix`,
-`slMulFXArm`, `BiosStop`), as SGL’s headers have it. Assembly that is present
-only to steer the compiler, such as a local pinned to a register or a statement
-that emits nothing, is a fake match: the `ASM_` macros in
-`include/system/asm.h`.
+`slMulFXArm`, `BiosStop`), as SGL’s headers have it. Assembly in C that is
+present only to steer the compiler, such as a local pinned to a register or a
+statement that emits nothing, is a fake match, written out where it is used
+under its `FAKEMATCH` comment.
 
 ## Documentation
 

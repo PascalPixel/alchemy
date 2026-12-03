@@ -1,7 +1,7 @@
 @ The BGR555 palette scaling kernel's Thumb entry and its stack-DMA loader.
 @
 @ ColorBufferScaleKernelCode(source, destination, scale, count): the Thumb entry of
-@ btColorBufferScaleArm (color_scale_kernel.c), the ARM kernel btColorBufferScale
+@ btColorBufferScaleArm (color_scale_kernel.s), the ARM kernel btColorBufferScale
 @ copies to the stack with its entry and runs. It scales count BGR555 colours by
 @ scale / 256, at most 1.0, masking each channel in place.
 @

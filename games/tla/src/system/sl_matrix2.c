@@ -319,21 +319,23 @@ void slMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
 // camera's sideways axis is kept level (no Y component).
 void slMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
 {
-    ASM_REGISTER(DOT_PRODUCT_ROUTINE dot, "sl");
-    Uint32 code[8];
-    Sint32 dx, dy, dz;
-    Sint32 ux;
-    Sint32 ex;
-    Sint32 ey;
-    Sint32 uz;
-    Sint32 vx, vy, vz;
-    Sint32 scale;
-    Sint32 ez;
-    Sint32 length;
-    FIXED  levelSquared;
-    Uint32 dividend = (Uint32)toFIXED(1) << RECIPROCAL_SHIFT;
-    ASM_REGISTER(Uint32 (*divide)(Uint32 dividend, Uint32 divisor), "r9");
-    ASM_REGISTER(Sint32 (*mul)(Sint32 a, Sint32 b), "fp");
+    // FAKEMATCH(asm): dot to sl, pinned by an asm register name.
+    register DOT_PRODUCT_ROUTINE dot __asm__("sl");
+    Uint32                       code[8];
+    Sint32                       dx, dy, dz;
+    Sint32                       ux;
+    Sint32                       ex;
+    Sint32                       ey;
+    Sint32                       uz;
+    Sint32                       vx, vy, vz;
+    Sint32                       scale;
+    Sint32                       ez;
+    Sint32                       length;
+    FIXED                        levelSquared;
+    Uint32          dividend = (Uint32)toFIXED(1) << RECIPROCAL_SHIFT;
+    // FAKEMATCH(asm): divide to r9 and mul to fp, pinned by asm register names.
+    register Uint32 (*divide)(Uint32 dividend, Uint32 divisor) __asm__("r9");
+    register Sint32 (*mul)(Sint32 a, Sint32 b) __asm__("fp");
 
     // The three functions this calls again and again are kept by address in
     // registers Thumb code has little other use for; the call through a

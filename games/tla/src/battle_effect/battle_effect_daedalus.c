@@ -491,7 +491,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                 DECODE_BUFFER,
                 MISSILE_TILES_BYTES);
-            ASM_NOTHING();
+            // FAKEMATCH(barrier): an empty asm the compiler counts four bytes
+            // for when it places the next literal pool, and nothing is
+            // scheduled across it.
+            __asm__ volatile("");
             // The copies show the missile's tiles in its palette:
             // btEffectSpriteAcquire leaves the shape and the palette passed to
             // it (the canopy's) unused, and the copy of the missile's first

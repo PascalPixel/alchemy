@@ -375,7 +375,10 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             figureSprite.oam.word.attr01 = OBJ_SIZE_64X64 | OBJ_256_COLORS
                                          | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
             figureSprite.oam.word.attr23 = 0;
-            ASM_NOTHING();
+            // FAKEMATCH(barrier): an empty asm the compiler counts four bytes
+            // for when it places the next literal pool, and nothing is
+            // scheduled across it.
+            __asm__ volatile("");
             figureSprite.oam.f.tile = figure->image.tile;
             figureSprite.oam.f.x    = 172;
             figureSprite.oam.f.y    = 56;
@@ -385,7 +388,10 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         cursorSprite.oam.word.attr01 =
             OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
         cursorSprite.oam.word.attr23 = 0;
-        ASM_NOTHING();
+        // FAKEMATCH(barrier): an empty asm the compiler counts four bytes for
+        // when it places the next literal pool, and nothing is scheduled across
+        // it.
+        __asm__ volatile("");
         cursorSprite.oam.f.tile =
             slVRAMCacheReload(cursorSlot, (Sint32)PointingHandTiles);
         cursorSprite.oam.f.x =

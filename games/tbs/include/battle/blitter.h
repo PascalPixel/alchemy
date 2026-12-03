@@ -23,7 +23,7 @@ enum
 };
 
 // btEffectBuildBlitter's modes: how a picture's pixels combine with the
-// canvas's (the fragments in blitter_fragments.c).
+// canvas's (the fragments in blitter_fragments.s).
 enum
 {
     COMPOSITE_COPY,        // writes every pixel

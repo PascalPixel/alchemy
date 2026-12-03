@@ -16,9 +16,9 @@
 @ Line 209, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ The next five functions' bytes are those of ply_endtie, clear_modM, ld_r3_tp_adr_i_unchecked,
 @ ply_lfos and ply_mod (games/common/sdk/sound/clear_buffer.s).
-@ MusicTrackClearModulationStateLeftover and MusicTrackReadCommandByteLeftover are C
-@ (leftover_modulation_helpers.c): the link places them after MusicTrackReleaseKeyLeftover, and
-@ the functions after them follow from the section .text.set_lfo_speed.
+@ Why MusicTrackClearModulationStateLeftover and MusicTrackReadCommandByteLeftover are assembly:
+@ They are the older copies of clear_modM and ld_r3_tp_adr_i_unchecked, MusicPlayer2000's
+@ assembly as pret's m4a_1.s has it, and keep r0 to r2 for their callers.
 @ Why MusicTrackReleaseKeyLeftover is assembly:
 @ Line 466, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MusicTrackSetLfoSpeedFromCommandLeftover and MusicTrackSetModulationFromCommandLeftover
@@ -482,8 +482,37 @@ MusicTrackReleaseKeyLeftover:
 	pop	{r4, r5}
 	bx	lr
 
-	.section .text.set_lfo_speed,"ax",%progbits
-	.balign 4
+	.balign 4, 0
+	.thumb
+	.thumb_func
+MusicTrackClearModulationStateLeftover:
+	movs	r2, #0
+	strb	r2, [r1, #22]
+	strb	r2, [r1, #26]
+	ldrb	r2, [r1, #24]
+	cmp	r2, #0
+	bne.n	.Lleftover_modulation_volume
+	movs	r2, #12
+	b.n	.Lleftover_modulation_flags
+.Lleftover_modulation_volume:
+	movs	r2, #3
+.Lleftover_modulation_flags:
+	ldrb	r3, [r1, #0]
+	orrs	r3, r2
+	strb	r3, [r1, #0]
+	bx	lr
+
+	.balign 4, 0
+	.thumb
+	.thumb_func
+MusicTrackReadCommandByteLeftover:
+	ldr	r2, [r1, #64]
+	adds	r3, r2, #1
+	str	r3, [r1, #64]
+	ldrb	r3, [r2, #0]
+	bx	lr
+
+	.balign 4, 0
 	.thumb
 	.thumb_func
 MusicTrackSetLfoSpeedFromCommandLeftover:

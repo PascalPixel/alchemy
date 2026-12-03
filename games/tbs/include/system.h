@@ -14,7 +14,6 @@
 #include "types.h"
 #include "fixed_math.h"
 #include "edition.h"
-#include "system/asm.h"
 #include "system/definitions.h"
 #include "system/globals.h"
 
@@ -433,10 +432,12 @@ static __inline__ void slDMAXCopy(const volatile void *src,
                                   Uint32               control,
                                   volatile Uint32     *channel)
 {
-    ASM_REGISTER(volatile Uint32 *dma, "r3") = channel;
-    ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
-    ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
-    ASM_REGISTER(Uint32 count, "r2")         = control;
+    // FAKEMATCH(asm): dma to r3, srcReg to r0, destReg to r1 and count to r2,
+    // pinned by asm register names.
+    register volatile Uint32 *dma __asm__("r3")     = channel;
+    register Uint32           srcReg __asm__("r0")  = (Uint32)src;
+    register Uint32           destReg __asm__("r1") = (Uint32)dest;
+    register Uint32           count __asm__("r2")   = control;
     // FAKEMATCH(asm): the channel's three registers in one stmia.
     __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
                      : "+r"(srcReg), "+r"(count)
@@ -674,8 +675,10 @@ static inline Sint32 slMulFX(Sint32 left, Sint32 right)
 static __inline__ Sint32
 slCallReturnIp(Sint32 left, Sint32 right, void *routine)
 {
-    ASM_REGISTER(Sint32 result, "r0") = left;
-    ASM_REGISTER(Sint32 factor, "r1") = right;
+    // FAKEMATCH(asm): result to r0 and factor to r1, pinned by asm register
+    // names.
+    register Sint32 result __asm__("r0") = left;
+    register Sint32 factor __asm__("r1") = right;
     // FAKEMATCH(asm): a call that returns through ip.
     __asm__ volatile(".align 2\n\t"
                      "mov ip, pc\n\t"
@@ -718,7 +721,8 @@ static __inline__ void slUnitMatrix(MATRIX matrix)
 // address goes to r5, which then needs saving.
 static __inline__ void slUnitMatrixCurrentInline(void)
 {
-    ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
+    // FAKEMATCH(asm): current to r3, pinned by an asm register name.
+    register FIXED *current __asm__("r3") = CurrentMatrix;
 
     // FAKEMATCH(asm): the current matrix made the unit matrix in three stmia.
     __asm__ volatile(

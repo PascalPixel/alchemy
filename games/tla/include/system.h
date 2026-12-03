@@ -23,7 +23,6 @@
 #include "types.h"
 #include "fixed_math.h"
 #include "edition.h"
-#include "system/asm.h"
 #include "system/definitions.h"
 #include "system/globals.h"
 
@@ -452,10 +451,12 @@ static __inline__ void slDMAXCopy(const void      *src,
                                   Uint32           control,
                                   volatile Uint32 *channel)
 {
-    ASM_REGISTER(volatile Uint32 *dma, "r3") = channel;
-    ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
-    ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
-    ASM_REGISTER(Uint32 count, "r2")         = control;
+    // FAKEMATCH(asm): dma to r3, srcReg to r0, destReg to r1 and count to r2,
+    // pinned by asm register names.
+    register volatile Uint32 *dma __asm__("r3")     = channel;
+    register Uint32           srcReg __asm__("r0")  = (Uint32)src;
+    register Uint32           destReg __asm__("r1") = (Uint32)dest;
+    register Uint32           count __asm__("r2")   = control;
     // FAKEMATCH(asm): the channel's three registers in one stmia.
     __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
                      : "+r"(srcReg), "+r"(count)
@@ -472,8 +473,9 @@ static __inline__ void slCopyWords(volatile void       *destination,
                                    const volatile void *source,
                                    Sint32               count)
 {
-    ASM_REGISTER(const volatile void *from, "r0") = source;
-    ASM_REGISTER(volatile void *to, "r1")         = destination;
+    // FAKEMATCH(asm): from to r0 and to to r1, pinned by asm register names.
+    register const volatile void *from __asm__("r0") = source;
+    register volatile void       *to __asm__("r1")   = destination;
 
     if (count == 2)
         // FAKEMATCH(asm): two words in one ldmia and stmia.

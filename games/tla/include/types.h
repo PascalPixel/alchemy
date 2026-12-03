@@ -6,7 +6,6 @@
 
 #include "config.h"
 #include "stddef.h"
-#include "system/asm.h"
 #include "fixes.h"
 
 // SGL's integer types, as its sl_def.h names them. SGL makes the 32-bit pair

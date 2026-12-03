@@ -5,12 +5,13 @@
 @ pret's; pret leaves ld_r3_tp_adr_i's second entry, ld_r3_tp_adr_i_r2 (ply_port enters it with
 @ the address already in r2), unnamed. ChnVolSetAsm reads the channel in r4 and the track in r5
 @ without an argument move or save.
-@ RealClearChain, ply_pend, clear_modM and ld_r3_tp_adr_i_unchecked are C (real_clear_chain.c,
-@ ply_pend.c, modulation_helpers.c): the link places them after SoundMainBTM, ply_patt and
-@ ply_endtie, and the functions after each follow from the sections .text.ply_fine,
-@ .text.ply_rept and .text.ply_lfos.
+@ RealClearChain, ply_pend, clear_modM and ld_r3_tp_adr_i_unchecked sit where pret's m4a_1.s has
+@ them, after SoundMainBTM, ply_patt and ply_endtie.
 @ Why SoundMainBTM is assembly:
 @ Line 71, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
+@ Why RealClearChain is assembly:
+@ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it; its C matches too, but only with
+@ a local carrying the NULL the note's track takes.
 @ Why ply_fine is assembly:
 @ Line 92, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MPlayJumpTableCopy is assembly:
@@ -32,6 +33,9 @@
 @ Why ply_patt is assembly:
 @ Line 197, b.n ply_goto, jumps to another function: alchemy-gcc and old_agbcc print b only to a
 @ label of the function itself, and have no Thumb sibling call.
+@ Why ply_pend is assembly:
+@ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it: it hands r0 and r1 back as it
+@ found them, and its C matched only with every value pinned to a register.
 @ Why ply_rept is assembly:
 @ Line 214, b.n .Lgoto_jump, jumps into ply_goto's body: alchemy-gcc and old_agbcc print b only
 @ to a label of the function itself.
@@ -54,6 +58,13 @@
 @ Line 898, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
 @ Line 1155, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why clear_modM is assembly:
+@ It is MusicPlayer2000's assembly, as pret's m4a_1.s has it: ply_lfos and ply_mod call it
+@ and keep using r0, r1 and ip after it, and its C matched only with every value pinned to a
+@ register.
+@ Why ld_r3_tp_adr_i_unchecked is assembly:
+@ It gives the byte back in r3, outside the calling convention, and keeps r0 to r2 for its
+@ caller, as pret's m4a_1.s has it.
 @ Why ply_lfos and ply_mod are assembly:
 @ Each returns with bx ip (lines 1185 and 1198): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
@@ -76,7 +87,32 @@ SoundMainBTM:
 	bx	lr
 	.2byte	0x0000
 
-	.section .text.ply_fine,"ax",%progbits
+	.balign 4, 0
+	.thumb
+	.global RealClearChain
+	.thumb_func
+RealClearChain:
+	ldr	r3, [r0, #44]
+	cmp	r3, #0
+	beq.n	.Lunchain_done
+	ldr	r1, [r0, #52]
+	ldr	r2, [r0, #48]
+	cmp	r2, #0
+	beq.n	.Lunchain_first
+	str	r1, [r2, #52]
+	b.n	.Lunchain_next
+.Lunchain_first:
+	str	r1, [r3, #32]
+.Lunchain_next:
+	cmp	r1, #0
+	beq.n	.Lunchain_clear
+	str	r2, [r1, #48]
+.Lunchain_clear:
+	movs	r1, #0
+	str	r1, [r0, #44]
+.Lunchain_done:
+	bx	lr
+	.balign 4, 0
 	.thumb
 	.global ply_fine
 	.thumb_func
@@ -199,7 +235,23 @@ ply_patt:
 	b.n	ply_fine
 	.2byte 0
 
-	.section .text.ply_rept,"ax",%progbits
+	.balign 4, 0
+	.thumb
+	.global ply_pend
+	.thumb_func
+ply_pend:
+	ldrb	r2, [r1, #2]
+	cmp	r2, #0
+	beq.n	.Lpattern_end_done
+	subs	r2, #1
+	strb	r2, [r1, #2]
+	lsls	r2, r2, #2
+	adds	r3, r1, r2
+	ldr	r2, [r3, #68]
+	str	r2, [r1, #64]
+.Lpattern_end_done:
+	bx	lr
+	.balign 4, 0
 	.thumb
 	.global ply_rept
 	.thumb_func
@@ -1170,7 +1222,39 @@ ply_endtie:
 .Lrelease_done:
 	pop	{r4, r5}
 	bx	lr
-	.section .text.ply_lfos,"ax",%progbits
+
+	.balign 4, 0
+	.thumb
+	.global clear_modM
+	.thumb_func
+clear_modM:
+	movs	r2, #0
+	strb	r2, [r1, #22]
+	strb	r2, [r1, #26]
+	ldrb	r2, [r1, #24]
+	cmp	r2, #0
+	bne.n	.Lclear_modulation_volume
+	movs	r2, #12
+	b.n	.Lclear_modulation_flags
+.Lclear_modulation_volume:
+	movs	r2, #3
+.Lclear_modulation_flags:
+	ldrb	r3, [r1, #0]
+	orrs	r3, r2
+	strb	r3, [r1, #0]
+	bx	lr
+	.balign 4, 0
+	.balign 4, 0
+	.thumb
+	.global ld_r3_tp_adr_i_unchecked
+	.thumb_func
+ld_r3_tp_adr_i_unchecked:
+	ldr	r2, [r1, #64]
+	adds	r3, r2, #1
+	str	r3, [r1, #64]
+	ldrb	r3, [r2, #0]
+	bx	lr
+	.balign 4, 0
 	.thumb
 	.global ply_lfos
 	.thumb_func

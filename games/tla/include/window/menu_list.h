@@ -151,7 +151,9 @@ enum
     {                                                                          \
         (sprite).oam.word.attr01 = (shape);                                    \
         (sprite).oam.word.attr23 = 0;                                          \
-        ASM_NOTHING();                                                         \
+        /* FAKEMATCH(barrier): an empty asm the compiler counts four bytes     \
+         * for when it places the next literal pool. */                        \
+        __asm__ volatile("");                                                  \
     }
 
 // The battle menus' shared state, in its heap slot.

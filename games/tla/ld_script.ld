@@ -383,7 +383,6 @@ SECTIONS
         . = ABSOLUTE(ROM_SHIFT + SOUND_BANK_START);
         "*/games/tla/src/sound/stubs.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text)
-        "*/games/tla/src/sound/sdk/leftover_modulation_helpers.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text.set_lfo_speed)
         "*/games/tla/src/sound/sdk/midi_key_to_freq_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/dummy_func_work_copy.o"(.text)
@@ -405,12 +404,6 @@ SECTIONS
     .rom_tail :
     {
         "*/games/common/sdk/sound/clear_buffer.o"(.text)
-        "*/games/common/sdk/sound/real_clear_chain.o"(.text)
-        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_fine)
-        "*/games/common/sdk/sound/ply_pend.o"(.text)
-        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_rept)
-        "*/games/common/sdk/sound/modulation_helpers.o"(.text)
-        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_lfos)
         "*/games/common/sdk/sound/sound.o"(.text)
         "*/games/common/sdk/sound/sound_get_jump_list.o"(.text)
         "*/games/common/sdk/sound/driver.o"(.text)

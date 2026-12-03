@@ -18,7 +18,7 @@ slEntry:
 	ldr	r1, .L_irq_handler_ptr
 	add	r0, pc, #0x26c		@ IwramResidentRom (ROM copy of IrqHandler)
 	str	r0, [r1]
-	ldr	r1, .L_sy_init
+	ldr	r1, .L_sl_init
 	mov	lr, pc
 	bx	r1
 	b	slEntry
@@ -28,7 +28,7 @@ slEntry:
 	.4byte	0x03007fa0
 .L_irq_handler_ptr:
 	.4byte	0x03007ffc
-.L_sy_init:
+.L_sl_init:
 	.4byte	slInit
 
 .L_resampler_records:

@@ -120,9 +120,9 @@ SECTIONS
     .rom_start :
     {
         "*/games/tla/src/system/rom_start.o"(.text)
-        "*/games/tla/src/system/rom_header.o"(.rodata)
+        "*/games/tla/src/system/sl_header.o"(.rodata)
         "*/games/tla/src/system/stubs.o"(.text)
-        "*/games/tla/src/system/entry.o"(.text)
+        "*/games/tla/src/system/crt0.o"(.text)
         "*/games/tla/src/system/channel_update_entry.o"(.text)
     } > ROM
     iwram_slots 0x3000000 (NOLOAD) :
@@ -131,7 +131,7 @@ SECTIONS
     } > IWRAM
     .iwram_resident 0x3000100 :
     {
-        "*/games/tla/src/system/irq.o"(.text)
+        "*/games/tla/src/system/sl_irq.o"(.text)
         "*/games/tla/src/system/irq_table.o"(.data)
         "*/games/tla/src/system/iwram_routines.o"(.text)
         "*/games/tla/src/system/resident_mixer.o"(.text)
@@ -143,6 +143,9 @@ SECTIONS
     .rom_main :
     {
         "*/games/tla/src/system/decompress_byte_lz.o"(.text)
+        "*/games/tla/src/system/sl_objsort.o"(.text)
+        "*/games/tla/src/system/sl_palcode.o"(.text)
+        "*/games/tla/src/system/decompress_halfword_lz.o"(.text)
         "*/games/tla/src/system/iwram_entry.o"(.text)
         "*/games/tla/src/system/trig.o"(.text.multiply_high_entry)
         "*/games/tla/src/system/trig_arm.o"(.text.multiply_high)
@@ -150,7 +153,7 @@ SECTIONS
         "*/games/tla/src/system/trig_arm.o"(.text.multiply_high_add)
         "*/games/tla/src/system/trig.o"(.text .rodata)
         "*/games/tla/src/system/decompress_tagged_lz.o"(.text)
-        "*/games/tla/src/system/heap_release.o"(.text)
+        "*/games/tla/src/system/sl_memfast.o"(.text)
         "*/games/tla/src/system/system.o"(.text)
         "*/games/tla/src/system/bios.o"(.text)
         "*/games/common/sdk/flash/flash.o"(.text)

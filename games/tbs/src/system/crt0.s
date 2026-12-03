@@ -69,7 +69,7 @@ slEntry:
 	ldr	r1, .Lirq_vector
 	add	r0, pc, #908		@ IwramResidentRom (slIWRAMIRQMain in ROM)
 	str	r0, [r1]
-	ldr	r1, .Lsy_init
+	ldr	r1, .Lsl_init
 	mov	lr, pc
 	bx	r1
 	b	slEntry
@@ -79,7 +79,7 @@ slEntry:
 	.4byte	0x03007fa0
 .Lirq_vector:
 	.4byte	0x03007ffc
-.Lsy_init:
+.Lsl_init:
 	.4byte	slInit
 
 @ Five 152-byte reverb templates copied to `IwramSoundReverbCode` by

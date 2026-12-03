@@ -123,14 +123,14 @@ SECTIONS
     .rom_start :
     {
         "*/games/tbs/src/system/rom_start.o"(.text)
-        "*/games/tbs/src/system/rom_header.o"(.rodata)
+        "*/games/tbs/src/system/sl_header.o"(.rodata)
         "*/games/tbs/src/system/stubs.o"(.text)
-        "*/games/tbs/src/system/entry.o"(.text)
+        "*/games/tbs/src/system/crt0.o"(.text)
         "*/games/tbs/src/system/channel_update_entry.o"(.text)
     } > ROM
     .iwram_resident :
     {
-        "*/games/tbs/src/system/irq.o"(.text)
+        "*/games/tbs/src/system/sl_irq.o"(.text)
         "*/games/tbs/src/system/irq_table.o"(.data)
         "*/games/tbs/src/system/iwram_routines.o"(.text)
         "*/games/tbs/src/system/resident_mixer.o"(.text)
@@ -142,10 +142,13 @@ SECTIONS
     .rom_main :
     {
         "*/games/tbs/src/system/decompress_byte_lz.o"(.text)
+        "*/games/tbs/src/system/sl_objsort.o"(.text)
+        "*/games/tbs/src/system/sl_palcode.o"(.text)
+        "*/games/tbs/src/system/decompress_halfword_lz.o"(.text)
         "*/games/tbs/src/system/iwram_entry.o"(.text)
         "*/games/tbs/src/system/trig.o"(.text)
         "*/games/tbs/src/system/decompress_tagged_lz.o"(.text)
-        "*/games/tbs/src/system/heap_release.o"(.text)
+        "*/games/tbs/src/system/sl_memfast.o"(.text)
         "*/games/tbs/src/system/system.o"(.text)
         "*/games/tbs/src/system/bios.o"(.text)
         "*/games/common/sdk/flash/flash.o"(.text)

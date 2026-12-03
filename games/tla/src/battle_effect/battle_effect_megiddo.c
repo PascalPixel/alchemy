@@ -481,31 +481,32 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             // FAKEMATCH(temporary): t, a pointer standing in for the texture's
             // * own address; as texture.
             MODEL_TEXTURE *t;
+            // FAKEMATCH(temporary): coronaShade holds zero before model->kind
+            // so its load schedules ahead of the first store.
+            Sint32         coronaShade;
 
             model       = btRenderAllocateModelList(1);
             t           = &texture;
+            coronaShade = 0;
+            // FAKEMATCH(dead): updates of coronaShade that cancel out.
+            if (state)
+            {
+                coronaShade++;
+                coronaShade--;
+            }
             // The corona: a 64x16 picture of the fire stripes, its sizes as
             // powers of two.
-            model->kind = MODEL_SHADED_MAX;
-            // FAKEMATCH(barrier): an empty asm that reads a zero and gives
-            // model back as if it were new, so the texture's address is set up
-            // before model leaves r0.
-            __asm__("" : "+r"(model) : "r"(0));
+            model->kind     = MODEL_SHADED_MAX;
             t->logWidth     = 6;
             model->vertices = transformed;
             t->logHeight    = 4;
             model->texture  = t;
-            model->shade    = 0;
-            model->scrollV  = 0;
-            // FAKEMATCH(dead): the pixels' store alone in a once-only block; as
-            // * the plain store.
-            do
-            {
-                t->pixels = state->sheet + MEGIDDO_FIRE_STRIPES
-                          + ((frame / 2) % MEGIDDO_FIRE_STRIPES_PICTURES)
-                                * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
-            } while (0);
-            model->mesh = coronaMesh;
+            model->shade    = coronaShade;
+            model->scrollV  = coronaShade;
+            t->pixels       = state->sheet + MEGIDDO_FIRE_STRIPES
+                            + ((frame / 2) % MEGIDDO_FIRE_STRIPES_PICTURES)
+                                  * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
+            model->mesh     = coronaMesh;
             {
                 FIXED widthScale = toFIXED(1) / 2;
 
@@ -521,13 +522,25 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
 
             // The flames that wrap the sun as it falls. FAKEMATCH(dead):
             // updates of t that cancel out.
-            t            += frame;
-            t            -= frame;
-            t->logWidth   = 5;
-            t->logHeight  = 5;
-            t->pixels     = state->sheet + MEGIDDO_DUST_BLOB;
-            model->kind   = MODEL_SHADED_ADDITIVE;
-            model->mesh   = flameMesh;
+            t += frame;
+            t -= frame;
+            // FAKEMATCH(temporary): flameSize keeps the 5 separate from
+            // MEGIDDO_FIRE_STRIPES_PICTURES above.
+            {
+                Sint32 flameSize = 5;
+
+                // FAKEMATCH(dead): updates of flameSize that cancel out.
+                if (state)
+                {
+                    flameSize++;
+                    flameSize--;
+                }
+                t->logWidth  = flameSize;
+                t->logHeight = flameSize;
+            }
+            t->pixels   = state->sheet + MEGIDDO_DUST_BLOB;
+            model->kind = MODEL_SHADED_ADDITIVE;
+            model->mesh = flameMesh;
             {
                 Sint32 shade = -24;
 
@@ -542,6 +555,12 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 Sint32 angle;
                 Sint32 tilt;
 
+                // FAKEMATCH(dead): a once-only store to doubled, keeping frame
+                // spilled without splitting the model setup above.
+                do
+                {
+                    doubled = frame;
+                } while (0);
                 if (n > MEGIDDO_FALL_TILT_TICKS)
                 {
                     n = MEGIDDO_FALL_TILT_TICKS;

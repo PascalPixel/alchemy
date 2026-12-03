@@ -1,8 +1,8 @@
 @ SoundDriverEnterVBlankUpdate calls its two VBlank callbacks via bl_via r3 and jumps straight
 @ into the IWRAM mixer with a live stack frame.
 @ Why SoundDriverVSyncRefresh is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: bgt (line 37) and bcc (lines 44 and
-@ 49) reuse the flags of subs and lsls with no cmp.
+@ Line 37, bgt, reads the flags of subs r1, #1 (line 35) past a strb: alchemy-gcc and old_agbcc
+@ print a cmp or cmn right before each conditional branch.
 @ Why SoundDriverEnterVBlankUpdate is assembly:
 @ Line 70, adr r1, .L_vblank_params (add r1, pc, #20): alchemy-gcc and old_agbcc never add
 @ from pc.

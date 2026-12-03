@@ -843,8 +843,8 @@ void   slColorBufferHalveNonzero(Uint8 *src, Uint8 *dest, Sint32 size);
 void   slColorBufferScaleNonzeroThreeQuarters(Uint8 *src,
                                               Uint8 *dest,
                                               Sint32 size);
-// The high word of value times magic, plus value times multiplier: a division
-// by a constant (system/trig.s).
+// value plus multiplier times the high word of value times magic: a division by
+// a constant (system/trig_arm.c).
 Sint32
 slMathUnsignedMultiplyHighAdd(Sint32 value, Uint32 magic, Sint32 multiplier);
 

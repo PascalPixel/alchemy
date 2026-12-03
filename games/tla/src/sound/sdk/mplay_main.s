@@ -1,44 +1,34 @@
-@ Copies of four of the functions of games/common/sdk/sound/sound.c and the
-@ head of a fifth, which the cartridge keeps 0x1a70 bytes before them, and an
-@ ARM high multiply after them. Nothing refers to any of them.
-@ Each copy's bytes are its twin's but for what a link fills in: its pool
-@ words are 0 where the twin's hold addresses (the block copy's control word
-@ is kept), and its call to BiosCpuSet, outside the SDK's sound library, is
-@ a call to itself. Its other calls keep the twin's offsets, so each lands
-@ 0x1a70 bytes before the twin's callee. The fifth stops short after the
-@ player slot's offset, its two loads reaching 8 bytes further than its
+@ The head of a copy of m4aSongNumStart (games/common/sdk/sound/sound.c) and an ARM high multiply,
+@ which the cartridge keeps after the copies of player_work_copy.c, 0x1a70 bytes before their
+@ twins, and the driver's note-on and main loop. Nothing refers to the head or the multiply. The
+@ head stops short after the player slot's offset, its two loads reaching 8 bytes further than its
 @ twin's.
-@ Why m4aSoundInitWorkCopy is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it calls into
-@ SoundDriverCalculateStereoVolume midway.
-@ Why m4aSoundMainWorkCopy to m4aSongNumStartOrChangeWorkCopy are assembly:
-@ Not shown to be assembly; C still to be written.
 @ Why m4aSongNumStartWorkCopyHead is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it loads two pool words of
-@ SoundDriverMidiKeyToFrequency and falls into umul3232H32WorkCopy.
+@ Line 62, lsls r1, r1, #2, its last instruction, falls into umul3232H32WorkCopy: alchemy-gcc and
+@ old_agbcc end a function with a return, a noreturn one too.
 @ Why umul3232H32WorkCopy is assembly:
-@ Line 217, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. Its ARM code
-@ (lines 220-221) is not shown to be assembly; C still to be written.
+@ Line 69, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. Line 72, umull r3,
+@ r0, r1, r0: GCC 2.95.2 keeps umull's high word alone only to divide by a constant, not by r1.
 @ Why .L_081c05e8 is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it jumps into
-@ SoundDriverMidiKeyToFrequency midway.
+@ It is SoundDriverMidiKeyToFrequency's, entered by line 88's bge, set before that entry:
+@ alchemy-gcc and old_agbcc emit a function's code from its entry on, prologue first.
 @ Why SoundDriverMidiKeyToFrequency is assembly:
-@ Line 238, adr r4, .L_midi_scale_table: alchemy-gcc and old_agbcc print no Thumb adr. In its
-@ ARM part, line 253, umlalne r4, r1, r3, r2: GCC 2.95.2 has no smlal or umlal pattern.
+@ Line 90, adr r4, .L_midi_scale_table: alchemy-gcc and old_agbcc print no Thumb adr. In its
+@ ARM part, line 105, umlalne r4, r1, r3, r2: GCC 2.95.2 has no smlal or umlal pattern.
 @ Why SoundChannelUnlink is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its bcc uses the flags of
-@ subs r1, #20 with no compare.
+@ Line 140, bcc, reads the flags of subs r1, #20 (line 139): alchemy-gcc and old_agbcc print a cmp
+@ or cmn right before each conditional branch.
 @ SoundDriverCalculateStereoVolume takes its channel and track in r4 and r5, with its two clamps
 @ placed before its entry, after clear_modM_note.
 @ Why clear_modM_note and SoundDriverCalculateStereoVolume are assembly:
-@ Not shown to be assembly; C still to be written. May prove it: the clamps between them jump
-@ back into SoundDriverCalculateStereoVolume.
+@ Line 162 starts clear_modM_note at 0x081c075a: alchemy-gcc and old_agbcc align functions to 4.
+@ Lines 176-181, the clamps of lines 194 and 202, stand before their function's entry.
 @ MusicPlayer2000's note-on, pret's ChnVolSetAsm and ply_note: the stereo volume of a channel
 @ from its track's volume and pan, and the song command that starts a note on a free or the
 @ weakest channel. Func081c08a4 is a label inside it that the leftover copy in leftover_driver.s
 @ branches to.
 @ Why ply_note is assembly:
-@ Line 400, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 610,
+@ Line 252, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 462,
 @ bpl.n .L_081c0972, in Func081c08a4, is another: alchemy-gcc and old_agbcc never branch on mi or
 @ pl.
 @ MusicPlayer2000's MPlayMain, run once a VBlank: runs a player's callback, steps its fade and,
@@ -46,7 +36,7 @@
 @ channel's volume and pitch. Func081c0a68 and Func081c0c0c are labels inside it, and the bx r3
 @ after its return is the driver's call through r3.
 @ Why MPlayMain is assembly:
-@ Line 717, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 835,
+@ Line 569, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 687,
 @ bpl .L_081c0b0a, in Func081c0a68, is another: alchemy-gcc and old_agbcc never branch on mi or
 @ pl.
 	.include "games/tla/src/system/stub.inc"
@@ -55,144 +45,6 @@
 	.section .text,"ax",%progbits
 	.balign 4
 	.thumb
-
-@ Unused: the copy of m4aSoundInit.
-	.thumb_func
-m4aSoundInitWorkCopy:
-	push	{r4, r5, r6, lr}
-	ldr	r0, .L_081c0520
-	movs	r1, #2
-	negs	r1, r1
-	ands	r0, r1
-	ldr	r1, .L_081c0524
-	ldr	r2, .L_081c0528
-	bl	.	@ BiosCpuSet in the twin
-	ldr	r0, .L_081c052c
-	bl	Func081c08a4 + 0x28	@ SoundInit in the twin
-	ldr	r0, .L_081c0530
-	bl	SoundDriverCalculateStereoVolume + 0xe	@ MPlayExtender in the twin
-	ldr	r0, .L_081c0534
-	bl	Func081c0a68	@ m4aSoundMode in the twin
-	ldr	r0, .L_081c0538
-	lsls	r0, r0, #16
-	lsrs	r0, r0, #16
-	cmp	r0, #0
-	beq	.L_081c051a
-	ldr	r5, .L_081c053c
-	adds	r6, r0, #0
-.L_081c04fe:
-	ldr	r4, [r5]
-	ldr	r1, [r5, #4]
-	ldrb	r2, [r5, #8]
-	adds	r0, r4, #0
-	bl	Func081c0c0c	@ MPlayOpen in the twin
-	ldrh	r0, [r5, #10]
-	strb	r0, [r4, #11]
-	ldr	r0, .L_081c0540
-	str	r0, [r4, #24]
-	adds	r5, #12
-	subs	r6, #1
-	cmp	r6, #0
-	bne	.L_081c04fe
-.L_081c051a:
-	pop	{r4, r5, r6}
-	pop	{r0}
-	bx	r0
-.L_081c0520:
-	.4byte	0	@ slSoundMainRAMRom
-.L_081c0524:
-	.4byte	0	@ RamSoundMixer
-.L_081c0528:
-	.4byte	0x04000100	@ the block copy's control word: 256 words
-.L_081c052c:
-	.4byte	0	@ SoundInfoWork
-.L_081c0530:
-	.4byte	0	@ CgbChans
-.L_081c0534:
-	.4byte	0	@ the initial sound mode
-.L_081c0538:
-	.4byte	0	@ the player count
-.L_081c053c:
-	.4byte	0	@ MPlayTable
-.L_081c0540:
-	.4byte	0	@ MPlayMemAccArea
-
-@ Unused: the copy of m4aSoundMain.
-	.thumb_func
-m4aSoundMainWorkCopy:
-	push	{lr}
-	bl	StubsSound - 0x7e4	@ 0x081bf81c: SoundMain in the twin
-	pop	{r0}
-	bx	r0
-	.2byte	0
-
-@ Unused: the copy of m4aSongNumStart.
-	.thumb_func
-m4aSongNumStartWorkCopy:
-	push	{lr}
-	lsls	r0, r0, #16
-	ldr	r2, .L_081c0574
-	ldr	r1, .L_081c0578
-	lsrs	r0, r0, #13
-	adds	r0, r0, r1
-	ldrh	r3, [r0, #4]
-	lsls	r1, r3, #1
-	adds	r1, r1, r3
-	lsls	r1, r1, #2
-	adds	r1, r1, r2
-	ldr	r2, [r1]
-	ldr	r1, [r0]
-	adds	r0, r2, #0
-	bl	slSoundInit + 0x68	@ 0x081c0c84: MPlayStart in the twin
-	pop	{r0}
-	bx	r0
-.L_081c0574:
-	.4byte	0	@ MPlayTable
-.L_081c0578:
-	.4byte	0	@ SongTable
-
-@ Unused: the copy of m4aSongNumStartOrChange.
-	.thumb_func
-m4aSongNumStartOrChangeWorkCopy:
-	push	{lr}
-	lsls	r0, r0, #16
-	ldr	r2, .L_081c05a8
-	ldr	r1, .L_081c05ac
-	lsrs	r0, r0, #13
-	adds	r0, r0, r1
-	ldrh	r3, [r0, #4]
-	lsls	r1, r3, #1
-	adds	r1, r1, r3
-	lsls	r1, r1, #2
-	adds	r1, r1, r2
-	ldr	r1, [r1]
-	ldr	r3, [r1]
-	ldr	r2, [r0]
-	cmp	r3, r2
-	beq	.L_081c05b0
-	adds	r0, r1, #0
-	adds	r1, r2, #0
-	bl	slSoundInit + 0x68	@ 0x081c0c84: MPlayStart in the twin
-	b	.L_081c05c4
-	.2byte	0
-.L_081c05a8:
-	.4byte	0	@ MPlayTable
-.L_081c05ac:
-	.4byte	0	@ SongTable
-.L_081c05b0:
-	ldr	r2, [r1, #4]
-	ldrh	r0, [r1, #4]
-	cmp	r0, #0
-	beq	.L_081c05bc
-	cmp	r2, #0
-	bge	.L_081c05c4
-.L_081c05bc:
-	adds	r0, r1, #0
-	adds	r1, r3, #0
-	bl	slSoundInit + 0x68	@ 0x081c0c84: MPlayStart in the twin
-.L_081c05c4:
-	pop	{r0}
-	bx	r0
 
 @ Unused: the head of a second copy of m4aSongNumStart; its two loads reach
 @ words past its end, into SoundDriverMidiKeyToFrequency.
@@ -988,3 +840,14 @@ Func081c0c0c:
 	.4byte SOUND_INFO_PTR
 .L_mplay_ident:
 	.4byte ID_NUMBER
+
+@ Where the start-up copies of player_work_copy.c land with their twins' call offsets, 0x1a70
+@ bytes before the twins' callees: within or at the head of the routines above.
+	.global SoundInitWorkCopy
+	.thumb_set SoundInitWorkCopy, Func081c08a4 + 0x28
+	.global MPlayExtenderWorkCopy
+	.thumb_set MPlayExtenderWorkCopy, SoundDriverCalculateStereoVolume + 0xe
+	.global m4aSoundModeWorkCopy
+	.thumb_set m4aSoundModeWorkCopy, Func081c0a68
+	.global MPlayOpenWorkCopy
+	.thumb_set MPlayOpenWorkCopy, Func081c0c0c

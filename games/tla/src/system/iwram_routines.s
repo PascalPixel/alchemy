@@ -4,42 +4,43 @@
 @ returns the quotient in r0 and the remainder in r1.
 @
 @ Why slIWRAMMulFX is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: the orr (line 67) reads the low
-@ half that smull (line 65) left in r2.
+@ Line 66, smull r2, r0, r1, r0: GCC 2.95.2 prints smull into a register pair, rN low and rN+1 high,
+@ or for the high word alone with a scratch low word, but the orr (line 68) reads the low from r2.
 @ Why slIWRAMDivFX is assembly:
-@ Line 71, push {r1, lr}: GCC 2.95.2 pushes r0-r3 only alone, to spill a variadic function's
+@ Line 72, push {r1, lr}: GCC 2.95.2 pushes r0-r3 only alone, to spill a variadic function's
 @ arguments.
 @ Why slIWRAMWordsClear is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into slIWRAMWordsFill
-@ (line 83).
+@ Line 83, mov r2, #0, its last instruction, falls into slIWRAMWordsFill (line 84): GCC 2.95.2
+@ ends a function with a return, or bl abort where a noreturn function can return.
 @ Why slIWRAMWordsFill is assembly:
-@ Line 94, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
+@ Line 95, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
 @ Why slIWRAMSquart is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 113, movs r1, r0: GCC 2.95.2 copies and tests as subs r1, r0, #0 (*movsi_compare0) and
+@ prints movs only with a shift, dropped by shift_op only for a shift of 0, which never reaches it.
 @ Why slIWRAMExpandBitRuns is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: bcc (line 140) and bcs (line 145)
-@ use the carry of lsls r3.
+@ Line 141, bcc, reads the carry of lsls r3, r3, #17 (line 140): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 @ Why slIWRAMTransformVector is assembly:
-@ Line 163, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal pattern.
+@ Line 164, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal pattern.
 @ Why slIWRAMMultiMatrix is assembly:
-@ Line 200, smlalne r8, r9, r5, r2: GCC 2.95.2 has no smlal pattern.
+@ Line 201, smlalne r8, r9, r5, r2: GCC 2.95.2 has no smlal pattern.
 @ Why slIWRAMSignedRemainder is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into
-@ slIWRAMUnsignedRemainder, and its bmi enters .L_signed_rem_neg.
+@ Line 273, bmi .L_signed_rem_neg, its last instruction, falls into slIWRAMUnsignedRemainder:
+@ GCC 2.95.2 ends a function with a return, or bl abort where a noreturn function can return.
 @ Why slIWRAMUnsignedRemainder is assembly:
-@ Line 273, arm_entry_fallthrough's andeq r4, r0, #120, 14 (stub.inc): as encodes a compiled
+@ Line 274, arm_entry_fallthrough's andeq r4, r0, #120, 14 (stub.inc): as encodes a compiled
 @ 0x1e00000 as #30, 12.
 @ Why slIWRAMSignedDivide is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into
-@ slIWRAMUnsignedDivide, and its bmi enters .L_signed_divide_neg.
+@ Line 282, bmi .L_signed_divide_neg, its last instruction, falls into slIWRAMUnsignedDivide:
+@ GCC 2.95.2 ends a function with a return, or bl abort where a noreturn function can return.
 @ Why slIWRAMUnsignedDivide is assembly:
-@ Line 294, umulls r3, r0, r1, r3: GCC 2.95.2 prints umull, never umulls.
+@ Line 295, umulls r3, r0, r1, r3: GCC 2.95.2 prints umull, never umulls.
 @ Why slIWRAMDecompress is assembly:
-@ Line 333, push {r5, r6, r7}: GCC 2.95.2 always pushes lr with saved registers.
+@ Line 334, push {r5, r6, r7}: GCC 2.95.2 always pushes lr with saved registers.
 @ Why slIWRAMWordsCopy is assembly:
-@ Line 377, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
+@ Line 378, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
 @ Why slHalt is assembly:
-@ Line 399, svc 0x00030000: GCC 2.95.2 has no swi pattern.
+@ Line 400, svc 0x00030000: GCC 2.95.2 has no swi pattern.
 	.include "games/tla/include/edition.inc"
 	.include "games/tla/src/system/stub.inc"
 

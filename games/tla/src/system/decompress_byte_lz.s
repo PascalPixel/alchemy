@@ -31,8 +31,8 @@
 @ Line 500, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
 @ Why slDecompressHalfwordLZ is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: bcc (line 571) and adc (line 573)
-@ use the carry of lsls r3.
+@ Line 571, bcc, reads the carry of lsls r3, r3, #1 (line 568): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 	.include "games/tla/src/system/stub.inc"
 
 	.equ REG_DMA3, 0x040000d4

@@ -1,12 +1,15 @@
-@ Why slMathUnsignedMultiplyHigh and slMathUnsignedMultiplyHighAdd are assembly:
-@ Each Thumb entry's bx pc (lines 15 and 24): alchemy-gcc and old_agbcc never print bx pc in Thumb
-@ code. Each ARM part's umulls (lines 18 and 27): GCC 2.95.2 prints umull, never umulls.
+@ The Thumb entries of the two high multiplies, slMathUnsignedMultiplyHigh and
+@ slMathUnsignedMultiplyHighAdd: each is bx pc, then its ARM part, C in trig_arm.c, linked straight
+@ after it from a section of its own.
+@ Why the two entries are assembly:
+@ Lines 18 and 27, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code.
 @ Why slCos is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into slSin.
+@ Line 38, adds r0, r0, r1, its last instruction, falls into slSin: alchemy-gcc and old_agbcc end a
+@ function with a return, a noreturn one too.
 @ Why slSin is assembly:
-@ Line 45, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
+@ Line 46, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
 	.syntax unified
-	.section .text,"ax",%progbits
+	.section .text.multiply_high_entry,"ax",%progbits
 	.balign 4
 	.thumb
 	.global slMathUnsignedMultiplyHigh
@@ -14,20 +17,18 @@
 slMathUnsignedMultiplyHigh:
 	bx	pc
 	nop
-	.arm
-	umulls	r3, r0, r1, r0
-	bx	lr
+
+	.section .text.multiply_high_add_entry,"ax",%progbits
+	.balign 4
 	.thumb
 	.global slMathUnsignedMultiplyHighAdd
 	.thumb_func
 slMathUnsignedMultiplyHighAdd:
 	bx	pc
 	nop
-	.arm
-	umulls	ip, r3, r1, r0
-	mla	r0, r3, r2, r0
-	bx	lr
 
+	.section .text,"ax",%progbits
+	.balign 4
 	.thumb
 	.global slCos
 	.thumb_func

@@ -35,16 +35,19 @@ Sound ID ranges, player fallback, and VBlank ducking concepts are explained in
   ([SDK notes](../../../common/sdk/README.md)). Camelot's 528-sample-per-frame
   IWRAM mixer (`31,536 Hz`) places
   [`../system/resident_mixer.s`](../system/resident_mixer.s) in `system/` to
-  share the `-fcall-used-r4` ABI. [`sdk/`](sdk) adds six TLA-specific files:
+  share the `-fcall-used-r4` ABI. [`sdk/`](sdk) adds seven TLA-specific files:
   - **`mplay_main.s`:** TLA's `MPlayMain`, `ply_note`, stereo volume
-    calculation, channel unlink, and unreferenced `m4aSoundInitWorkCopy` ROM
-    copies.
-  - **`leftover_driver.s`, `leftover_modulation_helpers.c`:** Unreferenced
-    older fragments of `MPlayMain`, `ply_note`, the modulation commands'
-    helpers, and `MidiKeyToFreq` preserved in ROM.
+    calculation, channel unlink, and the unreferenced head of a second
+    `m4aSongNumStart` copy and ARM high multiply.
+  - **`leftover_driver.s`, `leftover_modulation_helpers.c`,
+    `midi_key_to_freq_work_copy.c`:** Unreferenced older fragments of
+    `MPlayMain`, `ply_note`, the modulation commands' helpers, and
+    `MidiKeyToFreq` preserved in ROM.
   - **`player_work_copy.c`, `dummy_func_work_copy.c`, and
-    `bios_sound_driver_mode.s`:** TLA-specific `m4a` work copies and BIOS
-    wrappers (`BiosSoundDriverMode`, `BiosSwi23`).
+    `bios_sound_driver_mode.s`:** TLA-specific `m4a` work copies (among them
+    `m4aSoundInitWorkCopy` to `m4aSongNumStartOrChangeWorkCopy`, whose
+    unlinked addresses and offset calls are symbols in `ld_script.ld` and
+    `mplay_main.s`) and BIOS wrappers (`BiosSoundDriverMode`, `BiosSwi23`).
 - **MIDI and WAV naming (`../../sound/`):** Music samples take their names from
   General MIDI voices or drum key slots, such as `timpani.pcm8.wav` and
   `side_stick.pcm8.wav`. SFX samples are named for the sound itself, such as

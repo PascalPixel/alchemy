@@ -1,8 +1,8 @@
 @ An unused ARM copy of the perspective map's scanline table builder (fdWorldMapBuildScanlineTable
 @ is the Thumb one). It calls slIWRAMSquart and slIWRAMTransformVector by bl through two 8-byte
 @ stubs placed after its literal pool.
-@ Why assembly: not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's
-@ bx pc (stub.inc), is.
+@ Why assembly: lines 22 and 84 bl to its own stubs (lines 100-112), inside it: GCC 2.95.2 emits a
+@ function whole, and calls by bl only a function's symbol. Its Thumb entry is bx pc (stub.inc).
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

@@ -73,6 +73,28 @@ ENTRY(slEntry)
 slTrigAtanHalfword = slAtan;
 /* The mixer's line limit, 0 for none. */
 MaxLines = 0;
+/* The start-up copies of player_work_copy.c: each address no link filled in, as 0, and each call
+   that leaves the sound library, 0x1a70 bytes before its twin's callee. BiosCpuSet's lands on
+   its own bl. The rest are mplay_main.s's. */
+slSoundMainRAMRomWorkCopy = 0;
+RamSoundMixerWorkCopy = 0;
+SoundInfoWorkCopy = 0;
+CgbChansWorkCopy = 0;
+SoundModeWorkCopy = 0;
+NumMusicPlayersWorkCopy = 0;
+MPlayTableWorkCopy = 0;
+MPlayMemAccAreaWorkCopy = 0;
+SongNumStartMPlayTableWorkCopy = 0;
+SongNumStartSongTableWorkCopy = 0;
+SongNumStartOrChangeMPlayTableWorkCopy = 0;
+SongNumStartOrChangeSongTableWorkCopy = 0;
+BiosCpuSetWorkCopy = m4aSoundInitWorkCopy + 0xe;
+SoundMainWorkCopy = StubsSound - 0x7e4;
+MPlayStartWorkCopy = slSoundInit + 0x68;
+/* MidiKeyToFreqWorkCopy's tables, as 0, and where its calls to the multiply land. */
+ScaleTableWorkCopy = 0;
+FreqTableWorkCopy = 0;
+umul3232H32WorkCopyTarget = StubsSound - 0x7f4;
 DecompressMoveToFrontLzCommandsCodeSize = slDecompressMoveToFrontLZCommandsEnd - slDecompressMoveToFrontLZCommandsCode;
 mnScanlineWindowBuildSpansCodeSize = mnTileDecompress4bppCode - mnScanlineWindowBuildSpansCode;
 mnGlyphDrawCodeSize = mnScanlineWindowBuildSpansCode - mnGlyphDrawCode;
@@ -122,6 +144,10 @@ SECTIONS
     {
         "*/games/tla/src/system/decompress_byte_lz.o"(.text)
         "*/games/tla/src/system/iwram_entry.o"(.text)
+        "*/games/tla/src/system/trig.o"(.text.multiply_high_entry)
+        "*/games/tla/src/system/trig_arm.o"(.text.multiply_high)
+        "*/games/tla/src/system/trig.o"(.text.multiply_high_add_entry)
+        "*/games/tla/src/system/trig_arm.o"(.text.multiply_high_add)
         "*/games/tla/src/system/trig.o"(.text .rodata)
         "*/games/tla/src/system/decompress_tagged_lz.o"(.text)
         "*/games/tla/src/system/heap_release.o"(.text)
@@ -345,6 +371,7 @@ SECTIONS
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_modulation_helpers.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text.set_lfo_speed)
+        "*/games/tla/src/sound/sdk/midi_key_to_freq_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/dummy_func_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/player_work_copy.o"(.text)
         "*/games/tla/src/sound/sdk/mplay_main.o"(.text)

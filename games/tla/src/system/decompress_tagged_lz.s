@@ -1,8 +1,8 @@
 @ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
 @ slResourcePatchThumbBranch patches Thumb BL instructions in place.
 @ Why slDecompressTaggedLZArmCode is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its bcs and bcc read shift carries,
-@ and blmi calls its own .Ltype0_refill.
+@ Line 40, bcs, reads the carry of lsrs r2, r2, #1 (line 39): GCC 2.95.2 sets flags from a shift
+@ only in its CC_NOOV mode, which it tests by eq, ne, mi or pl.
 @ Why slDecompressMoveToFrontLZCommandsCode is assembly:
 @ Line 226, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
 @ it enters are part of it.

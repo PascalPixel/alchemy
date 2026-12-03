@@ -7,31 +7,26 @@
 @ low registers, as MPlayMain does. LeftoverSoundDriverStaleCallTarget and Func081c0168 are labels
 @ inside it.
 @ Why the MPlayMain tail is assembly:
-@ Line 73, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 100,
+@ Line 68, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 95,
 @ tst r0, r3, in LeftoverSoundDriverStaleCallTarget, is another.
 @ MusicTrackHandleNoteLeftover's bytes are those of the ply_note in clear_buffer.s, which this
 @ game keeps unreferenced, but for its last pool word, left 0, and its six bl keep that function's
 @ offsets, so from here they land elsewhere, the first on Func081c08a4 inside ply_note.
 @ Why MusicTrackHandleNoteLeftover is assembly:
-@ Line 214, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 209, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ The next five functions' bytes are those of ply_endtie, clear_modM, ld_r3_tp_adr_i_unchecked,
 @ ply_lfos and ply_mod (games/common/sdk/sound/clear_buffer.s).
 @ MusicTrackClearModulationStateLeftover and MusicTrackReadCommandByteLeftover are C
 @ (leftover_modulation_helpers.c): the link places them after MusicTrackReleaseKeyLeftover, and
 @ the functions after them follow from the section .text.set_lfo_speed.
 @ Why MusicTrackReleaseKeyLeftover is assembly:
-@ Line 471, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Line 466, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why MusicTrackSetLfoSpeedFromCommandLeftover and MusicTrackSetModulationFromCommandLeftover
 @ are assembly:
-@ Each returns with bx ip (lines 502 and 513): alchemy-gcc and old_agbcc bx only to lr or
+@ Each returns with bx ip (lines 497 and 508): alchemy-gcc and old_agbcc bx only to lr or
 @ r0-r3.
-@ MidiKeyToFreqWorkCopy is a copy of MidiKeyToFreq (games/common/sdk/sound/sound.c) that the
-@ cartridge keeps 0x1a70 bytes before it, with the leftover functions under driver/, which alone
-@ call it. Its bytes are its twin's but for the two pool words, 0 where the twin's hold the pitch
-@ code and frequency step tables' addresses. Its calls keep the twin's offsets, so they land
-@ 0x1a70 bytes before the twin's umul3232H32, in the zero fill before the sound module.
-@ Why MidiKeyToFreqWorkCopy is assembly:
-@ Not shown to be assembly; C still to be written.
+@ The copy of MidiKeyToFreq these functions call, MidiKeyToFreqWorkCopy, is C
+@ (midi_key_to_freq_work_copy.c), linked after them.
 	.syntax unified
 	.include "games/common/sdk/sound/sound_info.inc"
 
@@ -511,56 +506,5 @@ MusicTrackSetModulationFromCommandLeftover:
 	bl	MusicTrackClearModulationStateLeftover
 .L_081c0424:
 	bx	ip
+@ Zero fill that word-aligns MidiKeyToFreqWorkCopy, linked next; the link's own fill would be a nop.
 	.2byte	0x0000
-
-	.thumb_func
-MidiKeyToFreqWorkCopy:
-	push	{r4, r5, r6, r7, lr}
-	mov	r12, r0
-	lsls	r1, r1, #24
-	lsrs	r6, r1, #24
-	lsls	r7, r2, #24
-	cmp	r6, #178
-	bls	.L_081c043c
-	movs	r6, #178
-	movs	r7, #255
-	lsls	r7, r7, #24
-.L_081c043c:
-	ldr	r3, .L_081c0484
-	adds	r0, r6, r3
-	ldrb	r5, [r0]
-	ldr	r4, .L_081c0488
-	movs	r2, #15
-	adds	r0, r5, #0
-	ands	r0, r2
-	lsls	r0, r0, #2
-	adds	r0, r0, r4
-	lsrs	r1, r5, #4
-	ldr	r5, [r0]
-	lsrs	r5, r1
-	adds	r0, r6, #1
-	adds	r0, r0, r3
-	ldrb	r1, [r0]
-	adds	r0, r1, #0
-	ands	r0, r2
-	lsls	r0, r0, #2
-	adds	r0, r0, r4
-	lsrs	r1, r1, #4
-	ldr	r0, [r0]
-	lsrs	r0, r1
-	mov	r1, r12
-	ldr	r4, [r1, #4]
-	subs	r0, r0, r5
-	adds	r1, r7, #0
-	bl	StubsSound - 0x7f4	@ 0x081bf80c: the twin's call to umul3232H32
-	adds	r1, r0, #0
-	adds	r1, r5, r1
-	adds	r0, r4, #0
-	bl	StubsSound - 0x7f4	@ 0x081bf80c: the twin's call to umul3232H32
-	pop	{r4, r5, r6, r7}
-	pop	{r1}
-	bx	r1
-.L_081c0484:
-	.4byte	0	@ the pitch codes (ScaleTable)
-.L_081c0488:
-	.4byte	0	@ the frequency steps (FreqTable)

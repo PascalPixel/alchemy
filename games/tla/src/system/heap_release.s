@@ -1,17 +1,17 @@
 @ Why slHeapSlotRelease is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: its beq (line 26) uses lsrs r3, r1,
-@ #22's flags with no cmp.
+@ Line 23, lsls r4, r4, #24: alchemy-gcc and old_agbcc build 0x03000000 as movs #192 and lsls #18,
+@ the least shift whose byte holds it, never as #3 and #24.
 @ Why slHeapRelease is assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 40, lsls r4, r4, #24, as in slHeapSlotRelease.
 @ The ARM tail is The Broken Seal's heap_release.s tail, which every edition here keeps (The Broken
 @ Seal only DE and ES). Unused: nothing in the game reaches it. Its halt loop runs swi 0x30000, the
 @ BIOS Stop, and its cartridge-removal check is The Broken Seal's slStopOnGamePakRemoved.
 @ Why the halt loop is assembly:
 @ Line 50, swi 0x30000: GCC 2.95.2 has no swi pattern.
 @ Why the cartridge-removal check is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: when (IE & IF & 0x2000) is zero,
-@ its last bne (line 62) falls into the next object, Thumb slInit, while the CPU is still in ARM
-@ mode.
+@ Line 62, bne .L_gamepak_stop, its last instruction: when (IE & IF & 0x2000) is zero it falls into
+@ the next object, Thumb slInit, while the CPU is still in ARM mode. GCC 2.95.2 ends a function
+@ with a return, and one declared noreturn that can still return with bl abort.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

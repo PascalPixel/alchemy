@@ -37,6 +37,22 @@ static __inline__ FIXED slMulFXArm(FIXED left, FIXED right)
     return result;
 }
 
+// The high word of a times b, by umulls: the ARM parts of
+// slMathUnsignedMultiplyHigh and slMathUnsignedMultiplyHighAdd (trig_arm.c)
+// written in place. The low word goes to a register of its own, apart from the
+// inputs.
+static __inline__ Uint32 slUnsignedMultiplyHighArm(Uint32 a, Uint32 b)
+{
+    Uint32 low;
+    Uint32 high;
+
+    // GCC 2.95.2 prints umull and never umulls, whose flags nothing here reads:
+    // likely asm in Camelot's own library, as SGL's headers hold, rather than a
+    // device for the compiler. FAKEMATCH(asm): umulls, the high word kept.
+    __asm__("umulls %0, %1, %2, %3" : "=&r"(low), "=r"(high) : "r"(b), "r"(a));
+    return high;
+}
+
 // The high word of a times b; by RECIPROCAL_OF(d), a quick a / d.
 Uint32 slMathUnsignedMultiplyHigh(Uint32 a, Uint32 b);
 

@@ -207,7 +207,8 @@ CPPFLAGS_ARMCC := $(CPPFLAGS_ARM) $(INCLUDES) \
 SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c real_clear_chain.c ply_pend.c \
              modulation_helpers.c) \
            games/tla/src/sound/sdk/player_work_copy.c \
-           games/tla/src/sound/sdk/leftover_modulation_helpers.c
+           games/tla/src/sound/sdk/leftover_modulation_helpers.c \
+           games/tla/src/sound/sdk/midi_key_to_freq_work_copy.c
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
 ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
            games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
@@ -215,7 +216,7 @@ ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c gam
            games/tla/src/system/rom_start.c games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
            games/tla/src/field/grid_outline.c games/tla/src/field/world_map_lines.c \
            games/tla/src/battle_effect/blitter_fragments.c games/tla/src/battle_effect/blitter_color_fragments.c \
-           games/tla/src/battle/color_scale_kernel.c
+           games/tla/src/battle/color_scale_kernel.c games/tla/src/system/trig_arm.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
 EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))

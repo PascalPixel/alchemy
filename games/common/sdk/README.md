@@ -44,9 +44,10 @@ Each edition builds its own objects under `out/<edition>/obj/games/common/sdk/`:
 - `flash.c`, `sst.c`, `atmel.c`, and `program_flash_sector.c` (`FLASH_C` in the
   root `Makefile`) compile with **`old_agbcc -O`**.
 - `sound.c`, `driver.c`, `tables.c`, `real_clear_chain.c`, `ply_pend.c`,
-  `modulation_helpers.c`, and TLA's
-  `games/tla/src/sound/sdk/player_work_copy.c` (`SOUND_C` in the root
-  `Makefile`) compile with **`old_agbcc -O2`**.
+  `modulation_helpers.c`, and TLA's `player_work_copy.c`,
+  `leftover_modulation_helpers.c` and `midi_key_to_freq_work_copy.c` in
+  `games/tla/src/sound/sdk/` (`SOUND_C` in the root `Makefile`) compile with
+  **`old_agbcc -O2`**.
 - The chip parameter tables and `empty_callback.c` compile with the game's
   primary GCC toolchain.
 

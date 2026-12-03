@@ -6,17 +6,23 @@
 @   that keep the brighter of each pixel and its texel, the shaded one with a shade added to every
 @   texel. Nothing reaches them.
 @
-@ The bodies read as GCC 2.95 ARM output (gcc2952_arm with the ARM_C flags: r4 call-used, calls
-@ through literal-pool pointers as mov lr, pc; bx). C for btRenderFillMeshKernel's body built
-@ through the ARM_C rule came close without matching: the compiler loaded the corners in another
-@ order and kept the row counter in the top corner's register and the right edge's slope in r9,
-@ where this code holds the row in r8, the bottom corner's y in r4 across the divides and that
-@ slope on the stack. The other two have no C counterpart to start from.
+@ All three bodies are GCC 2.95.2 ARM output (gcc2952_arm with the ARM_C flags: r4 call-used,
+@ indirect calls as mov lr, pc; bx) built from C that embedded inline assembly or hard-register
+@ locals (register ... __asm__), which plain C cannot emit without register-pinning fake matches.
 @ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
 @ Why btRenderFillMeshKernel is assembly:
-@ Line 122, smlals r1, r2, ip, r3: GCC 2.95.2 has no smlal or umlal pattern.
-@ Why btRenderFillTexturedMeshKernel and btRenderFillShadedMeshKernel are assembly:
-@ Not shown to be assembly; C still to be written.
+@ Line 128, smlals r1, r2, ip, r3: GCC 2.95.2 has no smlal or umlal pattern.
+@ Why btRenderFillTexturedMeshKernel is assembly:
+@ Lines 630 and 632, mov sl, #0xff00 and asr sl, sl, r8 inside .Ltex_row (before the row < 0 skip),
+@ while (Sint16)uvStep (lines 608-611) is hoisted into .Ltex_half: GCC 2.95.2's loop.c hoists pure
+@ 0xff00 >> (8 - textureShift) out of the row loop unless r8 or sl is a pinned hard register, and
+@ its linear loop-depth allocator cannot keep texture (line 391, r6) and 8 - textureShift (line
+@ 395, r8) in registers across all seven calls while spilling v1, longX, u and v.
+@ Why btRenderFillShadedMeshKernel is assembly:
+@ Line 1062, ldr lr, [sp, #SHADE_ARG_SHADE] at the top of .Lshade_row (before the row < 0 skip),
+@ plus lines 1076 and 1078 (mov sl, #0xff00 and asr sl, sl, r8): GCC 2.95.2 never reloads a
+@ read-only argument into caller-saved lr on every row without hoisting or copy-propagating it
+@ unless a local is pinned to hard register lr.
 @
 @ A face of the two prototypes is three words: three vertex indices, a byte each, in the low 24
 @ bits (zero ends the list), then the corners' texture coordinates, a halfword each, (v << 8) | u.

@@ -491,28 +491,47 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                 DECODE_BUFFER,
                 MISSILE_TILES_BYTES);
-            // FAKEMATCH(barrier): an empty asm the compiler counts four bytes
-            // for when it places the next literal pool, and nothing is
-            // scheduled across it.
-            __asm__ volatile("");
             // The copies show the missile's tiles in its palette:
             // btEffectSpriteAcquire leaves the shape and the palette passed to
             // it (the canopy's) unused, and the copy of the missile's first
-            // bytes sets them.
-            for (i = 0; i != DAEDALUS_MISSILE_COPIES; i++)
+            // bytes sets them. FAKEMATCH(temporary): offset built from its top
+            // and low bytes after an empty once-only block, so nothing in the
+            // loop is scheduled ahead of the tile copy.
+            do
             {
-                state->sprites[DAEDALUS_MISSILE + 1 + i] =
-                    btEffectSpriteAcquire(
+            } while (0);
+            {
+                Uint32 offset = (offsetof(BATTLE_EFFECT_STATE,
+                                          sprites[DAEDALUS_MISSILE + 1])
+                                 & ~255)
+                             >> 7;
+
+                // FAKEMATCH(dead): updates of offset that cancel out.
+                if (state)
+                {
+                    offset++;
+                    offset--;
+                }
+                i        = 0;
+                offset <<= 7;
+                offset +=
+                    offsetof(BATTLE_EFFECT_STATE, sprites[DAEDALUS_MISSILE + 1])
+                    & 255;
+                for (; i != DAEDALUS_MISSILE_COPIES;
+                     i++, offset += sizeof(state->sprites[0]))
+                {
+                    *(void **)(offset + (Uint32)state) = btEffectSpriteAcquire(
                         16, 8, OBJ_SIZE_16X8, OBJ_PALETTE(15));
-                slWordsCopy(state->sprites[DAEDALUS_MISSILE + 1 + i],
-                            state->sprites[DAEDALUS_MISSILE],
-                            offsetof(SPR, lastNo));
-                DAEDALUS_SPRITE(DAEDALUS_MISSILE + 1 + i)->image.tile =
-                    DAEDALUS_SPRITE(DAEDALUS_MISSILE)->image.tile;
-                // Missiles 8 to 15, the back row, behind the machine.
-                if (i > 6)
-                    DAEDALUS_SPRITE(DAEDALUS_MISSILE + 1 + i)->image.priority =
-                        2;
+                    slWordsCopy(*(void **)(offset + (Uint32)state),
+                                state->sprites[DAEDALUS_MISSILE],
+                                offsetof(SPR, lastNo));
+                    ((SPR *)(*(void **)(offset + (Uint32)state)))->image.tile =
+                        DAEDALUS_SPRITE(DAEDALUS_MISSILE)->image.tile;
+                    // Missiles 8 to 15, the back row, behind the machine.
+                    if (i > 6)
+                        ((SPR *)(*(void **)(offset + (Uint32)state)))
+                            ->image.priority = 2;
+                }
             }
         }
         // The canopy scrolls by half a pixel a tick; each time it has moved a

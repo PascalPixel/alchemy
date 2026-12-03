@@ -66,8 +66,9 @@ void slSortEvents(void)
     }
 }
 
-// Unused: returns the table index of the event running `callback`, or -1.
-UNUSED Sint32 slFindEvent(EVENT_FUNC callback)
+// Returns the table index of the event running `callback`, or -1. Called by the
+// field's tile animation and the Ankohl Ruins scene.
+Sint32 slFindEvent(EVENT_FUNC callback)
 {
     Sint32 result;
     EVENT *event;

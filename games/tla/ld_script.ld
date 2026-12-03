@@ -133,7 +133,16 @@ SECTIONS
     {
         "*/games/tla/src/system/sl_irq.o"(.text)
         "*/games/tla/src/system/irq_table.o"(.data)
-        "*/games/tla/src/system/iwram_routines.o"(.text)
+        "*/games/tla/src/system/sl_mul.o"(.text)
+        "*/games/tla/src/system/sl_arith.o"(.text.divide_fx)
+        "*/games/tla/src/system/sl_word.o"(.text.fill)
+        "*/games/tla/src/system/sl_arith.o"(.text.square_root)
+        "*/games/tla/src/system/sl_small.o"(.text)
+        "*/games/tla/src/system/sl_mtx.o"(.text)
+        "*/games/tla/src/system/sl_div.o"(.text)
+        "*/games/tla/src/system/decompress_sprite_lz.o"(.text)
+        "*/games/tla/src/system/sl_word.o"(.text.copy)
+        "*/games/tla/src/system/sl_irq.o"(.text.halt)
         "*/games/tla/src/system/resident_mixer.o"(.text)
     } > IWRAM AT>ROM
     iwram (NOLOAD) :

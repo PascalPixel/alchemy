@@ -132,8 +132,16 @@ SECTIONS
     {
         "*/games/tbs/src/system/sl_irq.o"(.text)
         "*/games/tbs/src/system/irq_table.o"(.data)
-        "*/games/tbs/src/system/iwram_routines.o"(.text)
+        "*/games/tbs/src/system/sl_mul.o"(.text)
+        "*/games/tbs/src/system/sl_arith.o"(.text.divide_fx)
+        "*/games/tbs/src/system/sl_word.o"(.text.fill)
+        "*/games/tbs/src/system/sl_arith.o"(.text.square_root)
+        "*/games/tbs/src/system/sl_small.o"(.text)
+        "*/games/tbs/src/system/sl_mtx.o"(.text)
+        "*/games/tbs/src/system/sl_div.o"(.text)
+        "*/games/tbs/src/system/decompress_sprite_lz.o"(.text)
         "*/games/tbs/src/system/resident_mixer.o"(.text)
+        "*/games/tbs/src/system/sl_word.o"(.text.copy)
     } > IWRAM AT>ROM
     iwram (NOLOAD) :
     {

@@ -1,17 +1,15 @@
-@ Resident IWRAM sound mixer and word-copy helper (`slIWRAMWordsCopy`).
+@ The resident IWRAM sound mixer.
 @
 @ The mixer patches its code templates in place through pc-relative stores, and its normalize
 @ code stores the clip mask into SoundMixerClipped the same way.
 @ Why IwramSoundMixEntry is assembly:
-@ Line 96, tst r0, r6: alchemy-gcc's tst is ARM-only; old_agbcc has none. Its other blocks have
-@ their own tells: umlal r1, r0, r4, r8 (line 224) and bvc .L_audio_normalize_high (line 454),
-@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 347); ldm r3!, {sl} (line 374); adr
-@ r0, .L_audio_render_vblank in Thumb code (line 447); and fp as data (line 502).
+@ Line 94, tst r0, r6: alchemy-gcc's tst is ARM-only; old_agbcc has none. Its other blocks have
+@ their own tells: umlal r1, r0, r4, r8 (line 222) and bvc .L_audio_normalize_high (line 452),
+@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 345); ldm r3!, {sl} (line 372); adr
+@ r0, .L_audio_render_vblank in Thumb code (line 445); and fp as data (line 500).
 @ Why IwramSoundReverbCode is assembly:
-@ Line 520, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
+@ Line 518, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.
-@ Why slIWRAMWordsCopy is assembly:
-@ Line 590, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
 .syntax unified
 .text
 
@@ -581,27 +579,3 @@ IwramSoundReverbCode:
 
 .L_audio_mix_workspace:
 	.space	1424, 0
-
-	.global slIWRAMWordsCopy
-slIWRAMWordsCopy:
-	push	{r5, r6, r7, r8, r9}
-	ands	ip, r2, #224
-	rsb	ip, ip, #240
-	add	pc, pc, ip, lsr #2
-.L_audio_copy_block:
-	.rept	8
-	ldm	r1!, {r3, r4, r5, r6, r7, r8, r9, ip}
-	stmia	r0!, {r3, r4, r5, r6, r7, r8, r9, ip}
-	.endr
-	subs	r2, r2, #256
-	bpl	.L_audio_copy_block
-	ands	r2, r2, #28
-	beq	.L_audio_copy_done
-.L_audio_copy_word:
-	ldm	r1!, {r3}
-	stmia	r0!, {r3}
-	subs	r2, r2, #4
-	bgt	.L_audio_copy_word
-.L_audio_copy_done:
-	pop	{r5, r6, r7, r8, r9}
-	bx	lr

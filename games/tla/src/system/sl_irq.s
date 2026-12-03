@@ -1,9 +1,11 @@
-@ The IRQ dispatcher, which restores SPSR and the CPU modes.
+@ The IRQ dispatcher, which restores SPSR and the CPU modes, and the halt loop (`slHalt`).
 @ Why slIWRAMIRQMain is assembly:
-@ Line 25, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 27, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern.
 @ Why .L_irq_return_thumb is assembly:
-@ Line 57, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. In its ARM part,
-@ line 66, msr SPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 59, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. In its ARM part,
+@ line 68, msr SPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Why slHalt is assembly:
+@ Line 76, svc 0x00030000: GCC 2.95.2 has no swi pattern.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4
@@ -66,3 +68,10 @@ slIWRAMIRQMain:
 	msr	SPSR_fc, r0
 	bx	lr
 .L_irq_handlers:			@ IrqHandlers in irq_table.o(.data)
+
+	.section .text.halt,"ax",%progbits
+	.arm
+	.global slHalt
+slHalt:
+	svc	0x00030000
+	b	slHalt

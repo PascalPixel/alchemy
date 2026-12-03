@@ -3,8 +3,9 @@
 @ through ColorBufferScaleKernelCode.
 @
 @ Why assembly:
-@ It uses r4 without saving it, outside the calling convention, and its C matched only with
-@ five of its values pinned to registers.
+@ It keeps the three channel masks in r6 to r8 and ands each with a shifted product (and r1, r8,
+@ r1, lsr #8). GCC 2.95.2 folds such masks into the and as constants, so its C matched only with
+@ five of its values pinned to registers by name.
 	.text
 	.arm
 	.balign	4

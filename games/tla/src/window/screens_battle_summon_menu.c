@@ -76,7 +76,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         Sint32 y = index * 2;
 
         sprite   = &sprites[index];
-        MENU_SPR_INIT(sprites[index], OBJ_SIZE_16X16);
+        MENU_SPR_INIT(*sprite, OBJ_SIZE_16X16);
         sprite->oam.f.x = window->x * 8 + 8;
         sprite->oam.f.y = (y + window->y) * 8 + 4;
     }

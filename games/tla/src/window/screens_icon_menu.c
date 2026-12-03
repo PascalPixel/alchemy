@@ -539,13 +539,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     }
                     ok                    = j == 4;
                     COMMAND_ICON_X(state) = SUMMON_CHOSEN_ICON_X;
-                    ((Uint32 *)&iconSprite->oam)[0] =
-                        OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-                    ((Uint32 *)&iconSprite->oam)[1] = 0;
-                    // FAKEMATCH(barrier): an empty asm the compiler counts four
-                    // bytes for when it places the next literal pool, and
-                    // nothing is scheduled across it.
-                    __asm__ volatile("");
+                    MENU_SPR_INIT(*iconSprite,
+                                  OBJ_SIZE_16X16
+                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
                     iconSprite->oam.f.x    = commandWindow->x * 8 + 8;
                     iconSprite->oam.f.y    = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile = mnAbilityIconLoadIntoSlot(

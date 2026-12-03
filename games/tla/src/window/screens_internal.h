@@ -64,29 +64,42 @@ typedef struct BATTLE_COMMAND_ROW_STATE
 // queue's link, then its OAM attributes as words or as fields.
 typedef struct SUMMARY_OAM
 {
-    Uint8 link[4];
-
     union
     {
         struct
         {
+            Uint8  link[4];
             Uint32 attr01;
             Uint32 attr23;
-        } word;
+        } words;
 
         struct
         {
-            Uint8  y;
-            Uint8  attr0high;
-            Uint16 x           : 9;
-            Uint16 affineIndex : 5;
-            Uint16 size        : 2;
-            Uint16 tile        : 10;
-            Uint16 priority    : 2;
-            Uint16 palette     : 4;
-            Uint16 high;
-        } f;
-    } oam;
+            Uint8 link[4];
+
+            union
+            {
+                struct
+                {
+                    Uint32 attr01;
+                    Uint32 attr23;
+                } word;
+
+                struct
+                {
+                    Uint8  y;
+                    Uint8  attr0high;
+                    Uint16 x           : 9;
+                    Uint16 affineIndex : 5;
+                    Uint16 size        : 2;
+                    Uint16 tile        : 10;
+                    Uint16 priority    : 2;
+                    Uint16 palette     : 4;
+                    Uint16 high;
+                } f;
+            } oam;
+        };
+    };
 } SUMMARY_OAM;
 
 // Where the Status screen's cursor points, in pixels.

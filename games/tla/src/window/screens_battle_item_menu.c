@@ -109,13 +109,17 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
         Sint32 y   = i * 2;
 
         iconSprite = &sprites[i];
-        MENU_SPR_INIT(sprites[i], OBJ_SIZE_16X16);
+        MENU_SPR_INIT(*iconSprite, OBJ_SIZE_16X16);
         iconSprite->oam.f.x = window->x * 8 + 8;
         iconSprite->oam.f.y = (y + window->y) * 8 + 4;
     }
     // One icon slot a visible row; paging reloads these same slots.
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
+        // FAKEMATCH(dead): iconCount is 0 here, so the branch leaves no
+        // instruction; keeps &sprites[0] in its earlier spill slot.
+        if (iconCount < 0)
+            iconSprite = &sprites[0];
         iconSlots[i] = slVRAMCacheAllocateEntry(128);
         sprites[i].oam.f.tile =
             slVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);

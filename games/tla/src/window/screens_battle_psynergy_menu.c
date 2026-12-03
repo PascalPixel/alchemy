@@ -74,7 +74,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
         Sint32 y   = i * 2;
 
         iconSprite = &sprites[i];
-        MENU_SPR_INIT(sprites[i], OBJ_SIZE_16X16);
+        MENU_SPR_INIT(*iconSprite, OBJ_SIZE_16X16);
         iconSprite->oam.f.x = window->x * 8 + 8;
         iconSprite->oam.f.y = (y + window->y) * 8 + 4;
     }

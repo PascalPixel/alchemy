@@ -37,33 +37,46 @@ typedef struct MENU_POINT
 // A menu sprite: a list link and its OAM attributes, as two words or as fields.
 typedef struct MENU_SPR
 {
-    struct MENU_SPR *next;
-
     union
     {
         struct
         {
-            unsigned long attr01;
-            unsigned long attr23;
-        } word;
+            struct MENU_SPR *next;
+            unsigned long    attr01;
+            unsigned long    attr23;
+        } words;
 
         struct
         {
-            Uint16 y           : 8;
-            Uint16 affine      : 2;
-            Uint16 mode        : 2;
-            Uint16 mosaic      : 1;
-            Uint16 colors      : 1;
-            Uint16 shape       : 2;
-            Uint16 x           : 9;
-            Uint16 affineIndex : 5;
-            Uint16 size        : 2;
-            Uint16 tile        : 10;
-            Uint16 priority    : 2;
-            Uint16 palette     : 4;
-            Uint16 unused;
-        } f;
-    } oam;
+            struct MENU_SPR *next;
+
+            union
+            {
+                struct
+                {
+                    unsigned long attr01;
+                    unsigned long attr23;
+                } word;
+
+                struct
+                {
+                    Uint16 y           : 8;
+                    Uint16 affine      : 2;
+                    Uint16 mode        : 2;
+                    Uint16 mosaic      : 1;
+                    Uint16 colors      : 1;
+                    Uint16 shape       : 2;
+                    Uint16 x           : 9;
+                    Uint16 affineIndex : 5;
+                    Uint16 size        : 2;
+                    Uint16 tile        : 10;
+                    Uint16 priority    : 2;
+                    Uint16 palette     : 4;
+                    Uint16 unused;
+                } f;
+            } oam;
+        };
+    };
 } MENU_SPR;
 
 // The battle menus' state (HEAP_SLOT_BATTLE_MENU): what the command row and the
@@ -151,8 +164,8 @@ enum
 // as The Broken Seal does.
 #define MENU_SPR_INIT(sprite, shape)                                           \
     {                                                                          \
-        (sprite).oam.word.attr01 = (shape);                                    \
-        (sprite).oam.word.attr23 = 0;                                          \
+        (&(sprite).words)->attr01 = (shape);                                   \
+        (&(sprite).words)->attr23 = 0;                                         \
         __asm__ volatile("" ::: "memory");                                     \
     }
 

@@ -147,9 +147,8 @@ enum
 // Gives a menu sprite its shape and clears the rest of its attributes, its tile
 // and place still to come. The battle lists, the status screen and the command
 // row start their sprites so. A memory barrier ends it, so the two words are
-// written before the sprite's tile and place: the game matches only with it.
-// The Broken Seal's macro has none, and its Japanese edition matches only
-// without one.
+// written before the sprite's tile and place: the game matches only with it,
+// as The Broken Seal does.
 #define MENU_SPR_INIT(sprite, shape)                                           \
     {                                                                          \
         (sprite).oam.word.attr01 = (shape);                                    \

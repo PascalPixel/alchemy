@@ -549,7 +549,12 @@ void mnBattleCommandRowLoadIcon(BATTLE_COMMAND_ROW_STATE *state,
     mnBattleCommandRowLoadIconTiles(
         &state->palette, icon, index * COMMAND_ICON_BG_TILES);
     state->entries[index].kind = icon;
-    MENU_SPR_INIT(entry->sprite, OBJ_SIZE_32X32 | OBJ_256_COLORS);
+    // FAKEMATCH(dead): once-only block; as MENU_SPR_INIT directly, which lets
+    // the union word stores alias the spilled state reload across sched2.
+    do
+    {
+        MENU_SPR_INIT(entry->sprite, OBJ_SIZE_32X32 | OBJ_256_COLORS);
+    } while (0);
     entry->sprite.oam.f.tile =
         mnCommandIconReloadSlot(state->entries[index].resource, icon);
 }

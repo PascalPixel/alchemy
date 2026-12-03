@@ -73,13 +73,17 @@ typedef struct CURSOR_SPR
     Uint16             unused;
 } CURSOR_SPR;
 
-// Sets sprite shape (attr0/attr1) and clears the remaining fields.
+// Gives a menu sprite its shape and clears the rest of its attributes, its tile
+// and place still to come. The battle lists, the status screen and the command
+// row start their sprites so. A memory barrier ends it, so the two words are
+// written before the sprite's tile and place: the game matches only with it,
+// as The Lost Age does.
 #define MENU_SPR_INIT(sprite, shape)                                           \
-    do                                                                         \
     {                                                                          \
         (sprite).oam.word.attr01 = (shape);                                    \
         (sprite).oam.word.attr23 = 0;                                          \
-    } while (0)
+        __asm__ volatile("" ::: "memory");                                     \
+    }
 
 // The party status window's layout: its window, its place and size, and what it
 // shows (PARTY_STATUS_ flags).

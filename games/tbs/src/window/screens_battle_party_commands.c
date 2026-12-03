@@ -328,9 +328,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                 mode = COMMAND_ICON_DEFEND;
             }
             iconSprite = &BattleMenuStateWork->icons[BATTLE_MENU_ICON_COMMAND];
-            MENU_SPR_INIT(*iconSprite,
-                          OBJ_SIZE_32X32 | OBJ_256_COLORS
-                              | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+            iconSprite->oam.word.attr01 = OBJ_SIZE_32X32 | OBJ_256_COLORS
+                                        | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
+            iconSprite->oam.word.attr23 = 0;
             iconSprite->oam.f.tile =
                 mnCommandIconReloadSlot(largeIconSlot, mode);
             if (mode == COMMAND_ICON_DJINN)
@@ -428,15 +428,11 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     commandWindow =
                         mnWindowCreate(8, 17, 18, 3, MENU_WINDOW_FLAGS);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 40;
-                    iconSprite->oam.word.attr01 =
-                        OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-                    iconSprite->oam.word.attr23 = 0;
-                    iconSprite->oam.f.x         = commandWindow->x * 8 + 8;
-                    iconSprite->oam.f.y         = commandWindow->y * 8 + 4;
-                    // FAKEMATCH(barrier): an empty asm the compiler counts four
-                    // bytes for when it places the next literal pool, and
-                    // nothing is scheduled across it.
-                    __asm__ volatile("");
+                    MENU_SPR_INIT(*iconSprite,
+                                  OBJ_SIZE_16X16
+                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                    iconSprite->oam.f.x = commandWindow->x * 8 + 8;
+                    iconSprite->oam.f.y = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile =
                         mnAbilityIconLoadIntoSlot(parameter, handle);
                     state->iconShown[BATTLE_MENU_ICON_ABILITY] = 1;
@@ -538,13 +534,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     }
                     ok = (j == ELEMENT_COUNT);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 56;
-                    iconSprite->oam.word.attr01 =
-                        OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-                    iconSprite->oam.word.attr23 = 0;
-                    // FAKEMATCH(barrier): an empty asm the compiler counts four
-                    // bytes for when it places the next literal pool, and
-                    // nothing is scheduled across it.
-                    __asm__ volatile("");
+                    MENU_SPR_INIT(*iconSprite,
+                                  OBJ_SIZE_16X16
+                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
                     iconSprite->oam.f.x    = commandWindow->x * 8 + 8;
                     iconSprite->oam.f.y    = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile = mnAbilityIconLoadIntoSlot(
@@ -789,13 +781,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     commandWindow = mnWindowCreate(
                         9, 17, BATTLE_ITEM_WINDOW_WIDTH, 3, MENU_WINDOW_FLAGS);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 48;
-                    iconSprite->oam.word.attr01 =
-                        OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-                    iconSprite->oam.word.attr23 = 0;
-                    // FAKEMATCH(barrier): an empty asm the compiler counts four
-                    // bytes for when it places the next literal pool, and
-                    // nothing is scheduled across it.
-                    __asm__ volatile("");
+                    MENU_SPR_INIT(*iconSprite,
+                                  OBJ_SIZE_16X16
+                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
                     iconSprite->oam.f.x    = commandWindow->x * 8 + 8;
                     iconSprite->oam.f.y    = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile = mnItemIconLoadIntoSlot(

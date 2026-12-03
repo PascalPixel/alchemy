@@ -372,27 +372,17 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         {
             SPR *figure = btObjectGetStub(member)->actor->sprite;
 
-            figureSprite.oam.word.attr01 = OBJ_SIZE_64X64 | OBJ_256_COLORS
-                                         | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-            figureSprite.oam.word.attr23 = 0;
-            // FAKEMATCH(barrier): an empty asm the compiler counts four bytes
-            // for when it places the next literal pool, and nothing is
-            // scheduled across it. The English, Japanese, German and French
-            // editions match without it; the Spanish and Italian need it.
-            __asm__ volatile("");
+            MENU_SPR_INIT(figureSprite,
+                          OBJ_SIZE_64X64 | OBJ_256_COLORS
+                              | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
             figureSprite.oam.f.tile = figure->image.tile;
             figureSprite.oam.f.x    = 172;
             figureSprite.oam.f.y    = 56;
             slOAMAddSpriteAtDepth(&figureSprite, OAM_DEPTH_WINDOW);
         }
 
-        cursorSprite.oam.word.attr01 =
-            OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-        cursorSprite.oam.word.attr23 = 0;
-        // FAKEMATCH(barrier): an empty asm the compiler counts four bytes for
-        // when it places the next literal pool, and nothing is scheduled across
-        // it.
-        __asm__ volatile("");
+        MENU_SPR_INIT(cursorSprite,
+                      OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
         cursorSprite.oam.f.tile =
             slVRAMCacheReload(cursorSlot, (Sint32)PointingHandTiles);
         cursorSprite.oam.f.x =

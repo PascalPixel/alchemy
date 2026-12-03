@@ -10,7 +10,7 @@
 @ Line 71, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code. Line 74, umull r3,
 @ r0, r1, r0: GCC 2.95.2 keeps umull's high word alone (umulsi3_highpart) only to divide by a
 @ constant, never for a product of two variables.
-@ Why .L_081c05e8 is assembly:
+@ Why .Lmidi_clamp_key is assembly:
 @ It is SoundDriverMidiKeyToFrequency's, entered by line 90's bge, set before that entry:
 @ alchemy-gcc and old_agbcc emit a function's code from its entry on, prologue first.
 @ Why SoundDriverMidiKeyToFrequency is assembly:
@@ -27,20 +27,20 @@
 @ stand before their function's entry.
 @ MusicPlayer2000's note-on, pret's ChnVolSetAsm and ply_note: the stereo volume of a channel
 @ from its track's volume and pan, and the song command that starts a note on a free or the
-@ weakest channel. Func081c08a4 is a label inside it that the leftover copy in leftover_driver.s
-@ branches to.
+@ weakest channel. ply_note_save_free is a label inside it that the leftover copy in
+@ leftover_driver.s branches to.
 @ Why ply_note is assembly:
 @ Line 254, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 464,
-@ bpl.n .L_081c0972, in Func081c08a4, is another: alchemy-gcc and old_agbcc never branch on mi or
-@ pl.
+@ bpl.n .Lnote_key_clamped, inside ply_note_save_free, is another: alchemy-gcc and old_agbcc
+@ never branch on mi or pl.
 @ MusicPlayer2000's MPlayMain, run once a VBlank: runs a player's callback, steps its fade and,
 @ as often as its tempo allows, every track's song commands and notes, then updates each
-@ channel's volume and pitch. Func081c0a68 and Func081c0c0c are labels inside it, and the bx r3
-@ after its return is the driver's call through r3.
+@ channel's volume and pitch. MPlayMainTrackResetCheck and MPlayMainReturn are labels inside it,
+@ and the bx r3 after its return is the driver's call through r3.
 @ Why MPlayMain is assembly:
 @ Line 571, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 689,
-@ bpl .L_081c0b0a, in Func081c0a68, is another: alchemy-gcc and old_agbcc never branch on mi or
-@ pl.
+@ bpl .Lmplay_lfo_fall, inside MPlayMainTrackResetCheck, is another: alchemy-gcc and old_agbcc
+@ never branch on mi or pl.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/common/sdk/sound/sound_info.inc"
 
@@ -76,10 +76,10 @@ umul3232H32WorkCopy:
 
 	.balign 4
 	.thumb
-.L_081c05e8:
+.Lmidi_clamp_key:
 	movs	r1, #178
 	movs	r2, #255
-	b.n	.L_081c05f8
+	b.n	.Lmidi_lookup
 @ Never run: a zero halfword after b.n that word-aligns the next function.
 	.2byte	0x0000
 	.thumb_func
@@ -87,8 +87,8 @@ SoundDriverMidiKeyToFrequency:
 	ldr	r0, [r0, #4]
 	mov	ip, r4
 	cmp	r1, #179
-	bge.n	.L_081c05e8
-.L_081c05f8:
+	bge.n	.Lmidi_clamp_key
+.Lmidi_lookup:
 	adr	r4, .L_midi_scale_table
 	ldrb	r4, [r1, r4]
 	lsls	r1, r4, #28
@@ -139,23 +139,23 @@ SoundDriverMidiKeyToFrequency:
 SoundChannelUnlink:
 	ldr	r1, [r0, #44]
 	subs	r1, #20
-	bcc.n	.L_081c0758
+	bcc.n	.Lunlink_done
 	adds	r0, #48
 	ldmia	r0!, {r2, r3}
 	cmp	r3, #0
-	beq.n	.L_081c0748
+	beq.n	.Lunlink_check_prev
 	str	r2, [r3, #48]
-.L_081c0748:
+.Lunlink_check_prev:
 	cmp	r2, #0
-	bne.n	.L_081c074e
+	bne.n	.Lunlink_store_next
 	adds	r2, r1, #0
-.L_081c074e:
+.Lunlink_store_next:
 	str	r3, [r2, #52]
 	movs	r1, #0
 	subs	r0, #56
 	str	r1, [r0, #44]
 	bx	lr
-.L_081c0758:
+.Lunlink_done:
 	bx	lr
 @ ply_note's own copy of clear_modM (games/common/sdk/sound/clear_buffer.s),
 @ its compare placed first.
@@ -175,12 +175,12 @@ clear_modM_note:
 	strb	r3, [r1, #0]
 	bx	lr
 
-.L_081c0772:
+.Lstereo_clamp_right:
 	movs	r0, #255
-	b.n	.L_081c0790
-.L_081c0776:
+	b.n	.Lstereo_store_right
+.Lstereo_clamp_left:
 	movs	r0, #255
-	b.n	.L_081c079e
+	b.n	.Lstereo_store_left
 	.thumb_func
 SoundDriverCalculateStereoVolume:
 	ldrb	r1, [r4, #18]
@@ -193,16 +193,16 @@ SoundDriverCalculateStereoVolume:
 	muls	r0, r3
 	asrs	r0, r0, #14
 	cmp	r0, #255
-	bgt.n	.L_081c0772
-.L_081c0790:
+	bgt.n	.Lstereo_clamp_right
+.Lstereo_store_right:
 	strb	r0, [r4, #2]
 	ldrb	r0, [r5, #17]
 	subs	r3, r1, r2
 	muls	r0, r3
 	asrs	r0, r0, #14
 	cmp	r0, #255
-	bgt.n	.L_081c0776
-.L_081c079e:
+	bgt.n	.Lstereo_clamp_left
+.Lstereo_store_left:
 	strb	r0, [r4, #3]
 	bx	lr
 	.global ply_note
@@ -227,24 +227,24 @@ ply_note:
 	ldr	r3, [r5, #64]
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
-	bcs.n	.L_081c07e8
+	bcs.n	.Lnote_args_done
 	strb	r0, [r5, #5]
 	adds	r3, #1
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
-	bcs.n	.L_081c07e6
+	bcs.n	.Lnote_store_cursor
 	strb	r0, [r5, #6]
 	adds	r3, #1
 	ldrb	r0, [r3, #0]
 	cmp	r0, #128
-	bcs.n	.L_081c07e6
+	bcs.n	.Lnote_store_cursor
 	ldrb	r1, [r5, #4]
 	adds	r1, r1, r0
 	strb	r1, [r5, #4]
 	adds	r3, #1
-.L_081c07e6:
+.Lnote_store_cursor:
 	str	r3, [r5, #64]
-.L_081c07e8:
+.Lnote_args_done:
 	movs	r0, #0
 	str	r0, [sp, #20]
 	adds	r4, r5, #0
@@ -252,18 +252,18 @@ ply_note:
 	ldrb	r2, [r4, #0]
 	movs	r0, #192
 	tst	r0, r2
-	beq.n	.L_081c0838
+	beq.n	.Lnote_plain_voice
 	ldrb	r3, [r5, #5]
 	movs	r0, #64
 	tst	r0, r2
-	beq.n	.L_081c0808
+	beq.n	.Lnote_key_index
 	ldr	r1, [r5, #44]
 	adds	r1, r1, r3
 	ldrb	r0, [r1, #0]
-	b.n	.L_081c080a
-.L_081c0808:
+	b.n	.Lnote_subvoice
+.Lnote_key_index:
 	adds	r0, r3, #0
-.L_081c080a:
+.Lnote_subvoice:
 	movs	r1, #12
 	muls	r1, r0
 	ldr	r0, [r5, #40]
@@ -273,70 +273,70 @@ ply_note:
 	ldrb	r1, [r6, #0]
 	movs	r0, #192
 	tst	r0, r1
-	beq.n	.L_081c0820
-	b.n	.L_081c09b8
-.L_081c0820:
+	beq.n	.Lnote_subvoice_ok
+	b.n	.Lnote_done
+.Lnote_subvoice_ok:
 	movs	r0, #128
 	tst	r0, r2
-	beq.n	.L_081c083c
+	beq.n	.Lnote_key_known
 	ldrb	r1, [r6, #3]
 	movs	r0, #128
 	tst	r0, r1
-	beq.n	.L_081c0834
+	beq.n	.Lnote_voice_key
 	subs	r1, #192
 	lsls	r1, r1, #1
 	str	r1, [sp, #20]
-.L_081c0834:
+.Lnote_voice_key:
 	ldrb	r3, [r6, #1]
-	b.n	.L_081c083c
-.L_081c0838:
+	b.n	.Lnote_key_known
+.Lnote_plain_voice:
 	mov	r9, r4
 	ldrb	r3, [r5, #5]
-.L_081c083c:
+.Lnote_key_known:
 	str	r3, [sp, #8]
 	ldr	r6, [sp, #0]
 	ldrb	r1, [r6, #9]
 	ldrb	r0, [r5, #29]
 	adds	r0, r0, r1
 	cmp	r0, #255
-	bls.n	.L_081c084c
+	bls.n	.Lnote_priority_known
 	movs	r0, #255
-.L_081c084c:
+.Lnote_priority_known:
 	str	r0, [sp, #16]
 	mov	r6, r9
 	ldrb	r0, [r6, #0]
 	movs	r6, #7
 	ands	r6, r0
 	str	r6, [sp, #12]
-	beq.n	.L_081c088c
+	beq.n	.Lnote_find_pcm
 	ldr	r0, [sp, #4]
 	ldr	r4, [r0, #28]
 	cmp	r4, #0
-	bne.n	.L_081c0864
-	b.n	.L_081c09b8
-.L_081c0864:
+	bne.n	.Lnote_cgb
+	b.n	.Lnote_done
+.Lnote_cgb:
 	subs	r6, #1
 	lsls	r0, r6, #6
 	adds	r4, r4, r0
 	ldrb	r1, [r4, #0]
 	movs	r0, #199
 	tst	r0, r1
-	beq.n	.L_081c0912
+	beq.n	.Lnote_take
 	movs	r0, #64
 	tst	r0, r1
-	bne.n	.L_081c0912
+	bne.n	.Lnote_take
 	ldrb	r1, [r4, #19]
 	ldr	r0, [sp, #16]
 	cmp	r1, r0
-	bcc.n	.L_081c0912
-	beq.n	.L_081c0884
-	b.n	.L_081c09b8
-.L_081c0884:
+	bcc.n	.Lnote_take
+	beq.n	.Lnote_cgb_tie
+	b.n	.Lnote_done
+.Lnote_cgb_tie:
 	ldr	r0, [r4, #44]
 	cmp	r0, r5
-	bcs.n	.L_081c0912
-	b.n	.L_081c09b8
-.L_081c088c:
+	bcs.n	.Lnote_take
+	b.n	.Lnote_done
+.Lnote_find_pcm:
 	ldr	r4, [sp, #4]
 	movs	r3, #10
 	adds	r4, #80
@@ -344,79 +344,79 @@ ply_note:
 	movs	r2, #0
 	movs	r6, #0
 	movs	r0, #3
-.L_081c089a:
+.Lnote_scan_free:
 	ldrb	r1, [r4, #0]
 	tst	r1, r7
-	bne.n	.L_081c08a6
+	bne.n	.Lnote_scan_next
 	subs	r0, #1
-	beq.n	.L_081c0912
-	.global Func081c08a4
+	beq.n	.Lnote_take
+	.global ply_note_save_free
 	.thumb_func
-Func081c08a4:
+ply_note_save_free:
 	adds	r6, r4, #0
-.L_081c08a6:
+.Lnote_scan_next:
 	lsrs	r1, r1, #7
 	adcs	r2, r2
 	adds	r4, #64
 	subs	r3, #1
-	bgt.n	.L_081c089a
+	bgt.n	.Lnote_scan_free
 	cmp	r6, #0
-	beq.n	.L_081c08d6
+	beq.n	.Lnote_steal_init
 	cmp	r2, #0
-	bne.n	.L_081c08bc
+	bne.n	.Lnote_scan_stopped_init
 	adds	r4, r6, #0
-	b.n	.L_081c0912
-.L_081c08bc:
+	b.n	.Lnote_take
+.Lnote_scan_stopped_init:
 	mov	r8, r6
 	ldr	r6, [sp, #16]
 	adds	r7, r5, #0
-	b.n	.L_081c08ca
-.L_081c08c4:
+	b.n	.Lnote_scan_stopped_next
+.Lnote_scan_stopped_check:
 	ldr	r0, [r4, #44]
 	cmp	r0, r7
-	beq.n	.L_081c0912
-.L_081c08ca:
+	beq.n	.Lnote_take
+.Lnote_scan_stopped_next:
 	subs	r4, #64
 	lsrs	r2, r2, #1
-	bcs.n	.L_081c08c4
-	bne.n	.L_081c08ca
+	bcs.n	.Lnote_scan_stopped_check
+	bne.n	.Lnote_scan_stopped_next
 	mov	r4, r8
-	b.n	.L_081c0912
-.L_081c08d6:
+	b.n	.Lnote_take
+.Lnote_steal_init:
 	lsls	r6, r7, #4
 	cmp	r2, #0
-	bne.n	.L_081c0904
+	bne.n	.Lnote_steal_next
 	mov	r8, r2
 	ldr	r6, [sp, #16]
 	adds	r7, r5, #0
 	movs	r2, #1
 	lsls	r2, r2, #10
 	subs	r2, #1
-	b.n	.L_081c0904
-.L_081c08ea:
+	b.n	.Lnote_steal_next
+.Lnote_steal_compare:
 	ldrb	r0, [r4, #19]
 	cmp	r0, r6
-	bne.n	.L_081c08fc
+	bne.n	.Lnote_steal_lower
 	ldr	r0, [r4, #44]
 	cmp	r0, r7
-	bcc.n	.L_081c0904
+	bcc.n	.Lnote_steal_next
 	adds	r7, r0, #0
 	mov	r8, r4
-	b.n	.L_081c0904
-.L_081c08fc:
-	bhi.n	.L_081c0904
+	b.n	.Lnote_steal_next
+.Lnote_steal_lower:
+	bhi.n	.Lnote_steal_next
 	ldr	r7, [r4, #44]
 	adds	r6, r0, #0
 	mov	r8, r4
-.L_081c0904:
+.Lnote_steal_next:
 	subs	r4, #64
 	lsrs	r2, r2, #1
-	bcs.n	.L_081c08ea
-	bne.n	.L_081c0904
+	bcs.n	.Lnote_steal_compare
+	bne.n	.Lnote_steal_next
 	mov	r4, r8
 	cmp	r4, #0
-	beq.n	.L_081c09b8
-.L_081c0912:
+	beq.n	.Lnote_done
+.Lnote_take:
 	adds	r0, r4, #0
 	bl	SoundChannelUnlink
 	movs	r1, #0
@@ -424,18 +424,18 @@ Func081c08a4:
 	ldr	r3, [r5, #32]
 	str	r3, [r4, #52]
 	cmp	r3, #0
-	beq.n	.L_081c0926
+	beq.n	.Lnote_linked
 	str	r4, [r3, #48]
-.L_081c0926:
+.Lnote_linked:
 	str	r4, [r5, #32]
 	str	r5, [r4, #44]
 	ldrb	r0, [r5, #27]
 	strb	r0, [r5, #28]
 	cmp	r0, r1
-	beq.n	.L_081c0938
+	beq.n	.Lnote_output
 	adds	r1, r5, #0
 	bl	clear_modM_note
-.L_081c0938:
+.Lnote_output:
 	ldr	r0, [sp, #0]
 	adds	r1, r5, #0
 	bl	TrkVolPitSet
@@ -461,25 +461,25 @@ Func081c08a4:
 	movs	r0, #8
 	ldrsb	r0, [r5, r0]
 	adds	r3, r1, r0
-	bpl.n	.L_081c0972
+	bpl.n	.Lnote_key_clamped
 	movs	r3, #0
-.L_081c0972:
+.Lnote_key_clamped:
 	ldr	r6, [sp, #12]
 	cmp	r6, #0
-	beq.n	.L_081c09a0
+	beq.n	.Lnote_pcm_frequency
 	mov	r6, r9
 	ldrb	r0, [r6, #2]
 	strb	r0, [r4, #30]
 	ldrb	r1, [r6, #3]
 	movs	r0, #128
 	tst	r0, r1
-	bne.n	.L_081c098c
+	bne.n	.Lnote_sweep_default
 	movs	r0, #112
 	tst	r0, r1
-	bne.n	.L_081c098e
-.L_081c098c:
+	bne.n	.Lnote_sweep_store
+.Lnote_sweep_default:
 	movs	r1, #8
-.L_081c098e:
+.Lnote_sweep_store:
 	strb	r1, [r4, #31]
 	ldrb	r2, [r5, #9]
 	adds	r1, r3, #0
@@ -487,13 +487,13 @@ Func081c08a4:
 	ldr	r3, [sp, #4]
 	ldr	r3, [r3, #48]
 	bl_via	r3
-	b.n	.L_081c09aa
-.L_081c09a0:
+	b.n	.Lnote_start
+.Lnote_pcm_frequency:
 	ldrb	r2, [r5, #9]
 	adds	r1, r3, #0
 	adds	r0, r7, #0
 	bl	SoundDriverMidiKeyToFrequency
-.L_081c09aa:
+.Lnote_start:
 	str	r0, [r4, #32]
 	movs	r0, #128
 	strb	r0, [r4, #0]
@@ -501,7 +501,7 @@ Func081c08a4:
 	movs	r0, #240
 	ands	r0, r1
 	strb	r0, [r5, #0]
-.L_081c09b8:
+.Lnote_done:
 	add	sp, #24
 	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
 	mov	r8, r0
@@ -518,338 +518,338 @@ Func081c08a4:
 	.global MPlayMain
 	.thumb_func
 MPlayMain:
-	ldr r2, .L_mplay_ident
-	ldr r3, [r0, #52]
-	cmp r2, r3
-	beq .L_081c09da
-	bx lr
-.L_081c09da:
-	adds r3, #1
-	str r3, [r0, #52]
-	push {r0, lr}
-	ldr r3, [r0, #56]
-	cmp r3, #0
-	beq .L_081c09ec
-	ldr r0, [r0, #60]
-	bl_via r3
-.L_081c09ec:
-	pop {r0}
-	push {r4, r5, r6, r7}
-	mov r4, r8
-	mov r5, r9
-	mov r6, r10
-	mov r7, r11
-	push {r4, r5, r6, r7}
-	adds r7, r0, #0
-	ldr r0, [r7, #4]
-	cmp r0, #0
-	bge .L_081c0a04
-	b .L_081c0bfe
-.L_081c0a04:
-	ldr r0, .L_mplay_sound_info_ptr
-	ldr r0, [r0]
-	mov r8, r0
-	adds r0, r7, #0
-	bl FadeOutBody
-	ldr r0, [r7, #4]
-	cmp r0, #0
-	bge .L_081c0a18
-	b .L_081c0bfe
-.L_081c0a18:
-	ldrh r0, [r7, #34]
-	ldrh r1, [r7, #32]
-	adds r0, r0, r1
-	b .L_081c0b56
-.L_081c0a20:
-	ldrb r6, [r7, #8]
-	ldr r5, [r7, #44]
-	movs r3, #1
-	movs r4, #0
-.L_081c0a28:
-	ldrb r0, [r5]
-	movs r1, #128
-	tst r1, r0
-	bne .L_081c0a32
-	b .L_081c0b34
-.L_081c0a32:
-	mov r10, r3
-	orrs r4, r3
-	mov r11, r4
-	ldr r4, [r5, #32]
-	cmp r4, #0
-	beq .L_081c0a64
-.L_081c0a3e:
-	ldrb r1, [r4]
-	movs r0, #199
-	tst r0, r1
-	beq .L_081c0a58
-	ldrb r0, [r4, #16]
-	subs r0, #1
-	bcc .L_081c0a5e
-	strb r0, [r4, #16]
-	bne .L_081c0a5e
-	movs r0, #64
-	orrs r1, r0
-	strb r1, [r4]
-	b .L_081c0a5e
-.L_081c0a58:
-	adds r0, r4, #0
-	bl SoundChannelUnlink
-.L_081c0a5e:
-	ldr r4, [r4, #52]
-	cmp r4, #0
-	bne .L_081c0a3e
-.L_081c0a64:
-	ldrb r3, [r5]
-	lsrs r0, r3, #7
+	ldr	r2, .L_mplay_ident
+	ldr	r3, [r0, #52]
+	cmp	r2, r3
+	beq	.Lmplay_ident_ok
+	bx	lr
+.Lmplay_ident_ok:
+	adds	r3, #1
+	str	r3, [r0, #52]
+	push	{r0, lr}
+	ldr	r3, [r0, #56]
+	cmp	r3, #0
+	beq	.Lmplay_after_chain
+	ldr	r0, [r0, #60]
+	bl_via	r3
+.Lmplay_after_chain:
+	pop	{r0}
+	push	{r4, r5, r6, r7}
+	mov	r4, r8
+	mov	r5, r9
+	mov	r6, r10
+	mov	r7, r11
+	push	{r4, r5, r6, r7}
+	adds	r7, r0, #0
+	ldr	r0, [r7, #4]
+	cmp	r0, #0
+	bge	.Lmplay_fade
+	b	.Lmplay_done
+.Lmplay_fade:
+	ldr	r0, .L_mplay_sound_info_ptr
+	ldr	r0, [r0]
+	mov	r8, r0
+	adds	r0, r7, #0
+	bl	FadeOutBody
+	ldr	r0, [r7, #4]
+	cmp	r0, #0
+	bge	.Lmplay_tempo_add
+	b	.Lmplay_done
+.Lmplay_tempo_add:
+	ldrh	r0, [r7, #34]
+	ldrh	r1, [r7, #32]
+	adds	r0, r0, r1
+	b	.Lmplay_tempo_check
+.Lmplay_tick:
+	ldrb	r6, [r7, #8]
+	ldr	r5, [r7, #44]
+	movs	r3, #1
+	movs	r4, #0
+.Lmplay_track:
+	ldrb	r0, [r5]
+	movs	r1, #128
+	tst	r1, r0
+	bne	.Lmplay_track_active
+	b	.Lmplay_track_next
+.Lmplay_track_active:
+	mov	r10, r3
+	orrs	r4, r3
+	mov	r11, r4
+	ldr	r4, [r5, #32]
+	cmp	r4, #0
+	beq	.Lmplay_track_start_check
+.Lmplay_gate_note:
+	ldrb	r1, [r4]
+	movs	r0, #199
+	tst	r0, r1
+	beq	.Lmplay_gate_unlink
+	ldrb	r0, [r4, #16]
+	subs	r0, #1
+	bcc	.Lmplay_gate_next
+	strb	r0, [r4, #16]
+	bne	.Lmplay_gate_next
+	movs	r0, #64
+	orrs	r1, r0
+	strb	r1, [r4]
+	b	.Lmplay_gate_next
+.Lmplay_gate_unlink:
+	adds	r0, r4, #0
+	bl	SoundChannelUnlink
+.Lmplay_gate_next:
+	ldr	r4, [r4, #52]
+	cmp	r4, #0
+	bne	.Lmplay_gate_note
+.Lmplay_track_start_check:
+	ldrb	r3, [r5]
+	lsrs	r0, r3, #7
 	.thumb_func
-Func081c0a68:
-	bcc .L_081c0ad8
-	adds r0, r5, #0
-	bl SoundMainBTM
-	movs r0, #128
-	strb r0, [r5]
-	movs r0, #2
-	strb r0, [r5, #15]
-	movs r0, #64
-	strb r0, [r5, #19]
-	movs r0, #22
-	strb r0, [r5, #25]
-	movs r0, #1
-	adds r1, r5, #6
-	strb r0, [r1, #30]
-	b .L_081c0ad8
-.L_081c0a88:
-	ldrb r1, [r5, #7]
-	b .L_081c0a9e
-.L_081c0a8c:
-	ldr r2, [r5, #64]
-	ldrb r1, [r2]
-	cmp r1, #128
-	bcc .L_081c0a88
-	adds r2, #1
-	str r2, [r5, #64]
-	cmp r1, #189
-	bcc .L_081c0abc
-	strb r1, [r5, #7]
-.L_081c0a9e:
-	cmp r1, #207
-	bcc .L_081c0abc
-	adds r0, r1, #0
-	subs r0, #207
-	adds r1, r7, #0
-	adds r2, r5, #0
-	bl ply_note
-	b .L_081c0ad8
-.L_081c0ab0:
-	ldr r0, .L_081c0ab8
-	ldrb r0, [r1, r0]
-	strb r0, [r5, #1]
-	b .L_081c0ada
-.L_081c0ab8:
+MPlayMainTrackResetCheck:
+	bcc	.Lmplay_wait_load
+	adds	r0, r5, #0
+	bl	SoundMainBTM
+	movs	r0, #128
+	strb	r0, [r5]
+	movs	r0, #2
+	strb	r0, [r5, #15]
+	movs	r0, #64
+	strb	r0, [r5, #19]
+	movs	r0, #22
+	strb	r0, [r5, #25]
+	movs	r0, #1
+	adds	r1, r5, #6
+	strb	r0, [r1, #30]
+	b	.Lmplay_wait_load
+.Lmplay_repeat_cmd:
+	ldrb	r1, [r5, #7]
+	b	.Lmplay_cmd_dispatch
+.Lmplay_cmd_fetch:
+	ldr	r2, [r5, #64]
+	ldrb	r1, [r2]
+	cmp	r1, #128
+	bcc	.Lmplay_repeat_cmd
+	adds	r2, #1
+	str	r2, [r5, #64]
+	cmp	r1, #189
+	bcc	.Lmplay_cmd_jump
+	strb	r1, [r5, #7]
+.Lmplay_cmd_dispatch:
+	cmp	r1, #207
+	bcc	.Lmplay_cmd_jump
+	adds	r0, r1, #0
+	subs	r0, #207
+	adds	r1, r7, #0
+	adds	r2, r5, #0
+	bl	ply_note
+	b	.Lmplay_wait_load
+.Lmplay_cmd_wait:
+	ldr	r0, .Lmplay_wait_table
+	ldrb	r0, [r1, r0]
+	strb	r0, [r5, #1]
+	b	.Lmplay_wait_step
+.Lmplay_wait_table:
 	.4byte ClockTable + 49
-.L_081c0abc:
-	subs r1, #177
-	bcc .L_081c0ab0
-	strb r1, [r7, #10]
-	mov r3, r8
-	ldr r3, [r3, #52]
-	lsls r1, r1, #2
-	ldr r3, [r3, r1]
-	adds r0, r7, #0
-	adds r1, r5, #0
-	bl_via r3
-	ldrb r0, [r5]
-	cmp r0, #0
-	beq .L_081c0b30
-.L_081c0ad8:
-	ldrb r0, [r5, #1]
-.L_081c0ada:
-	subs r0, #1
-	bcc .L_081c0a8c
-	strb r0, [r5, #1]
-	ldrb r0, [r5, #23]
-	cmp r0, #0
-	beq .L_081c0b30
-	ldrb r0, [r5, #28]
-	subs r0, #1
-	bcc .L_081c0af0
-	strb r0, [r5, #28]
-	b .L_081c0b30
-.L_081c0af0:
-	ldrb r1, [r5, #25]
-	cmp r1, #0
-	beq .L_081c0b30
-	ldrb r0, [r5, #26]
-	adds r0, r0, r1
-	strb r0, [r5, #26]
-	adds r1, r0, #0
-	subs r0, #64
-	lsls r0, r0, #24
-	bpl .L_081c0b0a
-	lsls r2, r1, #24
-	asrs r2, r2, #24
-	b .L_081c0b0e
-.L_081c0b0a:
-	movs r0, #128
-	subs r2, r0, r1
-.L_081c0b0e:
-	ldrb r0, [r5, #23]
-	muls r0, r2
-	asrs r2, r0, #6
-	ldrb r0, [r5, #22]
-	eors r0, r2
-	lsls r0, r0, #24
-	beq .L_081c0b30
-	strb r2, [r5, #22]
-	ldrb r0, [r5]
-	ldrb r1, [r5, #24]
-	cmp r1, #0
-	bne .L_081c0b2a
-	movs r1, #12
-	b .L_081c0b2c
-.L_081c0b2a:
-	movs r1, #3
-.L_081c0b2c:
-	orrs r0, r1
-	strb r0, [r5]
-.L_081c0b30:
-	mov r3, r10
-	mov r4, r11
-.L_081c0b34:
-	subs r6, #1
-	ble .L_081c0b3e
-	adds r5, #80
-	lsls r3, r3, #1
-	b .L_081c0a28
-.L_081c0b3e:
-	ldr r0, [r7, #12]
-	adds r0, #1
-	str r0, [r7, #12]
-	cmp r4, #0
-	bne .L_081c0b50
-	movs r0, #128
-	lsls r0, r0, #24
-	str r0, [r7, #4]
-	b .L_081c0bfe
-.L_081c0b50:
-	str r4, [r7, #4]
-	ldrh r0, [r7, #34]
-	subs r0, #150
-.L_081c0b56:
-	strh r0, [r7, #34]
-	cmp r0, #150
-	bcc .L_081c0b5e
-	b .L_081c0a20
-.L_081c0b5e:
-	ldrb r2, [r7, #8]
-	ldr r5, [r7, #44]
-.L_081c0b62:
-	ldrb r0, [r5]
-	lsls r1, r0, #24
-	bpl .L_081c0bf8
-	lsls r1, r0, #28
-	beq .L_081c0bf8
-	mov r9, r2
-	adds r0, r7, #0
-	adds r1, r5, #0
-	bl TrkVolPitSet
-	ldr r4, [r5, #32]
-	cmp r4, #0
-	beq .L_081c0bee
-.L_081c0b7c:
-	ldrb r1, [r4]
-	movs r0, #199
-	tst r0, r1
-	bne .L_081c0b8c
-	adds r0, r4, #0
-	bl SoundChannelUnlink
-	b .L_081c0be8
-.L_081c0b8c:
-	ldrb r0, [r4, #1]
-	movs r6, #7
-	ands r6, r0
-	ldrb r3, [r5]
-	movs r0, #3
-	tst r0, r3
-	beq .L_081c0baa
-	bl SoundDriverCalculateStereoVolume
-	cmp r6, #0
-	beq .L_081c0baa
-	ldrb r0, [r4, #29]
-	movs r1, #1
-	orrs r0, r1
-	strb r0, [r4, #29]
-.L_081c0baa:
-	ldrb r3, [r5]
-	movs r0, #12
-	tst r0, r3
-	beq .L_081c0be8
-	ldrb r1, [r4, #8]
-	movs r0, #8
-	ldrsb r0, [r5, r0]
-	adds r2, r1, r0
-	bpl .L_081c0bbe
-	movs r2, #0
-.L_081c0bbe:
-	cmp r6, #0
-	beq .L_081c0bdc
-	mov r0, r8
-	ldr r3, [r0, #48]
-	adds r1, r2, #0
-	ldrb r2, [r5, #9]
-	adds r0, r6, #0
-	bl_via r3
-	str r0, [r4, #32]
-	ldrb r0, [r4, #29]
-	movs r1, #2
-	orrs r0, r1
-	strb r0, [r4, #29]
-	b .L_081c0be8
-.L_081c0bdc:
-	adds r1, r2, #0
-	ldrb r2, [r5, #9]
-	ldr r0, [r4, #36]
-	bl SoundDriverMidiKeyToFrequency
-	str r0, [r4, #32]
-.L_081c0be8:
-	ldr r4, [r4, #52]
-	cmp r4, #0
-	bne .L_081c0b7c
-.L_081c0bee:
-	ldrb r0, [r5]
-	movs r1, #240
-	ands r0, r1
-	strb r0, [r5]
-	mov r2, r9
-.L_081c0bf8:
-	adds r5, #80
-	subs r2, #1
-	bgt .L_081c0b62
-.L_081c0bfe:
-	ldr r0, .L_mplay_ident
-	str r0, [r7, #52]
-	pop {r0, r1, r2, r3, r4, r5, r6, r7}
-	mov r8, r0
-	mov r9, r1
-	mov r10, r2
-	mov r11, r3
+.Lmplay_cmd_jump:
+	subs	r1, #177
+	bcc	.Lmplay_cmd_wait
+	strb	r1, [r7, #10]
+	mov	r3, r8
+	ldr	r3, [r3, #52]
+	lsls	r1, r1, #2
+	ldr	r3, [r3, r1]
+	adds	r0, r7, #0
+	adds	r1, r5, #0
+	bl_via	r3
+	ldrb	r0, [r5]
+	cmp	r0, #0
+	beq	.Lmplay_track_restore
+.Lmplay_wait_load:
+	ldrb	r0, [r5, #1]
+.Lmplay_wait_step:
+	subs	r0, #1
+	bcc	.Lmplay_cmd_fetch
+	strb	r0, [r5, #1]
+	ldrb	r0, [r5, #23]
+	cmp	r0, #0
+	beq	.Lmplay_track_restore
+	ldrb	r0, [r5, #28]
+	subs	r0, #1
+	bcc	.Lmplay_lfo_step
+	strb	r0, [r5, #28]
+	b	.Lmplay_track_restore
+.Lmplay_lfo_step:
+	ldrb	r1, [r5, #25]
+	cmp	r1, #0
+	beq	.Lmplay_track_restore
+	ldrb	r0, [r5, #26]
+	adds	r0, r0, r1
+	strb	r0, [r5, #26]
+	adds	r1, r0, #0
+	subs	r0, #64
+	lsls	r0, r0, #24
+	bpl	.Lmplay_lfo_fall
+	lsls	r2, r1, #24
+	asrs	r2, r2, #24
+	b	.Lmplay_lfo_scale
+.Lmplay_lfo_fall:
+	movs	r0, #128
+	subs	r2, r0, r1
+.Lmplay_lfo_scale:
+	ldrb	r0, [r5, #23]
+	muls	r0, r2
+	asrs	r2, r0, #6
+	ldrb	r0, [r5, #22]
+	eors	r0, r2
+	lsls	r0, r0, #24
+	beq	.Lmplay_track_restore
+	strb	r2, [r5, #22]
+	ldrb	r0, [r5]
+	ldrb	r1, [r5, #24]
+	cmp	r1, #0
+	bne	.Lmplay_lfo_vol_flag
+	movs	r1, #12
+	b	.Lmplay_lfo_apply_flag
+.Lmplay_lfo_vol_flag:
+	movs	r1, #3
+.Lmplay_lfo_apply_flag:
+	orrs	r0, r1
+	strb	r0, [r5]
+.Lmplay_track_restore:
+	mov	r3, r10
+	mov	r4, r11
+.Lmplay_track_next:
+	subs	r6, #1
+	ble	.Lmplay_tick_end
+	adds	r5, #80
+	lsls	r3, r3, #1
+	b	.Lmplay_track
+.Lmplay_tick_end:
+	ldr	r0, [r7, #12]
+	adds	r0, #1
+	str	r0, [r7, #12]
+	cmp	r4, #0
+	bne	.Lmplay_tempo_sub
+	movs	r0, #128
+	lsls	r0, r0, #24
+	str	r0, [r7, #4]
+	b	.Lmplay_done
+.Lmplay_tempo_sub:
+	str	r4, [r7, #4]
+	ldrh	r0, [r7, #34]
+	subs	r0, #150
+.Lmplay_tempo_check:
+	strh	r0, [r7, #34]
+	cmp	r0, #150
+	bcc	.Lmplay_update_init
+	b	.Lmplay_tick
+.Lmplay_update_init:
+	ldrb	r2, [r7, #8]
+	ldr	r5, [r7, #44]
+.Lmplay_update_track:
+	ldrb	r0, [r5]
+	lsls	r1, r0, #24
+	bpl	.Lmplay_update_track_next
+	lsls	r1, r0, #28
+	beq	.Lmplay_update_track_next
+	mov	r9, r2
+	adds	r0, r7, #0
+	adds	r1, r5, #0
+	bl	TrkVolPitSet
+	ldr	r4, [r5, #32]
+	cmp	r4, #0
+	beq	.Lmplay_update_track_clear
+.Lmplay_update_note:
+	ldrb	r1, [r4]
+	movs	r0, #199
+	tst	r0, r1
+	bne	.Lmplay_update_note_live
+	adds	r0, r4, #0
+	bl	SoundChannelUnlink
+	b	.Lmplay_update_note_next
+.Lmplay_update_note_live:
+	ldrb	r0, [r4, #1]
+	movs	r6, #7
+	ands	r6, r0
+	ldrb	r3, [r5]
+	movs	r0, #3
+	tst	r0, r3
+	beq	.Lmplay_update_pitch
+	bl	SoundDriverCalculateStereoVolume
+	cmp	r6, #0
+	beq	.Lmplay_update_pitch
+	ldrb	r0, [r4, #29]
+	movs	r1, #1
+	orrs	r0, r1
+	strb	r0, [r4, #29]
+.Lmplay_update_pitch:
+	ldrb	r3, [r5]
+	movs	r0, #12
+	tst	r0, r3
+	beq	.Lmplay_update_note_next
+	ldrb	r1, [r4, #8]
+	movs	r0, #8
+	ldrsb	r0, [r5, r0]
+	adds	r2, r1, r0
+	bpl	.Lmplay_update_key_clamped
+	movs	r2, #0
+.Lmplay_update_key_clamped:
+	cmp	r6, #0
+	beq	.Lmplay_update_pcm_freq
+	mov	r0, r8
+	ldr	r3, [r0, #48]
+	adds	r1, r2, #0
+	ldrb	r2, [r5, #9]
+	adds	r0, r6, #0
+	bl_via	r3
+	str	r0, [r4, #32]
+	ldrb	r0, [r4, #29]
+	movs	r1, #2
+	orrs	r0, r1
+	strb	r0, [r4, #29]
+	b	.Lmplay_update_note_next
+.Lmplay_update_pcm_freq:
+	adds	r1, r2, #0
+	ldrb	r2, [r5, #9]
+	ldr	r0, [r4, #36]
+	bl	SoundDriverMidiKeyToFrequency
+	str	r0, [r4, #32]
+.Lmplay_update_note_next:
+	ldr	r4, [r4, #52]
+	cmp	r4, #0
+	bne	.Lmplay_update_note
+.Lmplay_update_track_clear:
+	ldrb	r0, [r5]
+	movs	r1, #240
+	ands	r0, r1
+	strb	r0, [r5]
+	mov	r2, r9
+.Lmplay_update_track_next:
+	adds	r5, #80
+	subs	r2, #1
+	bgt	.Lmplay_update_track
+.Lmplay_done:
+	ldr	r0, .L_mplay_ident
+	str	r0, [r7, #52]
+	pop	{r0, r1, r2, r3, r4, r5, r6, r7}
+	mov	r8, r0
+	mov	r9, r1
+	mov	r10, r2
+	mov	r11, r3
 	.thumb_func
-Func081c0c0c:
-	pop {pc}
-	bx r3
+MPlayMainReturn:
+	pop	{pc}
+	bx	r3
 .L_mplay_sound_info_ptr:
-	.4byte SOUND_INFO_PTR
+	.4byte	SOUND_INFO_PTR
 .L_mplay_ident:
-	.4byte ID_NUMBER
+	.4byte	ID_NUMBER
 
 @ Where the start-up copies of player_work_copy.c land with their twins' call offsets, 0x1a70
 @ bytes before the twins' callees: within or at the head of the routines above.
 	.global SoundInitWorkCopy
-	.thumb_set SoundInitWorkCopy, Func081c08a4 + 0x28
+	.thumb_set SoundInitWorkCopy, ply_note_save_free + 0x28
 	.global MPlayExtenderWorkCopy
 	.thumb_set MPlayExtenderWorkCopy, SoundDriverCalculateStereoVolume + 0xe
 	.global m4aSoundModeWorkCopy
-	.thumb_set m4aSoundModeWorkCopy, Func081c0a68
+	.thumb_set m4aSoundModeWorkCopy, MPlayMainTrackResetCheck
 	.global MPlayOpenWorkCopy
-	.thumb_set MPlayOpenWorkCopy, Func081c0c0c
+	.thumb_set MPlayOpenWorkCopy, MPlayMainReturn

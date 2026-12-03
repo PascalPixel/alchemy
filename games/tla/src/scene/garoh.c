@@ -294,11 +294,15 @@ void scGarohWavePathLayer(void)
         layer->speedY = 0;
         tick          = (Uint8)TickCount;
         i             = 0;
-        // FAKEMATCH(barrier): an empty asm that gives i and line back as if
-        // they were new and reads line, so the loop's first test of i stays in.
-        __asm__("" : "+r"(i), "+r"(line) : "r"(line));
-        z = FIXEDtoINT(layer->y);
-        x = FIXEDtoINT(layer->x);
+        // FAKEMATCH(dead): an always-false branch on tick and cancelling
+        // updates of line, keeping the loop's first test of i and line's
+        // register allocation.
+        if (tick & 256)
+            i = 1;
+        line += i;
+        line -= i;
+        z     = FIXEDtoINT(layer->y);
+        x     = FIXEDtoINT(layer->x);
         // FAKEMATCH(dead): a once-only block that places the two waves' steps
         // * and angles around the loop; as them declared with z.
         {
@@ -309,15 +313,37 @@ void scGarohWavePathLayer(void)
             Sint32 a     = z * stepA + tick * (TRIG_TURN / 64);
             Sint32 b     = z * stepB - tick * (TRIG_TURN / 64);
 
+            // FAKEMATCH(dead): cancelling updates of line that weight it for a
+            // low register.
+            if (line)
+            {
+                line++;
+                line--;
+            }
+            if (line)
+            {
+                line++;
+                line--;
+            }
+            if (line)
+            {
+                line++;
+                line--;
+            }
             for (; i != DISPLAY_HEIGHT;)
             {
                 Sint32 s1 = sine(a);
                 Sint32 s2 = sine(b);
 
                 i++;
-                // FAKEMATCH(dead): a store to z, which nothing reads again.
+                // FAKEMATCH(dead): a store to z, which nothing reads again, and
+                // cancelling updates of line and i.
                 if (i == 300 || x == 300)
                     z = 0;
+                line    += i & 1;
+                line    -= i & 1;
+                i       ^= x;
+                i       ^= x;
                 *line++  = FIXEDtoINT((s1 * 3 + s2 * 7) >> 3) + x;
                 a       += stepA;
                 b       += stepB;

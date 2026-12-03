@@ -7,11 +7,6 @@
 
 #include "sounds.h"
 
-// The heading of each direction-pad combination (facing.c), read here and by
-// the leader's controls after this file in field.c, on foot as on the World
-// Map.
-extern const Sint16 WorldMapKeyHeadings[16];
-
 // The actor script commands' limits, angles and distances.
 enum
 {
@@ -1435,8 +1430,6 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
         actor->acceleration = toFIXED(1) / 8;
     }
 
-    // FAKEMATCH(signature): WorldMapKeyHeadings is declared Sint16 above,
-    // though facing.c defines it Uint16, so this read is signed.
     angle = WorldMapKeyHeadings[DPAD_INDEX(PerWork.data)];
     if ((Uint16)angle == WORLD_MAP_KEY_HEADING_NONE)
     {

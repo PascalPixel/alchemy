@@ -30,6 +30,7 @@ extern const FIXED  CameraFixedViewMatrix[12];
 extern const Sint32 ActorFootprintScript[];
 extern const Sint32 ActorSplashScript[];
 extern const Sint32 ActorRippleScript[];
+extern const Sint16 WorldMapKeyHeadings[16];
 extern const Sint32 WorldMapKeyYaws[16];
 extern const Sint32 ActorSandPuffScript[];
 extern const Sint32 SandGrainScript[];

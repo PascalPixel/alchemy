@@ -127,7 +127,7 @@ const Sint16 ActorScriptEndScriptTail[8] = {
 // The heading for each state of the direction pad (bits 4-7 of the keys: Right, Left, Up, Down), in
 // 1/65536 turns: Right is 0, Down DEGtoANG(90), Left DEGtoANG(180) and Up TRIG_TURN * 3 / 4;
 // WORLD_MAP_KEY_HEADING_NONE means no direction is held, or only an opposite pair.
-const Uint16 WorldMapKeyHeadings[16] = {
+const Sint16 WorldMapKeyHeadings[16] = {
     WORLD_MAP_KEY_HEADING_NONE, 0, DEGtoANG(180), WORLD_MAP_KEY_HEADING_NONE,
     TRIG_TURN * 3 / 4, TRIG_TURN * 7 / 8, TRIG_TURN * 5 / 8, TRIG_TURN * 3 / 4,
     DEGtoANG(90), DEGtoANG(45), TRIG_TURN * 3 / 8, DEGtoANG(90),

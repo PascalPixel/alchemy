@@ -1,5 +1,38 @@
-// Interrupt handlers, the tick wait, key repeat and the VBlank handler. Part of
-// system.c.
+// The interrupt handlers and the tick: slIntFunction, slSynch and the sleep.
+// Part of system.c.
+
+// The handler of every interrupt nobody has claimed.
+void slIRQIgnore(void)
+{
+}
+
+// Copies the resident code to IWRAM, points the BIOS interrupt vector
+// (IrqVector) at its dispatcher, installs the default handler table and enables
+// the VBlank and keypad interrupts (and, in the German, French, Spanish and
+// Italian editions, the cartridge-removed interrupt, which halts the game).
+void slInstallIWRAMAndIRQs(void)
+{
+    Uint8 *iwram;
+
+    // Keep interrupts masked while replacing both the dispatcher and its table.
+    IO_WRITE16(0, &REG_IME);
+    iwram = slIWRAMIRQMain;
+    // 5,120 bytes of resident code and data.
+    slDMAXCopy(IwramResidentRom, iwram, DMA_COPY_WORDS(5120 / 4), REG_DMA3);
+    IrqVector = iwram;
+    slDMAXCopy(
+        DefaultIrqHandlers, IrqHandlers, DMA_COPY_WORDS(IRQ_COUNT), REG_DMA3);
+    IO_WRITE16(0, &REG_DISPSTAT);
+    // Disarmed until slInit arms the soft-reset keys
+    IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
+#if HALT_ON_CARTRIDGE_REMOVED
+    IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK,
+               &REG_IE);
+#else
+    IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD, &REG_IE);
+#endif
+    IO_WRITE16(1, &REG_IME);
+}
 
 // The word a soft reset leaves in CartridgeResetMarker: a date, 4 July 1967,
 // its digits packed four bits each.
@@ -12,9 +45,6 @@
 // The lines REG_VCOUNT counts in VBlank, after the DISPLAY_HEIGHT drawn: it
 // runs to DISPLAY_TOTAL_LINES - 1.
 #define VBLANK_LINES         (DISPLAY_TOTAL_LINES - DISPLAY_HEIGHT)
-
-// Every bit of a key word, as KEYINPUT's 16 bits.
-#define KEY_WORD_BITS        0xffff
 
 // Restarts the game from the cartridge entry point. The marker word it leaves
 // in IWRAM is cleared again by slInit; nothing else reads it.
@@ -302,206 +332,7 @@ void slSynch(Sint32 ticks)
     }
 }
 
-// Ticks a key is held before it first repeats, and between later repeats.
-#define INPUT_KEY_REPEAT_FIRST 19
-#define INPUT_KEY_REPEAT_NEXT  6
-
-// Restarts the key repeat delay, so held keys wait the full delay again.
-void slInputResetKeyRepeat(void)
-{
-    PerRepeatTimer = INPUT_KEY_REPEAT_FIRST;
-}
-
-// Works out this tick's repeating and newly pressed keys, once a tick after
-// VBlank (slSynch()). Held keys repeat after INPUT_KEY_REPEAT_FIRST ticks, then
-// every INPUT_KEY_REPEAT_NEXT; PerRepeatDirected is that repeat with at most
-// one D-pad direction, the newer of two held and none of four.
-void slInputUpdateKeyRepeatAndDirection(void)
-{
-    Sint32 delay = PerRepeatTimer;
-    Uint32 keys;
-    Uint32 axis = 0;
-    Uint32 directionCount;
-    Uint32 mask;
-
-    if (delay <= 0)
-    {
-        PerRepeat = PerData;
-        keys      = PerRepeat;
-        if (delay == 0)
-            PerRepeatTimer = INPUT_KEY_REPEAT_NEXT;
-        else
-            PerRepeatTimer = INPUT_KEY_REPEAT_FIRST;
-    }
-    else
-    {
-        PerRepeat = 0;
-        keys      = PerRepeat;
-    }
-
-    if (keys != 0)
-    {
-        // Count the D-pad directions in the repeat
-        directionCount = 0;
-        if (keys & KEY_UP)
-            directionCount = 1;
-        if (keys & KEY_DOWN)
-            directionCount++;
-        if (keys & KEY_LEFT)
-            directionCount++;
-        if (keys & KEY_RIGHT)
-            directionCount++;
-
-        PerRepeatDirected = keys;
-        switch (directionCount)
-        {
-            default:
-                PerDirection       = KEYS_HORIZONTAL;
-                mask               = KEY_WORD_BITS & ~KEYS_DPAD;
-                PerRepeatDirected &= mask;
-                break;
-            case 0: PerDirection = KEYS_HORIZONTAL; break;
-            case 1: PerDirection = keys & KEYS_DPAD; break;
-            case 2:
-                if ((PerDirection & PerRepeatDirected) == 0)
-                    PerDirection = KEYS_HORIZONTAL;
-                PerRepeatDirected &= PerDirection ^ KEY_WORD_BITS;
-                break;
-            case 3:
-                if (PerDirection & KEYS_HORIZONTAL)
-                    axis = KEYS_HORIZONTAL;
-                if (PerDirection & KEYS_VERTICAL)
-                    axis = KEYS_VERTICAL;
-                mask               = KEY_WORD_BITS ^ axis;
-                PerDirection       = keys & mask;
-                PerRepeatDirected &= mask;
-                break;
-        }
-    }
-    else
-    {
-        PerRepeatDirected = keys;
-    }
-
-    PerPush     = (PerData ^ PerDataLast) & PerData;
-    PerDataLast = PerData;
-}
-
-#define SOUND_REVERB_CODE_COUNT 5   // reverb codes in IwramSoundReverbCodes
-#define SOUND_REVERB_CODE_SIZE  152 // bytes in each reverb code
-
-// The VBlank interrupt handler, installed by slInit.
-void slVBlankHandler(void)
-{
-    Uint32 keys;
-    void   (*hook)(void);
-
-    // The display writes come first, while the blank lasts: OAM can be written
-    // only in a blank, and a palette or scroll changed while lines are drawn
-    // shows half changed.
-    DMA0_STOP();
-    if (SerialExchangeActive != 0)
-    {
-        LinkStatusWork = slSerialExchangePayloads((void *)&SerialTransfer,
-                                                  SerialPeerPayloads);
-        slSerialStepBlockTransfer();
-    }
-    slSoundUpdateBGMRampsStub();
-    slScreenFadeUpdate();
-    if (TickRenderPending != 0)
-    {
-        if (OamCopyEnabled != 0)
-            slDMAXCopy(((HEAP_STATE *)HeapSlots)->slots[HEAP_SLOT_TICK_SCRATCH],
-                       OAM,
-                       DMA_COPY_WORDS(OAM_SIZE / 4),
-                       REG_DMA3);
-        slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
-        slIOWriteQueueFlushPending();
-        TickRenderPending = 0;
-    }
-    // The hook runs once: it is cleared before it is called
-    hook = UserFunction;
-    if (hook != 0)
-    {
-        UserFunction = 0;
-        hook();
-    }
-    slExecuteEvent(EVENT_PASS_VBLANK);
-
-    // Read the keypad (its bits are 0 while pressed).
-    keys = REG_KEYINPUT ^ KEYS_MASK;
-    {
-        Uint32 pressed  = keys & ~PerData;
-
-        PerPush         = pressed;
-        PerPushLatch   |= pressed;
-    }
-    PerData = keys;
-    if (keys == 0)
-    {
-        PerRepeatTimer = INPUT_KEY_REPEAT_FIRST;
-        PerRepeat      = keys;
-    }
-    else if (PerData & (PerDataAtVBlank ^ KEY_WORD_BITS))
-    {
-        PerRepeatTimer = -1;
-        PerRepeat      = keys;
-    }
-    else if (PerRepeatTimer > 0)
-    {
-        PerRepeatTimer--;
-    }
-    PerDataAtVBlank = keys;
-    FrameCount++;
-    TickFrames++;
-    VBlankDone = 1;
-    MixerEnter();
-}
-
-// Copies the mixer code for reverb code `code` (enum SoundReverbCode; anything
-// else loads SOUND_REVERB_MONO) from ROM into IwramSoundReverbCode.
-Sint32 slSoundLoadReverbCode(Sint32 code)
-{
-    Sint32 index;
-
-    index = code;
-    if (code < 0 || code >= SOUND_REVERB_CODE_COUNT)
-    {
-        index = 0;
-    }
-    slDMAXCopy(IwramSoundReverbCodes + index * SOUND_REVERB_CODE_SIZE,
-               IwramSoundReverbCode,
-               DMA_COPY_WORDS(SOUND_REVERB_CODE_SIZE / 4),
-               REG_DMA3);
-    return 0;
-}
-
-// Unused: two empty functions after the reverb loader, which nothing calls.
-UNUSED void slSoundReservedNoOperationA(void)
-{
-}
-
-UNUSED void slSoundReservedNoOperationB(void)
-{
-}
-
-// The keypad interrupt, from the handler table: A+B+Select+Start was pressed,
-// so it sets ResetRequested for the tick loop and disarms the interrupt.
-void slInputHandleKeyInterrupt(void)
-{
-    if (SleepActive == 0)
-    {
-        IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
-        ResetRequested = 1;
-    }
-}
-
 #undef SYNCH_WAIT_VBLANK
 #undef CARTRIDGE_RESET_MARK
 #undef DISPSTAT_FLAGS
 #undef VBLANK_LINES
-#undef KEY_WORD_BITS
-#undef INPUT_KEY_REPEAT_FIRST
-#undef INPUT_KEY_REPEAT_NEXT
-#undef SOUND_REVERB_CODE_COUNT
-#undef SOUND_REVERB_CODE_SIZE

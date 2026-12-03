@@ -1,34 +1,42 @@
-// The system library's object: power-up and the interrupt handlers, the tick
-// wait and VBlank, input, the register write queue, fades, the sprite lists and
-// VRAM cache, events, maths, debug text, the heap, the 3D transform, decoding,
-// saving, the link cable and the game flags.
+// The system library's object: power-up and code loading, the interrupt
+// handlers and the tick, key repeat, VBlank and its register write queue,
+// fades, the sprite lists and VRAM cache, events, maths, debug text, the heap,
+// the 3D transform and the projection, decoding, saving, the link cable and the
+// game flags.
 //
-// system_internal.h holds what every part shares (its includes); the code is in
-// the files under system/, included here in the order it has in the ROM, cut
-// where The Broken Seal's parts are. Where to start:
-// - power-up: slInit (system_start_up.c);
-// - ticks: slSynch() and the VBlank handler (system_frame.c), events
-//   (system_event.c);
-// - the screen: fades (system_screen_fade.c), sprite depth slots
-//   (system_oam.c), sprite VRAM (system_vram_cache.c);
-// - memory: the heap (system_heap.c);
-// - 3D: slMatrixRotateTranslate and slConvert3Dto2D (system_matrix.c);
-// - saving: slBupWritePart and slBupReadPart (system_bup.c);
-// - the link cable: slSerialInit (system_serial.c).
+// sl_local.h holds what every part shares (its includes); the code is in the
+// sl_*.c files under system/, included here in the order it has in the ROM, cut
+// where The Broken Seal's parts are, each named as SGL4GBA names the file that
+// does the same work. Where to start:
+// - power-up: slInit (sl_sys.c), slOverlayLoad (sl_module.c);
+// - ticks: slSynch() (sl_frame.c), the VBlank handler (sl_vblank.c), events
+//   (sl_event.c);
+// - the screen: fades (sl_coloff.c), sprite depth slots (sl_obj.c), sprite VRAM
+//   (sl_objvram.c);
+// - memory: the heap (sl_mem.c);
+// - 3D: slMatrixRotateTranslate (sl_matrix2.c), slPerspective (sl_projset.c)
+//   and slConvert3Dto2D (sl_project.c);
+// - saving: slBupWritePart and slBupReadPart (sl_bup.c);
+// - the link cable: slSerialInit (sl_serial.c).
 
-#include "system_internal.h"
-#include "system_start_up.c"
-#include "system_frame.c"
-#include "system_io_write_queue.c"
-#include "system_screen_fade.c"
-#include "system_oam.c"
-#include "system_vram_cache.c"
-#include "system_event.c"
-#include "system_math.c"
-#include "system_debug_text.c"
-#include "system_heap.c"
-#include "system_matrix.c"
-#include "system_decompress.c"
-#include "system_bup.c"
-#include "system_serial.c"
-#include "system_flags.c"
+#include "sl_local.h"
+#include "sl_sys.c"
+#include "sl_module.c"
+#include "sl_frame.c"
+#include "sl_per.c"
+#include "sl_vblank.c"
+#include "sl_bgsync.c"
+#include "sl_coloff.c"
+#include "sl_obj.c"
+#include "sl_objvram.c"
+#include "sl_event.c"
+#include "sl_math.c"
+#include "sl_text.c"
+#include "sl_mem.c"
+#include "sl_matrix2.c"
+#include "sl_projset.c"
+#include "sl_project.c"
+#include "sl_expand.c"
+#include "sl_bup.c"
+#include "sl_serial.c"
+#include "sl_flags.c"

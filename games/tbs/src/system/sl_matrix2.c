@@ -1,21 +1,15 @@
-// The 3D transform, its stack, the look-at matrix and the projection. Part of
-// system.c.
+// The 3D transform, its stack and the look-at matrix. Part of system.c.
 
 // The 3D transform. CurrentMatrix is MATRIX_WORDS Sint32 in 16.16 fixed point
 // (1.0 is toFIXED(1)): M00 to M22 a 3x3 rotation, then the translation.
 
-#define MATRIX_DMA             (DMA_COPY_WORDS(MATRIX_WORDS)) // one matrix
+#define MATRIX_DMA       (DMA_COPY_WORDS(MATRIX_WORDS)) // one matrix
 
 // slMatrixBuildLookAt's reciprocals divide toFIXED(1) << RECIPROCAL_SHIFT,
 // 2^31, the most a Uint32 holds: the quotient shifted right by RECIPROCAL_SHIFT
 // is toFIXED(1) over a whole-number divisor, and doubled it is the 16.16
 // reciprocal of a 16.16 divisor.
-#define RECIPROCAL_SHIFT       15
-
-// slConvert3Dto2D's depth drops its low PROJECTION_DEPTH_SHIFT bits, and the
-// focal length gains the rest of toFIXED(1)'s, so that the focal length over
-// the depth comes out in 16.16 within 32 bits.
-#define PROJECTION_DEPTH_SHIFT 11
+#define RECIPROCAL_SHIFT 15
 
 typedef Sint32 (*DOT3_FN)(
     Sint32 ax, Sint32 bx, Sint32 ay, Sint32 by, Sint32 az, Sint32 bz);
@@ -325,76 +319,5 @@ void slLookAt(POINT eye, POINT target)
     slMultiMatrix(work);
 }
 
-// Sets ProjectionWork from a vertical field of view (1/65536 turns): the focal
-// length, in 16.16 pixels, is 80 (half the screen height) over the tangent of
-// half the angle.
-void slPerspective(Uint32 fieldOfView, FIXED nearDepth, FIXED farDepth)
-{
-    Sint32 halfAngle;
-    FIXED  sine;
-    FIXED  focal;
-
-    halfAngle = (Sint32)fieldOfView / 2;
-    sine      = slSin(halfAngle);
-    // slDivFX(d, v) is v * toFIXED(1) / d: here (DISPLAY_HEIGHT / 2) * cos /
-    // sin
-    focal     = slDivFX(sine, slCos(halfAngle) * (DISPLAY_HEIGHT / 2));
-    ProjectionWork.near  = nearDepth;
-    ProjectionWork.focal = focal;
-    ProjectionWork.far   = farDepth;
-}
-
-// Sets ProjectionWork's focal length and depth range directly.
-void slSetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth)
-{
-    PROJECTION *projection = &ProjectionWork;
-
-    projection->focal      = focal;
-    projection->near       = nearDepth;
-    projection->far        = farDepth;
-}
-
-// Reads three word-aligned coordinates from `point`, transforms them by
-// CurrentMatrix and projects them to the screen: screen[0] and screen[1] are
-// its pixel position and screen[2] its whole-unit depth. Returns the scale the
-// point is drawn at, in 16.16, or 0 when it lies outside the projection's depth
-// range and the screen position is not written.
-Sint32 slConvert3Dto2D(const POINT point, Sint32 *screen)
-{
-    PROJECTION *projection;
-    Sint32      depth;
-    Sint32      scale;
-    Sint32      result;
-
-    slCalcPoint(point, screen);
-    projection = &ProjectionWork;
-    // The camera looks down -z, so a point in front of it has a negative z.
-    depth      = -screen[2];
-    result     = 0;
-    if (depth >= projection->near && depth <= projection->far)
-    {
-        screen[2] = FIXEDtoINT(depth);
-        if (projection->focal != 0)
-        {
-            Uint32 shifted = (Uint32)depth >> PROJECTION_DEPTH_SHIFT;
-
-            scale          = slIntegerDivideUnsigned(
-                projection->focal * (toFIXED(1) >> PROJECTION_DEPTH_SHIFT),
-                shifted);
-        }
-        else
-        {
-            scale = toFIXED(33) / 25; // 1.32
-        }
-        screen[0] =
-            projection->centerX + slMulFX(screen[0], scale) / toFIXED(1);
-        screen[1] =
-            projection->centerY - slMulFX(screen[1], scale) / toFIXED(1);
-        result = scale;
-    }
-    return result;
-}
-
 #undef MATRIX_DMA
 #undef RECIPROCAL_SHIFT
-#undef PROJECTION_DEPTH_SHIFT

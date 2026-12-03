@@ -436,7 +436,7 @@ void   BiosCpuSet(const void *src, void *dest, Uint32 control);
 // system library brings its own.
 static __inline__ void BiosStop(void)
 {
-    // FAKEMATCH(asm): the BIOS's Stop, a swi.
+    // The BIOS's Stop, a swi.
     __asm__ volatile("swi 3");
 }
 
@@ -451,13 +451,13 @@ static __inline__ void slDMAXCopy(const void      *src,
                                   Uint32           control,
                                   volatile Uint32 *channel)
 {
-    // FAKEMATCH(asm): dma to r3, srcReg to r0, destReg to r1 and count to r2,
-    // pinned by asm register names.
+    // In the registers named, as SGL's inlines take them: dma to r3, srcReg to
+    // r0, destReg to r1 and count to r2.
     register volatile Uint32 *dma __asm__("r3")     = channel;
     register Uint32           srcReg __asm__("r0")  = (Uint32)src;
     register Uint32           destReg __asm__("r1") = (Uint32)dest;
     register Uint32           count __asm__("r2")   = control;
-    // FAKEMATCH(asm): the channel's three registers in one stmia.
+    // The channel's three registers in one stmia.
     __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
                      : "+r"(srcReg), "+r"(count)
                      : "r"(dma), "r"(destReg)
@@ -473,24 +473,25 @@ static __inline__ void slCopyWords(volatile void       *destination,
                                    const volatile void *source,
                                    Sint32               count)
 {
-    // FAKEMATCH(asm): from to r0 and to to r1, pinned by asm register names.
+    // In the registers named, as SGL's inlines take them: from to r0 and to to
+    // r1.
     register const volatile void *from __asm__("r0") = source;
     register volatile void       *to __asm__("r1")   = destination;
 
     if (count == 2)
-        // FAKEMATCH(asm): two words in one ldmia and stmia.
+        // Two words in one ldmia and stmia.
         __asm__ volatile("ldmia %0!, {r2, r3}\n\tstmia %1!, {r2, r3}"
                          : "+r"(from), "+r"(to)
                          :
                          : "r2", "r3", "memory");
     else if (count == 3)
-        // FAKEMATCH(asm): three words in one ldmia and stmia.
+        // Three words in one ldmia and stmia.
         __asm__ volatile("ldmia %0!, {r2, r3, r4}\n\tstmia %1!, {r2, r3, r4}"
                          : "+r"(from), "+r"(to)
                          :
                          : "r2", "r3", "r4", "memory");
     else
-        // FAKEMATCH(asm): four words in one ldmia and stmia.
+        // Four words in one ldmia and stmia.
         __asm__ volatile(
             "ldmia %0!, {r2, r3, r4, r5}\n\tstmia %1!, {r2, r3, r4, r5}"
             : "+r"(from), "+r"(to)
@@ -785,7 +786,7 @@ void                   slMatrixBuildLookAt(POINT eye, POINT target, MATRIX out);
 // registers every function of the system library treats as scratch.
 static __inline__ void slUnitMatrix(MATRIX matrix)
 {
-    // FAKEMATCH(asm): the unit matrix in three stmia.
+    // The unit matrix in three stmia.
     __asm__ volatile(
         "mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
         "mov r4, #0\n\tlsl r1, r1, #9\n\t"

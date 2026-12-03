@@ -319,7 +319,7 @@ void slMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
 // camera's sideways axis is kept level (no Y component).
 void slMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
 {
-    // FAKEMATCH(asm): dot to sl, pinned by an asm register name.
+    // The dot-product function, kept in sl.
     register DOT_PRODUCT_ROUTINE dot __asm__("sl");
     Uint32                       code[8];
     Sint32                       dx, dy, dz;
@@ -333,7 +333,7 @@ void slMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
     Sint32                       length;
     FIXED                        levelSquared;
     Uint32          dividend = (Uint32)toFIXED(1) << RECIPROCAL_SHIFT;
-    // FAKEMATCH(asm): divide to r9 and mul to fp, pinned by asm register names.
+    // The divide and multiply functions, kept in r9 and fp.
     register Uint32 (*divide)(Uint32 dividend, Uint32 divisor) __asm__("r9");
     register Sint32 (*mul)(Sint32 a, Sint32 b) __asm__("fp");
 

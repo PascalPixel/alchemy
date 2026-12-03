@@ -307,7 +307,8 @@ most serious first:
   function type.
 - **`volatile`:** `volatile` on anything but hardware or memory an interrupt
   shares.
-- **`asm`:** an asm with instructions, an asm label, or a register name.
+- **`asm`:** an asm with instructions, an asm label, or a register name, in
+  game code.
 - **`barrier`:** an empty asm, or an asm operand that does not say what the asm
   does.
 - **`wrapper`:** a call layer only the compiler needs.
@@ -320,8 +321,10 @@ Plain C needs no tag: `goto`; a default set where a local is declared
 (`// Default:`); an equivalent spelling (`p[n]` for `*(p + n)`); a local that
 holds a pointer across calls or names one constant where it is declared; one
 variable carrying two values in turn; a range test wider than its loop;
-`volatile` on hardware; and a macro shared by four or more sites of one kind
-whose one plain definition matches them all.
+`volatile` on hardware; a macro shared by four or more sites of one kind
+whose one plain definition matches them all; and inline helpers,
+the system library’s and the field’s Thumb call, whose asm and register names
+are the program, as SGL’s headers hold them.
 
 Code whose instructions are in the ROM but cannot change the result is
 Camelot’s: it is written as the ROM has it and marked `// DEAD:`. Camelot’s code

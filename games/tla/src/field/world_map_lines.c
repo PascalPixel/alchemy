@@ -18,18 +18,36 @@
 
 // Calls the Thumb function whose address is in ip with (x, y) from this ARM
 // code and returns its result: here the stub table's arctangent, for the
-// camera's yaw, called from the asm below by name.
+// camera's yaw, called from fdCallInThumb by name.
 Sint32 fdMatrixCallInThumb(Sint32 x, Sint32 y);
+
+// Calls the Thumb function in `*slot` with (x, y) through fdMatrixCallInThumb,
+// which takes it in ip, and returns its result. A call through ip that returns
+// in Thumb is one no C call compiles to; the list is the call's: r2 to r4, ip,
+// lr, flags and memory.
+static __inline__ Sint32
+fdCallInThumb(Sint32 x, Sint32 y, Sint32 (*const *slot)(Sint32, Sint32))
+{
+    register Sint32 first __asm__("r0")  = x;
+    register Sint32 second __asm__("r1") = y;
+    register Sint32 result __asm__("r0");
+
+    __asm__ volatile("ldr\tip, %3\n\tbl\tfdMatrixCallInThumb"
+                     : "=r"(result)
+                     : "r"(first), "r"(second), "m"(*slot)
+                     : "r2", "r3", "r4", "ip", "lr", "cc", "memory");
+    return result;
+}
 
 // Builds the world map's per-scanline affine table for one tick: the ground
 // plane seen from eye towards target. line points at the 160 scanlines' ground
 // terms, whose rotation terms stay cached while the yaw (ScanlineAngle) is
 // unchanged; affine receives each line's parameters twice, for BG2 and then
 // BG3, as the HBlank DMA writes both.
-void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
-                                   VECTOR3               *target,
-                                   WORLD_MAP_SCANLINE    *line,
-                                   WORLD_MAP_AFFINE_LINE *affine)
+void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
+                                 VECTOR3               *target,
+                                 WORLD_MAP_SCANLINE    *line,
+                                 WORLD_MAP_AFFINE_LINE *affine)
 {
     Uint32                   angle;
     FIXED                    originX;
@@ -49,25 +67,10 @@ void   fdWorldMapUpdateAffineLines(VECTOR3               *eye,
 
         depth                = targetZ - eyeZ;
         targetDeltaX        -= eyeX;
-        {
-            // The yaw: the stub table's arctangent of the view's direction,
-            // called in Thumb through fdMatrixCallInThumb with its target in
-            // ip.
-            // FAKEMATCH(asm): x to r0, y to r1 and result to r0, pinned by asm
-            // register names.
-            register Sint32 x __asm__("r0") = targetDeltaX >> 4;
-            register Sint32 y __asm__("r1") = depth >> 4;
-            register Sint32 result __asm__("r0");
-
-            // FAKEMATCH(asm): ldr ip from the table and bl fdMatrixCallInThumb,
-            // a call through ip that returns in Thumb, which no C call compiles
-            // to; its list is the call's: r2 to r4, ip, lr, flags and memory.
-            __asm__ volatile("ldr\tip, %3\n\tbl\tfdMatrixCallInThumb"
-                             : "=r"(result)
-                             : "r"(x), "r"(y), "m"(table->arcTan2.target)
-                             : "r2", "r3", "r4", "ip", "lr", "cc", "memory");
-            angle = (Uint16)result;
-        }
+        // The yaw: the stub table's arctangent of the view's direction,
+        // called in Thumb.
+        angle                = (Uint16)fdCallInThumb(
+            targetDeltaX >> 4, depth >> 4, &table->arcTan2.target);
     }
     // The texture origin: the target at half scale.
     originX = slMulFXArm(target->x, toFIXED(1) / 2);

@@ -35,7 +35,7 @@ static inline Sint32 slSerialAddErrorFlag(Sint32 status)
 // slUnitMatrix, which builds 1.0 before the zeros.
 static __inline__ void slMatrixStoreUnit(MATRIX matrix)
 {
-    // FAKEMATCH(asm): the unit matrix in three stmia.
+    // The unit matrix in three stmia.
     __asm__ volatile(
         "mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
         "mov r3, #0\n\tmov r4, #0\n\t"
@@ -53,10 +53,10 @@ static __inline__ void slMatrixStoreUnit(MATRIX matrix)
 // destroys the address goes to r5, which then needs saving.
 static __inline__ void slUnitMatrixCurrentInline(void)
 {
-    // FAKEMATCH(asm): current to r3, pinned by an asm register name.
+    // In the registers named, as SGL's inlines take them: current to r3.
     register FIXED *current __asm__("r3") = CurrentMatrix;
 
-    // FAKEMATCH(asm): the current matrix made the unit matrix in three stmia.
+    // The current matrix made the unit matrix in three stmia.
     __asm__ volatile(
         "mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
         "mov r3, #0\n\tmov r4, #0\n\t"
@@ -73,7 +73,7 @@ static __inline__ void slUnitMatrixCurrentInline(void)
 // ip and lr, which leaves `entry` in r4.
 static __inline__ void slCartJump(Uint32 entry)
 {
-    // FAKEMATCH(asm): a bx with no return.
+    // A bx with no return.
     __asm__ volatile("bx %0"
                      :
                      : "r"(entry)

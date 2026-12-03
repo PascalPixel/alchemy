@@ -22,14 +22,14 @@ static __inline__ FIXED slMulFXArm(FIXED left, FIXED right)
 
     // smull with RdLo and RdHi in any two registers, even over its inputs,
     // where the compiler's mulsidi3 pairs them (RdHi = RdLo + 1) apart from the
-    // inputs and its smulsi3_highpart discards RdLo. FAKEMATCH(asm): smull into
+    // inputs and its smulsi3_highpart discards RdLo. An smull into
     // any two registers.
     __asm__ volatile("smull %1, %0, %3, %2"
                      : "=r"(high), "=r"(low)
                      : "r"(left), "r"(right));
     high = INTtoFIXED(high);
     // slIWRAMMulFX's orr: a fresh output register beside two dying inputs, with
-    // nothing scheduled across it. FAKEMATCH(asm): the halves joined in one
+    // nothing scheduled across it. The halves joined in one
     // orr.
     __asm__ volatile("orr %0, %1, %2, lsr #16"
                      : "=r"(result)
@@ -48,7 +48,7 @@ static __inline__ Uint32 slUnsignedMultiplyHighArm(Uint32 a, Uint32 b)
 
     // GCC 2.95.2 prints umull and never umulls, whose flags nothing here reads:
     // likely asm in Camelot's own library, as SGL's headers hold, rather than a
-    // device for the compiler. FAKEMATCH(asm): umulls, the high word kept.
+    // device for the compiler. An umulls, the high word kept.
     __asm__("umulls %0, %1, %2, %3" : "=&r"(low), "=r"(high) : "r"(b), "r"(a));
     return high;
 }

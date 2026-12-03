@@ -152,7 +152,7 @@ void                   BiosSoundBiasOn(void);
 // The BIOS's Halt (SWI 02h): halts the CPU until an interrupt.
 static __inline__ void BiosHalt(void)
 {
-    // FAKEMATCH(asm): the BIOS's Halt, a swi.
+    // The BIOS's Halt, a swi.
     __asm__ volatile("swi 2");
 }
 
@@ -160,7 +160,7 @@ static __inline__ void BiosHalt(void)
 // interrupt wakes them.
 static __inline__ void BiosStop(void)
 {
-    // FAKEMATCH(asm): the BIOS's Stop, a swi.
+    // The BIOS's Stop, a swi.
     __asm__ volatile("swi 3");
 }
 
@@ -432,13 +432,13 @@ static __inline__ void slDMAXCopy(const volatile void *src,
                                   Uint32               control,
                                   volatile Uint32     *channel)
 {
-    // FAKEMATCH(asm): dma to r3, srcReg to r0, destReg to r1 and count to r2,
-    // pinned by asm register names.
+    // In the registers named, as SGL's inlines take them: dma to r3, srcReg to
+    // r0, destReg to r1 and count to r2.
     register volatile Uint32 *dma __asm__("r3")     = channel;
     register Uint32           srcReg __asm__("r0")  = (Uint32)src;
     register Uint32           destReg __asm__("r1") = (Uint32)dest;
     register Uint32           count __asm__("r2")   = control;
-    // FAKEMATCH(asm): the channel's three registers in one stmia.
+    // The channel's three registers in one stmia.
     __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
                      : "+r"(srcReg), "+r"(count)
                      : "r"(dma), "r"(destReg)
@@ -675,11 +675,11 @@ static inline Sint32 slMulFX(Sint32 left, Sint32 right)
 static __inline__ Sint32
 slCallReturnIp(Sint32 left, Sint32 right, void *routine)
 {
-    // FAKEMATCH(asm): result to r0 and factor to r1, pinned by asm register
-    // names.
+    // In the registers named, as SGL's inlines take them: result to r0 and
+    // factor to r1.
     register Sint32 result __asm__("r0") = left;
     register Sint32 factor __asm__("r1") = right;
-    // FAKEMATCH(asm): a call that returns through ip.
+    // A call that returns through ip.
     __asm__ volatile(".align 2\n\t"
                      "mov ip, pc\n\t"
                      "bx %2\n\t"
@@ -703,7 +703,7 @@ slCallReturnIp(Sint32 left, Sint32 right, void *routine)
 // library treats as scratch.
 static __inline__ void slUnitMatrix(MATRIX matrix)
 {
-    // FAKEMATCH(asm): the unit matrix in three stmia.
+    // The unit matrix in three stmia.
     __asm__ volatile(
         "mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
         "mov r4, #0\n\tlsl r1, r1, #9\n\t"
@@ -721,10 +721,10 @@ static __inline__ void slUnitMatrix(MATRIX matrix)
 // address goes to r5, which then needs saving.
 static __inline__ void slUnitMatrixCurrentInline(void)
 {
-    // FAKEMATCH(asm): current to r3, pinned by an asm register name.
+    // In the registers named, as SGL's inlines take them: current to r3.
     register FIXED *current __asm__("r3") = CurrentMatrix;
 
-    // FAKEMATCH(asm): the current matrix made the unit matrix in three stmia.
+    // The current matrix made the unit matrix in three stmia.
     __asm__ volatile(
         "mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
         "mov r4, #0\n\tlsl r1, r1, #9\n\t"

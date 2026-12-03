@@ -1268,24 +1268,19 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
         // the other way from its neighbour.
         if (tick == 0)
         {
-            FIXED  y;
-            // FAKEMATCH(temporary): zero, a local holding the blades' first
-            // velocityX and variant.
-            Sint32 zero;
-
-            for (i = 0, zero = 0, y = toFIXED(128), blade = state->particles;
-                 i != SABRE_DANCE_PARTICLES;
-                 i++, blade++)
+            for (i = 0; i != SABRE_DANCE_PARTICLES; i++)
             {
-                SET_POSITION(
-                    blade, INTtoFIXED((slRandom() & 63) + 32), y, slRandom());
-                blade->velocityX = zero;
+                blade = &state->particles[i];
+                SET_POSITION(blade,
+                             INTtoFIXED((slRandom() & 63) + 32),
+                             INTtoFIXED(i * 8 + 128),
+                             slRandom());
+                blade->velocityX = 0;
                 blade->velocityY = -((slRandom() & 31) + 32) << 10;
                 blade->velocityZ = (slRandom() & 0x3ff) + toFIXED(1) / 64;
                 if (i & 1)
                     blade->velocityZ = -blade->velocityZ;
-                blade->variant  = zero;
-                y              += toFIXED(8);
+                blade->variant = 0;
             }
         }
         slInitMatrix();

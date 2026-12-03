@@ -488,12 +488,6 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             model       = btRenderAllocateModelList(1);
             t           = &texture;
             coronaShade = 0;
-            // FAKEMATCH(dead): updates of coronaShade that cancel out.
-            if (state)
-            {
-                coronaShade++;
-                coronaShade--;
-            }
             // The corona: a 64x16 picture of the fire stripes, its sizes as
             // powers of two.
             model->kind     = MODEL_SHADED_MAX;
@@ -520,10 +514,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 coronaCorners, transformed, MEGIDDO_CORONA_VERTICES);
             btRenderDrawModelList(model);
 
-            // The flames that wrap the sun as it falls. FAKEMATCH(dead):
-            // updates of t that cancel out.
-            t += frame;
-            t -= frame;
+            // The flames that wrap the sun as it falls.
             // FAKEMATCH(temporary): flameSize keeps the 5 separate from
             // MEGIDDO_FIRE_STRIPES_PICTURES above.
             {

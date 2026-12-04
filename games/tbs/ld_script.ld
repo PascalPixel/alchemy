@@ -664,4 +664,12 @@ SECTIONS
     MixerCallViaR3Rom = LOADADDR(.iwram_mixer) + (MixerCallViaR3 - ADDR(.iwram_mixer));
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) }
 }
+ASSERT(StubsSystem - RomStart == 0xc0 + ROM_SHIFT, "Cartridge header (rom_start + sl_header) is not 0xc0 bytes")
+ASSERT(OverlayArea == 0x02008000, "OverlayArea is not at 0x02008000 (OVERLAY_BASE)")
+ASSERT(ADDR(ewram) + SIZEOF(ewram) <= 0x02040000, "EWRAM sections exceed 256 KB")
+ASSERT((LOADADDR(.iwram_resident) & 3) == 0 && (SIZEOF(.iwram_resident) & 3) == 0, ".iwram_resident is not word-aligned")
+ASSERT(ADDR(iwram) + SIZEOF(iwram) <= ADDR(.iwram_mixer), "IWRAM resident code and variables overlap .iwram_mixer")
+ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= 0x03007f00, ".iwram_mixer reaches the GBA stack area")
+ASSERT(IrqVector == 0x03007ffc, "IrqVector is not at the GBA BIOS IRQ vector 0x03007ffc")
+ASSERT(ADDR(.rom_tail) + SIZEOF(.rom_tail) <= (ROM_SHIFT ? 0x0a000000 : 0x08800000), "ROM image exceeds Game Pak size")
 #endif

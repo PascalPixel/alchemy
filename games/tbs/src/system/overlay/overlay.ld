@@ -48,7 +48,10 @@ SECTIONS \
         bss_sections \
     } \
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
-}
+} \
+ASSERT(ADDR(.text) == OverlayArea, "Overlay does not load at OverlayArea") \
+ASSERT(ADDR(.text) + SIZEOF(.text) <= MapGridMetatileBuffer, "Overlay code and data exceed OverlayArea") \
+ASSERT(ADDR(.bss) + SIZEOF(.bss) <= MapGridMetatileBuffer, "Overlay .bss exceeds OverlayArea")
 
 /* A scene: src/scene/NAME.c, its globals in its own .bss. */
 #define SCENE(name) \

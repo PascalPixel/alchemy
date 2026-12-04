@@ -35,7 +35,10 @@ SECTIONS \
         bss_sections \
     } \
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
-}
+} \
+ASSERT(ADDR(.text) == OverlayArea, "Overlay does not load at OverlayArea") \
+ASSERT(ADDR(.text) + SIZEOF(.text) <= ScriptedBattleSnapshot, "Overlay code and data exceed OverlayArea") \
+ASSERT(ADDR(.bss) + SIZEOF(.bss) <= ScriptedBattleSnapshot, "Overlay .bss exceeds OverlayArea")
 
 #define OVERLAY_SECTIONS(entry, object, body) \
     OVERLAY_LAYOUT(entry, object, body, */games/tla/src/object.o(.bss COMMON))

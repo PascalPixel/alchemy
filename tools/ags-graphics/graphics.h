@@ -15,6 +15,8 @@ typedef struct
 
 Image  readImage(const Buffer *png);
 Image  readImageFile(const char *path);
+Image  readPalette(const Buffer *pal);
+Image  readPaletteFile(const char *path);
 Buffer writeImage(const Image *image);
 void   freeImage(Image *image);
 Buffer gbaPalette(const Image *image);

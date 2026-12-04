@@ -13,12 +13,13 @@
 // holds real instructions or data that is honestly shaped by hand (a table that
 // was assembler source, or that gives the numbers C reads at link time, is rows
 // under a macro stated above them), a table (.tsv) of files or of what an
-// editor made, a picture (.png), a sample (.wav), a song (.mid), dialogue
-// (.po), a linker script (.ld), and a Makefile. Nothing else: no notes (.md,
-// .txt) but a folder's README.md, which explains that folder (the book about
-// the games is in docs/), no .json, no scripts (.py, .sh, .js, .ts, .rs), no
-// binary dumps (.bin, .gba), and no assembler include (.inc) but the few in
-// INCLUDES below, each named with its reason.
+// editor made, a picture (.png), a standalone palette (.pal, JASC-PAL), a
+// sample (.wav), a song (.mid), dialogue (.po), a linker script (.ld), and a
+// Makefile. Nothing else: no notes (.md, .txt) but a folder's README.md, which
+// explains that folder (the book about the games is in docs/), no .json, no
+// scripts (.py, .sh, .js, .ts, .rs), no binary dumps (.bin, .gba), and no
+// assembler include (.inc) but the few in INCLUDES below, each named with its
+// reason.
 //
 // LINKING. A scene, a resource or anything else whose number is its row in a
 // list is a symbol the linker fills in, and a reference to one is written as
@@ -65,7 +66,7 @@
 #include <stdarg.h>
 
 static const char *const KINDS[] = {
-    "c", "h", "s", "tsv", "png", "wav", "mid", "po", "ld"};
+    "c", "h", "s", "tsv", "png", "pal", "wav", "mid", "po", "ld"};
 
 static const struct
 {
@@ -282,6 +283,80 @@ static void checkTable(const char *path, const char *name)
     free(text);
 }
 
+static bool decimal(const char *text, long *value)
+{
+    if (!*text)
+        return false;
+    long n = 0;
+    for (const char *p = text; *p; p++)
+    {
+        if (!isdigit((unsigned char)*p) || n > 1000)
+            return false;
+        n = n * 10 + (*p - '0');
+    }
+    *value = n;
+    return true;
+}
+
+static void checkPalette(const char *path)
+{
+    size_t size;
+    char  *text = readText(path, &size);
+    if (!text)
+        return;
+    if (!size || text[size - 1] != '\n')
+        wrong(path, "does not end with a newline");
+    if (memchr(text, '\r', size))
+        wrong(path, "holds a carriage return");
+    if (memchr(text, '\0', size))
+        wrong(path, "holds a zero byte");
+
+    char *second = cut(text, '\n');
+    char *third  = second ? cut(second, '\n') : NULL;
+    char *row    = third ? cut(third, '\n') : NULL;
+    if (strcmp(text, "JASC-PAL") || !second || strcmp(second, "0100") || !third)
+    {
+        wrong(path, "not a JASC-PAL 0100 palette");
+        free(text);
+        return;
+    }
+    long count = 0;
+    if (!decimal(third, &count) || count < 1 || count > 256)
+    {
+        wrong(path, "invalid palette colour count \"%s\"", third);
+        free(text);
+        return;
+    }
+    long seen = 0;
+    for (long line = 4; row; line++)
+    {
+        char *after = cut(row, '\n');
+        if (!*row)
+        {
+            if (!after)
+                break;
+            wrong(path, "line %ld is blank", line);
+            row = after;
+            continue;
+        }
+        seen++;
+        char *g  = cut(row, ' ');
+        char *b  = g ? cut(g, ' ') : NULL;
+        long  rv = 0, gv = 0, bv = 0;
+        if (!g || !b || strchr(b, ' ') || !decimal(row, &rv) || !decimal(g, &gv)
+            || !decimal(b, &bv) || rv > 255 || gv > 255 || bv > 255)
+            wrong(path, "line %ld is not an RGB triple", line);
+        else if ((rv & 7) || (gv & 7) || (bv & 7))
+            wrong(path,
+                  "line %ld has a channel that is not a multiple of eight",
+                  line);
+        row = after;
+    }
+    if (seen != count)
+        wrong(path, "lists %ld colours instead of %ld", seen, count);
+    free(text);
+}
+
 static void checkLines(const char *path, const char *kind, long limit)
 {
     size_t size;
@@ -304,6 +379,8 @@ static void checkKind(const char *path)
         return;
     if (!strcmp(kind, "tsv"))
         checkTable(path, name);
+    else if (!strcmp(kind, "pal"))
+        checkPalette(path);
     for (size_t i = 0; i < COUNT(LIMITS); i++)
         if (!strcmp(kind, LIMITS[i].kind))
             checkLines(path, kind, LIMITS[i].lines);

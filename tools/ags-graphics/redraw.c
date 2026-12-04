@@ -62,7 +62,9 @@ Buffer redraw(const char *input,
     {
         if (!parts)
             fail("--palette is for part lists");
-        image = readImageFile(palettePath);
+        image = !strcmp(extension(palettePath), "pal")
+                  ? readPaletteFile(palettePath)
+                  : readImageFile(palettePath);
         free(image.pixels.data);
         image.pixels = (Buffer){0};
     }

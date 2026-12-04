@@ -187,6 +187,13 @@ static Buffer pictureStrips(const Image *image)
 
 Buffer imageForm(const char *input, const char *form, const Buffer *data)
 {
+    if (!strcmp(form, "gbapal") && !strcmp(extension(input), "pal"))
+    {
+        Image  palette = readPalette(data);
+        Buffer out     = gbaPalette(&palette);
+        freeImage(&palette);
+        return out;
+    }
     Image    image = readImage(data);
     Buffer   out   = {0};
     unsigned depth;

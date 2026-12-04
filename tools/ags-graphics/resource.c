@@ -80,10 +80,24 @@ static Buffer parts(const char *input, const Buffer *data, unsigned depth)
              && strcmp(form, "tilemap"))
             || !strcmp(form, "font"))
             fail("part must be an image, table or tile map");
-        const char *ext  = dataForm(form) ? "tsv" : "png";
-        char       *name = formatString("%s.%s", f.items[0], ext),
-             *path       = sibling(input, name);
-        free(name);
+        char *path = NULL;
+        if (!strcmp(form, "gbapal"))
+        {
+            char *palName = formatString("%s.pal", f.items[0]);
+            char *palPath = sibling(input, palName);
+            free(palName);
+            if (exists(palPath))
+                path = palPath;
+            else
+                free(palPath);
+        }
+        if (!path)
+        {
+            const char *ext  = dataForm(form) ? "tsv" : "png";
+            char       *name = formatString("%s.%s", f.items[0], ext);
+            path             = sibling(input, name);
+            free(name);
+        }
         Buffer part = f.len == 2 ? buildResource(path, form, NULL, depth + 1)
                                  : mappedPart(input, path, form, &f);
         append(&out, part.data, part.len);
@@ -175,10 +189,10 @@ static Buffer patched(const char *input, const Buffer *data)
 {
     const char *base = baseName(input);
     const char *dot  = strchr(base, '.');
-    char       *name = formatString("%.*s_patch.tsv",
+    char *name = formatString("%.*s_patch.tsv",
                               (int)(dot ? dot - base : (ptrdiff_t)strlen(base)),
                               base),
-         *path       = sibling(input, name);
+         *path = sibling(input, name);
     free(name);
     Buffer result = {0};
     append(&result, data->data, data->len);

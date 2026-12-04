@@ -235,6 +235,45 @@ static void graphics(void)
     RUN("graphics", true, "list-redrawn.png", "list-redrawn.4bpp");
     Buffer listRedrawn = readFile("list-redrawn.4bpp");
     equal(&tiles, &listRedrawn, "redrawing a part list skips its header");
+    // Standalone JASC-PAL palettes: direct .gbapal, parts list, and --palette.
+    textFile("swatch.pal", "JASC-PAL\n0100\n4\n0 0 0\n8 0 0\n0 16 0\n0 0 24\n");
+    RUN("graphics", true, "swatch.pal", "swatch.gbapal");
+    Buffer  palOut      = readFile("swatch.gbapal");
+    uint8_t palExpect[] = {0x00, 0x00, 0x01, 0x00, 0x40, 0x00, 0x00, 0x0c};
+    Buffer  palRef      = {palExpect, sizeof(palExpect), 0};
+    equal(&palOut, &palRef, "JASC-PAL encodes 5-bit GBA colours");
+    textFile("pal_parts.tsv", "part\tform\nswatch\tgbapal\n");
+    RUN("graphics", true, "pal_parts.tsv", "pal_parts.parts");
+    Buffer palPart  = readFile("pal_parts.parts");
+    Buffer palRules = readFile("pal_parts.parts.d");
+    equal(&palOut, &palPart, "a part list reads a standalone .pal");
+    check(!strcmp((char *)palRules.data,
+                  "pal_parts.parts: swatch.pal\nswatch.pal:\n"),
+          "a part list records .pal prerequisites");
+    textFile("full.pal",
+             "JASC-PAL\n0100\n16\n0 0 0\n8 0 0\n16 0 0\n24 0 0\n"
+             "32 0 0\n40 0 0\n48 0 0\n56 0 0\n64 0 0\n72 0 0\n"
+             "80 0 0\n88 0 0\n96 0 0\n104 0 0\n112 0 0\n120 0 0\n");
+    RUN("graphics",
+        true,
+        "redraw_list.tsv",
+        "pal-redrawn.png",
+        "--to",
+        "4bpp",
+        "--palette",
+        "full.pal");
+    RUN("graphics", true, "pal-redrawn.png", "pal-redrawn.gbapal");
+    RUN("graphics", true, "full.pal", "full.gbapal");
+    Buffer redrawnPal = readFile("pal-redrawn.gbapal"),
+           fullPal    = readFile("full.gbapal");
+    equal(&redrawnPal, &fullPal, "redraw --palette accepts a .pal file");
+    textFile("bad.pal", "JASC-PAL\n0100\n1\n1 0 0\n");
+    RUN("graphics", false, "bad.pal", "bad.gbapal");
+    free(palOut.data);
+    free(palPart.data);
+    free(palRules.data);
+    free(redrawnPal.data);
+    free(fullPal.data);
     free(listRedrawn.data);
     free(listed.data);
     free(rules.data);
@@ -512,7 +551,7 @@ static void tileLayouts(void)
         {
             size_t width = shapes[shape][0], height = shapes[shape][1];
             Image  image = {
-                 .width = width * 2, .height = height * 2, .depth = depth};
+                .width = width * 2, .height = height * 2, .depth = depth};
             for (unsigned i = 0; i < (1u << depth); i++)
             {
                 byte(&image.palette, i & 248);
@@ -800,14 +839,14 @@ static void catalog(void)
     Buffer markup = readFile("text.inc");
     po            = formatString(
         "%smsgctxt \"MsgGreeting\"\nmsgid \"0\"\n"
-                   "msgstr \"\"\n\"{text_color:yellow}Hello\\n\"\n"
-                   "\"there{text_color:1}{actor_name:2}{end_wait}{text_color:red}red"
-                   "{text_color:blue}blue{text_color:white}white{end_wait}\"\n\n"
-                   "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
-                   "msgstr \"Now{page_break}go!{end_now}\"\n\n"
-                   "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
-                   "msgstr \"Literal\\\\n\"\n\n"
-                   "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
+        "msgstr \"\"\n\"{text_color:yellow}Hello\\n\"\n"
+        "\"there{text_color:1}{actor_name:2}{end_wait}{text_color:red}red"
+        "{text_color:blue}blue{text_color:white}white{end_wait}\"\n\n"
+        "msgctxt \"MsgDeparture\"\nmsgid \"1\"\n"
+        "msgstr \"Now{page_break}go!{end_now}\"\n\n"
+        "msgctxt \"MsgLiteral\"\nmsgid \"2\"\n"
+        "msgstr \"Literal\\\\n\"\n\n"
+        "#, alchemy-null\nmsgctxt \"message\"\nmsgid \"3\"\nmsgstr \"\"\n",
         header);
     textFile("text.po", po);
     free(po);
@@ -982,7 +1021,7 @@ static void overlays(void)
     uint8_t filtered[] = {0, 0xf0, 1, 0xf8, 0, 0xf0, 2, 0xf8};
     Buffer  input      = {filtered, sizeof(filtered), 0};
     Buffer  expected   = compressLz(&input, &input, "tagged", packer),
-           actual      = readFile("overlay.lz");
+            actual     = readFile("overlay.lz");
     equal(&expected,
           &actual,
           "overlay filter handles forward calls and wrapped negative "
@@ -1058,9 +1097,10 @@ static void standard(void)
     textFile("games/x/frame_0.png", "");
     textFile("games/x/frame_1.png", "");
     textFile("games/x/good.tsv", "name\tcount\nsword\t3\nshield\n");
+    textFile("games/x/good.pal", "JASC-PAL\n0100\n2\n0 0 0\n248 248 248\n");
     textFile("good.list",
              "games/x/frame_0.png\ngames/x/frame_1.png\n"
-             "games/x/good.tsv\n");
+             "games/x/good.tsv\ngames/x/good.pal\n");
     RUN("check", true, "good.list");
 
     // Length is an alarm and never a failure: a long file passes.
@@ -1081,9 +1121,10 @@ static void standard(void)
     textFile("games/x/bad.tsv",
              "name\tcount:u8\tname\nsword\t0x10\n\n# note\n"
              "a, b\t1 2\tc\td\nlast");
+    textFile("games/x/bad.pal", "JASC-PAL\n0100\n2\n3 0 0\n");
     textFile("bad.list",
              "games/x/notes.txt\ngames/x/wave_52.png\n"
-             "games/x/bad.tsv\n");
+             "games/x/bad.tsv\ngames/x/bad.pal\n");
     RUN("check", false, "bad.list");
     Buffer log = readFile("command.log");
     byte(&log, 0);
@@ -1099,6 +1140,8 @@ static void standard(void)
         "line 5, name: a list in one cell",
         "line 5, count:u8: a list in one cell",
         "line 5 is longer than the first line",
+        "bad.pal: line 4 has a channel that is not a multiple of eight",
+        "bad.pal: lists 1 colours instead of 2",
     };
     for (size_t i = 0; i < sizeof(faults) / sizeof(*faults); i++)
         check(strstr((char *)log.data, faults[i]) != NULL, faults[i]);

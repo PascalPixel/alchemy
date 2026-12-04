@@ -52,7 +52,7 @@ int main(int argc, char **argv)
     const char *usage =
         "usage: ags-graphics INPUT OUTPUT [-mwidth N -mheight N]\n"
         "       ags-graphics INPUT OUTPUT.png --from FORM --to FORM "
-        "[--wide N] [--palette PNG]";
+        "[--wide N] [--palette PNG|PAL]";
     startTool(argc, argv, usage);
     if (argc < 3)
         fail("%s", usage);
@@ -74,10 +74,10 @@ int main(int argc, char **argv)
         const char *wide  = option(argc, argv, "--wide");
         size_t      width = wide ? number(wide, 10, SIZE_MAX) : SIZE_MAX;
         out               = redraw(input,
-                     option(argc, argv, "--from"),
-                     option(argc, argv, "--to"),
-                     width,
-                     option(argc, argv, "--palette"));
+                                   option(argc, argv, "--from"),
+                                   option(argc, argv, "--to"),
+                                   width,
+                                   option(argc, argv, "--palette"));
     }
     else if (!strcmp(extension(input), "png")
              && (!strcmp(extension(output), "4bpp")
@@ -87,7 +87,7 @@ int main(int argc, char **argv)
                    *h = option(argc, argv, "-mheight");
         size_t mw     = w ? number(w, 10, SIZE_MAX / 8) : 1,
                mh     = h ? number(h, 10, SIZE_MAX / 8) : 1;
-        Image image   = readImageFile(input);
+        Image  image  = readImageFile(input);
         out = tiles(&image, extension(output)[0] - '0', mw * 8, mh * 8);
         freeImage(&image);
     }

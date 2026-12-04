@@ -131,6 +131,8 @@ PATCH := $$$$(wildcard $$$$*_patch.tsv)
 
 $(foreach form,$(PICTURE_FORMS),$(eval %.$(form): %.png $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
 $(foreach form,$(PICTURE_FORMS),$(foreach codec,$(CODECS),$(eval %.$(form).$(codec): %.png $(PATCH) $$(AGSGFX) ; $$(AGSGFX) $$< $$@)))
+%.gbapal: %.pal $(AGSGFX) ; $(AGSGFX) $< $@
+$(foreach codec,$(CODECS),$(eval %.gbapal.$(codec): %.pal $(PATCH) $$(AGSGFX) ; $$(AGSGFX) $$< $$@))
 # A map's grid is three tables, one number a square: picture, behavior, shape.
 %/map.grid.lz: %/grid_picture.tsv %/grid_behavior.tsv %/grid_shape.tsv $$(wildcard $$*/grid_picture_patch.tsv $$*/grid_actors.tsv) $(AGSGFX) ; $(AGSGFX) $< $@
 $(foreach lang,$(LANGS),$(eval %/map_$(lang).grid.lz: %/grid_picture_$(lang).tsv %/grid_behavior_$(lang).tsv %/grid_shape_$(lang).tsv $$$$(wildcard $$$$*/grid_picture_$(lang)_patch.tsv $$$$*/grid_actors_$(lang).tsv) $$(AGSGFX) ; $$(AGSGFX) $$< $$@))

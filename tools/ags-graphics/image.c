@@ -166,3 +166,43 @@ Image readImageFile(const char *path)
     free(data.data);
     return image;
 }
+
+// Read a JASC-PAL text palette (header "JASC-PAL", version "0100", colour
+// count 1..256, then R G B lines). Returned Image owns only its palette.
+Image readPalette(const Buffer *data)
+{
+    if (!data->len)
+        fail("empty PAL");
+    if (memchr(data->data, '\0', data->len))
+        fail("PAL contains a zero byte");
+    Strings raw = split((const char *)data->data, '\n');
+    while (raw.len && !*trim(raw.items[raw.len - 1]))
+        free(raw.items[--raw.len]);
+    if (raw.len < 4 || strcmp(trim(raw.items[0]), "JASC-PAL")
+        || strcmp(trim(raw.items[1]), "0100"))
+        fail("PAL must start with JASC-PAL and 0100");
+    size_t colors = (size_t)number(trim(raw.items[2]), 10, 256);
+    if (colors < 1 || raw.len != colors + 3)
+        fail("PAL colour count does not match its lines");
+    Image image = {0};
+    image.depth = colors <= 2 ? 1 : colors <= 4 ? 2 : colors <= 16 ? 4 : 8;
+    for (size_t i = 0; i < colors; i++)
+    {
+        Strings rgb = split(trim(raw.items[i + 3]), ' ');
+        if (rgb.len != 3)
+            fail("PAL colour line needs three RGB values");
+        for (size_t c = 0; c < 3; c++)
+            byte(&image.palette, (unsigned)number(rgb.items[c], 10, 255));
+        freeStrings(&rgb);
+    }
+    freeStrings(&raw);
+    return image;
+}
+
+Image readPaletteFile(const char *path)
+{
+    Buffer data    = readFile(path);
+    Image  palette = readPalette(&data);
+    free(data.data);
+    return palette;
+}

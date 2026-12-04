@@ -1733,13 +1733,12 @@ static void scSolSanctumEruptionFlickerSecondCollapseTiles(void)
 // four corners, then waits until the last has risen out of view.
 static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
 {
-    Uint32  lightIndex, clear;
-    FIXED   x;
-    Sint32  y;
-    FIXED   z;
-    Sint32 *origin;
-    ACTOR  *actor;
-    SPR    *sprite;
+    Uint32 lightIndex;
+    FIXED  x;
+    Sint32 y;
+    FIXED  z;
+    ACTOR *actor;
+    SPR   *sprite;
 
     for (lightIndex = 0; lightIndex < CRYSTAL_COUNT; lightIndex++)
         fdActorReleaseById(lightIndex + ACTOR_FIRST_CRYSTAL);
@@ -1764,16 +1763,10 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
     }
     fdPaletteFadeStartInterpolation(60);
     slSoundPlay(SE_RISING_CHIMES);
-    lightIndex = 0;
-    // FAKEMATCH(temporary): clear, the 0 held in a local for the timer, motion
-    // and sprite flags; as 0 at each store.
-    clear      = lightIndex;
-    for (origin = &EruptionRisingLightOrigins[0];
-         lightIndex < RISING_LIGHT_COUNT;
-         lightIndex++, origin += 2)
+    for (lightIndex = 0; lightIndex < RISING_LIGHT_COUNT; lightIndex++)
     {
-        x = origin[0];
-        y = origin[1];
+        x = EruptionRisingLightOrigins[lightIndex * 2];
+        y = EruptionRisingLightOrigins[lightIndex * 2 + 1];
         z = 0;
         switch (corner)
         {
@@ -1794,12 +1787,12 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
                 z  = toFIXED(464);
                 break;
         }
-        RisingLightTimers[lightIndex] = clear;
+        RisingLightTimers[lightIndex] = 0;
         actor                    = scFieldActorCreate(SPRITE_PARTICLE, x, y, z);
         RisingLights[lightIndex] = actor;
-        actor->motionFlags       = clear;
+        actor->motionFlags       = 0;
         sprite                   = actor->sprite;
-        sprite->flags            = clear;
+        sprite->flags            = 0;
         sprite->image.priority   = 1;
         fdActorSelectAnimation(actor, PARTICLE_ANIMATION_GROW_AND_FLICKER);
         slSynch(6);

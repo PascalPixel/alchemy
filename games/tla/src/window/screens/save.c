@@ -418,7 +418,7 @@ Sint32 mnSaveBuildFileSummary(void)
     Uint32       sum = 0;
 
     // The summary's header comes before the save buffer.
-    summary          = (BUP_SUMMARY *)(BupBuffer - offsetof(BUP_SUMMARY, name));
+    summary = (BUP_SUMMARY *)((Uint32)BupBuffer - offsetof(BUP_SUMMARY, name));
     MainRoutineStateWork.buildStamp       = gmBuildStampGetTimeStub(0);
     MainRoutineStateWork.playTime         = PlayTimeTicks;
     // A second copy of the play time, at the start of SceneLocalState.

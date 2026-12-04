@@ -277,6 +277,7 @@ void mnTextMeasureDecoded(Sint32  entryIndex,
             case TEXT_UNUSED_14:
             case TEXT_ACTOR_NAME_START:
                 entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
+                // Fall through.
             case TEXT_COLOR:
             case TEXT_LINE_SPACING:
             case TEXT_WINDOW_ANIMATION:
@@ -466,6 +467,7 @@ void mnTextMeasureAllPages(Sint32  entryIndex,
             case TEXT_UNUSED_14:
             case TEXT_ACTOR_NAME_START:
                 entryIndex = (entryIndex + 1) & TEXT_BUFFER_MASK;
+                // Fall through.
             case TEXT_COLOR:
             case TEXT_LINE_SPACING:
             case TEXT_WINDOW_ANIMATION:

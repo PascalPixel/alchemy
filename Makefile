@@ -218,6 +218,11 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -Werror=implicit-function-declaration -Werror=return-type \
           -Werror=zero-length-bounds -Werror=parentheses -Werror=sequence-point \
           -Werror=address -Werror=unused-value -Werror=overflow \
+          -Werror=missing-braces -Werror=enum-compare -Werror=type-limits \
+          -Werror=stringop-overflow -Werror=stringop-overread \
+          -Werror=strict-aliasing -Werror=array-bounds \
+          -Werror=implicit-fallthrough -Werror=unused-variable \
+          -Werror=unused-but-set-variable -Werror=discarded-qualifiers \
           $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4

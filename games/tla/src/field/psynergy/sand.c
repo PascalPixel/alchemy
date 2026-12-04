@@ -325,7 +325,7 @@ void fdPsynergyEndSand(void)
     Sint32                   sprite;
     FIELD_PSYNERGY_PARTICLE *particle;
     EFFECT_SPR              *particleSprite;
-    Uint8                   *animation;
+    UNUSED Uint8            *animation;
     Sint32                   pictureOffset;
     Sint32                   frame;
     Sint32                   i;

@@ -90,7 +90,7 @@ Sint32 fdGameFlagIsConditionActive(Sint32 condition)
 CUE_VIEW *fdFindCue(Sint32 kind, Sint32 target)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
-    CUE_VIEW    *cue   = state->cues;
+    CUE_VIEW    *cue   = (CUE_VIEW *)state->cues;
     Sint32       flags;
     Uint32 facing = fdActorLookup(MainRoutineStateWork.leaderActorId)->facing;
 

@@ -268,7 +268,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     Sint16                   savedYaw;
     Sint32                   i;
     Sint32                   tinted;
-    Uint16                  *palette;
+    UNUSED Uint16           *palette;
     Uint8                   *src;
     Sint32                   drainTick;
     SPR                    **shardSprites;

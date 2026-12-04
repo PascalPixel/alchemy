@@ -1048,7 +1048,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 EFFECT_RELEASE_BLITTERS();
                 if (tick >= 0 && tick <= 23)
                 {
-                    DRAW_RECTANGLE *draw;
+                    UNUSED DRAW_RECTANGLE *draw;
                     Sint32          width;
                     Sint32          columnX;
                     Sint32          columnY;

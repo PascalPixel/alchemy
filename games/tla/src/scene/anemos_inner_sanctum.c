@@ -1950,6 +1950,7 @@ Sint32        scInit(void)
             case ANEMOS_INNER_SANCTUM_MIMIC_STONES_ANEMOS_INNER_SANCTUM_BOULDER_SOUTHWEST:
                 if (fdScriptGetFlag(FLAG_MIMIC_STONES_LIFT_RISEN) == 0)
                     fdActorSetPos(ACTOR_MIMIC_STONES_LIFT, 0, 0);
+                // Fall through.
             case ANEMOS_INNER_SANCTUM_MIMIC_STONES_FROM_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_SOUTHWEST:
                 fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                     ACTOR_PRIORITY_WALKS_ON_PLATFORMS;

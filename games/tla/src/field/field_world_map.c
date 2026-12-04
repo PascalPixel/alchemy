@@ -220,8 +220,8 @@ void fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x,
 {
     WORLD_MAP_VIEW *perspective;
     Sint32         *followedPos;
-    Sint32          originX;
-    Sint32          originY;
+    UNUSED Sint32   originX;
+    UNUSED Sint32   originY;
     Sint32          tile;
 
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;

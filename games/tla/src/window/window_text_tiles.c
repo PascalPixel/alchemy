@@ -213,6 +213,7 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
+                        // Fall through.
                     case TEXT_UNUSED_11:
                     case TEXT_UNUSED_12:
                     case TEXT_ACTOR_NAME:
@@ -714,7 +715,7 @@ static __inline__ void mnTextWidenByteString(const Uint8 *input, Uint16 *output)
 
 // Draws a byte string into a text canvas window at pixel (x, y). The
 // 256-halfword scratch requires at most 255 input bytes before the terminator.
-void mnTextDrawString(Uint8 *text, Sint32 window, Sint32 x, Sint32 y)
+void mnTextDrawString(const Uint8 *text, Sint32 window, Sint32 x, Sint32 y)
 {
     Uint16 *buf = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
 
@@ -725,10 +726,10 @@ void mnTextDrawString(Uint8 *text, Sint32 window, Sint32 x, Sint32 y)
 
 // Draws a byte string as tiles in window at pixel (offsetX, offsetY) of its
 // interior.
-void mnTextDrawStringAtOffset(Uint8  *text,
-                              WINDOW *window,
-                              Sint32  offsetX,
-                              Sint32  offsetY)
+void mnTextDrawStringAtOffset(const Uint8 *text,
+                              WINDOW      *window,
+                              Sint32       offsetX,
+                              Sint32       offsetY)
 {
     Uint16    *buf;
     WIN_STATE *state;
@@ -766,7 +767,10 @@ void mnTextDrawStringAtOffset(Uint8  *text,
 
 // Draws a byte string into a window's tilemap at pixel (x, y) of its interior,
 // rounded down to tiles.
-void mnTextDrawStringInWindow(Uint8 *text, Sint32 window, Uint32 x, Uint32 y)
+void mnTextDrawStringInWindow(const Uint8 *text,
+                              Sint32       window,
+                              Uint32       x,
+                              Uint32       y)
 {
     Uint16 *buf = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
 

@@ -61,8 +61,8 @@ typedef struct RENDER_MODEL
 void btRenderDrawModelList(RENDER_MODEL *model);
 // Projects count model vertices through slConvert3Dto2D into screen
 // coordinates.
-void btRenderProjectVertices(MODEL_VERTEX     *vertices,
-                             PROJECTED_VERTEX *screen,
-                             Sint32            count);
+void btRenderProjectVertices(const MODEL_VERTEX *vertices,
+                             PROJECTED_VERTEX   *screen,
+                             Sint32              count);
 
 #endif

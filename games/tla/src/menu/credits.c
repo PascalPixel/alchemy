@@ -572,7 +572,7 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
 {
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    Uint32  unused[8];
+    UNUSED Uint32 unused[8];
     Uint8  *canvas;
     Uint8  *src;
     Uint8  *dest;
@@ -1060,7 +1060,7 @@ void mnEndingImageScroll(void)
     }
     {
         // FAKEMATCH(temporary): the scroll read through a pointer to it.
-        Sint32 *word   = &EndingImageScroll;
+        Sint32 *word   = (Sint32 *)&EndingImageScroll;
         FIXED   target = toFIXED(EndingImageRow);
 
         scroll         = *word;

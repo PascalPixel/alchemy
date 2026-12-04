@@ -79,7 +79,7 @@ FIXED  slSin(ANGLE angle);
 // The cosine of `angle`, a whole turn being TRIG_TURN, in 16.16; it falls
 // through into slSin a quarter turn on.
 FIXED  slCos(ANGLE angle);
-void   slVectorAddPolarOffset(FIXED radius, ANGLE angle, POINT pos);
+void   slVectorAddPolarOffset(FIXED radius, ANGLE angle, FIXED *pos);
 void   slIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler);
 void   slHeapInit(void);
 void  *slHeapSlotAllocate(Sint32 slot, Sint32 size);
@@ -125,7 +125,7 @@ void   slMatrixRotate(Sint32 *angles);
 void   slRotX(ANGLE angle);
 void   slRotY(ANGLE angle);
 void   slRotZ(ANGLE angle);
-void   slMatrixTranslateVector(const POINT pos);
+void   slMatrixTranslateVector(const FIXED *pos);
 // Scales CurrentMatrix by `scale` (x, y, z factors in 16.16).
 void   slMatrixScaleVector(const VECTOR scale);
 // Rotates CurrentMatrix by `angles` and translates it by `pos`.
@@ -134,7 +134,7 @@ void   slMatrixRotateTranslate(Sint32 *angles, POINT pos);
 void   slMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale);
 void   slLookAtLoad(POINT camera, POINT target);
 // Projects `point` through CurrentMatrix into `screen`; returns its scale.
-Sint32 slConvert3Dto2D(const POINT point, struct PROJECTED_POINT *screen);
+Sint32 slConvert3Dto2D(const FIXED *point, struct PROJECTED_POINT *screen);
 // Sets the projection from a vertical field of view (1/65536 turns).
 void   slPerspective(Sint32 fieldOfView, FIXED nearDepth, FIXED farDepth);
 void   slSetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth);
@@ -452,10 +452,10 @@ static __inline__ void BiosStop(void)
 // stmia of three registers, which no agscc pattern emits without an ldmia to
 // pair it. The arguments are in the registers a call would pass them, as SGL's
 // slDMAXCopy takes them.
-static __inline__ void slDMAXCopy(const void      *src,
-                                  void            *dest,
-                                  Uint32           control,
-                                  volatile Uint32 *channel)
+static __inline__ void slDMAXCopy(const volatile void *src,
+                                  volatile void       *dest,
+                                  Uint32               control,
+                                  volatile Uint32     *channel)
 {
     // In the registers its instructions use: dma to r3, srcReg to r0,
     // destReg to r1 and count to r2.
@@ -702,7 +702,7 @@ static inline void slMultiMatrix(const MATRIX matrix)
 
 // Writes to result the 16.16 point vector moved by the current matrix: turned
 // by its 3 by 3 part, then offset by its translation.
-static inline Sint32 slCalcPoint(const POINT vector, POINT result)
+static inline Sint32 slCalcPoint(const FIXED *vector, FIXED *result)
 {
     return slVectorTransformEntry(vector, result);
 }
@@ -742,9 +742,10 @@ static inline Sint32 slWordsFill(void *dest, Sint32 size, Uint32 value)
 }
 
 // Copies size bytes, rounded down to whole words, from source to destination.
-static inline void slWordsCopy(void *dest, const void *src, Sint32 size)
+static inline void
+slWordsCopy(volatile void *dest, const volatile void *src, Sint32 size)
 {
-    slWordsCopyEntry(dest, src, size);
+    slWordsCopyEntry((void *)dest, (const void *)src, size);
 }
 
 // slWordsFill as a statement of its own, as twelve fills in the battle engine,

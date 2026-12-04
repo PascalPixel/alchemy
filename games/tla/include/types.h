@@ -50,6 +50,11 @@ enum Judgement
 };
 
 #define UNUSED __attribute__((unused))
+#if defined(__GNUC__) && __GNUC__ >= 7
+#    define FALLTHROUGH __attribute__((fallthrough))
+#else
+#    define FALLTHROUGH
+#endif
 
 #ifdef MODERN
 // The address of one of Camelot's fixed places in the modern build, which puts

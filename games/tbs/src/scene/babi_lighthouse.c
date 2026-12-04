@@ -1453,7 +1453,7 @@ static void scBabiLighthouseRedrawPillarMetatiles(void)
 static void scBabiLighthouseMatchLeaderPriority(ACTOR *updated)
 {
     SPR   *sprite;
-    ACTOR *actor;
+    UNUSED ACTOR *actor;
     Sint32 priority;
 
     sprite = fdActorGet(ACTOR_PARTY_LEADER)->sprite;

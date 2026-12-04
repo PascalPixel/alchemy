@@ -7,6 +7,6 @@ void scSmokeDrift(ACTOR *actor)
     actor->scaleX     += toFIXED(1) / 50;
     actor->scaleY     += toFIXED(1) / 50;
     actor->smokeDrift += 2;
-    if (--*(Sint32 *)&actor->watchedActor == 0)
+    if (--ACTOR_WATCHED_TICKS(actor) == 0)
         fdActorRelease(actor);
 }

@@ -306,7 +306,7 @@ Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
     VECTOR3 spot;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    VECTOR3 unused;
+    UNUSED VECTOR3 unused;
     Sint32  x;
     FIXED   coordinate;
     Sint32  tries              = 0;

@@ -130,10 +130,10 @@ void           mnTextDrawStringAtOffsetStub(const Uint8 *text,
                                             Sint32       offsetY);
 // Draws a byte string into a window's tilemap at pixel (x, y) of its interior,
 // rounded down to tiles.
-void           mnTextDrawStringInWindowStub(Uint8 *text,
-                                            Sint32 window,
-                                            Uint32 x,
-                                            Uint32 y);
+void           mnTextDrawStringInWindowStub(const Uint8 *text,
+                                            Sint32       window,
+                                            Uint32       x,
+                                            Uint32       y);
 // Draws a number, width digits as mnStringFormatNumber takes it, as tiles in a
 // window at pixel (x, y) of its interior.
 void           mnTextDrawNumberAtOffsetStub(

@@ -240,7 +240,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
     ACTOR         *actor = fdActorGetById(id);
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    Sint32         unused[3];
+    UNUSED Sint32  unused[3];
     EFFECT_OPTIONS options;
     FIELD_SPR     *sprite;
     Uint32         i;

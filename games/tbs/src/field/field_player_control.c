@@ -88,7 +88,11 @@ UNUSED void fdActorSetUpdateValue(void *rawActor, Sint32 value)
     ACTOR *actor = rawActor;
 
     if (actor != NULL)
+#if FIX_TYPE_PUNNING
+        actor->update = (void *)value;
+#else
         *(Sint32 *)&actor->update = value;
+#endif
 }
 
 // Handles a shortcut key's assignment: its top two bits choose what it requests

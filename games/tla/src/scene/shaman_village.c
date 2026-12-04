@@ -3171,7 +3171,7 @@ void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
         actor->scaleX                   = toFIXED(1) / 2;
         actor->scaleY                   = toFIXED(1) / 2;
         // Its ticks left, which scSmokeDrift counts down.
-        *(Sint32 *)&actor->watchedActor = SMOKE_TICKS;
+        ACTOR_WATCHED_TICKS(actor)      = SMOKE_TICKS;
         actor->update                   = scSmokeDrift;
         slImportActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);

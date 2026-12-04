@@ -3721,6 +3721,7 @@ void scGaiaRockInsideTakeMazeExit(Sint32 direction)
         case MAZE_BACK:
         case MAZE_EXIT: scFieldScriptSetExitRequest(next); break;
         case 0        : next = 1;
+            // Fall through.
         default:
             *current = next;
             scFieldScriptSetExitRequest(direction);

@@ -50,7 +50,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     FIELD_EFFECT_STATE *state;
     ACTOR              *src;
     ACTOR              *target;
-    ACTOR              *shards[CARRY_SHARDS];
+    UNUSED ACTOR       *shards[CARRY_SHARDS];
     VECTOR3             pos;
     ACTOR              *anchors[2];
     ACTOR              *actor;

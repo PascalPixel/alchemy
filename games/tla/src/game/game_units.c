@@ -1014,7 +1014,7 @@ void gmClearDataApply(Uint8 *save)
     MAIN_ROUTINE_STATE *savedState =
         (MAIN_ROUTINE_STATE *)(save + BUP_IMAGE_MAIN_ROUTINE_STATE);
     UNIT  *units = (UNIT *)(save + BUP_IMAGE_UNITS);
-    Uint8  unused[16]; // Unused: gives the stack frame its 16 bytes.
+    UNUSED Uint8 unused[16]; // Unused: gives the stack frame its 16 bytes.
     Sint32 i;
     Sint32 count;
 

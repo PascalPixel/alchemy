@@ -132,6 +132,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                 case ANIMCMD_BLANK:
                     layer->pictureBase = SPRITE_PICTURE_NONE;
                     // Falls through: its time counts as ANIMCMD_WAIT's does.
+                    // Fall through.
                 case ANIMCMD_WAIT: layer->timer += argument << 4; break;
                 case ANIMCMD_END:
                     layer->pictureBase = SPRITE_PICTURE_NONE;
@@ -650,8 +651,11 @@ void fdRenderApplyProjectedPlacementAtDepth(
 // projected to the screen and scaled by its distance (unless useOwnScale keeps
 // its own scale), with an affine matrix as needed and its shadow on the ground
 // below. depth 0 sorts it by distance; any other value is its draw slot.
-void fdRenderPlaceProjectedSprite(
-    SPR *sprite, Sint32 *point, Sint32 *scale, Sint32 facing, Sint32 depth)
+void fdRenderPlaceProjectedSprite(SPR          *sprite,
+                                  Sint32       *point,
+                                  const Sint32 *scale,
+                                  Sint32        facing,
+                                  Sint32        depth)
 {
     Sint32 screen[3];
     Sint32 ground[3];

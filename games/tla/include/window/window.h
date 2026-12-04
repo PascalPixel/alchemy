@@ -177,16 +177,19 @@ void mnTextDrawMessageAsTiles(Sint32  msg,
                               Uint32  offsetX,
                               Uint32  offsetY);
 // Draws a byte string into a text canvas window at pixel (x, y).
-void mnTextDrawString(Uint8 *text, Sint32 window, Sint32 x, Sint32 y);
+void mnTextDrawString(const Uint8 *text, Sint32 window, Sint32 x, Sint32 y);
 // Draws a byte string as tiles in window at pixel (offsetX, offsetY) of its
 // interior.
-void mnTextDrawStringAtOffset(Uint8  *text,
-                              WINDOW *window,
-                              Sint32  offsetX,
-                              Sint32  offsetY);
+void mnTextDrawStringAtOffset(const Uint8 *text,
+                              WINDOW      *window,
+                              Sint32       offsetX,
+                              Sint32       offsetY);
 // Draws a byte string into a window's tilemap at pixel (x, y) of its interior,
 // rounded down to tiles.
-void mnTextDrawStringInWindow(Uint8 *text, Sint32 window, Uint32 x, Uint32 y);
+void mnTextDrawStringInWindow(const Uint8 *text,
+                              Sint32       window,
+                              Uint32       x,
+                              Uint32       y);
 // Draws a number (width as mnStringFormatNumber) into a text canvas window at
 // pixel (x, y).
 void mnTextDrawNumber(

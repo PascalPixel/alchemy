@@ -288,7 +288,7 @@ void scLohoFireCannon(void)
     Sint32      sheet;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    Uint8       unused[4];
+    UNUSED Uint8 unused[4];
 
     felix = fdActorGetById(ACTOR_FELIX);
     fdScriptStart();

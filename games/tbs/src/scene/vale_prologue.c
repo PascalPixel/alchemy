@@ -3115,7 +3115,7 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
     }
     {
         // FAKEMATCH(temporary): the tick count read through a pointer to it.
-        Uint32 *tick  = &TickCount;
+        Uint32 *tick  = (Uint32 *)&TickCount;
 
         spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
         if (slMathRemainderUnsigned(*tick, spawnInterval) == 0)

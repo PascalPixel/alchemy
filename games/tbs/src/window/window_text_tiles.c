@@ -191,6 +191,7 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
+                        // Fall through.
                     case TEXT_UNUSED_11:
                     case TEXT_UNUSED_12:
                     case TEXT_ACTOR_NAME:

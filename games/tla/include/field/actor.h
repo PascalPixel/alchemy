@@ -576,12 +576,25 @@ typedef struct ACTOR
             Sint16 chargeRow;
         };
     };
+#if FIX_TYPE_PUNNING
+    union
+    {
+        union FIELD_OBJECT *watchedActor; // The field object (an actor or a
+                                          // field effect) its actor script
+                                          // follows or faces. Scenes also hang
+                                          // other things on it: a rope or
+                                          // tightrope node, a hook to call, a
+                                          // sparkle state or a VRAM address.
+        Sint32              watchedTicks; // Smoke or rising spark tick count.
+    };
+#else
     union FIELD_OBJECT *watchedActor; // The field object (an actor or a field
                                       // effect) its actor script follows or
                                       // faces. Scenes also hang other things on
                                       // it: a rope or tightrope node, a hook to
                                       // call, a sparkle state, a VRAM address
                                       // or a tick count.
+#endif
     void               *update;       // The actor's per-tick hook (an
                                       // OBJECT_UPDATE), kept as a plain pointer
                                       // as the effect options' hook is.
@@ -596,6 +609,12 @@ typedef struct ACTOR
 
 STATIC_ASSERT(sizeof(ACTOR) == 128);
 STATIC_ASSERT(offsetof(ACTOR, collisionFlags) == 89);
+
+#if FIX_TYPE_PUNNING
+#    define ACTOR_WATCHED_TICKS(actor) ((actor)->watchedTicks)
+#else
+#    define ACTOR_WATCHED_TICKS(actor) (*(Sint32 *)&(actor)->watchedActor)
+#endif
 
 void fdActorMoveHalfwayTowardTarget(ACTOR *actor);
 void fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor);

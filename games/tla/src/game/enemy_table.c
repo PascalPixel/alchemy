@@ -1199,7 +1199,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1197,
     },
     // ?
-    {0},
+    {{0}},
     // Ruffian
     [ENEMY_ROW(ENEMY_RUFFIAN)] = {
         .name = "              ",
@@ -2170,7 +2170,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2813,
     },
     // ?
-    {0},
+    {{0}},
     // Wild Wolf
     [ENEMY_ROW(ENEMY_WILD_WOLF)] = {
         .name = "              ",

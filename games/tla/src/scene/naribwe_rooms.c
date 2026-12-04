@@ -953,7 +953,7 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
         (Sint32 *)Value2((Sint32 (*)())slHeapSlotAllocateEWRAM,
                          HEAP_SLOT_DJINNI_HINTS,
                          ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
-    Sint32 limits[ELEMENT_COUNT];
+    UNUSED Sint32 limits[ELEMENT_COUNT];
     Sint32 count       = 0;
     Sint32 lowest      = HINT_LIMIT_ABOVE_ALL;
     Sint32 lowestGroup = 0;

@@ -918,6 +918,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case -1                : break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK: lineStart = 1;
+                            // Fall through.
                         default:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
                             if (code == 's' || code == 'S')
@@ -1279,6 +1280,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case -1                : break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK: lineStart = 1;
+                            // Fall through.
                         default:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
                             break;

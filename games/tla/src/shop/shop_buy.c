@@ -41,7 +41,7 @@ Sint32 mnShopSelectBuy(void)
     Sint32           quantity;
     Sint32           stockCount;
     Sint16          *stockIds;
-    ITEM_DEFINITION *heldDefinition;
+    UNUSED ITEM_DEFINITION *heldDefinition;
     ITEM_DEFINITION *selectedDefinition;
     Bool             repromptRecipient;
     WINDOW          *itemWindow;

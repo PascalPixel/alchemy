@@ -1512,7 +1512,7 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
     Sint32  z    = FIELD_METATILE(leader->z.fixed);
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    VECTOR3 unused;
+    UNUSED VECTOR3 unused;
 
     if ((dx != 0 && toX != x + dx) || (dz != 0 && toZ != z + dz))
     {

@@ -171,7 +171,11 @@ void mnWindowCloseAll(void)
             pollWindow = msg->window;
             if (pollWindow != 0)
             {
+#if FIX_TYPE_PUNNING
+                if (pollWindow->zoomStage == 0 && pollWindow->duration == 0)
+#else
                 if ((*(Sint32 *)&pollWindow->zoomStage) == 0)
+#endif
                 {
                     if (pollWindow->flags == 0)
                         msg->window = NULL;
@@ -388,8 +392,13 @@ void mnMessageCloseFinishedWindows(void)
     {
         window = msg->window;
         // The zoom's stage and duration are read as one word: both zero.
+#if FIX_TYPE_PUNNING
+        if (window != NULL && window->zoomStage == 0 && window->duration == 0
+            && window->flags != 0 && window->state != 0)
+#else
         if (window != NULL && *(Sint32 *)&window->zoomStage == 0
             && window->flags != 0 && window->state != 0)
+#endif
         {
             mnWindowClose(window, WINDOW_FLAG_INSTANT & window->flags);
         }

@@ -12,7 +12,7 @@
 // its pixel position and screen[2] its whole-unit depth. Returns the scale the
 // point is drawn at, in 16.16, or 0 when it lies outside the projection's depth
 // range and the screen position is not written.
-Sint32 slConvert3Dto2D(const POINT point, Sint32 *screen)
+Sint32 slConvert3Dto2D(const FIXED *point, Sint32 *screen)
 {
     PROJECTION *projection;
     Sint32      depth;

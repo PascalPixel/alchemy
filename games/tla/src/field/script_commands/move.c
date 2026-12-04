@@ -320,7 +320,7 @@ void fdPsynergyMove(void)
 {
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    Sint32              state[3];
+    UNUSED Sint32       state[3];
     FIELD_EFFECT_STATE *scene;
     void               *object;
 

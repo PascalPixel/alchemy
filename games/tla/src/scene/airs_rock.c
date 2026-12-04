@@ -2039,7 +2039,9 @@ Sint32 scInit(void)
                     LEADER()->x.fixed += toFIXED(48);
                     LEADER()->y.fixed += toFIXED(16);
                 }
+                // Fall through.
             case ENTRANCE_DOWN_FROM_THE_CLIFF_EAST: scLeaderLift(toFIXED(56));
+                // Fall through.
             case AIRS_ROCK_CLIFF_AIRS_ROCK_INSIDE_HALL:
             breathing:
                 START_BREATHING(ACTOR_FIRST_SLOPE_STATUE, 60);
@@ -2064,10 +2066,12 @@ Sint32 scInit(void)
                     LEADER()->x.fixed += toFIXED(16);
                     LEADER()->y.fixed -= toFIXED(16);
                 }
+                // Fall through.
             case ENTRANCE_UP_THE_CLIFF_WEST:
                 if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(56));
+                // Fall through.
             case AIRS_ROCK_CLIFF_FROM_AIRS_ROCK_SUMMIT_B:
                 if (slGameFlagGet(FLAG_AIRS_ROCK_PILLAR_PLACED_FIFTH))
                     fdActorSetPos(ACTOR_FIFTH_LEDGE_PILLAR, 792, 296);
@@ -2145,7 +2149,9 @@ Sint32 scInit(void)
             case ENTRANCE_BELOW_THE_FOG_WEST:
                 if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->y.fixed += toFIXED(24);
+                // Fall through.
             case ENTRANCE_BELOW_THE_FOG_EAST: scLeaderLift(toFIXED(72));
+                // Fall through.
             case ENTRANCE_LOWER_PATH:
             case ENTRANCE_UPPER_PATH:
                 fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
@@ -2159,6 +2165,7 @@ Sint32 scInit(void)
             case ENTRANCE_DOWN_INTO_THE_FOG_WEST:
                 if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->x.fixed += toFIXED(48);
+                // Fall through.
             case ENTRANCE_DOWN_INTO_THE_FOG_EAST:
                 scLeaderLift(toFIXED(144));
             fog:
@@ -2203,10 +2210,12 @@ Sint32 scInit(void)
             case ENTRANCE_ABOVE_THE_FOG_WEST:
                 if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->y.fixed -= toFIXED(32);
+                // Fall through.
             case ENTRANCE_ABOVE_THE_FOG_EAST:
                 if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->z.fixed += toFIXED(16);
                 scLeaderLift(-toFIXED(48));
+                // Fall through.
             case AIRS_ROCK_SUMMIT_AIRS_ROCK_INSIDE_ENTRANCE:
                 fdMapGridGetLayer(2)->offsetX = toFIXED(1152);
                 fdMapGridGetLayer(2)->offsetY = toFIXED(800);

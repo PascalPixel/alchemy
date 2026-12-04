@@ -3511,7 +3511,7 @@ void scKandoreanTempleMeetPoi(void)
 {
     ACTOR     *actor;
     FIELD_SPR *sprite;
-    Uint8     *flags;
+    UNUSED Uint8 *flags;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);

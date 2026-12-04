@@ -2093,7 +2093,8 @@ Sint32 scInit(void)
     ACTOR              *actor;
     FIXED               nudge, rise;
     FIXED               offset;
-    Sint32              priorityBit, destX, destColumn, width;
+    Sint32              priorityBit, destX, destColumn;
+    UNUSED Sint32       width;
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);

@@ -47,7 +47,12 @@ STATIC_ASSERT(offsetof(LZ_PACK_STATE, inputCursor) == 17464);
 // The packer has no metatile of its own for its state pointer: it borrows the
 // SDK's flash library's WaitForFlashWriteWork (sdk/flash_data.h), which
 // IdentifyFlash sets again before the flash code reads it.
-#define LzPackStateWork (*(LZ_PACK_STATE **)&WaitForFlashWriteWork)
+#if FIX_TYPE_PUNNING
+typedef LZ_PACK_STATE *__attribute__((may_alias)) LZ_PACK_STATE_PTR_ALIAS;
+#    define LzPackStateWork (*(LZ_PACK_STATE_PTR_ALIAS *)&WaitForFlashWriteWork)
+#else
+#    define LzPackStateWork (*(LZ_PACK_STATE **)&WaitForFlashWriteWork)
+#endif
 
 void   fdLZPackResetSlotBuckets(void);
 void   fdLZPackInsertSlotNode(Sint32 slot);

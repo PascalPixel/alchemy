@@ -745,7 +745,7 @@ void scLemuriaSpringUpdateTossSimulation(void)
     FIXED               maxZ;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    VECTOR3             spare;
+    UNUSED VECTOR3      spare;
 
     toss  = &LemuriaSpringToss;
     index = 3;

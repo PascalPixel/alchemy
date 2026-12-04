@@ -487,7 +487,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
                     MsgDjinnListHelp, menu->selectorWindow, 0, 16);
             // "A:Details"
             mnTextDrawMessageAsTilesStub(
-                MsgRearrangeHelp - 3, menu->selectorWindow, 0, 8);
+                (Sint32)MsgRearrangeHelp - 3, menu->selectorWindow, 0, 8);
             ownerIndex = (ownerIndex + ownerCount) % ownerCount;
             // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
             gmUnitGet(menu->memberIds[ownerIndex]);

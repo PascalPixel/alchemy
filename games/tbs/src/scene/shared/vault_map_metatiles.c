@@ -3,7 +3,7 @@
 // into it facing north. Both scenes give that exit one number, so the shared
 // code names it VAULT_SANCTUM.
 
-STATIC_ASSERT(VAULT_SANCTUM == VAULT_REVISIT_SANCTUM);
+STATIC_ASSERT((Sint32)VAULT_SANCTUM == (Sint32)VAULT_REVISIT_SANCTUM);
 
 // The door's half-open and open pictures among the map's metatiles, by column,
 // each half two metatiles square.

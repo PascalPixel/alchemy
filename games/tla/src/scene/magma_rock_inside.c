@@ -2363,7 +2363,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     const Uint8 *script;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    Sint32       unused[3];
+    UNUSED Sint32 unused[3];
 
     script = LessonAdeptRiseScript;
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);

@@ -695,7 +695,7 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
     Sint32     dx;
     FIXED      distance;
     FIXED      moveStep;
-    Sint16    *region;
+    const Sint16 *region;
 
     bounds = RamHeapSlots->mapGrid;
     leader = (ACTOR *)camera->watchedActor;

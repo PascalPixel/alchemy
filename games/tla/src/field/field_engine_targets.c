@@ -238,7 +238,7 @@ Bool fdLeaderCanPushObjectAhead(void)
     ACTOR *owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *target;
     ACTOR *hit;
-    Sint32 id;
+    UNUSED Sint32 id;
     Sint32 terrain;
     Sint32 result;
     Sint32 angle = owner->facing / FACING_STEP;

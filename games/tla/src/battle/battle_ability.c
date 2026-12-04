@@ -108,8 +108,12 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
 }
 
 // Party unit ids run to ALLY_MAX; enemy units start at FIRST_ENEMY_UNIT.
-#define IS_PARTY_UNIT(unitId)                                                  \
-    ((Sint32)(unitId) >= 0 && (Sint32)(unitId) <= ALLY_MAX)
+#ifdef MODERN
+#    define IS_PARTY_UNIT(unitId) ((Uint32)(unitId) <= ALLY_MAX)
+#else
+#    define IS_PARTY_UNIT(unitId)                                              \
+        ((Sint32)(unitId) >= 0 && (Sint32)(unitId) <= ALLY_MAX)
+#endif
 
 // Whether two units are on opposite sides: party unit ids are below
 // FIRST_ENEMY_UNIT, enemy ids from it.

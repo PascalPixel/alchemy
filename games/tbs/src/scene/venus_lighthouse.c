@@ -3012,6 +3012,7 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_CARRY_STONE_WEST:
                 gmFlagClear(FLAG_ARRIVAL_STAIRS_UP);
                 // fall through: the scholar lies here on this arrival too
+                // Fall through.
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_FRONT_ROOM:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_CARRY_STONE_EAST:
             case VENUS_LIGHTHOUSE_GROUND_FLOOR_RELIEFS_PILLARS:
@@ -3186,6 +3187,7 @@ Sint32 scInit(void)
                 fdActorGet(ACTOR_PARTY_LEADER)->y.fixed = -toFIXED(2);
                 // fall through: back beside the switch, the moved wall is
                 // redrawn as on the other arrivals
+                // Fall through.
             case VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_WEST:
             case VENUS_LIGHTHOUSE_SECOND_FLOOR_WALL_SWITCH_GATE:
                 fdQueueMusic(SE_AMBIENT_WATER);

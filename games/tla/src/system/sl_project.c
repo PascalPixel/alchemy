@@ -10,7 +10,7 @@
 // Transforms `point` by CurrentMatrix and projects it onto the screen into
 // `screen`, returning the scale at its depth; a point outside the near and far
 // depths keeps its view coordinates and returns 0.
-Sint32 slConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
+Sint32 slConvert3Dto2D(const FIXED *point, PROJECTED_POINT *screen)
 {
     PROJECTED_POINT view;
     PROJECTION     *projection;

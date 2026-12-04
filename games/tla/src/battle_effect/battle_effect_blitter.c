@@ -103,7 +103,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     Uint32  control;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    Uint32  frame[34];
+    UNUSED Uint32 frame[34];
 
     src        = BlitterTemplate;
     dest.bytes = BLITTER_BYTES;

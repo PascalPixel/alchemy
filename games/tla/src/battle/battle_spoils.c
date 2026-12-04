@@ -82,7 +82,8 @@ Sint32 btStringFindFirstDigit(Uint8 *name)
 
 // Returns an enemy's coins with the Djinn bonus: its own, plus a six-sided die
 // for every ten levels and one more, at least 30 percent of its own.
-static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT *unit, Uint16 *reward)
+static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT         *unit,
+                                                    const Uint16 *reward)
 {
     Sint32 rollIndex;
     Sint32 bonus = 0;
@@ -100,8 +101,8 @@ static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT *unit, Uint16 *reward)
 
 // Returns an enemy's experience with the Djinn bonus: its own plus a four-sided
 // die for every ten levels and one more, at least 30 percent more.
-static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT   *unit,
-                                                          Uint16 *reward)
+static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT         *unit,
+                                                          const Uint16 *reward)
 {
     Sint32 rollIndex;
     Sint32 bonus = 0;

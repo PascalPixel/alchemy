@@ -565,7 +565,7 @@ WINDOW *mnDebugShortcutOpen(void)
 {
     SETTINGS_MENU_STATE *state = RamHeapSlots->settingsMenu;
     WINDOW       *window = mnWindowCreate(0, 0, 30, 19, WINDOW_FLAG_INSTANT);
-    const Sint16 *abilities;
+    UNUSED const Sint16 *abilities;
     Sint32        i;
     Sint32        y;
     Sint32        rowY;

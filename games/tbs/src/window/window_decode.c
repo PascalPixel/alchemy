@@ -845,7 +845,8 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 #    if LANGUAGE == LANGUAGE_ENGLISH
                             lineStart = 1;
 #    endif
-                            // Keep the break in the decoded text. Fall through.
+                            // Keep the break in the decoded text.
+                            // Fall through.
                         default: TEXT_APPEND(entry, writePos, (Uint16)code);
 #    if LANGUAGE == LANGUAGE_ENGLISH
                             if (code == 's' || code == 'S')
@@ -1185,6 +1186,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                         case MESSAGE_LINE_BREAK:
                             lineStart = 1;
                             // Keep the break in the decoded text. Fall through.
+                            // Fall through.
                         default:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
                             break;

@@ -249,7 +249,7 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         // Colours 1 to 63 run from violet down to black, so an orb is dark
         // where its level is highest; the canvas is blended 16:6 and trails.
-        Uint16 *color = &BG_PLTT_COLOR(0, 1);
+        Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(0, 1);
 
         for (i = 1; i != SHEET_PALETTE_COLORS; i++)
         {

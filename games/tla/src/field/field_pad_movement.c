@@ -281,10 +281,10 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
     {
         if (PerWork.data & KEY_L)
         {
-            Sint32 freeBlocks  = 0;
-            Sint32 freeEntries = 0;
-            Sint32 freeActors  = 0;
-            Sint32 freeSprites = 0;
+            UNUSED Sint32 freeBlocks  = 0;
+            UNUSED Sint32 freeEntries = 0;
+            UNUSED Sint32 freeActors  = 0;
+            UNUSED Sint32 freeSprites = 0;
             Sint32 i;
 
             for (i = 0; i < VRAM_BLOCK_COUNT; i++)

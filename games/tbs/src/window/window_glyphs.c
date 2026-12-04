@@ -355,6 +355,7 @@ void mnTextDrawWideStringAtOffset(Uint16 *text,
                 case TEXT_ACTOR_NAME_START:
                     text++;
                     // Skip the second operand too. Fall through.
+                    // Fall through.
                 case TEXT_UNUSED_11:
                 case TEXT_UNUSED_12:
                 case TEXT_ACTOR_NAME:
@@ -491,6 +492,7 @@ void mnTextDrawWideStringInWindow(Sint16 *text,
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
+                        // Fall through.
                     case TEXT_RESET_STYLE:
                     case TEXT_COLOR:
                     case TEXT_STYLE:

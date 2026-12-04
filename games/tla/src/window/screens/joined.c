@@ -273,7 +273,7 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     WIN_STATE    *state = RamHeapSlots->windowState;
     WINDOW       *window;
     Sint32        entries;
-    Uint32        resource;
+    UNUSED Uint32 resource;
     // LEFTOVER(frame): an unused local the tick reserves and no instruction
     // touches.
     UNUSED Sint32 unused[7];

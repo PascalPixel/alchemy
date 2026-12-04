@@ -336,7 +336,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     HauresMoundStripEnd[1] = 0;
     HauresMoundStripEnd[2] = 0;
     {
-        dest = &BG_PLTT_COLOR(0, 1);
+        dest = (Uint16 *)&BG_PLTT_COLOR(0, 1);
 
         for (i = 1; i != SHEET_PALETTE_COLORS; i++)
         {
@@ -375,7 +375,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         }
     }
     {
-        dest = &OBJ_PLTT_COLOR(HAURES_STAMP_PALETTE, 0);
+        dest = (Uint16 *)&OBJ_PLTT_COLOR(HAURES_STAMP_PALETTE, 0);
 
         for (i = 0; i != PALETTE_COLORS; i++, dest++)
         {
@@ -818,7 +818,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
                 if (tick == HAURES_SLASH_TICK)
                 {
-                    Uint16 *dest = &BG_PLTT_COLOR(0, 1);
+                    Uint16 *dest = (Uint16 *)&BG_PLTT_COLOR(0, 1);
 
                     // DEAD: a ramp of reds that MarsDjinnSheet's colours
                     // replace before the tick shows it; the ROM keeps its loop.

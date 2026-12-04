@@ -2937,7 +2937,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     Sint32 i;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    Sint32 unused[3];
+    UNUSED Sint32 unused[3];
 
     slSoundPlay(SOUND_FADE_OUT_BGM);
     scFieldScriptWait(30);

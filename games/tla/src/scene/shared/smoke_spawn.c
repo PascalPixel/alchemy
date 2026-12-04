@@ -15,7 +15,7 @@ void scSmokeSpawn(Sint32 x, Sint32 y, Sint32 z)
         fdActorSetSpriteFlags(actor, 0);
         actor->scaleX                   = toFIXED(1) / 2;
         actor->scaleY                   = toFIXED(1) / 2;
-        *(Sint32 *)&actor->watchedActor = SMOKE_TICKS;
+        ACTOR_WATCHED_TICKS(actor)      = SMOKE_TICKS;
         actor->update                   = (OBJECT_UPDATE)scSmokeDrift;
         fdActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, 1);

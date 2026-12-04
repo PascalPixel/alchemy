@@ -673,6 +673,7 @@ enum
     case step + 1:                                                             \
         if (scYallamHasArrived(actor) != 0)                                    \
             actor->songStep++;                                                 \
+        FALLTHROUGH;                                                           \
     case step + 2:                                                             \
         fdActorSetDestination(actorId, nextX, nextZ);                          \
         actor->songStep++;                                                     \
@@ -700,7 +701,9 @@ void scYallamRunSongPath(Sint32 actorId)
     {
         case RUNNER_GOING           : fdActorSelectAnimation(actor, ANIM_WALK); break;
         case RUNNER_HALTED          : break;
-        case RUNNER_HALTING_TO_STAND: fdActorSelectAnimation(actor, ANIM_STAND);
+        case RUNNER_HALTING_TO_STAND:
+            fdActorSelectAnimation(actor, ANIM_STAND);
+            // Fall through.
         case RUNNER_HALTING:
             // Back to the step that sets out for the point, so the runner heads
             // for it again on going on.

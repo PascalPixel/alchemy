@@ -529,7 +529,7 @@ WINDOW *mnCursorCreate(void *state)
 {
     PSYNERGY_MENU_STATE *menu = state;
     WINDOW              *window;
-    Sint32               depth;
+    UNUSED Sint32        depth;
     WINDOW_SPR          *cursor;
 
     menu->auxiliaryWindow = NULL;

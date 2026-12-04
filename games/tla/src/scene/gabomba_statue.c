@@ -3622,9 +3622,9 @@ void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
                 if (metatile->occupied != 0)
                 {
                     ACTOR *actor = fdActorGet(id);
-                    Sint32 mapX;
-                    Sint32 mapZ;
-                    Sint32 kind;
+                    UNUSED Sint32 mapX;
+                    UNUSED Sint32 mapZ;
+                    UNUSED Sint32 kind;
 
                     if (raised != 0)
                     {
@@ -3989,7 +3989,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
     Uint8       *savedHeading = &charge->chargeHeading;
     Sint32       heading      = *savedHeading;
     Sint32       angle        = heading * DEGtoANG(90);
-    Sint32       metatile     = row * CHANNEL_COLUMNS + column;
+    UNUSED Sint32 metatile     = row * CHANNEL_COLUMNS + column;
     SCENE_STATE *state        = &SceneStateWork;
     Sint32       piece        = state->metatiles[row][column].kind;
     Sint32       occupied     = state->metatiles[row][column].occupied;

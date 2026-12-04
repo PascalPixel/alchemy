@@ -930,7 +930,7 @@ Sint32 mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode)
     Sint32              i;
     Sint32              count;
     ABILITY_DEFINITION *ability;
-    Sint32              offset;
+    UNUSED Sint32       offset;
 
     count = 0;
     for (i = 0; i < PSYNERGY_SLOTS; i++)

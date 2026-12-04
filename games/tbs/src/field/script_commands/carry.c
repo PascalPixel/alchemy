@@ -51,7 +51,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     FIELD_EFFECT_STATE *effectState;
     ACTOR              *caster;
     ACTOR              *target;
-    ACTOR              *sparkles[CARRY_SPARKLE_COUNT];
+    UNUSED ACTOR       *sparkles[CARRY_SPARKLE_COUNT];
     VECTOR3             pos;
     ACTOR              *hands[2];
     ACTOR              *actor;

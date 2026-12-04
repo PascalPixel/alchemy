@@ -1929,7 +1929,7 @@ Sint32 scMarsLighthouseEntranceRideFireball(void)
     ACTOR           *leader;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    Sint32           frame[3];
+    UNUSED Sint32    frame[3];
 
     if (state->transitionActive == 0)
     {

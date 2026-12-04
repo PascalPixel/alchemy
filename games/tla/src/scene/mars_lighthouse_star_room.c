@@ -1168,7 +1168,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
 #define RISING_SPARK_TICKS             60 // a spark's life
 // The ticks a rising spark has left, kept where an actor keeps its watched
 // actor.
-#define RISING_SPARK_TICKS_LEFT(actor) (*(Sint32 *)&(actor)->watchedActor)
+#define RISING_SPARK_TICKS_LEFT(actor) ACTOR_WATCHED_TICKS(actor)
 
 // A spark rises and grows for a second, then is gone.
 void scMarsLighthouseStarRoomUpdateRisingSpark(ACTOR *actor)

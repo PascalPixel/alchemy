@@ -7,7 +7,7 @@
 
 // clang-format off
 FORMATION Formations[] = {
-    [0] = {0},
+    [0] = {{0}},
     // Djinni battles, each Djinni alone, its element's Djinn in a run of eleven after an empty row:
     // Venus, Mercury, Mars, then Jupiter (EncounterDjinnBattles gives each its zone and slot).
     [1] = {
@@ -65,7 +65,7 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [12] = {0},
+    [12] = {{0}},
     [13] = {
         .memberIds = {ENEMY_ROW(ENEMY_MERCURY_DJINNI_FOG)},
         .minCounts = {1},
@@ -121,7 +121,7 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [24] = {0},
+    [24] = {{0}},
     [25] = {
         .memberIds = {ENEMY_ROW(ENEMY_MARS_DJINNI_CANNON)},
         .minCounts = {1},
@@ -177,7 +177,7 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [36] = {0},
+    [36] = {{0}},
     [37] = {
         .memberIds = {ENEMY_ROW(ENEMY_JUPITER_DJINNI_BREATH)},
         .minCounts = {1},
@@ -233,7 +233,7 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [48] = {0},
+    [48] = {{0}},
     // Story battles: the Ruffian at Venus Lighthouse's entrance, the Ruffian, the three Ruffians
     // and the Punch Ant of Suhalla Gate, and the three Chestbeaters in the Kandorean Temple.
     [49] = {
@@ -261,7 +261,7 @@ FORMATION Formations[] = {
         .minCounts = {3},
         .maxCounts = {3},
     },
-    [54] = {0},
+    [54] = {{0}},
     // The King Scorpion in the Yampi Desert, and Briggs and a Sea Fighter on Briggs's ship at
     // Alhafra.
     [55] = {
@@ -275,7 +275,7 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {1, 1},
     },
-    [57] = {0},
+    [57] = {{0}},
     // An Aqua Jelly below deck of the Lemurian Ship, then the Aqua Hydra.
     [58] = {
         .memberIds = {ENEMY_ROW(ENEMY_AQUA_JELLY)},
@@ -287,7 +287,7 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [60] = {0},
+    [60] = {{0}},
     // The Serpent in Gaia Rock, one row for each beam of sunlight let into its lair from none to
     // four; then Avimander in Champa and Poseidon at the Sea of Time.
     [61] = {
@@ -325,7 +325,7 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [68] = {0},
+    [68] = {{0}},
     // Moapa and his two Knights at the Trial Road's summit, one row for each count of the race's
     // four doors the party reached before Moapa, from none to all four.
     [69] = {
@@ -1207,8 +1207,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [239] = {0},
-    [240] = {0},
+    [239] = {{0}},
+    [240] = {{0}},
     // From here to 628, a place's random battles in a run of up to eight, the encounter zones its
     // scenes take choosing among them with weights of their own.
     //
@@ -1255,8 +1255,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
-    [249] = {0},
-    [250] = {0},
+    [249] = {{0}},
+    [250] = {{0}},
     // The Kandorean Temple.
     [251] = {
         .memberIds = {ENEMY_ROW(ENEMY_WILD_WOLF)},
@@ -1298,8 +1298,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [259] = {0},
-    [260] = {0},
+    [259] = {{0}},
+    [260] = {{0}},
     // The Shrine of the Sea God.
     [261] = {
         .memberIds = {ENEMY_ROW(ENEMY_WILD_WOLF)},
@@ -1341,8 +1341,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {1, 1},
     },
-    [269] = {0},
-    [270] = {0},
+    [269] = {{0}},
+    [270] = {{0}},
     // The Dehkan Plateau. Its zones take 274 again in their last slot, so none holds 278.
     [271] = {
         .memberIds = {ENEMY_ROW(ENEMY_ANGLE_WORM)},
@@ -1384,8 +1384,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {1, 1},
     },
-    [279] = {0},
-    [280] = {0},
+    [279] = {{0}},
+    [280] = {{0}},
     // The World Map's encounter region 11, on foot.
     [281] = {
         .memberIds = {ENEMY_ROW(ENEMY_RAT_SOLDIER), ENEMY_ROW(ENEMY_ANGLE_WORM)},
@@ -1427,8 +1427,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [289] = {0},
-    [290] = {0},
+    [289] = {{0}},
+    [290] = {{0}},
     // The Madra Catacombs.
     [291] = {
         .memberIds = {ENEMY_ROW(ENEMY_MINI_GOBLIN), ENEMY_ROW(ENEMY_DRONE_BEE)},
@@ -1460,10 +1460,10 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [297] = {0},
-    [298] = {0},
-    [299] = {0},
-    [300] = {0},
+    [297] = {{0}},
+    [298] = {{0}},
+    [299] = {{0}},
+    [300] = {{0}},
     // The World Map's encounter regions 2 and 12 (the desert round Air's Rock), on foot.
     [301] = {
         .memberIds = {ENEMY_ROW(ENEMY_MOMONGA)},
@@ -1505,8 +1505,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 2},
     },
-    [309] = {0},
-    [310] = {0},
+    [309] = {{0}},
+    [310] = {{0}},
     // The Yampi Desert.
     [311] = {
         .memberIds = {ENEMY_ROW(ENEMY_KOBOLD), ENEMY_ROW(ENEMY_MOMONGA)},
@@ -1548,8 +1548,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 1},
     },
-    [319] = {0},
-    [320] = {0},
+    [319] = {{0}},
+    [320] = {{0}},
     // Air's Rock outside, then inside.
     [321] = {
         .memberIds = {ENEMY_ROW(ENEMY_KOBOLD), ENEMY_ROW(ENEMY_DINO)},
@@ -1586,9 +1586,9 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 1},
     },
-    [328] = {0},
-    [329] = {0},
-    [330] = {0},
+    [328] = {{0}},
+    [329] = {{0}},
+    [330] = {{0}},
     [331] = {
         .memberIds = {ENEMY_ROW(ENEMY_EMU)},
         .minCounts = {1},
@@ -1629,8 +1629,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 1},
     },
-    [339] = {0},
-    [340] = {0},
+    [339] = {{0}},
+    [340] = {{0}},
     // The Gondowan Cliffs.
     [341] = {
         .memberIds = {ENEMY_ROW(ENEMY_FLASH_ANT)},
@@ -1672,8 +1672,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 1},
     },
-    [349] = {0},
-    [350] = {0},
+    [349] = {{0}},
+    [350] = {{0}},
     // The World Map's encounter regions 3 and 18 (the ground darkened until the Gabomba ceremony
     // ends), on foot.
     [351] = {
@@ -1716,8 +1716,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 1},
     },
-    [359] = {0},
-    [360] = {0},
+    [359] = {{0}},
+    [360] = {{0}},
     // The Kibombo Mountains.
     [361] = {
         .memberIds = {ENEMY_ROW(ENEMY_WILD_GORILLA), ENEMY_ROW(ENEMY_DIRGE)},
@@ -1759,8 +1759,8 @@ FORMATION Formations[] = {
         .minCounts = {2},
         .maxCounts = {3},
     },
-    [369] = {0},
-    [370] = {0},
+    [369] = {{0}},
+    [370] = {{0}},
     // The Gabomba Statue.
     [371] = {
         .memberIds = {ENEMY_ROW(ENEMY_BONE_FIGHTER)},
@@ -1802,8 +1802,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [379] = {0},
-    [380] = {0},
+    [379] = {{0}},
+    [380] = {{0}},
     // One to four Conch Shells in the Lemurian Ship's cabins.
     [381] = {
         .memberIds = {ENEMY_ROW(ENEMY_CONCH_SHELL)},
@@ -1825,12 +1825,12 @@ FORMATION Formations[] = {
         .minCounts = {4},
         .maxCounts = {4},
     },
-    [385] = {0},
-    [386] = {0},
-    [387] = {0},
-    [388] = {0},
-    [389] = {0},
-    [390] = {0},
+    [385] = {{0}},
+    [386] = {{0}},
+    [387] = {{0}},
+    [388] = {{0}},
+    [389] = {{0}},
+    [390] = {{0}},
     // The World Map's encounter regions 7 and 9, aboard the ship.
     [391] = {
         .memberIds = {ENEMY_ROW(ENEMY_URCHIN_BEAST)},
@@ -1872,8 +1872,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {3},
     },
-    [399] = {0},
-    [400] = {0},
+    [399] = {{0}},
+    [400] = {{0}},
     // The World Map's encounter region 4, on foot (its snowfield takes Tundaria Tower's).
     [401] = {
         .memberIds = {ENEMY_ROW(ENEMY_MAD_VERMIN), ENEMY_ROW(ENEMY_DIRE_WOLF)},
@@ -1915,8 +1915,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 2},
     },
-    [409] = {0},
-    [410] = {0},
+    [409] = {{0}},
+    [410] = {{0}},
     // Taopo Swamp.
     [411] = {
         .memberIds = {ENEMY_ROW(ENEMY_MAD_VERMIN), ENEMY_ROW(ENEMY_DEATH_CAP)},
@@ -1958,8 +1958,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {2, 1},
     },
-    [419] = {0},
-    [420] = {0},
+    [419] = {{0}},
+    [420] = {{0}},
     // The Apojii Islands Cave and Aqua Rock.
     [421] = {
         .memberIds = {ENEMY_ROW(ENEMY_MAN_O_WAR), ENEMY_ROW(ENEMY_FAERY)},
@@ -2001,8 +2001,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [429] = {0},
-    [430] = {0},
+    [429] = {{0}},
+    [430] = {{0}},
     // Gaia Rock.
     [431] = {
         .memberIds = {ENEMY_ROW(ENEMY_FIRE_WORM)},
@@ -2046,8 +2046,8 @@ FORMATION Formations[] = {
         .minCounts = {2},
         .maxCounts = {2},
     },
-    [439] = {0},
-    [440] = {0},
+    [439] = {{0}},
+    [440] = {{0}},
     // The Ankohl Ruins.
     [441] = {
         .memberIds = {ENEMY_ROW(ENEMY_SQUIRRELFANG)},
@@ -2089,8 +2089,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {3},
     },
-    [449] = {0},
-    [450] = {0},
+    [449] = {{0}},
+    [450] = {{0}},
     // Tundaria Tower, and the snowfield of the World Map's encounter region 4.
     [451] = {
         .memberIds = {ENEMY_ROW(ENEMY_SQUIRRELFANG)},
@@ -2132,8 +2132,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2, 1},
     },
-    [459] = {0},
-    [460] = {0},
+    [459] = {{0}},
+    [460] = {{0}},
     // The World Map's encounter region 8, aboard the ship.
     [461] = {
         .memberIds = {ENEMY_ROW(ENEMY_SPIRAL_SHELL)},
@@ -2175,8 +2175,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {1, 1},
     },
-    [469] = {0},
-    [470] = {0},
+    [469] = {{0}},
+    [470] = {{0}},
     // The World Map's encounter regions 5, 15 (the sandy shore north of Shaman Village) and 16 (the
     // snow round Prox), on foot.
     [471] = {
@@ -2219,8 +2219,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 2},
     },
-    [479] = {0},
-    [480] = {0},
+    [479] = {{0}},
+    [480] = {{0}},
     // Jupiter Lighthouse.
     [481] = {
         .memberIds = {ENEMY_ROW(ENEMY_DEVIL_SCORPION)},
@@ -2262,8 +2262,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [489] = {0},
-    [490] = {0},
+    [489] = {{0}},
+    [490] = {{0}},
     // Magma Rock, outside and in.
     [491] = {
         .memberIds = {ENEMY_ROW(ENEMY_RAGING_ROCK)},
@@ -2307,8 +2307,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [499] = {0},
-    [500] = {0},
+    [499] = {{0}},
+    [500] = {{0}},
     // Mars Lighthouse. Two encounter zones that no rule or scene names take 495 to 498 and 501 to
     // 504 as well.
     [501] = {
@@ -2351,8 +2351,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [509] = {0},
-    [510] = {0},
+    [509] = {{0}},
+    [510] = {{0}},
     // The Alhafran Cave.
     [511] = {
         .memberIds = {ENEMY_ROW(ENEMY_OOZE)},
@@ -2394,8 +2394,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [519] = {0},
-    [520] = {0},
+    [519] = {{0}},
+    [520] = {{0}},
     // The Gabomba Catacombs.
     [521] = {
         .memberIds = {ENEMY_ROW(ENEMY_DOOMSAYER), ENEMY_ROW(ENEMY_BONE_FIGHTER)},
@@ -2437,8 +2437,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [529] = {0},
-    [530] = {0},
+    [529] = {{0}},
+    [530] = {{0}},
     // The Izumo Ruins.
     [531] = {
         .memberIds = {ENEMY_ROW(ENEMY_FIRE_WORM)},
@@ -2480,8 +2480,8 @@ FORMATION Formations[] = {
         .minCounts = {2},
         .maxCounts = {2},
     },
-    [539] = {0},
-    [540] = {0},
+    [539] = {{0}},
+    [540] = {{0}},
     // The Islet Cave's halls.
     [541] = {
         .memberIds = {ENEMY_ROW(ENEMY_HARRIDAN)},
@@ -2523,8 +2523,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [549] = {0},
-    [550] = {0},
+    [549] = {{0}},
+    [550] = {{0}},
     // Treasure Isle, short of the rock that Lift raises.
     [551] = {
         .memberIds = {ENEMY_ROW(ENEMY_HARRIDAN)},
@@ -2566,8 +2566,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1, 1},
     },
-    [559] = {0},
-    [560] = {0},
+    [559] = {{0}},
+    [560] = {{0}},
     // The Shaman Village Cave.
     [561] = {
         .memberIds = {ENEMY_ROW(ENEMY_TALON_RUNNER)},
@@ -2609,8 +2609,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [569] = {0},
-    [570] = {0},
+    [569] = {{0}},
+    [570] = {{0}},
     // The Trial Road.
     [571] = {
         .memberIds = {ENEMY_ROW(ENEMY_PTERANODON)},
@@ -2652,8 +2652,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [579] = {0},
-    [580] = {0},
+    [579] = {{0}},
+    [580] = {{0}},
     // The Northern Reaches.
     [581] = {
         .memberIds = {ENEMY_ROW(ENEMY_SPIRAL_SHELL)},
@@ -2695,8 +2695,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {1, 1},
     },
-    [589] = {0},
-    [590] = {0},
+    [589] = {{0}},
+    [590] = {{0}},
     // Treasure Isle past the rock that Lift raises, the scene where Gale waits.
     [591] = {
         .memberIds = {ENEMY_ROW(ENEMY_SEA_HEDGEHOG)},
@@ -2738,8 +2738,8 @@ FORMATION Formations[] = {
         .minCounts = {2},
         .maxCounts = {2},
     },
-    [599] = {0},
-    [600] = {0},
+    [599] = {{0}},
+    [600] = {{0}},
     // The Yampi Desert Cave.
     [601] = {
         .memberIds = {ENEMY_ROW(ENEMY_SAND_SCORPION)},
@@ -2781,8 +2781,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [609] = {0},
-    [610] = {0},
+    [609] = {{0}},
+    [610] = {{0}},
     // The Islet Cave's corridors.
     [611] = {
         .memberIds = {ENEMY_ROW(ENEMY_CHIMERA_WORM)},
@@ -2824,8 +2824,8 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {2},
     },
-    [619] = {0},
-    [620] = {0},
+    [619] = {{0}},
+    [620] = {{0}},
     // The Anemos Inner Sanctum.
     [621] = {
         .memberIds = {ENEMY_ROW(ENEMY_GRAVE_WIGHT)},
@@ -2867,8 +2867,8 @@ FORMATION Formations[] = {
         .minCounts = {2},
         .maxCounts = {2},
     },
-    [629] = {0},
-    [630] = {0},
+    [629] = {{0}},
+    [630] = {{0}},
     // The guardians of four hidden places (HIDDEN_BOSS): the Star Magician at the end of Treasure
     // Isle, Valukar in the Yampi Desert Cave, the Sentinel at the end of the Islet Cave and the
     // Dullahan, the shadow at the end of the Anemos Inner Sanctum.
@@ -2930,8 +2930,8 @@ FORMATION Formations[] = {
         .minCounts = {1, 1},
         .maxCounts = {1, 1},
     },
-    [639] = {0},
-    [640] = {0},
+    [639] = {{0}},
+    [640] = {{0}},
     // The hidden Mad Plants, in FLAG_MAD_PLANT's order.
     [641] = {
         .memberIds = {ENEMY_ROW(ENEMY_MAD_PLANT_GABOMBA_CATACOMBS)},
@@ -2958,11 +2958,11 @@ FORMATION Formations[] = {
         .minCounts = {1},
         .maxCounts = {1},
     },
-    [646] = {0},
-    [647] = {0},
-    [648] = {0},
-    [649] = {0},
-    [650] = {0},
+    [646] = {{0}},
+    [647] = {{0}},
+    [648] = {{0}},
+    [649] = {{0}},
+    [650] = {{0}},
     // The Mimics, by the place each waits in.
     [651] = {
         .memberIds = {ENEMY_ROW(ENEMY_MIMIC_KANDOREAN_TEMPLE)},

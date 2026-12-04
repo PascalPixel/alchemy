@@ -671,7 +671,12 @@ Sint32 fdWorldMapGetBlockMetatileBehavior(WORLD_POS *pos)
           + ((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
              & (WORLD_MAP_VIEW_METATILES - 1))
                 * WORLD_MAP_VIEW_METATILES;
+#if FIX_TYPE_PUNNING
+    return ((const Uint8 *)MetatileTiles)[index * sizeof(WORLD_MAP_BLOCK)
+                                          + offsetof(WORLD_MAP_BLOCK, place)];
+#else
     return ((WORLD_MAP_BLOCKS *)MetatileTiles)->blocks[index].place;
+#endif
 }
 
 // Returns the world map's collision value (1-15) at position: from the upper

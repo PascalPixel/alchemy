@@ -1017,18 +1017,18 @@ static void scValeCaveTouchRidingLog(void)
 // The twelve points round Kite's mossy rocks, x then z in pixels, one for each metatile behavior
 // from METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE on.
 Sint32 ValeCaveWalkTargets[][2] = {
-    760, 296,
-    760, 280,
-    776, 280,
-    792, 280,
-    808, 280,
-    824, 280,
-    824, 296,
-    824, 312,
-    808, 312,
-    792, 312,
-    776, 312,
-    760, 312,
+    {760, 296},
+    {760, 280},
+    {776, 280},
+    {792, 280},
+    {808, 280},
+    {824, 280},
+    {824, 296},
+    {824, 312},
+    {808, 312},
+    {792, 312},
+    {776, 312},
+    {760, 312},
 };
 
 const Sint32 *FieldEffectDurationScripts[] = {

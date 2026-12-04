@@ -266,7 +266,7 @@ mnGlyphAddBlankSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
     WIN_STATE  *state = RamHeapSlots->windowState;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    Uint32      tiles[32];
+    UNUSED Uint32 tiles[32];
     Uint32      spacingX = state->letterSpacing;
     Uint32      spacingY = state->lineSpacing;
     WINDOW_SPR *windowSprite;

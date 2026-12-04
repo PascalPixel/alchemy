@@ -1037,7 +1037,7 @@ void btEffectStartElementStreaks(Sint32 kind)
 
             entry = (Sint16)(((k * CANVAS_TILES + j * 2 + 1) << 8)
                              | ((k * 8 + j) * 2));
-            *(volatile Uint16 *)(BG_SCREEN_BLOCK(7) + i) = *(Uint16 *)&entry;
+            *(volatile Uint16 *)(BG_SCREEN_BLOCK(7) + i) = (Uint16)entry;
         }
     }
     slWordsClear(canvas, CANVAS_BYTES);

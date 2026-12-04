@@ -46,11 +46,11 @@ void                       fdRenderApplyProjectedPlacementAtDepth(
 // projected to the screen and scaled by its distance (unless useOwnScale keeps
 // its own scale), with an affine matrix as needed and its shadow on the ground
 // below. depth 0 sorts it by distance; any other value is its draw slot.
-void   fdRenderPlaceProjectedSprite(struct SPR *sprite,
-                                    Sint32     *point,
-                                    Sint32     *scale,
-                                    Sint32      facing,
-                                    Sint32      depth);
+void   fdRenderPlaceProjectedSprite(struct SPR   *sprite,
+                                    Sint32       *point,
+                                    const Sint32 *scale,
+                                    Sint32        facing,
+                                    Sint32        depth);
 // Resets each sprite animation of a sprite from its animation's metadata: its
 // facing kind, pictures, scripts and codec, with no picture shown and no script
 // running.

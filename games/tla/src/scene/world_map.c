@@ -451,6 +451,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
                 return WorldMapFirstVoyagePlacements;
             // Once the ship can sail, on to the drifting island's placements,
             // as empty as the first voyage's.
+            // Fall through.
         case WORLD_MAP_IDEJIMA_DRIFTING:
             return WorldMapDriftingIdejimaPlacements;
         default: return WorldMapActorPlacements;

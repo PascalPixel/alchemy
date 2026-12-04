@@ -50,6 +50,11 @@ enum Judgement
 };
 
 #define UNUSED __attribute__((unused))
+#if defined(__GNUC__) && __GNUC__ >= 7
+#    define FALLTHROUGH __attribute__((fallthrough))
+#else
+#    define FALLTHROUGH
+#endif
 
 // The result of a function whose callers never read it: an event, an update
 // function, or a call whose result is dropped. The original returns a value, as

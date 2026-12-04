@@ -716,7 +716,7 @@ void scIzumoOfferATokenOfGratitude(void)
         }
         else
         {
-            fdScriptSetMessageId(msg - 1);
+            fdScriptSetMessageId((Sint32)msg - 1);
             fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
         }
         fdScriptEnd();

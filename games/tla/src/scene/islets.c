@@ -1334,7 +1334,7 @@ void scIsletsGiveTurtle(void)
             else
             {
                 fdPsynergyGreyMindReadPalette();
-                fdScriptSetMessageId(msg - 1);
+                fdScriptSetMessageId((Sint32)msg - 1);
                 // "No? Oh... Then lonely I shall stay. But if you change your
                 // mind..."
                 fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);

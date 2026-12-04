@@ -970,8 +970,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
     Sint32               moteFade;
     Sint32               point;
     Sint32               segment;
-    Sint32               column;
-    Sint32               dead;
+    UNUSED Sint32        column;
+    UNUSED Sint32        dead;
 
     sprites       = RamHeapSlots->battleSheet;
     draw          = RamHeapSlots->ramCode;
@@ -2190,7 +2190,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         {
             Sint32 step = tick - IRIS_PILLARS_END_TICK;
             Sint32 first;
-            Sint32 dead;
+            UNUSED Sint32 dead;
             Sint32 top;
             Sint32 offset;
             Sint32 k;

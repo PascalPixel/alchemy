@@ -2174,7 +2174,7 @@ void scKibomboFlickerColor(Sint32 index, Sint32 entry, Sint32 delta)
     g             = scKibomboClampColor(g);
     b             = scKibomboClampColor(b);
     {
-        Uint16 *dest  = &BG_PLTT[index];
+        Uint16 *dest   = (Uint16 *)&BG_PLTT[index];
 
         r            |= RGB(0, g, b);
         *dest         = r;
@@ -2199,7 +2199,7 @@ void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta)
     g             = scKibomboClampColor(g);
     b             = scKibomboClampColor(b);
     {
-        Uint16 *dest  = &BG_PLTT[index];
+        Uint16 *dest   = (Uint16 *)&BG_PLTT[index];
 
         r            |= RGB(0, g, b);
         *dest         = r;
@@ -2397,7 +2397,7 @@ void scKibomboRaiseSmoke(void)
             fdActorSetSpriteFlags(actor, 0);
             actor->scaleX                   = toFIXED(1) / 2;
             actor->scaleY                   = toFIXED(1) / 2;
-            *(Sint32 *)&actor->watchedActor = SMOKE_TICKS;
+            ACTOR_WATCHED_TICKS(actor)      = SMOKE_TICKS;
             actor->update                   = (OBJECT_UPDATE)scSmokeDrift;
             fdActorSelectAnimation(actor, 5);
             fdActorSetBlendMode(actor, 1);

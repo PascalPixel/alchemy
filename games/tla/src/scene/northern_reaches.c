@@ -421,7 +421,7 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
     EXPLOSION_SPARK *spark;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    Uint8            frameSlot[4];
+    UNUSED Uint8     frameSlot[4];
     void            *sheet;
     Sint32 i, frame, column, entry, sparkEntry, tiles, flying, sparkTiles;
     Sint32 size;

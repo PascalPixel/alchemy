@@ -143,7 +143,11 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     }
     if ((Uint16)secondIndex != 0)
     {
+#    if FIX_POINTER_OUTSIDE_OBJECT
+        glyph = (const Uint8 *)&FontGlyphs[(Uint16)secondIndex - TEXT_SPACE];
+#    else
         glyph = (const Uint8 *)(&FontGlyphs[-TEXT_SPACE] + (Uint16)secondIndex);
+#    endif
         secondWidth  = *(const Uint16 *)glyph;
         glyph       += 2;
         if (state->outline == TEXT_STYLE_OUTLINED)
@@ -320,6 +324,7 @@ void mnTextDrawWideStringAtOffset(Uint16 *text,
                 case TEXT_ACTOR_NAME_START:
                     text++;
                     // Skip the second operand too. Fall through.
+                    // Fall through.
                 case TEXT_UNUSED_11:
                 case TEXT_UNUSED_12:
                 case TEXT_ACTOR_NAME:
@@ -466,6 +471,7 @@ void mnTextDrawWideStringInWindow(Sint16 *text,
                     case TEXT_ACTOR_NAME_START:
                         text++;
                         // Skip the second operand too. Fall through.
+                        // Fall through.
                     case TEXT_COLORS_RESET:
                     case TEXT_COLOR:
                     case TEXT_OUTLINE:

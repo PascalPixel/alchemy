@@ -201,7 +201,11 @@ void fdSpriteAnimationReset(SPR_ANIMATION *spriteAnimation)
                 pictures = (void **)fdSpritePictureCacheFindByTag(
                     spriteAnimation->animationId);
             spriteAnimation->kind = metadata->drawKind;
+#if FIX_TYPE_PUNNING
+            spriteAnimation->script = NULL;
+#else
             IO_WRITE32(0, (Uint32 *)&spriteAnimation->script);
+#endif
             scripts                       = metadata->animation;
             spriteAnimation->pictures     = pictures;
             spriteAnimation->scripts      = scripts;

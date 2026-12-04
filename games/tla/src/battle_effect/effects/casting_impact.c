@@ -349,7 +349,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
     MODEL_TEXTURE        armorCrushTexture;
     Sint32               i;
     Sint32               grey;
-    Sint32              *vector;
+    UNUSED Sint32       *vector;
 
     pictures        = RamMapMetatileBuffer;
     impactParticles = CASTING_IMPACT_PARTICLES;
@@ -3026,7 +3026,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 }
                 if (frame > 3)
                 {
-                    PARTICLE     *p;
+                    UNUSED PARTICLE *p;
                     RENDER_MODEL *model;
                     void         *vertices;
 

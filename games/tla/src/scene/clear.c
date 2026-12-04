@@ -2041,7 +2041,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
             for (m = 0; m != PASSWORD_STACK_ITEMS; m++)
             {
                 Sint32 count = 0;
-                Uint16 quantity;
+                UNUSED Uint16 quantity;
                 // FAKEMATCH(dead): the form kept; as no quantity copy.
 
                 for (n = 0; n != INVENTORY_SLOTS; n++)

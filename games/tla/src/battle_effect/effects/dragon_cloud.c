@@ -225,7 +225,7 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         if (frame <= 17)
         {
             Sint32 picture = frame / 3;
-            Sint32 width;
+            UNUSED Sint32 width;
             Sint32 offset;
 
             offset = BattleEffectEmberStreakPictures[picture];

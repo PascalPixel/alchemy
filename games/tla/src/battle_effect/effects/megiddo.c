@@ -96,7 +96,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE     *state;
     Uint8                   *canvas;
     Sint32                   frame;
-    Sint32                   doubled;
+    UNUSED Sint32            doubled;
     Sint32                   k;
     // FAKEMATCH(temporary): 0 held in a local for the stores below; as 0.
     Sint32                   zero;

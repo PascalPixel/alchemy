@@ -125,7 +125,7 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
 Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 {
     FIELD_STATE    *state;
-    ENCOUNTER_ZONE *entry;
+    const ENCOUNTER_ZONE *entry;
     Sint32          rate;
     Sint32          level;
     Sint32          bias;

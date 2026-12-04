@@ -1894,6 +1894,7 @@ Sint32 scInit(void)
         case ENTRANCE_WAKE:
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
                 gmPartyRestoreHpPp(1);
+            // Fall through.
         case ENTRANCE_BACK_FROM_WORLD_MAP:
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;

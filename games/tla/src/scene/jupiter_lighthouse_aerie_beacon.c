@@ -459,7 +459,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
 // at the origin.
 void scJupiterLighthousePulseBeacon(void)
 {
-    ACTOR     *actor = fdActorGet(ACTOR_BEACON_ORB);
+    UNUSED ACTOR *actor = fdActorGet(ACTOR_BEACON_ORB);
     MAP_STATE *map   = RamHeapSlots->mapGrid;
 
     slRandom();

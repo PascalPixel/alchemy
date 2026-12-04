@@ -173,7 +173,7 @@ void slRotZ(ANGLE angle)
 }
 
 // Translates CurrentMatrix by `pos` (x, y, z in 16.16).
-void slMatrixTranslateVector(const POINT pos)
+void slMatrixTranslateVector(const FIXED *pos)
 {
     MATRIX matrix;
 

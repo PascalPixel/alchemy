@@ -15,7 +15,7 @@
 void fdActorSystemPlaceSprites(void)
 {
     // Unused, as in The Broken Seal.
-    ACTOR_CAMERA_POINT  unusedPoints[3];
+    UNUSED ACTOR_CAMERA_POINT unusedPoints[3];
     SPR_PLACEMENT       point;
     SPR_SCALE           scale;
     Sint32              i;
@@ -343,7 +343,7 @@ void fdActorSystemProjectSprites(void)
     Sint32              i;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
-    ACTOR_CAMERA_POINT  unused;
+    UNUSED ACTOR_CAMERA_POINT unused;
 
     RENDER_LOAD_DECODER();
     eye    = &camera->eye;

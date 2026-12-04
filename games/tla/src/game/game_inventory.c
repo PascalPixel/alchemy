@@ -5,7 +5,8 @@
 // Returns an item's definition; an inventory entry's other bits are ignored.
 ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)
 {
-    return &ItemDefinitionTable[item & INVENTORY_ITEM_ID_MASK];
+    return (
+        ITEM_DEFINITION *)&ItemDefinitionTable[item & INVENTORY_ITEM_ID_MASK];
 }
 
 // Returns whether the character can equip the item: the bit of its equipMask

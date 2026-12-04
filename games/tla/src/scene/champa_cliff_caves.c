@@ -900,7 +900,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     for (i = 0; i <= 2; i++)
     {
         TRIDENT_PRONGS prongs;
-        FIXED          landing[3];
+        UNUSED FIXED   landing[3];
         prongs = ChampaCliffCavesProngs;
         fdActorSetAnimationById(ACTOR_OBABA, 9);
         fdScriptWait(3);
@@ -2257,7 +2257,7 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
 UNUSED void scChampaCliffCavesPutOutForgeFire(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState = RamHeapSlots->menuState;
-    FIXED                     pos[3];
+    UNUSED FIXED              pos[3];
     Sint32                    state;
     Sint32                    ticks;
 

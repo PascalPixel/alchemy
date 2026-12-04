@@ -181,10 +181,10 @@ void fdPsynergyHover(void)
     PENDING_CUE        *pending;
     EFFECT_SPR         *sprite;
     ACTOR              *other;
-    FIXED               pos[3];
+    UNUSED FIXED        pos[3];
     Sint32              blocked;
     Sint32              slot;
-    ACTOR             **list;
+    UNUSED ACTOR      **list;
     Sint32              tile;
     Sint32              i;
     Sint32              n;

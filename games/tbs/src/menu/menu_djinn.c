@@ -393,6 +393,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                 if (result < 0)
                     break;
                 // Confirmed: apply it at once. Fall through.
+                // Fall through.
             case DJINN_STEP_APPLY_GIVE:
                 slSoundPlayStub(SE_RECOVERY);
                 result = gmDjinnTransferStub(menu->shownMember[0],
@@ -416,6 +417,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                 if (result < 0)
                     break;
                 // Confirmed: apply it at once. Fall through.
+                // Fall through.
             case DJINN_STEP_APPLY_STANDBY:
                 slSoundPlayStub(SE_NOTE_HIGH);
                 gmDjinnPutOnStandbyStub(menu->shownMember[0],
@@ -439,6 +441,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                 if (result < 0)
                     break;
                 // Confirmed: apply it at once. Fall through.
+                // Fall through.
             case DJINN_STEP_APPLY_TRADE:
                 slSoundPlayStub(SE_RECOVERY);
                 gmDjinnTransferStub(menu->shownMember[0],
@@ -475,6 +478,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                 if (result < 0)
                     break;
                 // Confirmed: apply it at once. Fall through.
+                // Fall through.
             case DJINN_STEP_APPLY_SET:
                 slSoundPlayStub(SE_DJINNI_SET);
                 gmDjinnSetStub(menu->shownMember[0],

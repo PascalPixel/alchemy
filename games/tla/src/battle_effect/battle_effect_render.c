@@ -34,9 +34,9 @@ void btRenderTransformVertices(const void *corners,
 
 // Projects count model vertices through slConvert3Dto2D into screen
 // coordinates.
-void btRenderProjectVertices(MODEL_VERTEX     *vertices,
-                             PROJECTED_VERTEX *screen,
-                             Sint32            count)
+void btRenderProjectVertices(const MODEL_VERTEX *vertices,
+                             PROJECTED_VERTEX   *screen,
+                             Sint32              count)
 {
     Sint32 point[3];
 

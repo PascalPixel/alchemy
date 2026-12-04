@@ -442,7 +442,8 @@ ACTOR *fdActorLookup(Uint32 actorId)
 void fdActorTableSnapshot(void)
 {
     ACTOR *copy        = SnapshotObjects;
-    Uint8 *indices     = (Uint8 *)SnapshotObjects - ACTOR_SNAPSHOT_CAPACITY;
+    Uint8 *indices =
+        (Uint8 *)((Uint32)SnapshotObjects - ACTOR_SNAPSHOT_CAPACITY);
     Uint8 *animations  = (Uint8 *)&SnapshotObjects[ACTOR_SNAPSHOT_CAPACITY];
     Uint8 *spriteFlags = animations + ACTOR_SNAPSHOT_CAPACITY;
     Uint8 *priorities  = animations + 2 * ACTOR_SNAPSHOT_CAPACITY;
@@ -492,7 +493,8 @@ void fdActorTableSnapshot(void)
 void fdActorRestore(void)
 {
     ACTOR  *copy        = SnapshotObjects;
-    Uint8  *indices     = (Uint8 *)SnapshotObjects - ACTOR_SNAPSHOT_CAPACITY;
+    Uint8  *indices =
+        (Uint8 *)((Uint32)SnapshotObjects - ACTOR_SNAPSHOT_CAPACITY);
     Uint8  *animations  = (Uint8 *)&SnapshotObjects[ACTOR_SNAPSHOT_CAPACITY];
     Uint8  *spriteFlags = animations + ACTOR_SNAPSHOT_CAPACITY;
     Uint8  *priorities  = animations + 2 * ACTOR_SNAPSHOT_CAPACITY;

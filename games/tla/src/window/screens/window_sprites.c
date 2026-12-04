@@ -28,9 +28,23 @@ WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
     y                                   = offsetY + window->y * 8 + 8;
     x                                  &= OBJ_X_MASK;
     y                                  &= OBJ_Y_MASK;
+#if FIX_TYPE_PUNNING
+    {
+        union
+        {
+            Uint32   words[2];
+            OAM_DATA oam;
+        } oam;
+
+        oam.words[0]       = OBJ_X(x) | y | oamFlags;
+        oam.words[1]       = VramCacheEntries[slot].offset >> 5;
+        sprite->sprite.oam = oam.oam;
+    }
+#else
     *(Uint32 *)&sprite->sprite.oam      = OBJ_X(x) | y | oamFlags;
     // Attribute 2: the first tile of the slot's VRAM block (32 bytes a tile).
     ((Uint32 *)&sprite->sprite.oam)[1]  = VramCacheEntries[slot].offset >> 5;
+#endif
     sprite->depth                       = OAM_DEPTH_FRONT - 1;
     sprite->x                           = x;
     sprite->y                           = (Sint16)y;

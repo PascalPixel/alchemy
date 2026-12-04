@@ -53,7 +53,12 @@ void   mnMessageUpdateAll(void)
         WINDOW *current = msg->window;
 
         // A zooming window is left alone until its zoom ends.
+#if FIX_TYPE_PUNNING
+        if (current != NULL && current->zoomStage == 0
+            && current->duration == 0)
+#else
         if (current != NULL && *(Sint32 *)&current->zoomStage == 0)
+#endif
         {
             Uint16 flags = current->flags;
 

@@ -524,6 +524,7 @@ Sint32 scInit(void)
                     MERCURY_LIGHTHOUSE_ENTRANCE_TO_SIX_STATUES_BEFORE_LIZARD_MAN);
             // Both doorway entrances mirror the east side's statues. Fall
             // through.
+            // Fall through.
         case MERCURY_LIGHTHOUSE_ENTRANCE_SIX_STATUES_GODDESS:
             fdActorGet(ACTOR_FIRST_EAST_STATUE)->scaleX     = -toFIXED(1);
             fdActorGet(ACTOR_FIRST_EAST_STATUE + 1)->scaleX = -toFIXED(1);
@@ -634,6 +635,7 @@ Sint32 scInit(void)
         case MERCURY_LIGHTHOUSE_ENTRANCE_EAST_WATERFALLS_FROM_WEST_WATERFALLS:
             scMercuryLighthouseArriveWithSparks();
             // All four arrivals play the same sound. Fall through.
+            // Fall through.
         case MERCURY_LIGHTHOUSE_ENTRANCE_WEST_WATERFALLS_FROM_TWIN_FOUNTAINS:
             fdQueueMusic(SE_AMBIENT_WATER);
             break;

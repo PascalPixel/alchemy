@@ -25,7 +25,7 @@ typedef enum FLEE_CHANCE
 // a pulse that rises and falls with the tick count.
 void btPaletteUpdatePulseBrightness(void)
 {
-    Uint16 *palette = &BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
+    Uint16 *palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
     Sint32  i;
 
     for (i = 0; i < PALETTE_COLORS; i++)

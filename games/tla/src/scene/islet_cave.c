@@ -925,7 +925,7 @@ void scIsletCaveRideSeventhLogSouth(void)
 // from. Beating it leaves the Catastrophe tablet free behind its spot.
 void scIsletCaveSentinelAwaits(void)
 {
-    Sint32 sound;
+    UNUSED Sint32 sound;
     ACTOR *actor;
 
     fdScriptStart();

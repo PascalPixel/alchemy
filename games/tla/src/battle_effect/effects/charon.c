@@ -233,6 +233,11 @@ extern const SCALE CharonFinaleScale;
 // back to the right, the foes are carried into it from the left, and it sweeps
 // back over the screen, closes into a disc and bursts, throwing them out.
 //
+// Structure:
+//   Setup - decode wasteland backdrop, shard sheets, and ring textures
+//   Act 1 - whirlpool, rising dome, shard burst, and Charon's slash
+//   Act 2 - shadow sweep over the battlefield, soul drain, and finale burst
+//
 // Abilities: Charon.
 void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
 {
@@ -401,6 +406,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     beastX     = 0;
     beastZ     = 0;
 
+    // --- Act 1: whirlpool, rising dome, dark shards, and Charon's slash ---
     for (tick = 0; tick != CHARON_TICKS && !(PerWork.repeat & (KEY_A | KEY_B));
          tick++)
     {
@@ -1679,6 +1685,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             fdSpriteDestroyStub((SPR *)SUMMON_SPRITES[i]);
         }
     }
+    // --- Act 2: return to battlefield, shadow sweep, and finale burst ---
     for (i = 0; i != CHARON_SHARDS; i++)
     {
         fdSpriteDestroyStub((SPR *)SHARD_SPRITES[i]);

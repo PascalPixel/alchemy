@@ -5,8 +5,10 @@
 extern const SPR_SCALE KirinSweepScale;
 extern const SPR_SCALE KirinChargeScale;
 
-#define KIRIN_CHARGE_TICKS           96 // ticks of the charge and the wall of fire
-#define KIRIN_SWEEP_TICKS            120 // ticks of Kirin's bound through the hoop
+// ticks of the charge and the wall of fire
+#define KIRIN_CHARGE_TICKS           96
+// ticks of Kirin's bound through the hoop
+#define KIRIN_SWEEP_TICKS            120
 
 // The bytes of one of the sprite sheet's four fire blobs.
 #define KIRIN_BLOB_BYTES             PICTURE_BYTES(FIRE_BLOB)

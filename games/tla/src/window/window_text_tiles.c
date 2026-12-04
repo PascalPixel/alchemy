@@ -6,7 +6,8 @@
 
 // A text tile's bits in WIN_STATE.textTileState; 0 is free.
 #define TEXT_TILE_TAKEN             1 // taken by some text
-#define TEXT_TILE_SHOWN             2 // seen on the tilemap by mnWindowMarkVisibleTextTiles
+// seen on the tilemap by mnWindowMarkVisibleTextTiles
+#define TEXT_TILE_SHOWN             2
 // A text tile's place in WIN_STATE.textTileState: the TEXT_TILES tiles from
 // TEXT_TILE_FIRST take the first places, those from TEXT_EXTRA_TILE_FIRST the
 // next TEXT_TILES.

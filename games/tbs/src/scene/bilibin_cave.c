@@ -215,10 +215,13 @@ typedef enum BILIBIN_CAVE_METATILE_BEHAVIOR
 // Spare metatiles near the top-left corner of the entrance's and the ice room's
 // maps, whose behaviors are copied where the low mouth, the vine and the
 // puddles change, as (column, row).
-#define LOW_MOUTH_OPEN_METATILE         0, 0 // the low mouth's way into the cave
-#define LOW_MOUTH_CLOSED_METATILE       1, 0 // plain ground on the cliff-top path
+// the low mouth's way into the cave
+#define LOW_MOUTH_OPEN_METATILE         0, 0
+// plain ground on the cliff-top path
+#define LOW_MOUTH_CLOSED_METATILE       1, 0
 #define VINE_METATILE                   31, 0 // a vine to climb
-#define FIRST_PILLAR_METATILE           0, 0 // a hop square on the ice pillar's top
+// a hop square on the ice pillar's top
+#define FIRST_PILLAR_METATILE           0, 0
 #define THIRD_PUDDLE_NORTH_HOP_METATILE 0, 1 // hop squares beside the puddle
 #define THIRD_PUDDLE_SOUTH_HOP_METATILE 0, 2
 #define THIRD_PUDDLE_NORTH_GROUND_METATILE                                     \

@@ -10,7 +10,8 @@
 #include "system/mul_fx.h"
 
 #define ACTOR_SLOTS               8 // script-driven actors updated each tick
-#define TURN_MAX                  (TRIG_TURN / 16) // the most an actor turns in one tick
+// the most an actor turns in one tick
+#define TURN_MAX                  (TRIG_TURN / 16)
 
 // Calls a resident IWRAM function at its absolute address, which this code
 // still reaches when it runs from its copy in RAM.

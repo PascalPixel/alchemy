@@ -5,8 +5,10 @@
 
 // Column `n` of style `mode`'s row of StreakStyles, four flags a style.
 #define STREAK_VALUE(mode, n) StreakStyles[(mode)][(n)]
-#define STREAK_ANIMATE        0 // nonzero: the streak cycles through three images
-#define STREAK_HIT            1 // nonzero: play the hit sound and flash the target
+// nonzero: the streak cycles through three images
+#define STREAK_ANIMATE        0
+// nonzero: play the hit sound and flash the target
+#define STREAK_HIT            1
 #define STREAK_MOTION                                                          \
     2                  // target knockback on hit (BATTLE_KNOCKBACK), or -1 for
                        // none

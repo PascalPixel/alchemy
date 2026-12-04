@@ -34,7 +34,8 @@
 #define PROCNE_DUST_SIZE             16
 #define PROCNE_COMET_PICTURES        13824
 
-#define PROCNE_DUST_MOTES            24 // dust motes that swirl up the whirlwind
+// dust motes that swirl up the whirlwind
+#define PROCNE_DUST_MOTES            24
 // How much faster a dust mote circles the whirlwind each tick, up to
 // PROCNE_DUST_SPIN_MAX, in 1/65536 turns a tick.
 #define PROCNE_DUST_SPIN_GAIN        50

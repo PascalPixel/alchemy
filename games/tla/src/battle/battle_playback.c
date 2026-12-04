@@ -54,7 +54,8 @@ Sint32 btPlaybackSchedulePhase(Sint32 ticks)
 #define PLAY_ADVANCE            5  // shows the arrow and waits for the player
 #define PLAY_HIT                10 // flashes the unit that was hit
 #define PLAY_FELLED             11 // greys a fallen enemy and dissolves it
-#define PLAY_MESSAGE_ADD        13 // waits for the message, then goes straight on
+// waits for the message, then goes straight on
+#define PLAY_MESSAGE_ADD        13
 
 // PLAY_FELLED's timer from here counts the Djinn bonus's colour cycle, kept
 // apart from the counts of the fall itself (0 to 36).

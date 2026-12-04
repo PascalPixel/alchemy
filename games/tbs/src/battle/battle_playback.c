@@ -50,11 +50,13 @@ Sint32 btPlaybackSchedulePhase(Sint32 ticks)
 
 // btPlaybackRun's waits, in BATTLE_PLAYBACK_STATE.phase beside the phases
 // playback_queue.h names.
-#define PLAY_MESSAGE               3 // waits for the message, then for the player
+// waits for the message, then for the player
+#define PLAY_MESSAGE               3
 #define PLAY_ADVANCE               5 // shows the arrow and waits for the player
 #define PLAY_HIT                   10 // flashes the unit that was hit
 #define PLAY_FELLED                11 // greys a fallen enemy and dissolves it
-#define PLAY_MESSAGE_ADD           13 // waits for the message, then goes straight on
+// waits for the message, then goes straight on
+#define PLAY_MESSAGE_ADD           13
 
 // PLAY_HIT's ticks: the unit white on ticks 1 and 5, its own colours again on 3
 // and 7.

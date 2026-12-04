@@ -254,7 +254,8 @@ const Sint16 LuckyDiceRowDepths[] = {147, 80, 15, -42, -95, -32767};
 #define DICE_TILES_PER_FACE          3
 #define DICE_ROLL_PER_TILE           1024
 #define DICE_ROLL_PER_FACE           (DICE_TILES_PER_FACE * DICE_ROLL_PER_TILE)
-#define DICE_ROLL_TURN               (DICE_FACE_COUNT * DICE_ROLL_PER_FACE) // six faces
+// six faces
+#define DICE_ROLL_TURN               (DICE_FACE_COUNT * DICE_ROLL_PER_FACE)
 
 // The board's picture begins with its 224 colours, the sprites' with all 256,
 // each before its tiles.

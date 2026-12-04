@@ -370,9 +370,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     }
 
     // 3. Calling an ally; Speed Surge is an enemy splitting in two. A Star
-    //    Magician calls one of
-    // its four balls, any other caller a Sea Fighter, and Regen Dance the next
-    // enemy waiting in the queue.
+    //    Magician calls one of its four balls, any other caller a Sea Fighter,
+    //    and Regen Dance the next enemy waiting in the queue.
     if (ability->effect == ABILITY_EFFECT_CALL_ALLY
         || ability->effect == ABILITY_EFFECT_CALL_HELP
         || ability->effect == ABILITY_EFFECT_CALL_REINFORCEMENT
@@ -539,8 +538,7 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     }
 
     // 5. Damage and healing; a downed target is skipped unless the ability
-    //    revives, and Shine's
-    // damage falls on its first target alone.
+    //    revives, and Shine's damage falls on its first target alone.
     if ((ability->effect != ABILITY_EFFECT_DAZZLE || slot == 0)
         && skipDamage == 0
         && (target->hp != 0
@@ -1054,8 +1052,7 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         battle->forceField = 0;
     }
     // 6. The added effect; each message after the first pushes the name again.
-    //    Shine's falls on the
-    // targets after its first.
+    //    Shine's falls on the targets after its first.
     btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
     if ((ability->effect != ABILITY_EFFECT_DAZZLE || slot != 0)
         && (gmBattleIsReviveEffectStub(ability->effect) != 0 || target->hp != 0

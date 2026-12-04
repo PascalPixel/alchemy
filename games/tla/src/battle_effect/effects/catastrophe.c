@@ -258,6 +258,12 @@
 // smoke sweep in from the right over the foes. Holding A or B shortens each
 // act.
 //
+// Structure:
+//   Setup - load red sky haze, demon sprites, and sword/seal textures
+//   Act 1 - demon breaks out of its chains and drives down its sword
+//   Act 2 - aerial view as the orb drops and bursts into shockwave rings
+//   Act 3 - battlefield pan as violet lightning and smoke sweep the foes
+//
 // Abilities: Catastrophe.
 void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
 {
@@ -491,6 +497,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     blit[0] = RamHeapSlots->ramCode;
+    // --- Act 1: demon breaks out of its chains and drives down its sword ---
     // Act one: the demon breaks out of its chains and drives down its sword.
     tick    = 0;
     while (tick != CATASTROPHE_ACT_ONE_TICKS)
@@ -1442,6 +1449,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
     state->fadeFrame       = 0;
     state->fadeStep        = 0;
+    // --- Act 2: aerial view, falling orb, and expanding shockwave rings ---
     // Act two: the land seen from the sky, where the orb falls and bursts.
     BgScrollWork[1].y      = BATTLE_BACKGROUND_SCROLL_Y;
     btBackgroundLoadStub(
@@ -1912,6 +1920,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         PARTICLE *bursts = CATASTROPHE_PARTICLES;
         PARTICLE *debris = &CATASTROPHE_PARTICLES[CATASTROPHE_BURSTS];
 
+        // --- Act 3: battlefield pan with violet lightning and smoke sweep ---
         // Act three: back on the battlefield, lightning and smoke sweep the
         // foes.
         bolts            = RamMapMetatileBuffer + CATASTROPHE_BOLT_PICTURES;

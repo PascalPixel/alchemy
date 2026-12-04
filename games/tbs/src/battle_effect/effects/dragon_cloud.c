@@ -3,8 +3,10 @@
 #include "../battle_effect_internal.h"
 
 #define DRAGON_CLOUD_TICKS               150
-#define DRAGON_CLOUD_STRIKE_TICK         83 // the flame strikes the first target
-#define DRAGON_CLOUD_TRAIL_WIDTH         24 // The trail picture's size, in pixels
+// the flame strikes the first target
+#define DRAGON_CLOUD_STRIKE_TICK         83
+// The trail picture's size, in pixels
+#define DRAGON_CLOUD_TRAIL_WIDTH         24
 #define DRAGON_CLOUD_TRAIL_HEIGHT        39
 
 // Bytes in each trail copy.

@@ -28,7 +28,8 @@
 #define SMALL_DOUBLE_UP_TILES     152 // "Double Up", for the rounds won
 #define FINAL_GAME_TILES          168 // "Final Game", in 16 by 16 metatiles
 #define GAME_TILES                (FINAL_GAME_TILES + 5 * SPRITE_TILES(16, 16))
-#define ORANGE_DIGIT_TILES        200 // 0 to 9, 16 by 32, the hi-lo game's number
+// 0 to 9, 16 by 32, the hi-lo game's number
+#define ORANGE_DIGIT_TILES        200
 #define TIMES_SIGN_TILES          280 // the times sign, then "or"
 #define OR_TILES                  (TIMES_SIGN_TILES + SPRITE_TILES(16, 16))
 #define DOUBLE_UP_TILES           292 // the large "Double Up" choice
@@ -115,7 +116,8 @@ typedef enum SUPER_DICE_RESULT
 #define SUPER_LUCKY_DICE_TRIPLE_PAYOUT   2
 #define SUPER_LUCKY_DICE_TWO_PAIR_PAYOUT 3
 #define SUPER_LUCKY_DICE_PERFECT_PAYOUT  8
-#define DICE_FINAL_GAME                  5 // the fifth hi-lo game, the "Final Game"
+// the fifth hi-lo game, the "Final Game"
+#define DICE_FINAL_GAME                  5
 
 // The totals four dice can throw, four ones to four sixes, and the one between
 // them that the hi-lo game's target is reset to.

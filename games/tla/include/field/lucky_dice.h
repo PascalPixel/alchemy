@@ -56,7 +56,8 @@ typedef struct DICE_STATE
 #define DICE_TILES_PER_FACE   3
 #define DICE_ROLL_PER_TILE    1024
 #define DICE_ROLL_PER_FACE    (DICE_TILES_PER_FACE * DICE_ROLL_PER_TILE)
-#define DICE_ROLL_TURN        (DICE_FACE_COUNT * DICE_ROLL_PER_FACE) // six faces
+// six faces
+#define DICE_ROLL_TURN        (DICE_FACE_COUNT * DICE_ROLL_PER_FACE)
 // A die's or a shadow's affine scale at DICE_NEAREST_DEPTH, in 256ths: drawn at
 // twice its size, and smaller the further past it.
 #define DICE_NEAREST_SCALE    128

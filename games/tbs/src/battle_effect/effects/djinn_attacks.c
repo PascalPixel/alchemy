@@ -38,7 +38,8 @@ typedef enum MERCURY_SHEET_PICTURE
 } MERCURY_SHEET_PICTURE;
 
 #define MERCURY_FLAMES                  5 // flames thrown
-#define MERCURY_MOTE_SLOTS              256 // slots of PARTICLES the motes may take
+// slots of PARTICLES the motes may take
+#define MERCURY_MOTE_SLOTS              256
 
 // In each summon what bursts throws its motes into its own slots of PARTICLES
 // (DJINN_ATTACKS_MOTES_PER_FLAME slots per flame); a mote falls, slows and

@@ -1215,6 +1215,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     Sint32               tick;
     DRAW_RECTANGLE       draw[2];
 
+    // --- Nested helpers: petal and mote pool management ---
     // The first petal slot with no life left, or -1.
     Sint32               FindFreePetal(void)
     {
@@ -1473,6 +1474,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     slInitMatrix();
 
+    // --- Main tick loop (0 to IRIS_END_TICK) ---
     for (;;)
     {
         motesMask = IRIS_MOTE_DRIFT_MASK;

@@ -196,6 +196,13 @@ typedef enum ASURA_CRESCENT_FADE_PICTURE
 // Gathers sparks around the caster, launches the Djinni and draws the impact on
 // the first target.
 //
+// Structure:
+//   Setup   - configure BG2 canvas/tiled mode and decode kind sprite sheets
+//   Phase 1 - gather sparks on caster and raise the Djinni overhead
+//   Phase 2 - position BG2 over target, run handoff kinds, pick duration
+//   Phase 3 - per-tick impact loop (wave sway, scatter sparks, mode dispatch)
+//   Phase 4 - clear canvas and hand off Meltdown to stat reduction
+//
 // Abilities: Bane; Smog; Mist; Fever; Flint; Scorch; Squall; Sap; Terra Strike;
 // Poison Cloud; Deadly Poison; Mortal Danger, Death Size; Bad Omen; Life
 // Nourish; Aqua Sock; Frost Bite; Life Leech; Psy Leech; Broil; Meltdown; Heat
@@ -433,6 +440,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         casterPos.x = casterPos.x / 2;
         slSoundPlayStub(SE_POWER_UP);
 
+        // --- Phase 1: gather sparks on caster ---
         // Phase 1, the gathering (CASTING_IMPACT_GATHER_TICKS).
         for (tick = 0; tick != CASTING_IMPACT_GATHER_TICKS; tick++)
         {
@@ -503,6 +511,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // FAKEMATCH(dead): position set again to the &djinniPos it holds.
         pos = &djinniPos;
 
+        // --- Phase 2: target placement, handoff kinds, and duration ---
         // Phase 2: place BG2 so the impact stands over the target.
         if (mode == CASTING_IMPACT_MORTAL_DANGER)
         {
@@ -752,6 +761,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             duration = 80;
         }
+        // --- Phase 3: per-tick impact loop (duration ticks) ---
         // Phase 3, the impact, for duration ticks.
         for (tick = 0; tick != duration; tick++)
         {
@@ -1748,6 +1758,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             EFFECT_END_TICK(state);
         }
     }
+    // --- Phase 4: Meltdown handoff and cleanup ---
     // Phase 4: Meltdown hands the cleared canvas to the stat reduction
     // (Impair).
     if (mode == CASTING_IMPACT_MELTDOWN)

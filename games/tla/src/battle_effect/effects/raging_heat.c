@@ -328,8 +328,10 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
 #define JUGGLE_RING_HIT_TICK     88 // it strikes; sparks burst
 #define JUGGLE_SPARKS_PER_TARGET 128
 #define JUGGLE_SPARK_COUNT       768
-#define JUGGLE_TILT              500 // The ring's tilt toward the viewer, beside its turn
-#define JUGGLE_FLAME_WIDTH       16 // SmallFlameSheet's four pictures of a flame
+// The ring's tilt toward the viewer, beside its turn
+#define JUGGLE_TILT              500
+// SmallFlameSheet's four pictures of a flame
+#define JUGGLE_FLAME_WIDTH       16
 #define JUGGLE_FLAME_HEIGHT      64
 
 // JuggleStyles[variant]: seven bytes for each strength.

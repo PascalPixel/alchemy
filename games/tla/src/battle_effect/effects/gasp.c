@@ -232,8 +232,13 @@
 // Counter, Mold and Meld, Shine, Lull, Counter-rush, Demon Eye, Emu and its
 // kind's four other abilities, Call Dullahan and Formina Sage, Beat Dance,
 // Element Swap, Cage, Clarion Cry and Psy Boost. GASP_MODE_UNUSED has no
-// caller. Each mode loads its own sprite sheets, then draws a canvas layer and
-// a model layer every tick for the mode's length.
+// caller.
+//
+// Structure:
+//   Setup    - decode per-mode sheets, set canvas blend, and pick tick length
+//   Canvas   - per-tick 2D canvas wave/mote/Djinni overlays
+//   Models   - per-tick 3D mesh/model rendering per GASP_MODE
+//   Teardown - release blitter/events and restore backdrop blend
 void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
@@ -537,6 +542,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     draw[0] = RamHeapSlots->ramCode;
 
+    // --- Main tick loop: canvas layer, then 3D model layer ---
     for (tick = 0; tick != ticks; tick++)
     {
         Sint32 angle;
@@ -544,6 +550,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32 x;
         Sint32 y;
 
+        // --- Canvas layer ---
         // The canvas layer.
         if (mode == GASP_MODE_GASP)
         {
@@ -868,6 +875,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         SMALL_DJINNI_HEIGHT);
         }
 
+        // --- 3D model layer ---
         // The model layer.
         slInitMatrix();
         ProjectionWork.centerY = 104;

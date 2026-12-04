@@ -1785,7 +1785,8 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 #define COATLICUE_WASH_COGS          3
 #define COATLICUE_WASH_BLUE          11
 
-#define COATLICUE_TICKS              602 // ticks of the summon after its opening
+// ticks of the summon after its opening
+#define COATLICUE_TICKS              602
 
 // Coatlicue: the battle gives way to deep blue, where two coils of scaled water
 // turn and a ring of light flashes. From tick 210 a cog of light rises; a white

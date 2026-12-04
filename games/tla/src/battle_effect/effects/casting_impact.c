@@ -310,6 +310,14 @@ typedef enum CASTING_IMPACT
 // Gathers sparks around the caster, launches the Djinni and draws the impact on
 // the first target.
 //
+// Structure:
+//   Setup   - configure BG2 canvas/tiled mode and decode/build kind textures
+//   Phase 1 - gather sparks on caster and raise the Djinni overhead
+//   Phase 2 - position BG2 over target, run handoff kinds, pick duration
+//   Phase 3 - per-tick impact loop (wave sway, scatter sparks, kind dispatch,
+//             camera/hit cues)
+//   Phase 4 - clear canvas and hand off stat-drop kinds to btEffectRunImpair
+//
 // Abilities: Bane; Smog; Mist; Fever; Flint; Scorch; Squall; Sap; Echo; Sour;
 // Chill; Gel; Steel; Fog; Wheeze; Blitz; Terra Strike; Poison Cloud; Poison
 // Death; Mortal Danger, Death Scythe; Bad Omen; Life Nourish; Aqua Sock; Frost
@@ -360,6 +368,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
     scrollPos       = 0;
     scrollSpeed     = 0;
 
+    // --- Setup: configure BG2 mode and decode or synthesize kind sheets ---
     if (kind == CASTING_IMPACT_MORTAL_DANGER
         || kind == CASTING_IMPACT_TERRA_STRIKE || kind == CASTING_IMPACT_ASURA
         || kind == CASTING_IMPACT_SARCOPHAGUS
@@ -805,6 +814,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         casterPos.x = casterPos.x / 2;
         slSoundPlayStub(SE_POWER_UP);
 
+        // --- Phase 1: gather sparks on caster and show Djinni overhead ---
         // Phase 1: sparks close in on the caster; for the Djinn's kinds their
         // Djinni shows above it once the first sparks arrive.
         for (frame = 0; frame != CASTING_IMPACT_GATHER_TICKS; frame++)
@@ -874,6 +884,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             EFFECT_PRESENT_CANVAS(state);
         }
 
+        // --- Phase 2: target placement, handoff kinds, and duration ---
         // Phase 2: place BG2 so the impact stands over the target.
         if (kind == CASTING_IMPACT_MORTAL_DANGER)
         {
@@ -1243,6 +1254,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         else
             duration = 80;
 
+        // --- Phase 3: per-tick impact loop (duration ticks) ---
         // Phase 3: the impact, for duration ticks.
         for (frame = 0; frame != duration; frame++)
         {
@@ -1581,6 +1593,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 }
             }
 
+            // --- Phase 3b: per-kind impact animation dispatch ---
             // The impact's own effect.
             if (kind == CASTING_IMPACT_SAP
                 || kind == CASTING_IMPACT_LIFE_NOURISH
@@ -3931,6 +3944,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             EFFECT_END_TICK(state);
         }
 
+        // --- Phase 4: stat-reduction handoff and cleanup ---
         // Phase 4: the impacts that lower a stat clear the canvas and hand over
         // to its effect, as the unused ones do.
         if (kind == CASTING_IMPACT_MELTDOWN || kind == CASTING_IMPACT_HEAT_SMASH

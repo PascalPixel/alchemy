@@ -47,7 +47,8 @@ void btEffectRunThornyGrave(BATTLE_EFFECT_PARM *args)
     btEffectRunGatheringLights(args, GATHERING_SPIRITS_THORNY_GRAVE);
 }
 
-#define GATHERING_SPIRITS_SLOTS          128 // particles reserved for each target
+// particles reserved for each target
+#define GATHERING_SPIRITS_SLOTS          128
 // The targets' turns, this many ticks apart: each is struck by its spirits from
 // GATHERING_SPIRITS_HIT_TICK.
 #define GATHERING_SPIRITS_TARGET_TICKS   20

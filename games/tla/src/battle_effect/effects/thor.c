@@ -4,7 +4,8 @@
 
 #define THOR_OPENING_TICKS 170 // ticks of the ring, triangle and beam
 #define THOR_STORM_TICKS   128 // ticks of the pillar, Thor and his bolts
-#define THOR_BEAM_TICK     151 // The opening's beam of light, and the storm's bolts
+// The opening's beam of light, and the storm's bolts
+#define THOR_BEAM_TICK     151
 #define THOR_BOLTS_TICK    80
 
 // The sparks, from the first word after the glint pictures that draw the
@@ -40,7 +41,8 @@
 // which its ring darkens through once the beam has fallen.
 #define THOR_DIMMED_MOTES               10000
 
-#define THOR_SPRITES                    9 // Thor's sprites, in SUMMON_FORMATION_THOR
+// Thor's sprites, in SUMMON_FORMATION_THOR
+#define THOR_SPRITES                    9
 
 // The canvas point a projected (0, 0) is drawn at; the canvas is shown at twice
 // its width, so a projected x is halved first.

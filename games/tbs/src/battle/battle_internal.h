@@ -107,7 +107,8 @@
 #define ACTOR_SPRITE_GROUP_SIZE      4
 
 // btActionRunBuild's results besides 0, which stages the action.
-#define ACTION_REPORTED              -1 // the action failed and its message is shown
+// the action failed and its message is shown
+#define ACTION_REPORTED              -1
 #define ACTION_NOTHING_TO_SHOW       -2 // nothing to stage or show
 
 // btStagingRunFullScreen's mode: a summon hides its user too.

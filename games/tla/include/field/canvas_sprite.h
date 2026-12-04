@@ -16,8 +16,10 @@
 #define CANVAS_SPRITE_BYTES                  4096
 
 // How the sprite is drawn.
-#define CANVAS_SPRITE_16_COLORS              1 // rebuilt each tick, in OBJ palette 14
-#define CANVAS_SPRITE_256_COLORS             2 // rebuilt each tick, in 256 colours
+// rebuilt each tick, in OBJ palette 14
+#define CANVAS_SPRITE_16_COLORS              1
+// rebuilt each tick, in 256 colours
+#define CANVAS_SPRITE_256_COLORS             2
 #define CANVAS_SPRITE_KEPT                   3 // drawn as the effect left it
 
 // The OBJ palette a 16-colour canvas is drawn in. The effects that draw in 256

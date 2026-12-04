@@ -27,9 +27,12 @@
 #include "scene/shrine_of_the_sea_god.h"
 #include "text/msg_ids.h"
 
-#define FLAG_CROSSROADS_PILLAR_MOVED     0x84c // Move pushed the crossroads' pillar
-#define FLAG_RIKI_GAVE_UP                0x872 // Riki missed with the rope, went off
-#define FLAG_DJINNI_FLED_EAST            0x874 // the Djinni ran east in the crossroads
+// Move pushed the crossroads' pillar
+#define FLAG_CROSSROADS_PILLAR_MOVED     0x84c
+// Riki missed with the rope, went off
+#define FLAG_RIKI_GAVE_UP                0x872
+// the Djinni ran east in the crossroads
+#define FLAG_DJINNI_FLED_EAST            0x874
 #define FLAG_DJINNI_FLED_SOUTH           0x875 // and ran on, out of it
 #define FLAG_DJINNI_RAN_PAST             0x876 // its footprints are gone
 #define FLAG_DJINNI_BY_LEDGE             0x877 // it waits by the ledge

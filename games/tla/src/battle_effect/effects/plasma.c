@@ -21,7 +21,8 @@
 // Each Plasma variant's pair in PlasmaSparks: the sparks per pillar and the
 // ticks of shake.
 #define PLASMA_SPARKS                 0 // sparks each lightning pillar throws
-#define PLASMA_SHAKE_TICKS            1 // ticks the screen shakes at each strike
+// ticks the screen shakes at each strike
+#define PLASMA_SHAKE_TICKS            1
 
 // Pillars of lightning strike one after another, each with a flash, throwing
 // sparks up from the ground and knocking the targets back.

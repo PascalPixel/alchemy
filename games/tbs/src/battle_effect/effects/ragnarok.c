@@ -19,7 +19,8 @@
 
 // Columns and particles.
 #define RAGNAROK_COLUMNS           2 // columns that strike
-#define RAGNAROK_SEEDED            3 // columns given particles; the third is unused
+// columns given particles; the third is unused
+#define RAGNAROK_SEEDED            3
 #define RAGNAROK_FLASHES           16  // flashes kept per column
 #define RAGNAROK_RING              12  // of which drawn as the ring
 #define RAGNAROK_SPARKS            340 // sparks kept per column

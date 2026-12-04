@@ -73,7 +73,8 @@
 #    define CHANGE_CHARACTER_HELP_X                                            \
         16                           // item/Psynergy L R: Change Char
                                      // (MsgChangeCharacterHelp)
-#    define SWITCH_HELP_X         64 // the Status menu's help for switching members
+// the Status menu's help for switching members
+#    define SWITCH_HELP_X         64
 #    define STATUS_LIST_PAGE_ROWS 6 // the Status menu's Psynergy names a page
 #    define STATUS_MEMBER_FIGURE_COUNT                                         \
         4                           // figures lowered before the chosen

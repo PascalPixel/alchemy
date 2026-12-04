@@ -51,7 +51,8 @@
 // its ring darkens through them once the beam has fallen.
 #define THOR_DIMMED_MOTES               10000
 
-#define THOR_SPRITES                    9 // Thor's sprites, in SUMMON_FORMATION_THOR
+// Thor's sprites, in SUMMON_FORMATION_THOR
+#define THOR_SPRITES                    9
 
 // The canvas point a projected (0, 0) is drawn at; the canvas is shown at twice
 // its width, so a projected x is halved first.

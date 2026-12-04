@@ -295,7 +295,8 @@ void btEffectRunTumblingQuads(BATTLE_EFFECT_PARM *args, Sint32 mode)
 #define ZAGAN_GALLOP_PICTURES 12
 #define ZAGAN_SWING_PICTURES  24
 
-#define ZAGAN_TICKS           200 // ticks of the gallop, the swing and the rings
+// ticks of the gallop, the swing and the rings
+#define ZAGAN_TICKS           200
 // The tick Zagan's axe falls: the screen flashes white the tick before, and the
 // targets are struck four times, ZAGAN_STRIKE_INTERVAL ticks apart.
 #define ZAGAN_BLOW_TICK       157

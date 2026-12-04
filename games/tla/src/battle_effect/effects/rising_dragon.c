@@ -395,7 +395,8 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
 }
 
 #define FIGURE_TICKS               108
-#define FIGURE_SPARK_BURST_TICK    30 // The burst at its hand flashes the screen
+// The burst at its hand flashes the screen
+#define FIGURE_SPARK_BURST_TICK    30
 #define FIGURE_HIT_TICK            80 // the blow, which starts the result phase
 
 // The parts of the figure in HeartbreakSheet, decoded into the map cell buffer

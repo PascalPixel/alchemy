@@ -11,14 +11,18 @@
 
 // The two kinds of target strike (TargetStrikeStyles).
 #define STRIKE_KIND_SLASH      0 // sideways slashes
-#define STRIKE_KIND_BITE       1 // rows of fangs above and below that close on it
+// rows of fangs above and below that close on it
+#define STRIKE_KIND_BITE       1
 
 // A target strike style's extras, the bits of its TARGET_STRIKE_FLAGS.
-#define STRIKE_SMOKE           0x01 // each hit raises smoke puffs from the target's feet
-#define STRIKE_ABSORB          0x02 // motes fly out of the target and back into the user
+// each hit raises smoke puffs from the target's feet
+#define STRIKE_SMOKE           0x01
+// motes fly out of the target and back into the user
+#define STRIKE_ABSORB          0x02
 #define STRIKE_GLINTS          0x04 // glints sparkle around the target
 #define STRIKE_SPARKS          0x08 // each hit scatters sparks
-#define STRIKE_HEAVY           0x10 // one heavy hit: a big shake and the target recoils
+// one heavy hit: a big shake and the target recoils
+#define STRIKE_HEAVY           0x10
 
 // The palettes a target strike's background takes (TARGET_STRIKE_COLOR).
 #define STRIKE_COLOR_BLUE      0 // BlueBeamSheet's

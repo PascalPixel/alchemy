@@ -599,7 +599,8 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
 }
 
 #define CURSE_CANDLE_TICKS   72 // how long each target's candle burns
-#define CURSE_STAGGER        16 // The ticks between one target's candle and the next's
+// The ticks between one target's candle and the next's
+#define CURSE_STAGGER        16
 
 // FlameColumnSheet: the flame's nine pictures, then the candle.
 #define CURSE_FLAME_WIDTH    16

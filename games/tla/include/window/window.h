@@ -1153,7 +1153,8 @@ void               mnPartyStatusOpenAndWait(void);
 #define ICON_BASE            1 // the base under the icon
 #define ICON_COUNT_ABOVE_ONE 2 // the count, unless it is 1
 #define ICON_COUNT           4 // the count, always
-#define ICON_BROKEN          8 // mark 1, the cross, on an item with INVENTORY_BROKEN
+// mark 1, the cross, on an item with INVENTORY_BROKEN
+#define ICON_BROKEN          8
 #define ICON_EQUIPPED                                                          \
     16                         // mark 0, the equip mark, on an item with
                                // INVENTORY_EQUIPPED

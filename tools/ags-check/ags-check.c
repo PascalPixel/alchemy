@@ -91,11 +91,10 @@ static const char *const INCLUDES[] = {
     "src/system/stub.inc",
     // The import list the build cuts down for each overlay.
     "src/system/overlay/imports.inc",
-    // The queue steps the two move-to-front decoders share.
-    "src/system/move_to_front.inc",
-    // The bit-command decoder of the battle backgrounds and the credits
-    // pictures.
-    "src/battle/background_decode.inc",
+    // The queue steps the two move-to-front decoders share across both games.
+    "engine/move_to_front.inc",
+    // The bit-command decoder of the battle backgrounds and credits pictures.
+    "engine/background_decode.inc",
     // The damped-gravity routines shared by the field and battle-effect banks.
     "src/field/advance_with_gravity.inc",
     // The 4bpp tile expander shared by expand_masked.s and expand_opaque.s.

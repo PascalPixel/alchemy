@@ -151,7 +151,7 @@ SECTIONS
     MapScenePoints = MapScene + 8;
     .rom_start :
     {
-        "*/games/tla/src/system/rom_start.o"(.text)
+        "*/games/common/engine/rom_start.o"(.text)
         "*/games/tla/src/system/sl_header.o"(.rodata)
         "*/games/tla/src/system/stubs.o"(.text)
         "*/games/tla/src/system/crt0.o"(.text)
@@ -703,7 +703,7 @@ SECTIONS
         "*/games/tla/src/battle_effect/battle_effect_render.o"(.text)
         "*/games/tla/src/battle_effect/battle_effect_constants.o"(.rodata)
         "*/games/tla/src/battle_effect/blitter_fragments.o"(.text)
-        "*/games/tla/src/battle_effect/blitter_color_fragments.o"(.text)
+        "*/games/common/engine/blitter_color_fragments.o"(.text)
         "*/games/tla/src/battle_effect/blitter_template.o"(.text)
         "*/games/tla/src/battle_effect/blitter_operands.o"(.rodata)
         "*/games/tla/src/battle_effect/battle_effect_table.o"(.rodata)

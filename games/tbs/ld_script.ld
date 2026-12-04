@@ -137,7 +137,7 @@ SECTIONS
     CreditsScrollObjects = FlashNumRemainingBytes;
     .rom_start :
     {
-        "*/games/tbs/src/system/rom_start.o"(.text)
+        "*/games/common/engine/rom_start.o"(.text)
         "*/games/tbs/src/system/sl_header.o"(.rodata)
         "*/games/tbs/src/system/stubs.o"(.text)
         "*/games/tbs/src/system/crt0.o"(.text)
@@ -578,7 +578,7 @@ SECTIONS
         "*/games/tbs/src/battle_effect/blitter_fragments.o"(.text)
         "*/games/tbs/src/battle_effect/blitter_template.o"(.text)
         "*/games/tbs/src/battle_effect/battle_effect_table.o"(.data)
-        "*/games/tbs/src/battle_effect/blitter_color_fragments.o"(.text)
+        "*/games/common/engine/blitter_color_fragments.o"(.text)
         "*/games/tbs/src/battle_effect/blitter_operands.o"(.data)
         BANK_START(CREDITS_BANK_START);
         "*/games/tbs/src/menu/credits_stubs.o"(.text)

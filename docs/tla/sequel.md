@@ -18,6 +18,8 @@ confined to what the retail ROMs contain, without speculation.
 | Subsystem                     | _The Broken Seal_ (`tbs`)                   | _The Lost Age_ (`tla`)                                                                                       |
 | ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **ROM size**                  | 8 MB (`0x08000000–0x08800000`)              | 16 MB (`0x08000000–0x09000000`)                                                                              |
+| **Compiler & ABI**            | `-O2 -mthumb -mthumb-interwork`             | `-O2`/`-Os -mthumb -mtune=gba` (no `-mthumb-interwork`; explicit ARM veneers & `bl_via`)                     |
+| **IWRAM layout**              | `.iwram_resident` at `0x03000000` (5,120 B) | `iwram_slots` at `0x03000000`, `.iwram_resident` at `0x03000100` (4,096 B)                                   |
 | **Main-image modules**        | 14 fixed-address modules                    | 15 modules (adds Super Lucky Dice)                                                                           |
 | **Resource directory**        | 1,000 rows                                  | 2,048 rows                                                                                                   |
 | **Scenes / Overlays / Areas** | 201 scenes / 96 overlays / 71 areas         | 325 scenes / 114 overlays / 97 areas                                                                         |
@@ -67,12 +69,12 @@ build of _The Broken Seal_ rather than the later international builds:
   [TLA `character_table.c`](../../games/tla/src/game/character_table.c)).
 - **Unused battle effects activated in TLA:** TBS's effect table contains an
   unreferenced leap-and-sparks handler (`btEffectRunUnusedSevereBlowLeap` in
-  [`battle_effect_thrash.c`](../../games/tbs/src/battle_effect/battle_effect_thrash.c)),
+  [`effects/thrash.c`](../../games/tbs/src/battle_effect/effects/thrash.c)),
   while TBS's Severe Blow plays a generic casting impact. In TLA, that leap _is_
   Severe Blow
-  ([TLA `battle_effect_thrash.c`](../../games/tla/src/battle_effect/battle_effect_thrash.c)).
+  ([TLA `effects/thrash.c`](../../games/tla/src/battle_effect/effects/thrash.c)).
   Likewise, TBS's
-  [`battle_effect_casting_impact.c`](../../games/tbs/src/battle_effect/battle_effect_casting_impact.c)
+  [`effects/casting_impact.c`](../../games/tbs/src/battle_effect/effects/casting_impact.c)
   checks for an impact kind nothing in TBS requests, which TLA abilities later
   use.
 
@@ -81,8 +83,8 @@ build of _The Broken Seal_ rather than the later international builds:
 - **Shared unused battle effect:** Neither game assigns
   `btEffectRunUnusedTriangleStrike` (Bind's animation without its Djinni,
   finishing with a charge at the first target) to any ability
-  ([TLA `battle_effect_bind.c`](../../games/tla/src/battle_effect/battle_effect_bind.c),
-  [TBS `battle_effect_bind.c`](../../games/tbs/src/battle_effect/battle_effect_bind.c)).
+  ([TLA `effects/bind.c`](../../games/tla/src/battle_effect/effects/bind.c),
+  [TBS `effects/bind.c`](../../games/tbs/src/battle_effect/effects/bind.c)).
 - **Identical untouched stack buffers:** Three functions allocate identical
   unused stack arrays in both ROMs: `btLinkBattleSyncTurn` (20 bytes),
   `fdLuckyDiceRun` (32 bytes), and `fdPsynergyMove` when cast with no target (12
@@ -114,9 +116,40 @@ build of _The Broken Seal_ rather than the later international builds:
   tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10` (bumping
   `fdActorUpdateAllOnField` to `+11`), and services field step and push requests
   before random battles.
-- **Non-standard compiler indirect calls:** TBS called `slMulFX` through an
-  `ip`-return helper macro to preserve `lr`. TLA's compiler emits inline 4-byte
-  indirect calls (`mov lr, rN` plus the second half of `bl`, which no released
-  GCC produces). This allows Thumb routines such as `slMatrixBuildLookAt` to
-  hold the addresses of multiply, divide, and dot product in high registers
-  `r11`, `r9`, and `r10` by name.
+- **Dropping `-mthumb-interwork` and dual-mode ARM veneers:** TBS compiles all
+  game C with `-mthumb-interwork`, paying a `bx` epilogue or linker veneer on
+  cross-mode calls. TLA drops `-mthumb-interwork` (`-mtune=gba`) and instead
+  bridges Thumb and ARM explicitly via macros in
+  [`stub.inc`](../../games/tla/src/system/stub.inc): `arm_entry` (`bx pc` +
+  padding), `arm_entry_fallthrough` (the dual-mode word `0x02004778`, decoded as
+  Thumb `bx pc` from Thumb callers and harmless `andeq r4, r0, #120, 14` when
+  ARM falls through), `bl_via` (inline 4-byte indirect `mov lr, rN` + `0xf800`),
+  and `dma_stack_call` (DMA3-copying a PIC kernel onto the stack before
+  calling it). This also lets Thumb routines such as `slMatrixBuildLookAt` hold
+  the addresses of multiply, divide, and dot product in high registers `r11`,
+  `r9`, and `r10`.
+- **IWRAM reorganisation for fixed `RamHeapSlots`:** TBS places
+  `.iwram_resident` directly at `0x03000000` (5,120 bytes copied in
+  [`sl_frame.c`](../../games/tbs/src/system/sl_frame.c)) and keeps `HeapSlots`
+  as a linked array in `iwram`. TLA reserves the first 256 bytes of IWRAM
+  (`iwram_slots` at `0x03000000–0x030000ff`) for `RamHeapSlots` and shifts
+  `.iwram_resident` up to `0x03000100` (4,096 bytes copied in
+  [`sl_frame.c`](../../games/tla/src/system/sl_frame.c)), turning every
+  subsystem pointer lookup into a fixed-base struct dereference.
+- **Software 3D renderer and expanded data tables:** For TLA's 13 multi-element
+  summons and new battle effects, Camelot added an IWRAM-backed 3D polygon
+  rasteriser ([`render_kernels.s`](../../games/tla/src/battle_effect/render_kernels.s),
+  [`render_fill_mesh_kernels.s`](../../games/tla/src/battle_effect/render_fill_mesh_kernels.s)).
+  On the field side, TLA adds a fourth metatile plane (`grid_shape.tsv`),
+  splits scene treasure definitions into
+  [`scene_items.s`](../../games/tla/src/field/scene_items.s) anchored to map
+  `points.tsv`, standardises 12 windows across all editions, and expands the
+  international text decoder for grammatical articles and plurals.
+- **What stayed 100% shared (`games/common/`):** Outside the GBA SDK Flash and
+  MusicPlayer2000 libraries (`games/common/sdk/`), only a handful of low-level
+  primitives stayed byte-for-byte identical across both cartridges and live in
+  [`games/common/`](../../games/common/README.md) (`stddef.h`, `features.h`,
+  `static_assert.h`, `engine/rom_start.c`, `engine/move_to_front.inc`,
+  `engine/background_decode.inc`, and `engine/blitter_color_fragments.s`). All
+  diverging Camelot game code remains in separate `games/tbs/` and `games/tla/`
+  trees with no `#ifdef GAME_TBS` merging.

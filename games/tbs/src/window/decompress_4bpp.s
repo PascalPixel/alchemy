@@ -3,7 +3,7 @@
 @
 @ Why assembly: line 28, rrx ip, ip: GCC 2.95.2 never prints rrx.
 .syntax unified
-	.include "games/tbs/src/system/move_to_front.inc"
+	.include "games/common/engine/move_to_front.inc"
 .text
 	.arm
 

@@ -255,9 +255,9 @@ SOUND_C := $(addprefix games/common/sdk/sound/,sound.c tables.c driver.c) \
            games/tla/src/sound/sdk/player_work_copy.c \
            games/tla/src/sound/sdk/midi_key_to_freq_work_copy.c
 FLASH_C := $(addprefix games/common/sdk/flash/,flash.c sst.c atmel.c program_flash_sector.c)
-ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
+ARM_C   := games/common/engine/rom_start.c games/tbs/src/window/glyph_arm.c games/tbs/src/window/window_spans.c \
            games/tbs/src/field/actor_update_arm.c games/tbs/src/field/world_map_lines.c \
-           games/tla/src/system/rom_start.c games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
+           games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
            games/tla/src/field/grid_outline.c games/tla/src/field/world_map_lines.c \
            games/tla/src/system/sl_mul_arm.c
 
@@ -273,11 +273,11 @@ OVERLAY_STREAM := games/$(GAME)/src/system/overlay/overlays.list
 OVERLAY_LD := games/$(GAME)/src/system/overlay/overlay.ld
 OVERLAY_NAMES := $(shell sed -n 's/^\#\(el\)*if defined(OVERLAY_\([A-Za-z0-9]*\))$$/\2/p' $(OVERLAY_LD))
 ifdef MODERN
-LD_CPP := $(MODERN_CC) -E -P -x assembler-with-cpp -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 -DMODERN=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
+LD_CPP := $(MODERN_CC) -E -P -x assembler-with-cpp -nostdinc -Igames/$(GAME)/include -Igames/common -D$(DEFINE)=1 -DMODERN=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
 else
-LD_CPP := $(CPP) -P -lang-asm -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
+LD_CPP := $(CPP) -P -lang-asm -nostdinc -Igames/$(GAME)/include -Igames/common -D$(DEFINE)=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
 endif
-LD_HEADERS := $(addprefix games/$(GAME)/include/,config.h edition.h features.h fixes.h)
+LD_HEADERS := $(addprefix games/$(GAME)/include/,config.h edition.h fixes.h) games/common/features.h
 LD_SCRIPT := $(BUILD)/ld/main.ld
 LD_NO_WARN_RWX := $(shell $(LD) --help 2>/dev/null | grep -q -- --no-warn-rwx-segments && echo --no-warn-rwx-segments)
 LDFLAGS := --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(LD_SCRIPT)
@@ -444,7 +444,7 @@ modern-gcc:
 	  test "$$($(MODERN_CC) -dumpfullversion 2>/dev/null)" = "$(MODERN_GCC_VERSION)" || \
 	  { echo "make modern: $(MODERN_CC) is not GCC $(MODERN_GCC_VERSION)"; exit 1; }
 
-ROM_START_C := games/$(GAME)/src/system/rom_start.c
+ROM_START_C := games/common/engine/rom_start.c
 INTERWORK_C := $(filter-out $(ROM_START_C),$(ARM_C)) $(SOUND_C) $(FLASH_C)
 
 $(BUILD)/obj/%.o: %.c | modern-gcc

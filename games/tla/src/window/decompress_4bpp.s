@@ -2,7 +2,7 @@
 @ arm_entry's bx pc (stub.inc).
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
-	.include "games/tla/src/system/move_to_front.inc"
+	.include "games/common/engine/move_to_front.inc"
 
 .macro next_bit
 	lsrs	ip, ip, #1

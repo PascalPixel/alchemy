@@ -25,7 +25,7 @@
 @ of it, entered only through that table.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
-	.include "games/tla/src/battle/background_decode.inc"
+	.include "games/common/engine/background_decode.inc"
 
 .macro vector_inner_product name
 	.arm

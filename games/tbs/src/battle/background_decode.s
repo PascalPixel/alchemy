@@ -10,7 +10,7 @@
 @ .Lset_pixel, are part of it, entered only through that table; the long-delta pair also reads fp
 @ (and ip, fp, r3, lsr #3, background_decode.inc:53), a fixed register GCC 2.95.2 never allocates.
 .syntax unified
-	.include "games/tbs/src/battle/background_decode.inc"
+	.include "games/common/engine/background_decode.inc"
 .text
 	.arm
 

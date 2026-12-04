@@ -11,7 +11,7 @@
 @ only through that table.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
-	.include "games/tla/src/battle/background_decode.inc"
+	.include "games/common/engine/background_decode.inc"
 
 	arm_entry btModelDecodeCode
 	bit_decoder 32, 0x800, 0x60606060

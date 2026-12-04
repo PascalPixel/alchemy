@@ -15,7 +15,7 @@
 @ Why slResourcePatchThumbBranch is assembly:
 @ Line 486, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
 	.include "games/tla/src/system/stub.inc"
-	.include "games/tla/src/system/move_to_front.inc"
+	.include "games/common/engine/move_to_front.inc"
 
 	.section .text,"ax",%progbits
 	arm_entry slDecompressTaggedLZArmCode, slDecompressTaggedLZArm

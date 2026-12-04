@@ -4,6 +4,7 @@
 // The encounter zones.
 
 #include "types.h"
+#include "static_assert.h"
 
 // The number of formations an encounter zone can hold.
 enum
@@ -28,5 +29,9 @@ typedef struct ENCOUNTER_ZONE
     Uint8  weights[ENCOUNTER_GROUP_COUNT];    // Each formation's relative
                                               // chance.
 } ENCOUNTER_ZONE;
+
+STATIC_ASSERT(sizeof(ENCOUNTER_ZONE) == 28);
+STATIC_ASSERT(offsetof(ENCOUNTER_ZONE, formations) == 4);
+STATIC_ASSERT(offsetof(ENCOUNTER_ZONE, weights) == 20);
 
 #endif

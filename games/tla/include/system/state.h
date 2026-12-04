@@ -236,11 +236,13 @@ typedef struct MAIN_ROUTINE_STATE
     Uint8  unusedAfterStartStamp[4];
 } MAIN_ROUTINE_STATE;
 
+STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, summonMask) == 12);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, coins) == 16);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, next) == 480);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, leaderActorId) == 532);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, battleType) == 587);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, ownerOverride) == 630);
+STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, teleportEntrance) == 704);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, linkTallies) == 708);
 STATIC_ASSERT(sizeof(MAIN_ROUTINE_STATE) == 736);
 
@@ -263,6 +265,8 @@ typedef struct WORLD_MAP_MARKER
     Uint16 palette     : 4;
     Uint8  unusedAfterPalette[2]; // No code names it.
 } WORLD_MAP_MARKER;
+
+STATIC_ASSERT(sizeof(WORLD_MAP_MARKER) == 12);
 
 // WorldMapStateWork, the map screen's state while it is open: its resources,
 // the cursor and the marker sprites.
@@ -307,9 +311,15 @@ typedef struct WORLD_MAP_STATE
 } WORLD_MAP_STATE;
 
 STATIC_ASSERT(offsetof(WORLD_MAP_STATE, window) == 28);
+STATIC_ASSERT(offsetof(WORLD_MAP_STATE, markers[128]) == 1568);
 STATIC_ASSERT(offsetof(WORLD_MAP_STATE, cursor) == 1580);
+STATIC_ASSERT(offsetof(WORLD_MAP_STATE, scrollX) == 1584);
+STATIC_ASSERT(offsetof(WORLD_MAP_STATE, scrollZ) == 1588);
+STATIC_ASSERT(offsetof(WORLD_MAP_STATE, centered) == 1600);
 STATIC_ASSERT(offsetof(WORLD_MAP_STATE, mode) == 1602);
+STATIC_ASSERT(offsetof(WORLD_MAP_STATE, searchX) == 1604);
 STATIC_ASSERT(offsetof(WORLD_MAP_STATE, searchZ) == 1608);
+STATIC_ASSERT(sizeof(WORLD_MAP_STATE) == 1612);
 
 // MainRoutineStateWork.mapScreenFlag under a label of its own, MapScreenChoice:
 // the destination last chosen on the map screen. Written through the member,

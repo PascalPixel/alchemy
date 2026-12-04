@@ -24,12 +24,17 @@ typedef struct ICON_ATTR
     Uint16 affineParam; // OAM's fourth halfword, the affine parameter slot
 } ICON_ATTR;
 
+STATIC_ASSERT(sizeof(ICON_ATTR) == 8);
+
 // An icon's sprite: its link in the sprite list and its OAM attributes.
 typedef struct ICON_SPR
 {
     Uint32    link;
     ICON_ATTR attribute;
 } ICON_SPR;
+
+STATIC_ASSERT(sizeof(ICON_SPR) == 12);
+STATIC_ASSERT(offsetof(ICON_SPR, attribute) == 4);
 
 struct WINDOW;
 
@@ -66,6 +71,8 @@ typedef struct OAM_DATA
     Uint16 high;
 } OAM_DATA;
 
+STATIC_ASSERT(sizeof(OAM_DATA) == 8);
+
 // A sprite as the depth queue takes it: slOAMAddSpriteAtDepth writes the link
 // to the next sprite queued at the same depth, and the OAM attributes follow.
 typedef struct QUEUED_SPR
@@ -73,6 +80,9 @@ typedef struct QUEUED_SPR
     struct QUEUED_SPR *next; // the next sprite queued at its depth
     OAM_DATA           oam;
 } QUEUED_SPR;
+
+STATIC_ASSERT(sizeof(QUEUED_SPR) == 12);
+STATIC_ASSERT(offsetof(QUEUED_SPR, oam) == 4);
 
 // A window sprite: a sprite in a window's sprite list (a character, an icon or
 // a portrait), with its VRAM cache slot and OAM attributes.

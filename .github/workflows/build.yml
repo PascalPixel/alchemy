@@ -20,5 +20,11 @@ jobs:
         working-directory: alchemy
       - run: make test
         working-directory: alchemy
+      - run: make test-headers
+        working-directory: alchemy
+      - run: make test-objects
+        working-directory: alchemy
       - run: make -j"$(nproc)" modern
+        working-directory: alchemy
+      - run: make MODERN=1 test-objects
         working-directory: alchemy

@@ -152,6 +152,10 @@ typedef struct MAP_METATILE
     Uint8  attributeB;
 } MAP_METATILE;
 
+STATIC_ASSERT(sizeof(MAP_METATILE) == 4);
+STATIC_ASSERT(offsetof(MAP_METATILE, collisionCode) == 2);
+STATIC_ASSERT(offsetof(MAP_METATILE, attributeB) == 3);
+
 // A MAP_METATILE read as one word, as code that ORs bits into a metatile writes
 // it: its collision code (the metatile behavior), the attribute bits above it
 // and the flags of its metatile tiles.
@@ -172,6 +176,10 @@ typedef struct MAP_RESOURCES
     Uint16 tiles[3];       // for char blocks 1, 2 and 3
     Uint16 animationTiles; // into MapGridAnimationTiles
 } MAP_RESOURCES;
+
+STATIC_ASSERT(sizeof(MAP_RESOURCES) == 12);
+STATIC_ASSERT(offsetof(MAP_RESOURCES, tiles) == 4);
+STATIC_ASSERT(offsetof(MAP_RESOURCES, animationTiles) == 10);
 
 // Every layout's resources, by map number (map/resources.s).
 extern const MAP_RESOURCES MapsWork[];
@@ -254,6 +262,8 @@ typedef struct MAP_STATE
     Sint16             zoomStep;
 } MAP_STATE;
 
+STATIC_ASSERT(sizeof(MAP_STATE) == 2416);
+
 // The map's view position (MAP_STATE.view): its left and its top, x then z, in
 // 16.16 fixed-point pixels.
 static inline FIXED *fdMapStateView(MAP_STATE *map)
@@ -302,6 +312,12 @@ typedef struct MAP_VIEW_STATE
     Uint8   picturePending;
     Sint8   area;
 } MAP_VIEW_STATE;
+
+STATIC_ASSERT(sizeof(MAP_VIEW_STATE) == 2420);
+STATIC_ASSERT(offsetof(MAP_VIEW_STATE, dispcnt)
+              == offsetof(MAP_STATE, dispcnt));
+STATIC_ASSERT(offsetof(MAP_VIEW_STATE, animationActive)
+              == offsetof(MAP_STATE, animationActive));
 
 // A position on the world map, as its walkability check reads it.
 typedef struct WORLD_POS

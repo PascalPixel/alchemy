@@ -198,11 +198,16 @@ typedef struct OAM_WORDS
     volatile Uint32 attr2;  // attr2 | affine value << 16
 } OAM_WORDS;
 
+STATIC_ASSERT(sizeof(OAM_WORDS) == 8);
+STATIC_ASSERT(offsetof(OAM_WORDS, attr2) == 4);
+
 // A background's hardware scroll offsets.
 typedef struct BG_SCROLL
 {
     Uint16 x, y; // pixels
 } BG_SCROLL;
+
+STATIC_ASSERT(sizeof(BG_SCROLL) == 4);
 
 // The sprite_metadata group. Animation metadata and its lookup by resource. An
 // animation's metadata: the sprite's size, scale and offsets, how its pictures

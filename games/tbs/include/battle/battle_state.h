@@ -89,6 +89,8 @@ typedef struct BATTLE_PLAYBACK_STATE
                                          // enemies felled in action
 } BATTLE_PLAYBACK_STATE;
 
+STATIC_ASSERT(sizeof(BATTLE_PLAYBACK_STATE) == 368);
+
 // The most actions a turn's queue holds.
 enum
 {

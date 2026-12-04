@@ -150,6 +150,7 @@ STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, sprites) == 30684);
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, actorTimers) == 30940);
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, transferPending) == 30952);
 STATIC_ASSERT(offsetof(BATTLE_EFFECT_STATE, args) == 30960);
+STATIC_ASSERT(sizeof(BATTLE_EFFECT_STATE) == 30964);
 
 // The battle canvas the effects draw into: 128 by 128 pixels, a byte each.
 #define CANVAS_BYTES            (128 * 128)

@@ -5,6 +5,7 @@
 // bounds.
 
 #include "types.h"
+#include "static_assert.h"
 
 // The io_reg group. The hardware's I/O registers and their bits.
 
@@ -422,6 +423,10 @@ typedef struct DMA_REGISTERS
     Uint32 dest;
     Uint32 control;
 } DMA_REGISTERS;
+
+STATIC_ASSERT(sizeof(DMA_REGISTERS) == 12);
+STATIC_ASSERT(offsetof(DMA_REGISTERS, dest) == 4);
+STATIC_ASSERT(offsetof(DMA_REGISTERS, control) == 8);
 
 // DMA channel 0's control halfword (DMA0CNT_H) among REG_DMA0's halfwords.
 #define DMA0_CONTROL 5

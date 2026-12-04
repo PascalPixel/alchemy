@@ -5,6 +5,7 @@
 // bounds.
 
 #include "types.h"
+#include "static_assert.h"
 
 // The io_reg group. The hardware's I/O registers, each `REG_` and GBATEK's name
 // where GBATEK names it, and their bits.
@@ -443,6 +444,10 @@ typedef struct DMA_REGISTERS
     Uint32 dest;
     Uint32 control; // The count in the low half, DMAxCNT_H's flags above it.
 } DMA_REGISTERS;
+
+STATIC_ASSERT(sizeof(DMA_REGISTERS) == 12);
+STATIC_ASSERT(offsetof(DMA_REGISTERS, dest) == 4);
+STATIC_ASSERT(offsetof(DMA_REGISTERS, control) == 8);
 
 // DMA3, the channel the game copies with, as its three registers.
 #define DMA3 ((volatile DMA_REGISTERS *)REG_DMA3)

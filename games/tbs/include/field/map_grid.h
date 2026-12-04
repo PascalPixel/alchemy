@@ -71,6 +71,10 @@ typedef struct MAP_GRID_METATILE
                                   // samples.
 } MAP_GRID_METATILE;
 
+STATIC_ASSERT(sizeof(MAP_GRID_METATILE) == 4);
+STATIC_ASSERT(offsetof(MAP_GRID_METATILE, behavior) == 2);
+STATIC_ASSERT(offsetof(MAP_GRID_METATILE, shape) == 3);
+
 // The number of the metatile tiles a map metatile draws, in its low 12 bits.
 #define MAPGRID_METATILE_TILES_ID_MASK 0x00000fff
 
@@ -166,6 +170,10 @@ typedef struct MAP_RESOURCES
     Uint16 tiles[3];       // For char blocks 1, 2 and 3.
     Uint16 animationTiles; // Into MapGridAnimationTiles.
 } MAP_RESOURCES;
+
+STATIC_ASSERT(sizeof(MAP_RESOURCES) == 12);
+STATIC_ASSERT(offsetof(MAP_RESOURCES, tiles) == 4);
+STATIC_ASSERT(offsetof(MAP_RESOURCES, animationTiles) == 10);
 
 // Every layout's resources, by map number (src/map/resources.s).
 extern const MAP_RESOURCES MapsWork[];

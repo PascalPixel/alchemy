@@ -78,6 +78,8 @@ typedef struct PARTY_HOLDINGS
                                // variant given of each category.
 } PARTY_HOLDINGS;
 
+STATIC_ASSERT(sizeof(PARTY_HOLDINGS) == 304);
+
 // The main routine's state: the transition data the main routine reads between
 // engines (the scene and entrance it runs next, engineResult, the return point,
 // the after-battle and defeat destinations and the restart point), and what
@@ -251,7 +253,9 @@ STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, aKeys) == 528);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, firstShortcutKeys) == 536);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, secondShortcutKeys) == 538);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, firstShortcut) == 544);
+STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, pendingItem) == 572);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, retreatEntrance) == 578);
+STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, haltedActor) == 586);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, cloaked) == 588);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, linkTallies) == 676);
 STATIC_ASSERT(offsetof(MAIN_ROUTINE_STATE, startStamp) == 696);

@@ -1260,11 +1260,16 @@ SECTIONS
 #endif
 }
 ASSERT(StubsSystem - RomStart == 0xc0 + ROM_SHIFT, "Cartridge header (rom_start + sl_header) is not 0xc0 bytes")
+ASSERT(IwramResidentRom == slEntry + 0x24 + 0x26c, "crt0.s PC-relative offset (+0x26c) does not point to IwramResidentRom")
 ASSERT(OverlayArea == 0x02008000, "OverlayArea is not at 0x02008000 (OVERLAY_BASE)")
+ASSERT(MapGridMetatileBuffer - OverlayArea == 0x8000, "OverlayArea is not 32 KB (MapGridMetatileBuffer - OverlayArea)")
 ASSERT(ADDR(ewram) + SIZEOF(ewram) <= 0x02040000, "EWRAM sections exceed 256 KB")
 ASSERT((LOADADDR(.iwram_resident) & 3) == 0 && (SIZEOF(.iwram_resident) & 3) == 0, ".iwram_resident is not word-aligned")
+ASSERT(ADDR(.iwram_resident) == 0x03000100, ".iwram_resident is not at 0x03000100 (RamIwramIrqMain)")
+ASSERT(SIZEOF(.iwram_resident) <= 4096, ".iwram_resident exceeds slInit's 4096-byte DMA copy")
 ASSERT(ADDR(iwram_slots) + SIZEOF(iwram_slots) <= ADDR(.iwram_resident), "iwram_slots overlaps .iwram_resident")
 ASSERT(ADDR(iwram) + SIZEOF(iwram) <= ADDR(.iwram_mixer), "IWRAM resident code and variables overlap .iwram_mixer")
+ASSERT(SIZEOF(.iwram_mixer) <= 1024, ".iwram_mixer exceeds SOUND_MIXER_CODE_SIZE (1024 bytes)")
 ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= ADDR(iwram_high), ".iwram_mixer overlaps iwram_high")
 ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= 0x03007f00, ".iwram_mixer reaches the GBA stack area")
 ASSERT(IrqVector == 0x03007ffc, "IrqVector is not at the GBA BIOS IRQ vector 0x03007ffc")

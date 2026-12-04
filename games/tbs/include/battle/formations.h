@@ -4,6 +4,7 @@
 // The enemy formations.
 
 #include "types.h"
+#include "static_assert.h"
 
 // FORMATION.layout and BATTLE_STATE.layout: the order btFormationBuildEnemyList
 // draws a formation's enemies in, and how btUnitCollect stands them in their
@@ -36,6 +37,11 @@ typedef struct FORMATION
     Uint8 maxCounts[FORMATION_MEMBERS]; // max per kind while 6 sprite slots fit
                                         // them; 0 if absent
 } FORMATION;
+
+STATIC_ASSERT(sizeof(FORMATION) == 16);
+STATIC_ASSERT(offsetof(FORMATION, memberIds) == 1);
+STATIC_ASSERT(offsetof(FORMATION, minCounts) == 6);
+STATIC_ASSERT(offsetof(FORMATION, maxCounts) == 11);
 
 // The rows of Formations.
 #define FORMATION_COUNT         380

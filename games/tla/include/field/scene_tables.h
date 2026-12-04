@@ -7,6 +7,7 @@
 #include "fixed_math.h"
 #include "scene_exits.h"
 #include "scene_ids.h"
+#include "static_assert.h"
 #include "types.h"
 #include "game/main_routine_state.h"
 
@@ -25,6 +26,9 @@ typedef struct SCENE
     Sint16 attributes; // Two nibbles the field engine reads on arrival
                        // (gmFieldGetSceneAttributes).
 } SCENE;
+
+STATIC_ASSERT(sizeof(SCENE) == 8);
+STATIC_ASSERT(offsetof(SCENE, mapIndex) == 4);
 
 // Every scene's row, by scene number (field/scenes.s).
 extern const SCENE ScenesWork[];
@@ -121,6 +125,10 @@ typedef struct SCENE_ENTRANCE
     Sint16 unusedAfterCameraBottom; // no code names it
 } SCENE_ENTRANCE;
 
+STATIC_ASSERT(sizeof(SCENE_ENTRANCE) == 24);
+STATIC_ASSERT(offsetof(SCENE_ENTRANCE, facing) == 10);
+STATIC_ASSERT(offsetof(SCENE_ENTRANCE, cameraLeft) == 14);
+
 // An exit table's header word: the scene whose exits follow, named by its name
 // (`SCENE_EXITS(Alhafra)`). The table is read by gmTakeExit as the scene ends,
 // with the exit kind it ended on.
@@ -171,6 +179,11 @@ typedef struct ACTOR_PLACE
     Uint8  talkFacing; // ACTOR_TALK_FACING
     Uint8  flags;
 } ACTOR_PLACE;
+
+STATIC_ASSERT(sizeof(ACTOR_PLACE) == 24);
+STATIC_ASSERT(offsetof(ACTOR_PLACE, behavior) == 4);
+STATIC_ASSERT(offsetof(ACTOR_PLACE, x) == 8);
+STATIC_ASSERT(offsetof(ACTOR_PLACE, facing) == 20);
 
 // ACTOR_PLACE.flags: the actor takes the previous actor's sprite resource
 // instead of loading its own, when both are single sprites.
@@ -241,6 +254,10 @@ typedef struct CUE
     Sint16 condition; // CONDITION_ALWAYS, or a flag condition.
     Uint32 value;     // A message (FIND_MESSAGE) or a script (SCRIPT_REF).
 } CUE;
+
+STATIC_ASSERT(sizeof(CUE) == 12);
+STATIC_ASSERT(offsetof(CUE, subject) == 4);
+STATIC_ASSERT(offsetof(CUE, value) == 8);
 
 // CUE.subject bit 10: a Psynergy cue runs in place of its field Psynergy, as
 // Mind Read on someone who notices it does; an item cue's script shows its own
@@ -501,6 +518,10 @@ typedef struct SCENE_REGION
     Sint16 value;            // The exit kind, stored in FIELD_STATE's exit.
 } SCENE_REGION;
 
+STATIC_ASSERT(sizeof(SCENE_REGION) == 16);
+STATIC_ASSERT(offsetof(SCENE_REGION, maxX) == 6);
+STATIC_ASSERT(offsetof(SCENE_REGION, value) == 14);
+
 // The table a scene overlay starts with (OverlayArea): a stub word and an entry
 // point for each of its tables.
 typedef struct SCENE_ENTRY_TABLE
@@ -524,6 +545,9 @@ typedef struct SCENE_ENTRY_TABLE
                                                // scene's own edits to its map
                                                // before it is shown.
 } SCENE_ENTRY_TABLE;
+
+STATIC_ASSERT(sizeof(SCENE_ENTRY_TABLE) == 56);
+STATIC_ASSERT(offsetof(SCENE_ENTRY_TABLE, prepareMap) == 52);
 
 // The bit that marks a song in EncounterBattleMusic; encounter keys have it
 // clear.

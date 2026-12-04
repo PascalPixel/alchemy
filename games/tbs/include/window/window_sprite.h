@@ -65,6 +65,8 @@ typedef struct OAM_DATA
     Uint16 high;
 } OAM_DATA;
 
+STATIC_ASSERT(sizeof(OAM_DATA) == 8);
+
 // A sprite as the depth queue takes it: slOAMAddSpriteAtDepth writes the link
 // to the next sprite queued at the same depth, and the OAM attributes follow.
 typedef struct QUEUED_SPR
@@ -72,6 +74,9 @@ typedef struct QUEUED_SPR
     struct QUEUED_SPR *next; // the next sprite queued at its depth
     OAM_DATA           oam;
 } QUEUED_SPR;
+
+STATIC_ASSERT(sizeof(QUEUED_SPR) == 12);
+STATIC_ASSERT(offsetof(QUEUED_SPR, oam) == 4);
 
 // WINDOW_SPR.kind: what a window sprite owns besides itself, which
 // mnWindowSpriteRelease frees.

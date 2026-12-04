@@ -231,6 +231,8 @@ typedef struct BG_SCROLL
     Uint16 x, y; // pixels
 } BG_SCROLL;
 
+STATIC_ASSERT(sizeof(BG_SCROLL) == 4);
+
 // The oam group. How much of OAM the tick's sprites take. How many OAM entries
 // are in use, and the most that may be.
 typedef struct OAM_USAGE
@@ -250,6 +252,9 @@ typedef struct OAM_WORDS
     volatile Uint32 attr01; // attr0 | attr1 << 16
     volatile Uint32 attr2;  // attr2 | affine value << 16
 } OAM_WORDS;
+
+STATIC_ASSERT(sizeof(OAM_WORDS) == 8);
+STATIC_ASSERT(offsetof(OAM_WORDS, attr2) == 4);
 
 // The sprite_metadata group. A sprite's animation metadata, its row of
 // SpriteAnimationMetadata. An animation's metadata: the sprite's size, scale

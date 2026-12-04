@@ -28,16 +28,16 @@ Sint32 btEffectLoadBlitter(Sint32 slot, Sint32 modeAndFlags)
 #define BRANCH_FIELD(site, target)                                             \
     ((((Uint32)(target) - (Uint32)(site) - 8) >> 2) & 0xffffff)
 
-// Writing a blitter at dest: a word; words copied from a fragment, by CPU or
-// DMA, once or twice; a branch to target; or the branch at site aimed here.
+// Writing a blitter at dest.words: a word; words copied from a fragment, by CPU
+// or DMA, once or twice; a branch to target; or the branch at site aimed here.
 #define PUT(word)                                                              \
     do                                                                         \
     {                                                                          \
-        *dest++ = (word);                                                      \
+        *dest.words++ = (word);                                                \
     } while (0)
 #define COPY_FROM(from, n)                                                     \
-    slCopyWords(dest, from, n);                                                \
-    dest += (n)
+    slCopyWords(dest.words, from, n);                                          \
+    dest.words += (n)
 #define COPY(n)                                                                \
     do                                                                         \
     {                                                                          \
@@ -47,29 +47,29 @@ Sint32 btEffectLoadBlitter(Sint32 slot, Sint32 modeAndFlags)
 #define COPY_LONG(n)                                                           \
     do                                                                         \
     {                                                                          \
-        slDMAXCopy(src, dest, control | (n), REG_DMA3);                        \
-        dest += (n);                                                           \
-        src  += (n);                                                           \
+        slDMAXCopy(src, dest.words, control | (n), REG_DMA3);                  \
+        dest.words += (n);                                                     \
+        src        += (n);                                                     \
     } while (0)
 #define COPY_DMA(from, n)                                                      \
-    slDMAXCopy(from, dest, DMA_COPY_WORDS(n), REG_DMA3);                       \
-    dest += (n)
+    slDMAXCopy(from, dest.words, DMA_COPY_WORDS(n), REG_DMA3);                 \
+    dest.words += (n)
 #define COPY_TWICE(from, n)                                                    \
     {                                                                          \
         const Uint32 *part    = (from);                                        \
         Uint32        control = DMA_COPY_WORDS(n);                             \
-        slDMAXCopy(part, dest, control, REG_DMA3);                             \
-        dest += (n);                                                           \
-        slDMAXCopy(part, dest, control, REG_DMA3);                             \
-        dest += (n);                                                           \
+        slDMAXCopy(part, dest.words, control, REG_DMA3);                       \
+        dest.words += (n);                                                     \
+        slDMAXCopy(part, dest.words, control, REG_DMA3);                       \
+        dest.words += (n);                                                     \
     }
 #define PUT_BRANCH(target)                                                     \
-    *dest = *src++ + BRANCH_FIELD(dest, target);                               \
-    dest++
+    *dest.words = *src++ + BRANCH_FIELD(dest.words, target);                   \
+    dest.words++
 #define PATCH(site)                                                            \
     do                                                                         \
     {                                                                          \
-        *(site) |= BRANCH_FIELD(site, dest);                                   \
+        *(site) |= BRANCH_FIELD(site, dest.words);                             \
     } while (0)
 
 // Writes a drawing function for the canvas into heap slot `slot`, built from
@@ -81,24 +81,31 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
                             Uint32 mode)
 {
     const Uint32 *src;
-    Uint32       *dest;
-    Uint32       *noRows;
-    Uint32       *noColumns;
-    Uint32       *row;
-    Uint32       *skip;
-    Uint32       *run;
-    Sint32        runSize;
-    Uint32       *runCopy;
-    Uint32        control;
+
+    // FAKEMATCH(temporary): dest holds the allocation's byte size before its
+    // * pointer through a union, keeping both in dest's register; as a plain
+    // * Uint32 *dest and BLITTER_BYTES in the call.
+    union
+    {
+        Sint32  bytes;
+        Uint32 *words;
+    } dest;
+
+    Uint32 *noRows;
+    Uint32 *noColumns;
+    Uint32 *row;
+    Uint32 *skip;
+    Uint32 *run;
+    Sint32  runSize;
+    Uint32 *runCopy;
+    Uint32  control;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
-    Uint32        frame[34];
+    Uint32  frame[34];
 
-    src  = BlitterTemplate;
-    // FAKEMATCH(signature): dest, a Uint32 *, holds the blitter's size before
-    // * it holds the allocation.
-    dest = (Uint32 *)BLITTER_BYTES;
-    dest = slHeapSlotAllocate(slot, (Sint32)dest);
+    src        = BlitterTemplate;
+    dest.bytes = BLITTER_BYTES;
+    dest.words = slHeapSlotAllocate(slot, dest.bytes);
 
     // Block 1, the entry code.
     COPY(4);
@@ -151,7 +158,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     // Block 3, the columns: the empty-rows skip, the width mask or the twelve
     // clip words, the empty-columns skip, then the rest of the set-up.
     PUT(*src++);
-    noRows = dest;
+    noRows = dest.words;
     PUT(*src++);
 
     if ((flags & COMPOSITE_CLIP_X) == 0)
@@ -189,7 +196,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     src += 12;
 
     PUT(*src++);
-    noColumns = dest;
+    noColumns = dest.words;
     PUT(*src++);
 
     control = DMA_COPY_WORDS(0);
@@ -206,7 +213,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
 
     // Block 4, the row loop: its head, the leading partial run, the full-cell
     // loop, the trailing partial run and the step back to the head.
-    row = dest;
+    row = dest.words;
     PUT(src[0]);
     PUT(src[1] + (1 << (heightShift - 3)) - 1);
     PUT(src[2] + ((widthShift - 3) << 7));
@@ -219,7 +226,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     }
     src  += 1;
 
-    skip  = dest + 1;
+    skip  = dest.words + 1;
     COPY(2);
     if ((flags & COMPOSITE_FLIP_X) != 0)
     {
@@ -231,8 +238,8 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     }
     src     += 2;
 
-    run      = dest;
-    runCopy  = dest;
+    run      = dest.words;
+    runCopy  = dest.words;
     switch (mode)
     {
         default:
@@ -294,7 +301,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
 
     PUT(*src++);
     PUT_BRANCH(run);
-    runSize = (Uint8 *)dest - (Uint8 *)runCopy;
+    runSize = (Uint8 *)dest.words - (Uint8 *)runCopy;
     PUT(*src++);
     if ((flags & COMPOSITE_CLIP_X) == 0)
     {
@@ -304,10 +311,10 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     src += 2;
     PATCH(skip);
 
-    skip = dest + 1;
+    skip = dest.words + 1;
     COPY(2);
 
-    run = dest;
+    run = dest.words;
     switch (mode)
     {
         default:
@@ -365,7 +372,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     PATCH(skip);
 
     PUT(*src++);
-    skip = dest;
+    skip = dest.words;
     PUT(*src++);
     if ((flags & COMPOSITE_FLIP_X) != 0)
     {
@@ -384,10 +391,10 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
         // * under a test never true of a count of bytes.
         if (count < 0)
             count += 3;
-        slDMAXCopy(runCopy, dest, DMA_COPY_WORDS(count >> 2), REG_DMA3);
-        dest  += (Uint32)runSize / 4;
+        slDMAXCopy(runCopy, dest.words, DMA_COPY_WORDS(count >> 2), REG_DMA3);
+        dest.words += (Uint32)runSize / 4;
         // FAKEMATCH(dead): count set to 0, a store nothing reads.
-        count  = 0;
+        count       = 0;
     }
     PATCH(skip);
 

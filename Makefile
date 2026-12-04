@@ -21,6 +21,10 @@ endif
 ifneq ($(and $(MODERN),$(filter compare%,$(MAKECMDGOALS))),)
 $(error MODERN builds with a modern GCC, which never matches rom.sha1: compare takes no MODERN)
 endif
+# make DEBUG=1 passes -g, which changes GCC 2.96 loop scheduling on ~15 files.
+ifneq ($(and $(DEBUG),$(filter compare%,$(MAKECMDGOALS))),)
+$(error DEBUG passes -g to GCC 2.96, which changes codegen on a few files: compare takes no DEBUG)
+endif
 
 ifndef EDITION
 CPUS := $(shell sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
@@ -54,7 +58,10 @@ help:
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
 	  'make test-objects       check PIC RAM-copied kernels and IWRAM-resident relocations' \
 	  'make test-headers       check every C header compiles standalone and is guarded against double include' \
-	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes'
+	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes' \
+	  'make DEBUG=1 tbs-en     build with DWARF debug info into out/debug/ (combine with MODERN=1 for DWARF-5)' \
+	  'make size               print ROM, IWRAM, EWRAM and tightest overlay budgets (SIZE_EDITION=tla-en)' \
+	  'make compile_commands.json  write clangd compilation database (COMPDB_EDITION=tla-en)'
 
 # Each edition builds in its own make, so its variables below are set once;
 # the tools are built first, once. GNU Make 3.81, macOS's make,
@@ -178,9 +185,13 @@ LANG  := $(word 2,$(subst -, ,$(EDITION)))
 # bytes (a multiple of 4), built into out/shift-n/ so out/<edition> is untouched.
 # make test-linking builds with LINKING=1, into out/linking/, as the shift test
 # builds into its own folder; make modern builds with MODERN=1, into out/modern/.
-BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(if $(MODERN),modern/)$(EDITION)
+# make DEBUG=1 builds with DWARF debug info (-g) into out/debug/ (or
+# out/modern/debug/) so .elf and overlay .elf files carry full source/line
+# debug info for gdb/addr2line. Under MODERN=1 the .gba stays byte-identical.
+BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(if $(MODERN),modern/)$(if $(DEBUG),debug/)$(EDITION)
 ROM   := $(BUILD)/$(EDITION).gba
 ELF   := $(BUILD)/$(EDITION).elf
+DEBUG_FLAG := $(if $(DEBUG),-g)
 
 UPPER_tbs := TBS
 UPPER_tla := TLA
@@ -226,11 +237,11 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -Werror=unused-but-set-variable -Werror=discarded-qualifiers \
           -Werror=cast-function-type -Werror=uninitialized \
           -Werror=incompatible-pointer-types -Werror=int-conversion \
-          $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
+          $(DEBUG_FLAG) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4
 CFLAGS_tla := -O2 -mthumb -nostdinc -fcall-used-r4 -mtune=gba
-CFLAGS := $(CFLAGS_$(GAME)) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
+CFLAGS := $(CFLAGS_$(GAME)) $(DEBUG_FLAG) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 endif
 
 # The sound and flash libraries: pret's old_agbcc. ARM C: GCC 2.95.2.
@@ -251,7 +262,7 @@ ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c gam
            games/tla/src/system/sl_mul_arm.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
-EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
+EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(DEBUG_FLAG) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
 
 OVERLAY_STREAM := games/$(GAME)/src/system/overlay/overlays.list
 # The linker script: games/$(GAME)/ld_script.ld, run through the C
@@ -445,18 +456,24 @@ else
 $(BUILD)/obj/%.o: %.c
 	@mkdir -p $(@D)
 	$(XGCC) $(CFLAGS) -S -o $(@:.o=.s) $<
+ifdef DEBUG
+	@awk 'NR == FNR { if (/^\.LC[0-9]+:/) def[substr($$1, 1, length($$1) - 1)] = 1; next } \
+	      /^\t\.section\t/ { dbg = ($$2 ~ /^\.debug_/) } \
+	      dbg && /^\t\.4byte\t\.LC[0-9]+$$/ && !($$2 in def) { print "\t.4byte\t0"; next } \
+	      { print }' $(@:.o=.s) $(@:.o=.s) > $(@:.o=.s).tmp && mv $(@:.o=.s).tmp $(@:.o=.s)
+endif
 	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $@ $(@:.o=.s)
 
 $(addprefix $(BUILD)/obj/,$(SOUND_C:.c=.o) $(FLASH_C:.c=.o)): $(BUILD)/obj/%.o: %.c
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS_AGBCC) $< $(@:.o=.i)
-	$(AGBCC) $(@:.o=.i) -dumpbase $(<F) -mthumb-interwork $(if $(filter $(FLASH_C),$<),-O,-O2) -o $(@:.o=.s)
+	$(AGBCC) $(@:.o=.i) -dumpbase $(<F) -mthumb-interwork $(if $(filter $(FLASH_C),$<),-O,-O2) $(DEBUG_FLAG) -o $(@:.o=.s)
 	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $@ $(@:.o=.s)
 
 $(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o)): $(BUILD)/obj/%.o: %.c
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS_ARMCC) $< $(@:.o=.i)
-	$(ARMCC) $(@:.o=.i) -dumpbase $(<F) -O2 -mthumb-interwork -fomit-frame-pointer -fcall-used-r4 -o $(@:.o=.s)
+	$(ARMCC) $(@:.o=.i) -dumpbase $(<F) -O2 $(if $(DEBUG),-quiet -g) -mthumb-interwork -fomit-frame-pointer -fcall-used-r4 -o $(@:.o=.s)
 	$(CCAS) $(CCASFLAGS) -mthumb-interwork -o $@ $(@:.o=.s)
 endif
 
@@ -488,6 +505,87 @@ $(BUILD)/obj/games/$(GAME)/src/system/resource_directory.o: games/$(GAME)/src/sy
 	     $$1 ~ /resource$$/ && ++row == int(rows / 2) { print "\tresource LinkingTest, 0" }' $< $< > $(@:.o=.s)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.s)
 endif
+
+# write-compile-commands: emit compile_commands.json for clangd/LSP tools using
+# this edition's MODERN=1 compile flags (per-file ARM/Thumb and -O2/-Os).
+OVERLAY_ONLY_C := $(patsubst $(BUILD)/obj/%.o,%.c,$(filter-out $(MAIN_OBJS),$(OVERLAY_OBJS)))
+.PHONY: write-compile-commands
+write-compile-commands: $(BUILD)/objects.mk $(BUILD)/text/msg_ids.h
+	@printf '%s\n' "$(filter %.c,$(SRCS))" | awk -v dir="$(CURDIR)" -v cc="$(MODERN_CC)" -v build="$(BUILD)" \
+	     -v game="$(GAME)" -v cflags="$(CFLAGS)" \
+	     -v arm_list="$(ARM_C)" -v interwork_list="$(INTERWORK_C)" \
+	     -v rom_start="$(ROM_START_C)" -v sdk_list="$(SOUND_C) $(FLASH_C)" \
+	     -v ovl_list="$(OVERLAY_ONLY_C)" ' \
+	  function fill(s, a,   n, i, tmp) { n = split(s, tmp, " "); for (i = 1; i <= n; i++) a[tmp[i]] = 1 } \
+	  function esc(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return s } \
+	  BEGIN { \
+	    fill(arm_list, arm); fill(interwork_list, interwork); fill(sdk_list, sdk); fill(ovl_list, ovl); \
+	    print "["; first = 1 \
+	  } \
+	  { \
+	    for (i = 1; i <= NF; i++) { \
+	      f = $$i; if (f !~ /\.c$$/) continue; \
+	      isa = (f in arm) ? "-marm" : "-mthumb"; \
+	      iw = ((f in interwork) || (game == "tbs" && f != rom_start)) ? "-mthumb-interwork" : "-mno-thumb-interwork"; \
+	      cf = cflags; \
+	      if (f in ovl) sub(/-O2/, "-Os", cf); \
+	      r4 = (f in sdk) ? "" : " -fcall-used-r4"; \
+	      obj = build "/obj/" f; sub(/\.c$$/, ".o", obj); \
+	      cmd = cc " " isa " " iw " " cf r4 " -c -o " obj " " f; \
+	      if (!first) printf ",\n"; first = 0; \
+	      printf "  {\"directory\": \"%s\", \"file\": \"%s\", \"command\": \"%s\"}", esc(dir), esc(f), esc(cmd) \
+	    } \
+	  } \
+	  END { print "\n]" }' > compile_commands.json
+	@printf 'compile_commands.json: %s (%d C files)\n' "$(EDITION)" "$$(printf '%s\n' $(filter %.c,$(SRCS)) | wc -l | tr -d ' ')"
+
+# print-size: report ROM, IWRAM, EWRAM and tightest scene overlay headroom.
+.PHONY: print-size
+print-size: $(ELF)
+	@printf '=== Memory budget: %s (%s) ===\n' "$(EDITION)" "$(BUILD)"
+	@$(OBJDUMP) -h $(ELF) | awk -v rom_end="$$(($(ROM_END_$(GAME))))" ' \
+	  function hex(s,   i, c, v) { \
+	    v = 0; s = tolower(s); \
+	    for (i = 1; i <= length(s); i++) { c = index("0123456789abcdef", substr(s, i, 1)); if (c > 0) v = v * 16 + (c - 1) } \
+	    return v \
+	  } \
+	  $$2 ~ /^(\.rom_|\.iwram_|ewram$$|iwram)/ { sz[$$2] = hex($$3); vma[$$2] = hex($$4); lma[$$2] = hex($$5) } \
+	  END { \
+	    rom_used = (lma[".rom_tail"] + sz[".rom_tail"]) - 134217728; \
+	    rom_tot = rom_end - 134217728; \
+	    rom_code = sz[".rom_start"] + sz[".iwram_resident"] + sz[".rom_main"] + sz[".iwram_mixer"]; \
+	    printf "  ROM:        %9d / %9d B (%6.2f%%)  free %9d B  (code+ro %d B, tail %d B)\n", \
+	      rom_used, rom_tot, 100.0 * rom_used / rom_tot, rom_tot - rom_used, rom_code, sz[".rom_tail"]; \
+	    iw_low = (vma["iwram"] + sz["iwram"]) - 50331648; \
+	    iw_low_cap = vma[".iwram_mixer"] - 50331648; \
+	    iw_hi = sz[".iwram_mixer"] + sz["iwram_high"]; \
+	    printf "  IWRAM low:  %9d / %9d B (%6.2f%%)  free %9d B  (before .iwram_mixer at 0x%08x)\n", \
+	      iw_low, iw_low_cap, 100.0 * iw_low / iw_low_cap, iw_low_cap - iw_low, vma[".iwram_mixer"]; \
+	    printf "  IWRAM high: %9d / %9d B (%6.2f%%)  (.iwram_mixer %d B + iwram_high %d B)\n", \
+	      iw_hi, 32768 - iw_low_cap, 100.0 * iw_hi / (32768 - iw_low_cap), sz[".iwram_mixer"], sz["iwram_high"]; \
+	    ew = sz["ewram"]; \
+	    printf "  EWRAM:      %9d / %9d B (%6.2f%%)  free %9d B\n", \
+	      ew, 262144, 100.0 * ew / 262144, 262144 - ew \
+	  }'
+	@bounds=$$($(NM) -t d $(ELF) | awk '$$3 == "OverlayArea" { a = $$1 + 0 } $$3 == "MapGridMetatileBuffer" { b = $$1 + 0 } END { print a, b - a }'); \
+	base=$${bounds%% *}; cap=$${bounds##* }; \
+	printf '  Overlays (budget %d B at 0x%08x, 10 tightest):\n' "$$cap" "$$base"; \
+	for elf in $(OVERLAYS:%=$(BUILD)/overlays/%.elf); do \
+	  name=$${elf##*/}; name=$${name%.elf}; \
+	  $(OBJDUMP) -h "$$elf" | awk -v name="$$name" -v base="$$base" -v cap="$$cap" ' \
+	    function hex(s,   i, c, v) { \
+	      v = 0; s = tolower(s); \
+	      for (i = 1; i <= length(s); i++) { c = index("0123456789abcdef", substr(s, i, 1)); if (c > 0) v = v * 16 + (c - 1) } \
+	      return v \
+	    } \
+	    $$2 == ".text" { tsz = hex($$3); tend = hex($$4) + tsz } \
+	    $$2 == ".bss"  { bsz = hex($$3); bend = hex($$4) + bsz } \
+	    END { \
+	      end = (bend > tend ? bend : tend); used = end - base; free = cap - used; \
+	      printf "%9d  %-36s %6d B (.text %6d, .bss %5d)  %5.1f%%  free %6d B\n", \
+	        free, name, used, tsz, bsz, 100.0 * used / cap, free \
+	    }'; \
+	done | sort -n | head -n 10 | sed 's/^ *[0-9-]*  /    /'
 
 $(BUILD)/obj/%.o: %.mid $(MID2AGS)
 	@mkdir -p $(@D)
@@ -674,6 +772,20 @@ test-headers: tools
 	@for edition in $(HEADERS_EDITIONS); do \
 	  $(MAKE) $(SERIAL) -f Makefile EDITION=$$edition MODERN=1 check-headers || exit 1; \
 	done
+
+# make compile_commands.json: generate a clangd/LSP compilation database for
+# COMPDB_EDITION (defaults to tla-en) using MODERN=1 flags.
+COMPDB_EDITION ?= tla-en
+.PHONY: compile_commands.json
+compile_commands.json: tools lists
+	@$(MAKE) $(SERIAL) -f Makefile EDITION=$(COMPDB_EDITION) MODERN=1 MODERN_GCC_VERSION= write-compile-commands
+
+# make size: print ROM, IWRAM, EWRAM and tightest scene overlay headroom for
+# SIZE_EDITION (defaults to tla-en; honors MODERN=1 and DEBUG=1).
+SIZE_EDITION ?= tla-en
+.PHONY: size
+size: $(if $(MODERN),modern-$(SIZE_EDITION),$(SIZE_EDITION))
+	@$(MAKE) $(SERIAL) -f Makefile EDITION=$(SIZE_EDITION) print-size
 
 # All C in games/ and tools/ is as clang-format 20 writes it: earlier versions
 # read a cast such as (Sint32)&x as a bitwise and, whatever .clang-format's

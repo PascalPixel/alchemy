@@ -4,6 +4,7 @@ out/
 tools/out/
 /tools/alchemy-gcc/
 /tools/compile_flags.txt
+/compile_commands.json
 /roms
 
 /.claude/

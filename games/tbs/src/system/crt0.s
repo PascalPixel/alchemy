@@ -4,11 +4,12 @@
 @ The final 152-byte reverb code begins with four zeroing moves and a branch over a 132-byte
 @ unused suffix; the DMA loader copies all 152 bytes into IwramSoundReverbCode.
 @ Why slEntry is assembly:
-@ Line 64, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 65, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
 @ Why IwramSoundReverbCodes is assembly:
-@ Line 89's reverb_mono_lane runs asrs r1, fp, #20 (line 17): GCC 2.95.2 never allocates fp, a
+@ Line 90's reverb_mono_lane runs asrs r1, fp, #20 (line 18): GCC 2.95.2 never allocates fp, a
 @ fixed register.
 .syntax unified
+	.include "games/common/sdk/hardware.inc"
 .text
 	.arm
 
@@ -60,10 +61,10 @@
 
 	.global slEntry
 slEntry:
-	mov	r0, #18
+	mov	r0, #PSR_IRQ_MODE
 	msr	CPSR_fc, r0
 	ldr	sp, .Lirq_stack
-	mov	r0, #31
+	mov	r0, #PSR_SYS_MODE
 	msr	CPSR_fc, r0
 	ldr	sp, .Luser_stack
 	ldr	r1, .Lirq_vector
@@ -74,11 +75,11 @@ slEntry:
 	bx	r1
 	b	slEntry
 .Luser_stack:
-	.4byte	0x03007f00
+	.4byte	SP_USR
 .Lirq_stack:
-	.4byte	0x03007fa0
+	.4byte	SP_IRQ
 .Lirq_vector:
-	.4byte	0x03007ffc
+	.4byte	BIOS_IRQ_VECTOR
 .Lsl_init:
 	.4byte	slInit
 

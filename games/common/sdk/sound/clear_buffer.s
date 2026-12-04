@@ -447,7 +447,7 @@ ply_port:
 	strb	r3, [r0, #0]
 	bx	ip
 .Lport_io_base:
-	.4byte 0x04000060
+	.4byte REG_NR10
 	.global m4aSoundVSync
 	.thumb_func
 m4aSoundVSync:
@@ -465,33 +465,33 @@ m4aSoundVSync:
 	ldrb r1, [r0, #SI_TRANSFER_PERIOD]
 	strb r1, [r0, #SI_TRANSFER_COUNTDOWN]
 	ldr r2, .Lvsync_dma_base
-	ldr r1, [r2, #8]
+	ldr r1, [r2, #REG_DMA1CNT - REG_DMA1SAD]
 	lsls r1, r1, #7
 	bcc .Ltimer_second
 	ldr r1, .Lvsync_dma_stop
-	str r1, [r2, #8]
+	str r1, [r2, #REG_DMA1CNT - REG_DMA1SAD]
 .Ltimer_second:
-	ldr r1, [r2, #20]
+	ldr r1, [r2, #REG_DMA2CNT - REG_DMA1SAD]
 	lsls r1, r1, #7
 	bcc .Ltimer_restart
 	ldr r1, .Lvsync_dma_stop
-	str r1, [r2, #20]
+	str r1, [r2, #REG_DMA2CNT - REG_DMA1SAD]
 .Ltimer_restart:
 	movs r1, #4
 	lsls r1, r1, #8
-	strh r1, [r2, #10]
-	strh r1, [r2, #22]
+	strh r1, [r2, #REG_DMA1CNT_H - REG_DMA1SAD]
+	strh r1, [r2, #REG_DMA2CNT_H - REG_DMA1SAD]
 	movs r1, #182
 	lsls r1, r1, #8
-	strh r1, [r2, #10]
-	strh r1, [r2, #22]
+	strh r1, [r2, #REG_DMA1CNT_H - REG_DMA1SAD]
+	strh r1, [r2, #REG_DMA2CNT_H - REG_DMA1SAD]
 .Ltimer_done:
 	bx lr
 	.balign 4, 0
 .Lvsync_dma_base:
-	.4byte 0x040000bc
+	.4byte REG_DMA1SAD
 .Lvsync_dma_stop:
-	.4byte 0x84400004
+	.4byte DMA_SOUND_STOP
 	.weak MPlayMain
 	.thumb_func
 MPlayMain:

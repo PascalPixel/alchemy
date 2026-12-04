@@ -96,7 +96,7 @@ SoundMainRAM:
 @ Never run: a zero halfword after b that word-aligns the pool word.
 	.2byte	0x0000
 .Lvcount:
-	.4byte	0x04000006
+	.4byte	REG_VCOUNT
 .Lchannel_status:
 	ldrb	r6, [r4, #SC_STATE]
 	movs	r0, #199

@@ -4,6 +4,7 @@
 @ address of the sound work (struct SoundInfo).
 @ ID_NUMBER: SoundInfo.ident and MusicPlayerInfo.ident when free; its bytes
 @ spell `Smsh` in memory order.
+	.include "games/common/sdk/hardware.inc"
 	.equ SOUND_INFO_PTR,        0x03007ff0
 	.equ ID_NUMBER,             0x68736d53
 	.equ SOUND_PCM_BUFFER_SIZE, 1584

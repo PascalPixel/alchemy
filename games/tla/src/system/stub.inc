@@ -5,8 +5,9 @@
 @ freely because every game C file is compiled with -fcall-used-r4, so no
 @ caller expects r4 to survive a call, and bx switches to ARM for the IWRAM
 @ functions.
-@ Why assembly: line 14, bx r4: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Why assembly: line 15, bx r4: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 	.syntax unified
+	.include "games/common/sdk/hardware.inc"
 .macro unnamed_stub target
     .thumb
     .balign 4
@@ -39,7 +40,7 @@
 
 @ Thumb-to-ARM entry veneer (4 bytes: bx pc + 0x0200 padding halfword) used
 @ before RAM-loaded ARM functions called via Thumb indirect BL in TLA.
-@ Why assembly: line 53, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code.
+@ Why assembly: line 54, bx pc: alchemy-gcc and old_agbcc never print bx pc in Thumb code.
 .macro arm_entry code_name, func_name=
     .thumb
     .balign 4
@@ -62,7 +63,7 @@
 @ branches in runs the whole word as andeq r4, r0, #120, 14, which writes r4
 @ only when Z is set. Without code_name it emits only the word, for a spot
 @ that keeps it though only ARM code reaches it.
-@ Why assembly: line 74, andeq r4, r0, #120, 14: as encodes a compiled 0x1e00000 as #30, 12, and the
+@ Why assembly: line 75, andeq r4, r0, #120, 14: as encodes a compiled 0x1e00000 as #30, 12, and the
 @ same word is Thumb bx pc.
 .macro arm_entry_fallthrough code_name=
     .arm
@@ -79,4 +80,34 @@
 .macro bl_via reg
     mov lr, \reg
     .inst.n 0xf800
+.endm
+
+@ Stack-DMA kernel loader: copies size bytes of kernel onto the stack via DMA3,
+@ calls the copy (via bl_via sp, or _call_via_sp when via_sp is non-zero), and
+@ tears down the frame.
+@ Why assembly: adr r4, .Ldma_\name: alchemy-gcc and old_agbcc print no Thumb adr.
+.macro dma_stack_call name:req, kernel:req, size:req, via_sp=0
+    .thumb
+    .balign 4
+    .global \name
+    .thumb_func
+\name:
+    push    {r5, r6, r7, lr}
+    adr     r4, .Ldma_\name
+    ldmia   r4, {r4, r5, r7}
+    sub     sp, #\size
+    mov     r6, sp
+    stmia   r4!, {r5, r6, r7}
+    .if \via_sp
+    bl      _call_via_sp
+    .else
+    bl_via  sp
+    .endif
+    add     sp, #\size
+    pop     {r5, r6, r7, pc}
+    .balign 4
+.Ldma_\name:
+    .4byte  REG_DMA3
+    .4byte  \kernel
+    .4byte  DMA_ENABLE_32BIT | (\size / 4)
 .endm

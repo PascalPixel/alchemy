@@ -92,8 +92,15 @@ static const char *const INCLUDES[] = {
     // The bit-command decoder of the battle backgrounds and the credits
     // pictures.
     "src/battle/background_decode.inc",
-    // The sound driver's SoundInfo pointer and ident, for the SDK's and both
-    // games' assembly.
+    // The damped-gravity routines shared by the field and battle-effect banks.
+    "src/field/advance_with_gravity.inc",
+    // The 4bpp tile expander shared by expand_masked.s and expand_opaque.s.
+    "src/window/tile_expand.inc",
+    // GBA hardware registers, DMA/IRQ bits, and CPU modes for the SDK's and
+    // both games' assembly.
+    "sdk/hardware.inc",
+    // The sound driver's SoundInfo pointer, ident, and struct offsets for the
+    // SDK's and both games' assembly.
     "sdk/sound/sound_info.inc",
 };
 // The numbered names that stay though no series, as paths inside a game.

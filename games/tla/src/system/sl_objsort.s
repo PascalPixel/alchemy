@@ -2,13 +2,11 @@
 @ OAM buffer and writes the affine matrices.
 @ The kernel's Thumb entry is arm_entry's bx pc (stub.inc); its reason below is for its ARM body.
 @ Why slOAMBuildBufferKernelCode is assembly:
-@ Line 86, strh r2, [r0], #32: GCC 2.95.2 post-increments a strh only by 2.
+@ Line 84, strh r2, [r0], #32: GCC 2.95.2 post-increments a strh only by 2.
 @ Why slOAMBuildBuffer is assembly:
-@ Line 116, adr r1, .Loam_dma_params (add r1, pc, #16):
+@ Line 114, adr r1, .Loam_dma_params (add r1, pc, #16):
 @ alchemy-gcc and old_agbcc print no Thumb adr.
 	.include "games/tla/src/system/stub.inc"
-
-	.equ REG_DMA3, 0x040000d4
 
 	.section .text,"ax",%progbits
 	arm_entry slOAMBuildBufferKernelCode, slOAMBuildBufferKernel
@@ -125,4 +123,4 @@ slOAMBuildBuffer:
 .Loam_dma_params:
 	.4byte	REG_DMA3
 	.4byte	slOAMBuildBufferKernelCode
-	.4byte	0x84000000 | (slOAMBuildBufferKernelCodeSize / 4)
+	.4byte	DMA_ENABLE_32BIT | (slOAMBuildBufferKernelCodeSize / 4)

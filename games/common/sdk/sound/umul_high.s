@@ -86,7 +86,7 @@ SoundMain:
 .Lmixer_ram:
 	.4byte SoundMainRAM
 .Lvcount:
-	.4byte 0x04000006
+	.4byte REG_VCOUNT
 .Lpcm_offset:
 	.4byte SI_BUFFERS
 .Lpcm_size:

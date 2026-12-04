@@ -3,55 +3,28 @@
 @ (bl_via sp); the nonzero and partial ones call _call_via_sp.
 @ Each kernel's Thumb entry is arm_entry's bx pc (stub.inc); its reason below is for its ARM body.
 @ Why ColorBufferScaleThreeQuartersKernelCode and ColorBufferHalveKernelCode are assembly:
-@ Lines 66 and 88, stmia r1!, {r3, r4, r5, r6, r7, r8, r9, sl}: GCC 2.95.2 writes back only
+@ Lines 39 and 61, stmia r1!, {r3, r4, r5, r6, r7, r8, r9, sl}: GCC 2.95.2 writes back only
 @ lists that start at r0, and register pairs.
 @ Why ColorBufferDarkenKernelCode is assembly:
-@ Line 106, ldm r0, {r4, r5, r6, r7, r8, r9, sl, fp}: GCC 2.95.2 never allocates fp (r11) to
+@ Line 79, ldm r0, {r4, r5, r6, r7, r8, r9, sl, fp}: GCC 2.95.2 never allocates fp (r11) to
 @ data.
 @ Why ColorBufferBrightenKernelCode is assembly:
-@ Line 132, stmia r2!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
+@ Line 105, stmia r2!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
 @ Why the colour buffer loaders (dma_stack_call) are assembly:
-@ Each runs line 37, adr r4, .Ldma_\name: alchemy-gcc and old_agbcc print no Thumb adr.
+@ Each runs dma_stack_call's adr r4, .Ldma_\name (stub.inc): alchemy-gcc and old_agbcc print no
+@ Thumb adr.
 @ Why ColorBufferScaleNonzeroThreeQuartersKernelCode and ColorBufferHalveNonzeroKernelCode are
 @ assembly:
-@ Lines 161 and 188, ldm r0!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at
+@ Lines 134 and 161, ldm r0!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at
 @ r0, and register pairs.
 @ Why ColorBufferDarkenPartialKernelCode is assembly:
-@ Line 219, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
+@ Line 192, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
 @ Why ColorBufferBrightenPartialKernelCode is assembly:
-@ Line 280, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
+@ Line 253, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
 	.include "games/tla/src/system/stub.inc"
-
-	.equ REG_DMA3, 0x040000d4
-
-	.macro dma_stack_call name:req, kernel:req, size:req, via_sp=0
-	.thumb
-	.balign 4
-	.global \name
-	.thumb_func
-\name:
-	push	{r5, r6, r7, lr}
-	adr	r4, .Ldma_\name
-	ldmia	r4, {r4, r5, r7}
-	sub	sp, #\size
-	mov	r6, sp
-	stmia	r4!, {r5, r6, r7}
-	.if \via_sp
-	bl	_call_via_sp
-	.else
-	bl_via	sp
-	.endif
-	add	sp, #\size
-	pop	{r5, r6, r7, pc}
-	.balign 4
-.Ldma_\name:
-	.4byte	REG_DMA3
-	.4byte	\kernel
-	.4byte	0x84000000 | (\size / 4)
-	.endm
 
 	.section .text,"ax",%progbits
 	arm_entry ColorBufferScaleThreeQuartersKernelCode

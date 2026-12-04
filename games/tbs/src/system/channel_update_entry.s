@@ -14,7 +14,7 @@ MixerEnter:
 	ldr	r0, .Lsound_info_ptr
 	ldr	r0, [r0, #0]
 	ldr	r2, .Lsound_ident
-	ldr	r3, [r0, #0]
+	ldr	r3, [r0, #SI_IDENT]
 	cmp	r2, r3
 	beq.n	.Lmixer_run
 	bx	lr
@@ -28,24 +28,24 @@ MixerEnter:
 	mov	r4, fp
 	push	{r0, r1, r2, r3, r4}
 	sub	sp, #24
-	ldr	r3, [r0, #32]
+	ldr	r3, [r0, #SI_MPLAY_MAIN_HEAD]
 	cmp	r3, #0
 	beq.n	.Lskip_mplay
-	ldr	r0, [r0, #36]
+	ldr	r0, [r0, #SI_MUSIC_PLAYER_HEAD]
 	bl	.Lcall_via_r3
 	ldr	r0, [sp, #24]
 .Lskip_mplay:
-	ldr	r3, [r0, #40]
+	ldr	r3, [r0, #SI_CGB_UPDATE]
 	bl	.Lcall_via_r3
 	ldr	r0, [sp, #24]
-	ldr	r3, [r0, #16]
+	ldr	r3, [r0, #SI_PCM_SAMPLES_PER_VBLANK]
 	str	r3, [sp, #0]
 	ldr	r5, .Lpcm_buffer_offset
 	adds	r5, r5, r0
-	ldrb	r4, [r0, #4]
+	ldrb	r4, [r0, #SI_TRANSFER_COUNTDOWN]
 	subs	r7, r4, #1
 	bls.n	.Lbuffer_ready
-	ldrb	r1, [r0, #11]
+	ldrb	r1, [r0, #SI_TRANSFER_PERIOD]
 	subs	r1, r1, r7
 	adds	r2, r3, #0
 	muls	r2, r1
@@ -53,19 +53,19 @@ MixerEnter:
 .Lbuffer_ready:
 	str	r5, [sp, #8]
 	ldr	r4, [sp, #24]
-	ldr	r0, [r4, #20]
+	ldr	r0, [r4, #SI_OUTPUT_RATE]
 	mov	r9, r0
-	ldr	r0, [r4, #24]
+	ldr	r0, [r4, #SI_RATE_STEP]
 	mov	ip, r0
-	ldrb	r0, [r4, #6]
-	adds	r4, #80
+	ldrb	r0, [r4, #SI_PCM_NOTE_COUNT]
+	adds	r4, #SI_PCM_NOTES
 	ldr	r3, .Lmix_entry
 	bx	r3
 .Lmix_entry:
 	.4byte	IwramSoundMixEntry
 .Lpcm_buffer_offset:
-	.4byte	0x00000350
-	.4byte	0x04000006		@ unused REG_VCOUNT (leftover from SoundMain)
+	.4byte	SI_BUFFERS
+	.4byte	REG_VCOUNT		@ unused REG_VCOUNT (leftover from SoundMain)
 .Lsound_ident:
 	.4byte	ID_NUMBER
 .Lsound_info_ptr:

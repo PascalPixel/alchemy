@@ -1,19 +1,20 @@
 @ Power-on entry point (`slEntry`), and unused resampler records after it that chain through bare
 @ branches with no return.
 @ Why slEntry is assembly:
-@ Line 14, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Line 15, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
 @ Why the resampler records are assembly:
-@ Line 91, ldrsb ip, [sl], #2: GCC 2.95.2 post-increments an ldrsb only by 1.
+@ Line 92, ldrsb ip, [sl], #2: GCC 2.95.2 post-increments an ldrsb only by 1.
 	.syntax unified
+	.include "games/common/sdk/hardware.inc"
 	.section .text,"ax",%progbits
 	.balign 4
 	.arm
 	.global slEntry
 slEntry:
-	mov	r0, #18
+	mov	r0, #PSR_IRQ_MODE
 	msr	CPSR_fc, r0
 	ldr	sp, .L_irq_stack
-	mov	r0, #31
+	mov	r0, #PSR_SYS_MODE
 	msr	CPSR_fc, r0
 	ldr	sp, .L_sys_stack
 	ldr	r1, .L_irq_handler_ptr
@@ -24,11 +25,11 @@ slEntry:
 	bx	r1
 	b	slEntry
 .L_sys_stack:
-	.4byte	0x03007f00
+	.4byte	SP_USR
 .L_irq_stack:
-	.4byte	0x03007fa0
+	.4byte	SP_IRQ
 .L_irq_handler_ptr:
-	.4byte	0x03007ffc
+	.4byte	BIOS_IRQ_VECTOR
 .L_sl_init:
 	.4byte	slInit
 

@@ -55,6 +55,11 @@
 // number is their own and yet stand alone are in NUMBERED below, each with its
 // reason.
 //
+// STUBS. Within each game, no two stub tables (*stubs.s) export the same
+// export_stub symbol, no overlay import name appears twice in
+// src/system/overlay/imports.inc, and every import target names an exported
+// stub (or one of the four IWRAM divide routines).
+//
 // ALARMS. These are things to look at, not errors, and --alarms lists them: a
 // table in C that is over the limit code has; a table of more than 1,000 rows,
 // of more than 16 columns (a grid aside) or of more than 64 KB; rows that end
@@ -496,6 +501,192 @@ static void checkNames(void)
     }
 }
 
+// Module export stubs (*stubs.s) and overlay import lists (imports.inc),
+// checked per game once all tracked paths have been seen.
+static struct StubExport
+{
+    char *game;
+    char *symbol;
+    char *path;
+    long  line;
+}            *stubExports;
+
+static size_t stubExportCount;
+
+static struct ImportFile
+{
+    char *game;
+    char *path;
+}            *importFiles;
+
+static size_t importFileCount;
+
+static bool   isIdentChar(char c)
+{
+    return isalnum((unsigned char)c) || c == '_';
+}
+
+// Parse one identifier starting at *at, skipping leading spaces/tabs.
+static bool readIdent(const char **at, char *out, size_t cap)
+{
+    const char *p = *at;
+    while (*p == ' ' || *p == '\t')
+        p++;
+    size_t len = 0;
+    while (isIdentChar(p[len]))
+        len++;
+    if (!len || len >= cap)
+        return false;
+    memcpy(out, p, len);
+    out[len] = '\0';
+    *at      = p + len;
+    return true;
+}
+
+static bool hasExport(const char *game, const char *symbol)
+{
+    for (size_t i = 0; i < stubExportCount; i++)
+        if (!strcmp(stubExports[i].game, game)
+            && !strcmp(stubExports[i].symbol, symbol))
+            return true;
+    return false;
+}
+
+static bool gameHasStubs(const char *game)
+{
+    for (size_t i = 0; i < stubExportCount; i++)
+        if (!strcmp(stubExports[i].game, game))
+            return true;
+    return false;
+}
+
+static void recordStubFile(const char *game, const char *path)
+{
+    size_t size;
+    char  *text = readText(path, &size);
+    if (!text)
+        return;
+    char *row = text;
+    for (long line = 1; row && *row; line++)
+    {
+        char       *after = cut(row, '\n');
+        const char *p     = row;
+        char        op[64], name[256];
+        if (readIdent(&p, op, sizeof(op)) && !strcmp(op, "export_stub")
+            && readIdent(&p, name, sizeof(name)))
+        {
+            char *symbol = formatString("%sStub", name);
+            if (hasExport(game, symbol))
+                wrong(path, "line %ld: duplicate export_stub %s", line, name);
+            stubExports =
+                resize(stubExports, ++stubExportCount, sizeof(*stubExports));
+            stubExports[stubExportCount - 1] = (struct StubExport){
+                copyString(game), symbol, copyString(path), line};
+        }
+        row = after;
+    }
+    free(text);
+}
+
+static void noteStubPath(const char *path)
+{
+    if (strncmp(path, "games/", 6))
+        return;
+    const char *slash = strchr(path + 6, '/');
+    if (!slash)
+        return;
+    char   game[64];
+    size_t gameLen = (size_t)(slash - (path + 6));
+    if (!gameLen || gameLen >= sizeof(game))
+        return;
+    memcpy(game, path + 6, gameLen);
+    game[gameLen]    = '\0';
+    const char *rest = slash + 1;
+    if (!strcmp(rest, "src/system/overlay/imports.inc"))
+    {
+        importFiles =
+            resize(importFiles, ++importFileCount, sizeof(*importFiles));
+        importFiles[importFileCount - 1] =
+            (struct ImportFile){copyString(game), copyString(path)};
+        return;
+    }
+    size_t len = strlen(rest);
+    if (!strncmp(rest, "src/", 4) && len >= 7
+        && !strcmp(rest + len - 7, "stubs.s"))
+        recordStubFile(game, path);
+}
+
+static void checkStubs(void)
+{
+    static const char *const IWRAM_DIVIDES[] = {
+        "slIWRAMSignedDivide",
+        "slIWRAMSignedRemainder",
+        "slIWRAMUnsignedDivide",
+        "slIWRAMUnsignedRemainder",
+    };
+
+    for (size_t f = 0; f < importFileCount; f++)
+    {
+        const char *game = importFiles[f].game;
+        const char *path = importFiles[f].path;
+        size_t      size;
+        char       *text = readText(path, &size);
+        if (!text)
+            continue;
+        bool   verifyTargets = gameHasStubs(game);
+        char **seen          = NULL;
+        size_t seenCount     = 0;
+        char  *row           = text;
+        for (long line = 1; row && *row; line++)
+        {
+            char       *after = cut(row, '\n');
+            const char *p     = row;
+            char        op[64], name[256], target[256];
+            if (readIdent(&p, op, sizeof(op)) && !strcmp(op, "stub")
+                && readIdent(&p, name, sizeof(name)))
+            {
+                bool dup = false;
+                for (size_t i = 0; i < seenCount; i++)
+                    if (!strcmp(seen[i], name))
+                    {
+                        dup = true;
+                        break;
+                    }
+                if (dup)
+                    wrong(
+                        path, "line %ld: duplicate import stub %s", line, name);
+                else
+                {
+                    seen = resize(seen, ++seenCount, sizeof(*seen));
+                    seen[seenCount - 1] = copyString(name);
+                }
+                while (*p == ' ' || *p == '\t')
+                    p++;
+                if (*p == ',')
+                {
+                    p++;
+                    if (!readIdent(&p, target, sizeof(target)))
+                        target[0] = '\0';
+                }
+                else
+                    snprintf(target, sizeof(target), "%sStub", name);
+                if (verifyTargets && target[0] && !hasExport(game, target)
+                    && !among(target, IWRAM_DIVIDES, COUNT(IWRAM_DIVIDES)))
+                    wrong(path,
+                          "line %ld: import %s targets unknown stub %s",
+                          line,
+                          name,
+                          target);
+            }
+            row = after;
+        }
+        for (size_t i = 0; i < seenCount; i++)
+            free(seen[i]);
+        free(seen);
+        free(text);
+    }
+}
+
 int main(int argc, char **argv)
 {
     const char *usage =
@@ -523,6 +714,7 @@ int main(int argc, char **argv)
             continue;
         files++;
         checkKind(path);
+        noteStubPath(path);
         size_t length = strlen(path);
         noteName(path, length, false);
         for (size_t i = 6; i < length; i++)
@@ -530,6 +722,7 @@ int main(int argc, char **argv)
                 noteName(path, i, true);
     }
     checkNames();
+    checkStubs();
     if (alarms)
         for (size_t i = 0; i < tallyCount; i++)
             printf("ags-check: alarm: %d x %s\n",

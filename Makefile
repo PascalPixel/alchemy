@@ -48,6 +48,7 @@ help:
 	  'make test               test the C build tools and the format' \
 	  'make format             format all C in games/ and tools/ with clang-format-20' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
+	  'make test-objects       check PIC RAM-copied kernels and IWRAM-resident relocations' \
 	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes'
 
 # Each edition builds in its own make, so its variables below are set once;
@@ -97,6 +98,7 @@ PREFIX := arm-none-eabi-
 AS      := $(PREFIX)as
 LD      := $(PREFIX)ld
 OBJCOPY := $(PREFIX)objcopy
+OBJDUMP := $(PREFIX)objdump
 NM      := $(PREFIX)nm
 LIBGCC  := $(COMPILER)/libgcc.a
 
@@ -573,6 +575,60 @@ test-linking: $(LINKING_EDITION)
 	  echo "test-linking: a scene's overlay or map, or an overlay's image, is not its own: FAILED"; exit 1; }
 	@awk '{ rows[$$1]++ } END { print "test-linking: " rows["scene"] " scenes name the overlay and the map they named, " \
 	      rows["overlay"] " overlays hold their own images: OK" }' $(LINKING_WAS).rows
+
+# make test-objects: check the relocation invariants of RAM-copied kernels and
+# IWRAM-resident code. Pure PIC assembly kernels may only emit R_ARM_V4BX;
+# RAM-copied ARM C kernels must not make direct external calls or pull in
+# libgcc/libc helpers; and .iwram_resident objects must only branch within
+# IWRAM (never slow ROM or libgcc).
+OBJECTS_EDITIONS ?= tbs-en tla-en
+PIC_KERNELS_tbs := src/system/decompress_byte_lz.o src/system/decompress_halfword_lz.o \
+                   src/system/decompress_tagged_lz.o src/battle_effect/blitter_template.o \
+                   src/window/expand_masked.o src/window/expand_opaque.o
+PIC_KERNELS_tla := $(PIC_KERNELS_tbs) src/battle/color_scale_kernel.o
+ARM_C_KERNELS_tbs := src/window/glyph_arm.o src/window/window_spans.o \
+                     src/field/actor_update_arm.o src/field/world_map_lines.o
+ARM_C_KERNELS_tla := src/window/glyph_arm.o src/window/window_spans.o \
+                     src/field/grid_outline.o src/field/world_map_lines.o
+.PHONY: test-objects
+test-objects: $(OBJECTS_EDITIONS)
+	@for edition in $(OBJECTS_EDITIONS); do \
+	  game=$${edition%%-*}; dir=out/$$edition; bad=0; pic=0; armc=0; iwram=0; \
+	  if [ "$$game" = "tbs" ]; then \
+	    pic_list="$(PIC_KERNELS_tbs)"; armc_list="$(ARM_C_KERNELS_tbs)"; \
+	  else \
+	    pic_list="$(PIC_KERNELS_tla)"; armc_list="$(ARM_C_KERNELS_tla)"; \
+	  fi; \
+	  for rel in $$pic_list; do \
+	    obj="$$dir/obj/games/$$game/$$rel"; pic=$$((pic + 1)); \
+	    bad_rel=$$($(OBJDUMP) -r "$$obj" | awk '/R_ARM_/ && $$2 != "R_ARM_V4BX" { print }'); \
+	    if [ -n "$$bad_rel" ]; then \
+	      printf 'test-objects: %s: unexpected relocation in PIC kernel:\n%s\n' "$$obj" "$$bad_rel"; bad=1; \
+	    fi; \
+	  done; \
+	  for rel in $$armc_list; do \
+	    obj="$$dir/obj/games/$$game/$$rel"; armc=$$((armc + 1)); \
+	    bad_rel=$$($(OBJDUMP) -r "$$obj" | awk '$$2 ~ /^R_ARM_(CALL|THM_CALL|JUMP24)$$/ || ($$2 ~ /^R_ARM_/ && $$3 ~ /^(__|memcpy$$|memset$$|memmove$$)/) { print }'); \
+	    if [ -n "$$bad_rel" ]; then \
+	      printf 'test-objects: %s: disallowed external/libgcc relocation in RAM-copied C kernel:\n%s\n' "$$obj" "$$bad_rel"; bad=1; \
+	    fi; \
+	  done; \
+	  iwram_objs=$$(awk '/\.iwram_resident/ { on = 1; next } on && /> IWRAM AT>ROM/ { on = 0 } on { while (match($$0, /\*\/games\/[^"( ]*\.o/)) { o = substr($$0, RSTART + 2, RLENGTH - 2); if (!seen[o]++) print o; $$0 = substr($$0, RSTART + RLENGTH) } }' "$$dir/ld/main.ld"); \
+	  $(NM) -t d "$$dir/$$edition.elf" > "$$dir/$$edition.iwram.names"; \
+	  for rel in $$iwram_objs; do \
+	    obj="$$dir/obj/$$rel"; iwram=$$((iwram + 1)); \
+	    bad_rel=$$($(OBJDUMP) -r "$$obj" | awk 'NR == FNR { if (NF == 3) addr[$$3] = $$1 + 0; next } \
+	      $$2 ~ /^R_ARM_(CALL|JUMP24|PC24|THM_CALL)$$/ { t = $$3; sub(/\+.*$$/, "", t); \
+	        if (t ~ /^\./) next; \
+	        if (!(t in addr) || addr[t] < 50331648 || addr[t] >= 50364416) print $$0 " (outside IWRAM)" }' "$$dir/$$edition.iwram.names" -); \
+	    if [ -n "$$bad_rel" ]; then \
+	      printf 'test-objects: %s: branch leaves IWRAM:\n%s\n' "$$obj" "$$bad_rel"; bad=1; \
+	    fi; \
+	  done; \
+	  rm -f "$$dir/$$edition.iwram.names"; \
+	  if [ "$$bad" -ne 0 ]; then exit 1; fi; \
+	  printf 'test-objects: %s: %d PIC kernels, %d ARM C kernels, %d IWRAM objects: OK\n' "$$edition" "$$pic" "$$armc" "$$iwram"; \
+	done
 
 # All C in games/ and tools/ is as clang-format 20 writes it: earlier versions
 # read a cast such as (Sint32)&x as a bitwise and, whatever .clang-format's

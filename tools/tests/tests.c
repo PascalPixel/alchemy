@@ -1146,6 +1146,36 @@ static void standard(void)
     for (size_t i = 0; i < sizeof(faults) / sizeof(*faults); i++)
         check(strstr((char *)log.data, faults[i]) != NULL, faults[i]);
     free(log.data);
+
+    // Module stubs and overlay imports: unique exports and valid targets.
+    makeParents("games/x/src/system/overlay/imports.inc");
+    textFile("games/x/src/system/stubs.s",
+             "\texport_stub slSynch\n\texport_stub slRandom\n");
+    textFile("games/x/src/system/overlay/imports.inc",
+             "\tstub __divsi3, slIWRAMSignedDivide\n"
+             "\tstub slSynch\n"
+             "\tstub slImportRandom, slRandomStub\n");
+    textFile("stubs_good.list",
+             "games/x/src/system/stubs.s\n"
+             "games/x/src/system/overlay/imports.inc\n");
+    RUN("check", true, "stubs_good.list");
+
+    textFile("games/x/src/system/stubs.s",
+             "\texport_stub slSynch\n\texport_stub slSynch\n");
+    textFile("games/x/src/system/overlay/imports.inc",
+             "\tstub slSynch\n\tstub slSynch\n\tstub slBad\n");
+    RUN("check", false, "stubs_good.list");
+    Buffer stubLog = readFile("command.log");
+    byte(&stubLog, 0);
+    static const char *const stubFaults[] = {
+        "stubs.s: line 2: duplicate export_stub slSynch",
+        "imports.inc: line 2: duplicate import stub slSynch",
+        "imports.inc: line 3: import slBad targets unknown stub slBadStub",
+    };
+    for (size_t i = 0; i < sizeof(stubFaults) / sizeof(*stubFaults); i++)
+        check(strstr((char *)stubLog.data, stubFaults[i]) != NULL,
+              stubFaults[i]);
+    free(stubLog.data);
 }
 
 static void listsAndMaps(void)

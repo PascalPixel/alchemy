@@ -1,4 +1,6 @@
-// Resource decoding, through RAM copies of ARM code. Part of system.c.
+// Resource decoding, through RAM copies of ARM code.
+
+#include "sl_local.h"
 
 // Decompresses the halfword LZ stream at `src` to `dest`, with a copy of the
 // ARM decoder on the stack.

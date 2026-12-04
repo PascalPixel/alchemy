@@ -1,4 +1,6 @@
-// The 3D transform, its stack and the look-at matrix. Part of system.c.
+// The 3D transform, its stack and the look-at matrix.
+
+#include "sl_local.h"
 
 // The 3D transform. CurrentMatrix is MATRIX_WORDS Sint32 in 16.16 fixed point
 // (1.0 is toFIXED(1)): M00 to M22 a 3x3 rotation, then the translation.
@@ -271,28 +273,28 @@ void slMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
             break;
         scale = slIntegerDivideUnsigned(dividend, slSquartFX(scale - t)) << 1;
     } while (0);
-    ux    = slMulFX(dz, scale);
-    uz    = slMulFX(uz, scale);
+    ux       = slMulFX(dz, scale);
+    uz       = slMulFX(uz, scale);
 
     // The up axis v, the cross product of d and u, normalized.
-    vx    = slMulFX(dy, uz);
-    vy    = slMulFX(dz, ux) - slMulFX(dx, uz);
-    vz    = -slMulFX(dy, ux);
-    scale = slIntegerDivideUnsigned(dividend,
-                                    slSquartFX(dot(vx, vx, vy, vy, vz, vz)))
-         << 1;
-    vx                        = slMulFX(vx, scale);
-    vy                        = slMulFX(vy, scale);
-    vz                        = slMulFX(vz, scale);
+    vx       = slMulFX(dy, uz);
+    vy       = slMulFX(dz, ux) - slMulFX(dx, uz);
+    vz       = -slMulFX(dy, ux);
+    scale    = slIntegerDivideUnsigned(dividend,
+                                       slSquartFX(dot(vx, vx, vy, vy, vz, vz)))
+            << 1;
+    vx       = slMulFX(vx, scale);
+    vy       = slMulFX(vy, scale);
+    vz       = slMulFX(vz, scale);
 
     // The three axes are the matrix columns; the translation is each axis's dot
     // product with the eye, negated.
-    ex                        = eye[0];
-    ey                        = eye[1];
-    ez                        = eye[2];
-    out[M00]                  = ux;
-    out[M10]                  = uy;
-    out[M20]                  = uz;
+    ex       = eye[0];
+    ey       = eye[1];
+    ez       = eye[2];
+    out[M00] = ux;
+    out[M10] = uy;
+    out[M20] = uz;
     out[MATRIX_TRANSLATION_X] = -dot(ex, ux, ez, uz, uy, uy);
     out[M11]                  = vy;
     out[M21]                  = vz;

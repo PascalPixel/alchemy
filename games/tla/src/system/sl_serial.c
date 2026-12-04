@@ -1,5 +1,8 @@
-// The link cable: payload exchange, block transfers and the link test. Part of
-// system.c.
+// The link cable: payload exchange, block transfers and the link test.
+
+#include "sl_local.h"
+#include "window/window.h"
+
 enum
 {
     SERIAL_PACKET_HALFWORDS       = 14,     // A packet: its number, missing
@@ -680,8 +683,8 @@ void slSerialStepBlockTransfer(void)
         {
             if (peer->active & SERIAL_BLOCK_REWIND)
             {
-                gap = (SerialBlockNumber - peer->active)
-                    & SERIAL_BLOCK_NUMBER_MASK;
+                gap                = (SerialBlockNumber - peer->active)
+                                   & SERIAL_BLOCK_NUMBER_MASK;
                 SerialSendSource  -= gap * SERIAL_BLOCK_BYTES;
                 SerialSendSize    += gap * SERIAL_BLOCK_BYTES;
                 SerialBlockNumber -= gap;
@@ -796,7 +799,7 @@ restart:
     }
 }
 
-#undef LINK_TEST_BYTES
-#undef LINK_TEST_TILES
-#undef LINK_TEST_TILE
-#undef LINK_TEST_SECOND_SOURCE
+// Unused: a word and two strings for a link test, which nothing reads.
+UNUSED const Uint32 LinkTestWord    = 0;
+UNUSED const Uint8  LinkTestDataA[] = "Trans Data A: This is a pen.";
+UNUSED const Uint8  LinkTestDataB[] = "Trans Data B: Hello world.";

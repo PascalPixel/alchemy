@@ -1,6 +1,8 @@
 // The sprite VRAM cache, which hands out sprite tile VRAM to the actors, icons
 // and portraits on screen and loads their pictures into it; then the affine
-// matrix builder that follows it. Part of system.c.
+// matrix builder that follows it.
+
+#include "sl_local.h"
 
 // Sprite tile VRAM (OBJ_VRAM0) is VRAM_BLOCK_COUNT blocks of VRAM_BLOCK_BYTES,
 // and VramCacheBlockOwners records each block's owner, its cache entry. An

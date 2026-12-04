@@ -1,4 +1,6 @@
-// The 3D transform, its stack and the look-at matrix. Part of system.c.
+// The 3D transform, its stack and the look-at matrix.
+
+#include "sl_local.h"
 
 // The dot product of (ax, ay, az) and (bx, by, bz), in 16.16
 // (RelocatedInnerProduct, run from a copy on the stack).
@@ -12,9 +14,6 @@ typedef Sint32 (*DOT_PRODUCT_ROUTINE)(
 // is toFIXED(1) over a whole-number divisor, and doubled it is the 16.16
 // reciprocal of a 16.16 divisor.
 #define RECIPROCAL_SHIFT 15
-
-// The cosine: the sine a quarter turn on.
-#define COS(a)           slSin((a) + DEGtoANG(90))
 
 // Allocates the one-level save area (heap slot HEAP_SLOT_MATRIX_STACK), clears
 // MatrixStackDepth and resets CurrentMatrix to the unit matrix.

@@ -1,6 +1,7 @@
 // Number text, the debug text screen, the window graphics and the basic sprite
-// palettes. Part of system.c.
+// palettes.
 
+#include "sl_local.h"
 #include "window/window.h"
 
 // Debug text: a 32x20-character screen of window font tiles in BG0, written

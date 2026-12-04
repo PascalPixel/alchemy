@@ -1,4 +1,6 @@
-// Saving: flash sectors, parts and the save workspace. Part of system.c.
+// Saving: flash sectors, parts and the save workspace.
+
+#include "sl_local.h"
 
 // Starts DMA 3 copying from source_ to destination_ with control_.
 #define BUP_START_DMA(source_, destination_, control_)                         \
@@ -73,7 +75,7 @@ Bool slBupInitState(void)
         slot = &header;
 
         if (slBupCompareBytes(
-                slot->signature, (Uint8 *)BupSignature, sizeof(slot->signature))
+                slot->signature, (Uint8 *)"CAMELOT", sizeof(slot->signature))
             != 0)
             continue;
         state->count[index] = slot->count;
@@ -189,13 +191,18 @@ Sint32 slBupReadSector(Sint32 index)
     return (Uint16)slBupChecksumSector() - header.checksum;
 }
 
+// The sector header's first eight bytes: the signature, then a part id byte
+// each writer replaces.
+static const Uint8 BupHeaderTemplate[8] = {
+    'C', 'A', 'M', 'E', 'L', 'O', 'T', 'T'};
+
 // Saves the 12,272 bytes at `src`, three sectors less the header, as part
 // `partId`: writes the new copy with the next counter, then invalidates the old
 // one, updating the workspace's sector tables. Returns 0, or the step that
 // failed: 1 no free place, 2 the new copy, 3 invalidating the old one, and,
 // once the counter passes BUP_COUNTER_LIMIT and the copy is written again with
 // counter 1 over the old place, 4 that write and 5 invalidating the new copy.
-Sint32 slBupWritePart(Sint32 partId, void *src)
+Sint32             slBupWritePart(Sint32 partId, void *src)
 {
     BUP_WORKSPACE    *state = RamHeapSlots->bupState;
     BUP_SECTOR_HEADER header;

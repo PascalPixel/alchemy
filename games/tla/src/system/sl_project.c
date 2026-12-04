@@ -1,4 +1,6 @@
-// Projecting a point through CurrentMatrix onto the screen. Part of system.c.
+// Projecting a point through CurrentMatrix onto the screen.
+
+#include "sl_local.h"
 
 // slConvert3Dto2D's depth drops its low PROJECTION_DEPTH_SHIFT bits, and the
 // focal length gains the rest of toFIXED(1)'s, so that the focal length over

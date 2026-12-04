@@ -1,4 +1,6 @@
-// The heap: its two bump allocators and heap slots. Part of system.c.
+// The heap: its two bump allocators and heap slots.
+
+#include "sl_local.h"
 
 // Empties the heap: clears the heap slots (both pool pointers and every slot)
 // and sets the pools' next addresses to IwramHeap and EwramHeap.

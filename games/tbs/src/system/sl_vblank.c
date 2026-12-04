@@ -1,5 +1,7 @@
 // The VBlank handler, the reverb loader, two unused empty functions and the
-// keypad interrupt. Part of system.c.
+// keypad interrupt.
+
+#include "sl_local.h"
 
 #define SOUND_REVERB_CODE_COUNT 5   // reverb codes in IwramSoundReverbCodes
 #define SOUND_REVERB_CODE_SIZE  152 // bytes in each reverb code
@@ -109,8 +111,3 @@ void slInputHandleKeyInterrupt(void)
         ResetRequested = 1;
     }
 }
-
-#undef KEY_WORD_BITS
-#undef INPUT_KEY_REPEAT_FIRST
-#undef SOUND_REVERB_CODE_COUNT
-#undef SOUND_REVERB_CODE_SIZE

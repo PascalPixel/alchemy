@@ -385,15 +385,6 @@ extern Sint16                        AnyFileCleared;
 // summary's 16-byte header lies just before it.
 extern Uint8                         BupBuffer[];
 
-// The bupdata group. The save signature and sector header template, and the
-// link test strings nothing reads (system/bupdata.c).
-extern const Uint8                   BupSignature[];
-extern const Uint8                   BupHeaderTemplate[8];
-
-extern const Uint32                  LinkTestWord;
-extern const Uint8                   LinkTestDataA[];
-extern const Uint8                   LinkTestDataB[];
-
 // The scene group. The running scene's overlay area, a field position, and the
 // area name a scene and entrance show. The running scene's overlay, loaded into
 // this EWRAM at each scene change; its code opens with its entry table.

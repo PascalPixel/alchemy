@@ -1,5 +1,6 @@
-// The sprite VRAM cache: blocks, entries and loading pictures. Part of
-// system.c.
+// The sprite VRAM cache: blocks, entries and loading pictures.
+
+#include "sl_local.h"
 
 // Sprite tile VRAM (OBJ_VRAM0) is VRAM_BLOCK_COUNT blocks of VRAM_BLOCK_BYTES,
 // and VramCacheBlockOwners records each block's owner, its cache entry. An

@@ -1,5 +1,6 @@
 // The register write queue that VBlank carries out after each finished tick.
-// Part of system.c.
+
+#include "sl_local.h"
 
 // The queued register writers: each adds a write of `value` to `addr` that the
 // VBlank handler carries out once the tick loop has finished the tick.

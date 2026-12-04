@@ -1,4 +1,6 @@
-// The heap: its two bump allocators and heap slots. Part of system.c.
+// The heap: its two bump allocators and heap slots.
+
+#include "sl_local.h"
 
 // The heap: two bump allocators, one in IWRAM up to RamIWRAMHeapEnd and one in
 // EWRAM up to its end (EWRAM_END), and 62 heap slots for long-lived blocks

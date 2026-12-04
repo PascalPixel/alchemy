@@ -1,4 +1,6 @@
-// Canvas fades, through RAM copies of ARM code. Part of system.c.
+// Canvas fades, through RAM copies of ARM code.
+
+#include "sl_local.h"
 
 // The canvas fades of battle effects, the element glow and the Lucky Wheels. A
 // canvas is a buffer of 8-bit pixels, each a step 0 to 63 of a colour ramp.

@@ -1,5 +1,6 @@
-// The tick's sprite lists: affine matrices, depth slots and the OAM build. Part
-// of system.c.
+// The tick's sprite lists: affine matrices, depth slots and the OAM build.
+
+#include "sl_local.h"
 
 enum
 {

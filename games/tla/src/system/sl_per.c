@@ -1,12 +1,10 @@
 // Key repeat: the held keys' repeats and their one D-pad direction, once a
-// tick. Part of system.c.
+// tick.
 
-// Ticks a key is held before it first repeats, and between later repeats.
-#define INPUT_KEY_REPEAT_FIRST 19
-#define INPUT_KEY_REPEAT_NEXT  6
+#include "sl_local.h"
 
-// Every bit of a key word, as KEYINPUT's 16 bits.
-#define KEY_WORD_BITS          0xffff
+// Ticks between repeats after the first delay (INPUT_KEY_REPEAT_FIRST).
+#define INPUT_KEY_REPEAT_NEXT 6
 
 // Restarts the key repeat delay, so held keys wait the full delay again.
 void slInputResetKeyRepeat(void)

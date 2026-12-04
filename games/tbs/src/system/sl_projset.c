@@ -1,4 +1,6 @@
-// The projection's focal length and depth range. Part of system.c.
+// The projection's focal length and depth range.
+
+#include "sl_local.h"
 
 // Sets ProjectionWork from a vertical field of view (1/65536 turns): the focal
 // length, in 16.16 pixels, is 80 (half the screen height) over the tangent of

@@ -1,5 +1,6 @@
 // The register write queue that VBlank carries out after each finished tick.
-// Part of system.c.
+
+#include "sl_local.h"
 
 typedef void (*QUEUE_FLUSH_ROUTINE)(IO_WRITE_QUEUE *queue, Uint32 count);
 

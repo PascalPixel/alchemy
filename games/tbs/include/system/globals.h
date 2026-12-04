@@ -324,15 +324,6 @@ extern PROJECTION              ProjectionWork;
 // Left are held.
 extern Sint16                  TitleSendOptionEnabled;
 
-// The bupdata group. The save sectors' signature and header template, and the
-// link test's strings (system/bupdata.c).
-extern const Uint8             BupSignature[];
-extern const Uint8             BupHeaderTemplate[8];
-
-extern const Uint32            LinkTestWord;
-extern const Uint8             LinkTestDataA[];
-extern const Uint8             LinkTestDataB[];
-
 // The serial group. The link cable's runtime: serial packets, registers and
 // transfer state. This console's block transfer state, sent to the partners
 // each VBlank.

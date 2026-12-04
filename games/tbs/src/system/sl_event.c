@@ -1,4 +1,6 @@
-// Events: per-tick and VBlank functions in priority order. Part of system.c.
+// Events: per-tick and VBlank functions in priority order.
+
+#include "sl_local.h"
 
 #if !FIX_FUNCTION_SIGNATURES
 typedef Sint32 (*EVENT_INT_FUNC)(void);

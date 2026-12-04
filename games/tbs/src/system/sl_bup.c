@@ -1,4 +1,6 @@
-// Saving: flash sectors, parts and the save state. Part of system.c.
+// Saving: flash sectors, parts and the save state.
+
+#include "sl_local.h"
 
 // Starts a DMA 3 transfer; control_ is the unit count with the DMA_ flags <<
 // 16.
@@ -75,7 +77,7 @@ Bool slBupInitState(void)
 
         // Not a save sector, or one for no part, or a damaged one: it stays
         // free.
-        if (slBupCompareBytes(slot->signature, (Uint8 *)BupSignature, 7) != 0)
+        if (slBupCompareBytes(slot->signature, (Uint8 *)"CAMELOT", 7) != 0)
             continue;
         state->count[index] = slot->count;
         part                = slot->partId;
@@ -181,6 +183,11 @@ UNUSED Uint16 slBupEraseSector(Uint16 sector)
 {
     return EraseFlashSectorWork(sector);
 }
+
+// The sector header's first eight bytes: the signature, then a part id byte
+// each writer replaces.
+static const Uint8 BupHeaderTemplate[8] = {
+    'C', 'A', 'M', 'E', 'L', 'O', 'T', 'T'};
 
 // Saves 4080 bytes from `src` as part `partId`: writes the new copy with the
 // next counter, then invalidates the old one, updating the save state's sector

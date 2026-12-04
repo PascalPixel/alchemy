@@ -1,5 +1,7 @@
 // Power-up, the cartridge's language, the stub table's empty exports, the build
-// stamp and the resource table. Part of system.c.
+// stamp and the resource table.
+
+#include "sl_local.h"
 
 // Powers the game up: stops any HBlank DMA left running, sets the cartridge
 // wait states, clears IWRAM, installs the interrupt handlers and the resident

@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_SL_LOCAL_H
 #define ALCHEMY_SL_LOCAL_H
 
-// What every part of the system library's object shares: its includes, the
-// debug text's screen block and the inlines only the parts call. system.c
-// includes it before the parts; a part includes only what it adds.
+// What the system library's translation units share: their includes, key-repeat
+// and OAM affine-matrix constants, the debug text's screen block, and the
+// inlines only the system library calls. Each sl_*.c unit includes this header
+// and adds only what it needs.
 
 #include "game/game.h"
 #include "graphics/graphics.h"
@@ -14,8 +15,20 @@
 #include "sound/sound_driver_symbols.h"
 #include "sdk/sound_driver.h"
 
+// Every bit of a key word, as KEYINPUT's 16 bits, and ticks a key is held
+// before it first repeats (shared by sl_per.c and sl_vblank.c).
+#define KEY_WORD_BITS           0xffff
+#define INPUT_KEY_REPEAT_FIRST  19
+
+// The OAM's rotation-scaling matrices (shared by sl_obj.c and sl_objvram.c).
+#define OBJ_AFFINE_MATRIX_COUNT 32
+
 // The screen block of the debug text's map, which the link test also draws on.
 #define DEBUG_TEXT_SCREEN_BLOCK 4
+
+// The cosine: the sine a quarter turn on (shared by sl_matrix2.c and
+// sl_projset.c).
+#define COS(a)                  slSin((a) + DEGtoANG(90))
 
 // The system library's own inlines, which only its parts call (sl_serial.c,
 // sl_matrix2.c and sl_frame.c). A unit that includes only system.h does not

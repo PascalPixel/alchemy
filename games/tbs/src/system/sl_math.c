@@ -1,5 +1,6 @@
 // Random numbers, angles, square roots and the basic sprite palettes' address.
-// Part of system.c.
+
+#include "sl_local.h"
 
 // Advances the game's random number generator (the C library's classic linear
 // congruential one), stores the new seed and returns its bits 8 to 23, 0 to

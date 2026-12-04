@@ -1,8 +1,9 @@
-// The tick's sprite lists: affine matrices and depth slots. Part of system.c.
+// The tick's sprite lists: affine matrices and depth slots.
+
+#include "sl_local.h"
 
 enum
 {
-    OBJ_AFFINE_MATRIX_COUNT = 32, // the OAM's rotation-scaling matrices
     RENDER_DEPTH_SLOT_COUNT = 256 // depth slots a sprite is linked into
 };
 

@@ -1,5 +1,6 @@
-// The link cable: payload exchange, block transfers and the link test. Part of
-// system.c.
+// The link cable: payload exchange, block transfers and the link test.
+
+#include "sl_local.h"
 
 enum
 {
@@ -651,8 +652,8 @@ void slSerialStepBlockTransfer(void)
         {
             if (peer->active & SERIAL_BLOCK_REWIND)
             {
-                gap = (SerialBlockNumber - peer->active)
-                    & SERIAL_BLOCK_NUMBER_MASK;
+                gap                = (SerialBlockNumber - peer->active)
+                                   & SERIAL_BLOCK_NUMBER_MASK;
                 SerialSendSource  -= gap * SERIAL_BLOCK_BYTES;
                 SerialSendSize    += gap * SERIAL_BLOCK_BYTES;
                 SerialBlockNumber -= gap;
@@ -735,9 +736,9 @@ void slSerialTestRun(void)
     slSoundPlayStub(MUS_PALACE_THEME);
     slSerialInit();
     // Row 16, columns 0 to 19: the received tiles in WINDOW_PALETTE.
-    n    = LINK_TEST_TILES - 1;
-    tile = (Uint16 *)BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK)
-         + 16 * BG_SCREEN_WIDTH + LINK_TEST_TILES - 1;
+    n     = LINK_TEST_TILES - 1;
+    tile  = (Uint16 *)BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK)
+          + 16 * BG_SCREEN_WIDTH + LINK_TEST_TILES - 1;
     value = (Sint16)(BG_TILE_PALETTE(WINDOW_PALETTE)
                      | (LINK_TEST_TILE + LINK_TEST_TILES - 1));
     do
@@ -776,8 +777,7 @@ restart:
     }
 }
 
-#undef SERIAL_DEFINE_WAIT
-#undef LINK_TEST_BYTES
-#undef LINK_TEST_TILES
-#undef LINK_TEST_TILE
-#undef LINK_TEST_SECOND_SOURCE
+// Unused: a word and two strings for a link test, which nothing reads.
+UNUSED const Uint32 LinkTestWord    = 0;
+UNUSED const Uint8  LinkTestDataA[] = "Trans Data A: This is a pen.";
+UNUSED const Uint8  LinkTestDataB[] = "Trans Data B: Hello world.";

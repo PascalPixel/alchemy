@@ -1,7 +1,8 @@
 // Screen fades through the blend registers: the screen brightens toward white
 // or darkens toward black, BLDY running from 0, the picture as drawn, to
-// FADE_LEVEL_MAX, all white or all black, one step each VBlank. Part of
-// system.c.
+// FADE_LEVEL_MAX, all white or all black, one step each VBlank.
+
+#include "sl_local.h"
 
 enum
 {
@@ -44,10 +45,10 @@ void slScreenFadeUpdate(void)
             // moves in a straight line and reaches the target as remaining
             // reaches 0
             ScreenFadeFramesLeft--;
-            level  = ScreenFadeTargetLevel;
-            level += (ScreenFadeStartLevel - ScreenFadeTargetLevel)
-                   * ScreenFadeFramesLeft / ScreenFadeFrames;
-            REG_BLDY = level;
+            level     = ScreenFadeTargetLevel;
+            level    += (ScreenFadeStartLevel - ScreenFadeTargetLevel)
+                      * ScreenFadeFramesLeft / ScreenFadeFrames;
+            REG_BLDY  = level;
             if (ScreenFadeFramesLeft == 0)
                 ScreenFadeFrames = 0;
         }

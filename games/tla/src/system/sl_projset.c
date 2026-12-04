@@ -1,4 +1,6 @@
-// The projection's focal length and depth range. Part of system.c.
+// The projection's focal length and depth range.
+
+#include "sl_local.h"
 
 // Sets the projection from a vertical field of view (1/65536 turns): the focal
 // length, in 16.16 pixels, is half the screen's height over the tangent of half
@@ -26,5 +28,3 @@ void slSetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth)
     projection->near       = nearDepth;
     projection->far        = farDepth;
 }
-
-#undef COS

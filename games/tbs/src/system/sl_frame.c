@@ -1,5 +1,6 @@
 // The interrupt handlers and the tick: slIntFunction, slSynch and the sleep.
-// Part of system.c.
+
+#include "sl_local.h"
 
 // The handler of every interrupt nobody has claimed.
 void slIRQIgnore(void)

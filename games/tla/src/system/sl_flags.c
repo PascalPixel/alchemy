@@ -1,7 +1,7 @@
 // gmUnitGet (moved here from TBS's game_units.c, keeping its gm prefix for
-// TBS/TLA parity) and the game flags: bits, bytes and nibbles. Part of
-// system.c.
+// TBS/TLA parity) and the game flags: bits, bytes and nibbles.
 
+#include "sl_local.h"
 #include "game/game_flags.h"
 
 // Returns the unit of unitId: ISAAC to PIERS the characters, the

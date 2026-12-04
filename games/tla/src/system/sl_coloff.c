@@ -1,4 +1,6 @@
-// Screen fades through the blend registers. Part of system.c.
+// Screen fades through the blend registers.
+
+#include "sl_local.h"
 
 enum
 {

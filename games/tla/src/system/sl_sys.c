@@ -1,6 +1,7 @@
 // Power-up, the cartridge's language, the stub table's empty exports, the build
-// stamp and the resource table. Part of system.c.
+// stamp and the resource table.
 
+#include "sl_local.h"
 #include "sound/stubs.h"
 
 // Powers the game up: stops any HBlank DMA left running, sets the cartridge

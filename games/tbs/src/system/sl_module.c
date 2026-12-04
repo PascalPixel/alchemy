@@ -1,5 +1,7 @@
 // Loading code: decoding an overlay to where it runs and resolving its long
-// branches. Part of system.c.
+// branches.
+
+#include "sl_local.h"
 
 // A Thumb long branch (BL) is two halfwords: the first carries the marker
 // THUMB_BL_HIGH and the offset's high eleven bits, from THUMB_BL_HIGH_SHIFT,

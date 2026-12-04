@@ -1,4 +1,6 @@
-// Events: per-tick and VBlank functions in priority order. Part of system.c.
+// Events: per-tick and VBlank functions in priority order.
+
+#include "sl_local.h"
 
 // An event's function as the event passes call it: returning a value, where the
 // event itself returns none (slExecuteEvent's UB).

@@ -1,10 +1,10 @@
 #ifndef ALCHEMY_SL_LOCAL_H
 #define ALCHEMY_SL_LOCAL_H
 
-// What every part of the system library's object shares: its includes, the
-// debug text's screen block, the one call into the compiler's library that
-// sl_obj.c makes, and the stack pointer moves of slSynch (sl_frame.c). system.c
-// includes it before the parts.
+// What the system library's translation units share: their includes, key-repeat
+// constants, the debug text's screen block, the one call into the compiler's
+// library that sl_obj.c makes, and the stack pointer moves of slSynch
+// (sl_frame.c).
 
 #include "resource_ids.h"
 #include "battle/battle.h"
@@ -15,6 +15,11 @@
 #include "system/rom_header.h"
 #include "graphics/graphics.h"
 #include "window/window.h"
+
+// Every bit of a key word, as KEYINPUT's 16 bits, and ticks a key is held
+// before it first repeats (shared by sl_per.c and sl_vblank.c).
+#define KEY_WORD_BITS           0xffff
+#define INPUT_KEY_REPEAT_FIRST  19
 
 // The screen block of the debug text's map, which the link test also draws on.
 #define DEBUG_TEXT_SCREEN_BLOCK 4

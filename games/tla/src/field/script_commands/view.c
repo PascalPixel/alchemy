@@ -98,7 +98,7 @@ void fdScriptWaitForZoomTransition(void)
 
 // Per-tick update: keeps the actor on the actor it watches, raised by the
 // height of that actor's sprite and 8 pixels more.
-Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor)
+UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
 {
     ACTOR *host;
 
@@ -118,7 +118,7 @@ Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor)
         actor->groundHeight = host->groundHeight;
         actor->z.fixed      = host->z.fixed;
     }
-    return 0;
+    RETURN_UNREAD(0);
 }
 
 extern const Uint8 EmoteBubbleScript[];
@@ -128,7 +128,11 @@ extern const Uint8 EmoteBubbleScript[];
 ACTOR *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 {
     ACTOR *target;
+#if FIX_UNINITIALIZED_READ
+    ACTOR *bubble = NULL;
+#else
     ACTOR *bubble;
+#endif
 
     if ((emote & EMOTE_BUBBLE_MASK) == EMOTE_LIGHT_BULB)
     {

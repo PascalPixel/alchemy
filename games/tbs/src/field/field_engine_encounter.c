@@ -355,7 +355,11 @@ void fdBattleBackgroundSelectForMap(void)
     Sint32 *table  = SceneBattleBackgroundRules;
     Sint32  entry  = *table++;
     // The first battle_background_rules.c word names a battle background.
+#if FIX_UNINITIALIZED_READ
+    Sint32 backdrop = 0;
+#else
     Sint32  backdrop;
+#endif
 
     while (entry != 0 && entry != target)
     {
@@ -406,7 +410,11 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     const Uint16 *table = EncounterBattleMusic;
     // EncounterBattleMusic opens with a music marker, so the loop assigns music
     // before either stopping test holds.
+#if FIX_UNINITIALIZED_READ
+    Uint16 music = 0;
+#else
     Uint16        music;
+#endif
     Uint16        value;
 
     if (gmFlagGetStub(FLAG_LINK_BATTLE))

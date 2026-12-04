@@ -54,7 +54,11 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
     Sint32     *ax, *bx, *cx, *cy, *ay, *by;
     Sint32      facing;
     Sint32      (*mul)(Sint32, Sint32);
+#if FIX_UNINITIALIZED_READ
+    FIXED slopeA = 0, slopeB = 0;
+#else
     FIXED       slopeA, slopeB;
+#endif
     Sint32      top, middle, bottom;
     Uint8       color;
     FIXED       edgeA, edgeB;
@@ -225,7 +229,11 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
     Sint32              *ax, *bx, *cx, *cy, *ay, *by;
     Sint32               uv[3][2];
     Sint32               width;
+#if FIX_UNINITIALIZED_READ
+    FIXED dxA = 0, dxB = 0, duA = 0, dvA = 0, duB = 0, dvB = 0;
+#else
     FIXED                dxA, dxB, duA, dvA, duB, dvB;
+#endif
     FIXED                xA, xB, uA, vA, uB, vB;
     Sint32               top, middle, bottom;
     Sint32               dudx, dvdx;

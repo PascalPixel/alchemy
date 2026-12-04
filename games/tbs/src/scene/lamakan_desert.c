@@ -742,7 +742,11 @@ static void scLamakanDesertBatheInOasis(void)
     const Sint32  *oases;
     Sint32         total;
     const Sint32  *oasis;
+#if FIX_UNINITIALIZED_READ
+    Sint32 nearest = 0;
+#else
     Sint32         nearest;
+#endif
     Sint32         distance;
     ACTOR         *leader;
     EFFECT_OPTIONS splashIn;

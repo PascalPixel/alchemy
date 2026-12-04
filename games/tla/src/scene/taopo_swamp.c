@@ -716,7 +716,11 @@ void         scTaopoSwampStepIntoGust(Sint32 gust)
 {
     ACTOR  *leader;
     VECTOR3 pos;
+#if FIX_UNINITIALIZED_READ
+    Sint32 found = 0, result, slip;
+#else
     Sint32  found, result, slip;
+#endif
 
     if (MainRoutineStateWork.next == SCENE_TAOPO_SWAMP_VENTS)
     {
@@ -1771,10 +1775,15 @@ Sint32 scInit(void)
         }
         else
         {
+#if FIX_FUNCTION_SIGNATURES
+            scVentsStart(
+                (Uint16 *)TaopoSwampRopeVents, NULL, scTaopoSwampCycleDripVent);
+#else
             Value3((Sint32 (*)())scVentsStart,
                    (Sint32)TaopoSwampRopeVents,
                    0,
                    (Sint32)scTaopoSwampCycleDripVent);
+#endif
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
             scFieldSetTickEvent(scTaopoSwampDripInRopeRoom, EVENT_PASS_TICK);

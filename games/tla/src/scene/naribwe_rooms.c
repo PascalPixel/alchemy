@@ -949,10 +949,16 @@ Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 // found of the element it has found the fewest of.
 Uint8 *scNaribweRoomsGetDjinniHint(void)
 {
+#if FIX_FUNCTION_SIGNATURES
+    Sint32 *hints = (Sint32 *)slHeapSlotAllocateEWRAM(
+        HEAP_SLOT_DJINNI_HINTS,
+        ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
+#else
     Sint32 *hints =
         (Sint32 *)Value2((Sint32 (*)())slHeapSlotAllocateEWRAM,
                          HEAP_SLOT_DJINNI_HINTS,
                          ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
+#endif
     UNUSED Sint32 limits[ELEMENT_COUNT];
     Sint32 count       = 0;
     Sint32 lowest      = HINT_LIMIT_ABOVE_ALL;

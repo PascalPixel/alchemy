@@ -302,7 +302,11 @@ void fdLuckyDiceRun(void)
     Sint32          winnings;
     Sint32          payoutTimer;
     // The winnings' digit count, kept to clear the same field in the payout.
+#if FIX_UNINITIALIZED_READ
+    Sint32 digits = 0;
+#else
     Sint32          digits;
+#endif
     Sint32          spriteCount;
     DICE_PARTICLE  *rollingDie;
     DICE_PARTICLE  *otherDie;

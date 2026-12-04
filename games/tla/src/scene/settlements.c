@@ -579,7 +579,7 @@ void scSettlementsPuffChimneySmoke(void)
 // dips up to two pixels below it, at a random pace, as The Broken Seal's Nut
 // floats. A frozen actor is never steered, so the apple keeps the sway's angle
 // in its speedLimit and its spot in targetX and targetY.
-Sint32 scSettlementsFloatApple(ACTOR *apple)
+UNREAD_RESULT scSettlementsFloatApple(ACTOR *apple)
 {
     FIELD_SPR *sprite = (FIELD_SPR *)apple->sprite;
     FIXED      dip    = slSin(apple->speedLimit) * 2;
@@ -592,7 +592,7 @@ Sint32 scSettlementsFloatApple(ACTOR *apple)
     // The pace: a sixty-fourth of a turn and two random steps under 1/128 each.
     apple->speedLimit +=
         slRandomBelow(512) + slRandomBelow(512) + TRIG_TURN / 64;
-    return 0;
+    RETURN_UNREAD(0);
 }
 
 #include "shared/field_rope_place.c"

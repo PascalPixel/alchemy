@@ -112,7 +112,7 @@ typedef struct STREAM_STATE
 #define POOL_LEVELS 16
 
 void   scActorSpawnWadingSplash(ACTOR *actor);
-Sint32 scActorEmitMist(ACTOR *actor);
+UNREAD_RESULT scActorEmitMist(ACTOR *actor);
 
 void   scAquaRockInsideDrainStream(void);
 Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value);
@@ -185,6 +185,17 @@ void scAquaRockInsideStartPillars(void);
 void scAquaRockInsideAddSpouts(Uint32 first, Sint32 level, Sint32 baseLevel);
 void scAquaRockInsideShowAquariusStone(void);
 void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
+#if FIX_FUNCTION_SIGNATURES
+#    define ADD_PILLAR(id, kind, height)                                       \
+        scAquaRockInsideAddPillar(id, kind, height)
+#    define BLOCK_METATILE(id, value)                                          \
+        scAquaRockInsideBlockMetatileUnder(id, value)
+#else
+#    define ADD_PILLAR(id, kind, height)                                       \
+        Value3((Sint32 (*)())scAquaRockInsideAddPillar, id, kind, height)
+#    define BLOCK_METATILE(id, value)                                          \
+        Call2((void (*)())scAquaRockInsideBlockMetatileUnder, id, value)
+#endif
 
 #include "text/msg_ids.h"
 
@@ -1350,12 +1361,10 @@ void scAquaRockInsideDouseWaterfallWaterStone(void)
 
     if (fdScriptGetFlag(FLAG_WATERFALL_MOAI_FILLED))
     {
-        Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-              ACTOR_WATERFALL_WATER_PILLAR_C,
-              COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
-        Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-              ACTOR_WATERFALL_WATER_PILLAR_D,
-              COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_WEST);
+        BLOCK_METATILE(ACTOR_WATERFALL_WATER_PILLAR_C,
+                       COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
+        BLOCK_METATILE(ACTOR_WATERFALL_WATER_PILLAR_D,
+                       COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_WEST);
         scAquaRockInsideBlockMetatileUnder(ACTOR_WATERFALL_WATER_PILLAR_F,
                                            COLLISION_STREAM_BEND
                                                + STREAM_BEND_NORTH_WEST);
@@ -2215,18 +2224,12 @@ Sint32 scPrepareMap(void)
         {
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_LOWER_EXIT_WATER_PILLAR_A,
-                   STREAM_BEND_SOUTH_EAST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_LOWER_EXIT_WATER_PILLAR_B,
-                   STREAM_BEND_NORTH_EAST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_LOWER_EXIT_WATER_PILLAR_C,
-                   STREAM_BEND_NORTH_WEST,
-                   4);
+            ADD_PILLAR(
+                ACTOR_LOWER_EXIT_WATER_PILLAR_A, STREAM_BEND_SOUTH_EAST, 4);
+            ADD_PILLAR(
+                ACTOR_LOWER_EXIT_WATER_PILLAR_B, STREAM_BEND_NORTH_EAST, 4);
+            ADD_PILLAR(
+                ACTOR_LOWER_EXIT_WATER_PILLAR_C, STREAM_BEND_NORTH_WEST, 4);
             scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 4, 4);
             if (!slGameFlagGet(FLAG_LOWER_EXIT_MOAI_FILLED)
                 && !fdScriptGetFlag(FLAG_AQUA_ROCK_LOWER_EXIT_STREAMS_TURNED))
@@ -2371,42 +2374,24 @@ Sint32 scPrepareMap(void)
         {
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_A,
-                   STREAM_BEND_SOUTH_WEST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_B,
-                   STREAM_BEND_NORTH_EAST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_C,
-                   STREAM_BEND_SOUTH_EAST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_D,
-                   STREAM_BEND_SOUTH_WEST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_E,
-                   STREAM_BEND_SOUTH_EAST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_F,
-                   STREAM_BEND_NORTH_WEST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_G,
-                   STREAM_BEND_NORTH_WEST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_H,
-                   STREAM_BEND_NORTH_EAST,
-                   4);
-            Value3((Sint32 (*)())scAquaRockInsideAddPillar,
-                   ACTOR_WATERFALL_WATER_PILLAR_I,
-                   STREAM_BEND_SOUTH_WEST,
-                   4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_A, STREAM_BEND_SOUTH_WEST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_B, STREAM_BEND_NORTH_EAST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_C, STREAM_BEND_SOUTH_EAST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_D, STREAM_BEND_SOUTH_WEST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_E, STREAM_BEND_SOUTH_EAST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_F, STREAM_BEND_NORTH_WEST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_G, STREAM_BEND_NORTH_WEST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_H, STREAM_BEND_NORTH_EAST, 4);
+            ADD_PILLAR(
+                ACTOR_WATERFALL_WATER_PILLAR_I, STREAM_BEND_SOUTH_WEST, 4);
             scAquaRockInsideAddSpouts(COLLISION_SECOND_SPOUTS, 4, 4);
             if (!slGameFlagGet(FLAG_WATERFALL_MOAI_FILLED)
                 && !fdScriptGetFlag(FLAG_AQUA_ROCK_WATERFALL_STREAMS_TURNED))
@@ -2427,12 +2412,10 @@ Sint32 scPrepareMap(void)
                     fdActorSetPos(ACTOR_WATERFALL_WATER_PILLAR_D, 680, 360);
                     fdActorSetPos(ACTOR_WATERFALL_WATER_PILLAR_F, 744, 424);
                 }
-                Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-                      ACTOR_WATERFALL_WATER_PILLAR_C,
-                      COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
-                Call2((void (*)())scAquaRockInsideBlockMetatileUnder,
-                      ACTOR_WATERFALL_WATER_PILLAR_D,
-                      COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_WEST);
+                BLOCK_METATILE(ACTOR_WATERFALL_WATER_PILLAR_C,
+                               COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_EAST);
+                BLOCK_METATILE(ACTOR_WATERFALL_WATER_PILLAR_D,
+                               COLLISION_STREAM_BEND + STREAM_BEND_SOUTH_WEST);
                 scAquaRockInsideBlockMetatileUnder(
                     ACTOR_WATERFALL_WATER_PILLAR_F,
                     COLLISION_STREAM_BEND + STREAM_BEND_NORTH_WEST);
@@ -2853,7 +2836,11 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
     MAP_STATE    *map     = RamHeapSlots->mapGrid;
     STREAM_STATE *state   = &AquaRockInsideStreams;
     Sint32        count   = state->count;
+#if FIX_UNINITIALIZED_READ
+    Sint32 turn = STREAM_STOP;
+#else
     Sint32        turn;
+#endif
     Bool          again = FALSE;
     Sint32        i;
     STREAM_HEAD  *stream = state->entries;

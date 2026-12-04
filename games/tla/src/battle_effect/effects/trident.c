@@ -89,7 +89,11 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     Sint32               offset;
     Sint32               x;
     Sint32               grow; // also each bolt's first tick
+#if FIX_UNINITIALIZED_READ
+    Sint32 palette = RESOURCE_VIOLET_PALETTE_F;
+#else
     Sint32               palette;
+#endif
     Uint8               *cells;
     Sint32               orange;
     Sint32               orangeBase;

@@ -332,7 +332,11 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
     struct
     {
         Sint32 x, y;
+#if FIX_UNINITIALIZED_READ
+    } pos = {0, 0};
+#else
     } pos;
+#endif
 
     FIELD_STATE *state  = RamHeapSlots->fieldState;
 

@@ -146,7 +146,7 @@ void   scScrollStartHBlank(void);
 void   scApojiiIslandsInitHaze(void);
 void   scApojiiIslandsEnterSeaOfTimeIsletHouse(void);
 void   scActorSpawnWadingSplash(ACTOR *actor);
-Sint32 scActorEmitMist(ACTOR *actor);
+UNREAD_RESULT scActorEmitMist(ACTOR *actor);
 void   scLeaderRiseFromWater(void);
 void   scApojiiIslandsDrawMetatileMarkers(void);
 void   scApojiiIslandsStartMetatileMarkers(void);

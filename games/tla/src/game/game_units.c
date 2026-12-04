@@ -519,7 +519,11 @@ Sint32 gmPartyDrainPpFromFullest(void)
     if (fullestMember == -1)
         return 0;
     // Its result taken as a whole word, where the definition returns Sint16.
+#if FIX_FUNCTION_SIGNATURES
+    return gmUnitAddPp(fullestMember, -1);
+#else
     return ((Sint32 (*)(Sint32, Sint32))gmUnitAddPp)(fullestMember, -1);
+#endif
 }
 
 // Takes `count` PP from the party, one at a time from the fullest member.

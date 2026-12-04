@@ -7,7 +7,11 @@ void scGeyserStart(Sint32 unused, Sint32 firstTerrain)
 
     if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         slWordsClear((Sint32)state, sizeof(GEYSER_WORK));
+#if FIX_FUNCTION_SIGNATURES
+    buf = slHeapAllocateEWRAM(2048);
+#else
     buf = (void *)Value1((Sint32 (*)())slHeapAllocateEWRAM, 2048);
+#endif
     slDecompressTaggedLZ(FieldGeyserTiles, buf);
     state->entry = slVRAMCacheFindFreeEntry();
     slVRAMCacheLoad(state->entry, 2048, buf);

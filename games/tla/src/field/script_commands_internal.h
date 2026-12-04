@@ -131,7 +131,7 @@ typedef enum MARS_SPARK_STATE
 #define OAM_SIZE_32X16                   2
 
 // Cross-unit callbacks shared by the script_commands translation units.
-Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor);
+UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor);
 void   fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle);
 void   fdEffectUpdateDescendingOrbitActor(ACTOR *mote);
 void   fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect);

@@ -203,8 +203,13 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     Sint32                   tick;
     Uint8                   *sprites;
     BATTLE_BACKGROUND_STATE *background;
+#if FIX_UNINITIALIZED_READ
+    VECTOR2 pos      = {0, 0};
+    VECTOR2 velocity = {0, 0};
+#else
     VECTOR2                  pos;
     VECTOR2                  velocity;
+#endif
     Sint32                   morph;
     Sint32                   morphStep;
     Sint32                   dived;

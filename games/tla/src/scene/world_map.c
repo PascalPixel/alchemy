@@ -1547,7 +1547,11 @@ void scWorldMapMeetEcho(void)
     ACTOR *leader;
     FIXED  x;
     FIXED  z;
+#if FIX_UNINITIALIZED_READ
+    Sint32 owner = 0;
+#else
     Sint32 owner;
+#endif
     Sint32 count;
     Sint32 i;
     Sint32 flag;

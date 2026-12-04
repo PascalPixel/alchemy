@@ -264,11 +264,18 @@ void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
         top      = 10;
         portrait = 5;
     }
+#if FIX_FUNCTION_SIGNATURES
+    mnMessageOpenWindow(state->msg++,
+                        left,
+                        top,
+                        MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_UNREAD);
+#else
     Call4((void (*)())mnMessageOpenWindow,
           state->msg++,
           left,
           top,
           MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_UNREAD);
+#endif
     portrait = mnPortraitOpenWindow(character, 0, portrait, 5);
     while (mnMessageAllTyped() == 0)
         slSynch(1);

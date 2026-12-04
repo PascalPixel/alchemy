@@ -439,7 +439,7 @@ scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
 // The children's game of chase after the ending: each runs at the child it
 // chases, and in every edition but the Japanese stops when the leader comes up
 // close.
-Sint32 scProxPlayChase(ACTOR *actor)
+UNREAD_RESULT scProxPlayChase(ACTOR *actor)
 {
     WIN_STATE   *window = (WIN_STATE *)RamHeapSlots->windowState;
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -452,7 +452,7 @@ Sint32 scProxPlayChase(ACTOR *actor)
     {
         actor->paused = force;
         fdActorSelectAnimation(actor, ANIM_WALK);
-        return 0;
+        RETURN_UNREAD(0);
     }
 #endif
     if (CHASE_QUARRY(actor) == CHASE_TRAINING_CHILD)
@@ -473,7 +473,7 @@ Sint32 scProxPlayChase(ACTOR *actor)
             force = TRUE;
         scProxChaseTarget(actor, target, CHASE_LEADER_RANGE, force);
     }
-    return 0;
+    RETURN_UNREAD(0);
 }
 
 const SCENE_ENTRANCE *scGetEntrances(void)

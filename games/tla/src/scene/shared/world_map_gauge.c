@@ -145,9 +145,13 @@ void scGaugeUpdate(void)
     }
     scGaugeDraw(gmPartyGetPpRatio());
     attributes = OBJ_SIZE_32X16;
+#if FIX_FUNCTION_SIGNATURES
+    slConvert3Dto2D(&leader->x.fixed, (PROJECTED_POINT *)screen);
+#else
     Call2((void (*)())slConvert3Dto2D,
           (Sint32)(&leader->x.fixed),
           (Sint32)(screen));
+#endif
     // The 32 by 16 gauge, centred 32 pixels above the leader.
     {
         Sint32 x = screen[0] - 16;

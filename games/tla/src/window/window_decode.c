@@ -363,7 +363,11 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
     Uint32 start        = state->textBufEnd;
     Uint32 decodedCount = 0;
 #    if NO_DOUBLE_FULL_STOP_AFTER_ITEM_NAME
+#        if FIX_UNINITIALIZED_READ
+    Sint32 afterItem = 0;
+#        else
     Sint32 afterItem;
+#        endif
 #    endif
     Sint32  plural   = 0;
     Sint32  suffix   = SUFFIX_START;
@@ -608,7 +612,11 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             articleForm = decode(&reader) - 1;
 #    if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
                             {
+#        if FIX_UNINITIALIZED_READ
+                                Sint32 lastChar = 0;
+#        else
                                 Sint32 lastChar;
+#        endif
                                 Uint16 k;
 
 #        if LANGUAGE == LANGUAGE_SPANISH

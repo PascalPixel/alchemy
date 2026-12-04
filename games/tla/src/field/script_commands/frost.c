@@ -6,7 +6,7 @@ struct ORBITING_PARTICLE;
 
 // Per-tick update of a Frost glint: of every eight ticks, two show the particle
 // in swapped colours (SPRITE_COLOR_RBG).
-Sint32 fdEffectUpdateFrostGlint(struct ORBITING_PARTICLE *particle)
+UNREAD_RESULT fdEffectUpdateFrostGlint(struct ORBITING_PARTICLE *particle)
 {
     Sint32 phase = TickCount & 7;
 
@@ -18,7 +18,7 @@ Sint32 fdEffectUpdateFrostGlint(struct ORBITING_PARTICLE *particle)
     {
         fdActorSetSpriteColorModeStub((ACTOR *)particle, SPRITE_COLOR_NORMAL);
     }
-    return 0;
+    RETURN_UNREAD(0);
 }
 
 // Per-tick update: shrinks by 1/16 a tick and is released at 1/16.

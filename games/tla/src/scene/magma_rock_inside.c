@@ -1208,7 +1208,11 @@ void scMagmaRockInsideRaiseLava(void)
     MAP_LAYER *layer =
         &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
     EFFECT_OPTIONS options;
+#if FIX_UNINITIALIZED_READ
+    Sint32 pos[3] = {0, 0, 0};
+#else
     Sint32         pos[3];
+#endif
     // LAVA_ALREADY_UP when the room is already flooded; then the ticks the lava
     // takes to rise.
     Uint32         tick = 0;

@@ -197,8 +197,13 @@ void fdMapScreenUpdateMarkers(void)
     Sint32                 nearestX;
     Sint32                 nearestY;
     Sint32                 name;
+#if FIX_UNINITIALIZED_READ
+    Sint32 nearestName     = 0;
+    Sint32 nearestEntrance = 0;
+#else
     Sint32                 nearestName;
     Sint32                 nearestEntrance;
+#endif
     Sint32                 entrance;
     const WORLD_MAP_PLACE *places;
     Sint32                 scrollX;

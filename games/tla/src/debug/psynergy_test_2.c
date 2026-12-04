@@ -155,7 +155,11 @@ Sint32 scInit(void)
     MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_FAST;
     fdRopeInit();
     // Coils rope 0 between the two posts.
+#if FIX_FUNCTION_SIGNATURES
+    fdRopeCoil(0, ACTOR_FIRST_POST, ACTOR_SECOND_POST);
+#else
     Value3((Sint32 (*)())fdRopeCoil, 0, ACTOR_FIRST_POST, ACTOR_SECOND_POST);
+#endif
     fdActorSetAnimation(ACTOR_STAKE, 4);
     return 0;
 }

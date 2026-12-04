@@ -78,7 +78,11 @@ void fdRopeDraw(void)
     Sint32           originY = map->origin[1];
     AFFINE_TRANSFORM transform;
     ROPE_NODE       *node;
+#if FIX_UNINITIALIZED_READ
+    Uint32 angle = 0;
+#else
     Uint32           angle;
+#endif
 
     for (i = 0; i < ROPE_SLOT_COUNT; i++, slot++)
     {
@@ -606,9 +610,15 @@ Sint32 fdRopeThrow(Sint32 index,
     Sint32      frame;
     FIXED       sine;
     FIXED       cosine;
+#if FIX_UNINITIALIZED_READ
+    Sint32 lastX = 0;
+    Sint32 lastY = 0;
+    Sint32 lastZ = 0;
+#else
     Sint32      lastX;
     Sint32      lastY;
     Sint32      lastZ;
+#endif
     ROPE_SLOT  *slot = &state->slots[index];
     ROPE_NODE  *node = slot->head;
     void      **cursor;
@@ -1383,7 +1393,11 @@ Sint32 fdTightropeThrow(Sint32 index,
     FIXED           sine;
     Sint32          height;
     FIXED           cosine;
+#if FIX_UNINITIALIZED_READ
+    Sint32 lastX = 0, lastY = 0, lastZ = 0;
+#else
     Sint32          lastX, lastY, lastZ;
+#endif
     void          **nodes;
     void          **cursor;
     TIGHTROPE_SLOT *slot;
@@ -1692,7 +1706,11 @@ void fdHangingVineDraw(void)
 {
     HANGING_VINE_WORK *state = HANGING_VINE_STATE;
     Sint32             i;
+#if FIX_UNINITIALIZED_READ
+    Uint32 angle = 0;
+#else
     Uint32             angle;
+#endif
     Sint32             prevX = 0;
     Sint32             prevY = 0;
     Uint32 tiles = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;

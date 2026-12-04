@@ -30,7 +30,11 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
                                Sint32             *outY)
 {
     Sint32               center[3];
+#if FIX_UNINITIALIZED_READ
+    Sint32 goal[3] = {0, 0, 0};
+#else
     Sint32               goal[3];
+#endif
     Sint32               step[3];
     Sint32               point[3];
     SCREEN_POINT         pos;

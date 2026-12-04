@@ -38,7 +38,7 @@ const struct FlashSetupInfo Flash_ChipAtmel = {
 const struct FlashSetupInfo Flash_ChipAtmelLayout = {
     // ProgramAtmelFlashSector takes its sector as a word and its source as
     // const, unlike the slot's type.
-    .program     = (u16 (*)(u16, u8 *))ProgramAtmelFlashSector,
+    .program     = (u16 (*)(u16, u8 *))(void (*)(void))ProgramAtmelFlashSector,
     .eraseChip   = EraseAtmelFlashChip,
     .eraseSector = EraseAtmelFlashSector,
     .wait        = WaitForFlashWrite,

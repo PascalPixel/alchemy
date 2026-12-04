@@ -446,7 +446,11 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         unit->baseHpRegen      = 0;
         unit->basePpRegen      = 0;
         // Called as returning a word, though it returns nothing.
+#if FIX_FUNCTION_SIGNATURES
+        gmUnitRefreshPsynergy(unitId);
+#else
         ((Sint32 (*)(Sint32))gmUnitRefreshPsynergy)(unitId);
+#endif
         gmUnitCalculate(unitId);
     }
     slHeapRelease(state);

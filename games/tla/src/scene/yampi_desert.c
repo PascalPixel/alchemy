@@ -1611,11 +1611,18 @@ void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
 
         if (odd == 0)
         {
+#if FIX_FUNCTION_SIGNATURES
+            ACTOR *dust = slImportActorCreate(SPRITE_DUST_CLOUD,
+                                              actor->x.fixed,
+                                              actor->y.fixed,
+                                              actor->z.fixed);
+#else
             ACTOR *dust = (ACTOR *)Value4((Sint32 (*)())slImportActorCreate,
                                           SPRITE_DUST_CLOUD,
                                           actor->x.fixed,
                                           actor->y.fixed,
                                           actor->z.fixed);
+#endif
 
             if (dust != NULL)
             {

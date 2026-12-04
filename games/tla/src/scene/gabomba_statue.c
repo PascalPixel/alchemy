@@ -2841,10 +2841,15 @@ void scGabombaStatueInitSteel(void)
 void scGabombaStatueInitUpperCogs(void)
 {
     fdRopeInit();
+#if FIX_FUNCTION_SIGNATURES
+    scGabombaStatueCoilRope(
+        FIRST_ROPE, ACTOR_UPPER_COGS_ROPE_POST_A, ACTOR_UPPER_COGS_ROPE_POST_B);
+#else
     Value3((Sint32 (*)())scGabombaStatueCoilRope,
            FIRST_ROPE,
            ACTOR_UPPER_COGS_ROPE_POST_A,
            ACTOR_UPPER_COGS_ROPE_POST_B);
+#endif
 }
 
 // Which of the channel's seeds this game lays it from: the letters of the

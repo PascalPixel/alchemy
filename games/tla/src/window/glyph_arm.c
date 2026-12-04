@@ -91,7 +91,11 @@ Sint32 mnGlyphDrawArm(
         {
             const Uint8 *src;
             Uint32       color;
+#if FIX_UNINITIALIZED_READ
+            Uint32 bits = 0;
+#else
             Uint32       bits;
+#endif
 #if (LANGUAGE == LANGUAGE_JAPANESE)
             Uint32 fontWidth;
 

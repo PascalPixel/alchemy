@@ -657,10 +657,15 @@ void scLemuriaTryStuckDoor(void)
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
         fdActorSetPos(ACTOR_LET_DOWN_ROPE_HIGH_POST, 840, 920);
         fdActorSetPos(ACTOR_LET_DOWN_ROPE_LOW_END, 840, 936);
+#if FIX_FUNCTION_SIGNATURES
+        fdRopeCoil(
+            1, ACTOR_LET_DOWN_ROPE_HIGH_POST, ACTOR_LET_DOWN_ROPE_LOW_END);
+#else
         Value3((Sint32 (*)())fdRopeCoil,
                1,
                ACTOR_LET_DOWN_ROPE_HIGH_POST,
                ACTOR_LET_DOWN_ROPE_LOW_END);
+#endif
         fdRopeLash(
             1, ACTOR_LET_DOWN_ROPE_HIGH_POST, ACTOR_LET_DOWN_ROPE_LOW_END);
         scFieldScriptWait(30);

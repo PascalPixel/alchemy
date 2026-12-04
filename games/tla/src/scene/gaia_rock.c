@@ -524,11 +524,16 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
             radius = slRandom();
             scFieldVectorAddPolarOffsetFX(
                 radius * 5 + toFIXED(3), slRandom(), pos);
+#if FIX_FUNCTION_SIGNATURES
+            effect = (ORBIT_EFFECT *)fdActorSpawn(
+                SPRITE_LEAF, pos[0], pos[1], pos[2]);
+#else
             effect = (ORBIT_EFFECT *)Value4((Sint32 (*)())fdActorSpawn,
                                             SPRITE_LEAF,
                                             pos[0],
                                             pos[1],
                                             pos[2]);
+#endif
             if (effect != NULL)
             {
                 effect->update        = scGaiaRockCircleLeaf;

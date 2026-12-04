@@ -40,7 +40,7 @@ typedef struct AQUA_ROCK_BUBBLES
     BUBBLE bubbles[STREAM_BUBBLE_COUNT];
 } AQUA_ROCK_BUBBLES;
 
-Sint32              scActorEmitMist(ACTOR *actor);
+UNREAD_RESULT       scActorEmitMist(ACTOR *actor);
 
 void                scAquaRockTurnFish(ACTOR *actor);
 void                scAquaRockFlowSparkleUpStream(ACTOR *actor);

@@ -119,11 +119,11 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
             affineState->scanlines);
         ScanlineAngle = 0;
         ScanlinePitch = perspective->pitch;
-        ((void (*)(void *, Sint32 *, void *, void *))RamHeapSlots->ramCode)(
-            camera,
-            cameraPos,
-            affineState->scanlines,
-            affinePages[TickCount & 1]);
+        ((void (*)(void *, Sint32 *, void *, void *))(
+             void (*)(void))RamHeapSlots->ramCode)(camera,
+                                                   cameraPos,
+                                                   affineState->scanlines,
+                                                   affinePages[TickCount & 1]);
         // Then the world map's own view: pitch TRIG_TURN * 7 / 8 (minus an
         // eighth of a turn) and yaw 0, with the eye one pixel beyond the
         // distance.
@@ -622,7 +622,8 @@ void fdWorldMapUpdateView(void)
         ScanlineAngle = 0;
         ScanlinePitch = perspective->pitch;
     }
-    ((void (*)(void *, Sint32 *, void *, void *))RamHeapSlots->ramCode)(
+    ((void (*)(void *, Sint32 *, void *, void *))(
+         void (*)(void))RamHeapSlots->ramCode)(
         camera, cameraPos, affineState->scanlines, affinePages[TickCount & 1]);
 }
 

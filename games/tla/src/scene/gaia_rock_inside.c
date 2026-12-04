@@ -1456,7 +1456,11 @@ void scGaiaRockInsideReadSandTablet(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgGaiaRockInsideSearchedTheSlateThereIs;
+#if FIX_FUNCTION_SIGNATURES
+    mnFieldMessageShow(msg, 1);
+#else
     ((Sint32 (*)())mnFieldMessageShow)(msg, 1);
+#endif
     fdActorShowEmote(MainRoutineStateWork.leaderActorId,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      0);

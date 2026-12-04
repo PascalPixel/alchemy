@@ -82,7 +82,11 @@ void fdScriptSpawnActorPlacements(ACTOR_PLACE *entry, Sint32 slot)
     ACTOR       *prev;
     SPR         *sprite;
     Sint32       tableIndex;
+#if FIX_UNINITIALIZED_READ
+    Sint32 actorIndex = 0;
+#else
     Sint32       actorIndex;
+#endif
     Sint32       spriteId;
     Sint32       condition;
     Uint8        spriteSlot;

@@ -124,9 +124,15 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     DRAW_RECTANGLE       blit;
     Sint32               tick;
     BATTLE_STATE        *battle;
+#if FIX_UNINITIALIZED_READ
+    VECTOR2 base     = {0, 0};
+    VECTOR2 pos      = {0, 0};
+    VECTOR2 velocity = {0, 0};
+#else
     VECTOR2              base;
     VECTOR2              pos;
     VECTOR2              velocity;
+#endif
     MODEL_VERTEX        *meshVertices;
     AZUL_FACE           *faces;
     Uint8               *sphere;

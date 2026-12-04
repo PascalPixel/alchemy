@@ -223,6 +223,7 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -Werror=strict-aliasing -Werror=array-bounds \
           -Werror=implicit-fallthrough -Werror=unused-variable \
           -Werror=unused-but-set-variable -Werror=discarded-qualifiers \
+          -Werror=cast-function-type -Werror=uninitialized \
           $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4

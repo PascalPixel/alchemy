@@ -2,7 +2,7 @@
 // other tick a dust cloud at 0.8 of its size, white and pale blue by turns,
 // sinks from 26 pixels above it at up to 1.4 pixels a tick, the clouds sweeping
 // from 8 pixels right of it to 7 left every 16 ticks.
-Sint32 scActorEmitMist(ACTOR *actor)
+UNREAD_RESULT scActorEmitMist(ACTOR *actor)
 {
     EFFECT_OPTIONS mist;
 
@@ -31,5 +31,5 @@ Sint32 scActorEmitMist(ACTOR *actor)
                                | EFFECT_USE_START_SCALE,
                            &mist);
     }
-    return 0;
+    RETURN_UNREAD(0);
 }

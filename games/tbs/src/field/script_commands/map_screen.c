@@ -211,10 +211,17 @@ void fdMapScreenUpdateMarkers(void)
     Sint32              nearestMarker;
     Sint32              nearestDistanceSquared;
     Sint32              cursorX;
+#if FIX_UNINITIALIZED_READ
+    Sint32 nearestX = 0;
+    Sint32 nearestY = 0;
+    Sint32 msg;
+    Sint32 nearestName = 0;
+#else
     Sint32              nearestX;
     Sint32              nearestY;
     Sint32              msg;
     Sint32              nearestName;
+#endif
     Sint32              height;
     Sint32              width;
     FIELD_POS           pos;

@@ -7,7 +7,7 @@ Lost Age are kept as plain text grids.
 Rather than opaque binary dumps, every place in the game is held in this tree as
 four open `.tsv` grids that can be read directly. All 301 folders appear in ROM
 order inside [`maps.tsv`](maps.tsv) and connect to the game through the 332-row
-`MapsWork` table in [`resources.s`](resources.s).
+`MapsWork` table in [`resources.tsv`](resources.tsv).
 
 This guide describes how The Lost Age splits terrain flags into a fourth map
 grid, then covers animated tiles, World Map streaming, and special folders. How

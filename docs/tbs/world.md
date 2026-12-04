@@ -55,7 +55,7 @@ returns to `gmMainRoutineRun`.
 
 ## Scenes, areas, overlays, and maps
 
-The world divides into **201 scenes** listed in `ScenesWork` (`field/scenes.s`).
+The world divides into **201 scenes** listed in `ScenesWork` (`field/scenes.tsv`).
 Each row binds four things independently: its **overlay**, its **map**, its
 **area** (71 areas total), and its **flags** (such as town versus dungeon).
 Because those pieces stay decoupled:

@@ -608,16 +608,19 @@ $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
 	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (CONTRIBUTING.md, Building)\n' '$@' >&2; exit 1
 
 # --- Lists -----------------------------------------------------------------
-# Packed files placed in order have a list.tsv or NAME.list.tsv beside them;
-# ags-list writes its .s, in every edition the same, before an edition is
-# built. A table the code reads is never one of these: it is C, or assembler
-# source with its macro above its rows.
-LISTS := $(patsubst %.tsv,%.s,$(shell find games -name list.tsv -o -name '*.list.tsv'))
-MAPS  := games/tbs/src/map/maps.s games/tla/src/map/maps.s
+# Packed files placed in order have a list.tsv or NAME.list.tsv beside them,
+# and wide link-time tables (scenes, map resources, world map places) live in
+# .tsv files; ags-list writes their .s, in every edition the same, before an
+# edition is built.
+LISTS  := $(patsubst %.tsv,%.s,$(shell find games -name list.tsv -o -name '*.list.tsv'))
+TABLES := games/tbs/src/field/scenes.s games/tla/src/field/scenes.s \
+          games/tbs/src/map/resources.s games/tla/src/map/resources.s \
+          games/tla/src/field/world_map_places.s
+MAPS   := games/tbs/src/map/maps.s games/tla/src/map/maps.s
 .PHONY: lists
-lists: $(LISTS) $(MAPS)
+lists: $(LISTS) $(TABLES) $(MAPS)
 $(TOOLS)/ags-list $(TOOLS)/ags-maps: | tools ;
-$(LISTS): %.s: %.tsv $(TOOLS)/ags-list
+$(LISTS) $(TABLES): %.s: %.tsv $(TOOLS)/ags-list
 	$(TOOLS)/ags-list $< $@
 # Every map of the field has its tables in its own folder, and maps.tsv
 # beside the folders gives their order;

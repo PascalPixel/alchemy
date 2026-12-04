@@ -41,4 +41,7 @@ tools/out/
 /games/**/*.d
 /games/**/list.s
 /games/**/*.list.s
+/games/*/src/field/scenes.s
+/games/*/src/field/world_map_places.s
 /games/*/src/map/maps.s
+/games/*/src/map/resources.s

@@ -56,7 +56,7 @@ or doorway mid-step.
 
 ![Talking to Daila's healer twice across the counter: the first talk triggers his quest prompt, and the second falls through to his welcome](https://alchemy.pascalpixel.com/tla/guides/map/talk-twice.gif)
 
-The world spans **325 scenes** in `ScenesWork` (`field/scenes.s`), grouped into
+The world spans **325 scenes** in `ScenesWork` (`field/scenes.tsv`), grouped into
 **97 areas** and backed by **114 `-Os` overlays**. Each scene row binds its
 overlay, map, area, and flags independently. Building interiors pack side by
 side onto shared 128×128 **rooms maps** separated by entrance camera bounds (for

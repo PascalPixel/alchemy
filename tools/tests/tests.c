@@ -1255,6 +1255,58 @@ static void listsAndMaps(void)
         false,
         "lm/games/tbs/src/demo/bad.list.tsv",
         "lm/games/tbs/src/demo/bad.list.s");
+    // ags-list: scenes, map resources, and world map places tables.
+    makeParents("lm/games/tla/src/demo/scenes.tsv");
+    textFile("lm/games/tla/src/demo/scenes.tsv",
+             "name\toverlay\tarea\tkind\tmap\tattributes\n"
+             "Daila\tDaila\tAREA_DAILA\tSCENE_TYPE_TOWN\tDaila\t1\n");
+    RUN("list",
+        true,
+        "lm/games/tla/src/demo/scenes.tsv",
+        "lm/games/tla/src/demo/scenes.s");
+    Buffer listScenes = readFile("lm/games/tla/src/demo/scenes.s");
+    check(
+        strstr((char *)listScenes.data,
+               "\tscene Daila, Daila, AREA_DAILA, SCENE_TYPE_TOWN, Daila, 1\n")
+                != NULL
+            && strstr((char *)listScenes.data, ".equiv SceneId\\name") != NULL,
+        "ags-list scenes mode emits ScenesWork and scene macro rows");
+    free(listScenes.data);
+    textFile("lm/games/tbs/src/demo/resources.tsv",
+             "name\tlayout\tpalette\ttiles_a\ttiles_b\ttiles_c"
+             "\tanimation_tiles\n"
+             "Vale\tFieldVale\tTilesetValePalette\tTilesetValeTilesA"
+             "\tTilesetValeTilesB\tTilesetValeTilesC\tTilesetValeTilesD\n");
+    RUN("list",
+        true,
+        "lm/games/tbs/src/demo/resources.tsv",
+        "lm/games/tbs/src/demo/resources.s");
+    Buffer listRes = readFile("lm/games/tbs/src/demo/resources.s");
+    check(
+        strstr((char *)listRes.data, "MapsWork:\n\tmap Vale, FieldVale, ")
+                != NULL
+            && strstr((char *)listRes.data, "MapsTail:\n\t.4byte 0, 3, 7, 9\n")
+                   != NULL,
+        "ags-list map resources mode emits MapsWork and MapsTail");
+    free(listRes.data);
+    textFile("lm/games/tla/src/demo/places.tsv",
+             "number\tmarker\tmap_marker\tsprite\tx\tz\tfacing\tshown_flag"
+             "\tvisit\tvisit_entrance\tto\tto_entrance\tedition\n"
+             "62\t1\t1\tSPRITE_UNSEEN_MARKER\t8893\t3020\tFACING_SOUTH\t-1"
+             "\tProx\t-1\tProx\t-1\tja\n"
+             "62\t1\t1\tSPRITE_UNSEEN_MARKER\t9120\t3180\tFACING_SOUTH\t-1"
+             "\tProx\t-1\tProx\t-1\t!ja\n");
+    RUN("list",
+        true,
+        "lm/games/tla/src/demo/places.tsv",
+        "lm/games/tla/src/demo/places.s");
+    Buffer listPlaces = readFile("lm/games/tla/src/demo/places.s");
+    check(strstr((char *)listPlaces.data, "\t.ifdef TLA_EDITION_JA\n") != NULL
+              && strstr((char *)listPlaces.data, "\t.ifndef TLA_EDITION_JA\n")
+                     != NULL
+              && strstr((char *)listPlaces.data, "\t.fill 20\n") != NULL,
+          "ags-list world map places mode emits edition guards and terminator");
+    free(listPlaces.data);
     // ags-maps: map header, layers, contents, spots, and tilesets.
     makeParents("lm/games/tla/src/map/snow_cave/header.tsv");
     makeParents("lm/games/tla/src/graphics/tileset/cave_set/packed.tsv");

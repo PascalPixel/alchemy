@@ -3,7 +3,8 @@
 Every picture and sound in Golden Sun: The Lost Age is held in an open format
 that compiles byte-for-byte into GBA hardware formats during the build.
 
-Sprites, monsters, tilesets, and 3D summon textures are stored as indexed PNGs
+Sprites, monsters, tilesets, and 3D summon textures are stored as indexed PNGs,
+standalone palettes as JASC-PAL `.pal` files,
 and `.tsv` tables, while music and sound effects are stored as MIDI sequences
 and 8-bit PCM WAV samples. Any sheet can be opened in an image editor, and any
 track edited in a MIDI sequencer, and `make` compiles everything back into the
@@ -118,7 +119,7 @@ the system library's `r4`-scratch ABI.
 ## Code references
 
 - **[Graphics assets (`games/tla/src/graphics/`)](../../games/tla/src/graphics/README.md):**
-  Folder inventory of all ~3,400 PNGs and `.tsv` tables, monster strips, and
+  Folder inventory of all 3,190 PNGs, 226 standalone `.pal` palettes, `.tsv` tables, monster strips, and
   `ags-graphics` build details.
 - **[Sound and music (`games/tla/src/sound/`)](../../games/tla/src/sound/README.md):**
   `sound.c`, `sound_test.c`, `sounds.h`, `music_rules.s`,

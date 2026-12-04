@@ -96,7 +96,7 @@ extern Uint8        FieldCachedTilesD[];
 // Compressed ground tiles (graphics/field/ground_tiles.png).
 extern const Uint8  FieldGroundTiles[];
 
-// An explosion's 16 sprite colours (graphics/field/explosion_palette.png).
+// An explosion's 16 sprite colours (graphics/field/explosion_palette.pal).
 extern const Uint16 FieldExplosionPalette[];
 
 // The sparks of the explosion that Loho's cannon blast and the Northern

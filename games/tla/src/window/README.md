@@ -59,5 +59,5 @@ save slots (flash write safety is covered in
 | `window_settings_menu.c`, `screens_save.c`                                                             | Pause menu, save-lock flag checks, Settings, Save workflow, and File Screen summaries          |
 | `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                                | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, preview, reserves, and more)  |
 | `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c`             | Party status, name entry, icon menus, joined and link timers, and scene and flag debug editors |
-| `message_decode.s`, `glyph_arm.c`, `window_spans.c`, `decompress_4bpp.s`, `expand_*.s`                 | Fast ARM and assembly Huffman decoding, span drawing, and 1bpp-to-4bpp glyph blitting          |
+| `message_decode.s`, `glyph_arm.c`, `window_spans.c`, `decompress_4bpp.s`, `expand_*.s`, `tile_expand.inc` | Fast ARM and assembly Huffman decoding, span drawing, and 1bpp-to-4bpp glyph blitting          |
 | `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`, `progress*.png` | European grammar tables, text speeds, localised keyboards, progress bars, and `stubs.s`        |

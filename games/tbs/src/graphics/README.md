@@ -2,11 +2,12 @@
 
 This page is a guide to the `games/tbs/src/graphics/` folder of the Alchemy
 project, where every sprite, monster, tileset, battle backdrop, and UI graphic
-in Golden Sun: The Broken Seal lives as an indexed PNG.
+in Golden Sun: The Broken Seal lives as an indexed PNG, and every standalone
+palette as a JASC-PAL `.pal` file.
 
-Alongside those 2,103 images sit plain-text `.tsv` metadata tables describing
-animation frames, sprite sizes, and palettes. At build time,
-`tools/ags-graphics` compiles everything into native GBA tile and palette
+Alongside those 1,967 images and 137 standalone palettes sit plain-text `.tsv`
+metadata tables describing animation frames, sprite sizes, and layouts. At build
+time, `tools/ags-graphics` compiles everything into native GBA tile and palette
 formats. Everything seen on screen, from Isaac's walking frames to the Fusion
 Dragon boss sprite, begins as a file in this tree.
 
@@ -30,7 +31,7 @@ explained in [Graphics & Sound](../../../../docs/tbs/assets.md).
   standalone recolour palettes in `tileset/palette/` serve all 182 maps.
   `battle_backgrounds/` holds **34** raw 256×120 128-colour bitmaps.
 
-## Directory layout (2,103 PNGs)
+## Directory layout (1,967 PNGs, 137 PALs)
 
 | Folder                                                                               | Contents                                                                                                    |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |

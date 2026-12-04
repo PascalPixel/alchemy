@@ -57,5 +57,5 @@ safety).
 | `window_settings_menu.c`, `screens_save.c`                                                 | Pause menu settings, Sleep, Save workflow, and File Screen summaries                        |
 | `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                    | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, target cursor, and status) |
 | `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c` | Party status panel, name entry, icon menus, joined and link timers, and debug windows       |
-| `message_decode.s`, `glyph_arm.c`, `decompress_4bpp.s`, `expand_opaque.s`                  | Fast ARM assembly Huffman decoding and 1bpp-to-4bpp glyph blitting                          |
+| `message_decode.s`, `glyph_arm.c`, `decompress_4bpp.s`, `expand_*.s`, `tile_expand.inc`    | Fast ARM assembly Huffman decoding and 1bpp-to-4bpp glyph blitting                          |
 | `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`      | European grammar tables, message speeds, debug labels, name-entry keyboards, and `stubs.s`  |

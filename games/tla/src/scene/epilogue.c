@@ -37,7 +37,7 @@ Sint8 EpiloguePortraitShown BSS_DATA;
 Sint16 EpiloguePortraitX BSS_DATA ALIGNED(4);
 // clang-format on
 
-// The colours of the portraits' border (graphics/epilogue/pal.png).
+// The colours of the portraits' border (graphics/epilogue/pal.pal).
 extern const Uint16 EpilogueNamePanelPalette[];
 
 // Shows one of the ending's pictures, panned pos pixels along it; resource 0

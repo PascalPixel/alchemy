@@ -1,14 +1,14 @@
 # Graphics Assets (`games/tla/src/graphics/`)
 
 This page is a guide to the `games/tla/src/graphics/` folder of the Alchemy
-project, where all 3,422 indexed PNG images and metadata tables that draw Golden
-Sun: The Lost Age are kept.
+project, where all 3,190 indexed PNG images, 226 standalone JASC-PAL `.pal`
+palettes, and metadata tables that draw Golden Sun: The Lost Age are kept.
 
-Every character sprite, monster sheet, map tileset, battle backdrop, font, and
-menu icon sits in this tree in plain form. At build time, `tools/ags-graphics`
-compiles each PNG and its sibling `.tsv` table into native GBA formats,
-spreading 105 monster strips across 380 enemies and 126 tilesets across 301
-maps.
+Every character sprite, monster sheet, map tileset, battle backdrop, standalone
+palette, font, and menu icon sits in this tree in plain form. At build time,
+`tools/ags-graphics` compiles each PNG, `.pal`, and sibling `.tsv` table into
+native GBA formats, spreading 105 monster strips across 380 enemies and 126
+tilesets across 301 maps.
 
 The sections below cover how sprite strips, monster animations, and shared
 tilesets are spread across the game, followed by a layout of every asset
@@ -34,7 +34,7 @@ explained in [Graphics & Sound](../../../../docs/tla/assets.md).
   standalone recolour palettes in `tileset/palette/` serve all 301 maps.
   `battle_backgrounds/` holds **82** raw 256×120 128-colour bitmaps.
 
-## Directory layout (3,422 PNGs)
+## Directory layout (3,190 PNGs, 226 PALs)
 
 | Folder                                                                                              | Contents                                                                                                    |
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |

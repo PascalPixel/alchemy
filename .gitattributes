@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.c   text diff=cpp
+*.h   text diff=cpp
+*.s   text
+*.inc text
+*.ld  text
+*.tsv text
+*.pal text
+*.po  text
+*.md  text
+Makefile text
+
+*.png binary
+*.wav binary
+*.mid binary

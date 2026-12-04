@@ -3,7 +3,8 @@
 Every picture and sound in Golden Sun: The Broken Seal is held in an open format
 that the build compiles byte-for-byte into GBA hardware formats.
 
-Instead of opaque binary blobs, the repository stores indexed PNGs, `.tsv`
+Instead of opaque binary blobs, the repository stores indexed PNGs, `.pal`
+standalone palettes, `.tsv`
 animation and metadata tables, MIDI sequences, and 8-bit PCM WAV samples.
 Isaac's sprite sheet can be opened in an image editor, a song altered in a MIDI
 tool, or a waterfall's animation inspected, and `make` converts everything back
@@ -111,7 +112,7 @@ library's `r4`-scratch ABI.
 ## Code references
 
 - **[Graphics assets (`games/tbs/src/graphics/`)](../../games/tbs/src/graphics/README.md):**
-  Folder inventory of all ~2,100 PNGs and `.tsv` tables, monster strips, and
+  Folder inventory of all 1,967 PNGs, 137 standalone `.pal` palettes, `.tsv` tables, monster strips, and
   `ags-graphics` build details.
 - **[Sound and music (`games/tbs/src/sound/`)](../../games/tbs/src/sound/README.md):**
   `sound.c`, `sounds.h`, `music_rules.s`, `battle_music.c`, the 352-sample/frame

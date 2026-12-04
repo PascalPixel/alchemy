@@ -28,11 +28,13 @@ Camelot's custom IWRAM mixers sit beside each game's system library.
   - `clear_buffer.s`, `mixer.s`, `umul_high.s`: MusicPlayer2000's assembly for
     the song commands, `RealClearChain` and the modulation helpers, IWRAM
     mixing, and `SoundMain` math, in the order pret's `m4a_1.s` has them.
-  - `sound_info.inc`: `SOUND_INFO_PTR` and `ID_NUMBER` for this assembly and for
-    each game's sound assembly, under the names `sound_driver_types.h` gives
-    them in C.
-- **Headers:** `flash.h`, `flash_data.h`, `sound_driver.h`, and
-  `sound_driver_types.h`, included from game code as `#include "sdk/..."`.
+  - `sound_info.inc`: `SOUND_INFO_PTR`, `ID_NUMBER`, and struct offsets for this
+    assembly and for each game's sound assembly, under the names
+    `sound_driver_types.h` gives them in C.
+- **Headers and assembly includes:** `flash.h`, `flash_data.h`,
+  `sound_driver.h`, `sound_driver_types.h` (included from game code as
+  `#include "sdk/..."`), and `hardware.inc` (GBA hardware registers, DMA/IRQ
+  bits, and CPU modes for SDK and game assembly).
 
 ## Compiler routing and per-game configuration
 

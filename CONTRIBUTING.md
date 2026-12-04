@@ -89,8 +89,9 @@ Building is the means by which the source is verified: each edition must be
 identical to its original cartridge, as compared by SHA-1.
 
 The reconstruction is held entirely in readable formats: C and a little assembly
-for the code, PNG for images, gettext catalogues for dialogue, tab-separated
-tables for maps, and MIDI and WAV for sound.
+for the code, PNG for images, JASC-PAL `.pal` files for standalone palettes,
+gettext catalogues for dialogue, tab-separated tables for maps, and MIDI and WAV
+for sound.
 
 ### System requirements
 
@@ -393,8 +394,9 @@ change to documented behaviour.
 
 ## Pictures, sound, text, and tables
 
-- **Pictures:** Indexed PNGs carrying their real GBA palettes, oriented as
-  displayed in the game.
+- **Pictures and palettes:** Indexed PNGs carrying their real GBA palettes,
+  oriented as displayed in the game, and JASC-PAL `.pal` text files for
+  standalone palettes (validated by `tools/ags-check`).
 - **Sound and text:** WAV samples, MIDI songs, and gettext `.po` files under
   `games/<game>/text/`.
 - **Tables:** Tab-separated `.tsv` files with a lowercase header row, decimal

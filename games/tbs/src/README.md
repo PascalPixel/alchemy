@@ -38,7 +38,7 @@ messages. For everything else:
 | The inside of a house                                    | Follow the town's exit row to its rooms map, e.g. `CottageRoomsC`                                                |
 | Item, ability, enemy, class, Djinni, or summon stats     | Its row in `src/game/*_table.c`                                                                                  |
 | What a town shop sells                                   | [`shop/shop_stock.c`](shop/shop_stock.c)                                                                         |
-| How a spell or unleash animates                          | Its `src/battle_effect/battle_effect_*.c` file (opening comment lists its abilities)                             |
+| How a spell or unleash animates                          | Its `src/battle_effect/effects/*.c` file (opening comment lists its abilities)                                   |
 | A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                                      |
 | A song or sound effect                                   | A MIDI or WAV file under [`../sound/`](../sound) and rules in [`field/music_rules.s`](field/music_rules.s)       |
 | A map's tiles, heights, or chests                        | `src/map/<place>/` (`grid_*.tsv`, `spots.tsv`)                                                                   |

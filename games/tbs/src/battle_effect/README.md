@@ -79,7 +79,7 @@ quarter dimmer.**
 
 | File(s)                                          | Role                                                                             |
 | ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| [`battle_effect.c`](battle_effect.c)             | Parent translation unit `#include`ing all `battle_effect_*.c` parts in ROM order |
-| `battle_effect_*.c`                              | Per-ability and summon visual handlers (named for their primary ability)         |
+| [`battle_effect.c`](battle_effect.c)             | Parent translation unit `#include`ing engine parts and `effects/*.c` in ROM order |
+| `effects/*.c`                                    | Per-ability and summon visual handlers (named for their primary ability)          |
 | [`battle_effect_table.c`](battle_effect_table.c) | Ability-to-`(effectId, variant)` dispatch and asset lookup tables                |
 | `blitter_*.s`, `stubs.s`                         | Assembly canvas blitters and jump-table stubs                                    |

@@ -43,7 +43,7 @@ debug screens. The conceptual architecture is described in
 
 `window_settings_menu.c` implements the Pause menu (Save, Sleep, and Settings),
 with every box sharing one palette. Two game flags let restricted scenes block
-saving (`Cannot save here` or `This is no place for that!`). `screens_save.c`
+saving (`Cannot save here` or `This is no place for that!`). `screens/save.c`
 lists all three slots from compact summary headers without reading full 12 KB
 save slots (flash write safety is covered in
 [System library](../system/README.md#saving-and-flash)).
@@ -56,8 +56,8 @@ save slots (flash write safety is covered in
 | `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`                           | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                           |
 | `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`                          | Context-Huffman decoding, message queue, per-tick typing, and line measurement                 |
 | `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`, `window_debug.c` | Glyph blitting, tile-strip text, selectors, shortcuts, and debug window helpers                |
-| `window_settings_menu.c`, `screens_save.c`                                                             | Pause menu, save-lock flag checks, Settings, Save workflow, and File Screen summaries          |
-| `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                                | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, preview, reserves, and more)  |
-| `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c`             | Party status, name entry, icon menus, joined and link timers, and scene and flag debug editors |
+| `window_settings_menu.c`, `screens/save.c`                                                             | Pause menu, save-lock flag checks, Settings, Save workflow, and File Screen summaries          |
+| `screens.c`, `screens_internal.h`, `screens/battle_*.c`                                                | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, preview, reserves, and more)  |
+| `screens/party_status.c`, `screens/name_entry.c`, `screens/icon_menu.c`, `screens/debug.c`             | Party status, name entry, icon menus, joined and link timers, and scene and flag debug editors |
 | `message_decode.s`, `glyph_arm.c`, `window_spans.c`, `decompress_4bpp.s`, `expand_*.s`, `tile_expand.inc` | Fast ARM and assembly Huffman decoding, span drawing, and 1bpp-to-4bpp glyph blitting          |
 | `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`, `progress*.png` | European grammar tables, text speeds, localised keyboards, progress bars, and `stubs.s`        |

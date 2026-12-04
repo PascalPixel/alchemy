@@ -1056,7 +1056,7 @@ done:
     return 1;
 }
 
-#include "../window/screens_set_text_tile_rect.c"
+#include "../window/screens/set_text_tile_rect.c"
 
 extern Uint8       ClearFourthPasswordRow[];
 

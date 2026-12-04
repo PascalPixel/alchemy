@@ -39,7 +39,7 @@ messages alike. Everything else is found as follows:
 | The inside of a house                                    | Follow the town's exit row to its rooms map, e.g. [`scene/champa_rooms.c`](scene/champa_rooms.c)                                                    |
 | Item, ability, enemy, class, Djinni, or summon stats     | Its row in `src/game/*_table.c`                                                                                                                     |
 | Shop inventories & Sunshine's Forge recipes              | [`shop/shop_tables.c`](shop/shop_tables.c)                                                                                                          |
-| How a spell, unleash, or 3D summon animates              | Its `src/battle_effect/battle_effect_*.c` file (or `render_*.s` for 3D kernels)                                                                     |
+| How a spell, unleash, or 3D summon animates              | Its `src/battle_effect/effects/*.c` file (or `render_*.s` for 3D kernels)                                                                           |
 | A sprite, monster, tileset, or UI picture                | A PNG under `src/graphics/`                                                                                                                         |
 | A song, SFX, or music rule                               | [`../sound/`](../sound), [`field/music_rules.s`](field/music_rules.s), and `EncounterBattleMusic` in [`field/battle_music.c`](field/battle_music.c) |
 | A map's tiles, terrain flags, heights, or items          | `src/map/<place>/` (`grid_*.tsv`, `shape_grid.tsv`, `points.tsv`)                                                                                   |

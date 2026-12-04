@@ -54,8 +54,8 @@ safety).
 | `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`               | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                        |
 | `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`              | Huffman decoding, message queue, per-tick typing, and right-edge justification              |
 | `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`       | Glyph blitting, tile-strip text, list selectors, and shortcut bindings                      |
-| `window_settings_menu.c`, `screens_save.c`                                                 | Pause menu settings, Sleep, Save workflow, and File Screen summaries                        |
-| `screens.c`, `screens_internal.h`, `screens_battle_*.c`                                    | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, target cursor, and status) |
-| `screens_party_status.c`, `screens_name_entry.c`, `screens_icon_menu.c`, `screens_debug.c` | Party status panel, name entry, icon menus, joined and link timers, and debug windows       |
+| `window_settings_menu.c`, `screens/save.c`                                                 | Pause menu settings, Sleep, Save workflow, and File Screen summaries                        |
+| `screens.c`, `screens_internal.h`, `screens/battle_*.c`                                    | Shared battle menus (command row, Psynergy, Djinn, Item, Summon, target cursor, and status) |
+| `screens/party_status.c`, `screens/name_entry.c`, `screens/icon_menu.c`, `screens/debug.c` | Party status panel, name entry, icon menus, joined and link timers, and debug windows       |
 | `message_decode.s`, `glyph_arm.c`, `decompress_4bpp.s`, `expand_*.s`, `tile_expand.inc`    | Fast ARM assembly Huffman decoding and 1bpp-to-4bpp glyph blitting                          |
 | `articles.c`, `counted_nouns.c`, `item_genders.c`, `message_speed.c`, `keyboard*.tsv`      | European grammar tables, message speeds, debug labels, name-entry keyboards, and `stubs.s`  |

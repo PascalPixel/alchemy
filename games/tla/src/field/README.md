@@ -73,7 +73,7 @@ Between ticks, `fdEngineRun` services the 12 prioritised requests in
   (`L` and `R` cycle markers, while `Select` zooms out). Sailing reads sea
   encounter tables, while flying disables random battles.
 
-## Twelve new field Psynergies (`field_psynergy_*.c`)
+## Twelve new field Psynergies (`psynergy/*.c`)
 
 Target lookup checks scene cues in strict priority: first the faced metatile (or
 the tile underfoot for Teleport), then the nearest reachable actor, and finally
@@ -108,8 +108,8 @@ minigame saves and restores BG palettes 14–15 around its session.
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `field.c`, `field_internal.h`, `field_*.c`                                                                               | Core field object (decompression, sprites, actors, player control, map grid, World Map, terrain, and view)    |
 | `field_engine.c`, `field_engine_*.c`                                                                                     | `fdEngineRun`, setup, walking, requests, cues, encounters, item displays and Reveal, transitions, and fades   |
-| `script_commands.c`, `script_commands_*.c`                                                                               | Stock behaviours, ropes, tightropes, and vines (`script_commands_ropes.c`), and elemental Psynergy dispatch   |
-| `field_psynergy.c`, `field_psynergy_*.c`                                                                                 | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
+| `script_commands.c`, `script_commands/*.c`                                                                               | Stock behaviours, ropes, tightropes, and vines (`script_commands/ropes.c`), and elemental Psynergy dispatch   |
+| `field_psynergy.c`, `psynergy/*.c`                                                                                       | TLA's 12 new field Psynergies over `FIELD_EFFECT_STATE`                                                       |
 | `actor_*.c`, `field_effect_*.c`, `map_*.c`, `facing.c`                                                                   | Actor and particle helpers (small helpers like `map_metatile_get.c` are also `#include`d into overlays)       |
 | `scenes.s`, `../map/resources.s`, `map_grid_data.c`, `scene_items.s`, `encounter_*.{s,c}`, `*_rules.{s,c}`               | `ScenesWork` (325 scenes), `MapsWork` (332 rows), per-scene treasure items, and area, music, and return rules |
 | `world_map_lines.c`, `grid_outline.c`, `map_grid_convert.s`, `draw_map.s`, `lucky_*.c`, `super_lucky_dice.c`, `*stubs.s` | ARM and IWRAM routines, Contigo's three minigames, and module stub tables                                     |

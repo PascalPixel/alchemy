@@ -1,6 +1,5 @@
 // Cloak: the leader blinks into a dark outline and stays hidden while it walks
-// on metatiles that allow it (METATILE_BEHAVIOR_CLOAK). Part of
-// script_commands.c.
+// on metatiles that allow it (METATILE_BEHAVIOR_CLOAK).
 
 #include "../script_commands_internal.h"
 

@@ -1,5 +1,6 @@
-// Battles and destinations a script requests, and the queued sound. Part of
-// field_engine.c.
+// Battles and destinations a script requests, and the queued sound.
+
+#include "field_engine_internal.h"
 
 // Sets up a battle with the formation at row and column of the encounter table.
 void fdRequestBattleFromEncounterTable(Sint32 row, Sint32 column)

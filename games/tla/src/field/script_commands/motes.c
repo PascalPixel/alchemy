@@ -1,6 +1,7 @@
 // Weather drawn in sprites on the field, and the storm's lightning: floating
-// motes, rain, rising sparkles, and the flashes of the palettes. Part of
-// script_commands.c.
+// motes, rain, rising sparkles, and the flashes of the palettes.
+
+#include "../script_commands_internal.h"
 
 // The ticks the first motes and sparkles are spread over as they start.
 #define FIRST_SPAWN_TICKS  16

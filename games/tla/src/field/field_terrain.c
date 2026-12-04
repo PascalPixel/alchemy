@@ -1,6 +1,6 @@
-// The ground heights and the collision of metatiles and the World Map. Part of
-// field.c.
+// The ground heights and the collision of metatiles and the World Map.
 
+#include "field_internal.h"
 #include "field/curve.h"
 
 // How the ground at a point stands to a height (fdMapGridCheckCollisionAt):

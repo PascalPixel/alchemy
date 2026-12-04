@@ -1,4 +1,4 @@
-
+#include "../script_commands_internal.h"
 
 // Runs Force cast on a target, through fdPsynergyForce.
 void fdPsynergyForceOnTarget(Sint32 unused)

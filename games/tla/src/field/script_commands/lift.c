@@ -1,5 +1,6 @@
-// Lift: lifting a target with two hands and the heavy impact burst. Part of
-// script_commands.c.
+// Lift: lifting a target with two hands and the heavy impact burst.
+
+#include "../script_commands_internal.h"
 
 // A hand appears 32 pixels to either side, each moves 14 pixels in, and they
 // lift the target 32 pixels with them.

@@ -1,5 +1,7 @@
 // Running a field Psynergy by its kind, and the priority and depth its sprites
-// take to be drawn with an actor. Part of script_commands.c.
+// take to be drawn with an actor.
+
+#include "../script_commands_internal.h"
 
 // Field Psynergy: the dispatchers that run each animation
 

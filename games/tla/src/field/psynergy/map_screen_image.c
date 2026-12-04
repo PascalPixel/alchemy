@@ -1,5 +1,7 @@
 // The map screen's image: drawing it, scrolling it with the cursor, its area
-// markers, and zooming the view out while L is held. Part of field_psynergy.c.
+// markers, and zooming the view out while L is held.
+
+#include "../field_psynergy_internal.h"
 
 // The map screen's image on BG1, in 256 colours. The large image
 // (RESOURCE_WORLD_MAP_PICTURE_LARGE) is 64 by 48 tiles, each row of tiles

@@ -1,5 +1,4 @@
-// Showing a found item, and Reveal's sparkles on hidden things. Part of
-// field_engine.c.
+// Showing a found item, and Reveal's sparkles on hidden things.
 
 #include "field_engine_internal.h"
 

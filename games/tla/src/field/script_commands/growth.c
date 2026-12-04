@@ -1,5 +1,6 @@
-// Growth: growing plants, hanging vines and scattering leaves. Part of
-// script_commands.c.
+// Growth: growing plants, hanging vines and scattering leaves.
+
+#include "../script_commands_internal.h"
 
 // What Growth does to its target.
 typedef enum GROWTH_TARGET_KIND

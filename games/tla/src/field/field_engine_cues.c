@@ -1,6 +1,6 @@
-// Finding and running a scene's cues: talking, step cues, examine cues. Part of
-// field_engine.c.
+// Finding and running a scene's cues: talking, step cues, examine cues.
 
+#include "field_engine_internal.h"
 #include "field/actor_script.h"
 #include "window/screens.h"
 

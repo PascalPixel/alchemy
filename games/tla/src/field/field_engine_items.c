@@ -1,5 +1,6 @@
-// Using an item on the field. Part of field_engine.c.
+// Using an item on the field.
 
+#include "field_engine_internal.h"
 #include "item_ids.h"
 
 // What fdScriptEndLastingPsynergy leaves running, as bits of its skip.

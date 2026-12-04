@@ -1,5 +1,5 @@
 // The camera a script moves: following an actor, panning to a point kept inside
-// the map, and waiting for it to arrive. Part of script_commands.c.
+// the map, and waiting for it to arrive.
 
 #include "../script_commands_internal.h"
 

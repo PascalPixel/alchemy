@@ -1,5 +1,5 @@
 // The map screen R shows on the World Map: its area markers, the cursor and the
-// name of the area nearest it. Part of script_commands.c.
+// name of the area nearest it.
 
 #include "../script_commands_internal.h"
 

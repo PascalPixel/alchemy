@@ -1,8 +1,8 @@
 // The Ring, the field Psynergy of the unused ability "Ma????" (named here for
 // the ring of light it draws): its event, its burst of sparkles, and moving the
 // view (opening the whole map to it, swinging it and giving the bounds back).
-// Part of field_psynergy.c.
 
+#include "../field_psynergy_internal.h"
 #include "field/view_move.h"
 #include "edition.h"
 

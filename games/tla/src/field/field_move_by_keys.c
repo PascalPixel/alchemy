@@ -1,7 +1,7 @@
 // Moving actors by the direction pad: the party's keys, crossing a rope or a
-// tightrope, and moving as Sand, on a map and on the world map. Part of
-// field.c.
+// tightrope, and moving as Sand, on a map and on the world map.
 
+#include "field_internal.h"
 #include "field/engine_stubs.h"
 #include "field/map.h"
 

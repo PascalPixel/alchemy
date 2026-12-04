@@ -1,5 +1,7 @@
-// Frost: orbiting snowflakes and freezing a puddle into a pillar. Part of
-// script_commands.c.
+// Frost: orbiting snowflakes and freezing a puddle into a pillar.
+
+#include "../script_commands_internal.h"
+
 struct ORBITING_PARTICLE;
 
 // Per-tick update of a Frost glint: of every eight ticks, two show the particle

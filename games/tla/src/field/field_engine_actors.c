@@ -1,5 +1,6 @@
-// The party's sprites, placing a scene's actors, and the actor table. Part of
-// field_engine.c.
+// The party's sprites, placing a scene's actors, and the actor table.
+
+#include "field_engine_internal.h"
 
 enum
 {

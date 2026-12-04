@@ -1,5 +1,4 @@
-// The ground particles (rain) start and the floating motes' update. Part of
-// script_commands.c.
+// The ground particles (rain) start and the floating motes' update.
 
 #include "../script_commands_internal.h"
 

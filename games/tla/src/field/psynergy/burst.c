@@ -1,5 +1,6 @@
-// Burst: its glow and sparks, and its explosions on the target. Part of
-// field_psynergy.c.
+// Burst: its glow and sparks, and its explosions on the target.
+
+#include "../field_psynergy_internal.h"
 
 // The sparks that fly into Burst's glow, and its explosions round the target.
 #define BURST_SPARK_COUNT             32

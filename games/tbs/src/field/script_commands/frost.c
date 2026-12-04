@@ -1,5 +1,5 @@
 // Frost: snowflakes spiral in on the target, and a puddle freezes into an ice
-// pillar. Part of script_commands.c.
+// pillar.
 
 #include "../script_commands_internal.h"
 #include "scene/frost_glint.h"

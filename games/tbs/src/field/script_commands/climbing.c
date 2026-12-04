@@ -1,4 +1,4 @@
-// Jumping and climbing on the field. Part of script_commands.c.
+// Jumping and climbing on the field.
 
 #include "../script_commands_internal.h"
 

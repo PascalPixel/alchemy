@@ -1,5 +1,4 @@
-// Battles and destinations a script requests, and the queued sound. Part of
-// script_commands.c.
+// Battles and destinations a script requests, and the queued sound.
 
 #include "../script_commands_internal.h"
 

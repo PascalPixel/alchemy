@@ -1,5 +1,7 @@
 // Whirlwind: radial particle rings, circling and wandering leaves and the
-// Whirlwind orb. Part of field_psynergy.c.
+// Whirlwind orb.
+
+#include "../field_psynergy_internal.h"
 
 // Whirlwind: its leaves, their circling and wandering, the target's shrinking
 // and the orb's flight, in ticks.

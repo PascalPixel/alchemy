@@ -43,6 +43,20 @@
 #include "field/stubs.h"
 #include "field/encounter_zone.h"
 #include "game/inventory.h"
+#include "sounds.h"
+#include "sound/stubs.h"
+#include "item_ids.h"
+#include "field/world_map_encounter_rules.h"
+#include "field/emote.h"
+#include "field/actor_script.h"
+#include "field/field_psynergy_state.h"
+#include "field/script.h"
+#include "field/screen_transition.h"
+#include "field/ground_mask.h"
+#include "field/speaker.h"
+#include "field/field_effect.h"
+#include "graphics/glyph.h"
+#include "window/screens.h"
 
 // No user named: fdUsePsynergy takes the first party member, and fdUseItem
 // whoever holds the item in the most inventory slots.

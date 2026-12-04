@@ -1,6 +1,7 @@
 // A Djinni's battle start and its joining the party, the field effect sprites'
-// slots, and a Jupiter Djinni's light. Part of script_commands.c.
+// slots, and a Jupiter Djinni's light.
 
+#include "../script_commands_internal.h"
 #include "game/stubs.h"
 
 #define DJINNI_AFTERIMAGES          8 // afterimages of the leaping Djinni

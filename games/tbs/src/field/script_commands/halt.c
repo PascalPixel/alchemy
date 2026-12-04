@@ -1,6 +1,5 @@
 // Halt: a stopwatch flies out to the target, ticks and bursts into sparkles,
-// and the target stands frozen, its colours flickering. Part of
-// script_commands.c.
+// and the target stands frozen, its colours flickering.
 
 #include "../script_commands_internal.h"
 

@@ -1,6 +1,5 @@
 // Weather drawn in sprites on the field, and the storm's lightning: floating
-// motes, rising sparkles, and the flashes of the palettes. Part of
-// script_commands.c.
+// motes, rising sparkles, and the flashes of the palettes.
 
 #include "../script_commands_internal.h"
 

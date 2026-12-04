@@ -1,5 +1,6 @@
-// Mind Read: its wave, ripple, tint, crescents and caster colour cycle. Part of
-// script_commands.c.
+// Mind Read: its wave, ripple, tint, crescents and caster colour cycle.
+
+#include "../script_commands_internal.h"
 
 // A line's offset in Mind Read's wave at a phase: a sine 4 pixels either way, a
 // turn every 160 phase steps.

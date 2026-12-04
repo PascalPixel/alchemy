@@ -1,5 +1,5 @@
 // The field engine: running a scene until the party leaves it, and its
-// entrance. Part of field_engine.c.
+// entrance.
 
 #include "field_engine_internal.h"
 

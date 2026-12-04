@@ -1,5 +1,6 @@
-// Cloak, Douse, falling particles and steering a lifted target. Part of
-// script_commands.c.
+// Cloak, Douse, falling particles and steering a lifted target.
+
+#include "../script_commands_internal.h"
 
 // The Psynergy request that ends Cloak, without paying PP: what the ground
 // check (fdEffectCheckCloakTile) makes when the caster does not stand on a tile

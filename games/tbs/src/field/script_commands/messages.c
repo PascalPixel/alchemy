@@ -1,6 +1,6 @@
 // The scene scripts' speech: a message window opened beside the actor who
 // speaks, with the speaker's portrait, a yes-or-no question, two speakers at
-// once, and the speaker's voice. Part of script_commands.c.
+// once, and the speaker's voice.
 
 #include "../script_commands_internal.h"
 

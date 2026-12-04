@@ -1,6 +1,6 @@
-// Script commands on actors: placing, moving and animating them. Part of
-// field_engine.c.
+// Script commands on actors: placing, moving and animating them.
 
+#include "field_engine_internal.h"
 #include "field/field_effect.h"
 
 // Returns an actor, or NULL if it does not exist.

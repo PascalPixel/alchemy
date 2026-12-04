@@ -1,4 +1,7 @@
-// Lash: tying and untying ropes between posts. Part of field_psynergy.c.
+// Lash: tying and untying ropes between posts.
+
+#include "../field_psynergy_internal.h"
+
 void fdRopeGetEndNodePos(Sint32 target, VECTOR3 *pos);
 
 // The stages of Lash's hand on a rope (SCATTER_STATE.phase).

@@ -1,5 +1,4 @@
-// Growth: green sparks fly from the caster, and a sprout grows tall. Part of
-// script_commands.c.
+// Growth: green sparks fly from the caster, and a sprout grows tall.
 
 #include "../script_commands_internal.h"
 

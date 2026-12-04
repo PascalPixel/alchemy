@@ -1,5 +1,6 @@
-// The ground particles, the rising particles and the floating motes. Part of
-// script_commands.c.
+// The ground particles, the rising particles and the floating motes.
+
+#include "../script_commands_internal.h"
 
 // mote.png's six pictures, four tiles each: two of each size, the motes
 // shrinking as they rise and flickering between the two.

@@ -1,6 +1,7 @@
 // A heading picture shown in a window that opens from the centre, and wiped
-// away from the left. Nothing calls these but the stub table. Part of
-// field_engine.c.
+// away from the left. Nothing calls these but the stub table.
+
+#include "field_engine_internal.h"
 
 // A heading picture: 26 by 5 tiles of 16 colours, drawn from tile 16 of
 // character block 0 and shown in the window palette on BG0, 2 metatiles from

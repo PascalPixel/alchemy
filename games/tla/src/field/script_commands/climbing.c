@@ -1,5 +1,6 @@
-// Jumping, climbing and stepping onto and off ropes and tightropes. Part of
-// script_commands.c.
+// Jumping, climbing and stepping onto and off ropes and tightropes.
+
+#include "../script_commands_internal.h"
 
 // Whether the ground at position stops a jump: anything but flat ground or a
 // plain slope (TERRAIN_FLAT to TERRAIN_SLOPE_Y) on a field map; never on the

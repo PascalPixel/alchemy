@@ -1,5 +1,4 @@
 // The actor a field Psynergy or item aims at, and the helpers that follow it.
-// Part of field_engine.c.
 
 #include "field_engine_internal.h"
 

@@ -1,5 +1,5 @@
 // Lift: two hands grip the target and raise it, and Force's flashes and heavy
-// impact, linked beside it. Part of script_commands.c.
+// impact, linked beside it.
 
 #include "../script_commands_internal.h"
 

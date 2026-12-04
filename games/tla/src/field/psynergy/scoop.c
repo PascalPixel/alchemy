@@ -1,5 +1,6 @@
 // Scoop: the giant hand digging, the actor dropped from it and the item dug up.
-// Part of field_psynergy.c.
+
+#include "../field_psynergy_internal.h"
 
 // A dig at nothing draws the first SCOOP_DRAWN_DUST of the particles of dust
 // and sparkles Scoop throws up, a dig on a target the first

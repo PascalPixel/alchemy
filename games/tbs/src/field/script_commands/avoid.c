@@ -1,5 +1,5 @@
 // Avoid: the caster spins among falling arcs and flashes, and monsters attack
-// less often until it wears off. Part of script_commands.c.
+// less often until it wears off.
 
 #include "../script_commands_internal.h"
 

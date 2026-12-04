@@ -1,7 +1,9 @@
 // The ground mask: 16-pixel sprites kept beside an actor where the ground
 // before it rises, in a fade form nothing starts and a blank form Aqua Rock
 // starts, which draws no visible pixel; and the effect sprites that borrow
-// their tiles. Part of field_engine.c.
+// their tiles.
+
+#include "field_engine_internal.h"
 
 // A screen row's map metatile, in pixels, in an OAM entry's 8-bit y, as
 // MAPGRID_METATILE_PIXEL_MASK is for a whole pixel coordinate.

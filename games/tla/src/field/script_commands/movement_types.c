@@ -1,4 +1,7 @@
-// Actor movement helpers and movement types. Part of script_commands.c.
+// Actor movement helpers and movement types.
+
+#include "../script_commands_internal.h"
+
 extern const Uint8 ActorWaitScript[];
 
 // The script command "actor set attached effect", by ATTACHED_EFFECT_FLAG:

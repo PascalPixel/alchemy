@@ -1,5 +1,6 @@
-// Catch: throwing a hand at a distant item to pull it back. Part of
-// field_psynergy.c.
+// Catch: throwing a hand at a distant item to pull it back.
+
+#include "../field_psynergy_internal.h"
 
 // Catch cast on a target: runs fdPsynergyCatch.
 void fdPsynergyCatchOnTarget(Sint32 unused)

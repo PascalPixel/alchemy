@@ -38,6 +38,17 @@
 #include "field/scene_tables.h"
 
 #include "field/weather.h"
+#include "field/field_engine.h"
+#include "field/speaker.h"
+#include "field/script.h"
+#include "field/perspective.h"
+#include "field/field_effect.h"
+#include "field/emote.h"
+#include "graphics/glyph.h"
+#include "window/stubs.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "sounds.h"
 
 // The sparkles Lift's and Carry's hands scatter as they meet, as The Broken
 // Seal names them.
@@ -111,5 +122,18 @@ typedef enum MARS_SPARK_STATE
 #define DJINN_PENDING_SCRIPT_MASK        0xfff
 // A Djinni battle's script without DJINN_NO_HOP.
 #define DJINN_PENDING_BATTLE_SCRIPT_MASK 0x7ff
+
+// The weather's sprites: 16 by 16 pictures of 16 colours, four tiles each, in
+// the last basic sprite palette (slPaletteLoadBasicSpriteColors loads 0 to 13).
+#define WEATHER_PICTURE_BYTES            (SPRITE_TILES(16, 16) * TILE_SIZE_4BPP)
+#define WEATHER_PALETTE                  13
+#define OAM_SIZE_16X16                   1
+#define OAM_SIZE_32X16                   2
+
+// Cross-unit callbacks shared by the script_commands translation units.
+Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor);
+void   fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle);
+void   fdEffectUpdateDescendingOrbitActor(ACTOR *mote);
+void   fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect);
 
 #endif

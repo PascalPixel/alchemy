@@ -1,5 +1,5 @@
 // Force: a fist flies out from the caster and knocks what it hits back a
-// metatile. Part of script_commands.c.
+// metatile.
 
 #include "../script_commands_internal.h"
 

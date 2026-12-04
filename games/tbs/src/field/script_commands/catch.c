@@ -1,5 +1,5 @@
 // Catch: a hand reaches out from the caster, grabs what is ahead and takes it
-// off the map. Part of script_commands.c.
+// off the map.
 
 #include "../script_commands_internal.h"
 

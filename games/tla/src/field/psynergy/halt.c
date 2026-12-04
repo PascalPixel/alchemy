@@ -1,4 +1,4 @@
-
+#include "../field_psynergy_internal.h"
 
 // Field effect sprite callback (OUT_AND_BACK_STATE): the particle heads for a
 // point 40 to 70 pixels from where it appeared, then for a point 4 pixels round

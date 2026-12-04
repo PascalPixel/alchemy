@@ -1,6 +1,6 @@
 // Timed map changes: the tileset animations that redraw a map's tiles in turn,
 // the blend script that changes over time how its layers blend, and the palette
-// cycles, which nothing starts. Part of field.c.
+// cycles, which nothing starts.
 
 #include "field_internal.h"
 

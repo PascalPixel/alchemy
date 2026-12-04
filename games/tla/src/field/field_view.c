@@ -1,5 +1,6 @@
-// Screen shake, the copied BG row drawer and the ground plane scanlines. Part
-// of field.c.
+// Screen shake, the copied BG row drawer and the ground plane scanlines.
+
+#include "field_internal.h"
 
 // A wait for a shake to settle gives up after five seconds, and ends once both
 // amplitudes are under 1/256 pixel (16.16).

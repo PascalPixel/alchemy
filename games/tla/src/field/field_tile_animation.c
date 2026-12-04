@@ -1,25 +1,26 @@
 // World map tile preloading and still image, and timed map changes: the map
 // animations, the blend script, the palette cycle and the World Map region
-// tint. Part of field.c.
+// tint.
 
+#include "field_internal.h"
 #include "graphics/palette_cycles.h"
 
 // A tileset animation script's commands, a halfword each where a source tile
 // would stand (fdTilesetAnimationUpdate and fdTilesetAnimationStartAll).
 
-#define TILESET_ANIM_LOOP                  0xffff // back to the start of the script
-#define TILESET_ANIM_OPCODE_MASK           0xff00 // the high byte: the command
-#define TILESET_ANIM_JUMP                  0xfe00 // low byte: the halfword pair to jump to
-#define TILESET_ANIM_STOP                  0xff // TILESET_ANIM_JUMP's low byte to stop
-#define TILESET_ANIM_ARGUMENT_MASK         0xff // the low byte: the command's argument
+#define TILESET_ANIM_LOOP        0xffff // back to the start of the script
+#define TILESET_ANIM_OPCODE_MASK 0xff00 // the high byte: the command
+#define TILESET_ANIM_JUMP 0xfe00 // low byte: the halfword pair to jump to
+#define TILESET_ANIM_STOP 0xff   // TILESET_ANIM_JUMP's low byte to stop
+#define TILESET_ANIM_ARGUMENT_MASK 0xff // the low byte: the command's argument
 
 // A layout with wide tiles animates 64-byte (256-colour) tiles in char block 2;
 // others animate 16-colour ones in char block 1.
-#define TILESET_ANIM_WIDE_TILE_BYTES       (TILE_SIZE_4BPP * 2)
+#define TILESET_ANIM_WIDE_TILE_BYTES (TILE_SIZE_4BPP * 2)
 
 // Marker command and flags; a marker comes before an animation's script.
-#define TILESET_ANIM_MARKER                0xfd00 // low four bits: the animation it starts
-#define TILESET_ANIM_MARKER_PAUSED         0x80 // a marker's bit: start it paused
+#define TILESET_ANIM_MARKER 0xfd00 // low four bits: the animation it starts
+#define TILESET_ANIM_MARKER_PAUSED 0x80 // a marker's bit: start it paused
 #define TILESET_ANIM_MARKER_ANIMATION_MASK 0xf // a marker's animation
 
 // The first source tile read from MapGridAnimationTiles rather than VRAM, for
@@ -35,17 +36,6 @@
 #define BLEND_SCRIPT_ARGUMENT_MASK         0xff
 #define BLEND_SCRIPT_BLDCNT_MASK           0xf000
 #define BLEND_SCRIPT_BLDCNT                (BLDCNT_TGT2_OBJ | BLDCNT_TGT2_BD)
-
-// A world map collision tile: 4 by 4 values of 4 bits, each for 4 by 4 pixels,
-// in 8 bytes. The collision buffer holds the 256 tiles of the lower layer's,
-// then the upper layer's.
-#define WORLD_MAP_COLLISION_TILE_BYTES     8
-#define WORLD_MAP_COLLISION_TILES          256
-
-// The last world map collision the flying ship crosses once it is up, counting
-// on from the sea and the shallows (fdWorldMapIsFlyable); of the collisions
-// after it, only 10 lets it over.
-#define WORLD_MAP_COLLISION_FLYABLE_LAST   8
 
 // The ticks a world map graphics set takes to reload, one step a tick, counted
 // down from this: its palette, animations and shapes, then each tile set
@@ -88,7 +78,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
             for (column = 0; column <= 1; column++)
             {
                 tile  = WORLD_MAP_TILE_INDEX(firstQuarterX + column,
-                                            firstQuarterY + row);
+                                             firstQuarterY + row);
                 tile  = perspective->tileIds[tile];
                 tile += layer * WORLD_MAP_LAYER_TILES;
                 if (fdWorldMapWriteLayerMetatileTile(layer,

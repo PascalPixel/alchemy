@@ -1,90 +1,21 @@
 // The world map: its perspective view, its tiles, and drawing its metatiles
-// into a BG map. Part of field.c.
+// into a BG map.
 
+#include "field_internal.h"
 #include "battle/battle_camera.h"
 #include "field/world_map.h"
 #include "window/window.h"
 #include "graphics/palette_buffers.h"
 
-#define WORLD_MAP_BG_PALETTE       ((Sint16 *)BG_PLTT)
+#define WORLD_MAP_BG_PALETTE ((Sint16 *)BG_PLTT)
 
 // A world map tile is 512 pixels square: WORLD_MAP_TILE gives the tile a 16.16
 // coordinate lies in, as FIELD_METATILE a map grid metatile. The world map is
 // 32 by 32 tiles, wrapping, and each layer's tile numbers follow the 1024
 // before it.
-#define WORLD_MAP_TILE(coordinate) ((coordinate) >> 25)
-#define WORLD_MAP_TILES_ACROSS     32
-#define WORLD_MAP_LAYER_TILES      1024
-// The tile id grid's entry (WORLD_MAP_VIEW.tileIds) for the tile at column x
-// and row y, wrapping.
-#define WORLD_MAP_TILE_INDEX(x, y)                                             \
-    ((((y) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)                               \
-     + ((x) & (WORLD_MAP_TILES_ACROSS - 1)))
-
 // WORLD_MAP_VIEW.wideTiles, MAP_STATE's wideTiles on the world map: its tileset
 // animations copy 64-byte tiles of 256 colours, into char block 2.
 #define WORLD_MAP_WIDE_TILES 128
-
-// The world map's four graphics sets, the rows of WorldMapGraphicsResources.
-typedef enum WORLD_MAP_GRAPHICS
-{
-    WORLD_MAP_GRAPHICS_DEFAULT,   // the green lands, deserts and mountains
-    WORLD_MAP_GRAPHICS_SNOWFIELD, // Snow and ice: Kalt Island, the Northern
-                                  // Reaches, Tundaria.
-    WORLD_MAP_GRAPHICS_TROPICAL,  // Palm-covered islands in the seas at the
-                                  // world's edges, the Apojii Islands among
-                                  // them.
-    WORLD_MAP_GRAPHICS_BLIZZARD   // Prox and Mars Lighthouse, snow falling.
-} WORLD_MAP_GRAPHICS;
-
-// The world map's encounter regions come in groups of ten; three of the groups
-// are drawn with a graphics set of their own, the rest with the default one.
-#define WORLD_MAP_REGION_GROUP 10
-
-typedef enum WORLD_MAP_REGION_KIND
-{
-    WORLD_MAP_REGIONS_TROPICAL  = 2,
-    WORLD_MAP_REGIONS_BLIZZARD  = 3,
-    WORLD_MAP_REGIONS_SNOWFIELD = 4
-} WORLD_MAP_REGION_KIND;
-
-// The graphics set a group of world map regions is drawn with.
-static inline Sint32 fdWorldMapGetRegionGroupGraphics(Sint32 group)
-{
-    switch (group)
-    {
-        case WORLD_MAP_REGIONS_BLIZZARD : return WORLD_MAP_GRAPHICS_BLIZZARD;
-        case WORLD_MAP_REGIONS_TROPICAL : return WORLD_MAP_GRAPHICS_TROPICAL;
-        case WORLD_MAP_REGIONS_SNOWFIELD: return WORLD_MAP_GRAPHICS_SNOWFIELD;
-        default                         : return WORLD_MAP_GRAPHICS_DEFAULT;
-    }
-}
-
-// A world map graphics set, a row of WorldMapGraphicsResources: its palette,
-// tileset animation script, metatile tiles attributes and six tile sets.
-typedef enum WORLD_MAP_GRAPHICS_RESOURCE
-{
-    WORLD_MAP_SET_PALETTE,
-    WORLD_MAP_SET_ANIMATION,
-    WORLD_MAP_SET_METATILE_ATTRIBUTES,
-    WORLD_MAP_SET_TILES_1,
-    WORLD_MAP_SET_TILES_2,
-    WORLD_MAP_SET_TILES_3,
-    WORLD_MAP_SET_TILES_4,
-    WORLD_MAP_SET_TILES_5,
-    WORLD_MAP_SET_TILES_6,
-} WORLD_MAP_GRAPHICS_RESOURCE;
-
-// The still image on BG1 (fdWorldMapStartStillImage): 32 by 20 of the map
-// screen's tiles, from its fifth row on.
-#define STILL_IMAGE_TILES_ACROSS 32
-#define STILL_IMAGE_TILE_ROWS    20
-#define STILL_IMAGE_FIRST_TILE                                                 \
-    (MAP_SCREEN_FIRST_TILE + 4 * STILL_IMAGE_TILES_ACROSS)
-// While the still image shows, the perspective's window lies below the screen,
-// so no line is drawn in perspective.
-#define STILL_IMAGE_WINDOW_TOP    200
-#define STILL_IMAGE_WINDOW_BOTTOM 255
 
 // Sets up the world map's perspective view: BG2 and BG3 in affine mode, the
 // camera state, the projection, the per-scanline ground plane function in RAM
@@ -125,7 +56,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         MapGridMetatileBuffer);
     perspective->shownLayers = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
                              | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
-    perspective->wideTiles = WORLD_MAP_WIDE_TILES;
+    perspective->wideTiles   = WORLD_MAP_WIDE_TILES;
     slDecompressTaggedLZ(
         slResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
     IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8)
@@ -151,7 +82,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 
     camera = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     affineState           = slHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE,
-                                     sizeof(WORLD_MAP_AFFINE_STATE));
+                                               sizeof(WORLD_MAP_AFFINE_STATE));
     affinePages           = affineState->pages;
     farPlane              = toFIXED(510);
     perspective->farPlane = farPlane;
@@ -339,7 +270,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
 
     buf         = slHeapAllocate(BG_PLTT_SIZE);
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    block       = &((WORLD_MAP_METATILE *)
+    block = &((WORLD_MAP_METATILE *)
                   RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
                                  & (WORLD_MAP_VIEW_METATILES - 1))
                                 + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
@@ -530,9 +461,9 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
     srcMetatile = RamMapBlocks
                 + (((Sint32)tileRow / 2) & (WORLD_MAP_VIEW_METATILES - 1))
                       * WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
-    screenTile      = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
-                           + (tileRow & (WORLD_MAP_TILE_MAP_WIDTH - 2))
-                                 * WORLD_MAP_TILE_MAP_WIDTH);
+    screenTile  = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
+                            + (tileRow & (WORLD_MAP_TILE_MAP_WIDTH - 2))
+                                  * WORLD_MAP_TILE_MAP_WIDTH);
     metatilesCopied = 0;
     do
     {
@@ -543,11 +474,11 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
     } while (metatilesCopied < WORLD_MAP_VIEW_METATILES);
 
     // The upper layer's tile map and metatiles follow the lower layer's.
-    screenTile += WORLD_MAP_TILE_MAP_WIDTH * WORLD_MAP_TILE_MAP_WIDTH
-                - WORLD_MAP_TILE_MAP_WIDTH;
-    srcMetatile += WORLD_MAP_VIEW_LAYER_BYTES
-                 - WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
-    metatilesCopied = 0;
+    screenTile      += WORLD_MAP_TILE_MAP_WIDTH * WORLD_MAP_TILE_MAP_WIDTH
+                     - WORLD_MAP_TILE_MAP_WIDTH;
+    srcMetatile     += WORLD_MAP_VIEW_LAYER_BYTES
+                     - WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
+    metatilesCopied  = 0;
     do
     {
         fdWorldMapCopyMetatileTiles(srcMetatile, screenTile);
@@ -569,8 +500,8 @@ void fdWorldMapDrawMetatileColumn(Uint32 tileColumn)
     srcMetatile = RamMapBlocks
                 + (((Sint32)tileColumn / 2) & (WORLD_MAP_VIEW_METATILES - 1))
                       * sizeof(WORLD_MAP_METATILE);
-    screenTile      = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
-                           + (tileColumn & (WORLD_MAP_TILE_MAP_WIDTH - 2)));
+    screenTile  = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
+                            + (tileColumn & (WORLD_MAP_TILE_MAP_WIDTH - 2)));
     metatilesCopied = 0;
     do
     {

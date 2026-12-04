@@ -1,5 +1,4 @@
 // A field Psynergy's state: setting it up, its caster and target, cleaning up.
-// Part of script_commands.c.
 
 #include "../script_commands_internal.h"
 

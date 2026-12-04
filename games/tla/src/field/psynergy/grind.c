@@ -1,6 +1,7 @@
 // Grind: the screen shakes up and down while spray rises round the target, a
-// sea rock is ground away, and the plain sway Grind makes at nothing. Part of
-// field_psynergy.c.
+// sea rock is ground away, and the plain sway Grind makes at nothing.
+
+#include "../field_psynergy_internal.h"
 
 // The splashes of spray Grind keeps.
 #define GRIND_SPLASH_COUNT       64

@@ -1,5 +1,5 @@
 // Retreat, the caster spinning away in a spray of sparks, and the golden rings
-// that fall round the caster of Avoid. Part of script_commands.c.
+// that fall round the caster of Avoid.
 
 #include "../script_commands_internal.h"
 

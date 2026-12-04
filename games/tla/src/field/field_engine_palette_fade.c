@@ -1,5 +1,7 @@
 // The palette fades: a fade between two built palettes over a number of ticks,
-// and the palettes it builds from the shown one. Part of field_engine.c.
+// and the palettes it builds from the shown one.
+
+#include "field_engine_internal.h"
 
 // The palette fade works on 224 BG colours and then 224 OBJ colours, each as B,
 // G, R with every channel moved to where blue is (BLUE_BITS, bits 14..10).

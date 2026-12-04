@@ -1,6 +1,6 @@
 // A Mars Djinni joining the party, and the first of the Venus Djinni's
 // functions, linked after it: its shrinking, its falling motes and its rising
-// particles. Part of script_commands.c.
+// particles.
 
 #include "../script_commands_internal.h"
 

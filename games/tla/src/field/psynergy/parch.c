@@ -1,6 +1,7 @@
 // Parch, then two drawing helpers of the Ring's: a canvas pixel on a circle,
-// and its 16 by 16-tile picture copied to BG0 clipped to the screen. Part of
-// field_psynergy.c.
+// and its 16 by 16-tile picture copied to BG0 clipped to the screen.
+
+#include "../field_psynergy_internal.h"
 
 // Parch cast on a target: runs fdPsynergyParch.
 void fdPsynergyParchOnTarget(void)

@@ -1,5 +1,4 @@
-// Mind Read: scanline waves, shifting colours and flowing particles. Part of
-// script_commands.c.
+// Mind Read: scanline waves, shifting colours and flowing particles.
 
 #include "../script_commands_internal.h"
 

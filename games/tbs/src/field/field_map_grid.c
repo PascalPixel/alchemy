@@ -1,5 +1,4 @@
-// Layered maps: loading, drawing and scrolling, and copying metatiles. Part of
-// field.c.
+// Layered maps: loading, drawing and scrolling, and copying metatiles.
 
 #include "field_internal.h"
 

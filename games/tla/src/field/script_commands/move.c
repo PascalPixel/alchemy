@@ -1,5 +1,6 @@
-// Move: steering a pushed target with the +Control Pad and the Move hand. Part
-// of script_commands.c.
+// Move: steering a pushed target with the +Control Pad and the Move hand.
+
+#include "../script_commands_internal.h"
 
 // The way the +Control Pad points, in four ways: FACING_EAST to FACING_NORTH,
 // or DPAD_ANGLE_NONE when none or a diagonal is held.

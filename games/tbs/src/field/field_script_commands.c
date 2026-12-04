@@ -1,5 +1,4 @@
 // Actor script commands: waits, jumps, flags, moves and state values.
-//
 // Each `SC_` handler here is reached through ActorScriptCommandTable
 // (actor_script.c), which fdActorUpdateAll and fdActorUpdateAllOnField call for
 // each live actor; each returns 1 to run on and 0 to end the actor's tick (the

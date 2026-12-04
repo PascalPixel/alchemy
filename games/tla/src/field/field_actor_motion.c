@@ -1,6 +1,7 @@
 // Actors' motion each tick: their scripts, steering toward a target, falling,
-// floating and riding a platform, and being sent somewhere. Part of field.c.
+// floating and riding a platform, and being sent somewhere.
 
+#include "field_internal.h"
 #include "field/engine_stubs.h"
 
 // SC_GOTO(script): goes on in script, from its first command, this tick.

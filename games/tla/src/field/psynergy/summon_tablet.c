@@ -1,6 +1,7 @@
 // A summon tablet read: its pictures cycling, its pebbles and runes flying, and
-// placing the flag blocks. Part of field_psynergy.c.
+// placing the flag blocks.
 
+#include "../field_psynergy_internal.h"
 #include "field/actor_script.h"
 
 // The summon tablet's update while its runes fly: on the actor's timer, its
@@ -295,8 +296,8 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                          summonTabletState->pictures);
     runeEntry = slVRAMCacheFindFreeEntry();
     runeTile  = slVRAMCacheLoad(runeEntry,
-                               sizeof(summonTabletState->pictures),
-                               summonTabletState->pictures);
+                                sizeof(summonTabletState->pictures),
+                                summonTabletState->pictures);
     piece     = summonTabletState->runes;
     i         = 0;
     sprite    = summonTabletState->runeSprites;
@@ -324,10 +325,10 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     }
     slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_PEBBLES),
                          summonTabletState->pictures);
-    pebbleEntry                   = slVRAMCacheFindFreeEntry();
-    pebbleTile                    = slVRAMCacheLoad(pebbleEntry,
-                                 sizeof(summonTabletState->pictures),
-                                 summonTabletState->pictures);
+    pebbleEntry = slVRAMCacheFindFreeEntry();
+    pebbleTile  = slVRAMCacheLoad(pebbleEntry,
+                                  sizeof(summonTabletState->pictures),
+                                  summonTabletState->pictures);
     summonTabletState->pebbleTile = pebbleTile;
     piece                         = summonTabletState->pebbles;
     sprite                        = summonTabletState->pebbleSprites;
@@ -532,14 +533,6 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     slVRAMCacheFreeEntry(pebbleEntry);
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
-
-// A flag block: a puddle's actor and the flag that says it is frozen, in a list
-// ended by ACTOR_LIST_END (fdFlagBlockPlaceAll).
-typedef struct ACTOR_FLAG
-{
-    Uint16 actor;
-    Sint16 flags;
-} ACTOR_FLAG;
 
 // Sets up a scene's flag blocks, the puddles Frost turns into pillars of ice
 // (actor and flag pairs, ended by ACTOR_LIST_END): each stops being solid and

@@ -1,5 +1,7 @@
 // Blaze, and the check whether an actor stands where the map or another actor
-// blocks it. Part of field_psynergy.c.
+// blocks it.
+
+#include "../field_psynergy_internal.h"
 
 extern const Sint32 BlazeTintColors[];
 

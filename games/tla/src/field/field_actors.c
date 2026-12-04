@@ -1,7 +1,8 @@
 // Actors: a sprite dissolving pixel by pixel, the actor system, creating and
 // releasing actors, their animations and scripts, and placing their sprites
-// each tick under the scrolling or the fixed camera. Part of field.c.
+// each tick under the scrolling or the fixed camera.
 
+#include "field_internal.h"
 #include "field/actor_script.h"
 #include "field/map_grid.h"
 #include "field/script_operands.h"
@@ -9,8 +10,6 @@
 
 // The ticks fdSpriteWaitForTrackEnd waits at most.
 #define TRACK_END_WAIT_TICKS 90
-// The longest an actor's script or move is waited for: 10 seconds.
-#define ACTOR_WAIT_TICKS_MAX 600
 
 // Waits, at most TRACK_END_WAIT_TICKS, for a sprite's animation to change or
 // for its first layer's script to reach ANIMCMD_HOLD.

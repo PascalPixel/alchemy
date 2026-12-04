@@ -1,5 +1,5 @@
 // The world map: its perspective view, its tiles, and the still image of the
-// view BG1 shows while a menu or script runs. Part of field.c.
+// view BG1 shows while a menu or script runs.
 
 #include "field_internal.h"
 

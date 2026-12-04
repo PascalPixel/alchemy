@@ -1,6 +1,6 @@
 // The field's actors: the 64 slots and creating and releasing them, starting
 // them on their scripts, setting their sprites' animations and looks, and
-// dissolving sprites pixel by pixel. Part of field.c.
+// dissolving sprites pixel by pixel.
 
 #include "field_internal.h"
 

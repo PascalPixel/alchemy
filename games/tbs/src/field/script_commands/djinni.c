@@ -1,5 +1,5 @@
 // A Djinni's hop before its battle, a Djinni joining the party, and the field
-// effect sprites the joining lights are drawn with. Part of script_commands.c.
+// effect sprites the joining lights are drawn with.
 
 #include "../script_commands_internal.h"
 

@@ -1,5 +1,6 @@
 // The actor a field Psynergy or item aims at, and the helpers that follow it.
-// Part of field_engine.c.
+
+#include "field_engine_internal.h"
 
 // Picks the actor nearest actor id, under 32 pixels away and 48 pixels in
 // height. Distances to treasure spots count double and to actors with

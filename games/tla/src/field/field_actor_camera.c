@@ -1,5 +1,7 @@
 // The actor camera: placing every actor's sprites on screen each tick under the
-// scrolling or the fixed camera. Part of field.c.
+// scrolling or the fixed camera.
+
+#include "field_internal.h"
 
 // The sprite priority an actor takes on the metatile under a point.
 #define METATILE_PRIORITY(metatiles, x, z)                                     \

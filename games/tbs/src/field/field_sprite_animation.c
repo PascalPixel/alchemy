@@ -1,5 +1,4 @@
-// Sprites, their animations and the picture caches they draw from. Part of
-// field.c.
+// Sprites, their animations and the picture caches they draw from.
 
 #include "field_internal.h"
 

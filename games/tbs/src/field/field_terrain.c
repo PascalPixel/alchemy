@@ -1,5 +1,4 @@
-// Ground heights, and the collision of metatiles and the world map. Part of
-// field.c.
+// Ground heights, and the collision of metatiles and the world map.
 
 #include "field_internal.h"
 

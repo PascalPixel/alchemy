@@ -1,6 +1,7 @@
 // Drawing sprites: composing their animations' pictures and placing projected
-// sprites on screen. Part of field.c.
+// sprites on screen.
 
+#include "field_internal.h"
 #include "field/facing.h"
 #include "macros.h"
 

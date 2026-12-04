@@ -1,4 +1,4 @@
-
+#include "../field_psynergy_internal.h"
 
 // Per-tick update: spins by FACING_STEP + spinRampTicks * 80 a tick, speeding
 // up (spinRampTicks counts up) until spinRampTicks * 80 reaches FACING_STEP:

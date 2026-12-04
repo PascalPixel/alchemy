@@ -1,6 +1,5 @@
 // Reveal: the world turns grey but for a rippling window round the leader,
-// which ends when the leader walks out of it or its time runs out. Part of
-// script_commands.c.
+// which ends when the leader walks out of it or its time runs out.
 
 #include "../script_commands_internal.h"
 

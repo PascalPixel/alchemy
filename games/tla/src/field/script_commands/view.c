@@ -1,6 +1,6 @@
-// The view bounds, zoom transitions and actors that ride another. Part of
-// script_commands.c.
+// The view bounds, zoom transitions and actors that ride another.
 
+#include "../script_commands_internal.h"
 #include "field/perspective.h"
 
 // fdActorShowEmoteById's emote: the bubble (EMOTE) in its low byte, of which

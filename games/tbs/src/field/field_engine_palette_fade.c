@@ -1,5 +1,4 @@
-// The palette fade: palettes moved toward target colours. Part of
-// field_engine.c.
+// The palette fade: palettes moved toward target colours.
 
 #include "field_engine_internal.h"
 

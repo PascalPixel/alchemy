@@ -1,5 +1,4 @@
-// Script commands: waits, received items, questions and destinations. Part of
-// script_commands.c.
+// Script commands: waits, received items, questions and destinations.
 
 #include "../script_commands_internal.h"
 

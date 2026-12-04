@@ -1,6 +1,7 @@
 // A Jupiter Djinni joining the party, and per-tick updates the field effects
 // share: a pulse, a quickening spin, a slow shrink, and a Mars Djinni's sparks.
-// Part of script_commands.c.
+
+#include "../script_commands_internal.h"
 
 // A Jupiter Djinni joins the party: it bounces three times, spins, leaps out of
 // sight and bursts into PSYNERGY_EFFECT_SLOT_COUNT lights, which circle and

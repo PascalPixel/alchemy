@@ -1,6 +1,6 @@
 // The golden rings that swell around a caster and rise up its body: each ring
 // is two arcs of SPRITE_GOLDEN_RINGS, its back half behind the caster and its
-// front half, the same arc upside down, in front. Part of script_commands.c.
+// front half, the same arc upside down, in front.
 
 #include "../script_commands_internal.h"
 

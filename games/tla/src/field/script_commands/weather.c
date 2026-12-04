@@ -1,17 +1,8 @@
 // The weather on the field: The Broken Seal's rain kept whole, this game's
-// rain, and the storm's lightning. Part of script_commands.c.
+// rain, and the storm's lightning.
 
+#include "../script_commands_internal.h"
 #include "field/weather.h"
-
-// The weather's sprites: 16 by 16 pictures of 16 colours, four tiles each, in
-// the last basic sprite palette (slPaletteLoadBasicSpriteColors loads 0 to 13).
-#define WEATHER_PICTURE_BYTES (SPRITE_TILES(16, 16) * TILE_SIZE_4BPP)
-#define WEATHER_PALETTE       13
-// OAM attribute 1's size (GBATEK, "LCD OBJ - OAM Attributes"): an
-// OBJ_SHAPE_SQUARE sprite of size 1 is 16 by 16, an OBJ_SHAPE_HORIZONTAL one of
-// size 2 32 by 16.
-#define OAM_SIZE_16X16        1
-#define OAM_SIZE_32X16        2
 
 // The Broken Seal's rain each tick (fdGroundParticlesStart, which nothing
 // calls), kept whole: each drop falls from up to the right, splashes and plays

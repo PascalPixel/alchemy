@@ -1,6 +1,7 @@
 // Script commands on actors: their callbacks, sprite priority and still
-// pictures. Part of script_commands.c.
+// pictures.
 
+#include "../script_commands_internal.h"
 #include "field/field_engine.h"
 #include "field/speaker.h"
 #include "graphics/glyph.h"

@@ -1,5 +1,4 @@
-// Actor motion, each tick, and the first actor script commands. Part of
-// field.c.
+// Actor motion, each tick, and the first actor script commands.
 
 #include "field_internal.h"
 

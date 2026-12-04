@@ -1,5 +1,5 @@
 // Field requests and each tick of the leader's walking: exits, encounters,
-// damage. Part of field_engine.c.
+// damage.
 
 #include "field_engine_internal.h"
 

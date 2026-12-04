@@ -1,6 +1,7 @@
 // Field requests and each tick of the leader's walking: exits, encounters,
-// damage. Part of field_engine.c.
+// damage.
 
+#include "field_engine_internal.h"
 #include "field/emote.h"
 
 // MAIN_ROUTINE_STATE.hazardDamage's amount, below HAZARD_DAMAGE_PERCENT.

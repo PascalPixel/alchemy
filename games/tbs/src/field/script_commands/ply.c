@@ -1,5 +1,5 @@
 // Ply cast in the field: eight winged figures spiral into one, which flashes,
-// sheds sparks and flies off. Part of script_commands.c.
+// sheds sparks and flies off.
 
 #include "../script_commands_internal.h"
 

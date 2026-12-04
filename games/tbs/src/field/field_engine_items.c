@@ -1,4 +1,4 @@
-// Using an item on the field. Part of field_engine.c.
+// Using an item on the field.
 
 #include "field_engine_internal.h"
 

@@ -1,6 +1,6 @@
-// Messages shown at an actor, and the speaker's voice. Part of
-// script_commands.c.
+// Messages shown at an actor, and the speaker's voice.
 
+#include "../script_commands_internal.h"
 #include "window/stubs.h"
 #include "field/field_engine.h"
 #include "field/script.h"

@@ -1,5 +1,4 @@
-// Script commands on actors: placing, moving and animating them. Part of
-// script_commands.c.
+// Script commands on actors: placing, moving and animating them.
 
 #include "../script_commands_internal.h"
 

@@ -1,5 +1,7 @@
 // Pound: its shine, the object it drives into the ground, and a picture's
-// columns shifted by a wave. Part of field_psynergy.c.
+// columns shifted by a wave.
+
+#include "../field_psynergy_internal.h"
 
 // The sparks of Pound's shine; the first 12 are drawn.
 #define POUND_SPARK_COUNT    32
@@ -174,7 +176,7 @@ void fdPsynergyPoundOnTarget(void)
 }
 
 void fdPsynergyStartSceneSprite(void);
-void fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
+// Moves actor back toward the caster as it shrinks away.
 
 // Pound ("Drive objects into the ground."): a giant fist forms over the spot 32
 // pixels before the caster, or over the target, and comes down on it. Out of

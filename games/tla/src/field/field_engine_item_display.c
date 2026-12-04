@@ -1,6 +1,6 @@
-// Showing a found item, and Reveal's sparkles on hidden things. Part of
-// field_engine.c.
+// Showing a found item, and Reveal's sparkles on hidden things.
 
+#include "field_engine_internal.h"
 #include "graphics/glyph.h"
 #include "field/screen_transition.h"
 #include "field/ground_mask.h"

@@ -1,4 +1,4 @@
-// Resource metadata records and LZ decompression. Part of field.c.
+// Resource metadata records and LZ decompression.
 
 #include "field_internal.h"
 

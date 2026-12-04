@@ -1,5 +1,6 @@
-// The line scroll: per-line scroll offsets fed by HBlank DMA. Part of
-// script_commands.c.
+// The line scroll: per-line scroll offsets fed by HBlank DMA.
+
+#include "../script_commands_internal.h"
 
 // LINE_SCROLL_STATE.mode: 0 waves BG1, BG2 and BG3 alike; any other mode waves
 // BG3 alone (Mars Lighthouse's rain ledges).

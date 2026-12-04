@@ -1,5 +1,7 @@
 // A Mars Djinni joining the party, the fast shrink that ends a spin, and a
-// Venus Djinni's motes and particles. Part of script_commands.c.
+// Venus Djinni's motes and particles.
+
+#include "../script_commands_internal.h"
 
 // A Mars Djinni joins the party: it turns to the camera, bounces three times,
 // spins ever faster and shrinks away in a fountain of sparks

@@ -1,4 +1,4 @@
-// The map's treasure spots: chests and Psynergy Stones. Part of field_engine.c.
+// The map's treasure spots: chests and Psynergy Stones.
 
 #include "field_engine_internal.h"
 

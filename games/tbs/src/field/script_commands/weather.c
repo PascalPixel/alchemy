@@ -1,5 +1,5 @@
 // The weather on the field: the rain splashing round the leader and the
-// lightning of the storm over Vale. Part of script_commands.c.
+// lightning of the storm over Vale.
 
 #include "../script_commands_internal.h"
 

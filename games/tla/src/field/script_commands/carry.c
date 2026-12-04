@@ -1,5 +1,7 @@
 // Carry: two hands lift the target, move it with the d-pad and drop it, or
-// crash together when cast at nothing. Part of script_commands.c.
+// crash together when cast at nothing.
+
+#include "../script_commands_internal.h"
 
 // The sparkles Carry throws out as it drops its target.
 #define CARRY_SHARDS 20

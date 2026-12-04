@@ -1,4 +1,6 @@
-// Tremor: the view swayed from side to side. Part of field_psynergy.c.
+// Tremor: the view swayed from side to side.
+
+#include "../field_psynergy_internal.h"
 
 // Tremor cast at a chosen object (fdPsynergyDispatch): fdPsynergyTremor's
 // sideways sway, stronger, with the object's picture held in the state.
@@ -24,17 +26,6 @@
 // Sprites shake only past this.
 #define SWAY_SHAKE                   toFIXED(4)
 #define STRONG_SWAY_HOLD_TICKS       40
-
-// The stages of a sway of the view (Tremor's and Grind's): it grows, holds,
-// shrinks and settles, and SWAY_DONE ends it.
-enum
-{
-    SWAY_GROW,
-    SWAY_HOLD,
-    SWAY_SHRINK,
-    SWAY_SETTLE,
-    SWAY_DONE = 999,
-};
 
 // Tremor's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the view's sway, the
 // picture of the shaken actor and its falling pieces.

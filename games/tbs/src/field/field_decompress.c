@@ -1,4 +1,4 @@
-// LZ decompression. Part of field.c.
+// LZ decompression.
 
 #include "field_internal.h"
 

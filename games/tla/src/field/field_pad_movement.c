@@ -1,13 +1,13 @@
 // Script commands that move the leader by the pad, on the map and the world
-// map, and the configured keys checked from a script. Part of field.c.
+// map, and the configured keys checked from a script.
+
+#include "field_internal.h"
 
 // The flying ship's animation once it is 4 pixels up: its picture moved 10
 // pixels (ANIMCMD_OFFSET_Y) and its wings beating, the seventh of
 // winged_ship_flying_small.tsv.
 #define ANIM_SHIP_FLY_HIGH         6
 
-// A world map camera turn of less than this either way is made at once.
-#define WORLD_MAP_YAW_SNAP         16
 // The flying ship's camera turns toward the pad's yaw by at most this a tick.
 #define FLYING_YAW_STEP_MAX        (TRIG_TURN / 2048)
 // How high the flying ship climbs, in pixels, and the height from which it

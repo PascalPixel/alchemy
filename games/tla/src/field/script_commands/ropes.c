@@ -1,6 +1,7 @@
 // Ropes, tightropes and hanging vines: chains of nodes laid between two points
-// or round one, drawn and updated each tick, and the leader crossing them. Part
-// of script_commands.c.
+// or round one, drawn and updated each tick, and the leader crossing them.
+
+#include "../script_commands_internal.h"
 
 // The animations of a rope's or tightrope's post (SPRITE_TIGHTROPE_POST).
 typedef enum POST_ANIMATION

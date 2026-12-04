@@ -1,5 +1,4 @@
-// Drawing sprites: composing their animations and placing them on screen. Part
-// of field.c.
+// Drawing sprites: composing their animations and placing them on screen.
 
 #include "field_internal.h"
 

@@ -1,5 +1,4 @@
-// Field effect sprites: the particles field Psynergy moves and draws. Part of
-// script_commands.c.
+// Field effect sprites: the particles field Psynergy moves and draws.
 
 #include "../script_commands_internal.h"
 

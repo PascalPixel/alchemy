@@ -1,5 +1,7 @@
 // An actor's screen position, the encounter transition, and the context effects
-// of leaving through an exit and arriving. Part of script_commands.c.
+// of leaving through an exit and arriving.
+
+#include "../script_commands_internal.h"
 
 // Writes the actor's position on screen, in pixels, to position[0] and
 // position[1]; an actor with a sprite is raised by its tick box. Returns -1

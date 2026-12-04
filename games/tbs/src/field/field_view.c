@@ -1,6 +1,6 @@
 // The screen shake, and two parts of the world map's view: its still image
 // drawn from its tile maps, and its ground tilted away from the camera, worked
-// out a screen line at a time. Part of field.c.
+// out a screen line at a time.
 
 #include "field_internal.h"
 

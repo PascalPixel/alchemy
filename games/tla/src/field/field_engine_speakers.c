@@ -1,5 +1,7 @@
 // Who speaks: each sprite's speaker definition, its voice and its halted lines,
-// and the pair table. Part of field_engine.c.
+// and the pair table.
+
+#include "field_engine_internal.h"
 
 // The rows of SpeakerDefinitions fdSpeakerFindDefinition searches; the row
 // after them is the default.

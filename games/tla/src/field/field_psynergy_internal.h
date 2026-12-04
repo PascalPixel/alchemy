@@ -1,8 +1,13 @@
 #ifndef ALCHEMY_FIELD_PSYNERGY_INTERNAL_H
 #define ALCHEMY_FIELD_PSYNERGY_INTERNAL_H
 
-// What every part of the field_psynergy object shares: its includes.
-// field_psynergy.c includes it before the parts, and each part includes it too.
+// The psynergy units declare their own forms of fdMapGridGetMetatileBehavior
+// and fdMapGridIsClimbableMetatile.
+#define OWN_fdMapGridGetMetatileBehavior
+#define OWN_fdMapGridIsClimbableMetatile
+
+// What the field_psynergy translation units share: their includes and local
+// declarations.
 
 // world_map.h first: battle.h names WORLD_MAP_STATE, and a struct declared
 // before its definition keeps a smaller alignment, which
@@ -44,6 +49,9 @@
 #include "field/canvas_sprite.h"
 #include "field/map_grid.h"
 #include "field/field_engine.h"
+#include "field/view_move.h"
+#include "field/actor_script.h"
+#include "edition.h"
 
 // The steps, one a tick, in which Halt's and Catch's effects fly from the
 // caster to their target or back.
@@ -128,5 +136,109 @@ typedef enum WORLD_MARKER_TILE
 
 // A 256-colour picture's size in the 16-colour tiles a sprite counts.
 #define OBJ_TILES_PER_8BPP_TILE (TILE_SIZE_8BPP / TILE_SIZE_4BPP)
+
+// What Blaze does (BLAZE_STATE.mode).
+typedef enum BLAZE_MODE
+{
+    BLAZE_FLICKER     = 0, // cast at nothing with no torch in reach: a flicker
+    BLAZE_LIGHT_TORCH = 1, // cast at nothing: lights the nearest torch in reach
+    BLAZE_SPRAY       = 2, // cast at a target: the jet of flame
+    BLAZE_LONG_SPRAY  = 3  // the jet, faster and longer
+                           // (FIELD_STATE.blazeLongSpray)
+} BLAZE_MODE;
+
+// The flames of Blaze's jet, and the smoke puffs they leave.
+#define BLAZE_FLAMES           16
+// The ticks a flame of the jet lives, in BLAZE_LONG_SPRAY and otherwise.
+#define BLAZE_LONG_FLAME_TICKS 33
+#define BLAZE_FLAME_TICKS      25
+
+// Blaze's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the flame tiles, 16 flames
+// and 16 smoke puffs with their motion, where the jet starts and where it
+// points, and the actor it has reached.
+typedef struct BLAZE_STATE
+{
+    // No code names it.
+    Uint8                   unused[4096];
+    EFFECT_SPR              flames[BLAZE_FLAMES];
+    FIELD_PSYNERGY_PARTICLE flameMotion[BLAZE_FLAMES];
+    EFFECT_SPR              puffs[BLAZE_FLAMES];
+    FIELD_PSYNERGY_PARTICLE puffMotion[BLAZE_FLAMES];
+    Sint32                  origin[3];
+    Uint16                  flameTile;
+    Uint16                  puffTile;
+    Uint16                  angle;
+    Uint16                  targetAngle;
+    Sint16                  hitObject;
+    Sint8                   hit;
+    Sint8                   emitting;
+    Sint32                  speed;
+    Sint32                  lifetime;
+    Sint32                  gravity;
+    Sint8                   mode; // BLAZE_MODE.
+} BLAZE_STATE;
+
+// A sprite layer (SPR_ANIMATION) as fdPsynergyDecodePicture reads it: how its
+// pictures are coded and the one shown.
+typedef struct PICTURE_SOURCE
+{
+    Uint8        unused[5];               // no code names it
+    Uint8        decodeMode;              // its colorMode
+    Uint8        priority;                // no code here names it
+    Uint8        format;                  // its mode
+    const void **pictures;
+    Uint8        unusedAfterPictures[10]; // no code names it
+    Uint8        picture;
+} PICTURE_SOURCE;
+
+// The stages of a sway of the view (Tremor's and Grind's): it grows, holds,
+// shrinks and settles, and SWAY_DONE ends it.
+enum
+{
+    SWAY_GROW,
+    SWAY_HOLD,
+    SWAY_SHRINK,
+    SWAY_SETTLE,
+    SWAY_DONE = 999,
+};
+
+// A flag block: a puddle's actor and the flag that says it is frozen, in a list
+// ended by ACTOR_LIST_END (fdFlagBlockPlaceAll).
+typedef struct ACTOR_FLAG
+{
+    Uint16 actor;
+    Sint16 flags;
+} ACTOR_FLAG;
+
+// Blaze tick callback defined in psynergy/cyclone.c and used by
+// psynergy/blaze.c.
+void   fdBlazeUpdateSpray(void);
+
+// Cross-unit internal prototypes shared by the psynergy translation units.
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+Sint32 fdMapGridIsClimbableMetatile(Sint32 x, Sint32 z, Sint32 layer);
+void   fdPsynergyGatherNearbyMetatiles(void);
+void   fdCyclonePlotArc(Sint32  radius,
+                        Sint32  angle,
+                        Uint16 *offsets,
+                        Uint8  *pixels);
+void   fdParticleBurstStart(void);
+void   fdPsynergyRunTouchedScripts(void);
+void   fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
+void   fdScoopDustUpdateGrain(EFFECT_SPR              *sprite,
+                              FIELD_PSYNERGY_PARTICLE *particle,
+                              Sint32                   tiles);
+void   fdBgMapDrawClipped16x16(Sint32 x, Sint32 y);
+void   fdCanvasPlotPolarPixel(Sint32 unused,
+                              FIXED  radius,
+                              Sint32 angle,
+                              Sint32 color);
+void   fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size);
+void   fdBattleEffectShiftRowsDown(Uint8 *base, Sint32 stride, Sint32 rows);
+void   fdMapGridMarkJumpIfOpen(FIXED x, FIXED z, Sint32 layer, FIXED base);
+void   fdMapScreenInit(void);
+void   fdMapScreenRelease(void);
+void   fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
+void   fdSpriteSetAnimationSpeedStub(void *sprite, Sint32 value);
 
 #endif

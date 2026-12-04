@@ -1,5 +1,4 @@
 // Random encounters, and each scene's music, area name and battle background.
-// Part of field_engine.c.
 
 #include "field_engine_internal.h"
 

@@ -1,5 +1,4 @@
-// Running a field Psynergy by its kind, and helpers its kinds share. Part of
-// script_commands.c.
+// Running a field Psynergy by its kind, and helpers its kinds share.
 
 #include "../script_commands_internal.h"
 #include "scene/actor_polar_target.h"

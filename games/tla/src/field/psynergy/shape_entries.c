@@ -1,6 +1,7 @@
 // The map's shape entries and the flag blocks: the puddles Frost freezes into
-// pillars of ice, each with the flag that says it is frozen. Part of
-// field_psynergy.c.
+// pillars of ice, each with the flag that says it is frozen.
+
+#include "../field_psynergy_internal.h"
 
 // Sets up Alhafra's and the Alhafran Cave's puddles as fdFlagBlockPlaceAll
 // does, and marks the open metatiles on each puddle's four sides a gap to jump

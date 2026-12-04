@@ -1,4 +1,6 @@
-// The debug palette editor. Part of field_engine.c.
+// The debug palette editor.
+
+#include "field_engine_internal.h"
 
 // The palettes, as plain halfwords, and where the editor draws: from column 13
 // of row 1 of screen block 4.

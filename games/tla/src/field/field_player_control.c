@@ -1,7 +1,8 @@
 // Player control: the configured keys, and SC_PLAYER, the leader moved by the
-// pad (fdActorUpdatePlayerControl). Part of field.c. PerWork.data is the keys
+// pad (fdActorUpdatePlayerControl). PerWork.data is the keys
 // held and PerWork.push the keys pressed this tick, SGL's PerDigital names.
 
+#include "field_internal.h"
 #include "edition.h"
 #include "scene/ground_effects.h"
 
@@ -20,10 +21,6 @@ typedef enum FIELD_SHORTCUT_KIND
 // them.
 #define GROUND_EFFECTS_FOOTPRINTS_MASK 0x03
 
-// How far ahead of the leader the field map and the world map test the ground,
-// 16.16 pixels.
-#define FIELD_PROBE_RADIUS             toFIXED(8)
-#define WORLD_MAP_PROBE_RADIUS         toFIXED(8)
 // The leader pushes what lies this far ahead of him, in pixels, and a pushed
 // actor first tests the way this far beyond it.
 #define FIELD_PUSH_REACH               4
@@ -38,54 +35,6 @@ typedef enum FIELD_SHORTCUT_KIND
 #define WADING_SPLASH_INTERVAL_WALK    12
 #define FOOTPRINT_INTERVAL_RUN         12
 #define FOOTPRINT_INTERVAL_WALK        18
-
-// Sets position radius out from actor along heading and tests it with check
-// (fdMapGridCheckCollision, fdWorldMapIsSailable and the like, 0 where the way
-// is open); true when it is open.
-#define PROBE_CLEAR(check, actor, radius, heading, position)                   \
-    (SET_POSITION(                                                             \
-         position, (actor)->x.fixed, (actor)->y.fixed, (actor)->z.fixed),      \
-     slVectorAddPolarOffset(radius, heading, position),                        \
-     check(actor, position) == 0)
-// The four probes beside heading, FIELD_PROBE_ANGLE and 45 degrees to each
-// side, made in probe: true when all four are open, so the actor moving along
-// heading grazes nothing it passes.
-#define SIDE_PROBES_CLEAR(check, actor, radius, heading, probe)                \
-    (PROBE_CLEAR(check, actor, radius, (heading) + FIELD_PROBE_ANGLE, probe)   \
-     && PROBE_CLEAR(                                                           \
-         check, actor, radius, (heading) - FIELD_PROBE_ANGLE, probe)           \
-     && PROBE_CLEAR(check, actor, radius, (heading) + DEGtoANG(45), probe)     \
-     && PROBE_CLEAR(check, actor, radius, (heading) - DEGtoANG(45), probe))
-
-// The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point,
-// as The Broken Seal's; on the world map this game runs with twice the walk's
-// acceleration.
-#define FIELD_WALK_SPEED             toFIXED(1)       // 1 pixel a tick
-#define FIELD_RUN_SPEED              (toFIXED(3) / 2) // 1.5, with a dash key held
-#define FIELD_ACCELERATION           (toFIXED(1) / 4) // a quarter pixel faster each tick
-#define FIELD_FAST_WALK_SPEED        toFIXED(4) // 4, B held with FLAG_FAST_WALK
-#define FIELD_FAST_WALK_ACCELERATION toFIXED(1)
-#define WORLD_MAP_WALK_SPEED         (toFIXED(1) / 2) // half a pixel a tick
-#define WORLD_MAP_RUN_SPEED          toFIXED(1)       // 1, with a dash key held
-#define WORLD_MAP_RUN_ACCELERATION   (toFIXED(1) / 2)
-#define WORLD_MAP_ACCELERATION       (toFIXED(1) / 4)
-
-// The world map camera turns toward the pad's yaw by at most about 2.8 degrees
-// a tick.
-#define WORLD_MAP_YAW_STEP_MAX       (TRIG_TURN / 128)
-
-// Turns a blocked actor toward angle, the heading the pad asks for, by at most
-// FIELD_BLOCKED_TURN_MAX.
-static inline void fdTurnToward(ACTOR *actor, Uint16 angle)
-{
-    Sint16 delta = angle - actor->facing;
-
-    if (delta > FIELD_BLOCKED_TURN_MAX)
-        delta = FIELD_BLOCKED_TURN_MAX;
-    if (delta < -FIELD_BLOCKED_TURN_MAX)
-        delta = -FIELD_BLOCKED_TURN_MAX;
-    actor->facing += delta;
-}
 
 // SC_WALK (LEADER_MOVEMENT_WALKING): the leader's control at one pace, a pixel
 // a tick whatever the keys. Unused: nothing sets LEADER_MOVEMENT_WALKING. It is
@@ -795,15 +744,15 @@ record_step:
             metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         metatiles += actor->x.fixed / toFIXED(16)
                    + (actor->z.fixed / toFIXED(16)) * MAPGRID_SIZE;
-        attribute = metatiles->attributeB;
-        oldFlags  = sprite->flags;
+        attribute  = metatiles->attributeB;
+        oldFlags   = sprite->flags;
         if (attribute & MAP_METATILE_WATER)
         {
             if (!(oldFlags & SPRITE_FLAG_SUNK))
             {
                 sprite->sunkRows = 4;
                 sprite->flags    = ((Uint8)oldFlags | SPRITE_FLAG_SHADED)
-                              & ~SPRITE_FLAG_SHADOW;
+                                 & ~SPRITE_FLAG_SHADOW;
             }
             if (actor->footprintTicks == 0 && collision == 0 && !onPlatform)
             {

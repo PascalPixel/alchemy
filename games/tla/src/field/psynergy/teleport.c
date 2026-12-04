@@ -1,6 +1,7 @@
 // Teleport: the leader leaving in a burst of sparks and arriving in a whirl of
-// them, and the cast that opens the picture of the world. Part of
-// field_psynergy.c.
+// them, and the cast that opens the picture of the world.
+
+#include "../field_psynergy_internal.h"
 
 #define WHIRL_COUNT                100 // sparks that whirl round the leader
 // The ticks a spark flies before it vanishes.

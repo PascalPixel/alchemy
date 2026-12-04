@@ -1,5 +1,6 @@
-// A Venus Djinni joining the party, and a Mercury Djinni's droplets. Part of
-// script_commands.c.
+// A Venus Djinni joining the party, and a Mercury Djinni's droplets.
+
+#include "../script_commands_internal.h"
 
 struct FIELD_EFFECT_STATE;
 

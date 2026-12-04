@@ -1,5 +1,6 @@
-// Script commands: waits, received items, questions and destinations. Part of
-// field_engine.c.
+// Script commands: waits, received items, questions and destinations.
+
+#include "field_engine_internal.h"
 
 // After a drop, "Felix gave <item> to <member>." shows zooming open alone in
 // German, waiting for the jingle as well in Japanese and English, and the

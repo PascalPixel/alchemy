@@ -2,7 +2,9 @@
 // to a Cyclone metatile, Cyclone itself, an actor arriving in a whirlwind,
 // spinning down from above (fdActorDescendInWhirlwind) or appearing in it
 // (fdActorAppearInWhirlwind), then Blaze's jet of flame and the smoke it
-// leaves. Part of field_psynergy.c.
+// leaves.
+
+#include "../field_psynergy_internal.h"
 
 // SPRITE_WHIRLWIND's animations (whirlwind.tsv): its five pictures spinning,
 // and its last four pictures as it blows away, then nothing.
@@ -274,9 +276,9 @@ void fdPsynergyCyclone(void)
     offsets                      = RamHeapSlots->canvasMap;
     pixels                       = RamHeapSlots->battleCanvas;
     whirlwind                    = fdActorSpawn(SPRITE_WHIRLWIND,
-                             caster->x.fixed,
-                             caster->y.fixed - toFIXED(6),
-                             caster->z.fixed);
+                                                caster->x.fixed,
+                                                caster->y.fixed - toFIXED(6),
+                                                caster->z.fixed);
     fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_SPIN);
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = 0;
@@ -569,47 +571,6 @@ void fdActorAppearInWhirlwind(Sint32 actorId)
     actor->update = NULL;
     actor->facing = angle;
 }
-
-// What Blaze does (BLAZE_STATE.mode).
-typedef enum BLAZE_MODE
-{
-    BLAZE_FLICKER     = 0, // cast at nothing with no torch in reach: a flicker
-    BLAZE_LIGHT_TORCH = 1, // cast at nothing: lights the nearest torch in reach
-    BLAZE_SPRAY       = 2, // cast at a target: the jet of flame
-    BLAZE_LONG_SPRAY  = 3  // the jet, faster and longer
-                           // (FIELD_STATE.blazeLongSpray)
-} BLAZE_MODE;
-
-// The flames of Blaze's jet, and the smoke puffs they leave.
-#define BLAZE_FLAMES           16
-// The ticks a flame of the jet lives, in BLAZE_LONG_SPRAY and otherwise.
-#define BLAZE_LONG_FLAME_TICKS 33
-#define BLAZE_FLAME_TICKS      25
-
-// Blaze's state (heap slot HEAP_SLOT_BATTLE_EFFECT): the flame tiles, 16 flames
-// and 16 smoke puffs with their motion, where the jet starts and where it
-// points, and the actor it has reached.
-typedef struct BLAZE_STATE
-{
-    // No code names it.
-    Uint8                   unused[4096];
-    EFFECT_SPR              flames[BLAZE_FLAMES];
-    FIELD_PSYNERGY_PARTICLE flameMotion[BLAZE_FLAMES];
-    EFFECT_SPR              puffs[BLAZE_FLAMES];
-    FIELD_PSYNERGY_PARTICLE puffMotion[BLAZE_FLAMES];
-    Sint32                  origin[3];
-    Uint16                  flameTile;
-    Uint16                  puffTile;
-    Uint16                  angle;
-    Uint16                  targetAngle;
-    Sint16                  hitObject;
-    Sint8                   hit;
-    Sint8                   emitting;
-    Sint32                  speed;
-    Sint32                  lifetime;
-    Sint32                  gravity;
-    Sint8                   mode; // BLAZE_MODE.
-} BLAZE_STATE;
 
 // Each tick of Blaze's jet of flame (fdPsynergyBlaze): while it flows a flame
 // leaves the caster every fourth tick, growing and falling as it flies, and

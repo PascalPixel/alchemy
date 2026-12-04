@@ -1,5 +1,6 @@
-// The script commands that move the camera and wait for it. Part of
-// script_commands.c.
+// The script commands that move the camera and wait for it.
+
+#include "../script_commands_internal.h"
 
 // The script command "camera move to": sends the camera to the requested axes,
 // 16.16 pixels (-1 keeps that axis), kept far enough inside the map that the

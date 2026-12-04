@@ -1,5 +1,4 @@
-// Actor scripts: moving, turning and the built-in movement types. Part of
-// script_commands.c.
+// Actor scripts: moving, turning and the built-in movement types.
 
 #include "../script_commands_internal.h"
 

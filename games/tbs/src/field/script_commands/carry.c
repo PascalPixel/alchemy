@@ -1,5 +1,4 @@
-// Carry: two hands lift the target, move it with the d-pad and drop it. Part of
-// script_commands.c.
+// Carry: two hands lift the target, move it with the d-pad and drop it.
 
 #include "../script_commands_internal.h"
 

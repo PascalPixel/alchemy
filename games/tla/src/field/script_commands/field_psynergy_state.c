@@ -1,7 +1,8 @@
 // The effect scene a field Psynergy runs in: fading to and from its cast
 // colour, its effect slots and resources, the actor pair it works on, and Mind
-// Read's wave and palettes. Part of script_commands.c.
+// Read's wave and palettes.
 
+#include "../script_commands_internal.h"
 #include "game/stubs.h"
 #include "text/msg_ids.h"
 

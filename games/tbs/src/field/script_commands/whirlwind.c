@@ -1,5 +1,5 @@
 // Whirlwind: an orb flies from the caster and spins up a ring of leaves that
-// blows its target away. Part of script_commands.c.
+// blows its target away.
 
 #include "../script_commands_internal.h"
 

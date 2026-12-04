@@ -1,5 +1,4 @@
-// The actor cameras, which place every actor's sprite each tick. Part of
-// field.c.
+// The actor cameras, which place every actor's sprite each tick.
 
 #include "field_internal.h"
 

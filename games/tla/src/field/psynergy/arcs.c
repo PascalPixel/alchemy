@@ -1,4 +1,7 @@
-// Swelling arcs around a caster or target. Part of field_psynergy.c.
+// Swelling arcs around a caster or target.
+
+#include "../field_psynergy_internal.h"
+
 #define ARC_GROUPS_WAIT_TICKS 90
 
 // Waits, at most ARC_GROUPS_WAIT_TICKS, until both pairs of swelling arcs have

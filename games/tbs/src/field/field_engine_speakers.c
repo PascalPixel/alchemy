@@ -1,5 +1,4 @@
-// Speaker definitions: voices and Halted lines by sprite. Part of
-// field_engine.c.
+// Speaker definitions: voices and Halted lines by sprite.
 
 #include "field_engine_internal.h"
 

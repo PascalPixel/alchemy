@@ -1,5 +1,7 @@
 // The screen transitions: windows that close over the screen or open it, line
-// by line, and the dissolve. Part of field_engine.c.
+// by line, and the dissolve.
+
+#include "field_engine_internal.h"
 
 // A window transition's value: from 0, the screen covered, it opens to
 // TRANSITION_OPEN and closes again to TRANSITION_CLOSED; a mode draws the

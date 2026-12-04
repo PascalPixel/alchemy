@@ -1,6 +1,7 @@
 // Helpers the field Psynergy kinds share: map metatiles, spawned actors and
-// particles, and the field's tint. Part of script_commands.c.
+// particles, and the field's tint.
 
+#include "../script_commands_internal.h"
 #include "field/field_effect.h"
 
 // If the scene's sprite is active, stops its update callback

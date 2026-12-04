@@ -1,4 +1,4 @@
-
+#include "../script_commands_internal.h"
 
 // Reveal's colour for the rocks it shows (sprite 200), given at its start and
 // taken back at its end. Only the loop over the actors is left; value goes

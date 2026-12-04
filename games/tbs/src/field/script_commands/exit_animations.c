@@ -1,5 +1,5 @@
 // An actor's screen position, the encounter transition, and the leader leaving
-// through an exit and arriving. Part of script_commands.c.
+// through an exit and arriving.
 
 #include "../script_commands_internal.h"
 

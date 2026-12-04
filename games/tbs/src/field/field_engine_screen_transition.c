@@ -1,7 +1,6 @@
 // How a scene fades in and out: from or to black or the backdrop colour,
 // through windows that open or close over the screen line by line, from or to
-// the centre line, or by a dissolve, which no scene uses. Part of
-// field_engine.c.
+// the centre line, or by a dissolve, which no scene uses.
 
 #include "field_engine_internal.h"
 

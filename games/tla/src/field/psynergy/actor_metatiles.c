@@ -1,6 +1,7 @@
 // Actors standing as blocks in the map: their metatiles tagged and the tags
-// cleared, the actor at a position, and effect sprites filled and queued. Part
-// of field_psynergy.c.
+// cleared, the actor at a position, and effect sprites filled and queued.
+
+#include "../field_psynergy_internal.h"
 
 // A 16.16 height in the 8-pixel steps a shape entry's height counts.
 #define HEIGHT_STEPS(height) (FIXEDtoINT(height) >> 3)

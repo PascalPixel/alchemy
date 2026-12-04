@@ -1,5 +1,6 @@
-// The map's treasure spots: chests and Psynergy Stones. Part of field_engine.c.
+// The map's treasure spots: chests and Psynergy Stones.
 
+#include "field_engine_internal.h"
 #include "field/script.h"
 
 // Sets an actor's y and groundHeight to the map's height at its x and z.

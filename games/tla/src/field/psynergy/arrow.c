@@ -1,5 +1,6 @@
-// Arrow: the unused "A??" field Psynergy's bow and flaming arrow. Part of
-// field_psynergy.c.
+// Arrow: the unused "A??" field Psynergy's bow and flaming arrow.
+
+#include "../field_psynergy_internal.h"
 
 // Moves the state on to its next phase, its timer restarted.
 #define BOW_NEXT_PHASE(state) ((state)->phase++, (state)->timer = -1)

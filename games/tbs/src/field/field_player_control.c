@@ -1,5 +1,4 @@
-// Player control: the configured keys and moving actors by the pad. Part of
-// field.c.
+// Player control: the configured keys and moving actors by the pad.
 
 #include "field_internal.h"
 

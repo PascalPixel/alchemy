@@ -1,5 +1,6 @@
-// Using Psynergy on the field. Part of field_engine.c.
+// Using Psynergy on the field.
 
+#include "field_engine_internal.h"
 #include "field/field_psynergy_state.h"
 
 // Shows message with the user's and the Psynergy's names, and waits.

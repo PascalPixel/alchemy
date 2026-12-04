@@ -1,5 +1,6 @@
-// Ply: swaying particles, shrinking orbits and sparks. Part of
-// script_commands.c.
+// Ply: swaying particles, shrinking orbits and sparks.
+
+#include "../script_commands_internal.h"
 
 // Per-tick update: sways 4 pixels either side of targetX, once every 128 ticks.
 void fdEffectSwayParticle(ACTOR *actor)

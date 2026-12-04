@@ -1,4 +1,6 @@
-// A Mercury Djinni joining the party. Part of script_commands.c.
+// A Mercury Djinni joining the party.
+
+#include "../script_commands_internal.h"
 
 #define MERCURY_AFTERIMAGE_MAX 8  // afterimages of the rising Djinni
 #define MERCURY_RISE_TICKS     15 // ticks the Djinni rises, 8 pixels each

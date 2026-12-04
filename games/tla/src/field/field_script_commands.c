@@ -1,10 +1,10 @@
 // Actor script commands: waits, jumps, flags, moves and work values.
-//
 // Each SC_ handler here is reached through ActorScriptCommandTable
 // (map_grid_data.c), which fdActorUpdateAllOnField calls for each live actor;
 // each returns 1 to run the actor's next command at once and 0 to end the
-// actor's tick. Part of field.c.
+// actor's tick.
 
+#include "field_internal.h"
 #include "sounds.h"
 
 // The actor script commands' limits, angles and distances.

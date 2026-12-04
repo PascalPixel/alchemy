@@ -1,6 +1,7 @@
 // The canvas a field effect draws into and its darkening, an actor appearing in
-// a whirl of sparks, and the field particles that fly to their targets. Part of
-// field_psynergy.c.
+// a whirl of sparks, and the field particles that fly to their targets.
+
+#include "../field_psynergy_internal.h"
 
 // Moves a 2D point by its velocity, damped and pulled by gravity
 // (fdAdvanceWithGravity2D).

@@ -23,6 +23,22 @@
 #include "sound/sound.h"
 #include "field/field_engine.h"
 #include "sprite_ids.h"
+#include "macros.h"
+#include "sounds.h"
+#include "edition.h"
+#include "field/actor_script.h"
+#include "field/map_grid.h"
+#include "field/script_operands.h"
+#include "field/engine_stubs.h"
+#include "field/map.h"
+#include "field/world_map.h"
+#include "field/curve.h"
+#include "graphics/glyph.h"
+#include "graphics/palette_buffers.h"
+#include "graphics/palette_cycles.h"
+#include "battle/battle_camera.h"
+#include "window/window.h"
+#include "scene/ground_effects.h"
 
 // How far off its heading the leader's pad movement probes for a clear way: a
 // sixteenth of a turn, 22.5 degrees, and three times that.
@@ -352,5 +368,136 @@ typedef enum FOOTPRINT_ANIMATION
     FOOTPRINT_BOTH_FEET = 2  // two prints side by side, fading: laid first
                              // after a stop
 } FOOTPRINT_ANIMATION;
+
+#define ACTOR_WAIT_TICKS_MAX   600
+
+// How far ahead of the leader the field map and the world map test the ground,
+// 16.16 pixels.
+#define FIELD_PROBE_RADIUS     toFIXED(8)
+#define WORLD_MAP_PROBE_RADIUS toFIXED(8)
+
+// The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point.
+#define FIELD_WALK_SPEED       toFIXED(1)       // 1 pixel a tick
+#define FIELD_RUN_SPEED        (toFIXED(3) / 2) // 1.5, with a dash key held
+#define FIELD_ACCELERATION (toFIXED(1) / 4) // a quarter pixel faster each tick
+#define FIELD_FAST_WALK_SPEED        toFIXED(4) // 4, B held with FLAG_FAST_WALK
+#define FIELD_FAST_WALK_ACCELERATION toFIXED(1)
+#define WORLD_MAP_WALK_SPEED         (toFIXED(1) / 2) // half a pixel a tick
+#define WORLD_MAP_RUN_SPEED          toFIXED(1)       // 1, with a dash key held
+#define WORLD_MAP_RUN_ACCELERATION   (toFIXED(1) / 2)
+#define WORLD_MAP_ACCELERATION       (toFIXED(1) / 4)
+
+// The world map camera turns toward the pad's yaw by at most about 2.8 degrees
+// a tick, snapping within WORLD_MAP_YAW_SNAP.
+#define WORLD_MAP_YAW_STEP_MAX       (TRIG_TURN / 128)
+#define WORLD_MAP_YAW_SNAP           16
+
+// The world map's two tile maps, of 64 by 64 one-byte tiles: BG3's, the lower
+// layer, and BG2's, the upper, right after it (fdWorldMapEndStillImage).
+#define WORLD_MAP_LOWER_TILE_MAP     BG_SCREEN_BLOCK(8)
+#define WORLD_MAP_UPPER_TILE_MAP     BG_SCREEN_BLOCK(10)
+#define WORLD_MAP_TILE_MAP_WIDTH     64
+#define WORLD_MAP_VIEW_LAYER_BYTES                                             \
+    (WORLD_MAP_VIEW_METATILES * WORLD_MAP_VIEW_METATILES                       \
+     * sizeof(WORLD_MAP_METATILE))
+#define WORLD_MAP_LAYER_TILES  1024
+#define WORLD_MAP_REGION_GROUP 10
+
+// A world map graphics set, a row of WorldMapGraphicsResources.
+typedef enum WORLD_MAP_GRAPHICS_RESOURCE
+{
+    WORLD_MAP_SET_PALETTE,
+    WORLD_MAP_SET_ANIMATION,
+    WORLD_MAP_SET_METATILE_ATTRIBUTES,
+    WORLD_MAP_SET_TILES_1,
+    WORLD_MAP_SET_TILES_2,
+    WORLD_MAP_SET_TILES_3,
+    WORLD_MAP_SET_TILES_4,
+    WORLD_MAP_SET_TILES_5,
+    WORLD_MAP_SET_TILES_6,
+} WORLD_MAP_GRAPHICS_RESOURCE;
+
+// The still image on BG1 (fdWorldMapStartStillImage): 32 by 20 of the map
+// screen's tiles, from its fifth row on.
+#define STILL_IMAGE_TILES_ACROSS 32
+#define STILL_IMAGE_TILE_ROWS    20
+#define STILL_IMAGE_FIRST_TILE                                                 \
+    (MAP_SCREEN_FIRST_TILE + 4 * STILL_IMAGE_TILES_ACROSS)
+#define STILL_IMAGE_WINDOW_TOP           200
+#define STILL_IMAGE_WINDOW_BOTTOM        255
+
+// A world map collision tile: 4 by 4 values of 4 bits, each for 4 by 4 pixels,
+// in 8 bytes.
+#define WORLD_MAP_COLLISION_TILE_BYTES   8
+#define WORLD_MAP_COLLISION_TILES        256
+#define WORLD_MAP_COLLISION_FLYABLE_LAST 8
+
+// Sets position radius out from actor along heading and tests it with check
+// (fdMapGridCheckCollision, fdWorldMapIsSailable and the like, 0 where the way
+// is open); true when it is open.
+#define PROBE_CLEAR(check, actor, radius, heading, position)                   \
+    (SET_POSITION(                                                             \
+         position, (actor)->x.fixed, (actor)->y.fixed, (actor)->z.fixed),      \
+     slVectorAddPolarOffset(radius, heading, position),                        \
+     check(actor, position) == 0)
+// The four probes beside heading, FIELD_PROBE_ANGLE and 45 degrees to each
+// side, made in probe: true when all four are open, so the actor moving along
+// heading grazes nothing it passes.
+#define SIDE_PROBES_CLEAR(check, actor, radius, heading, probe)                \
+    (PROBE_CLEAR(check, actor, radius, (heading) + FIELD_PROBE_ANGLE, probe)   \
+     && PROBE_CLEAR(                                                           \
+         check, actor, radius, (heading) - FIELD_PROBE_ANGLE, probe)           \
+     && PROBE_CLEAR(check, actor, radius, (heading) + DEGtoANG(45), probe)     \
+     && PROBE_CLEAR(check, actor, radius, (heading) - DEGtoANG(45), probe))
+
+// Turns a blocked actor toward angle, the heading the pad asks for, by at most
+// FIELD_BLOCKED_TURN_MAX.
+static inline void fdTurnToward(ACTOR *actor, Uint16 angle)
+{
+    Sint16 delta = angle - actor->facing;
+
+    if (delta > FIELD_BLOCKED_TURN_MAX)
+        delta = FIELD_BLOCKED_TURN_MAX;
+    if (delta < -FIELD_BLOCKED_TURN_MAX)
+        delta = -FIELD_BLOCKED_TURN_MAX;
+    actor->facing += delta;
+}
+
+#define WORLD_MAP_TILE(coordinate) ((coordinate) >> 25)
+#define WORLD_MAP_TILES_ACROSS     32
+#define WORLD_MAP_TILE_INDEX(x, y)                                             \
+    ((((y) & (WORLD_MAP_TILES_ACROSS - 1)) << 5)                               \
+     + ((x) & (WORLD_MAP_TILES_ACROSS - 1)))
+
+// The world map's four graphics sets, the rows of WorldMapGraphicsResources.
+typedef enum WORLD_MAP_GRAPHICS
+{
+    WORLD_MAP_GRAPHICS_DEFAULT,   // the green lands, deserts and mountains
+    WORLD_MAP_GRAPHICS_SNOWFIELD, // Snow and ice: Kalt Island, the Northern
+                                  // Reaches, Tundaria.
+    WORLD_MAP_GRAPHICS_TROPICAL,  // Palm-covered islands in the seas at the
+                                  // world's edges, the Apojii Islands among
+                                  // them.
+    WORLD_MAP_GRAPHICS_BLIZZARD   // Prox and Mars Lighthouse, snow falling.
+} WORLD_MAP_GRAPHICS;
+
+typedef enum WORLD_MAP_REGION_KIND
+{
+    WORLD_MAP_REGIONS_TROPICAL  = 2,
+    WORLD_MAP_REGIONS_BLIZZARD  = 3,
+    WORLD_MAP_REGIONS_SNOWFIELD = 4
+} WORLD_MAP_REGION_KIND;
+
+// The graphics set a group of world map regions is drawn with.
+static inline Sint32 fdWorldMapGetRegionGroupGraphics(Sint32 group)
+{
+    switch (group)
+    {
+        case WORLD_MAP_REGIONS_BLIZZARD : return WORLD_MAP_GRAPHICS_BLIZZARD;
+        case WORLD_MAP_REGIONS_TROPICAL : return WORLD_MAP_GRAPHICS_TROPICAL;
+        case WORLD_MAP_REGIONS_SNOWFIELD: return WORLD_MAP_GRAPHICS_SNOWFIELD;
+        default                         : return WORLD_MAP_GRAPHICS_DEFAULT;
+    }
+}
 
 #endif

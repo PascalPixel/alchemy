@@ -1,5 +1,5 @@
 // Douse: a rain cloud floats out over the target and rains on it, then shrinks
-// back into the caster. Part of script_commands.c.
+// back into the caster.
 
 #include "../script_commands_internal.h"
 

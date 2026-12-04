@@ -1,4 +1,4 @@
-
+#include "../script_commands_internal.h"
 
 // The drops Douse rains: cast at nothing, cast on a target, and cast on a
 // target where they sway down (FIELD_EFFECT_STATE.lit).

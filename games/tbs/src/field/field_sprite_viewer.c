@@ -1,6 +1,6 @@
 // The debug sprite viewer: one sprite shown once for each way it can face, in a
 // ring, with up to four sprite animations laid over it and the keys to change
-// each one's sprite, animation, priority and colour mode. Part of field.c.
+// each one's sprite, animation, priority and colour mode.
 
 #include "field_internal.h"
 

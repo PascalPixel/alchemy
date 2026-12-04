@@ -1,4 +1,4 @@
-// Using Psynergy on the field. Part of field_engine.c.
+// Using Psynergy on the field.
 
 #include "field_engine_internal.h"
 

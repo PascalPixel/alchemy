@@ -1,4 +1,4 @@
-
+#include "../field_psynergy_internal.h"
 
 // The back half of one of Avoid's falling rings, a golden arc
 // (FieldEffectArcSparkTiles) behind the caster: it grows to full size by 3/64 a

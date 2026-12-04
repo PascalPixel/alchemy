@@ -1,5 +1,6 @@
-// Sprites, their animations and the picture caches they draw from. Part of
-// field.c.
+// Sprites, their animations and the picture caches they draw from.
+
+#include "field_internal.h"
 
 // A sprite size as one number, width in the high byte and height in the low, to
 // pick its OAM shape and size with one switch.

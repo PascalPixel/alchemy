@@ -1,6 +1,5 @@
 // A Jupiter Djinni joining the party, and the first of the Mars Djinni's
-// functions, linked after it: its shrinking and its sparks. Part of
-// script_commands.c.
+// functions, linked after it: its shrinking and its sparks.
 
 #include "../script_commands_internal.h"
 

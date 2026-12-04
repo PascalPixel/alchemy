@@ -1,5 +1,4 @@
-// The line scroll: per-line scroll offsets fed by HBlank DMA. Part of
-// script_commands.c.
+// The line scroll: per-line scroll offsets fed by HBlank DMA.
 
 #include "../script_commands_internal.h"
 

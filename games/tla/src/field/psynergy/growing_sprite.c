@@ -1,5 +1,6 @@
-// The dust Scoop throws up, each grain growing as it flies. Part of
-// field_psynergy.c.
+// The dust Scoop throws up, each grain growing as it flies.
+
+#include "../field_psynergy_internal.h"
 
 // Advances one grain of Scoop's dust a tick: its sprite steps through eight
 // pictures of eight tiles from tiles, four ticks each, grows by a tenth of its

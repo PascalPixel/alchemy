@@ -1,6 +1,5 @@
 // The ground mask: raised ground in front of an actor hides the part of it
 // behind, as a ledge in the Kalay Tunnel's treasure room hides Isaac's legs.
-// Part of field_engine.c.
 
 #include "field_engine_internal.h"
 

@@ -1,4 +1,4 @@
-// A Mercury Djinni joining the party. Part of script_commands.c.
+// A Mercury Djinni joining the party.
 
 #include "../script_commands_internal.h"
 

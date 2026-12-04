@@ -1,6 +1,7 @@
 // The map screen: its markers and cursor (The Broken Seal's
-// script_commands_map_screen.c), and where the leader stands on it. Part of
-// field_psynergy.c.
+// script_commands_map_screen.c), and where the leader stands on it.
+
+#include "../field_psynergy_internal.h"
 
 // The generated marker pictures: four 16-colour 8 by 8 tiles, 32 bytes each.
 #define WORLD_MAP_MARKER_TILE_BYTES (4 * TILE_SIZE_4BPP)

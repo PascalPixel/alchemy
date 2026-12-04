@@ -1,5 +1,4 @@
-// Move: a hand pushes the target, steered with the d-pad. Part of
-// script_commands.c.
+// Move: a hand pushes the target, steered with the d-pad.
 
 #include "../script_commands_internal.h"
 

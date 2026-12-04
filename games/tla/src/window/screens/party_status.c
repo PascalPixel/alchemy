@@ -1,4 +1,6 @@
-// The party status window. Part of screens.c.
+// The party status window.
+
+#include "../screens_internal.h"
 
 // The party status window's column for each party member, in tiles.
 #define PARTY_STATUS_COLUMN_WIDTH 6

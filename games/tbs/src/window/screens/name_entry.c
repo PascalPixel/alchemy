@@ -1,4 +1,6 @@
-// The name entry screen. Part of screens.c.
+// The name entry screen.
+
+#include "../screens_internal.h"
 
 #if LANGUAGE != LANGUAGE_JAPANESE
 // The international name entry screen has no voicing marks: where the Japanese

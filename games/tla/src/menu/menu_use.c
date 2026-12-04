@@ -1,5 +1,7 @@
 // Using an item or Psynergy from the menu: what it does to the party, and the
-// sound it plays. Part of menu.c.
+// sound it plays.
+
+#include "menu_internal.h"
 
 // Uses the item in memberId's inventory slot on targetId, or on the whole party
 // when its ability's range is ABILITY_RANGE_ALL. An item heals by its ability's

@@ -1,5 +1,6 @@
-// Sizing windows to their text and fitting them on the screen. Part of
-// window.c.
+// Sizing windows to their text and fitting them on the screen.
+
+#include "window_internal.h"
 
 // The pixels of a window's two border tiles, left and right.
 #define WINDOW_BORDER_WIDTH 16

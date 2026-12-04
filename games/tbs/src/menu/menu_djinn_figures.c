@@ -1,5 +1,5 @@
 // DjinnFigures: the row of four figures the Status and Djinn menus show, placed
-// by an event and eased in and out. Part of menu.c.
+// by an event and eased in and out.
 
 #include "menu_internal.h"
 

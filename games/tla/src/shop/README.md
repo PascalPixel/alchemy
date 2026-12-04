@@ -51,7 +51,7 @@ finished item.
 
 | File(s)                                                                     | Role                                                                       |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`shop.c`](shop.c), `shop_internal.h`                                       | Parent translation unit `#include`ing all `shop_*.c` parts into one object |
+| `shop_internal.h`                                                           | Shared internal header included by each `shop_*.c` translation unit        |
 | `shop_run.c`, `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c` | `mnShopRun` loop across Buy, Sell, Artifacts, and Repair                   |
 | [`shop_tables.c`](shop_tables.c), `shop_stock.c`                            | Master shop stock table and Sunshine's Forge recipe and weight tables      |
 | `shop_forge.c`                                                              | `mnForgeRun`: Sunshine's smithy in Yallam                                  |

@@ -1,5 +1,6 @@
-// Characters drawn into windows, and the per-tick sprite update. Part of
-// window.c.
+// Characters drawn into windows, and the per-tick sprite update.
+
+#include "window_internal.h"
 
 // Pixels added to the page arrow's and the sprite glyphs' screen y, which
 // differ by language.

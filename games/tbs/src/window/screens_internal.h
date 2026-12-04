@@ -50,7 +50,7 @@ void     mnTextDrawWideStringInWindow(Sint16 *text,
                                       Sint32  x,
                                       Sint32  y);
 void     mnWindowPutGlyph(
-        WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
+    WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
 void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
                                       const WINDOW *window,
                                       Sint32        offsetX,
@@ -202,9 +202,9 @@ void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
 // icon.
 enum
 {
-    LIST_TILE_SUMMON_ELEMENT =
-        BG_TILE_PALETTE(BASIC_COLORS_PALETTE) | 1, // Element icon: + ELEMENT,
-                                                   // in BASIC_COLORS_PALETTE.
+    LIST_TILE_SUMMON_ELEMENT = BG_TILE_PALETTE(BASIC_COLORS_PALETTE)
+        | 1,                                  // Element icon: + ELEMENT,
+                                              // in BASIC_COLORS_PALETTE.
     LIST_TILE_PAGES_LEFT  = WINDOW_TILE(820), // Left arrow, tile 820, which
                                               // mnPageArrowsDraw slides.
     LIST_TILE_PAGES_RIGHT = WINDOW_TILE(821)  // Right arrow, tile 821

@@ -1,5 +1,6 @@
-// The battle's Status screen, which the Status command opens. Part of
-// screens.c.
+// The battle's Status screen, which the Status command opens.
+
+#include "../screens_internal.h"
 
 // The Status screen's help text buffer, in characters, and the x of the Attack,
 // Defense and Agility figures, in pixels.

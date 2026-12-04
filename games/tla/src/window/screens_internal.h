@@ -234,4 +234,32 @@ extern const Uint8 IconBrowserRangeDash[];
 
 // The File Screen's icon menu: the action at each icon position.
 extern Sint8       MenuSaveSlotActionByPosition[];
+
+// Command-row VBlank priority callbacks (screens/menu_titles.c, used by
+// screens/battle_command_row.c).
+void               mnCommandRowPutBg1Behind(void);
+void               mnCommandRowPutBg1InFront(void);
+
+// Cross-unit internal prototypes shared by the split translation units.
+void               mnBattleCommandRowLoadIcon(BATTLE_COMMAND_ROW_STATE *state,
+                                              Sint32                    index,
+                                              Uint32                    icon);
+Sint32             mnBattleDjinnMenuRun(Sint32 member, Sint32 unused);
+WINDOW            *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
+                                                      Sint32  member,
+                                                      Sint32  encodedDjinn,
+                                                      Sint32  page,
+                                                      Sint32 *pageCount);
+Sint32             mnBattlePartySplitChoosers(Uint16                *ready,
+                                              BATTLE_ACTION_RECORD **cursor,
+                                              Sint32                *forcedCount);
+void               mnBattleStatusDrawPageArrows(Sint32 offset);
+WINDOW            *mnMessageShowAndWait(Sint32 msg, Sint32 x, Sint32 y);
+Sint32        mnMiscellaneousIconLoadIntoSlot(Sint32 resource, Sint32 index);
+Sint32        mnPortraitLoad(Uint32 member, Sint32 cacheSlot);
+UNREAD_RESULT mnRangeIconBuildTiles(void);
+UNREAD_RESULT mnRangeIconDraw(
+    WINDOW *window, Sint32 x, Sint32 y, Sint32 pattern, Sint32 unused);
+void mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile);
+
 #endif

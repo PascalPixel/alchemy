@@ -1,6 +1,8 @@
 // The sprites that sit on windows: item, Psynergy and command icons and the
 // speakers' portraits beside their messages. Also the windows' outline that
-// keeps them in view through a screen transition. Part of screens.c.
+// keeps them in view through a screen transition.
+
+#include "../screens_internal.h"
 
 // Attribute 0's eight bits of y: a sprite above the screen is at 256 less its
 // distance.

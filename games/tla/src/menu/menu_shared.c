@@ -1,7 +1,8 @@
 // The pieces the menu screens share: windows, the status panel, numbers, icons,
 // the party figures, the hand cursor, paged lists, palettes, the cancel sound
-// and text colours. Part of menu.c.
+// and text colours.
 
+#include "menu_internal.h"
 #include "sounds.h"
 
 // mnWindowUpdateOrCreate: keep an existing window as it is, without redrawing
@@ -94,36 +95,18 @@ void mnWindowCloseIfOpen(void **handle, Sint32 release)
 // which mnWatchStart blinks.
 #define CLASS_CHANGE_ARROW_TILE     298
 
-// A status panel request: the panel's kind in the low byte, and a bit to draw
-// only its lower part.
-#define STATUS_PANEL_LOWER_ONLY     0x100
-#define STATUS_PANEL_KIND_MASK      0xff
-
-// What the status panel shows in its lower part (STATUS_PANEL_KIND_MASK's
-// bits): the experience, the equipment, the Psynergy learned, the class, the
-// stats, or the equipment with the class it would give.
-typedef enum STATUS_PANEL_KIND
-{
-    STATUS_PANEL_EXPERIENCE  = 0,
-    STATUS_PANEL_EQUIP       = 2,
-    STATUS_PANEL_LEARN       = 4,
-    STATUS_PANEL_CLASS       = 6,
-    STATUS_PANEL_STATS       = 8,
-    STATUS_PANEL_EQUIP_CLASS = 9
-} STATUS_PANEL_KIND;
-
 // The status panel's messages, as its functions pass them.
-#define MESSAGE_CLASS_NAME       ((Sint32)&MsgClassName)
-#define MESSAGE_EXP_LABEL        ((Sint32)&MsgExpLabel)
-#define MESSAGE_PANEL_STAT_LABEL ((Sint32)&MsgPanelAttackLabel)
-#define MESSAGE_ABILITY_NAME     ((Sint32)&MsgAbilityName)
-#define MESSAGE_POISON_LABEL     ((Sint32)&MsgPoisonLabel)
-#define MESSAGE_VENOM_LABEL      ((Sint32)&MsgVenomLabel)
-#define MESSAGE_CURSE_LABEL      ((Sint32)&MsgCurseLabel)
-#define MESSAGE_HAUNT_LABEL      ((Sint32)&MsgHauntLabel)
-#define MESSAGE_CANNOT_EQUIP     ((Sint32)&MsgCannotEquip)
-#define MESSAGE_WILL_LEARN       ((Sint32)&MsgWillLearn)
-#define MESSAGE_LEARNED          ((Sint32)&MsgLearned)
+#define MESSAGE_CLASS_NAME          ((Sint32)&MsgClassName)
+#define MESSAGE_EXP_LABEL           ((Sint32)&MsgExpLabel)
+#define MESSAGE_PANEL_STAT_LABEL    ((Sint32)&MsgPanelAttackLabel)
+#define MESSAGE_ABILITY_NAME        ((Sint32)&MsgAbilityName)
+#define MESSAGE_POISON_LABEL        ((Sint32)&MsgPoisonLabel)
+#define MESSAGE_VENOM_LABEL         ((Sint32)&MsgVenomLabel)
+#define MESSAGE_CURSE_LABEL         ((Sint32)&MsgCurseLabel)
+#define MESSAGE_HAUNT_LABEL         ((Sint32)&MsgHauntLabel)
+#define MESSAGE_CANNOT_EQUIP        ((Sint32)&MsgCannotEquip)
+#define MESSAGE_WILL_LEARN          ((Sint32)&MsgWillLearn)
+#define MESSAGE_LEARNED             ((Sint32)&MsgLearned)
 
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern const Uint8 StatusPanelLvString[];
@@ -475,14 +458,6 @@ void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
 
 Sint32
 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
-
-// The stat arrows: the small up and down arrows the menu loads into its two
-// VRAM cache slots (mnLoadStatArrows).
-typedef enum STAT_ARROW
-{
-    STAT_ARROW_UP,
-    STAT_ARROW_DOWN
-} STAT_ARROW;
 
 // Writes Attack, Defense and Agility into a status window as they are now
 // (before), and beside each one that changes its new value (after) with an up
@@ -1028,14 +1003,6 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
         } while (*order != LIST_ORDER_END);
     }
 }
-
-// What mnPagedListHandleInput did with the keys this tick.
-typedef enum PAGED_LIST_MOVE
-{
-    PAGED_LIST_UNMOVED     = -1, // nothing moved, or the list is empty
-    PAGED_LIST_ROW_MOVED   = 0,  // the cursor moved on the page
-    PAGED_LIST_PAGE_TURNED = 1
-} PAGED_LIST_MOVE;
 
 // Moves a paged list's cursor and page with the d-pad's repeating keys.
 //

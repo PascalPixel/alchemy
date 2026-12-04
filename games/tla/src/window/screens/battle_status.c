@@ -1,6 +1,7 @@
 // The Status screen of a battle: a party member's stats and conditions,
-// Psynergy, Djinn and items, on four pages that A turns. Part of screens.c.
+// Psynergy, Djinn and items, on four pages that A turns.
 
+#include "../screens_internal.h"
 #include "battle/battle_actor.h"
 
 // Room for the help line of an item and of a Djinni, as measured: the item line

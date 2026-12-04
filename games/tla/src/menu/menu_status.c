@@ -1,5 +1,7 @@
 // The party member chooser and the Status menu: its party member row and its
-// status, Psynergy, range and equipment pages. Part of menu.c.
+// status, Psynergy, range and equipment pages.
+
+#include "menu_internal.h"
 
 // The steps of the Status menu (mnStatusScreenRunPages).
 typedef enum STATUS_SCREEN_STEP

@@ -1,5 +1,7 @@
 // The sprites a window carries (icons, cursors and the speakers' portraits),
-// and the window spans the screen transition reads. Part of screens.c.
+// and the window spans the screen transition reads.
+
+#include "../screens_internal.h"
 
 // Creates a window sprite for the VRAM cache slot `slot` and attaches it to
 // `window`, placed at (offsetX, offsetY) pixels from the window's inner corner

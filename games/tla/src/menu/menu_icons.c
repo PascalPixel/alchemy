@@ -1,7 +1,9 @@
 // The menus' small pictures and the party row: the Djinn preview's stat arrows
 // and Psynergy icons, the arrows that hop beside a page of four party members,
 // the cursor that moves among them, and the party members' figures standing
-// over the menus. Part of menu.c.
+// over the menus.
+
+#include "menu_internal.h"
 
 // Loads the Djinn preview's up and down stat arrows, the pictures
 // djinn_arrow_up and djinn_arrow_down, into free VRAM cache slots, the state's

@@ -1,4 +1,6 @@
-// The link battle timer and the no-flee check. Part of screens.c.
+// The link battle timer and the no-flee check.
+
+#include "../screens_internal.h"
 
 #define COUNTDOWN_START_TICKS (15 * TICKS_PER_SECOND)
 

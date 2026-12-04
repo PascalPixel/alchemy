@@ -1,7 +1,7 @@
 // The window colours the player picks, the settings menu that picks them with
-// the message speed, speech and auto-sleep, and the Pause menu. Part of
-// window.c.
+// the message speed, speech and auto-sleep, and the Pause menu.
 
+#include "window_internal.h"
 #include "window/settings_menu.h"
 
 // The settings menu's rows, in the order of their help messages

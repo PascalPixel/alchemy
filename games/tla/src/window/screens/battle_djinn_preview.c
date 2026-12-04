@@ -1,5 +1,6 @@
-// The preview of what setting or removing a Djinni changes. Part of screens.c.
+// The preview of what setting or removing a Djinni changes.
 
+#include "../screens_internal.h"
 #include "window/djinn_preview.h"
 
 // How many bytes of NumberTextBuffer are widened: the eleven characters

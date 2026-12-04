@@ -1,5 +1,6 @@
-// Pictures and command icons loaded for the menus, and BG1's priority. Part of
-// screens.c.
+// Pictures and command icons loaded for the menus, and BG1's priority.
+
+#include "../screens_internal.h"
 
 // A row of a command icon's 8x8 tiles, four across, as a sprite holds them.
 #define COMMAND_ICON_TILE_ROW_BYTES (4 * TILE_SIZE_8BPP)

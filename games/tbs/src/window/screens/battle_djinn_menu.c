@@ -1,4 +1,6 @@
-// The battle Djinn menu. Part of screens.c.
+// The battle Djinn menu.
+
+#include "../screens_internal.h"
 
 // A recovering Djinni's turns left: its digits and their x in the list, in
 // pixels.

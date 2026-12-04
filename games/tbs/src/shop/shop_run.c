@@ -1,5 +1,4 @@
 // Running a shop, its cursor state, and the message helpers every counter uses.
-// Part of shop.c.
 
 #include "shop_internal.h"
 

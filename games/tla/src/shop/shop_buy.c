@@ -1,6 +1,6 @@
 // Buying: the stock list, the money and party windows, quantities and prices.
-// Part of shop.c.
 
+#include "shop_internal.h"
 #include "field/stubs.h"
 
 // The Select window is wider outside English and narrower in Japanese, the

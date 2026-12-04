@@ -1,4 +1,6 @@
-// Window colours, the settings menu and the Pause menu. Part of window.c.
+// Window colours, the settings menu and the Pause menu.
+
+#include "window_internal.h"
 
 // The pixels a settings slider's marker runs across, from OPTION_SLIDER_X.
 #define OPTION_SLIDER_WIDTH 60

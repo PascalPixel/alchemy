@@ -1,4 +1,6 @@
-// The Colosso choice and the joined-party messages. Part of screens.c.
+// The Colosso choice and the joined-party messages.
+
+#include "../screens_internal.h"
 
 // UB: the joined messages pass five of mnMessageStart's six arguments, so its
 // flags are whatever the sixth argument would have held; UBFIX passes 0, as the

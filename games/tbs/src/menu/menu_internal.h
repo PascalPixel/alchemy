@@ -639,4 +639,13 @@ typedef enum DJINN_COMPARE_OPERATION
     DJINN_COMPARE_SET     = 3
 } DJINN_COMPARE_OPERATION;
 
+// Which of the two arrows a menu loaded into its resourceSlots
+// (mnLoadStatArrows, or mnLoadDjinnArrows in the Djinn menu) stands beside a
+// stat that would change.
+typedef enum STAT_ARROW
+{
+    STAT_ARROW_UP,
+    STAT_ARROW_DOWN
+} STAT_ARROW;
+
 #endif

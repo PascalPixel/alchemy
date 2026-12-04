@@ -1,5 +1,7 @@
 // The forge: its recipes, the materials the party holds and the roll for the
-// result. Part of shop.c.
+// result.
+
+#include "shop_internal.h"
 
 // The forge's recipe for an item, or NULL when it has none; the table ends at
 // an item of -1.

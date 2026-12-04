@@ -1,6 +1,6 @@
-// Actions and Psynergy lists, characters, experience and levelling up. Part of
-// game.c.
+// Actions and Psynergy lists, characters, experience and levelling up.
 
+#include "game_internal.h"
 #include "text/msg_ids.h"
 
 // Slots are four-byte entries, read as halfwords; UBFIX reads each entry

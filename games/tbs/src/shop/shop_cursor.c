@@ -1,6 +1,6 @@
 // The shop's quantity bar and price sprites, the field's colours tinted and
 // restored (the Sanctum's healing, a Djinni joining the party), and the hand
-// cursor's glides. Part of shop.c.
+// cursor's glides.
 
 #include "shop_internal.h"
 

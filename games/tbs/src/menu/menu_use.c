@@ -1,5 +1,5 @@
 // Using an item or Psynergy from the menu: what it does to the party, and the
-// sound it plays. Part of menu.c.
+// sound it plays.
 
 #include "menu_internal.h"
 

@@ -1,7 +1,8 @@
 // The quantity bar, the price digits and their sprites, the field's tint behind
 // the sanctum and the Djinn, the hand cursor's glides, and loading a picture
-// into VRAM. Part of shop.c.
+// into VRAM.
 
+#include "shop_internal.h"
 #include "graphics/palette_buffers.h"
 
 // The ticks the field's colours take to fade to a tint and back.

@@ -1,4 +1,6 @@
-// The preview of what setting or removing a Djinni changes. Part of screens.c.
+// The preview of what setting or removing a Djinni changes.
+
+#include "../screens_internal.h"
 
 // How many bytes of NumberBuffer are widened: the eleven characters
 // slStringFormatDecimal writes, its terminator and the two bytes after.

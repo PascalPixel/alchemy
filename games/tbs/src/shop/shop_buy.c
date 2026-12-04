@@ -1,5 +1,4 @@
 // Buying: the stock list, the money and party windows, quantities and prices.
-// Part of shop.c.
 
 #include "shop_internal.h"
 

@@ -1,7 +1,9 @@
 // The pictures the menus show: the headings and command icons, with their bob
 // and pulse, the range icons of the battle lists, the page arrows, icons and
 // portraits loaded into the VRAM cache, the link battle timer's window, and the
-// battle command row's icons on BG1 with its priority. Part of screens.c.
+// battle command row's icons on BG1 with its priority.
+
+#include "../screens_internal.h"
 
 // A row of a command icon's 8x8 tiles, four across, as a sprite holds them.
 #define COMMAND_ICON_TILE_ROW_BYTES (4 * TILE_SIZE_8BPP)

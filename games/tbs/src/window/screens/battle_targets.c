@@ -1,4 +1,6 @@
-// Choosing a battle target. Part of screens.c.
+// Choosing a battle target.
+
+#include "../screens_internal.h"
 
 // Widths in tiles that fit each language's text: the "Set Djinni" window
 // (MsgTargetSetDjinni) and the list of conditions an action cures; and the

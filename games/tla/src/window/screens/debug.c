@@ -1,6 +1,7 @@
 // The debug destination menu, the flag browser, the Pause menu's choices, and
-// the debug browsers of icons and portraits. Part of screens.c.
+// the debug browsers of icons and portraits.
 
+#include "../screens_internal.h"
 #include "field/engine_stubs.h"
 
 // Where the debug destination row's colons and its second column (the entrance

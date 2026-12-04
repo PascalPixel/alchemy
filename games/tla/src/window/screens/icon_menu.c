@@ -1,7 +1,10 @@
 // Collecting the party's battle commands, then the icon menus: a row of command
 // icons with a label window, the selected icon pulsing, as the field menu, the
 // File Screen, the transfer screens, the shops, the sanctums, Yes or No and
-// Coins or Lucky Medals use it. Part of screens.c.
+// Coins or Lucky Medals use it.
+
+#include "../screens_internal.h"
+#include "menu/djinn_menu.h"
 
 // While a party member's commands are chosen (mnBattleCollectPartyCommands),
 // where the Japanese layout differs: the chosen summon's window and the columns
@@ -89,7 +92,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
     largeIconSlot = slVRAMCacheAllocateEntry(COMMAND_ICON_BYTES);
     smallIconSlot = slVRAMCacheAllocateEntry(512);
     state         = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MENU,
-                                    sizeof(BATTLE_MENU_STATE));
+                                            sizeof(BATTLE_MENU_STATE));
     forcedCount   = 0;
     mnCommandIconReloadSlot(largeIconSlot, 0);
     mnGraphicsExpandVRAMTilesByColorTable(
@@ -439,8 +442,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     choice      = mnBattlePsynergyMenuRun(actorId, list, count);
                     if (choice == -1)
                         goto mark_visible;
-                    parameter = unit->psynergy[pick[choice]].encodedAction
-                              & PSYNERGY_ABILITY_MASK;
+                    parameter     = unit->psynergy[pick[choice]].encodedAction
+                                  & PSYNERGY_ABILITY_MASK;
                     ability       = gmAbilityGetDefinitionStub(parameter);
                     cost          = ability->range;
                     iconSprite    = &state->icons[1];
@@ -525,11 +528,11 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     ability    = gmAbilityGetDefinitionStub(summon->abilityId);
                     summonIconSlot = slVRAMCacheAllocateEntry(128);
                     commandWindow  = mnWindowCreate(SUMMON_WINDOW_X,
-                                                   17,
-                                                   BATTLE_SUMMON_WINDOW_WIDTH,
-                                                   3,
-                                                   WINDOW_FLAG_INSTANT
-                                                       | WINDOW_FLAG_UNREAD);
+                                                    17,
+                                                    BATTLE_SUMMON_WINDOW_WIDTH,
+                                                    3,
+                                                    WINDOW_FLAG_INSTANT
+                                                        | WINDOW_FLAG_UNREAD);
                     n              = 0;
                     for (j = 0; j <= 3; j++)
                     {
@@ -676,7 +679,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                         target = choice;
                         break;
                     }
-                    commandWindow         = mnWindowCreate(11,
+                    commandWindow = mnWindowCreate(11,
                                                    17,
                                                    10,
                                                    3,
@@ -762,10 +765,10 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     ability   = gmAbilityGetDefinitionStub(
                         gmItemGetDefinitionStub(unit->inventory[selection])
                             ->abilityId);
-                    cost                  = ability->range;
-                    iconSprite            = &state->icons[1];
-                    handle                = slVRAMCacheAllocateEntry(128);
-                    commandWindow         = mnWindowCreate(9,
+                    cost          = ability->range;
+                    iconSprite    = &state->icons[1];
+                    handle        = slVRAMCacheAllocateEntry(128);
+                    commandWindow = mnWindowCreate(9,
                                                    17,
                                                    BATTLE_ITEM_WINDOW_WIDTH,
                                                    3,
@@ -995,11 +998,11 @@ void mnIconMenuDrawIcons(void)
                 spriteY = entry->y + pulseScale * 3 / 256 - 20;
             else
                 spriteY = (pulseScale * 15 / 256 - 30) & OBJ_Y_MASK;
-            word    = &entry->link;
-            *word++ = 0;
-            *word++ = OBJ_AFFINE_MATRIX(affineIndex) | spriteY | OBJ_X(left)
-                    | OBJ_SIZE_32X32 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE
-                    | OBJ_AFFINE;
+            word      = &entry->link;
+            *word++   = 0;
+            *word++   = OBJ_AFFINE_MATRIX(affineIndex) | spriteY | OBJ_X(left)
+                      | OBJ_SIZE_32X32 | OBJ_256_COLORS | OBJ_DOUBLE_SIZE
+                      | OBJ_AFFINE;
             *word     = VramCacheEntries[entry->slot].offset >> 5;
             drawLayer = OAM_DEPTH_WINDOW + 6;
         }

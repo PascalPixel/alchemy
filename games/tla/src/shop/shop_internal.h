@@ -38,6 +38,11 @@
 #include "menu/stubs.h"
 #include "window/stubs.h"
 #include "field/field_particle.h"
+#include "field/engine_stubs.h"
+#include "field/stubs.h"
+#include "graphics/palette_buffers.h"
+#include "item_ids.h"
+#include "sounds.h"
 
 // What the player chose at a shop's counter, in the order of its menu's
 
@@ -243,15 +248,15 @@ typedef struct SHOP_STATE
     Uint8          menuIcons[72];                   // ITEM_MENU_STATE's five
                                                     // menu icons; not named
                                                     // here.
-    ICON_SPR       iconSprites[INVENTORY_SLOTS];    // The item icon grid
+    ICON_SPR iconSprites[INVENTORY_SLOTS];          // The item icon grid
                                            // (mnItemIconGridShowInventory): a
                                            // sprite and a VRAM cache slot
                                            // (ICON_NONE when empty) for each
                                            // inventory slot.
-    Uint16         iconSlots[INVENTORY_SLOTS];
-    Sint8 iconsVisible; // Nonzero while mnItemIconGridDraw queues the icons.
-    void *listWindow;   // The party row's window at the sell and forge
-                        // counters.
+    Uint16   iconSlots[INVENTORY_SLOTS];
+    Sint8    iconsVisible; // Nonzero while mnItemIconGridDraw queues the icons.
+    void    *listWindow;   // The party row's window at the sell and forge
+                           // counters.
 } SHOP_STATE;
 
 STATIC_ASSERT(offsetof(SHOP_STATE, itemWindow) == 36);
@@ -293,5 +298,15 @@ extern const Sint16       ShopStockTable[SHOP_STOCK_ROWS][SHOP_STOCK_COLUMNS];
 extern const FORGE_RECIPE ForgeRecipes[];
 extern const Sint8        SanctumServiceTunes[4];
 extern const Sint8        InnPricesPerGuest[16];
+
+// Cross-unit internal prototypes shared by the split translation units.
+void                      mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y);
+Sint32                    mnForgeRollResult(Sint32 itemId);
+Sint32 mnGridMoveCursor(Sint32 *cursor, Sint32 count, Sint32 columns);
+Sint32 mnSanctumAskYesNo(Sint32 choice);
+Sint32 mnShopAskYesNo(Sint32 choice);
+Sint32 mnShopListAvailableArtifacts(void);
+Sint32 mnShopSalePrice(Sint32 inventoryEntry);
+void   mnShopShowKeeperMessageHidingCursor(Sint32 msgId);
 
 #endif

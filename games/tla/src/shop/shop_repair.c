@@ -1,4 +1,6 @@
-// Repairing broken items. Part of shop.c.
+// Repairing broken items.
+
+#include "shop_internal.h"
 
 // Returns what a repair costs: a quarter of the price for a broken item,
 // nothing for one that is not broken.

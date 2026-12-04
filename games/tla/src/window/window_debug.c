@@ -1,11 +1,13 @@
 // The debug menus, none of which the game opens: the sound test, a debug menu
 // of five rows ("Full PP and Money" to "Change of hero"), the warp menu's nine
-// story presets, and the grid of field Psynergy to set as a shortcut. Part of
-// window.c.
+// story presets, and the grid of field Psynergy to set as a shortcut.
 
+#include "window_internal.h"
 #include "item_ids.h"
 #include "field/engine_stubs.h"
 #include "field/field_engine.h"
+#include "field/field_state.h"
+#include "window/settings_menu.h"
 
 extern const SOUND_TEST_VALUES DebugSoundTestStartValues;
 extern const Uint8             SoundTestMusicString[], SoundTestJingleString[],

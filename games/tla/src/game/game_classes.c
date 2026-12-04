@@ -1,6 +1,7 @@
 // A unit's level in each element, the elemental power and resistance those
-// levels give it, and the class a character's Djinn and items make it. Part of
-// game.c.
+// levels give it, and the class a character's Djinn and items make it.
+
+#include "game_internal.h"
 
 // Element levels are counted in tenths: a Djinni set adds a whole level.
 #define ELEMENT_LEVEL_SCALE 10

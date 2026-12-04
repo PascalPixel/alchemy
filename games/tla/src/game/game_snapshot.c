@@ -1,6 +1,8 @@
 // The equipment put aside for the Trial Road, as The Broken Seal's for the
 // Colosso: Felix's, Jenna's, Sheba's and Piers's inventories, and giving them
-// back. Part of game.c.
+// back.
+
+#include "game_internal.h"
 
 // Added in every edition but the Japanese; the Japanese release has no such
 // function.

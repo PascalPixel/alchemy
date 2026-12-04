@@ -1,5 +1,6 @@
 // The Djinn menu: its backdrop screen, the Djinn list and the screen's loop.
-// Part of menu.c.
+
+#include "menu_internal.h"
 
 // The party's Djinn columns, one a member, 7 tiles wide, and the x of a
 // column's figure.

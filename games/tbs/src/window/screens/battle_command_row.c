@@ -1,4 +1,6 @@
-// The row of command icons the player picks a command from. Part of screens.c.
+// The row of command icons the player picks a command from.
+
+#include "../screens_internal.h"
 
 // Opens a message at (x, y), waits for its text to finish, and returns its
 // window so the caller can hold it open for a separate prompt.

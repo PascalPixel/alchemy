@@ -1,5 +1,7 @@
 // The Psynergy menu: the field menu's Psynergy screen, the party member and
-// Psynergy lists, targets, and the L and R shortcuts. Part of menu.c.
+// Psynergy lists, targets, and the L and R shortcuts.
+
+#include "menu_internal.h"
 
 // The bits of a listed Psynergy the info window's description is found by:
 // nine, where the list's other reads take PSYNERGY_ABILITY_MASK's fourteen.
@@ -95,8 +97,6 @@ Sint32 fdHasPsynergyCueStub(Sint32 type);
 // PSYNERGY_MENU_STATE.flags: the Psynergy list shows the shortcut help (Select
 // held).
 #define PSYNERGY_MENU_SHORTCUT_HELP 2
-
-#define MENU_TARGET_WHOLE_PARTY     9 // memberIds[1] for the whole party
 
 // PSYNERGY_MENU_STATE.flags: set after a use or a cancelled target. The Item
 // screen's command grid reads the same bit; nothing in the Psynergy screen

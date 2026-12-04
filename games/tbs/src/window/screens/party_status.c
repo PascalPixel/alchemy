@@ -1,4 +1,6 @@
-// The party status window. Part of screens.c.
+// The party status window.
+
+#include "../screens_internal.h"
 
 // UB: the standby counts pass four of mnWindowPutGlyph's five arguments, so its
 // mode is whatever the stack slot of the fifth holds; UBFIX passes 0, as the

@@ -1,7 +1,7 @@
 // The item menu, as far as this object holds it: the field menu's Item screen,
-// its command loop, Use, the first screen's setup and the item icons. Part of
-// menu.c.
+// its command loop, Use, the first screen's setup and the item icons.
 
+#include "menu_internal.h"
 #include "field/field_engine.h"
 #include "shop/shop.h"
 

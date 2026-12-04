@@ -1,6 +1,8 @@
 // Characters drawn into windows, as glyph sprites, into a text canvas or as
 // tilemap tiles, and the per-tick update that moves and shows the sprites
-// windows carry. Part of window.c.
+// windows carry.
+
+#include "window_internal.h"
 
 // The glyph drawer a text canvas window runs from RAM: draws a character at
 // pixel (x, y) of the canvas in the given font and returns its width.

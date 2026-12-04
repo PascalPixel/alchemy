@@ -1,4 +1,4 @@
-// Repairing broken items. Part of shop.c.
+// Repairing broken items.
 
 #include "shop_internal.h"
 

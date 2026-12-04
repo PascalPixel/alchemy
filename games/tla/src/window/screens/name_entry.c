@@ -1,6 +1,8 @@
 // The name entry screen, where the player names a party member on a keyboard of
 // letters, with a DEL key that takes back the last letter and an END key that
-// keeps the name. Part of screens.c.
+// keeps the name.
+
+#include "../screens_internal.h"
 
 // A dakuten or handakuten, which joins the kana before it and is no letter of
 // its own.

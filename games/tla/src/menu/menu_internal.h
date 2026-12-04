@@ -15,6 +15,7 @@
 #include "djinn_ids.h"
 #include "edition.h"
 #include "field/field.h"
+#include "field/field_engine.h"
 #include "field/field_script.h"
 #include "field/sprite.h"
 #include "fixed_math.h"
@@ -36,6 +37,7 @@
 #include "menu/paged_list.h"
 #include "window/select.h"
 #include "sound/sound.h"
+#include "sounds.h"
 #include "static_assert.h"
 #include "system.h"
 #include "game/main_routine_state.h"
@@ -46,18 +48,18 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-#define TEXT_COLOR_NORMAL     TEXT_COLOR_WHITE // the window text's default colour
+#define TEXT_COLOR_NORMAL  TEXT_COLOR_WHITE // the window text's default colour
 
 // WINDOW_SPR.motion as the menu sets it: shown, or hidden but kept.
-#define ICON_SHOWN            WINDOW_SPRITE_MOTION_STILL
-#define ICON_HIDDEN           WINDOW_SPRITE_MOTION_HIDDEN
+#define ICON_SHOWN         WINDOW_SPRITE_MOTION_STILL
+#define ICON_HIDDEN        WINDOW_SPRITE_MOTION_HIDDEN
 
 // The menus' list entries, each with an icon sprite.
-#define MENU_ENTRY_ICONS      32
+#define MENU_ENTRY_ICONS   32
 // Where an entry icon waits, just past the screen's bottom right corner, until
 // a screen places it.
-#define MENU_ICON_HIDDEN_X    (DISPLAY_WIDTH + 8)
-#define MENU_ICON_HIDDEN_Y    (DISPLAY_HEIGHT + 8)
+#define MENU_ICON_HIDDEN_X (DISPLAY_WIDTH + 8)
+#define MENU_ICON_HIDDEN_Y (DISPLAY_HEIGHT + 8)
 // The y a party or Djinn figure is parked at below the screen, where the
 // projected placement does not draw it.
 #define MENU_FIGURE_HIDDEN_Y  200
@@ -660,5 +662,109 @@ void               mnTextDrawNumberRightAligned(Sint32 number,
                                                 Sint32 window,
                                                 Sint32 x,
                                                 Sint32 y);
+
+// A status panel request: the panel's kind in the low byte, and a bit to draw
+// only its lower part.
+#define STATUS_PANEL_LOWER_ONLY 0x100
+#define STATUS_PANEL_KIND_MASK  0xff
+
+// What the status panel shows in its lower part (STATUS_PANEL_KIND_MASK's
+// bits): the experience, the equipment, the Psynergy learned, the class, the
+// stats, or the equipment with the class it would give.
+typedef enum STATUS_PANEL_KIND
+{
+    STATUS_PANEL_EXPERIENCE  = 0,
+    STATUS_PANEL_EQUIP       = 2,
+    STATUS_PANEL_LEARN       = 4,
+    STATUS_PANEL_CLASS       = 6,
+    STATUS_PANEL_STATS       = 8,
+    STATUS_PANEL_EQUIP_CLASS = 9
+} STATUS_PANEL_KIND;
+
+// What mnPagedListHandleInput did with the keys this tick.
+typedef enum PAGED_LIST_MOVE
+{
+    PAGED_LIST_UNMOVED     = -1, // nothing moved, or the list is empty
+    PAGED_LIST_ROW_MOVED   = 0,  // the cursor moved on the page
+    PAGED_LIST_PAGE_TURNED = 1
+} PAGED_LIST_MOVE;
+
+// The stat arrows: the small up and down arrows the menu loads into its two
+// VRAM cache slots (mnLoadStatArrows).
+typedef enum STAT_ARROW
+{
+    STAT_ARROW_UP,
+    STAT_ARROW_DOWN
+} STAT_ARROW;
+
+#define MENU_TARGET_WHOLE_PARTY 9 // memberIds[1] for the whole party
+
+// Cross-unit internal prototypes shared by the split translation units.
+WINDOW *mnCursorCreate(void *state);
+void    mnCursorPos(Sint32 xOffset, Sint32 yOffset);
+void    mnCursorSlide(Sint32 x, Sint32 y);
+void    mnDjinnMenuDrawEntry(Sint32 window, Sint32 x, Sint32 y, Sint32 entry);
+Sint32  mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex);
+Sint32  mnDjinnMenuDrawStatPreview(Sint32 window,
+                                   Sint32 x,
+                                   Sint32 y,
+                                   Sint32 memberId,
+                                   Sint32 removePairSlot,
+                                   Sint32 addPairSlot,
+                                   Sint32 previewMode,
+                                   Sint32 page,
+                                   Sint32 side);
+void    mnDrawCoins(Sint32 window);
+Sint32  mnGetDjinnGiveMessage(void);
+void    mnHideEmptyEntryIcons(const Uint16 *items);
+void    mnInitState(Sint32 unused);
+void    mnItemMenuClose(void);
+Sint32  mnItemMenuCollectItems(UNIT *owner, Uint16 *items, Sint32 mode);
+void    mnItemMenuDrawIcons(Uint16 *inventoryEntries, Sint32 iconStyle);
+void    mnItemMenuDrawMessage(Sint32 unused, Sint32 msg);
+void    mnItemMenuHideAllIcons(void);
+void    mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns);
+void    mnItemMenuPlaceIcons(Sint32 layout);
+void    mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y);
+Sint32  mnItemMenuSort(Uint16 *inventory, Sint32 mode);
+void    mnPagedListDrawPageNumbers(Sint32 window,
+                                   Sint32 itemCount,
+                                   Sint32 pageSize,
+                                   Sint32 selectedPage,
+                                   Sint32 rightEdge);
+Sint32  mnPagedListHandleInput(Sint32  horizontal,
+                               Sint32  count,
+                               Sint32  pageSize,
+                               Sint32 *cursor,
+                               Sint32 *page);
+void    mnPaletteLightenHighlight(Sint32 paletteNumber);
+Sint32  mnPsynergyListDifference(PSYNERGY_ENTRY *before,
+                                 PSYNERGY_ENTRY *after,
+                                 Uint16         *actionsOut,
+                                 Sint32         *gainedCountOut,
+                                 Sint32         *lostCountOut);
+Sint32  mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode);
+void    mnPsynergyMenuDrawPsynergyIcons(Uint16 *psynergies);
+void    mnPsynergyMenuPlaceEntryIcons(Sint32 originX,
+                                      Sint32 originY,
+                                      Sint32 columns);
+void    mnReloadMemberPortrait(Sint32 menu, Sint32 unit);
+void    mnSetPageIcons(
+    Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint32 y);
+void mnSpawnIconEntries(ITEM_MENU_STATE *menu, WINDOW *window);
+void mnStartWatchingStart(void);
+void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode);
+void mnStopWatchingStart(void);
+Sint32 mnUseSoundPlay(Sint32 sound);
+void   mnWindowCloseIfOpen(void **handle, Sint32 release);
+void   mnWindowSetHighlightRect(const WINDOW *window,
+                                Sint32        x,
+                                Sint32        y,
+                                Sint32        width,
+                                Sint32        height,
+                                Uint32        palette);
+Sint32 mnWindowUpdateOrCreate(
+    Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags);
+Sint32 mnWrapIndex(Sint32 value, Sint32 modulus);
 
 #endif

@@ -1,5 +1,5 @@
 // The stat and Djinn arrows and the Psynergy icons the menus load into VRAM
-// blocks. Part of menu.c.
+// blocks.
 
 #include "menu_internal.h"
 

@@ -1,4 +1,6 @@
-// The eight characters' definitions, by character id. Part of game.c.
+// The eight characters' definitions, by character id.
+
+#include "game_internal.h"
 
 // clang-format off
 // The eight characters' definitions, by character id.

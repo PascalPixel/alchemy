@@ -1,5 +1,6 @@
-// Sizing windows to their text and fitting them on the screen. Part of
-// window.c.
+// Sizing windows to their text and fitting them on the screen.
+
+#include "window_internal.h"
 
 void mnTextMeasureAllPages(Sint32  entryIndex,
                            Uint32 *outWidth,

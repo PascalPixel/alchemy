@@ -1,6 +1,8 @@
 // The 16x16 icons of items, Psynergy and commands, built from their pictures, a
 // tick under them and the marks over them, and the 32x32 icons and portraits
-// loaded with their colours. Part of window.c.
+// loaded with their colours.
+
+#include "window_internal.h"
 
 // The encoded icons: the command icons' bases and the pictures drawn over them,
 // the marks an item icon may carry (equipped, broken), and the digits of its

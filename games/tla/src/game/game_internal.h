@@ -14,6 +14,7 @@
 #include "ability_ids.h"
 #include "enemy_ids.h"
 #include "item_ids.h"
+#include "macros.h"
 
 // Keeps occupied slots in order and clears the unused inventory tail, for
 // gmInventoryClearSlot and gmInventoryRemove (game_inventory.c) and

@@ -1,7 +1,9 @@
 // The 734 abilities, by ability id. Each name is the English release's
 // (MsgAbilityName plus the ability id); where the game gives two abilities one
 // name, the id adds what tells them apart and a comment above the row gives the
-// name the player sees. Part of game.c.
+// name the player sees.
+
+#include "game_internal.h"
 
 // clang-format off
 // The 734 abilities, by ability id.

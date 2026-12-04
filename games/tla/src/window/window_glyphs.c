@@ -1,5 +1,7 @@
 // Characters drawn into a glyph sprite's tiles, strings measured and drawn into
-// windows, and numbers written as text. Part of window.c.
+// windows, and numbers written as text.
+
+#include "window_internal.h"
 
 // The glyph's pixels, 16 to a line as its tiles are read: 16 lines for the
 // Japanese font, 24 for the other languages' taller one.

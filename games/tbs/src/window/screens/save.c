@@ -1,6 +1,8 @@
 // Saving, loading, copying and erasing the three save files, and the file list
 // the player picks one from: for the file under the cursor, its summary, its
-// party and its Djinn, in that file's own window colours. Part of screens.c.
+// party and its Djinn, in that file's own window colours.
+
+#include "../screens_internal.h"
 
 // A file's half in bytes: the first is written to the file's own part, the
 // second to the part BUP_FILE_COUNT on.

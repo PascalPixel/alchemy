@@ -1,4 +1,4 @@
-// Selling: choosing a party member, the item grid and the sale. Part of shop.c.
+// Selling: choosing a party member, the item grid and the sale.
 
 #include "shop_internal.h"
 

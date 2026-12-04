@@ -1,5 +1,7 @@
 // The messages that a Djinni or a party member has joined, and that a summon
-// can now be used, each shown with the join jingle. Part of screens.c.
+// can now be used, each shown with the join jingle.
+
+#include "../screens_internal.h"
 
 // Returns 0; only the stub table refers to it.
 Sint32 mnScreensReturnZero(void)

@@ -1,5 +1,7 @@
 // The Djinn figures the Status and Djinn menus show, the five status icons, and
-// the statuses the Status screens list. Part of menu.c.
+// the statuses the Status screens list.
+
+#include "menu_internal.h"
 
 // Shows the Djinn figures of the top row (nonzero) or hides them (0).
 void mnDjinnFiguresSetShown(Sint32 shown)

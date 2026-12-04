@@ -1,4 +1,6 @@
-// Text drawn as tiles, text tile ownership and divider lines. Part of window.c.
+// Text drawn as tiles, text tile ownership and divider lines.
+
+#include "window_internal.h"
 
 // A new line in tile text advances by a space's width: tile text is one line.
 #define TILE_TEXT_NEWLINE_WIDTH JAPANESE_OR(8, FontGlyphWidths[0])

@@ -1,5 +1,5 @@
 // The party member chooser and the Status menu: its party member row, status
-// page, Psynergy page and equipment page. Part of menu.c.
+// page, Psynergy page and equipment page.
 
 #include "menu_internal.h"
 

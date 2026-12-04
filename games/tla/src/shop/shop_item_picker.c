@@ -1,6 +1,8 @@
 // The forge's counter; the item picker scripts use to choose one of a party
 // member's items, to show Naribwe's fortune teller or to drop; and the grid of
-// item icons the shop's windows draw. Part of shop.c.
+// item icons the shop's windows draw.
+
+#include "shop_internal.h"
 
 // Runs the forge: the smith's line, then a party member's materials to forge,
 // until the player leaves. `actorId` is the actor whose portrait the messages

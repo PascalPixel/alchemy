@@ -1,5 +1,6 @@
-// The message decoder: articles, names and numbers written out. Part of
-// window.c.
+// The message decoder: articles, names and numbers written out.
+
+#include "window_internal.h"
 
 // The most letters of an article mnMessageAppendArticleName writes, and of a
 // possessive or pronoun before an item's name.
@@ -52,74 +53,6 @@ typedef struct ARTICLE_TABLE
 
 // The control codes of a message as stored (the PO catalogs' names), which
 // mnMessageDecode expands into decoded text.
-enum
-{
-    MESSAGE_END                    = 0,  // Kept as TEXT_END: the window stays
-                                         // open.
-    MESSAGE_PAGE_BREAK             = 1,  // Kept as TEXT_PAGE.
-    MESSAGE_END_WAIT               = 2,  // Kept as TEXT_WAIT_KEY: a button
-                                         // closes the window.
-    MESSAGE_LINE_BREAK             = 3,  // Kept as TEXT_NEWLINE.
-    MESSAGE_TEXT_COLOR             = 8,  // Kept with its operand as TEXT_COLOR.
-    MESSAGE_TEXT_EFFECT            = 9,  // Kept with its operand as TEXT_STYLE:
-                                         // the style of sprite text, 1 outlined
-                                         // (mnTextDrawGlyphPair), 2 to 5 a
-                                         // motion (mnGlyphDraw).
-    MESSAGE_LINE_SPACING           = 10, // Kept with its operand as
-                                         // TEXT_LINE_SPACING.
-    MESSAGE_UNUSED_11              = 11, // Kept with its operand as
-                                         // TEXT_UNUSED_11.
-    MESSAGE_UNUSED_12              = 12, // Kept with its operand as
-                                         // TEXT_UNUSED_12.
-    MESSAGE_LOCALIZED_WORD         = 13, // German: a counted noun; Italian: a
-                                         // gender ending; Spanish and French:
-                                         // the plural suffix
-    MESSAGE_UNUSED_14              = 14, // Kept with its two operands as
-                                         // TEXT_UNUSED_14.
-    MESSAGE_WINDOW_EFFECT          = 15, // Kept with its operand as
-                                         // TEXT_WINDOW_ANIMATION: the window
-                                         // animation to run.
-    MESSAGE_PROTAGONIST_NAME       = 16, // The name of the unit
-                                         // MainRoutineStateWork.leaderActorId
-                                         // names.
-    MESSAGE_ACTOR_NAME             = 17, // The name of the unit its operand
-                                         // names.
-    // The argument codes write out the next message argument of their kind
-    // (MESSAGE_ARGUMENT_).
-    MESSAGE_ARGUMENT_ACTOR_NAME    = 18,
-    MESSAGE_ARGUMENT_CLASS_NAME    = 19,
-    MESSAGE_ARGUMENT_ITEM_NAME     = 20,
-    MESSAGE_ARGUMENT_ABILITY_NAME  = 21,
-    MESSAGE_ARGUMENT_SIGNED_NUMBER = 22, // The number argument, with a minus
-                                         // sign when negative; outside Japanese
-                                         // any number but -1, 0 and 1 makes
-                                         // what follows plural.
-    MESSAGE_ARGUMENT_LOCATION_NAME = 23,
-    MESSAGE_EM_DASH                = 24, // A dash: TEXT_EM_DASH_LEAD and a
-                                         // hyphen, and outside English a space
-                                         // after; the Japanese decoder keeps
-                                         // the code as it is.
-    MESSAGE_PLURAL_SUFFIX          = 25, // English: the plural suffix; German,
-                                         // Spanish, French and Italian: the
-                                         // item's possessive
-    MESSAGE_BUTTON_ICON            = 26, // A button drawn as two characters,
-                                         // codes 128 + 2 * n and the next for
-                                         // operand value n; the Japanese
-                                         // decoder keeps the code as it is.
-    MESSAGE_POSSESSIVE_SUFFIX      = 27, // English: an apostrophe, and an s
-                                         // unless the name ended in s; German:
-                                         // an apostrophe after s or z, else an
-                                         // s; nothing in Spanish, French and
-                                         // Italian. The Japanese decoder keeps
-                                         // the code as it is.
-    MESSAGE_ARTICLE_CLASS          = 29, // The article class of the name it
-                                         // starts, in item and class names,
-                                         // which mnMessageAppendArticleName
-                                         // reads and drops.
-    MESSAGE_END_NOW                = 30, // Kept as TEXT_END_ALT, which the
-                                         // message ends as it ends TEXT_END.
-};
-
 // How a name argument is written ({argument_item_name:n} and the like, the
 // catalogs showing the form one above): with or without its article, and
 // singular or plural.
@@ -490,7 +423,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
                                                     clear);
                             break;
-                        case MESSAGE_END:
+                        case MESSAGE_END     :
                         case MESSAGE_END_WAIT:
                         case MESSAGE_END_NOW : running = FALSE; break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
@@ -510,7 +443,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
                                                     clear);
                             break;
-                        case MESSAGE_TEXT_COLOR:
+                        case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
                         case MESSAGE_ACTOR_NAME : decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
@@ -610,10 +543,10 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                     // and keep style codes with their operands.
                     switch (code)
                     {
-                        case MESSAGE_END:
-                        case MESSAGE_END_WAIT:
-                        case MESSAGE_END_NOW : running = FALSE; break;
-                        case MESSAGE_TEXT_COLOR:
+                        case MESSAGE_END        :
+                        case MESSAGE_END_WAIT   :
+                        case MESSAGE_END_NOW    : running = FALSE; break;
+                        case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT:
                         case MESSAGE_ARTICLE_CLASS:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
@@ -906,7 +839,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             }
 #    endif
                             break;
-                        case -1: break;
+                        case -1                : break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK:
 #    if LANGUAGE == LANGUAGE_ENGLISH
@@ -1045,8 +978,8 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
                                                     clear);
                             break;
-                        case MESSAGE_END:
-                        case MESSAGE_END_WAIT:
+                        case MESSAGE_END        :
+                        case MESSAGE_END_WAIT   :
                         case MESSAGE_END_NOW    : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
@@ -1066,7 +999,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
                                                     clear);
                             break;
-                        case MESSAGE_ACTOR_NAME         : decode(&reader); break;
+                        case MESSAGE_ACTOR_NAME: decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME: break;
                         case MESSAGE_PAGE_BREAK:
                             running = FALSE;
@@ -1129,9 +1062,9 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                     // style codes with their operands.
                     switch (code)
                     {
-                        case MESSAGE_END:
-                        case MESSAGE_END_WAIT:
-                        case MESSAGE_END_NOW : running = FALSE; break;
+                        case MESSAGE_END       :
+                        case MESSAGE_END_WAIT  :
+                        case MESSAGE_END_NOW   : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
@@ -1247,7 +1180,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             writePos = mnMessageAppendArticleName(
                                 inBattleMsg, name, writePos, entry, 0, 0, 0);
                             break;
-                        case -1: break;
+                        case -1                : break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK:
                             lineStart = 1;

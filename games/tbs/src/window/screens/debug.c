@@ -1,5 +1,6 @@
 // The debug menus (scenes, flags, icon browsers) and the Pause menu's choices.
-// Part of screens.c.
+
+#include "../screens_internal.h"
 
 // The last scene the debug scene selector offers, the last of the game's 201,
 // and its last entrance.

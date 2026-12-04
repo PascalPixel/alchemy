@@ -1,4 +1,6 @@
-// The battle Djinn menu. Part of screens.c.
+// The battle Djinn menu.
+
+#include "../screens_internal.h"
 
 // The Japanese list window is 9 tiles wide from column 21 and a recovering
 // Djinni's turns stand at x 40.

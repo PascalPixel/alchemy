@@ -1,4 +1,6 @@
-// Item, Psynergy and command icons. Part of window.c.
+// Item, Psynergy and command icons.
+
+#include "window_internal.h"
 
 // The builders that load an icon into VRAM take HEAP_SLOT_ICON_TRANSFER
 // (GlyphState) for the build and free it before returning; mnItemIconCompose

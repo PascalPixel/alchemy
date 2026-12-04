@@ -1,5 +1,4 @@
-// The Game Ticket counter, the gift items and every shop's stock. Part of
-// shop.c.
+// The Game Ticket counter, the gift items and every shop's stock.
 
 #include "shop_internal.h"
 

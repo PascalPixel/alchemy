@@ -1,6 +1,5 @@
 // Previewing a Djinn change before it is made, the chosen party member's
-// status, and the checks that keep the party members' Djinn counts even. Part
-// of menu.c.
+// status, and the checks that keep the party members' Djinn counts even.
 
 #include "menu_internal.h"
 

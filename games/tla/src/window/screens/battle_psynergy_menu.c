@@ -1,4 +1,6 @@
-// The battle Psynergy menu. Part of screens.c.
+// The battle Psynergy menu.
+
+#include "../screens_internal.h"
 
 // The list is a tile wider in Spanish and French, and its columns move with it.
 #define LIST_WINDOW_X     BY_LANGUAGE(9, 9, 9, 8, 8, 9)

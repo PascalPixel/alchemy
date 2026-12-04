@@ -1,6 +1,8 @@
 // The Djinn the party holds: a Djinni found and given to a member, set or put
 // on standby, moved between members and back from recovery, and the counts the
-// menus show. Part of game.c.
+// menus show.
+
+#include "game_internal.h"
 
 // The most Djinn of one element a party member holds or sets.
 #define DJINN_HELD_PER_ELEMENT_MAX 10

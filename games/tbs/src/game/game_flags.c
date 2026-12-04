@@ -1,4 +1,6 @@
-// The game flags: bits, bytes and nibbles. Part of game.c.
+// The game flags: bits, bytes and nibbles.
+
+#include "game_internal.h"
 
 // The game flags: 4096 bits in GameFlagBytes. A flag number's low three bits
 // pick the bit and the next nine the byte; byte and nibble flags use the same

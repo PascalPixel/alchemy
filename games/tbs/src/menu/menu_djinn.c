@@ -1,5 +1,5 @@
 // The Djinn menu: its screen, the Djinn list, help, and choosing the Djinn to
-// set, put on standby, give or trade. Part of menu.c.
+// set, put on standby, give or trade.
 
 #include "menu_internal.h"
 

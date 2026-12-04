@@ -1,5 +1,7 @@
-// Enemy units, the active party, coins and counters, and summons. Part of
-// game.c.
+// Enemy units, the active party, coins and counters, and summons.
+
+#include "game_internal.h"
+#include "text/msg_ids.h"
 
 // A unit whose name suffix is below NAME_SUFFIX_COUNT gets one more character
 // after its name, NAME_SUFFIX_BASE plus the suffix: the digits 1 to 9 outside

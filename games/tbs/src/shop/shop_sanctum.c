@@ -1,5 +1,5 @@
 // A Sanctum: its healer's services, their donations, and the burst of sparkles
-// as one is given. Part of shop.c.
+// as one is given.
 
 #include "shop_internal.h"
 

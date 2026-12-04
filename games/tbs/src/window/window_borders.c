@@ -1,5 +1,6 @@
-// Window zoom and borders, and opening and waiting on message windows. Part of
-// window.c.
+// Window zoom and borders, and opening and waiting on message windows.
+
+#include "window_internal.h"
 
 // The pixels between sprite glyphs at a message's start.
 #define TEXT_DEFAULT_LETTER_SPACING 9

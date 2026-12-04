@@ -1,7 +1,7 @@
 // The party's units and their stats, a new game, HP and PP, and the data
-// transfer from The Broken Seal up to Isaac's party joining at Contigo. Part of
-// game.c.
+// transfer from The Broken Seal up to Isaac's party joining at Contigo.
 
+#include "game_internal.h"
 #include "macros.h"
 #include "field/engine_stubs.h"
 #include "window/stubs.h"

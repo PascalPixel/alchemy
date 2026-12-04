@@ -1,6 +1,8 @@
 // Text drawn as tilemap tiles of its own (the menus' labels, names and
 // numbers), the text tiles taken and freed, divider lines, and the functions
-// that draw a message, string or number into a window. Part of window.c.
+// that draw a message, string or number into a window.
+
+#include "window_internal.h"
 
 // A text tile's bits in WIN_STATE.textTileState; 0 is free.
 #define TEXT_TILE_TAKEN             1 // taken by some text

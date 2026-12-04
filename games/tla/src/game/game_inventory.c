@@ -1,5 +1,6 @@
 // Items and inventories: equipping, adding, removing, breaking and counting.
-// Part of game.c.
+
+#include "game_internal.h"
 
 // Returns an item's definition; an inventory entry's other bits are ignored.
 ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)

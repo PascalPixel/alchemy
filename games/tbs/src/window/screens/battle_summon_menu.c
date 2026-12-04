@@ -1,4 +1,6 @@
-// The battle summon menu. Part of screens.c.
+// The battle summon menu.
+
+#include "../screens_internal.h"
 
 // The tile column of a summon's first Djinn cost in the list: its element icon,
 // the count after it, two tiles for each element it needs.

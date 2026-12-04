@@ -1,5 +1,8 @@
 // The window that shows the area's name, and removing an item from the party's
-// inventory. Part of window.c.
+// inventory.
+
+#include "window_internal.h"
+#include "field/field_state.h"
 
 void mnAreaNameWindowUpdate(void);
 
@@ -22,7 +25,7 @@ void mnAreaNameWindowShow(void)
     x          = 8;
     y          = 8;
     areaMsg    = fdAreaGetNameIndexStub(state->next, state->entrance)
-            + (Sint32)&MsgDebugAreaName;
+               + (Sint32)&MsgDebugAreaName;
     mnTextGetMessageSize(areaMsg, &x, &y, &width, &height);
     x          = (DISPLAY_TILE_WIDTH - width) >> 1;
     y          = (10 - height) >> 1;

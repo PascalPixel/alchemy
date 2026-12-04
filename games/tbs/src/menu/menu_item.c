@@ -1,6 +1,5 @@
 // The item menu: the field menu's Item screen, the command loop, the party
-// member and item lists, and Use, Equip, Give, Drop, Remove and Details. Part
-// of menu.c.
+// member and item lists, and Use, Equip, Give, Drop, Remove and Details.
 
 #include "menu_internal.h"
 #include "shop/shop.h"

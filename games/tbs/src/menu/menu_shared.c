@@ -1,6 +1,6 @@
 // The pieces the menu screens share: windows, the status panel, numbers, icons,
 // the party figures, the hand cursor, paged lists, palettes and the Start
-// watch. Part of menu.c.
+// watch.
 
 #include "menu_internal.h"
 
@@ -405,15 +405,6 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
     mnTextDrawNumberInWindowStub(value, 4, window, 56, 48);
 #endif
 }
-
-// Which of the two arrows a menu loaded into its resourceSlots
-// (mnLoadStatArrows, or mnLoadDjinnArrows in the Djinn menu) stands beside a
-// stat that would change.
-typedef enum STAT_ARROW
-{
-    STAT_ARROW_UP,
-    STAT_ARROW_DOWN
-} STAT_ARROW;
 
 // Writes Attack, Defense and Agility into a status window as they are now
 // (before), and beside each one that changes its new value (after) with an up

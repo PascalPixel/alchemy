@@ -1,5 +1,6 @@
-// The window sprite pool, opening and closing windows, starting messages. Part
-// of window.c.
+// The window sprite pool, opening and closing windows, starting messages.
+
+#include "window_internal.h"
 
 // A text tile battle keeps for the bottom border's lower rows: neither taken
 // nor shown, it is never free (WIN_STATE.textTileState).

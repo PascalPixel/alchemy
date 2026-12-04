@@ -1,5 +1,6 @@
-// The command icon menus of the field, title and transfer screens. Part of
-// screens.c.
+// The command icon menus of the field, title and transfer screens.
+
+#include "../screens_internal.h"
 
 // How the transfer method's help is drawn ("Use a password to..." and "Use a
 // Game Link cable to connect..."), and where its lines go, in pixels.

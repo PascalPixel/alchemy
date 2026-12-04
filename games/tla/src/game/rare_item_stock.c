@@ -1,5 +1,7 @@
 // Each item's place among the shops' rare item counters, and two short lists a
-// new game reads. Part of game.c.
+// new game reads.
+
+#include "game_internal.h"
 
 // Four rows of five numbers that gmMainRoutineStateInitDefaults copies after
 // RareItemStock. Every value is below 18, the Djinn of one element, and there

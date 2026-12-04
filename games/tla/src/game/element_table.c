@@ -1,6 +1,8 @@
 // The element tables: class series by element, element power and resistance by
 // level, the enemies' element presets, the power and resistance curve, and the
-// dragons and sea creatures two weapons' effects look for. Part of game.c.
+// dragons and sea creatures two weapons' effects look for.
+
+#include "game_internal.h"
 
 // The class series by a character's strongest and second element, read as
 // [strongest][second]; The Broken Seal's ClassSeriesByElements.

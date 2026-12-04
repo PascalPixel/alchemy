@@ -1,4 +1,6 @@
-// The inn: room prices, checking in and the night's sleep. Part of shop.c.
+// The inn: room prices, checking in and the night's sleep.
+
+#include "shop_internal.h"
 
 // The innkeeper's lines, in message order from MsgInnWelcome ("Welcome to our
 // inn.").

@@ -1,4 +1,6 @@
-// Selling: choosing a party member, the item grid and the sale. Part of shop.c.
+// Selling: choosing a party member, the item grid and the sale.
+
+#include "shop_internal.h"
 
 // Lets the player choose whose items to sell, repair or forge, by shop->action,
 // until B or, at the forge, an item is taken.

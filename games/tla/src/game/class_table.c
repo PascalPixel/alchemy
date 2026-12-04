@@ -1,5 +1,7 @@
 // The 244 classes, by class id. Each name is the English release's
-// (MsgClassName plus the class id). Part of game.c.
+// (MsgClassName plus the class id).
+
+#include "game_internal.h"
 
 // clang-format off
 // The 244 classes, by class id.

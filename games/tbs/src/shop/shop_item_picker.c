@@ -1,5 +1,4 @@
 // The item picker: which party member's item to drop when every pack is full.
-// Part of shop.c.
 
 #include "shop_internal.h"
 

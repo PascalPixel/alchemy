@@ -1,4 +1,6 @@
-// Collecting the party's battle commands. Part of screens.c.
+// Collecting the party's battle commands.
+
+#include "../screens_internal.h"
 
 // Flee's priority, above every other action's: the party flees first in the
 // turn.

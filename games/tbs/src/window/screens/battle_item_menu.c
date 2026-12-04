@@ -1,4 +1,6 @@
-// The battle item menu. Part of screens.c.
+// The battle item menu.
+
+#include "../screens_internal.h"
 
 // Says whether party member `unit` can use inventory entry `itemId` in battle
 // (BATTLE_ITEM_USE).

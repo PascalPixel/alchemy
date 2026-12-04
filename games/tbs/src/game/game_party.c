@@ -1,5 +1,6 @@
-// Enemy units, the active party, coins and counters, and summons. Part of
-// game.c.
+// Enemy units, the active party, coins and counters, and summons.
+
+#include "game_internal.h"
 
 // The letter that tells apart enemies of one kind: digits from 1 abroad, the
 // alphabet in Japan.

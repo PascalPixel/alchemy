@@ -1,4 +1,6 @@
-// The Game Ticket counter and every shop's stock. Part of shop.c.
+// The Game Ticket counter and every shop's stock.
+
+#include "shop_internal.h"
 
 // Gives a Game Ticket once the party's spending in shops reaches the next
 // ticket's cost, and lets the player choose who takes it.

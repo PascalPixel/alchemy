@@ -1,4 +1,6 @@
-// The sanctum's services, their donations and their sparkles. Part of shop.c.
+// The sanctum's services, their donations and their sparkles.
+
+#include "shop_internal.h"
 
 // The donations the sanctum asks, in coins: reviving and removing a curse ask
 // so many for each of the party member's levels.

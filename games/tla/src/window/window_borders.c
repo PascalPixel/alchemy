@@ -1,5 +1,6 @@
-// Window zoom and borders, and opening and waiting on message windows. Part of
-// window.c.
+// Window zoom and borders, and opening and waiting on message windows.
+
+#include "window_internal.h"
 
 void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos);
 void mnWindowDrawOpened(WINDOW *window);

@@ -1,6 +1,7 @@
 // The window system's setup and tilemap upload, the pool of window sprites,
-// opening and closing windows, and starting a message typing into one. Part of
-// window.c.
+// opening and closing windows, and starting a message typing into one.
+
+#include "window_internal.h"
 
 void mnWindowDrawOpened(WINDOW *window);
 void mnWindowWaitZoom(void *window);

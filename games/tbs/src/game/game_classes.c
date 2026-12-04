@@ -1,4 +1,6 @@
-// Element levels and classes. Part of game.c.
+// Element levels and classes.
+
+#include "game_internal.h"
 
 // Element levels are counted in tenths: a Djinni set adds a whole level.
 #define ELEMENT_LEVEL_SCALE 10

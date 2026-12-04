@@ -1,6 +1,8 @@
 // Messages copied out as strings, the message arguments, closing windows, a
 // message's flash, the story crawl's text, the symbol decoder and the portrait
-// windows. Part of window.c.
+// windows.
+
+#include "window_internal.h"
 
 // The message decoder's ARM code, run from a RAM copy, and its size.
 extern const Uint8       TextDecodeSymbolCode[];

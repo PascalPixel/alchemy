@@ -1,6 +1,6 @@
-// The party's units and their stats, a new game, the prologue, HP and PP. Part
-// of game.c.
+// The party's units and their stats, a new game, the prologue, HP and PP.
 
+#include "game_internal.h"
 #include "window/message_speed.h"
 
 // EWRAM from SceneLocalState on, as a new game clears it: the scene's state,

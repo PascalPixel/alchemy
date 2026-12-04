@@ -2,9 +2,9 @@
 // name of the one under the cursor in a window above it, arrows at its ends
 // when the list runs past them, the icons already chosen gathered at the top
 // left, and in battle the spinning cursor over the target. Also the field
-// menu's loop, which runs the Psynergy, Djinn, Item and Status screens. Part of
-// window.c.
+// menu's loop, which runs the Psynergy, Djinn, Item and Status screens.
 
+#include "window_internal.h"
 #include "field/map_grid.h"
 
 // The selection row's icons stand 16 pixels apart.

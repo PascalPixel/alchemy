@@ -1,5 +1,7 @@
 // The area name shown on entering an area, the debug Psynergy shortcut picker
-// and the unused selection state. Part of window.c.
+// and the unused selection state.
+
+#include "window_internal.h"
 
 // The entries of the debug shortcut picker's list, which mnFindShortcutEntries
 // searches whole.

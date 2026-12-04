@@ -1,5 +1,6 @@
-// Message strings and arguments, symbol decoding and portrait windows. Part of
-// window.c.
+// Message strings and arguments, symbol decoding and portrait windows.
+
+#include "window_internal.h"
 
 // A capacity no message reaches: the largest Sint32.
 #define MESSAGE_CAPACITY_UNLIMITED 0x7fffffff

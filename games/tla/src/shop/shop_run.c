@@ -1,6 +1,7 @@
 // Running a shop: the artifacts it lists, opening its state, the counter's loop
-// and the message helpers every counter uses. Part of shop.c.
+// and the message helpers every counter uses.
 
+#include "shop_internal.h"
 #include "item_ids.h"
 #include "sounds.h"
 #include "field/engine_stubs.h"

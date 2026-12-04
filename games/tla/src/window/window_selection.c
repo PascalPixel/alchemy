@@ -1,6 +1,7 @@
 // The selection screen, the row of icons a command, item or Psynergy is picked
-// from in battle and on the field, and the field menu. Part of window.c.
+// from in battle and on the field, and the field menu.
 
+#include "window_internal.h"
 #include "field/field_state.h"
 #include "field/map_grid.h"
 

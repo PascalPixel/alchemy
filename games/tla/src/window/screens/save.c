@@ -1,6 +1,6 @@
-// Save files, the file list and the saving screen's progress bar. Part of
-// screens.c.
+// Save files, the file list and the saving screen's progress bar.
 
+#include "../screens_internal.h"
 #include "game/stubs.h"
 #include "field/stubs.h"
 

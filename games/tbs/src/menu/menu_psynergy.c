@@ -1,5 +1,5 @@
 // The Psynergy menu: the field menu's Psynergy screen, the party member and
-// Psynergy lists, targets, and the L and R shortcuts. Part of menu.c.
+// Psynergy lists, targets, and the L and R shortcuts.
 
 #include "menu_internal.h"
 

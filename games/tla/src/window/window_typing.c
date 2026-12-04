@@ -1,5 +1,6 @@
-// The per-tick message update: typing text and running its control codes. Part
-// of window.c.
+// The per-tick message update: typing text and running its control codes.
+
+#include "window_internal.h"
 
 // The text canvas: 30 columns of tiles, 32 words to a column.
 #define CANVAS_COLUMNS      30

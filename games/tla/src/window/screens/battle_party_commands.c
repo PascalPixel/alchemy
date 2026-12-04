@@ -1,5 +1,7 @@
 // An ability classified for target selection, and a reserve member chosen for a
-// party slot. Part of screens.c.
+// party slot.
+
+#include "../screens_internal.h"
 
 // Classifies ability `act`'s effect for target selection: the hint
 // mnBattleTargetRunSelection shows on a party member and starts on (enum

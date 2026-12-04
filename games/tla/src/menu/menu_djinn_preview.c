@@ -1,8 +1,12 @@
 // The Djinn menu's preview of a set, standby, give or trade before it is made,
 // the party member's "Char. Status" page, and the check that keeps the party's
-// Djinn balanced. Part of menu.c.
+// Djinn balanced.
 
-void mnCreatePairFigures(Sint32 first, Sint32 second);
+#include "menu_internal.h"
+
+Sint32 mnWrapIndex(Sint32 value, Sint32 modulus) __attribute__((const));
+
+void   mnCreatePairFigures(Sint32 first, Sint32 second);
 
 // The Djinni figures of a give or trade preview hop across between the two
 // party members once every DJINN_PREVIEW_HOP_PERIOD ticks, a few ticks into it:
@@ -291,7 +295,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             switch (backdrop->tutorialStep)
             {
                 case DJINN_TUTORIAL_GIVE_PREVIEW:
-                case DJINN_TUTORIAL_SET_PREVIEW:
+                case DJINN_TUTORIAL_SET_PREVIEW :
                 case DJINN_TUTORIAL_POWERS_PREVIEW:
                     if (backdrop->tutorialTimer == 100)
                     {

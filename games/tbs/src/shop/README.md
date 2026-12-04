@@ -37,7 +37,7 @@ by the file map. Conceptual context is given in
 
 | File(s)                                                                     | Role                                                                       |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [`shop.c`](shop.c), `shop_internal.h`                                       | Parent translation unit `#include`ing all `shop_*.c` parts into one object |
+| `shop_internal.h`                                                           | Shared internal header included by each `shop_*.c` translation unit        |
 | `shop_run.c`, `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c` | Main Buy, Sell, Artifacts, and Repair loop and trade sub-screens           |
 | [`shop_stock.c`](shop_stock.c)                                              | Master stock table for every town shop                                     |
 | `shop_sanctum.c`, `shop_inn.c`, `shop_item_picker.c`, `stubs.s`             | Sanctum, inn, full-pack item picker, and jump-table stubs                  |

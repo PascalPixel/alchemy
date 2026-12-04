@@ -1,5 +1,6 @@
-// Equipping a given item, and the equipment put aside for the Colosso. Part of
-// game.c.
+// Equipping a given item, and the equipment put aside for the Colosso.
+
+#include "game_internal.h"
 
 // Gives a unit `itemId` and equips every exactly matching inventory entry.
 void gmInventoryAddAndEquip(Sint32 unitId, Sint32 itemId)

@@ -1,4 +1,6 @@
-// The battle summon menu. Part of screens.c.
+// The battle summon menu.
+
+#include "../screens_internal.h"
 
 // Where the Japanese layout differs: the summon list's window and its Djinn
 // costs, in tiles.

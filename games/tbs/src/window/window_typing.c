@@ -1,5 +1,6 @@
-// The per-tick message update: typing text and running its control codes. Part
-// of window.c.
+// The per-tick message update: typing text and running its control codes.
+
+#include "window_internal.h"
 
 // The battle message canvas: 30 columns of four tiles, each column 32 pixel
 // rows of a word each.

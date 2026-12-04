@@ -3,8 +3,7 @@
 // ((PerWork.data >> 4) & 15: right, left, up, down); -1 where the keys held
 // give no heading.
 
-// The heading fdActorSteerByPad turns toward, diagonals included; a second row
-// of sixteen keeps only the four straight headings.
+// The heading fdActorSteerByPad turns toward, diagonals included.
 Sint16 SlideOnIceSteerAngles[] = {
     -1,
     FACING_EAST,
@@ -22,6 +21,10 @@ Sint16 SlideOnIceSteerAngles[] = {
     FACING_EAST,
     FACING_WEST,
     -1,
+};
+
+// The heading for a hop across ice, keeping only the four straight headings.
+Sint16 SlideOnIceStraightAngles[] = {
     -1,
     FACING_EAST,
     FACING_WEST,

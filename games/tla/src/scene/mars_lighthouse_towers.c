@@ -328,11 +328,7 @@ void   scMarsLighthouseTowersShootFireballAtWall(void);
 struct EFFECT_OPTIONS;
 struct LIGHT_OAM;
 
-extern Sint16 SlideOnIceSteerAngles[];
-// The first of SlideOnIceSteerAngles' second row, which keeps only the four
-// straight headings: the first row has an entry for each of the sixteen
-// combinations of the pad's four direction keys.
-#define STEER_STRAIGHT_ROW 16
+extern Sint16 SlideOnIceStraightAngles[];
 
 void scMarsLighthouseTowersMeltPuddle(Sint32 id);
 
@@ -1205,19 +1201,13 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
     }
     else
     {
-        Sint32        angle;
-        const Sint16 *table;
-        Uint32       *keys;
+        Sint32 angle;
 
         // DEAD: the leader looked up and not used; the ROM keeps the call.
         fdActorGet(MainRoutineStateWork.leaderActorId);
         // The way the d-pad points, if straight: a hop goes only north, south,
         // east or west.
-        keys  = &PerWork.data;
-        table = &SlideOnIceSteerAngles[STEER_STRAIGHT_ROW];
-        // FAKEMATCH(temporary): the heading read at its byte offset in the row;
-        // as table[DPAD_INDEX(*keys)].
-        angle = *(Sint16 *)((Uint8 *)table + (DPAD_INDEX(*keys) << 1));
+        angle = SlideOnIceStraightAngles[DPAD_INDEX(PerWork.data)];
         if (angle != -1)
         {
             MAP_STATE *map    = RamHeapSlots->mapGrid;

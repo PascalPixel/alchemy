@@ -53,6 +53,7 @@ help:
 	  'make format             format all C in games/ and tools/ with clang-format-20' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
 	  'make test-objects       check PIC RAM-copied kernels and IWRAM-resident relocations' \
+	  'make test-headers       check every C header compiles standalone and is guarded against double include' \
 	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes'
 
 # Each edition builds in its own make, so its variables below are set once;
@@ -311,6 +312,7 @@ $(BUILD)/objects.mk: $(LD_SCRIPT) $(OVERLAY_NAMES:%=$(BUILD)/ld/overlay_%.ld)
 	  } \
 	  END { emit() }' $^ > $$new && $(call update_if_changed,$$new,$@)
 OVERLAY_DEPS = $(BUILD)/ld/overlay_$*.ld
+ifeq ($(filter check-headers,$(MAKECMDGOALS)),)
 include $(BUILD)/objects.mk
 
 # The source an object is built from: NAME.c, NAME.s or NAME.mid.
@@ -336,6 +338,23 @@ ifneq ($(wildcard $(BUILD)/objects.mk),)
 include $(BUILD)/deps.mk
 -include $(wildcard $(addsuffix .d,$(filter $(addprefix %.,$(ASSET_SUFFIXES)),$(DEPENDENCIES))))
 endif
+endif
+
+# check-headers: compile every header for this edition standalone and included
+# twice to enforce self-contained includes and idempotent include guards.
+HEADER_CC := $(if $(MODERN),$(MODERN_CC) -mthumb $(CFLAGS) -Werror,$(XGCC) $(CFLAGS))
+.PHONY: check-headers
+check-headers: $(BUILD)/text/msg_ids.h $(if $(MODERN),| modern-gcc)
+	@bad=0; count=0; \
+	for hdr in $$(find games/$(GAME)/include games/$(GAME)/src games/common -name '*.h' | sort); do \
+	  count=$$((count + 1)); \
+	  printf '#include "%s/%s"\n#include "%s/%s"\n' "$(CURDIR)" "$$hdr" "$(CURDIR)" "$$hdr" | \
+	    $(HEADER_CC) -fsyntax-only -x c - || bad=$$((bad + 1)); \
+	done; \
+	if [ "$$bad" -ne 0 ]; then \
+	  printf 'test-headers: %s: %d of %d headers failed\n' "$(EDITION)" "$$bad" "$$count"; exit 1; \
+	fi; \
+	printf 'test-headers: %s: %d headers: OK\n' "$(EDITION)" "$$count"
 
 .PHONY: rom elf
 rom: $(ROM)
@@ -645,6 +664,15 @@ test-objects: $(OBJECTS_EDITIONS)
 	  rm -f "$$dir/$$edition.iwram.names"; \
 	  if [ "$$bad" -ne 0 ]; then exit 1; fi; \
 	  printf 'test-objects: %s: %d PIC kernels, %d ARM C kernels, %d IWRAM objects: OK\n' "$$edition" "$$pic" "$$armc" "$$iwram"; \
+	done
+
+# make test-headers: compile every header standalone (and included twice) with
+# MODERN_CC so headers stay self-contained and properly guarded.
+HEADERS_EDITIONS ?= tbs-en tla-en
+.PHONY: test-headers
+test-headers: tools
+	@for edition in $(HEADERS_EDITIONS); do \
+	  $(MAKE) $(SERIAL) -f Makefile EDITION=$$edition MODERN=1 check-headers || exit 1; \
 	done
 
 # All C in games/ and tools/ is as clang-format 20 writes it: earlier versions

@@ -3,6 +3,8 @@
 #ifndef ALCHEMY_PILLAR_STAND_IN_H
 #define ALCHEMY_PILLAR_STAND_IN_H
 
+#include "field/scene_tables.h"
+
 // The first three actors of a room whose crumbling pillars all share one
 // sprite's picture, so that none can change its own (Dehkan Plateau's second
 // room): stone columns kept out of sight. The stand-in is drawn in a pillar's

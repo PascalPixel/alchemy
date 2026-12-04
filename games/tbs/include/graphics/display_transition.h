@@ -8,6 +8,7 @@
 #include "edition.h"
 #include "fixed_math.h"
 #include "static_assert.h"
+#include "system/io_reg.h"
 #include "types.h"
 
 // The map grid state as a transition reads it: the display control bits the

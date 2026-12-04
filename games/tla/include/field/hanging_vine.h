@@ -6,6 +6,7 @@
 #include "fixed_math.h"
 #include "types.h"
 #include "system.h"
+#include "field/field.h"
 #include "field/sprite.h"
 
 // One link of a hanging vine: a point on the vine and its sprite.

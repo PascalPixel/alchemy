@@ -11,6 +11,7 @@
 #include "field/field_effect.h"
 #include "field/actor.h"
 #include "scene_ids.h"
+#include "field/field_engine_functions.h"
 #include "field/field_engine_script.h"
 #include "field/scene_tables.h"
 

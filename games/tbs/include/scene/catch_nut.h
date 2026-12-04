@@ -4,6 +4,13 @@
 // The Nuts floating in Vale, Kolima Forest, Mogall Forest, Kalay, Crossbone
 // Isle, Lunpa and McCoy's Palace.
 
+#include "field/field_engine.h"
+#include "field/field_engine_functions.h"
+#include "field/script.h"
+#include "game/game_functions.h"
+#include "item_ids.h"
+#include "types.h"
+
 // Catch on a floating Nut: the hand takes it off the map, its flag is set so it
 // stays gone, and the leader holds it up and the party gets it.
 static inline void scCatchNut(Sint32 actorId, Sint32 flag)

@@ -4,6 +4,8 @@
 // The Colosso race gauge's sprites and state.
 
 #include "fixed_math.h"
+#include "static_assert.h"
+#include "types.h"
 
 // One sprite of the race gauge's list: a link word, its position and shape
 // attributes, and its tile.

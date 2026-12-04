@@ -1,7 +1,11 @@
+#ifndef ALCHEMY_CREDITS_GLYPH_WIDTHS_H
+#define ALCHEMY_CREDITS_GLYPH_WIDTHS_H
+
 // The staff credits font's advance widths in pixels, characters 0x20 to 0x7f,
 // beside the font (font.png). menu/credits.c includes it after its line tables,
 // as The Broken Seal's credits.c includes its own copy.
 #include "edition.h"
+#include "types.h"
 
 // clang-format off
 // The credits font's advance widths, by character code from 0x20.
@@ -19,3 +23,5 @@ const Uint8 CreditsGlyphWidths[96] = {
 #endif
 };
 // clang-format on
+
+#endif

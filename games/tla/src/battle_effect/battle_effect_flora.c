@@ -117,13 +117,6 @@ typedef struct FLORA_PETAL_WORK
 #define FLORA_WHEEL_TICK         186
 #define FLORA_WHEEL_TICKS        80
 
-// The effect state's sprite sheet.
-static inline Uint8 *SheetOf(BATTLE_EFFECT_STATE *owner)
-{
-    // FAKEMATCH(wrapper): the sprite sheet's address through this inline.
-    return owner->sheet;
-}
-
 // Flora: the battle flashes away to a violet sky where petals blow by. Flora
 // appears in a flash amid rings of light and a burst of petals and circles; she
 // drifts left as a ring of motes spins and a wheel of light turns by her hand,
@@ -1081,7 +1074,7 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
         resource = slResourceGetTableEntry(RESOURCE_PINK_PETALS_TILES);
         slWordsCopyEntry((void *)BG_PLTT, resource, PALETTE_BANK_BYTES);
         resource += PALETTE_BANK_BYTES;
-        slDecompressTaggedLZ(resource, SheetOf(state));
+        slDecompressTaggedLZ(resource, state->sheet);
         // From here petals points at the storm's petal pictures.
         petals = state->sheet + FLORA_STORM_PICTURES;
         // Each 8x8 tile of the petal's pictures, two pixels a byte, is unpacked
@@ -1093,21 +1086,17 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
             {
                 for (tileColumn = 0; tileColumn != 2; tileColumn++)
                 {
-                    Sint32 offset;
-
-                    tile     = picture * 2;
-                    tile    += tileRow;
-                    tile   <<= 4;
-                    tile    += tileColumn;
-                    line     = 0;
-                    offset   = tile << 3;
-                    for (; line != 8; line++, offset += FLORA_PETAL_SIZE)
+                    for (line = 0; line != 8; line++)
                     {
                         for (pair = 0; pair != 4; pair++)
                         {
-                            rightPixel = state->sheet[i] >> 4 & 0xf;
-                            petals[offset + pair * 2] = state->sheet[i] & 0xf;
-                            petals[offset + pair * 2 + 1] = rightPixel;
+                            tile =
+                                (((picture * 2 + tileRow) << 4) + tileColumn)
+                                    * 8
+                                + line * FLORA_PETAL_SIZE + pair * 2;
+                            rightPixel       = state->sheet[i] >> 4 & 0xf;
+                            petals[tile]     = state->sheet[i] & 0xf;
+                            petals[tile + 1] = rightPixel;
                             i++;
                         }
                     }

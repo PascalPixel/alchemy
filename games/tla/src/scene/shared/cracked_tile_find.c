@@ -1,6 +1,16 @@
 // Finds the room's cracked tiles: every metatile whose script is `kind` (whole)
 // or `kind + 1` (cracked), each given the next flag from `flags`; returns how
 // many.
+#include "field/field_engine.h"
+#include "field/map_grid.h"
+#include "field/metatile_target.h"
+#include "field/script_inline.h"
+#include "flags.h"
+#include "macros.h"
+#include "menu/menu.h"
+
+extern METATILE_TARGET CrackedTiles;
+
 Sint32
 scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z)
 {

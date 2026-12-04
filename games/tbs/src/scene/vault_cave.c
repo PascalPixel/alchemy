@@ -59,6 +59,8 @@
 #include "scene/actor_step.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "field/scene_tables.h"
 
 extern const Sint32      VaultCaveSplashScript[];
 extern SCENE_ENTRANCE    VaultCavePassageEntrances[];
@@ -1194,15 +1196,12 @@ Sint32 scInit(void)
 
 // The cave keeps its pushed-actor steps with its read-only data, though they
 // are not const: the pushes read the step again after each call.
-#define PUSHED_ACTOR_TABLES_READ_ONLY
-#include "shared/pushed_actor_direction_steps.c"
 // clang-format off
 
 const Sint32 VaultCaveSplashScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/scene_entrances_default.c"
 
 SCENE_ENTRANCE VaultCavePassageEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },

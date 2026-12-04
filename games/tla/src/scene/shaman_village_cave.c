@@ -901,8 +901,6 @@ void scShamanVillageCaveJumpForward(void)
     fdTryJumpForward();
 }
 
-#include "shared/scene_entrances_default.c"
-
 Uint32 SceneExits[] = {
     SCENE_EXITS(ShamanVillageCave),
     SCENE_EXIT_UNLESS(SHAMAN_VILLAGE_CAVE_WORLD_MAP_WEST,

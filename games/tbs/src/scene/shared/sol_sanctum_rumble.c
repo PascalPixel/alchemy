@@ -1,7 +1,15 @@
 // The initialization that two rooms of Sol Sanctum share, SceneIdSolSanctumMaze
 // and SceneIdSolSanctumCorridor.
 
+#include "field/actor.h"
+#include "field/field_engine.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/field_state.h"
+#include "field/screen_transition.h"
 #include "flags.h"
+#include "game/game.h"
+#include "sounds.h"
 
 // The scene opens in the window transition over 16 ticks; after the eruption
 // the ground rumbles and shakes, and the weather's sparkles start

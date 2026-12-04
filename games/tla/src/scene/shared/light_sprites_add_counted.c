@@ -1,4 +1,10 @@
 // scLightSpritesAdd with the count kept in a plain global.
+#include "field/field_engine.h"
+#include "field/script_inline.h"
+
+extern Sint16 LightSpriteCount;
+extern ACTOR *LightSpriteActors[16];
+
 void scLightSpritesAddCounted(Sint32 id, Sint32 frame)
 {
     ACTOR *actor = fdActorGet(id);

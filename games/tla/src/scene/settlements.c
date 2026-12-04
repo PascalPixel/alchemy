@@ -14,9 +14,10 @@
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
 
+#include "field/field.h"
+#include "field/field_effect.h"
+#include "field/field_sprite.h"
 #include "field/actor_script.h"
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
 #include "item_ids.h"
 #include "macros.h"
 #include "field/script_inline.h"
@@ -31,10 +32,6 @@
 // Declared here the old way, with no parameter list and an Sint32 result; the
 // routine takes the rope and its two posts and returns nothing.
 Sint32 fdRopeLash();
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
 
 // SW Atteka Islet's background palette whose water colours run down the falls.
 #define FALLS_PALETTE             3
@@ -226,7 +223,6 @@ typedef enum ATTEKA_ISLET_HOUSES_ACTOR_ID
     // "There's nothing to the west..."
     ACTOR_ISLANDER_ON_THE_WEST = ACTOR_FIRST_PLACED
 } ATTEKA_ISLET_HOUSES_ACTOR_ID;
-
 
 extern Sint16       SettlementsFallsObjects[];
 
@@ -1252,8 +1248,6 @@ void          scSettlementsSplashIntoRiver(Sint32 id)
 
 #include "../field/field_effect_advance_motion.c"
 
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 #undef SINK
 
 // Puffs a ring of dust out from the crate as it lands.
@@ -1330,7 +1324,6 @@ void          scSettlementsPushIntoFalls(void);
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The blocks Move pushes, ended by ACTOR_LIST_END: by the falls, a pillar and a crate; by the wall,
 // a crate.

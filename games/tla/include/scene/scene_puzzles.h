@@ -177,4 +177,16 @@ enum
 {
     THROUGH_CRACKED_TILE = 13
 };
+
+// A stake's look in stake.png, the kind its (actor, kind, flag) entry gives.
+typedef enum STAKE_KIND
+{
+    STAKE_WOOD,
+    STAKE_STONE,
+    STAKE_MOSSY_STONE
+} STAKE_KIND;
+
+void scActorsSetMetatilesOpen(const Uint16 *list);
+void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
+void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 #endif

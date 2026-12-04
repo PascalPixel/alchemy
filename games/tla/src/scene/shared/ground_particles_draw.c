@@ -3,6 +3,17 @@
 // Each plays its ticks of GroundParticleFrames, falling and then splashing on
 // the ground (held while FLAG_WEATHER_HELD is set), and falls again at a random
 // spot within a screen of that actor, or at the origin when there is none.
+#include "field/field_engine.h"
+#include "field/map_grid.h"
+#include "field/weather.h"
+#include "flags.h"
+#include "macros.h"
+#include "scene/dust.h"
+#include "scene/ground_effects.h"
+#include "system.h"
+
+extern Sint16 GroundParticleFrames[];
+
 void fdGroundParticlesDraw(void)
 {
     MAP_STATE             *view     = RamHeapSlots->mapGrid;

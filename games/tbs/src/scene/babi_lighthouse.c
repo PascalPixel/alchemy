@@ -48,6 +48,9 @@
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "scene/field_effect_spawn.h"
+#include "macros.h"
 
 extern SCENE_ENTRANCE    BabiLighthouseEntryEntrances[];
 extern SCENE_ENTRANCE    BabiLighthouseLuffEntrances[];
@@ -220,10 +223,7 @@ enum
 static void scBabiLighthouseCloseTruthDoor(void);
 static void scBabiLighthouseRedrawPillarMetatiles(void);
 
-#include "shared/pushed_actor.c"
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Talking to Luff, the Jupiter Djinni on the pillar in the ground floor's pit,
 // starts a battle with it.
@@ -1699,9 +1699,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/pushed_actor_tables.c"
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

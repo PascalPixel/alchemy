@@ -16,11 +16,11 @@
 // ending the storm is over: the clan thanks the party in the big north-west
 // house, the children play chase outside the igloo, and the families say
 // farewell at the south gate before the credits.
+#include "field/field.h"
+#include "field/field_effect.h"
 #include "graphics/palette_buffers.h"
 #include "field/actor_script.h"
 #include "macros.h"
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
 #include "field/script_inline.h"
 #include "scene/script_check_spheres_overlap.h"
 #include "field/field_engine.h"
@@ -259,12 +259,6 @@ typedef enum PROX_METATILE_BEHAVIOR
 #define ISAAC_ANIMATION_WAVE  40
 
 extern const Sint32 *FieldEffectDurationScripts[];
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 
 // Mold, just dug out of the snow pile at the head of the frozen river, joins
 // the party: "Felix found the Venus Djinni Mold!" It runs as soon as
@@ -2822,14 +2816,9 @@ UNUSED void scProxStartFallingRocks(void)
     scFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
-#include "shared/rock_end_falling.c"
-
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
-
-#include "shared/leader_walk_through_door_script.c"
 
 #include "shared/slide_on_ice_angles.c"
 

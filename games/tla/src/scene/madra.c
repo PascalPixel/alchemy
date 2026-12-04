@@ -1959,8 +1959,6 @@ UNUSED void scMadraTurnAndClimbDownLadder(void)
     scMadraClimbDownLadder();
 }
 
-#include "shared/scene_entrances_default.c"
-
 // clang-format off
 Uint32 SceneExits[] = {
     SCENE_EXITS(Madra),

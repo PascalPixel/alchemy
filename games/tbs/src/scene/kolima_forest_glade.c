@@ -26,6 +26,8 @@
 #include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
 #include "scene/kolima_palette.h"
+#include "scene/pushed_actor.h"
+#include "macros.h"
 
 extern SCENE_ENTRANCE KolimaForestGladeEntrances[];
 extern Uint32         KolimaForestGladeExits[];
@@ -45,7 +47,6 @@ typedef enum KOLIMA_FOREST_GLADE_ACTOR_ID
 // GLADE_CURSE_DIVISOR of themselves (scKolimaPaletteCurse).
 #define GLADE_CURSE_DIVISOR 11
 
-#include "shared/pushed_actor.c"
 
 // Where the party enters, from SceneIdKolimaForestEntrance and
 // SceneIdKolimaForestCliff.
@@ -115,10 +116,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/kolima_palette.c"
-#include "shared/floating_nut.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 SCENE_ENTRANCE KolimaForestGladeEntrances[] = {

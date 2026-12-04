@@ -51,6 +51,7 @@
 #include "scene/sparkle_warp.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern Sint32      SolSanctumElementalStarRoomAngleScript[];
 extern Sint32      ItemIconGrowScript[];
@@ -221,8 +222,6 @@ typedef enum SOL_SANCTUM_ELEMENTAL_STAR_ROOM_METATILE_BEHAVIOR
 
 struct ACTOR;
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Advances through the current dialogue's consecutive messages.
 static inline void scSolSanctumElementalStarRoomSkipMessages(Sint32 amount)
@@ -2517,9 +2516,7 @@ static void scSolSanctumElementalStarRoomAlexWarpsIn(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), SPRITE_FLAG_SHADOW);
 }
 
-#include "shared/sol_sanctum_elemental_star_lights.c"
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
@@ -2633,5 +2630,4 @@ CUE SolSanctumElementalStarRoomCues[] = {
 
 #include "shared/sol_sanctum_star_metatiles.c"
 
-#include "shared/sol_sanctum_elemental_star_light_tables.c"
 // clang-format on

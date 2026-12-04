@@ -4,7 +4,7 @@
 // Sets the metatile behavior of a width by height rectangle of metatiles, from
 // metatile (x, z), to value, on map grid layer 0 to 2, or (3 and up) in
 // MapGridMetatileBuffer.
-static Sint32 scMapGridFillCollisionRectangle(
+Sint32 scMapGridFillCollisionRectangle(
     Uint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value)
 {
     MAP_GRID_SCROLL_STATE *grid = MapGridState[0];

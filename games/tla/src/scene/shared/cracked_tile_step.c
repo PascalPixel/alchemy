@@ -1,6 +1,12 @@
 // Run each tick: when the leader steps onto a whole tile it cracks, and onto a
 // cracked one other than the one it cracked last, the leader falls through it;
 // 1 when it falls.
+#include "field/field_engine.h"
+#include "field/metatile_target.h"
+#include "field/script_inline.h"
+
+extern METATILE_TARGET CrackedTiles;
+
 Bool scCrackedTileStep(void)
 {
     ACTOR           *actor = fdActorGet(MainRoutineStateWork.leaderActorId);

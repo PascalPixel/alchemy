@@ -43,10 +43,6 @@
 #include "field/call.h"
 #include "scene/gaia_rock.h"
 #include "field/actor_script.h"
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
-#include "shared/scene_create_actor.c"
-#include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -3827,7 +3823,6 @@ void scGaiaRockInsideStartWallCues(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 Uint32 GaiaRockInsidePourScript[] = {
     SC_WAIT(230),

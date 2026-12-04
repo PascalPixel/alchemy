@@ -3,6 +3,12 @@
 // (scColossoRaisePrize) and holds a pose for two and a half seconds, both arms
 // raised, then turns south.
 
+#include "field/actor_script.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "scene/colosso_setup.h"
+#include "sprite_ids.h"
+
 // The opponent's, from scColossoUpdatePathOpponent.
 Sint32 ColossoOpponentFinishScript[] = {
     SC_ANIMATION(ANIM_WALK),

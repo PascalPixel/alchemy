@@ -16,12 +16,10 @@
 // pushes a half face into; it lands on the fourth floor, where Move pushes it
 // against the other half and sand pours into a slope. From the fifth floor a
 // way leads out onto the top of the ruins.
-#include "shared/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
 #include "field/script.h"
 #include "macros.h"
 
-#include "shared/actor_create_silhouette.c"
 #include "game/game.h"
 #include "field/field_engine.h"
 #include "scene/scene.h"
@@ -340,9 +338,6 @@ static inline Sint32 scAnkohlRuinsFlagCheck(Sint32 flag)
 {
     return slGameFlagGet(flag);
 }
-
-#include "shared/scene_create_imported_actor.c"
-#include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -2070,7 +2065,6 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The first sand room's metatile blocks, each with the sand level that covers it, ended by
 // SAND_ROWS_END.

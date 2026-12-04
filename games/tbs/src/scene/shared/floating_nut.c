@@ -1,4 +1,15 @@
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/script.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/game.h"
+#include "game/system_call.h"
+#include "item_ids.h"
+#include "window/window.h"
+#include "scene/floating_nut.h"
 #include "scene/orbit.h"
+#include "system.h"
 
 // Crossbone Isle, Kalay, Kolima Forest (SceneIdKolimaForestGlade), Lunpa,
 // McCoy's palace garden, Mogall Forest and Vale: a Nut floating where it lies,

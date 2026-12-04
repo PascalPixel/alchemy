@@ -2046,7 +2046,6 @@ static void scSolSanctumEruptionUpdateWiseOnePalette(void)
     scSolSanctumEruptionCycleActorPalette(fdActorGet(ACTOR_WISE_ONE));
 }
 
-#include "shared/sol_sanctum_elemental_star_lights.c"
 
 // Unused: an actor script nothing starts. It sends an actor up at 6 pixels a
 // tick, growing it by a 25th each tick of its loop, then sets it back to full
@@ -2155,5 +2154,4 @@ Sint32 EruptionShardScript[] = {
     SC_END,
 };
 
-#include "shared/sol_sanctum_elemental_star_light_tables.c"
 // clang-format on

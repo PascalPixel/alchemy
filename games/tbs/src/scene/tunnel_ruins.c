@@ -85,6 +85,9 @@
 #include "graphics/graphics.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "scene/field_effect_spawn.h"
+#include "field/map_grid.h"
 
 // The scene flags, which mean different things in each scene.
 
@@ -311,10 +314,7 @@ static void          scTunnelRuinsUpdateSecondPillarMetatiles(void);
 static void          scTunnelRuinsUpdateSmallPillarMetatiles(void);
 static void          scTunnelRuinsUpdateGreyPillarMetatiles(void);
 
-#include "shared/pushed_actor.c"
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Takes the shadow off the small Venus Lighthouse on the floor before the giant
 // statue, once TunnelRuinsSmallLighthouseScript has made it small.
@@ -2155,9 +2155,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/pushed_actor_tables.c"
 
-#include "shared/field_effect_duration_scripts.c"
 
 #include "shared/balance_heights.c"
 

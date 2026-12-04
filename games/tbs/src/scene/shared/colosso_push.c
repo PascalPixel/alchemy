@@ -2,11 +2,23 @@
 // the rocks, weights and pillars on a stage that Isaac pushes, and finding what
 // stands ahead of him.
 
+#include "field/actor.h"
+#include "field/field_engine.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/script.h"
+#include "field/sprite.h"
+#include "game/system_call.h"
+#include "scene/colosso_push.h"
+#include "scene/pushed_actor.h"
+#include "sounds.h"
+#include "system.h"
+
 // The leader pushes the actor standing in the next metatile ahead one metatile
 // on (a rock, a weight or a stone pillar on the stages), when nothing solid
 // stands beyond it or on top of it and the ground lets it move, with the
 // pushing pose and SE_PUSH_STEP.
-static void scColossoPushActorAhead(void)
+void scColossoPushActorAhead(void)
 {
     ACTOR    *leader;
     ACTOR    *pushed;

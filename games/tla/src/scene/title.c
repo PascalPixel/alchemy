@@ -345,8 +345,6 @@ static void scTitleLoadBackground(void)
         DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
 }
 
-#include "shared/scene_entrances_mapless.c"
-
 Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };

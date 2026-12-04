@@ -9,11 +9,9 @@
 // on them floats the party north across the gap to the shadow who keeps the
 // light. He challenges them, and the battle with the Dullahan begins; once he
 // is beaten, his light rises in his place.
-#include "shared/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
 #include "field/field_engine.h"
 
-#include "shared/actor_create_silhouette.c"
 #include "graphics/palette_buffers.h"
 
 // Set once the Dullahan, the shadow keeping the light, has been beaten; he is
@@ -54,9 +52,6 @@ void scAnemosInnerSanctumDullahanSetLightPicture(Uint16 picture);
 #include "game/game.h"
 #include "edition.h"
 #include "macros.h"
-
-#include "shared/scene_create_imported_actor.c"
-#include "../field/field_effect_move.c"
 
 // The hall's and the last room's actors (AnemosInnerSanctumDullahanPlacements).
 typedef enum ANEMOS_INNER_SANCTUM_DULLAHAN_ACTOR_ID

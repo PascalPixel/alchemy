@@ -1,4 +1,9 @@
+#include "field/actor.h"
+#include "field/facing.h"
+#include "field/scene_tables.h"
 #include "field/script_operands.h"
+#include "fixed_math.h"
+#include "system.h"
 
 // Altin Peak, Bilibin, Imil, Kolima, McCoy's palace and garden, Sol Sanctum's
 // Elemental Star room, and Vale's Kraden, Babi, home and rooms scenes: people
@@ -6,7 +11,7 @@
 
 // An actor script call: an actor with a facing target turns towards it, at most
 // a sixteenth of a turn a tick.
-static Sint32 scTurnTowardTarget(ACTOR *actor)
+Sint32 scTurnTowardTarget(ACTOR *actor)
 {
     Sint32 delta;
     Uint16 facing;

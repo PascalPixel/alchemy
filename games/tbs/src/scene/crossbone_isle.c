@@ -75,6 +75,9 @@
 #include "graphics/graphics.h"
 #include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
+#include "scene/pushed_actor.h"
+#include "scene/field_effect_spawn.h"
+#include "field/map_grid.h"
 
 extern Uint16         CrossboneIsleDoorOpens[];
 extern SCENE_ENTRANCE CrossboneIsleIsleEntrances[];
@@ -360,10 +363,7 @@ static void scCrossboneIsleOpenEastDoorAfterBattle(void);
 static void scCrossboneIsleRestoreIvy(void);
 static void scCrossboneIslePlaceLogs(void);
 
-#include "shared/pushed_actor.c"
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Unused: an empty function nothing refers to.
 UNUSED static void scCrossboneIsleUnusedNoOperation(void)
@@ -2857,7 +2857,6 @@ static void scCrossboneIsleRideLogIEast(void)
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
 
-#include "shared/floating_nut.c"
 
 #include "shared/pushed_actor_tables.c"
 // clang-format off

@@ -132,7 +132,6 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 // clang-format on
 
 #include "shared/actor_set_sprite_priority.c"

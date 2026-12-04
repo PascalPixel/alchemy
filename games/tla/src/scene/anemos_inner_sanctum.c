@@ -2213,9 +2213,6 @@ void scCrackedTileDropIn(void)
     fdScriptEnd();
 }
 
-#include "shared/cracked_tile_step.c"
-#include "shared/cracked_tile_place_landing.c"
-
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 

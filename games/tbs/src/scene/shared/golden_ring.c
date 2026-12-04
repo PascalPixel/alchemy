@@ -1,7 +1,16 @@
 // Vale and the World Map: the golden ring that rises around someone using
 // Psynergy.
 
+#include "field/actor.h"
+#include "field/field_effect.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
 #include "field/field_psynergy_state.h"
+#include "field/script.h"
+#include "field/sprite.h"
+#include "scene/golden_ring.h"
+#include "sprite_ids.h"
+#include "system.h"
 
 // Sets off a golden ring around the actor: its two halves
 // (field_effect_vertical.c), drawn from the Psynergy's cached tiles.

@@ -1,6 +1,9 @@
 // The tables of pushed_actor.c, which every scene with pushed things holds: the
 // metatile ahead for each of sixteen headings, and the six rectangles.
 
+#include "field/sprite.h"
+#include "scene/pushed_actor.h"
+
 #include "pushed_actor_direction_steps.c"
 
 // The large things that roll, by sprite: a rectangle's row in

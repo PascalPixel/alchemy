@@ -28,6 +28,7 @@
 #include "field/field_effect.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE LacquerRoomsBEntrances[];
 extern Uint32         LacquerRoomsBExits[];
@@ -90,8 +91,6 @@ enum
     ANIM_HSU_IN_BED = 6
 };
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -337,7 +336,6 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

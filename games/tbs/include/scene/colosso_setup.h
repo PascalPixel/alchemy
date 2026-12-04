@@ -8,6 +8,13 @@
 #include "fixed_math.h"
 #include "types.h"
 
+struct ACTOR;
+
+// Sets the race gauge's hold, which keeps the gauge on the screen.
+void   scColossoSetGaugeHold(Sint16 hold);
+// An actor script call: the warrior raises his prize at the finish.
+Sint32 scColossoRaisePrize(struct ACTOR *warrior);
+
 // PATH_RECORDER.mode: what the opponent's path does
 // (scColossoUpdatePathOpponent).
 typedef enum PATH_RECORDER_MODE

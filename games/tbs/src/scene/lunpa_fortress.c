@@ -91,6 +91,8 @@
 #include "scene/walk_into_leader.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "field/map_grid.h"
 
 extern Sint32         LunpaFortressRandomPick;
 extern SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[];
@@ -571,7 +573,6 @@ static void   scLunpaFortressRestoreUpperFloorDoors(void);
 static void   scLunpaFortressRestoreCaveDoors(void);
 static void   scLunpaFortressRestoreToadonpaDoors(void);
 
-#include "shared/pushed_actor.c"
 
 // Donpa has judged Dodonpa, so Hammet's cell no longer starts the trap.
 #define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP(0x01)
@@ -4303,8 +4304,6 @@ static void scLunpaFortressRestoreToadonpaDoors(void)
 
 // Lunpa Fortress keeps its pushed-actor tables with its read-only data, though
 // the shared declarations in field.h and pushed_actor.c are not const.
-#define PUSHED_ACTOR_TABLES_READ_ONLY
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 // A number below 7 drawn on every arrival: its low two bits pick which of the four challenges the

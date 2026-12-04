@@ -54,8 +54,22 @@ STATIC_ASSERT(offsetof(PUSHED_ACTOR_PROBE, pos.z) == 16);
 STATIC_ASSERT(sizeof(PUSHED_ACTOR_RECTANGLE) == 16);
 
 // The pixel step of each direction, X in the upper halfword and Z in the lower
-// (DIRECTION_STEP); each scene that pushes a large thing includes it
+// (DIRECTION_STEP); each scene that pushes a large thing links or includes it
 // (shared/pushed_actor_direction_steps.c).
-extern Sint32 PushedActorDirectionSteps[];
+extern Sint32                 PushedActorDirectionSteps[];
+extern Uint32                 PushedActorRectangleKinds[];
+extern PUSHED_ACTOR_RECTANGLE PushedActorRectangles[];
+
+ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin);
+void   scPushedActorAdvancePair(void);
+Sint32 scMapGridFillCollisionRectangle(Uint32 layer,
+                                       Sint32 x,
+                                       Sint32 z,
+                                       Uint32 width,
+                                       Uint32 height,
+                                       Sint32 value);
+Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe);
+void   scPushedActorRoll(PUSHED_ACTOR_PROBE probe);
+Sint32 scPushedActorBlockFootprint(Sint32 id);
 
 #endif

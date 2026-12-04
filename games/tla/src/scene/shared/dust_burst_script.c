@@ -5,6 +5,9 @@
 // An includer whose overlay places the script after its pictures defines
 // DUST_SCRIPT_SECTION as LATE_DATA first.
 
+#include "field/actor_script.h"
+#include "types.h"
+
 #ifndef DUST_SCRIPT_SECTION
 #    define DUST_SCRIPT_SECTION
 #endif

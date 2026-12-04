@@ -39,6 +39,7 @@
 #include "field/script.h"
 #include "graphics/graphics.h"
 #include "scene/goma_cave.h"
+#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE GomaCaveStreamEntrances[];
 extern SCENE_ENTRANCE GomaCaveBridgeEntrances[];
@@ -68,8 +69,6 @@ enum
 
 static void scLeapStump(Sint32 stumpId);
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -163,7 +162,6 @@ Sint32 scInit(void)
 #define STUMP_FLOOR_HEIGHT 0
 #include "shared/stump_leap.c"
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

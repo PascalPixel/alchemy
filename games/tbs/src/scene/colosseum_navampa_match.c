@@ -152,7 +152,6 @@ typedef enum COLOSSEUM_NAVAMPA_MATCH_SPARE_METATILE
 Sint32 ColosseumNavampaMatchSleepTick BSS_DATA ALIGNED(16);
 // Unused: twelve bytes after the sleep tick that nothing reads.
 Uint8 ColosseumNavampaMatchUnusedAfterSleepTick[12] BSS_DATA;
-#include "shared/colosso_state.c"
 #include "shared/colosso_tour.c"
 
 Sint32                scInit(void);
@@ -192,7 +191,6 @@ UNUSED static void scColossoShowMatchResult(Sint32 result);
 static void        scColossoNoOperation(void);
 static void        scColossoWaitForOpponentToFinish(void);
 static Sint32      scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
-static void        scColossoPushActorAhead(void);
 
 // The third finals match's actors, numbered in the order of
 // ColosseumNavampaMatchActorPlacements from ACTOR_FIRST_PLACED.
@@ -2157,10 +2155,6 @@ static void scColosseumNavampaMatchTalkToLogRollingAttendant(Sint32 attendant)
 
 #include "shared/colosso_path_opponent.c"
 #include "shared/colosso_setup.c"
-#include "shared/colosso_map_state.c"
-#include "shared/actor_find_at_position.c"
-
-#include "shared/colosso_push.c"
 
 // The chest holding a Smoke Bomb has been opened.
 #define FLAG_COLOSSEUM_NAVAMPA_MATCH_SMOKE_BOMB_CHEST_OPENED                   \
@@ -2223,8 +2217,6 @@ const Sint32 ColosseumNavampaMatchSidewalkLogScript[] = {
     SC_WAIT(10),
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
-
-#include "shared/colosso_lettering_tables.c"
 
 char HexDigits[20] = "0123456789ABCDEF";
 
@@ -2584,4 +2576,3 @@ Sint16 ColossoLetteringSlot = -1;
 
 Sint16 ColossoPointerSlot = -1;
 
-#include "shared/colosso_finish_scripts.c"

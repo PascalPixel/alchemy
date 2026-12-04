@@ -575,8 +575,6 @@ void scGarohRoomsWakeAtInn(void)
     fdScriptEnd();
 }
 
-#include "shared/scene_entrances_default.c"
-
 Uint32 SceneExits[] = {
     SCENE_EXITS(GarohRoomsHouses),
     SCENE_EXIT_UNLESS(GAROH_ROOMS_HOUSES_GAROH_SOUTH,

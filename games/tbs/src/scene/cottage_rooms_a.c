@@ -65,6 +65,7 @@
 #include "field/field_blend.h"
 #include "scene/sleep_z.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 extern Sint32         CottageRoomsAFaceTargetScript[];
 extern Sint32         CottageRoomsAFatherPacingScript[];
@@ -205,7 +206,6 @@ enum
 static void scCottageRoomsAGaretComesHome(void);
 static void scCottageRoomsASpawnSleepZ(void);
 
-#include "shared/actor_facing.c"
 
 // Moves and grows a Z drifting up from Garet's sleeping grandfather.
 static Sint32 scCottageRoomsAAdvanceSleepZ(ACTOR *actor)

@@ -85,6 +85,9 @@
 #include "scene/walk_into_leader.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
+#include "macros.h"
 
 extern Sint32         MercuryLighthouseRippleScript[];
 extern Sint32         GlintTwinkleScript[];
@@ -399,9 +402,6 @@ enum
 #    define MERCURY_LIGHTHOUSE_OFFSET_FIXED(value) toFIXED(value)
 #endif
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
-#include "shared/pushed_actor.c"
 
 // Talking to Sleet, the Mercury Djinni in the small room that the third
 // waterfall from the west of the first room of six waterfalls leads to, starts
@@ -3484,7 +3484,7 @@ static void scMercuryLighthouseMiaCastsPlyOnEntrance(void)
 #include "shared/mercury_lighthouse_lights.c"
 
 // Spreads one blue ripple (SPRITE_RIPPLE) from an actor, for 30 ticks.
-static void scMercuryLighthouseSpawnRipple(ACTOR *src)
+void scMercuryLighthouseSpawnRipple(ACTOR *src)
 {
     ACTOR *effect;
     SPR   *sprite;
@@ -3511,11 +3511,8 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-#include "shared/mercury_lighthouse_column.c"
 
-#include "shared/field_effect_duration_scripts.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 Sint32 MercuryLighthouseRippleScript[] = {

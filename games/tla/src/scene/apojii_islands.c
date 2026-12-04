@@ -278,11 +278,6 @@ enum
     ACTOR_BRAMBLE_SEED = FIELD_TREASURE_ACTOR
 };
 
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
-#include "shared/scene_create_actor.c"
-#include "../field/field_effect_move.c"
-
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
@@ -1223,11 +1218,7 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base,
 
 extern Sint16 GroundParticleFrames[];
 
-#include "shared/ground_particles_draw.c"
-#include "shared/ground_particles_start.c"
-#include "shared/ground_particles_set_anchor.c"
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // A splash's script: it shows for 20 ticks, then is released.
 Uint32 WadingSplashScript[] = {

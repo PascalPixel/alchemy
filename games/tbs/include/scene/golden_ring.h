@@ -8,6 +8,10 @@
 
 struct ACTOR;
 
+// The rising ring halves' update callbacks (shared/field_effect_vertical.c).
+void scFieldEffectRiseRingBackHalf(struct ACTOR *actor);
+void scFieldEffectRiseRingFrontHalf(struct ACTOR *actor);
+
 // Attaches two rising particles to the actor.
 void scSpawnGoldenRing(struct ACTOR *parent);
 

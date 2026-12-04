@@ -69,11 +69,6 @@ void               scCavernsInitAngara(void);
 // Jumps the leader across to the position given when nothing is in the way.
 Bool               scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos);
 
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
-#include "shared/scene_create_imported_actor.c"
-#include "../field/field_effect_move.c"
-
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
@@ -797,7 +792,6 @@ void scCavernsOpenAngaraDoor(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The spiral blocks of Angara Cavern's chamber, by actor id, ended by -1.
 Sint16 AngaraCavernBlocks[] = {

@@ -4,6 +4,13 @@
 // is two arcs of SPRITE_GOLDEN_RINGS, its back half under the caster and its
 // front half, the same arc upside down, in front.
 
+#include "field/actor.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "fixed_math.h"
+#include "scene/golden_ring.h"
+#include "system.h"
+
 // How long a ring lives, in ticks, swelling and shrinking over half a sine
 // wave.
 #define RING_RISE_TICKS 32
@@ -11,7 +18,7 @@
 // An update function for the ring's back half: it rises a pixel a tick over the
 // watched actor, 8 pixels south of it at full size and up to 13 while small,
 // and is released after RING_RISE_TICKS.
-static void scFieldEffectRiseRingBackHalf(ACTOR *actor)
+void scFieldEffectRiseRingBackHalf(ACTOR *actor)
 {
     ACTOR *anchor;
     Sint32 tick;
@@ -38,7 +45,7 @@ static void scFieldEffectRiseRingBackHalf(ACTOR *actor)
 // An update function for the ring's front half, the back half's arc upside
 // down: it rises with the back half, 16 pixels south of the watched actor at
 // full size and as little as 11 while small.
-static void scFieldEffectRiseRingFrontHalf(ACTOR *actor)
+void scFieldEffectRiseRingFrontHalf(ACTOR *actor)
 {
     ACTOR *anchor;
     Sint32 tick;

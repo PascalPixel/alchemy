@@ -35,6 +35,7 @@
 #include "scene/pushed_actor.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 extern Sint32         BilibinFaceLeaderScript[];
 extern SCENE_ENTRANCE BilibinEntrancesOther[];
@@ -178,7 +179,6 @@ typedef struct BILIBIN_RIPPLE_TIMER
 
 BILIBIN_RIPPLE_TIMER BilibinRippleTimer;
 
-#include "shared/actor_facing.c"
 
 // The party has looked once at the tree at Bilibin's entrance, so a second look
 // says it looks like a living person.

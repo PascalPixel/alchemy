@@ -36,6 +36,7 @@
 #include "graphics/graphics.h"
 #include "scene/goma_cave.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE GomaCaveEntranceEntrances[];
 extern Uint32         GomaCaveEntranceExits[];
@@ -73,8 +74,6 @@ static void scGomaCaveEntranceWhirlwindOnStumpIvy(void);
 static void scLeapStump(Sint32 stumpId);
 static void scGomaCaveEntranceGiveShamansRod(void);
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Shows the next message over the speaker, then pauses.
 static void scGomaCaveEntranceSayThenWait(Sint32 actorId, Sint32 ticks)
@@ -638,7 +637,6 @@ retry:
     }
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

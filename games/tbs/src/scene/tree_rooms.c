@@ -64,6 +64,7 @@
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern Sint16 TreeRoomsMapPatches[];
 
@@ -185,9 +186,7 @@ static FIELD_POS SparkOrigin ALIGNED(8);
 static Sint32                SparkTick;
 static Sint16               *LastLeaf;
 
-#include "shared/field_effect_create.c"
 
-#include "shared/field_effect_spawn.c"
 
 // Each leaf's flag is set once the leaf is torn, so that landing on it again
 // breaks it. Four start torn: scInit sets their flags.
@@ -1347,7 +1346,6 @@ static void scTreeRoomsLandFromFall(void)
     fdScriptEnd();
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 // The leaves torn again after a battle. Each row is the leaf's flag, whether it
 // is redrawn (0 for the four the map draws torn), the torn picture's metatile

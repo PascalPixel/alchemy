@@ -1,5 +1,11 @@
 // The leader drops in from above through a cracked tile, lands with a burst of
 // dust and a shake.
+#include "field/field_effect.h"
+#include "field/field_engine.h"
+#include "field/metatile_target.h"
+#include "field/script_inline.h"
+#include "sounds.h"
+
 void scCrackedTileDropIn(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

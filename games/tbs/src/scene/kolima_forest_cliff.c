@@ -22,6 +22,10 @@
 #include "field/speaker.h"
 #include "graphics/graphics.h"
 #include "scene/kolima_palette.h"
+#include "scene/pushed_actor.h"
+#include "field/map_grid.h"
+#include "game/system_call.h"
+#include "macros.h"
 
 extern SCENE_ENTRANCE KolimaForestCliffEntrances[];
 extern Uint32         KolimaForestCliffExits[];
@@ -36,7 +40,6 @@ enum
     ACTOR_RIVER_LOG = ACTOR_FIRST_LOG + 2
 };
 
-#include "shared/pushed_actor.c"
 
 // The river log has tipped into the river and floats there as ground the party
 // can cross.
@@ -139,9 +142,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/kolima_palette.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 SCENE_ENTRANCE KolimaForestCliffEntrances[] = {

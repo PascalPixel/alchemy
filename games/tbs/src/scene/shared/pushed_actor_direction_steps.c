@@ -2,6 +2,8 @@
 // metatile (16 pixels) along x or z, which every scene with pushed things
 // holds.
 
+#include "scene/pushed_actor.h"
+
 // An includer that keeps the pushed-actor tables with its read-only data
 // defines PUSHED_ACTOR_TABLES_READ_ONLY first.
 #ifdef PUSHED_ACTOR_TABLES_READ_ONLY

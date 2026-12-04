@@ -73,6 +73,7 @@
 #include "scene/sparkle_warp.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 // The metatile behaviors the aerie's cues answer.
 typedef enum MERCURY_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
@@ -173,9 +174,7 @@ static void scMercuryLighthouseAerieLowerLift(void);
 static void scMercuryLighthouseAerieRaiseLift(void);
 static void scMercuryLighthouseAerieFlickerBeacon(void);
 
-#include "shared/field_effect_create.c"
 
-#include "shared/field_effect_spawn.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -2097,7 +2096,6 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     sprite->image.priority = beacon->sprite->image.priority;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
@@ -2227,4 +2225,3 @@ CUE MercuryLighthouseAerieCues[] = {
 // The floating platform the leader has landed on, 0 when none.
 Sint32 MercuryLighthouseAerieLandedPlatform = 0;
 
-#include "shared/beacon_spark_script.c"

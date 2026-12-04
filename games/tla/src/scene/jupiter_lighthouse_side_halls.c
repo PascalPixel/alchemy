@@ -396,26 +396,12 @@ void scActorStopAtPushTarget(ACTOR *actor);
 
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
-#include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_channel_pieces.c"
-#include "shared/light_sprites_init_path_glows.c"
-#include "shared/light_sprites_init_energy_block_glow.c"
-#include "shared/light_sprites_add.c"
 
-// Sets the priority the lit actors' sprites are drawn at.
-void scLightSpritesSetPriority(Sint32 value)
-{
-    LightSpritePriority = value;
-}
-
-#include "shared/actor_set_sprite_priority.c"
 // clang-format off
 #include "shared/push_kinds.c"
 
 #include "shared/push_leader_steps.c"
 // clang-format on
-
-#include "../field/field_effect_move.c"
 
 #undef FLAG_COLUMN_OFF_LEDGE
 #undef FLAG_LEFT_PILLAR_IN_GAP
@@ -425,37 +411,13 @@ void                 scCrackedTileUpdate(void);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
-#include "shared/cracked_tile_mask.c"
-#include "shared/cracked_tile_find.c"
-#include "shared/leader_center_in_metatile.c"
-#include "shared/cracked_tile_crack.c"
-#include "shared/cracked_tile_fall.c"
-#include "../field/field_effect_advance_motion.c"
-
-#undef METATILE_PUSH_SLOT_ENTRY
-
-
-#include "shared/cracked_tile_drop_in.c"
-
 void scCrackedTileCrack();
-#include "shared/cracked_tile_step.c"
-#include "shared/cracked_tile_place_landing.c"
 
 extern Uint32           FieldEffectShortScript[];
 extern Uint32           FieldEffectMediumScript[];
 extern Uint32           FieldEffectLongScript[];
 
 // clang-format off
-#define FIELD_EFFECT_DURATION_SCRIPT_SECTION LATE_DATA
-#include "shared/field_effect_duration_scripts.c"
-
-#define SCENE_ENTRANCES_SECTION LATE_DATA
-#include "shared/scene_entrances_default.c"
 
 LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS(JupiterLighthouseSideHalls),

@@ -83,7 +83,7 @@ static void scColossoSparkleAroundPrize(ACTOR *prize)
 // Called from a warrior's finish script once he stands at his prize: the prize
 // (the actor id in his prizeActorId) rises to 36 pixels above him with the
 // treasure jingle, and the cleared prizeActorId lets scColossoTakePrize go on.
-static Sint32 scColossoRaisePrize(ACTOR *warrior)
+Sint32 scColossoRaisePrize(ACTOR *warrior)
 {
     ACTOR *prize = fdActorGet(warrior->prizeActorId);
 

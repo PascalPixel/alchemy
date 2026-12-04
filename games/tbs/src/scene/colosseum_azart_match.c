@@ -92,7 +92,6 @@ typedef enum COLOSSEUM_AZART_MATCH_STAGE
     STAGE_LUMBER_WATER_CROSSING = 4
 } COLOSSEUM_AZART_MATCH_STAGE;
 
-#include "shared/colosso_state.c"
 #include "shared/colosso_tour.c"
 
 Sint32                scInit(void);
@@ -122,7 +121,6 @@ static void   scColossoShowMatchResult(Sint32 result);
 static void   scColossoNoOperation(void);
 static void   scColossoWaitForOpponentToFinish(void);
 static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
-static void   scColossoPushActorAhead(void);
 
 // The first finals match's actors, numbering its actor placements from
 // ACTOR_FIRST_PLACED, named by the guide's and attendants' explanations.
@@ -1378,12 +1376,7 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
 
 #include "shared/colosso_path_opponent.c"
 #include "shared/colosso_setup.c"
-#include "shared/colosso_map_state.c"
-#include "shared/actor_find_at_position.c"
 
-#include "shared/colosso_push.c"
-
-#include "shared/colosso_lettering_tables.c"
 // clang-format off
 
 char HexDigits[20] = "0123456789ABCDEF";
@@ -1561,4 +1554,3 @@ Sint16 ColossoLetteringSlot = -1;
 // The VRAM cache entry holding the marker's tiles, -1 when none is loaded.
 Sint16 ColossoPointerSlot = -1;
 
-#include "shared/colosso_finish_scripts.c"

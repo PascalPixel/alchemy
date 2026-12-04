@@ -5,16 +5,21 @@
 // takes a 16.16 position, and the macro of the same name without FX whole
 // pixels.
 
+#include "field/actor.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "scene/field_effect_spawn.h"
+#include "system.h"
+
 // Sets the actor's sprite priority (0 in front of the backgrounds, 3 behind).
-UNUSED static void scSetActorSpritePriority(ACTOR *actor, Sint32 priority)
+void scSetActorSpritePriority(ACTOR *actor, Sint32 priority)
 {
     actor->sprite->image.priority = priority;
 }
 
 // The black, translucent mask, its sprite's shape drawn in front of the
 // backgrounds (sprite priority 0) and never a target.
-UNUSED static void *
-scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
+void *scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
     ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
@@ -31,14 +36,9 @@ scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
     return NULL;
 }
 
-// scPlaceTranslucentBlackActorFX at a point in whole pixels:
-// `scPlaceTranslucentBlackActor(464, 0, 290, PIT_MASK)`.
-#define scPlaceTranslucentBlackActor(x, y, z, type)                            \
-    scPlaceTranslucentBlackActorFX(toFIXED(x), toFIXED(y), toFIXED(z), type)
-
 // The invisible actor, at sprite priority 1, sorted under the other actors and
 // never a target.
-UNUSED static void *scPlaceHiddenActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
+void *scPlaceHiddenActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
     ACTOR *actor = scFieldActorCreate(type, x, y, z);
 
@@ -56,8 +56,3 @@ UNUSED static void *scPlaceHiddenActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
     }
     return NULL;
 }
-
-// scPlaceHiddenActorFX at a point in whole pixels: `scPlaceHiddenActor(128, 0,
-// 420, SPRITE_CRATE)`.
-#define scPlaceHiddenActor(x, y, z, type)                                      \
-    scPlaceHiddenActorFX(toFIXED(x), toFIXED(y), toFIXED(z), type)

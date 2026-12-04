@@ -190,6 +190,17 @@ void                fdEffectAdvanceMotion(union FIELD_OBJECT *object);
 
 void scEffectAdvanceMotionAtLeaderPriority(union FIELD_OBJECT *object);
 void fdEffectUpdateMotionScaleAndSpin(FIELD_OBJECT *object);
+void          scFieldEffectSpawn(Sint32                x,
+                                 Sint32                y,
+                                 Sint32                z,
+                                 Sint32                velocityX,
+                                 Sint32                velocityY,
+                                 Sint32                velocityZ,
+                                 Uint32                flags,
+                                 const EFFECT_OPTIONS *options);
+extern Uint32 FieldEffectShortScript[];
+extern Uint32 FieldEffectMediumScript[];
+extern Uint32 FieldEffectLongScript[];
 void fdEffectSpawnResident(Sint32                x,
                            Sint32                y,
                            Sint32                z,

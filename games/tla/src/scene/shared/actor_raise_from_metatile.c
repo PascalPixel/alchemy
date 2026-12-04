@@ -1,6 +1,10 @@
 // Lifts an actor 32 pixels over its ground as a platform others may stand on,
 // and raises the map metatile under it 48 pixels, a gap the leader jumps across
 // onto it.
+#include "field/field_engine.h"
+#include "field/map_grid.h"
+#include "field/script_inline.h"
+
 void scActorRaiseFromMetatile(Sint32 id)
 {
     ACTOR *actor;

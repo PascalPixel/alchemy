@@ -45,21 +45,51 @@
 #define OVERLAY_DISCARD *(.ARM.attributes) *(.comment) *(.note*)
 #endif
 
-#define OVERLAY_TEXT_BODY(object) \
-    */games/tbs/src/scene/entry.o(.text) \
-    */games/tbs/src/object.o(.text) \
-    */imports.o(.text) \
-    LIBGCC_TEXT \
-    */games/tbs/src/object.o(.rodata) \
-    LIBGCC_RODATA
+#define TEXT(part)   */games/tbs/src/part.o(.text)
+#define RODATA(part) */games/tbs/src/part.o(.rodata)
+#define DATA(part)   */games/tbs/src/part.o(.data)
+#define BSS(part)    */games/tbs/src/part.o(.bss COMMON)
 
-#define OVERLAY_LAYOUT(object, body, bss_sections) \
+#define FIELD_EFFECT_TEXT \
+    TEXT(scene/shared/field_effect_create) \
+    TEXT(scene/shared/field_effect_spawn)
+
+#define FIELD_EFFECT_DATA \
+    DATA(scene/shared/field_effect_duration_scripts)
+
+#define PUSHED_ACTOR_TEXT \
+    TEXT(scene/shared/pushed_actor)
+
+#define PUSHED_ACTOR_DATA \
+    DATA(scene/shared/pushed_actor_tables)
+
+#define GOLDEN_RING_TEXT \
+    TEXT(scene/shared/field_effect_vertical) \
+    TEXT(scene/shared/golden_ring)
+
+#define COLOSSO_TAIL_TEXT \
+    TEXT(scene/shared/colosso_map_state) \
+    TEXT(scene/shared/actor_find_at_position) \
+    TEXT(scene/shared/colosso_push)
+
+#define OVERLAY_LAYOUT_EX(object, pre_text, post_text, pre_rodata, post_rodata, pre_data, post_data, bss_sections) \
 SECTIONS \
 { \
     .text OVERLAY_BASE : \
     { \
-        OVERLAY_TEXT_BODY(object) \
-        body \
+        */games/tbs/src/scene/entry.o(.text) \
+        pre_text \
+        */games/tbs/src/object.o(.text) \
+        post_text \
+        */imports.o(.text) \
+        LIBGCC_TEXT \
+        pre_rodata \
+        */games/tbs/src/object.o(.rodata) \
+        post_rodata \
+        LIBGCC_RODATA \
+        pre_data \
+        */games/tbs/src/object.o(.data) \
+        post_data \
         OVERLAY_MODERN_EXTRA \
     } \
     .bss : \
@@ -75,19 +105,20 @@ ASSERT(ADDR(.bss) + SIZEOF(.bss) <= MapGridMetatileBuffer, "Overlay .bss exceeds
 
 /* A scene: src/scene/NAME.c, its globals in its own .bss. */
 #define SCENE(name) \
-    OVERLAY_LAYOUT(scene/name, \
-        */games/tbs/src/scene/name.o(.data), \
+    OVERLAY_LAYOUT_EX(scene/name, , , , , , , \
+        */games/tbs/src/scene/name.o(.bss COMMON))
+/* A scene with shared objects placed before or after its own sections. */
+#define OVERLAY_SCENE(name, pre_text, post_text, pre_rodata, pre_data, post_data) \
+    OVERLAY_LAYOUT_EX(scene/name, pre_text, post_text, pre_rodata, , pre_data, post_data, \
         */games/tbs/src/scene/name.o(.bss COMMON))
 /* A scene with a part in an object of its own, linked after its code. */
 #define SCENE_AND(name, part) \
-    OVERLAY_LAYOUT(scene/name, \
-        */games/tbs/src/part.o(.rodata) \
-        */games/tbs/src/scene/name.o(.data), \
+    OVERLAY_LAYOUT_EX(scene/name, , , , , \
+        */games/tbs/src/part.o(.rodata), , \
         */games/tbs/src/scene/name.o(.bss COMMON))
 /* A debug room: src/debug/NAME.c. */
 #define DEBUG_ROOM(name) \
-    OVERLAY_LAYOUT(debug/name, \
-        */games/tbs/src/debug/name.o(.data), \
+    OVERLAY_LAYOUT_EX(debug/name, , , , , , , \
         */games/tbs/src/debug/name.o(.bss COMMON))
 
 #if defined(OVERLAY_Title)
@@ -95,19 +126,19 @@ SCENE(title)
 #elif defined(OVERLAY_FileScreen)
 SCENE_AND(file_screen, scene/file_screen_keyboard.list)
 #elif defined(OVERLAY_WorldMap)
-SCENE_AND(world_map, graphics/world_map/lighthouse_transition.list)
+OVERLAY_SCENE(world_map, , GOLDEN_RING_TEXT, , RODATA(graphics/world_map/lighthouse_transition.list), )
 #elif defined(OVERLAY_ValePrologue)
 SCENE(vale_prologue)
 #elif defined(OVERLAY_Vale)
-SCENE(vale)
+OVERLAY_SCENE(vale, PUSHED_ACTOR_TEXT, GOLDEN_RING_TEXT, , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_ValePlaza)
-SCENE(vale_plaza)
+OVERLAY_SCENE(vale_plaza, TEXT(scene/shared/actor_facing), , , , )
 #elif defined(OVERLAY_ValeKradensCottage)
-SCENE(vale_kradens_cottage)
+OVERLAY_SCENE(vale_kradens_cottage, TEXT(scene/shared/actor_facing), , , , )
 #elif defined(OVERLAY_CottageRoomsA)
-SCENE(cottage_rooms_a)
+OVERLAY_SCENE(cottage_rooms_a, TEXT(scene/shared/actor_facing), , , , )
 #elif defined(OVERLAY_CottageRoomsB)
-SCENE(cottage_rooms_b)
+OVERLAY_SCENE(cottage_rooms_b, TEXT(scene/shared/actor_facing), , , , )
 #elif defined(OVERLAY_Sanctum)
 SCENE(sanctum)
 #elif defined(OVERLAY_ValeEruption)
@@ -119,79 +150,79 @@ SCENE_AND(sol_sanctum_statue, graphics/sol_sanctum_statue/rows.list)
 #elif defined(OVERLAY_SolSanctumPsynergyStone)
 SCENE(sol_sanctum_psynergy_stone)
 #elif defined(OVERLAY_SolSanctumMaze)
-SCENE(sol_sanctum_maze)
+OVERLAY_SCENE(sol_sanctum_maze, , TEXT(scene/shared/sol_sanctum_rumble), , , )
 #elif defined(OVERLAY_SolSanctumCorridor)
-SCENE(sol_sanctum_corridor)
+OVERLAY_SCENE(sol_sanctum_corridor, , TEXT(scene/shared/sol_sanctum_rumble), , , )
 #elif defined(OVERLAY_SolSanctumEntrance)
-SCENE(sol_sanctum_entrance)
+OVERLAY_SCENE(sol_sanctum_entrance, , , , , DATA(scene/shared/pushed_actor_direction_steps))
 #elif defined(OVERLAY_SolSanctumElementalStarRoom)
-SCENE(sol_sanctum_elemental_star_room)
+OVERLAY_SCENE(sol_sanctum_elemental_star_room, FIELD_EFFECT_TEXT, TEXT(scene/shared/sol_sanctum_elemental_star_lights), , FIELD_EFFECT_DATA, DATA(scene/shared/sol_sanctum_elemental_star_light_tables))
 #elif defined(OVERLAY_SolSanctumEruption)
-SCENE(sol_sanctum_eruption)
+OVERLAY_SCENE(sol_sanctum_eruption, , TEXT(scene/shared/sol_sanctum_elemental_star_lights), , , DATA(scene/shared/sol_sanctum_elemental_star_light_tables))
 #elif defined(OVERLAY_Vault)
-SCENE(vault)
+OVERLAY_SCENE(vault, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_LogRoomsA)
 SCENE(log_rooms_a)
 #elif defined(OVERLAY_StoneRooms)
 SCENE(stone_rooms)
 #elif defined(OVERLAY_VaultRevisit)
-SCENE(vault_revisit)
+OVERLAY_SCENE(vault_revisit, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_LogRoomsB)
 SCENE(log_rooms_b)
 #elif defined(OVERLAY_GomaCaveEntrance)
-SCENE(goma_cave_entrance)
+OVERLAY_SCENE(goma_cave_entrance, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_GomaCavePond)
 SCENE(goma_cave_pond)
 #elif defined(OVERLAY_GomaCavePillar)
-SCENE(goma_cave_pillar)
+OVERLAY_SCENE(goma_cave_pillar, PUSHED_ACTOR_TEXT, , , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_GomaCaveStream)
-SCENE(goma_cave_stream)
+OVERLAY_SCENE(goma_cave_stream, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_Bilibin)
-SCENE(bilibin)
+OVERLAY_SCENE(bilibin, TEXT(scene/shared/actor_facing), , , , )
 #elif defined(OVERLAY_CottageRoomsC)
 SCENE(cottage_rooms_c)
 #elif defined(OVERLAY_McCoyPalace)
-SCENE(mccoy_palace)
+OVERLAY_SCENE(mccoy_palace, TEXT(scene/shared/actor_facing), , , , )
 #elif defined(OVERLAY_McCoyPalaceGrounds)
-SCENE(mccoy_palace_grounds)
+OVERLAY_SCENE(mccoy_palace_grounds, TEXT(scene/shared/actor_facing), TEXT(scene/shared/floating_nut), , , )
 #elif defined(OVERLAY_Kolima)
 SCENE(kolima)
 #elif defined(OVERLAY_LogRoomsC)
 SCENE(log_rooms_c)
 #elif defined(OVERLAY_KolimaForestEntrance)
-SCENE(kolima_forest_entrance)
+OVERLAY_SCENE(kolima_forest_entrance, PUSHED_ACTOR_TEXT, , , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_KolimaForestGlade)
-SCENE(kolima_forest_glade)
+OVERLAY_SCENE(kolima_forest_glade, PUSHED_ACTOR_TEXT, TEXT(scene/shared/kolima_palette) TEXT(scene/shared/floating_nut), , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_KolimaForestCliff)
-SCENE(kolima_forest_cliff)
+OVERLAY_SCENE(kolima_forest_cliff, PUSHED_ACTOR_TEXT, TEXT(scene/shared/kolima_palette), , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_KolimaForestFloodgate)
-SCENE(kolima_forest_floodgate)
+OVERLAY_SCENE(kolima_forest_floodgate, , TEXT(scene/shared/kolima_palette), , , )
 #elif defined(OVERLAY_KolimaForestTree)
-SCENE(kolima_forest_tree)
+OVERLAY_SCENE(kolima_forest_tree, , TEXT(scene/shared/kolima_palette), , , )
 #elif defined(OVERLAY_TreeRooms)
-SCENE(tree_rooms)
+OVERLAY_SCENE(tree_rooms, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_TretTreeBranch)
 SCENE(tret_tree_branch)
 #elif defined(OVERLAY_BilibinCave)
-SCENE(bilibin_cave)
+OVERLAY_SCENE(bilibin_cave, , , , , DATA(scene/shared/pushed_actor_direction_steps))
 #elif defined(OVERLAY_Imil)
 SCENE(imil)
 #elif defined(OVERLAY_ImilFuchinFalls)
 SCENE(imil_fuchin_falls)
 #elif defined(OVERLAY_MercuryLighthouseEntrance)
-SCENE(mercury_lighthouse_entrance)
+OVERLAY_SCENE(mercury_lighthouse_entrance, FIELD_EFFECT_TEXT PUSHED_ACTOR_TEXT, TEXT(scene/shared/mercury_lighthouse_column), , FIELD_EFFECT_DATA PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_MercuryLighthouse)
-SCENE(mercury_lighthouse)
+OVERLAY_SCENE(mercury_lighthouse, FIELD_EFFECT_TEXT PUSHED_ACTOR_TEXT, TEXT(scene/shared/mercury_lighthouse_column), , FIELD_EFFECT_DATA PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_MercuryLighthouseAerie)
-SCENE(mercury_lighthouse_aerie)
+OVERLAY_SCENE(mercury_lighthouse_aerie, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, DATA(scene/shared/beacon_spark_script))
 #elif defined(OVERLAY_FuchinTemple)
-SCENE(fuchin_temple)
+OVERLAY_SCENE(fuchin_temple, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_MogallForest)
-SCENE(mogall_forest)
+OVERLAY_SCENE(mogall_forest, PUSHED_ACTOR_TEXT FIELD_EFFECT_TEXT, TEXT(scene/shared/floating_nut), , PUSHED_ACTOR_DATA FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_Xian)
-SCENE(xian)
+OVERLAY_SCENE(xian, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_LacquerRoomsB)
-SCENE(lacquer_rooms_b)
+OVERLAY_SCENE(lacquer_rooms_b, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_AlpineCrossingLamaTemple)
 SCENE(alpine_crossing_lama_temple)
 #elif defined(OVERLAY_Altin)
@@ -199,19 +230,19 @@ SCENE(altin)
 #elif defined(OVERLAY_AltinPeak)
 SCENE(altin_peak)
 #elif defined(OVERLAY_LamakanDesert)
-SCENE_AND(lamakan_desert, graphics/lamakan_desert/heat_gauge.list)
+OVERLAY_SCENE(lamakan_desert, , , FIELD_EFFECT_DATA, RODATA(graphics/lamakan_desert/heat_gauge.list), )
 #elif defined(OVERLAY_ValeCave)
-SCENE(vale_cave)
+OVERLAY_SCENE(vale_cave, FIELD_EFFECT_TEXT PUSHED_ACTOR_TEXT, , , FIELD_EFFECT_DATA PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_VaultCave)
-SCENE(vault_cave)
+OVERLAY_SCENE(vault_cave, , , DATA(scene/shared/pushed_actor_direction_steps), DATA(scene/shared/scene_entrances_default), )
 #elif defined(OVERLAY_Kalay)
-SCENE(kalay)
+OVERLAY_SCENE(kalay, , TEXT(scene/shared/floating_nut), , DATA(scene/shared/pushed_actor_direction_steps), )
 #elif defined(OVERLAY_StuccoRoomsA)
 SCENE(stucco_rooms_a)
 #elif defined(OVERLAY_HammetPalace)
 SCENE(hammet_palace)
 #elif defined(OVERLAY_Lunpa)
-SCENE(lunpa)
+OVERLAY_SCENE(lunpa, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_RockRooms)
 SCENE(rock_rooms)
 #elif defined(OVERLAY_WestLunpaCave)
@@ -225,11 +256,11 @@ SCENE(tolbi_ship_mast)
 #elif defined(OVERLAY_ShipRooms)
 SCENE(ship_rooms)
 #elif defined(OVERLAY_CrossboneIsle)
-SCENE(crossbone_isle)
+OVERLAY_SCENE(crossbone_isle, PUSHED_ACTOR_TEXT FIELD_EFFECT_TEXT, TEXT(scene/shared/floating_nut), , , )
 #elif defined(OVERLAY_CrossboneIsleSteppingStones)
 SCENE(crossbone_isle_stepping_stones)
 #elif defined(OVERLAY_CrossboneIsleKeys)
-SCENE(crossbone_isle_keys)
+OVERLAY_SCENE(crossbone_isle_keys, , , , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_Tolbi)
 SCENE(tolbi)
 #elif defined(OVERLAY_StuccoRoomsB)
@@ -241,19 +272,19 @@ SCENE(babi_palace)
 #elif defined(OVERLAY_ColosseumEntrance)
 SCENE(colosseum_entrance)
 #elif defined(OVERLAY_ColosseumAzartMatch)
-SCENE_AND(colosseum_azart_match, graphics/colosso/gauge.list)
+OVERLAY_LAYOUT_EX(scene/colosseum_azart_match, , COLOSSO_TAIL_TEXT, RODATA(scene/shared/colosso_lettering_tables), , RODATA(graphics/colosso/gauge.list), DATA(scene/shared/colosso_finish_scripts), BSS(scene/shared/colosso_state) BSS(scene/colosseum_azart_match))
 #elif defined(OVERLAY_ColosseumSatrageMatch)
-SCENE_AND(colosseum_satrage_match, graphics/colosso/gauge.list)
+OVERLAY_LAYOUT_EX(scene/colosseum_satrage_match, , COLOSSO_TAIL_TEXT, , RODATA(scene/shared/colosso_lettering_tables), RODATA(graphics/colosso/gauge.list), DATA(scene/shared/colosso_finish_scripts), BSS(scene/shared/colosso_state) BSS(scene/colosseum_satrage_match))
 #elif defined(OVERLAY_ColosseumNavampaMatch)
-SCENE_AND(colosseum_navampa_match, graphics/colosso/gauge.list)
+OVERLAY_LAYOUT_EX(scene/colosseum_navampa_match, , COLOSSO_TAIL_TEXT, , RODATA(scene/shared/colosso_lettering_tables), RODATA(graphics/colosso/gauge.list), DATA(scene/shared/colosso_finish_scripts), BSS(scene/colosseum_navampa_match) BSS(scene/shared/colosso_state))
 #elif defined(OVERLAY_AltmillerCave)
-SCENE(altmiller_cave)
+OVERLAY_SCENE(altmiller_cave, PUSHED_ACTOR_TEXT, , , PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_GondowanCave)
-SCENE(gondowan_cave)
+OVERLAY_SCENE(gondowan_cave, FIELD_EFFECT_TEXT PUSHED_ACTOR_TEXT, , , FIELD_EFFECT_DATA PUSHED_ACTOR_DATA, )
 #elif defined(OVERLAY_LunpaFortress)
-SCENE(lunpa_fortress)
+OVERLAY_SCENE(lunpa_fortress, PUSHED_ACTOR_TEXT, , PUSHED_ACTOR_DATA, , )
 #elif defined(OVERLAY_SuhallaDesert)
-SCENE(suhalla_desert)
+OVERLAY_SCENE(suhalla_desert, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_Suhalla)
 SCENE(suhalla)
 #elif defined(OVERLAY_TimberRoomsA)
@@ -261,17 +292,17 @@ SCENE(timber_rooms_a)
 #elif defined(OVERLAY_SuhallaGate)
 SCENE(suhalla_gate)
 #elif defined(OVERLAY_TunnelRuins)
-SCENE(tunnel_ruins)
+OVERLAY_SCENE(tunnel_ruins, PUSHED_ACTOR_TEXT FIELD_EFFECT_TEXT, , , PUSHED_ACTOR_DATA FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_BabiLighthouse)
-SCENE(babi_lighthouse)
+OVERLAY_SCENE(babi_lighthouse, PUSHED_ACTOR_TEXT FIELD_EFFECT_TEXT, , , PUSHED_ACTOR_DATA FIELD_EFFECT_DATA, )
 #elif defined(OVERLAY_Lalivero)
 SCENE(lalivero)
 #elif defined(OVERLAY_TimberRoomsBc)
 SCENE(timber_rooms_bc)
 #elif defined(OVERLAY_VenusLighthouse)
-SCENE(venus_lighthouse)
+OVERLAY_SCENE(venus_lighthouse, , , , FIELD_EFFECT_DATA DATA(scene/shared/pushed_actor_direction_steps), )
 #elif defined(OVERLAY_VenusLighthouseAerie)
-SCENE(venus_lighthouse_aerie)
+OVERLAY_SCENE(venus_lighthouse_aerie, FIELD_EFFECT_TEXT, , , FIELD_EFFECT_DATA, DATA(scene/shared/beacon_spark_script))
 #elif defined(OVERLAY_LemurianShip)
 SCENE(lemurian_ship)
 #elif defined(OVERLAY_BattleArena)

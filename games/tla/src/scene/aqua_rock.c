@@ -6,12 +6,10 @@
 // steps, Move drops two rocks into the stream, and Douse on its Water Stone
 // opens the way inside (aqua_rock_inside.c).
 
-#include "shared/actor_set_sprite_priority.c"
 #include "field/field_engine.h"
 #include "field/actor_script.h"
 #include "scene/dust.h"
 
-#include "shared/actor_create_silhouette.c"
 #include "graphics/palette_buffers.h"
 
 // The bubbles a stream carries along at once.
@@ -774,7 +772,6 @@ void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
     fdScriptWait(15);
     fdScriptEnd();
 }
-
 
 // Move on a pillar. The pillar by the top's red moai keeps its metatile in the
 // area's flags, and stopped before one of them stops that moai's stream; the
@@ -1820,11 +1817,7 @@ void scAquaRockSetBubbleAnchor(Sint32 id)
     }
 }
 
-#include "shared/ground_particles_draw.c"
-#include "shared/ground_particles_start.c"
-#include "shared/ground_particles_set_anchor.c"
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // A fish's script: it swims to random spots, resting between.
 Sint32 AquaRockFishScript[] = {

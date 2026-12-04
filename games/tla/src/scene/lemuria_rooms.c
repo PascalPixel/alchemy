@@ -1587,8 +1587,6 @@ void scLemuriaRoomsMeetLunpa(void)
     fdScriptEnd();
 }
 
-#include "shared/scene_entrances_default.c"
-
 // The tower's ways between floors: the top of the stairs in the room below, and
 // the ladder down through the floor of the room above.
 SCENE_REGION SceneRegions[] = {

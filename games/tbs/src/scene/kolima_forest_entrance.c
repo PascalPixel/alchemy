@@ -37,6 +37,9 @@
 #include "scene/kolima.h"
 #include "scene/kolima_curse_dust.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "field/map_grid.h"
+#include "game/system_call.h"
 
 extern Sint32         KolimaForestEntranceGaretAction[];
 extern Sint32         KolimaForestEntranceIvanAction[];
@@ -79,7 +82,6 @@ static void scKolimaForestEntranceFaceActorAndWait(Sint32 actorId,
 static void scKolimaForestEntranceSpawnCurseSparkle(void);
 static void scKolimaForestEntranceFlickerPsynergyFields(void);
 
-#include "shared/pushed_actor.c"
 
 // The river log has tipped into the river and floats there as ground the party
 // can cross.
@@ -1345,7 +1347,6 @@ static void scKolimaForestEntranceFlickerPsynergyFields(void)
     }
 }
 
-#include "shared/pushed_actor_tables.c"
 
 // Garet, Ivan and Mia walk to their places beside the leader.
 Sint32 KolimaForestEntranceGaretAction[] = {

@@ -19,8 +19,6 @@
 #include "graphics/palette_buffers.h"
 #include "field/field_effect.h"
 #include "field/actor_script.h"
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
 #include "macros.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
@@ -53,9 +51,6 @@ static inline Sint32 scSeaOfTimeCos(Sint32 angle)
 {
     return slCos(angle);
 }
-
-#include "shared/scene_create_imported_actor.c"
-#include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -1657,7 +1652,6 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The steps round each trunk the ship must sail before the waves start.
 Uint8 SeaOfTimeLapsNeeded[] = {

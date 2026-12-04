@@ -61,4 +61,18 @@ static inline Sint32 fdMetatileTargetMetatileOf(FIXED pos, Sint16 bit)
     return FIELD_METATILE(pos) | bit;
 }
 
+void   scCrackedTileUpdate(void);
+Sint32 scCrackedTileFind(
+    Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z);
+void scLeaderCenterInMetatile(void);
+void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scCrackedTileDropIn(void);
+#if FIX_FUNCTION_SIGNATURES
+Bool scCrackedTileStep(void);
+#else
+Bool scCrackedTileStep();
+#endif
+void scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
+
 #endif

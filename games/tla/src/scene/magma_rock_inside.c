@@ -17,8 +17,6 @@
 
 #include "graphics/palette_buffers.h"
 #include "scene/falling_rocks.h"
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
 #include "item_ids.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
@@ -3444,14 +3442,9 @@ void scMagmaRockInsideStartFallingRocks(void)
     scFieldSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
-#include "shared/rock_end_falling.c"
-
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
-
-#include "shared/push_leader_steps.c"
 
 #include "shared/magma_rock_ember_scripts.c"
 

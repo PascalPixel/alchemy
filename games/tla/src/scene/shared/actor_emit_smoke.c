@@ -2,6 +2,9 @@
 // rises from within 4 pixels of it, 13 to 32 pixels up, at half a pixel to 0.9
 // a tick. The energy block smokes so once lightning has struck it
 // (scJupiterLighthouseFlashSky).
+#include "field/field_effect.h"
+#include "field/field_engine.h"
+
 Sint32 scActorEmitSmoke(ACTOR *actor)
 {
     EFFECT_OPTIONS puff;

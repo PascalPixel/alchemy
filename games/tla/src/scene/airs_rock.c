@@ -197,11 +197,6 @@ typedef enum AIRS_ROCK_SUMMIT_ENTRANCE
     ENTRANCE_OPEN_THE_TOP = 99
 } AIRS_ROCK_SUMMIT_ENTRANCE;
 
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
-#include "shared/scene_create_actor.c"
-#include "../field/field_effect_move.c"
-
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
@@ -2288,7 +2283,6 @@ Sint32 scPrepareMap(void)
 #undef EFFECT_SPRITE_PRIORITY
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The five pillars on the cliff's ledges that Move pushes, ended by -1.
 Sint16 AirsRockCliffPillars[] = {

@@ -63,6 +63,7 @@
 #include "scene/catch_nut.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE LunpaEntrances[];
 extern SCENE_ENTRANCE LunpaFortressGatesEntrances[];
@@ -257,8 +258,6 @@ enum
     PALETTE_EFFECT             = 15
 };
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Frost has frozen the hidden puddle into an ice pillar to stand on.
 #define FLAG_LUNPA_PUDDLE_FROZEN                      FLAG_SCENE_TEMP(0x00)
@@ -277,7 +276,6 @@ enum
 // The guards have caught the party and are marching it down the steps.
 #define FLAG_LUNPA_FORTRESS_GATES_GUARDS_CAUGHT_PARTY FLAG_SCENE_TEMP(0x44)
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

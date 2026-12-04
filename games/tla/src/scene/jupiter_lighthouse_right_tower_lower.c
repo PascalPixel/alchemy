@@ -27,7 +27,7 @@
 #include "scene/lighthouse_palettes.h"
 
 void          fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
-void          scLightSpritesSetPriority(Uint16 value);
+void          scLightSpritesSetPriority(Sint32 value);
 
 extern Sint16 JupiterLighthouseWestPathMetatiles[][2];
 
@@ -1041,30 +1041,12 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_set_arrival_flags.c"
-
-#include "shared/palette_cycle_set_pauses_in_scripts.c"
-
 extern Sint32      PaletteCycleTick;
-
-// Restarts the palette cycle at the given tick.
-static inline void scPaletteCycleSetTick(Sint32 value)
-{
-    PaletteCycleTick = value;
-}
-
-#include "shared/palette_cycle_step.c"
-#include "shared/jupiter_lighthouse_load_palettes.c"
-#include "shared/actor_raise_from_metatile.c"
-#include "shared/whirlwind_carry_leader.c"
-#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-
-#include "shared/whirlwind_update.c"
 
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
@@ -1090,45 +1072,10 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke.c"
-#include "shared/jupiter_lighthouse_place_raised_actors.c"
-#include "shared/actors_set_metatiles_open.c"
-#include "shared/pound_sink_target.c"
-#include "shared/actor_set_metatile_open.c"
-#include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_channel_pieces.c"
-#include "shared/light_sprites_init_path_glows.c"
-#include "shared/light_sprites_init_energy_block_glow.c"
-#include "shared/light_sprites_add_counted.c"
-
-// Sets the priority the lit actors' sprites are drawn at.
-void scLightSpritesSetPriority(Uint16 value)
-{
-    LightSpritePriority = value;
-}
-
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
-
 extern const Sint32 *FieldEffectDurationScripts[];
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
-#include "shared/cracked_tile_mask.c"
-#include "shared/cracked_tile_find.c"
-#include "shared/leader_center_in_metatile.c"
-#include "shared/cracked_tile_crack.c"
 
 struct METATILE_TARGET_ENTRY;
 
-#include "shared/cracked_tile_fall.c"
-#include "../field/field_effect_advance_motion.c"
-
-#undef METATILE_PUSH_SLOT_ENTRY
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
                         Sint32                z,
@@ -1137,12 +1084,6 @@ void scFieldEffectSpawn(Sint32                x,
                         Sint32                velocityZ,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
-
-#include "shared/cracked_tile_drop_in.c"
-
-
-#include "shared/cracked_tile_step.c"
-#include "shared/cracked_tile_place_landing.c"
 
 // The metatiles of the west hall's path, ending at an x of -1.
 // clang-format off
@@ -1153,8 +1094,6 @@ Sint16 JupiterLighthouseWestPathMetatiles[][2] = {
 // clang-format on
 
 // clang-format off
-#define FIELD_EFFECT_DURATION_SCRIPT_SECTION LATE_DATA
-#include "shared/field_effect_duration_scripts.c"
 
 // The two stakes Pound sinks: each stake, its kind and the flag set once it is sunk, ended by -1.
 LATE_DATA Sint16 JupiterLighthouseRightTowerLowerPoundTargets[] = {

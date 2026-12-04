@@ -72,6 +72,7 @@
 #include "graphics/graphics.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern Sint32         FuchinTempleJumpingStudentScript[];
 extern Uint16         FuchinTempleTempleDoorOpens[];
@@ -223,8 +224,6 @@ static void scFuchinTempleFinishMindReadDemonstration(void);
 static void scFuchinTempleSpawnNyunpasParticles(void);
 static void scFuchinTempleAnimateRevealLesson(void);
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // The Psynergy Stone outside the temple has been taken. It refills once the
 // party enters another area.
@@ -3024,7 +3023,6 @@ static void scFuchinTempleAnimateRevealLesson(void)
     fdActorSetSpriteColorById(ACTOR_IVAN, SPRITE_COLOR_NORMAL);
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

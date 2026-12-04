@@ -4042,7 +4042,6 @@ extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The blocks Move pushes in each room (fdActorPlaceBlocks), ended by -1: the hall's statue.
 Sint16 AirsRockInsideHallPillars[] = {

@@ -7,10 +7,18 @@
 // and start its script. A file that also defines EFFECT_SPRITE_PRIORITY creates
 // the actor as a script does (scFieldActorCreate) and gives the sprite the
 // requested priority itself before scSetActorSpritePriority.
+#include "field/field.h"
 #include "field/field_functions.h"
 #include "field/field_engine_functions.h"
 #include "field/field_effect.h"
 #include "sprite_ids.h"
+
+#ifndef EFFECT_SET_MODE
+#    define EFFECT_SET_MODE fdActorSelectAnimation
+#endif
+#ifndef EFFECT_SET_SCRIPT
+#    define EFFECT_SET_SCRIPT fdActorStartScript
+#endif
 
 extern ACTOR        *EFFECT_CREATE(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
 extern const Sint32 *EFFECT_SCRIPTS[];

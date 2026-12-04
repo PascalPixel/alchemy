@@ -24,11 +24,6 @@
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
-#include "shared/scene_create_actor.c"
-#include "../field/field_effect_move.c"
-
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #define EFFECT_SPRITE_PRIORITY
@@ -784,7 +779,6 @@ void scTreasureIsleJumpForward(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 Uint32 TreasureIsleRockSpray[] = {
     SC_ANIMATION(2),

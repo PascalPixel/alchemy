@@ -924,33 +924,8 @@ void scJupiterLighthouseEndSparkRing(void)
 #include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
-// Unused: sets the priority the lit actors' sprites are drawn at.
-UNUSED void scLightSpritesSetPriority(Sint32 value)
-{
-    LightSpritePriority = value;
-}
-
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
-
 extern const Sint32 *FieldEffectDurationScripts[];
 
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
-
-#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
-#include "shared/cracked_tile_mask.c"
-#include "shared/cracked_tile_find.c"
-#include "shared/leader_center_in_metatile.c"
-#include "shared/cracked_tile_crack.c"
-#include "shared/cracked_tile_fall.c"
-#include "../field/field_effect_advance_motion.c"
-
-#undef METATILE_PUSH_SLOT_ENTRY
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
                         Sint32                z,
@@ -960,17 +935,10 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/cracked_tile_drop_in.c"
-
-
-#include "shared/cracked_tile_step.c"
-#include "shared/cracked_tile_place_landing.c"
-
 void          scJupiterLighthouseLiftPushedBlock(void);
 void          scJupiterLighthouseActivateTheLighthouse(void);
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The beam of light widens over 32 ticks.
 Uint32 JupiterLighthouseBringInScript[] = {

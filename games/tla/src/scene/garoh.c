@@ -21,16 +21,13 @@
 // This unit declares its own form of fdRopeLash, below.
 #define OWN_fdRopeLash
 
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
+#include "field/field.h"
+#include "field/field_effect.h"
 
 // fdRopeLash as this scene's callers see it, with no parameter list and a
 // Sint32 result; the definition takes the rope and its two posts and returns
 // nothing.
 Sint32 fdRopeLash();
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
 #include "macros.h"
 
 void scGarohSinkPillar(Sint32 id, ACTOR *actor);
@@ -1262,8 +1259,6 @@ void scGarohCrossUpperTwilightLine(void)
 
 #include "../field/field_effect_advance_motion.c"
 
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 #undef DEFINE_GAROH_LOAD_PALETTE
 #undef DEFINE_GAROH_SINK_PILLAR_ON_METATILE
 void scFieldEffectSpawn(Sint32                x,
@@ -3390,7 +3385,6 @@ void          scGarohRevealCavePassage(void);
 extern Uint32 FieldEffectMediumScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The four pillars Move pushes, ended by -1.
 Sint16 GarohPillars[] = {

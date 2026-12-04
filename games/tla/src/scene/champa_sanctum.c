@@ -62,8 +62,6 @@ Sint32 scPrepareMap(void)
 
 #include "text/msg_ids.h"
 
-#include "shared/scene_entrances_default.c"
-
 Uint32 SceneExits[] = {
     SCENE_EXITS(ChampaSanctum),
     SCENE_EXIT_UNLESS(

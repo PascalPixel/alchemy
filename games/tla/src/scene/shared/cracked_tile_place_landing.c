@@ -2,6 +2,13 @@
 // the metatile the two flag bytes saved, counted from metatile (x, z), clears
 // them, centres the view on him and drops him in with the screen transition
 // effect.
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/metatile_target.h"
+#include "field/script_inline.h"
+
+extern METATILE_TARGET CrackedTiles;
+
 void scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect)
 {
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

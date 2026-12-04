@@ -1087,9 +1087,6 @@ Sint32 scPrepareMap(void)
 void        scYampiDesertCaveMeetGuardianOfFire(void);
 
 // clang-format off
-#include "shared/push_kinds.c"
-
-#include "shared/push_leader_steps.c"
 
 // The ripple's path, a column and a row in half metatiles (8 pixels) for each
 // RIPPLE_STEPS_PER_POINT steps: it shows at four places in turn, and between them lies at the

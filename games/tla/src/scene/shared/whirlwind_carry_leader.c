@@ -1,6 +1,13 @@
 // A whirlwind blown out of a wall catches Felix: he spins inside it, lifted a
 // little, as it carries him along, and when it dies away he drops to the ground
 // beside where it stopped with a thud, and the camera follows him again.
+#include "field/field_effect.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "sounds.h"
+
 void fdWhirlwindCarryLeader(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;

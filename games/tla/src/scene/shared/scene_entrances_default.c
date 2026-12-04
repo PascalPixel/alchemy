@@ -5,6 +5,8 @@
 // An includer whose overlay places the table after its pictures defines
 // SCENE_ENTRANCES_SECTION as LATE_DATA first.
 
+#include "field/scene_tables.h"
+
 #ifndef SCENE_ENTRANCES_SECTION
 #    define SCENE_ENTRANCES_SECTION
 #endif

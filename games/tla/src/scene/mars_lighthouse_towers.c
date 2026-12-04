@@ -1884,7 +1884,6 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #include "shared/cracked_tile_drop_in.c"
 
-
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 
@@ -2245,9 +2244,6 @@ Sint32 MarsLighthouseTowersFireballDrop[] = {
 
 #include "shared/slide_on_ice_angles.c"
 
-#include "shared/push_kinds.c"
-
-#include "shared/push_leader_steps.c"
 // clang-format on
 
 // The stones fill the gaps in every edition but the Japanese; in the Japanese

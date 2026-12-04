@@ -236,7 +236,12 @@ void scJupiterLighthouseRaiseUpperWhirlwind(Sint32 id)
 void scJupiterLighthouseStepOnLowerCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
-        && scCrackedTileStep(metatileBehavior) != 0)
+#if FIX_FUNCTION_SIGNATURES
+        && scCrackedTileStep() != 0
+#else
+        && scCrackedTileStep(metatileBehavior) != 0
+#endif
+    )
         scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
@@ -263,7 +268,11 @@ void scJupiterLighthouseStepOnUpperCrackedTile(Sint32 metatileBehavior)
         if (x == 8 && z == 39)
             scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId,
                                           3);
+#if FIX_FUNCTION_SIGNATURES
+        if (scCrackedTileStep() != 0)
+#else
         if (scCrackedTileStep(metatileBehavior) != 0)
+#endif
             scFieldScriptSetExitRequest(THROUGH_UPPER_CRACKED_TILE);
     }
 }
@@ -387,33 +396,15 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_set_arrival_flags.c"
-
-
 extern Sint32 PaletteCyclePausesInScripts;
 
-#include "shared/palette_cycle_set_pauses_in_scripts.c"
-
 extern Sint32      PaletteCycleTick;
-
-// Restarts the palette cycle at the given tick.
-static inline void scPaletteCycleSetTick(Sint32 value)
-{
-    PaletteCycleTick = value;
-}
-
-#include "shared/palette_cycle_step.c"
-#include "shared/jupiter_lighthouse_load_palettes.c"
-#include "shared/actor_raise_from_metatile.c"
-#include "shared/whirlwind_carry_leader.c"
-#include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
 
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -424,29 +415,9 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke.c"
-#include "shared/jupiter_lighthouse_place_raised_actors.c"
-#include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_channel_pieces.c"
-#include "shared/light_sprites_init_path_glows.c"
-#include "shared/light_sprites_init_energy_block_glow.c"
-#include "shared/light_sprites_add.c"
-
-// Sets the priority the lit actors' sprites are drawn at.
-void scLightSpritesSetPriority(Sint32 value)
-{
-    LightSpritePriority = value;
-}
-
-#include "shared/actor_set_sprite_priority.c"
-
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
-
-#include "shared/scene_entrances_default.c"
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(JupiterLighthouseRightTowerUpper),
@@ -601,30 +572,9 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-#include "../field/field_effect_move.c"
-
 extern const Sint32 *FieldEffectDurationScripts[];
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
-#include "shared/cracked_tile_mask.c"
-#include "shared/cracked_tile_find.c"
-#include "shared/leader_center_in_metatile.c"
-#include "shared/cracked_tile_crack.c"
-#include "shared/cracked_tile_fall.c"
-#include "../field/field_effect_advance_motion.c"
-
-#undef METATILE_PUSH_SLOT_ENTRY
 
 void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 
-#include "shared/cracked_tile_drop_in.c"
-
-
-#include "shared/cracked_tile_step.c"
-#include "shared/cracked_tile_place_landing.c"

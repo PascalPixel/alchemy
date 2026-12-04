@@ -8,6 +8,7 @@
 #include "types.h"
 #include "window/window_sprite.h"
 
+struct ACTOR;
 struct GEYSER_WORK;
 
 // How long such a particle lives before it starts again: a slow swell and the
@@ -222,4 +223,35 @@ typedef struct VENT_WORK
 // as the vents' accessors (scVentSetBlowing, scVentSetGust) read it.
 #define VENT_AT(state, index)                                                  \
     ((VENT_WORK *)((Uint8 *)(state) + (index) * sizeof(VENT_ENTRY)))
+
+void          scPaletteCycleSetPausesInScripts(Sint32 value);
+void          scJupiterLighthouseLoadPalettes(Sint32 mode);
+void          scActorRaiseFromMetatile(Sint32 id);
+void          fdWhirlwindCarryLeader(void);
+void          scWhirlwindCarryLeaderLower(void);
+Sint32        scPosFlatDistance(FIXED *a, FIXED *b);
+void          scWhirlwindUpdate(struct ACTOR *self);
+struct ACTOR *scWhirlwindSpawn(struct ACTOR *src);
+Sint32        scActorEmitSmoke(struct ACTOR *actor);
+Sint32        scActorEmitSmokeUnused(struct ACTOR *actor);
+void          scJupiterLighthousePlaceRaisedActors(void);
+void          scLightSpritesDraw(void);
+void          scLightSpritesInitChannelPieces(void);
+void          scLightSpritesInitPathGlows(void);
+void          scLightSpritesInitEnergyBlockGlow(void);
+#if FIX_FUNCTION_SIGNATURES
+void scLightSpritesAdd(Sint32 id, Sint32 frame);
+#endif
+void scLightSpritesAddCounted(Sint32 id, Sint32 frame);
+void scLightSpritesSetPriority(Sint32 value);
+struct ACTOR *
+scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type);
+struct ACTOR *scCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind);
+struct ACTOR *scCreateImportedActor(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
+void          scRockEndFalling(void);
+void          fdGroundParticlesDraw(void);
+void          scGroundParticlesSetAnchor(Sint32 id);
+Sint32        scVentAdvanceCounter(Sint32 limit);
+void          scVentSetGust(Sint32 index, Sint32 value);
+void          scVentSetId(Sint32 i, Sint32 id);
 #endif

@@ -2246,7 +2246,6 @@ void scLemurianShipSetUpEngineRoom(void)
 }
 
 // clang-format off
-#include "shared/leader_walk_through_door_script.c"
 
 // A beaten jelly melting away: it sinks flat over a second and is put away.
 Sint32 LemurianShipJellyMelts[] = {

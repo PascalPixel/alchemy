@@ -1,7 +1,22 @@
 // The Jupiter Lighthouse rooms' palettes, which most of them keep a copy of.
 
+#include "field/script_inline.h"
+#include "flags.h"
+#include "graphics/palette_cycles.h"
 #include "scene/palette_cycle_places.h"
 #include "scene/lighthouse_palettes.h"
+#include "system.h"
+
+extern Sint32      PaletteCycleTick;
+extern Sint32      PaletteCyclePausesInScripts;
+extern Uint16      PaletteCycleColors[16];
+extern Uint16      PaletteCycleUnlitPalette[2];
+extern Uint16      PaletteCycleUnlitColors[14];
+
+static inline void scJupiterLighthouseSetPaletteCycleTick(Sint32 value)
+{
+    PaletteCycleTick = value;
+}
 
 // The BG palette after the cycle's, which holds its colours as they are while
 // the lighthouse is unlit.
@@ -26,7 +41,7 @@ void scJupiterLighthouseLoadPalettes(Sint32 mode)
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_ACTIVATED)
         || mode == LIGHTHOUSE_PALETTES_LIT)
     {
-        scPaletteCycleSetTick(0);
+        scJupiterLighthouseSetPaletteCycleTick(0);
         slSetEvent(fdPaletteCycleStep, EVENT_PASS_TICK);
     }
     else

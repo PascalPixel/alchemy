@@ -2,7 +2,15 @@
 // forest's colours turned redder and darker, and both sets of colours kept for
 // the script where the curse lifts.
 
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/screen_transition.h"
+#include "field/script.h"
+#include "field/speaker.h"
+#include "graphics/palette_buffers.h"
+#include "scene/kolima_palette.h"
 #include "system.h"
+#include "system/video.h"
 
 // Background colour `color` of palette `palette`, counted from colour 0.
 #define BG_COLOR_INDEX(palette, color) ((palette) * PALETTE_COLORS + (color))

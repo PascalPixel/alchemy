@@ -1,3 +1,15 @@
+#include "field/field_engine.h"
+#include "field/field_sprite.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
+
+extern Sint16    LightSpriteTile;
+extern Sint16    LightSpriteCount;
+extern ACTOR    *LightSpriteActors[16];
+extern LIGHT_OAM LightSpriteOams[16];
+extern Sint16    LightSpritesLarge;
+extern Sint16    LightSpritePriority;
+
 // The glow sprites: 16 pixels square, or 32 by 64 with LightSpritesLarge, in
 // 256 colours, each frame of the glow 8 tiles on from the last. Both stand on
 // their actor, LIGHT_LEFT pixels to its left.

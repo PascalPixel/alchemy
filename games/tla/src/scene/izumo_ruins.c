@@ -414,11 +414,6 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
-#include "shared/dust_scatter_script.c"
-
-#include "shared/dust_burst_script.c"
-
-#include "shared/field_effect_duration_scripts.c"
 
 // The stone pillars Move can push in each scene, ended by -1.
 Sint16 IzumoRuinsUpperPillars[] = {

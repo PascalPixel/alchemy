@@ -1292,7 +1292,6 @@ void scMarsLighthouseEntranceSlideFromEdge(void)
     scMarsLighthouseEntranceRideFireballIfHit();
 }
 
-
 // Felix drops through a cracked tile of the cracked ice room: startled, he
 // raises his arms and sinks out of sight, and lands in the room below. The
 // metatile he fell through is kept, so the landing room can place him under it;
@@ -2235,10 +2234,6 @@ void fdTeleportPlayWhirl(void);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 #include "shared/teleport_shimmer.c"
-
-#include "shared/actors_set_metatiles_open.c"
-#include "shared/pound_sink_target.c"
-#include "shared/actor_set_metatile_open.c"
 
 // clang-format off
 // The flame chamber's two moving dragon heads, each sliding along the north wall and pausing at

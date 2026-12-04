@@ -1,4 +1,12 @@
+#include "ability_ids.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
 #include "scene/palette_cycle_places.h"
+#include "system.h"
+
+extern Sint32 PaletteCycleTick;
+extern Sint32 PaletteCyclePausesInScripts;
+extern Uint16 PaletteCycleColors[16];
 
 // Steps the palette cycle, unless a script, Reveal, the pause menu or any field
 // Psynergy but Hover holds the field.

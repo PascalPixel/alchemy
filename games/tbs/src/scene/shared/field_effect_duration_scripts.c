@@ -9,6 +9,9 @@
 // An includer whose scripts are read-only defines
 // FIELD_EFFECT_DURATION_SCRIPTS_READ_ONLY first.
 
+#include "field/actor_script.h"
+#include "scene/field_effect_spawn.h"
+
 #ifdef FIELD_EFFECT_DURATION_SCRIPTS_READ_ONLY
 #    define FIELD_EFFECT_DURATION_SCRIPT_QUALIFIER const
 #else

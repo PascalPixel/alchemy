@@ -5,6 +5,7 @@
 // (shared/colosso_guide.c): Isaac fading in on the stage to show the way
 // across, and the blinking pointer that glides over the screen.
 
+#include "fixed_math.h"
 #include "types.h"
 
 // UB: the scenes call these before their definitions with no prototype, as

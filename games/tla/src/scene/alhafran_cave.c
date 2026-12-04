@@ -940,8 +940,6 @@ void scAlhafranCaveCycleKeyColors(void)
 }
 
 #include "shared/pillar_place.c"
-#include "shared/pound_sink_target.c"
-#include "shared/actor_set_metatile_open.c"
 
 // clang-format off
 // The puddle Frost freezes into a pillar, and the flag set while it stands.

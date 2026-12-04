@@ -9,7 +9,6 @@
 #include "field/call.h"
 #include "scene/scene.h"
 #include "text/msg_ids.h"
-#include "shared/actor_set_sprite_priority.c"
 
 // The summit, by the rows of ActorPlacements.
 typedef enum MT_ALEPH_SUMMIT_ACTOR_ID
@@ -62,8 +61,6 @@ enum
     EPILOGUE_FROM_MT_ALEPH_SUMMIT = 1
 };
 
-#include "../field/field_effect_move.c"
-
 // The palette fade's three channels of one 16-colour palette.
 #define PALETTE_CHANNELS (3 * PALETTE_COLORS)
 
@@ -73,13 +70,6 @@ extern Uint32        FieldEffectShortScript[];
 
 extern Uint32        FieldEffectMediumScript[];
 extern Uint32        FieldEffectLongScript[];
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -209,7 +199,6 @@ void scMtAlephSummitPulseColors(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 // clang-format on
 
 const Sint32 *FieldEffectDurationScripts[] = {

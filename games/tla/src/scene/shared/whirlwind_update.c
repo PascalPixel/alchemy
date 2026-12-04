@@ -1,5 +1,20 @@
-#include "system.h"
+#define OWN_fdMapGridGetMetatileBehavior
+#include "field/field_effect.h"
+#include "field/field_engine.h"
+#include "field/field_sprite.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "flags.h"
+#include "scene/scene_effects.h"
 #include "scene/whirlwind_catch.h"
+#include "sounds.h"
+#include "system.h"
+
+Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+extern Sint32 WhirlwindEndScript[];
+extern Sint32 WhirlwindRiding;
+Sint32        scPosFlatDistance(FIXED *a, FIXED *b);
 
 // A whirlwind's update: it travels forward, catches the leader it reaches and
 // ends off screen or at a wall.

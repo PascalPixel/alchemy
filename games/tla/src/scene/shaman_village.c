@@ -22,7 +22,6 @@
 #include "window/window.h"
 #include "text/msg_ids.h"
 
-#include "shared/actor_set_sprite_priority.c"
 #include "shop/shop.h"
 
 // The people and things at the foot of Trial Road, numbering the rows of
@@ -211,8 +210,6 @@ typedef enum SHAMAN_VILLAGE_METATILE
     BROTH_OVEN_METATILE,
     VEGETABLE_OVEN_METATILE
 } SHAMAN_VILLAGE_METATILE;
-
-#include "../field/field_effect_move.c"
 
 struct ITEM_DEFINITION;
 
@@ -3351,7 +3348,6 @@ void scShamanVillageSetUpSanctum(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // A countdown digit: it shrinks from twice its size as it fades in, holds half a second and fades
 // out.

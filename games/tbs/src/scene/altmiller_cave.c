@@ -76,6 +76,7 @@
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
 
 struct LIGHT_WHEEL;
 
@@ -378,7 +379,6 @@ enum
 // The ring of lights.
 LIGHT_WHEEL AltmillerCaveLightWheelState __attribute__((nocommon)) ALIGNED(4);
 
-#include "shared/pushed_actor.c"
 
 // Talking to Squall, the Jupiter Djinni in the north-west corner of the hall of
 // fallen columns, starts a battle with it.
@@ -2593,7 +2593,6 @@ static void scAltmillerCaveReleaseWallBurst(void)
     fdEffectReleaseSlots();
 }
 
-#include "shared/pushed_actor_tables.c"
 
 // The ring of lights, as the cave's code reaches it.
 LIGHT_WHEEL   *AltmillerCaveLightWheel  = &AltmillerCaveLightWheelState;

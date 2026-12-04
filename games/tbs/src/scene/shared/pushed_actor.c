@@ -12,18 +12,23 @@
 // (PushedActorRectangleKinds), with its edges in PushedActorRectangles
 // (pushed_actor_tables.c).
 
+#include "field/field.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/field_state.h"
 #include "field/map_grid.h"
-#include "scene/actor_step.h"
-#include "system.h"
+#include "field/script.h"
+#include "field/sprite.h"
 #include "game/system_call.h"
-
-extern PUSHED_ACTOR_RECTANGLE PushedActorRectangles[];
+#include "scene/actor_step.h"
+#include "sounds.h"
+#include "system.h"
 
 #include "position_distance.c"
 
 // Returns the placed actor on the metatile of the 16.16 position and at its
 // height (in whole pixels), or 0. origin is not read.
-static ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin)
+ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin)
 {
     FIELD_STATE *state = FieldStateWork;
     ACTOR      **slots = state->actors;
@@ -54,7 +59,7 @@ static ACTOR *scPushedActorFindAtTile(const FIELD_POS *pos, const ACTOR *origin)
 // something solid is beyond it or on top of it, the ground beyond refuses it or
 // it is still moving: after a quarter second's push it and the leader slide one
 // metatile together, with SE_PUSH.
-UNUSED static void scPushedActorAdvancePair(void)
+void scPushedActorAdvancePair(void)
 {
     FIELD_POS dest;
     ACTOR    *lead;
@@ -233,7 +238,7 @@ static ACTOR *scPushedActorFindLargeThingAhead(Sint32 *direction,
 // of it meets something (a collision result of 2). Fills probe with the thing,
 // its rectangle and that position; returns 0 when there is no thing or it
 // cannot move.
-UNUSED static Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
+Sint32 scPushedActorFindClearPos(PUSHED_ACTOR_PROBE *probe)
 {
     Sint32    direction;
     FIELD_POS pos;
@@ -337,7 +342,7 @@ found:
 // SE_STOP_ACTION_SE and SE_HEAVY_STOP. Its metatiles are blocked
 // (METATILE_BEHAVIOR_WALL) at its new place, through the map grid's layer 1
 // offset, and its old place is given back what was under it.
-UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
+void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
 {
     MAP_GRID_SCROLL_STATE *state;
     ACTOR                 *actor;
@@ -502,7 +507,7 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
 // Blocks large thing id's metatiles (METATILE_BEHAVIOR_WALL) where it stands,
 // through the map grid's layer 1 offset; returns 0 when its sprite is no large
 // thing.
-UNUSED static Sint32 scPushedActorBlockFootprint(Sint32 id)
+Sint32 scPushedActorBlockFootprint(Sint32 id)
 {
     MAP_GRID_SCROLL_STATE *grid  = MapGridState[0];
     ACTOR                 *actor = fdActorGetById(id);

@@ -98,6 +98,9 @@
 #include "scene/walk_into_leader.h"
 #include "scene/golden_ring.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "field/map_grid.h"
+#include "macros.h"
 
 extern Sint32         ValeAlephGuardPatrolRoute[];
 extern Sint32         ValeLeaderHammers[];
@@ -427,7 +430,6 @@ typedef enum VALE_ANIMATION
     ANIM_GARET_STARTLED = 13
 } VALE_ANIMATION;
 
-#include "shared/pushed_actor.c"
 
 // The roof of Isaac's house has just been mended. For the rest of the visit
 // Dora frets about the hole Garet left.
@@ -3788,10 +3790,7 @@ static void scValeCycleActorPalette(ACTOR *actor)
         fdActorSetColorMode(actor, (TickCount >> 1) % 6);
 }
 
-#include "shared/field_effect_vertical.c"
-#include "shared/golden_ring.c"
 
-#include "shared/pushed_actor_tables.c"
 
 // clang-format off
 

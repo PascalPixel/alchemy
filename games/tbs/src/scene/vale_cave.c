@@ -48,6 +48,9 @@
 #include "graphics/graphics.h"
 #include "sound/sound_driver_symbols.h"
 #include "game/system_call.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
+#include "field/map_grid.h"
 
 extern Sint32         ValeCaveWalkTargets[][2];
 extern SCENE_ENTRANCE ValeCaveMouthEntrances[];
@@ -221,9 +224,6 @@ static void
 scValeCaveCenterActorOnMetatile(Sint32 actorId, Sint32 column, Sint32 row);
 static void scValeCaveApplyEntryState(void);
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
-#include "shared/pushed_actor.c"
 
 // In the room of logs, the west log has been rolled into the pool.
 #define FLAG_VALE_CAVE_WEST_LOG_PUSHED_OFF_LEDGE FLAG_SCENE_TEMP(0x02)
@@ -1009,9 +1009,7 @@ static void scValeCaveTouchRidingLog(void)
     fdActorSetAnimation(ACTOR_RIDING_LOG, FLOATING_LOG_ANIMATION_SETTLE);
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 // The twelve points round Kite's mossy rocks, x then z in pixels, one for each metatile behavior

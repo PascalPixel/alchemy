@@ -21,8 +21,6 @@
 // (`SceneIdMagmaRockSummit`) Burst on the statue east of the great fire makes
 // it spit a fireball into the fire, and the blast opens the way into Magma
 // Rock.
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
 #include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "field/map_grid.h"
@@ -2787,11 +2785,7 @@ void scMagmaRockStartFallingRocks(void)
     slSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
-#include "shared/rock_end_falling.c"
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
-
-#include "shared/push_leader_steps.c"
 
 #include "shared/magma_rock_ember_scripts.c"
 

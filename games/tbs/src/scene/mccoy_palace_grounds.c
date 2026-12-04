@@ -44,6 +44,7 @@
 #include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 extern Uint16         McCoyPalaceGroundsDoorOpenSteps[];
 extern Sint32         McCoyPalaceGroundsGuardWatchesParty[];
@@ -117,7 +118,6 @@ static void scMcCoyPalaceGroundsRestoreStory(void);
 static void scMcCoyPalaceGroundsGuardsArrestParty(void);
 static void scMcCoyPalaceGroundsOpenDoor(void);
 
-#include "shared/actor_facing.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -528,7 +528,6 @@ static void scMcCoyPalaceGroundsOpenDoor(void)
     gmFlagSet(FLAG_DOOR_OPEN);
 }
 
-#include "shared/floating_nut.c"
 
 // clang-format off
 // The door's opening, drawn in three steps of 5 ticks each from the spare metatiles at (34, 25) to

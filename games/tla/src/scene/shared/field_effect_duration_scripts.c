@@ -10,6 +10,9 @@
 // An includer whose overlay places the scripts after its pictures defines
 // FIELD_EFFECT_DURATION_SCRIPT_SECTION as LATE_DATA first.
 
+#include "field/actor_script.h"
+#include "types.h"
+
 #ifndef FIELD_EFFECT_DURATION_SCRIPT_SECTION
 #    define FIELD_EFFECT_DURATION_SCRIPT_SECTION
 #endif

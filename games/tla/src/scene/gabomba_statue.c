@@ -22,8 +22,8 @@
 // This unit declares its own form of fdActorStartIdle, below.
 #define OWN_fdActorStartIdle
 
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
+#include "field/field.h"
+#include "field/field_effect.h"
 
 // Declared as these rooms' code calls it, with no parameter list and an Sint32
 // result, though it takes the actor and returns nothing:
@@ -274,10 +274,6 @@ void slImportLeaderStopMoving(void);
 #endif
 
 extern const Sint32 *FieldEffectDurationScripts[];
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
 
 // Steel, the Venus Djinni waiting in Steel's room.
 enum
@@ -4584,10 +4580,7 @@ void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
 }
 
 // Finds the current target's table row and shrinks it.
-#include "shared/pound_sink_target.c"
-#include "shared/actor_set_metatile_open.c"
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // clang-format on
 

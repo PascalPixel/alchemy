@@ -74,6 +74,10 @@
 #include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
+#include "scene/field_effect_spawn.h"
+#include "field/map_grid.h"
+#include "game/system_call.h"
 
 extern Sint32         MogallForestActorScript[];
 extern SCENE_ENTRANCE MogallForestSignEntrances[];
@@ -299,10 +303,7 @@ enum
         FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT
 #endif
 
-#include "shared/pushed_actor.c"
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // Talking to Quartz, the Venus Djinni at the bottom of the second area's river
 // clearing, starts the battle with it.
@@ -1829,12 +1830,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/floating_nut.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

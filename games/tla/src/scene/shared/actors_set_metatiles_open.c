@@ -1,4 +1,9 @@
 // fdActorSetMetatileOpen for each actor of a list ended by ACTOR_LIST_END.
+#include "field/field_engine.h"
+#include "field/scene_tables.h"
+#include "field/script_inline.h"
+#include "scene/scene_puzzles.h"
+
 void scActorsSetMetatilesOpen(const Uint16 *list)
 {
     const Uint16 *spec;

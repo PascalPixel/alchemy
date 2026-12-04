@@ -65,6 +65,7 @@
 #include "field/script_inline.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 // The water carrier has spilled her water.
 #define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP(0x00)
@@ -91,8 +92,6 @@ extern Uint32         XianExits[];
 extern ACTOR_PLACE    XianActorPlacements[];
 extern CUE            XianCues[];
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // The actors, numbering the rows of XianActorPlacements. Each person is named
 // by what their sprite shows and what they talk of before Xian hears of Hsu.
@@ -1021,7 +1020,6 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

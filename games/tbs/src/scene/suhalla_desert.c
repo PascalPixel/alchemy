@@ -239,8 +239,6 @@ static Uint16 SuhallaDesertSavedColor;
 // (MapScreenAreaMarkers marks it at SCENE_LALIVERO).
 #define AREA_LALIVERO                55
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // The first sandstorm (ACTOR_FIRST_SANDSTORM) has risen on this visit.
 //
@@ -1131,7 +1129,6 @@ static void scSuhallaDesertSetUpSecondMapStorms(void)
                         IO_WRITE_HALFWORD);
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

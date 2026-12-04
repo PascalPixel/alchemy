@@ -2,6 +2,8 @@
 // where each lettering picture's palette starts, and the scripts that move the
 // count (3, 2, 1) and `LOSE` (scColossoStartLettering).
 
+#include "edition.h"
+#include "scene/colosso_lettering.h"
 #include "types.h"
 
 // clang-format off

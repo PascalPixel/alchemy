@@ -4676,10 +4676,7 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
 #undef DEFINE_TRIAL_ROAD_SET_POOL_TILES
 
 // clang-format off
-#define DUST_SCRIPT_SECTION LATE_DATA
-#include "shared/dust_scatter_script.c"
 
-#include "shared/dust_burst_script.c"
 // clang-format on
 
 // Unused: the digits 0 to 9 and A to F, four to a word.

@@ -18,6 +18,8 @@
 // Whip's chest; Reveal also brings out a Psynergy Stone in the room that leads
 // on from there to the World Map. Sand lets Felix travel under the sand, past
 // rocks and standing stakes, in most of the rooms.
+#include "field/field.h"
+#include "field/field_effect.h"
 #include "item_ids.h"
 #include "macros.h"
 #include "edition.h"
@@ -29,13 +31,6 @@
 #include "scene/scene.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
-
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
 
 // Set as Pound on a stake of the Psynergy Stone's room stirs the King Scorpion
 // out of the sand, and it flees into the King Scorpion's room.
@@ -803,8 +798,6 @@ void scYampiDesertWatchScorpionStop(void)
 
 #include "shared/field_effect_advance_motion_priority.c"
 
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 #undef DEFINE_POUND_STAKE_STOPPING_SCORPION
 
 void scFieldEffectSpawn(Sint32                x,
@@ -2893,7 +2886,6 @@ GEYSER *scGeyserAdd(
 // clang-format off
 // A field effect's actor that lasts a short, a medium or a long while, then goes back to the origin
 // and frees itself (FieldEffectDurationScripts).
-#include "shared/field_effect_duration_scripts.c"
 
 // Where the King Scorpion's cloud of dust rises: x and z in pixels.
 Uint16 YampiDesertSandCloudPoints[SAND_CLOUD_POINTS * 2] ALIGNED(4) = {

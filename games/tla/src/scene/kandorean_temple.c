@@ -21,6 +21,9 @@
 // temple's door in the courtyard opens as Felix walks up to it
 // (scKandoreanTempleOpenTheTempleDoor).
 
+#include "field/field.h"
+#include "field/field_effect.h"
+#include "field/field_sprite.h"
 #include "item_ids.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -49,13 +52,6 @@ void scKandoreanTempleStartMimicRoom(void);
 void scKandoreanTempleStartPoisRoom(void);
 void scKandoreanTempleStartStreamRoom(void);
 void scKandoreanTempleStartVentRoom(void);
-
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
-
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
 
 // The lift room's actors (SceneIdKandoreanTempleLifts), numbering the rows of
 // KandoreanTempleLiftRoomPlacements.
@@ -2499,8 +2495,6 @@ void scKandoreanTempleStartVentRoom(void)
 #include "../field/field_effect_advance_motion.c"
 
 #undef DEFINE_KANDOREAN_TEMPLE_VENT
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 
 // The Kandorean Temple's scripts, from the vents' rides to Poi's test, and its
 // tables.
@@ -3840,7 +3834,6 @@ void scKandoreanTempleLowerTheLadder(void)
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // A cloud of steam lives 44 ticks, then is put away and released.
 Sint32 KandoreanTempleSteamScript[] = {

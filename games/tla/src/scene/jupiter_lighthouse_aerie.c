@@ -942,7 +942,6 @@ UNUSED void scCrackedTilePlaceLanding(Sint32 dx, Sint32 dz, Sint32 transition)
 extern Uint32 FieldEffectShortScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 560, 96, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0},

@@ -3065,8 +3065,6 @@ UNUSED static void scWorldMapCycleColorsWithGoldenRings(ACTOR *actor)
 
 #include "shared/color_mode_cycle.c"
 
-#include "shared/field_effect_vertical.c"
-#include "shared/golden_ring.c"
 
 // Hammet's caravan outside Vault (scWorldMapShowHammetsCaravan): each of the
 // four wagons, at one and a half times its size, rolls up to the party and

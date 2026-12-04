@@ -104,6 +104,7 @@
 #include "scene/walk_into_leader.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 Sint32                scInit(void);
 extern Sint32         ValePlazaChargedUpStrongmanActions[];
@@ -451,7 +452,6 @@ static void scValePlazaUpdateShowingStrongmanPsynergy(void);
 static void scValePlazaUpdateSmallRockPalette(void);
 static void scValePlazaSetProgressFlagsAndExit(void);
 
-#include "shared/actor_facing.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

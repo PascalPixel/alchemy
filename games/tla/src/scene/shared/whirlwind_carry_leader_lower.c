@@ -1,6 +1,13 @@
 // The leader spins in the whirlwind that caught it, then drops beside it and
 // the camera follows again: the lighthouse's lower rooms' copy of
 // fdWhirlwindCarryLeader.
+#include "field/field_effect.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "sounds.h"
+
 void scWhirlwindCarryLeaderLower(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;

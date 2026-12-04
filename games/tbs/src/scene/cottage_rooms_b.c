@@ -92,6 +92,7 @@
 #include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 extern Sint32         CottageRoomsBLeaveHouseScript[];
 extern Sint32         CottageRoomsBDoraLeavesScript[];
@@ -127,7 +128,6 @@ static void           scCottageRoomsBShowMythrilBag(void);
 static void           scCottageRoomsBSpawnRingPair(ACTOR *actor);
 static void           scCottageRoomsBDemonstrateCatch(void);
 
-#include "shared/actor_facing.c"
 
 // Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac
 // she is well.

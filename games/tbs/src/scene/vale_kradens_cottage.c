@@ -98,6 +98,7 @@
 #include "graphics/graphics.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 // Menardi's answers to "Were you eavesdropping on our conversation?", counted
 // from MsgValeTheyKnowLittleOfThe.
@@ -205,7 +206,6 @@ typedef enum VALE_KRADENS_COTTAGE_ACTOR_ID
                           // so many memories of this cottage, don't you?"
 } VALE_KRADENS_COTTAGE_ACTOR_ID;
 
-#include "shared/actor_facing.c"
 
 // The front door of Kraden's cottage stands open since Kraden set off, so
 // walking in (METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR) skips its opening.

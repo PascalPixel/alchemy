@@ -2384,11 +2384,6 @@ Sint32 scPrepareMap(void)
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/dust_scatter_script.c"
-
-#include "shared/dust_burst_script.c"
-
-#include "shared/field_effect_duration_scripts.c"
 
 // The puffs of dust a crumbling pillar raises.
 Uint32 DehkanPlateauDustScript[] = {

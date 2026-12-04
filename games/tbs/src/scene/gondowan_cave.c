@@ -47,6 +47,9 @@
 #include "field/field_effect.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
+#include "field/scene_tables.h"
 
 extern SCENE_ENTRANCE GondowanPassageEntrances[];
 extern SCENE_ENTRANCE GondowanCaveRiverEntrances[];
@@ -160,10 +163,7 @@ static void scGondowanCaveMovePillar(void);
 // ring of dust, then hops on into the water with a splash and floats there.
 static void scGondowanCaveLeapStump(Sint32 actorId);
 
-#include "shared/field_effect_create.c"
 
-#include "shared/field_effect_spawn.c"
-#include "shared/pushed_actor.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -631,9 +631,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 const Sint32 *FieldEffectDurationScripts[] = {

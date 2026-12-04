@@ -796,7 +796,6 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
     fdScriptEnd();
 }
 
-#include "shared/kolima_palette.c"
 
 // The logs on a first visit, as FLOODGATE_LOG, each in the sprite of the way it
 // runs: one sprite for north to south, another for west to east.

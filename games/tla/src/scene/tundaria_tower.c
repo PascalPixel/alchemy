@@ -28,8 +28,6 @@
 void fdLeaderSlideOnIce(void);
 void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);
 
-#include "shared/actor_set_sprite_priority.c"
-
 // fdActorStartScript, through the stub this overlay's import table names for
 // it.
 void scTundariaTowerStartEffectScript(struct FIELD_EFFECT *effect,
@@ -118,7 +116,6 @@ typedef enum TUNDARIA_TOWER_WAY
     PILLARS_SLIDE_HOLE                  = 30
 } TUNDARIA_TOWER_WAY;
 
-#include "../field/field_effect_move.c"
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT scTundariaTowerStartEffectScript
 #include "shared/field_effect_spawn.c"
@@ -1489,7 +1486,6 @@ void scTundariaTowerEndFallingRocks(void)
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // The blocks Move pushes, ended by -1: the room of pillars' four, and the one in the Burst Brooch's
 // room.

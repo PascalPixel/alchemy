@@ -1,3 +1,7 @@
+#include "field/field_engine.h"
+#include "field/field_sprite.h"
+#include "field/script_inline.h"
+#include "flags.h"
 #include "scene/jupiter_lighthouse_aerie.h"
 
 // Puts the aerie's two angels and the well's lid where the archers' arrows left

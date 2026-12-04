@@ -68,6 +68,7 @@
 #include "scene/colosso_gauge.h"
 #include "scene/colosso_guide.h"
 #include "scene/colosso_lettering.h"
+#include "scene/colosso_push.h"
 #include "scene/colosso_setup.h"
 #include "scene/colosso_solo.h"
 #include "sound/sound_driver_symbols.h"
@@ -112,7 +113,6 @@ enum
 // picture 1), as the lifts and the Board Walk's platforms are drawn.
 #define PLATFORM_ANIMATION_AT_WATERLINE 4
 
-#include "shared/colosso_state.c"
 #include "shared/colosso_tour.c"
 
 Sint32 scInit(void);
@@ -175,7 +175,6 @@ static void   scColossoNoOperation(void);
 static void   scColossoWaitForOpponentToFinish(void);
 static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
 static void   scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource);
-static void   scColossoPushActorAhead(void);
 
 // The second finals match's actors, numbered in the order of
 // ColosseumSatrageMatchActorPlacements from ACTOR_FIRST_PLACED.
@@ -1658,11 +1657,6 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
     slSetTickEvent(scColossoUpdatePathOpponent, EVENT_PASS_TICK + 5);
 }
 
-#include "shared/colosso_map_state.c"
-#include "shared/actor_find_at_position.c"
-
-#include "shared/colosso_push.c"
-
 // The chests have been opened: a Nut on the Board Walk, in the narrow channel
 // north of its pool, metatile (23, 7); a Smoke Bomb at the foot of The Wall,
 // metatile (34, 16); and a Nut on the shifting floor stage, metatile (56, 7).
@@ -1690,7 +1684,6 @@ const Uint8 ColosseumSatrageMatchRollLogAnimations[] = {
     LOG_ANIMATION_ROLL_WEST,
 };
 
-#include "shared/colosso_lettering_tables.c"
 // clang-format off
 
 char HexDigits[20] = "0123456789ABCDEF";
@@ -1939,4 +1932,3 @@ Sint16 ColossoLetteringSlot = -1;
 
 Sint16 ColossoPointerSlot = -1;
 
-#include "shared/colosso_finish_scripts.c"

@@ -3,6 +3,7 @@
 // sol_sanctum_elemental_star_lights.c reads them.
 
 #include "fixed_math.h"
+#include "scene/sol_sanctum_elemental_star_lights.h"
 #include "types.h"
 
 // clang-format off

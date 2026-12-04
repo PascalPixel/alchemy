@@ -4,7 +4,10 @@
 // FieldEffectDurationScripts and its options chosen by the EFFECT_USE_ flags.
 
 #include "field/field_effect.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
 #include "field/stubs.h"
+#include "scene/field_effect_spawn.h"
 
 // An effect's update function: move by its velocity, and grow and spin at its
 // rates.

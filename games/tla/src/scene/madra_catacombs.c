@@ -881,7 +881,6 @@ void scMadraCatacombsSetUpTabletRoom(void)
 }
 
 // clang-format off
-#include "shared/leader_walk_through_door_script.c"
 
 // A brazier's flame's actor script as it flares up.
 Sint32 MadraCatacombsFlameFlaresUp[] = {

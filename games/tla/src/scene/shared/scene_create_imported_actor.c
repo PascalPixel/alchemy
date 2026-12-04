@@ -1,4 +1,8 @@
 // scCreateActor through the overlay's import of the actor creator.
+#include "field/field.h"
+#include "field/field_engine.h"
+#include "field/field_script.h"
+
 ACTOR *scCreateImportedActor(Sint32 x, Sint32 y, Sint32 z, Sint32 type)
 {
     ACTOR *actor = slImportActorCreate(type, x, y, z);

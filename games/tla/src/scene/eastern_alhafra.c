@@ -2563,12 +2563,7 @@ extern Sint32 PushLeaderSteps[];
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/pillar_place.c"
-#include "shared/pound_sink_target.c"
-#include "shared/actor_set_metatile_open.c"
 // clang-format off
-#include "shared/push_kinds.c"
-
-#include "shared/push_leader_steps.c"
 
 // Unused: a list of one actor, the dock crate, ended by ACTOR_LIST_END.
 Uint16 EasternAlhafraUnusedActorList[] = {

@@ -2505,30 +2505,11 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_set_arrival_flags.c"
-
 extern Sint32 PaletteCyclePausesInScripts;
-
-#include "shared/palette_cycle_set_pauses_in_scripts.c"
 
 extern Sint32      PaletteCycleTick;
 
-// Sets how many ticks the palette cycle has run, which picks the place its
-// colours stand at (fdPaletteCycleStep); 0 starts it from the first.
-static inline void scPaletteCycleSetTick(Sint32 value)
-{
-    PaletteCycleTick = value;
-}
-
-#include "shared/palette_cycle_step.c"
-#include "shared/jupiter_lighthouse_load_palettes.c"
-#include "shared/actor_raise_from_metatile.c"
-#include "shared/whirlwind_carry_leader.c"
-#include "shared/position_flat_distance.c"
-
 extern Sint32 WhirlwindEndScript[];
-
-#include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
@@ -2539,44 +2520,10 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-#include "shared/whirlwind_spawn.c"
-#include "shared/actor_emit_smoke_unused.c"
-#include "shared/jupiter_lighthouse_place_raised_actors.c"
-#include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_channel_pieces.c"
-#include "shared/light_sprites_init_path_glows.c"
-#include "shared/light_sprites_init_energy_block_glow.c"
-#include "shared/light_sprites_add_counted.c"
-
-// Sets the priority the lit actors' sprites are drawn at.
-void scLightSpritesSetPriority(Sint32 value)
-{
-    LightSpritePriority = value;
-}
-
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
-
 extern const Sint32 *FieldEffectDurationScripts[];
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
-
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
-
-#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
-#include "shared/cracked_tile_mask.c"
 
 void scCrackedTileUpdate(void);
 
-#include "shared/cracked_tile_find.c"
-#include "shared/leader_center_in_metatile.c"
-#include "shared/cracked_tile_crack.c"
-#include "shared/cracked_tile_fall.c"
-#include "../field/field_effect_advance_motion.c"
-
-#undef METATILE_PUSH_SLOT_ENTRY
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
                         Sint32                z,
@@ -2585,11 +2532,6 @@ void scFieldEffectSpawn(Sint32                x,
                         Sint32                velocityZ,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
-
-#include "shared/cracked_tile_drop_in.c"
-
-#include "shared/cracked_tile_step.c"
-#include "shared/cracked_tile_place_landing.c"
 
 // Who the elevator carries down, by scJupiterLighthouseLowerElevator's descent:
 // Alex, Agatio and Karst; Isaac; Felix; no one.
@@ -2604,8 +2546,6 @@ Sint32        JupiterLighthouseFourthElevatorRiders[] = {ELEVATOR_RIDERS_END};
 Sint32        JupiterLighthouseRisingElevatorRiders[] = {ELEVATOR_RIDERS_END};
 
 // clang-format off
-#define FIELD_EFFECT_DURATION_SCRIPT_SECTION LATE_DATA
-#include "shared/field_effect_duration_scripts.c"
 
 // Unused: turns its actor's facing back and forth, 9/128 of a turn at a time, and ends. Nothing
 // starts it.

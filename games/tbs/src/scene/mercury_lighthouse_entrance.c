@@ -86,6 +86,10 @@
 #include "scene/mercury_lighthouse_column.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
+#include "field/map_grid.h"
+#include "macros.h"
 
 // The metatile behaviors this floor's own cues answer. The pools' tiles take
 // the shared ones of MERCURY_LIGHTHOUSE_POOL_BEHAVIOR, and each doorway's
@@ -175,9 +179,6 @@ enum
 static void scMercuryLighthouseEntranceLizardManBlocksMia(void);
 static void scMercuryLighthouseEntranceMiaEntersLighthouse(void);
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
-#include "shared/pushed_actor.c"
 #include "shared/mercury_lighthouse_sparks.c"
 
 // The sound of the Lizard Man's sidestep, played by all three step scripts as
@@ -789,7 +790,7 @@ static void scMercuryLighthouseEntranceMiaEntersLighthouse(void)
 #include "shared/mercury_lighthouse_lights.c"
 
 // Spreads one blue ripple (SPRITE_RIPPLE) from an actor, for 30 ticks.
-static void scMercuryLighthouseSpawnRipple(ACTOR *src)
+void scMercuryLighthouseSpawnRipple(ACTOR *src)
 {
     ACTOR *effect = scFieldActorCreate(
         SPRITE_RIPPLE, src->x.fixed, src->y.fixed, src->z.fixed);
@@ -811,11 +812,8 @@ static void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-#include "shared/mercury_lighthouse_column.c"
 
-#include "shared/field_effect_duration_scripts.c"
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 Sint32 MercuryLighthouseEntranceRippleScript[] = {

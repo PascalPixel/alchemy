@@ -8,6 +8,25 @@
 // (METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP) takes the lights away, and
 // Retreat removes the column.
 
+#include "field/actor.h"
+#include "field/field.h"
+#include "field/field_effect.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/game.h"
+#include "game/system_call.h"
+#include "scene/mercury_lighthouse.h"
+#include "scene/mercury_lighthouse_column.h"
+#include "scene/mercury_lighthouse_lights.h"
+#include "sounds.h"
+#include "sprite_ids.h"
+#include "system.h"
+
 // The lights the heart gives.
 #define MERCURY_LIGHTHOUSE_MAX_LIGHTS 3
 
@@ -17,7 +36,7 @@
 
 // An actor script call for a charging spark: it rises with the leader, swelling
 // and shrinking, and is released after SPARK_RISE_TICKS.
-static Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
+Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
 {
     ACTOR *anchor = (ACTOR *)effect->watchedActor;
     Sint16 step   = ++effect->timer;
@@ -39,7 +58,7 @@ static Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
 
 // An actor script call for the light that flies ahead to a hop's landing
 // metatile: it grows to three quarters of its size over 16 ticks.
-static Bool scMercuryLighthouseGrowLight(ACTOR *actor)
+Bool scMercuryLighthouseGrowLight(ACTOR *actor)
 {
     Sint16 tick;
 
@@ -55,7 +74,7 @@ static Bool scMercuryLighthouseGrowLight(ACTOR *actor)
 
 // An actor script call for a light that goes out: it swells to half as large
 // again over 16 ticks before its script releases it.
-static Bool scMercuryLighthouseSwellLightOut(ACTOR *actor)
+Bool scMercuryLighthouseSwellLightOut(ACTOR *actor)
 {
     Sint16 tick;
 
@@ -72,7 +91,7 @@ static Bool scMercuryLighthouseSwellLightOut(ACTOR *actor)
 // An actor script call for the column of light: it glides after the leader, an
 // eighth of the way each tick up to 2 pixels, and flickers white every two
 // ticks.
-static Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
+Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
 {
     ACTOR *leader;
     FIXED  targetZ;
@@ -437,7 +456,7 @@ void scMercuryLighthouseRippleAroundLeader(void)
 
 // Retreat (PSYNERGY_ANYWHERE(ABILITY_RETREAT, PSYNERGY_PHASE_BEFORE_CAST)):
 // remove the column of light.
-static void scMercuryLighthouseRemoveColumnOnRetreat(void)
+void scMercuryLighthouseRemoveColumnOnRetreat(void)
 {
     MERCURY_LIGHTHOUSE_LIGHTS **slot =
         slHeapSlotAllocateEWRAM(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS,

@@ -53,6 +53,7 @@
 #include "field/script_inline.h"
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
+#include "field/facing.h"
 
 extern Sint32         McCoyPalaceTurnTowardWatched[];
 extern Sint32         McCoyPalaceCaptainStepsBesideMcCoy[];
@@ -240,7 +241,6 @@ static void scMcCoyPalaceMcCoyRewardsParty(void);
 static void scMcCoyPalacePresentRewardChests(void);
 
 // scTurnTowardTarget, the call McCoyPalaceTurnTowardWatched makes.
-#include "shared/actor_facing.c"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

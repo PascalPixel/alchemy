@@ -2216,10 +2216,6 @@ Sint32 scVentGetCounter(void)
     return VENT_STATE->count;
 }
 
-#include "shared/vent_advance_counter.c"
-#include "shared/vent_set_gust.c"
-#include "shared/vent_set_id.c"
-
 #undef DEFINE_TAOPO_SWAMP_FREEZE_SPOT
 #undef DEFINE_DRIP_AT_RANDOM
 #undef DEFINE_TAOPO_SWAMP_SHATTER_ICE_PILLAR

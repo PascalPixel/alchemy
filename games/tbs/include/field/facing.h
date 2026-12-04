@@ -9,6 +9,11 @@
 #include "fixed_math.h"
 #include "types.h"
 
+struct ACTOR;
+
+// An actor script call: turns toward watchedActor (shared/actor_facing.c).
+Sint32              scTurnTowardTarget(struct ACTOR *actor);
+
 extern const Uint8  AnimationFacingOnePicture[16];
 extern const Uint8  AnimationFacingFrontBackSwapped[8];
 extern const Uint8  AnimationFacingFrontBack[8];

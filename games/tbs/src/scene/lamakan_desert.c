@@ -1475,8 +1475,6 @@ static void scHeatGaugeSetHeld(Uint16 held)
 }
 
 // Lamakan Desert keeps its duration scripts with its read-only data.
-#define FIELD_EFFECT_DURATION_SCRIPTS_READ_ONLY
-#include "shared/field_effect_duration_scripts.c"
 
 // clang-format off
 // Each map's oases, the middle of each as x, z pairs.

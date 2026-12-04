@@ -25,6 +25,7 @@
 #include "debug/debug.h"
 #include "field/script.h"
 #include "graphics/graphics.h"
+#include "flags.h"
 
 extern SCENE_ENTRANCE SolSanctumMazeEntrances[];
 extern Uint32         SolSanctumMazeExits[];
@@ -57,7 +58,6 @@ const CUE *scGetCues(void)
     return SolSanctumMazeCues;
 }
 
-#include "shared/sol_sanctum_rumble.c"
 
 SCENE_ENTRANCE SolSanctumMazeEntrances[] = {
     {ENTRANCE_DEFAULT,

@@ -1,6 +1,17 @@
 // Starts the rain about a doused stone: its tiles decoded into VRAM and every
 // drop at the map's origin with a staggered timer, drawn semi-transparent
 // (fdGroundParticlesDraw); the overlay's copy of fdEffectInitSparkles.
+#include "field/field_engine.h"
+#include "field/script_inline.h"
+#include "field/weather.h"
+#include "macros.h"
+#include "scene/dust.h"
+#include "scene/ground_effects.h"
+#include "scene/scene_effects.h"
+#include "system.h"
+
+void fdGroundParticlesDraw(void);
+
 void fdGroundParticlesStart(void)
 {
     GROUND_PARTICLE_STATE *state = slHeapSlotAllocateEWRAM(

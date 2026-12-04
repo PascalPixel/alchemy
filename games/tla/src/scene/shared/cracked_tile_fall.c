@@ -1,5 +1,11 @@
 // Drops the leader through a cracked tile: it gives way and the leader spins
 // down into it while the screen fades.
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/metatile_target.h"
+#include "field/script_inline.h"
+#include "sounds.h"
+
 void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

@@ -2539,9 +2539,7 @@ static void scKalayFreezePuddle(void)
     gmFlagSet(FLAG_TUNNEL_PUDDLE_FROZEN);
 }
 
-#include "shared/floating_nut.c"
 
-#include "shared/pushed_actor_direction_steps.c"
 
 Sint32 KalayTourGroupWalkScript[] = {
     SC_ANIMATION(ANIM_WALK),

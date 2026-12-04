@@ -1,6 +1,10 @@
 // Walks the leader to the middle of the metatile he stands on, as he does
 // before dropping through a cracked tile, sets him there and lowers the
 // camera's point 8 pixels.
+#include "field/field_engine.h"
+#include "field/metatile_target.h"
+#include "field/script_inline.h"
+
 void scLeaderCenterInMetatile(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);

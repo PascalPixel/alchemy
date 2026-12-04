@@ -54,6 +54,7 @@
 #include "field/script_inline.h"
 #include "field/field_effect.h"
 #include "graphics/graphics.h"
+#include "scene/pushed_actor.h"
 
 extern Sint32         CrossboneIsleKeysBaneSquashScript[];
 extern Sint32         CrossboneIsleKeysBaneWalkTargets[][2];
@@ -1897,7 +1898,6 @@ static void scCrossboneIsleKeysInitBane(void)
     }
 }
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 Sint32 CrossboneIsleKeysBaneSquashScript[] = {

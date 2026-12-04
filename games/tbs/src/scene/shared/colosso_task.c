@@ -4,27 +4,8 @@
 // (COLOSSO_LETTERING_PICTURE). Each picture is COLOSSO_LETTERING_PICTURE_BYTES
 // of tiles after the palettes.
 
+#include "scene/colosso_lettering.h"
 #include "system.h"
-
-// The lettering moves by a script of 16-bit words, a command and its values:
-typedef enum COLOSSO_LETTERING_COMMAND
-{
-    COLOSSO_LETTERING_PLACE      = 0x4000, // x, speed: put the lettering at x
-                                           // pixels from the centre, moving
-                                           // speed /
-                                           // COLOSSO_LETTERING_SUBPIXELS pixels
-                                           // a tick
-    COLOSSO_LETTERING_ACCELERATE = 0x3000, // speed, ticks: change the speed
-                                           // over that many ticks
-    COLOSSO_LETTERING_SCALE      = 0x1000, // scale, ticks: grow or shrink to
-                                           // scale (256 is its own size)
-    COLOSSO_LETTERING_FADE       = 0x2000, // weight, ticks: fade to weight
-                                           // sixteenths over the screen
-    COLOSSO_LETTERING_WAIT       = 0x7fff, // ticks: run the moves for that many
-                                           // ticks before the next command
-    // remove the lettering and free its VRAM block
-    COLOSSO_LETTERING_END        = -1
-} COLOSSO_LETTERING_COMMAND;
 
 // The lettering pictures, in lettering.tsv's order (scColossoLoadLettering).
 typedef enum COLOSSO_LETTERING_PICTURE

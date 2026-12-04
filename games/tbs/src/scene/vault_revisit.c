@@ -47,6 +47,7 @@
 #include "scene/vault.h"
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE VaultRevisitEntrances[];
 extern Uint32         VaultRevisitExits[];
@@ -119,8 +120,6 @@ enum
     FLAG_VAULT_REVISIT_ASKED_ABOUT_JAIL           = FLAG_AREA_TEMP(0x08)
 };
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 #include "shared/position_distance.c"
 #include "shared/vault_range.c"
 #include "shared/vault_nearby.c"
@@ -619,7 +618,6 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

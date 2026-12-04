@@ -10,7 +10,6 @@
 #include "scene/scene.h"
 #include "text/msg_ids.h"
 
-#include "shared/actor_set_sprite_priority.c"
 #include "scene/pushed_actor.h"
 
 // Set once the statue Felix moved onto the floor switch has sunk into it and

@@ -4,6 +4,11 @@
 // (colosso_guide.c), the lettering (colosso_task.c) and where Isaac stood
 // before he was shown on a stage (colosso_guide.c).
 
+#include "fixed_math.h"
+#include "macros.h"
+#include "scene/colosso_guide.h"
+#include "types.h"
+
 Sint16 ColossoPointerStep                     BSS_DATA;
 Sint16 ColossoLetteringScaleDuration BSS_DATA ALIGNED(4);
 Sint16 ColossoPointerFlip BSS_DATA            ALIGNED(4);

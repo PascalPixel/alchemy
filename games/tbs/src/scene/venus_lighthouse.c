@@ -91,6 +91,7 @@
 #include "scene/field_effect_spawn.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
 
 extern SWITCH_METATILE VenusThirdFloorSockets[];
 extern Uint32          BalancePlatformHeights[];
@@ -483,7 +484,7 @@ enum
     VENUS_COLOR_MARK_TAG = 0x212
 };
 
-static UNUSED Sint32 scMapGridFillCollisionRectangle(Uint32 layer,
+UNUSED Sint32        scMapGridFillCollisionRectangle(Uint32 layer,
                                                      Sint32 x,
                                                      Sint32 z,
                                                      Uint32 width,
@@ -4215,9 +4216,7 @@ static Sint32 scVenusLighthouseRouteLight(ACTOR *light)
     return 0;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
-#include "shared/pushed_actor_direction_steps.c"
 
 // The third floor's four sockets, by metatile: northwest, northeast, southwest
 // and southeast.

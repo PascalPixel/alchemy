@@ -86,8 +86,6 @@ void scEpiloguePlacePortraitFrame(void)
     }
 }
 
-#include "shared/scene_entrances_mapless.c"
-
 Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };

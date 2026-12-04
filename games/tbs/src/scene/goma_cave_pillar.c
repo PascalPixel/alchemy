@@ -50,6 +50,7 @@
 #include "graphics/graphics.h"
 #include "scene/goma_cave.h"
 #include "text/msg_ids.h"
+#include "scene/pushed_actor.h"
 
 extern EFFECT_DURATION_SCRIPTS GomaCavePillarFragmentScripts;
 extern Sint32                  GomaCavePillarFragmentScriptShort[];
@@ -123,7 +124,6 @@ typedef enum GOMA_CAVE_PILLAR_RAISED_CUE
     RAISED_FORGE_JOINED = 99
 } GOMA_CAVE_PILLAR_RAISED_CUE;
 
-#include "shared/pushed_actor.c"
 
 // Isaac talks to Forge, the Mars Djinni on the ledge in the east: the man
 // beside it jumps in surprise, and the battle with the Djinni begins.
@@ -649,7 +649,6 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
 
 // How long a fragment of dust lasts, chosen by FRAGMENT_KIND.

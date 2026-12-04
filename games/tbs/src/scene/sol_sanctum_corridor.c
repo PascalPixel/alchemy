@@ -46,7 +46,6 @@ const CUE *scGetCues(void)
     return SolSanctumCorridorCues;
 }
 
-#include "shared/sol_sanctum_rumble.c"
 
 SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
     {ENTRANCE_DEFAULT,

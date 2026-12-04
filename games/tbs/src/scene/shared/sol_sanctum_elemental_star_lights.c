@@ -5,6 +5,13 @@
 // SolSanctumLightSwing, SolSanctumLightDirection, SolSanctumLightMaxScales and
 // SolSanctumLightScaleSteps.
 
+#include "field/actor.h"
+#include "field/field_effect.h"
+#include "field/field_engine_functions.h"
+#include "field/field_functions.h"
+#include "field/sprite.h"
+#include "game/system_call.h"
+#include "scene/sol_sanctum_elemental_star_lights.h"
 #include "system.h"
 
 // The most lights the event keeps.

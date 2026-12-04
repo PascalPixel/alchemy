@@ -64,6 +64,7 @@
 #include "scene/vault_range.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE VaultEntrances[];
 extern Uint32         VaultExits[];
@@ -137,8 +138,6 @@ static void scVaultShowMessageAndWait(Sint32 actorId, Sint32 delay);
 static void
 scVaultFaceEachOtherAndWait(Sint32 actorId, Sint32 other, Sint32 delay);
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 #include "shared/vault_nearby.c"
 
@@ -1093,7 +1092,6 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     sprite->image.priority = anchor->sprite->image.priority;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

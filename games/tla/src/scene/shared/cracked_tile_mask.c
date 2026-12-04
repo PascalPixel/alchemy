@@ -20,6 +20,10 @@
 // The cracked tiles the including map watches, in its own table.
 extern METATILE_TARGET CrackedTiles;
 
+#ifndef METATILE_PUSH_SLOT_ENTRY
+#    define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
+#endif
+
 Sint32                 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 void                   METATILE_PUSH_SLOT_ENTRY(void *entry, Sint32 priority);
 

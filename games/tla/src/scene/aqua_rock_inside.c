@@ -168,10 +168,6 @@ extern Uint16                      AquaRockInsideEntranceVentPillars[];
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
-#include "shared/actor_set_sprite_priority.c"
-#include "shared/actor_create_silhouette.c"
-#include "shared/scene_create_actor.c"
-#include "../field/field_effect_move.c"
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -2988,11 +2984,7 @@ Sint32 scVentGetCounter(void)
     return VENT_STATE->count;
 }
 
-#include "shared/vent_advance_counter.c"
-#include "shared/vent_set_gust.c"
-#include "shared/vent_set_id.c"
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 // Where each of the great pool's pictures lies in the map, x then z.
 Uint8 AquaRockInsidePoolLevelMetatiles[POOL_LEVELS * 2] = {
@@ -3067,8 +3059,6 @@ Uint32 WadingSplashScript[] = {
 #undef SET_BG1CNT_PRIORITY
 
 // clang-format off
-#define DUST_SCRIPT_SECTION LATE_DATA
-#include "shared/dust_burst_script.c"
 
 LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

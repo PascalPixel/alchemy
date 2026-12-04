@@ -6,6 +6,9 @@
 // An includer whose overlay places the table after its pictures defines
 // PUSH_LEADER_STEPS_SECTION as LATE_DATA first.
 
+#include "scene/pushed_actor.h"
+#include "types.h"
+
 #ifndef PUSH_LEADER_STEPS_SECTION
 #    define PUSH_LEADER_STEPS_SECTION
 #endif

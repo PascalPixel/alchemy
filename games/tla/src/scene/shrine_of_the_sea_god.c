@@ -13,6 +13,8 @@
 // seventh in the middle of the hexagon of rocks, to the island. The Sea God's
 // Tear used on its crystal statue raises the water to the statue room, and
 // three ladders more lead up to the Right Prong.
+#include "field/field.h"
+#include "field/field_effect.h"
 #include "item_ids.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -24,12 +26,6 @@
 #include "scene/scene.h"
 #include "scene/shrine_of_the_sea_god.h"
 #include "text/msg_ids.h"
-
-#include "shared/actor_set_sprite_priority.c"
-#include "../field/field_effect_move.c"
-#define EFFECT_SET_MODE   fdActorSelectAnimation
-#define EFFECT_SET_SCRIPT fdActorStartScript
-#include "shared/field_effect_spawn.c"
 
 #define FLAG_CROSSROADS_PILLAR_MOVED     0x84c // Move pushed the crossroads' pillar
 #define FLAG_RIKI_GAVE_UP                0x872 // Riki missed with the rope, went off
@@ -1100,9 +1096,6 @@ void scShrineOfTheSeaGodDrawLeaderBehind(void)
 }
 
 #include "../field/field_effect_advance_motion.c"
-
-#undef EFFECT_SET_MODE
-#undef EFFECT_SET_SCRIPT
 
 // The broken bridge's middle less the leader's place, 16.16 pixels, as he rocks
 // on it.
@@ -2661,7 +2654,6 @@ extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectLongScript[];
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

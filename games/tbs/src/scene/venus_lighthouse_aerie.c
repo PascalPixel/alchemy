@@ -62,6 +62,7 @@
 #include "graphics/graphics.h"
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
+#include "scene/field_effect_spawn.h"
 
 extern Sint32         VenusLighthouseAerieJoinLeaderScript[];
 extern Sint32         VenusLighthouseAerieStepBackWestScript[];
@@ -207,8 +208,6 @@ enum
     ANIM_LEADER_KNOCKED_DOWN          = 19
 };
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
 
 // The heavy breathing of someone worn out: Saturos and Menardi lying hurt after
 // the first battle, and Isaac as he gets up after Sheba's fall. The sprite
@@ -3651,7 +3650,6 @@ static void scVenusLighthouseAerieUpdateOrbitingEffect(ACTOR *actor)
     effect->spin   -= TRIG_TURN / 128;
 }
 
-#include "shared/field_effect_duration_scripts.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
@@ -3948,4 +3946,3 @@ CUE VenusLighthouseAerieCues[] = {
 };
 // clang-format on
 
-#include "shared/beacon_spark_script.c"

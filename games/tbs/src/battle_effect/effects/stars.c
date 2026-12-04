@@ -1,4 +1,6 @@
-// Astral Blast and Shining Star. Part of battle_effect.c.
+// Astral Blast and Shining Star.
+
+#include "../battle_effect_internal.h"
 
 #define SHINING_STAR_TICKS         128 // ticks of Shining Star
 #define ASTRAL_BLAST_TICKS         60  // ticks of Astral Blast

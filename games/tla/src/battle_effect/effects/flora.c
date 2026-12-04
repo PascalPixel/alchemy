@@ -1,6 +1,7 @@
 // The Flora summon, Sabre Dance and Backstab, with the function that sets a
-// battler's sprite priority and an unused one that sends a unit outward. Part
-// of battle_effect.c.
+// battler's sprite priority and an unused one that sends a unit outward.
+
+#include "../battle_effect_internal.h"
 
 // Flora's summon.
 

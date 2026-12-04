@@ -1,4 +1,6 @@
-// The Kirin summon. Part of battle_effect.c.
+// The Kirin summon.
+
+#include "../battle_effect_internal.h"
 
 #define KIRIN_CHARGE_TICKS       96  // ticks of the charge and the wall of fire
 #define KIRIN_SWEEP_TICKS        120 // ticks of Kirin's bound through the hoop

@@ -1,4 +1,6 @@
-// Quake. Part of battle_effect.c.
+// Quake.
+
+#include "../battle_effect_internal.h"
 
 // The pillars stand side by side from QUAKE_PILLARS_LEFT on the canvas, each
 // rising from the ground line QUAKE_GROUND_Y and capped with a strip of the

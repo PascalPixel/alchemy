@@ -1,4 +1,6 @@
-// The Ramses summon. Part of battle_effect.c.
+// The Ramses summon.
+
+#include "../battle_effect_internal.h"
 
 #define RAMSES_TICKS             320 // A or B cuts it short
 #define RAMSES_STRIKE_TICK       260 // the fist strikes the targets

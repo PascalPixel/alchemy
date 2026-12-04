@@ -1,4 +1,6 @@
-// The Atalanta summon. Part of battle_effect.c.
+// The Atalanta summon.
+
+#include "../battle_effect_internal.h"
 
 // The pictures in the slash sprite sheet (Atalanta's arrows of light): five
 // flash pictures, then the shaft in three parts, each in its own size.

@@ -1,4 +1,6 @@
-// The Neptune summon. Part of battle_effect.c.
+// The Neptune summon.
+
+#include "../battle_effect_internal.h"
 
 // Ticks of the first stage, Neptune's leap, which A or B cuts short after its
 // first 16, and of the second, the columns of water.

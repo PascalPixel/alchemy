@@ -1,5 +1,7 @@
 // The comets and feathers of Balm, Tinder and Phoenix, the Zagan summon, and
-// the camera turn Fire and Froth share. Part of battle_effect.c.
+// the camera turn Fire and Froth share.
+
+#include "../battle_effect_internal.h"
 
 #define TUMBLING_QUADS_TICKS       64
 // The quads given a place at tick 0, of which the first TUMBLING_QUADS are

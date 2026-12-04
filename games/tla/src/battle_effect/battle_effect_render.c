@@ -1,6 +1,7 @@
 // Drawing models: transforming and projecting their corners, the model list,
-// textures copied to IWRAM, and an unused run of the ARM fill kernel. Part of
-// battle_effect.c.
+// textures copied to IWRAM, and an unused run of the ARM fill kernel.
+
+#include "battle_effect_internal.h"
 
 // Unused: nothing calls it. Copies btRenderFillMeshKernel
 // (render_fill_mesh_kernels.s), an ARM build of btRenderFillMesh: the same

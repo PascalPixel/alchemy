@@ -2,7 +2,9 @@
 // abilities that open the same way: sparks close in on the caster, a streak
 // shoots at the target and a ring of light bursts over it in a spray of sparks,
 // and then each impact plays its own effect over the target (enum
-// CASTING_IMPACT). Part of battle_effect.c.
+// CASTING_IMPACT).
+
+#include "../battle_effect_internal.h"
 
 // Steps background colours 0 to 63 one level towards a palette resource.
 void btEffectStepPaletteToResource(Sint32 resourceId)

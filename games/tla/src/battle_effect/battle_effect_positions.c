@@ -1,7 +1,9 @@
 // Where on the screen an effect draws: points and units projected through the
 // battle camera, each set 16 pixels higher. Also btEffectRunByIdRange, which
 // runs the casting impacts, the plain attacks and the critical hits by effect
-// kind; their own files draw them. Part of battle_effect.c.
+// kind; their own files draw them.
+
+#include "battle_effect_internal.h"
 
 // Unused: moves a particle one tick in three dimensions, as
 // btParticleAdvanceWithGravity3D does, which the effects call; nothing calls

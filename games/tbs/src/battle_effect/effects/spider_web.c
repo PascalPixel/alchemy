@@ -1,4 +1,6 @@
-// Poison Beat, Spinning Beat and Spider Web. Part of battle_effect.c.
+// Poison Beat, Spinning Beat and Spider Web.
+
+#include "../battle_effect_internal.h"
 
 // The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect
 // that plays it.

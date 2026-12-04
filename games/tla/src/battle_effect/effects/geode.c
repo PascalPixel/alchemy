@@ -1,4 +1,6 @@
-// Geode. Part of battle_effect.c.
+// Geode.
+
+#include "../battle_effect_internal.h"
 
 #define GEODE_TICKS              74
 

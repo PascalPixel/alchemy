@@ -1,5 +1,7 @@
 // Bind's spinning triangle and rune, the unused Triangle Strike built on it,
-// and an unused wash of blue down the battlefield. Part of battle_effect.c.
+// and an unused wash of blue down the battlefield.
+
+#include "../battle_effect_internal.h"
 
 // Bind's sprite sheet: the rune, the flare pictures, then Luff's Djinni.
 #define BIND_FLARE_PICTURES        4096

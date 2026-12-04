@@ -1,5 +1,7 @@
 // Battle playback: starting it, scheduling its phases, resetting it and waiting
-// until it is ready. Part of battle.c.
+// until it is ready.
+
+#include "battle_internal.h"
 
 // Unused: makes three empty DMA3 transfers after a multiplication whose result
 // it drops.

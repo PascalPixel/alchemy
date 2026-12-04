@@ -1,5 +1,6 @@
-// The Haures summon, and the open cylinder a summon's band is drawn on. Part of
-// battle_effect.c.
+// The Haures summon, and the open cylinder a summon's band is drawn on.
+
+#include "../battle_effect_internal.h"
 
 // Two corners of the mound: its upper edge, then its lower.
 typedef struct MOUND_VERTEX

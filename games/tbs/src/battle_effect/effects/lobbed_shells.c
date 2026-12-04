@@ -1,5 +1,6 @@
-// Lobbed shells (Mad Spatter, Decompose, Bone Chiller ...). Part of
-// battle_effect.c.
+// Lobbed shells (Mad Spatter, Decompose, Bone Chiller ...).
+
+#include "../battle_effect_internal.h"
 
 // Lobbed shells: a shell arcs from the user onto each target and bursts into
 // smoke or shards, in seven colourings.

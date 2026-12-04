@@ -1,6 +1,7 @@
 // The canvas layer: its transfers, opening and closing it, its maps, the battle
-// background's darkening behind it, the targets' flash timers, and lines. Part
-// of battle_effect.c.
+// background's darkening behind it, the targets' flash timers, and lines.
+
+#include "battle_effect_internal.h"
 
 // Copies the canvas to VRAM once the effect has finished a tick, then clears,
 // fades, darkens or brightens it as transferMode says.

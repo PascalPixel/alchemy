@@ -1,6 +1,8 @@
 // Meteor and Outer Space; the summons' formations and the burst they end in;
 // brightening the background's colours; and an unused knockback and an unused
-// copy of Nereid. Part of battle_effect.c.
+// copy of Nereid.
+
+#include "../battle_effect_internal.h"
 
 // The starfield fall's modes (btEffectRunStarfieldFall).
 typedef enum STARFIELD_FALL_MODE

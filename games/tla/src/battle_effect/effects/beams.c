@@ -1,5 +1,7 @@
 // The plain attack's slash, the critical hit's gathering light and crescent,
-// and pushing a unit back in its damage pose. Part of battle_effect.c.
+// and pushing a unit back in its damage pose.
+
+#include "../battle_effect_internal.h"
 
 // The slash's and the critical hit's length.
 #define BEAM_TICKS              32

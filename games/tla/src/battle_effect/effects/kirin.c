@@ -1,4 +1,6 @@
-// The Kirin summon. Part of battle_effect.c.
+// The Kirin summon.
+
+#include "../battle_effect_internal.h"
 
 extern const SPR_SCALE KirinSweepScale;
 extern const SPR_SCALE KirinChargeScale;

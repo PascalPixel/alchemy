@@ -1,4 +1,6 @@
-// Frost. Part of battle_effect.c.
+// Frost.
+
+#include "../battle_effect_internal.h"
 
 // The variant's row of FrostTimings, read by column (FROST_TIMING_MOTES,
 // FROST_TIMING_COLUMNS, FROST_TIMING_BURST_TICK).

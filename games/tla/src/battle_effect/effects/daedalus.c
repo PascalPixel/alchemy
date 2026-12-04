@@ -1,5 +1,6 @@
-// Yellow orb packing and the summon Daedalus with its second strike. Part of
-// battle_effect.c.
+// Yellow orb packing and the summon Daedalus with its second strike.
+
+#include "../battle_effect_internal.h"
 
 // Packs YellowOrbSheet's six pictures to half width for the canvas, which holds
 // every other column: each row keeps its odd columns. stride is a source row's

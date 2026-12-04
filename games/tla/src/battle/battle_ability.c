@@ -1,5 +1,7 @@
 // Applying an ability to each of its targets: damage, healing, statuses, stat
-// changes, Djinn and special effects. Part of battle.c.
+// changes, Djinn and special effects.
+
+#include "battle_internal.h"
 
 // Zephyr's Agility stage, beyond the usual highest: twice the Agility.
 #define AGILITY_STAGE_DOUBLED 8

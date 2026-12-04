@@ -1,6 +1,7 @@
 // The status motes of Taint, Delude, Paralyze, Heartrender, Mystic Flame, Demon
-// Fire and Drown, then Sleep's sheep and Curse's flames. Part of
-// battle_effect.c.
+// Fire and Drown, then Sleep's sheep and Curse's flames.
+
+#include "../battle_effect_internal.h"
 
 // The target motes' styles (btEffectRunTargetMotes), each named for the effect
 // that plays it.

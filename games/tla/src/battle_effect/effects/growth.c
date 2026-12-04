@@ -1,4 +1,6 @@
-// Growth, Punji, Vine and Thorn. Part of battle_effect.c.
+// Growth, Punji, Vine and Thorn.
+
+#include "../battle_effect_internal.h"
 
 // Impact flares in PARTICLES.
 #define GROWTH_FLARES                         512

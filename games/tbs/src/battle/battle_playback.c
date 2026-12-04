@@ -1,4 +1,4 @@
-// Playback over ticks, btPlaybackRun. Part of battle.c.
+// Playback over ticks, btPlaybackRun.
 
 #include "battle_internal.h"
 

@@ -1,6 +1,8 @@
 // The element pillar, the shattering opening and element burst, and the
-// light-streak backdrop with its halved canvas and dimming background. Part of
-// battle_effect.c.
+// light-streak backdrop with its halved canvas and dimming background.
+
+#include "../battle_effect_internal.h"
+
 #define ELEMENT_PILLAR_TICKS       56
 
 // IceTileSheet: the pillar's half in four pictures, then its glow in three.

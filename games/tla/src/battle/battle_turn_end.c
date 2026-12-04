@@ -2,7 +2,9 @@
 // each unit's regeneration, stat changes and statuses counted down with a
 // message for each that ends, the Djinn an enemy drains, and what follows a
 // unit's own action (its summon's power boost, the haunt, poison and the Grim
-// Reaper). Part of battle.c.
+// Reaper).
+
+#include "battle_internal.h"
 
 // How much likelier, in percent, each lowered stat and status is to end early
 // (btUnitRollCounterEarlyEnd's bias).

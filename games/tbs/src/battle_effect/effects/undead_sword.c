@@ -1,5 +1,6 @@
-// Undead Sword, the sword of light that rises under its target. Part of
-// battle_effect.c.
+// Undead Sword, the sword of light that rises under its target.
+
+#include "../battle_effect_internal.h"
 
 #define UNDEAD_SWORD_TICKS         54
 

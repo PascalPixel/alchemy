@@ -1,5 +1,7 @@
 // Streak volleys (Sonic Wave, Shriek, War Cry ...) and mote fountains (Sleep
-// Star, Soothing Star). Part of battle_effect.c.
+// Star, Soothing Star).
+
+#include "../battle_effect_internal.h"
 
 // Column `n` of style `mode`'s row of StreakStyles, four flags a style.
 #define STREAK_VALUE(mode, n) StreakStyles[(mode)][(n)]

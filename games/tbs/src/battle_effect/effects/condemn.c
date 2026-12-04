@@ -1,4 +1,6 @@
-// Condemn. Part of battle_effect.c.
+// Condemn.
+
+#include "../battle_effect_internal.h"
 
 #define CONDEMN_TICKS                      132
 // The reaper's first two passes, in ticks; it fades out, rippling harder, over

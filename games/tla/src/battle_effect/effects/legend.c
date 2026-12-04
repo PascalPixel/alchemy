@@ -1,5 +1,7 @@
 // Legend, the Bramble, Frost, Flame and Thunder Cards, and the Sleep, Baffle,
-// Death and Sword Cards' entries into their own body. Part of battle_effect.c.
+// Death and Sword Cards' entries into their own body.
+
+#include "../battle_effect_internal.h"
 
 // Legend's sparks, and the cards', are the first LEGEND_SPARK_COUNT of
 // EXTRA_PARTICLES, 128 for each of Legend's swords; they bounce once on the

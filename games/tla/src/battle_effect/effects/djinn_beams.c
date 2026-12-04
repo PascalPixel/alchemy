@@ -1,5 +1,6 @@
-// Canvas blitter setup and Djinn beams (Revive, Dew, Spark). Part of
-// battle_effect.c.
+// Canvas blitter setup and Djinn beams (Revive, Dew, Spark).
+
+#include "../battle_effect_internal.h"
 
 // Builds the two usual canvas blitters, clipped and mirrored when flip is
 // nonzero: out[0] keeps the brighter level, out[1] adds the levels.

@@ -1,5 +1,7 @@
 // The Neptune summon, and the two line functions that set BG2's horizontal
-// scale. Part of battle_effect.c.
+// scale.
+
+#include "../battle_effect_internal.h"
 
 // Sets BG2's horizontal scale back to one texel a pixel above the stretched
 // lines.

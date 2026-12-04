@@ -1,4 +1,6 @@
-// The Eclipse summon. Part of battle_effect.c.
+// The Eclipse summon.
+
+#include "../battle_effect_internal.h"
 
 // The form change's flashes, in the effect scratch, where Eclipse decodes its
 // swirl texture.

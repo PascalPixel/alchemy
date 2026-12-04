@@ -1,4 +1,4 @@
-// The targets an enemy's or a confused unit's ability picks. Part of battle.c.
+// The targets an enemy's or a confused unit's ability picks.
 
 #include "battle_internal.h"
 

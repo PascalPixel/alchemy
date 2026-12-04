@@ -1,4 +1,6 @@
-// Prism. Part of battle_effect.c.
+// Prism.
+
+#include "../battle_effect_internal.h"
 
 #define PRISM_SHARDS_PER_CRYSTAL  16
 // y 56, where the crystals shatter.

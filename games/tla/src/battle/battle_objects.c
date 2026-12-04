@@ -1,6 +1,7 @@
 // Each tick's sprite priorities, the status icons, the poses and the sprites of
-// the battle objects, and the camera they are projected through. Part of
-// battle.c.
+// the battle objects, and the camera they are projected through.
+
+#include "battle_internal.h"
 
 // The drawing order of a unit's sprite layers (SPR_ANIMATION.priority): its
 // shadow, its body and the overlay drawn with it, and its status icon. A shadow

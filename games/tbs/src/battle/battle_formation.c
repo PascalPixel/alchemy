@@ -1,5 +1,4 @@
-// Enemy formations: the enemies chosen, levelled and lettered. Part of
-// battle.c.
+// Enemy formations: the enemies chosen, levelled and lettered.
 
 #include "battle_internal.h"
 

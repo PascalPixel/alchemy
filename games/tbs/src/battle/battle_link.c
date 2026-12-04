@@ -1,5 +1,4 @@
-// Link battles: the parties and Djinn exchanged, and the turn handshake. Part
-// of battle.c.
+// Link battles: the parties and Djinn exchanged, and the turn handshake.
 
 #include "battle_internal.h"
 

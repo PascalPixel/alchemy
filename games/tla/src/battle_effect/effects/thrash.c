@@ -1,6 +1,7 @@
 // Thrash, Mighty Press and Severe Blow, and the flashing strikes: Quick Strike,
-// Vorpal Slash, Lunar Slash, Boost Hack and Twin Shear. Part of
-// battle_effect.c.
+// Vorpal Slash, Lunar Slash, Boost Hack and Twin Shear.
+
+#include "../battle_effect_internal.h"
 
 // The flashing strike's ticks, from the user's arrival: four pictures flash
 // four ticks each, then the canvas floods at its brightest for four ticks, the

@@ -1,4 +1,6 @@
-// The Boreas summon. Part of battle_effect.c.
+// The Boreas summon.
+
+#include "../battle_effect_internal.h"
 
 // The two parts' lengths in ticks: the opening, of the crystals, the block and
 // the spray; and the torrent.

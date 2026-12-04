@@ -1,4 +1,6 @@
-// The Gaia and Rockfall Psynergy. Part of battle_effect.c.
+// The Gaia and Rockfall Psynergy.
+
+#include "../battle_effect_internal.h"
 
 // Ticks of Gaia.
 #define GAIA_TICKS             192

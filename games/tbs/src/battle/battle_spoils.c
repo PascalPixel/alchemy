@@ -1,4 +1,4 @@
-// The spoils: coins, experience, items and level ups. Part of battle.c.
+// The spoils: coins, experience, items and level ups.
 
 #include "battle_internal.h"
 

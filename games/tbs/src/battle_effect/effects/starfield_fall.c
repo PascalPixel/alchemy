@@ -1,5 +1,6 @@
-// Summon formations, the impact burst, Meteor and Outer Space. Part of
-// battle_effect.c.
+// Summon formations, the impact burst, Meteor and Outer Space.
+
+#include "../battle_effect_internal.h"
 
 // The formations' sizes: Thor's 3 by 3 grid and its spacing in pixels, Nereid's
 // twelve, and Cybele's and Tiamat's eight.

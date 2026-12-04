@@ -1,4 +1,6 @@
-// The Cybele summon. Part of battle_effect.c.
+// The Cybele summon.
+
+#include "../battle_effect_internal.h"
 
 // Ticks of Cybele's whole run.
 #define CYBELE_TICKS        366

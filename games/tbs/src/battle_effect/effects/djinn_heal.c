@@ -1,5 +1,6 @@
-// An unused Mercury Djinni heal, and the camera turn Fire and Froth share. Part
-// of battle_effect.c.
+// An unused Mercury Djinni heal, and the camera turn Fire and Froth share.
+
+#include "../battle_effect_internal.h"
 
 // Sparks in PARTICLES, 64 for each target.
 #define DJINN_HEAL_SPARKS             512

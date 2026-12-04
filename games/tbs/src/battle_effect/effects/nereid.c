@@ -1,4 +1,6 @@
-// The Nereid summon. Part of battle_effect.c.
+// The Nereid summon.
+
+#include "../battle_effect_internal.h"
 
 // Nereid's drops burst up from the targets, fall back and later rise away; one
 // that falls back into the waves frees its slot. The Titan Blade throws its

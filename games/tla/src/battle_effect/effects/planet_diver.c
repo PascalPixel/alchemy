@@ -1,4 +1,6 @@
-// Planet Diver, Planetary and leaping strikes. Part of battle_effect.c.
+// Planet Diver, Planetary and leaping strikes.
+
+#include "../battle_effect_internal.h"
 
 // The leaping strike's modes (btEffectRunLeapingStrike).
 typedef enum LEAPING_STRIKE_MODE

@@ -1,5 +1,7 @@
 // Swirling stars and target bursts, two effects no table names and nothing in
-// the game reaches. Part of battle_effect.c.
+// the game reaches.
+
+#include "../battle_effect_internal.h"
 
 #define SWIRLING_STARS_TICKS     160
 #define SWIRLING_STARS_COUNT     64 // stars that swirl

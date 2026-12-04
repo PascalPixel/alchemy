@@ -1,4 +1,6 @@
-// The walls of Berserk, Spasm and Recovery. Part of battle_effect.c.
+// The walls of Berserk, Spasm and Recovery.
+
+#include "../battle_effect_internal.h"
 
 #define MIRRORED_WALL_TICKS 48 // ticks of the wall
 

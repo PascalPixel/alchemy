@@ -1,7 +1,7 @@
 // Auto battle, the battle test menu's mode (FLAG_AUTO_BATTLE, set by
 // btDebugBattleRunMenu): no command menu opens, every unit attacks in action
 // order, and each action is played by the simpler routines here instead of
-// battle_staging.c's. Part of battle.c.
+// battle_staging.c's.
 
 #include "battle_internal.h"
 

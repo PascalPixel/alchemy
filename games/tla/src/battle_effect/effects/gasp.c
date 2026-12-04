@@ -1,5 +1,7 @@
 // The body that sixteen abilities' effects share, named for Gasp, the first of
-// them. Part of battle_effect.c.
+// them.
+
+#include "../battle_effect_internal.h"
 
 // Where the small Djinni sprite sheet is decoded in the effect's pictures, as
 // The Broken Seal places it.

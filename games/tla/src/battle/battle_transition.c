@@ -1,7 +1,9 @@
 // How the screen goes into a battle: the mosaic fade to black, then the curtain
 // that opens from the middle of the screen as the camera swings round to the
 // party, or the Doom Dragon's shattering opening; and the zoomed background's
-// maps and HBlank scroll they show. Part of battle.c.
+// maps and HBlank scroll they show.
+
+#include "battle_internal.h"
 
 // The curtain's first tile in BG character block 1.
 #define TRANSITION_CURTAIN_FIRST_TILE 128

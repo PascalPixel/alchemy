@@ -1,5 +1,6 @@
 // The healing motes of Ply, Wish, Cure, Cure Poison, Tonic and Psy Crystal.
-// Part of battle_effect.c.
+
+#include "../battle_effect_internal.h"
 
 #define HEALING_SPARKS          512 // sparks in PARTICLES
 

@@ -1,5 +1,7 @@
 // The twisting column of Whorl, Gale, Lethe Albion, Poison Flow and Raging
-// Flood, and the Djinn Core and Cannon. Part of battle_effect.c.
+// Flood, and the Djinn Core and Cannon.
+
+#include "../battle_effect_internal.h"
 
 // The ticks Whorl and Gale last, and the others.
 #define TWISTING_COLUMN_DJINN_TICKS                  38

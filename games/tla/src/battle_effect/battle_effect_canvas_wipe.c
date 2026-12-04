@@ -1,5 +1,7 @@
 // The canvas wipe: the ragged sweep that blacks out or clears the canvas as the
-// summons and the larger effects open and close. Part of battle_effect.c.
+// summons and the larger effects open and close.
+
+#include "battle_effect_internal.h"
 
 // How far a row of btEffectWipeCanvas's wipe lags behind its front, at most:
 // each row lags a random 0 to WIPE_LAG_MAX pixels.

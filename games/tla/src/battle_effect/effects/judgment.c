@@ -1,4 +1,6 @@
-// The Judgment summon. Part of battle_effect.c.
+// The Judgment summon.
+
+#include "../battle_effect_internal.h"
 
 // Judgment's sprite scale, one to one.
 extern const SCALE JudgmentUnitScale;

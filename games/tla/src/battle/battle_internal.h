@@ -341,10 +341,17 @@ extern const Uint16 BattleUnitWeaponAnimationsPiers[];
 // BATTLE_ACTION_RECORD.target of a held unit's lost action (COMMAND_NONE, from
 // btBuildEnemyActions): as a place code, place 0 of the other side, the party's
 // for an enemy and the enemies' for a party member.
-#define TARGET_NONE_ENEMY PLACE_PARTY
+#define TARGET_NONE_ENEMY  PLACE_PARTY
 
 // A stat stage changes the stat by an eighth of it (gmUnitCalculate), from half
 // at the lowest to one and a half at the highest.
-#define STAT_STAGE_MIN    -4
-#define STAT_STAGE_MAX    4
+#define STAT_STAGE_MIN     -4
+#define STAT_STAGE_MAX     4
+
+#define ENEMY_SPRITE_SLOTS 6
+
+// Cross-unit callbacks shared by the battle translation units.
+void btCameraUpdate(void);
+void btBackgroundShowZoomedPage(void);
+
 #endif

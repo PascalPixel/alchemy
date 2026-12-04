@@ -1,4 +1,6 @@
-// Ragnarok. Part of battle_effect.c.
+// Ragnarok.
+
+#include "../battle_effect_internal.h"
 
 // FlameBladeSheet's blade, then FlashBurstSheet's pictures.
 #define RAGNAROK_BLADE_WIDTH       64

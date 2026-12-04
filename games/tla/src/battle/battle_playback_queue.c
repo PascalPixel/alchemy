@@ -1,5 +1,7 @@
 // The battle playback queue: clearing statuses, waiting for the player to
-// advance messages, and queuing and running playback events. Part of battle.c.
+// advance messages, and queuing and running playback events.
+
+#include "battle_internal.h"
 
 // Clears every status and stat change of a unit that goes down and works out
 // its stats again.

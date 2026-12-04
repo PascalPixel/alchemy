@@ -1,5 +1,7 @@
 // Annihilation: a fire streak from the user, then a burst of fire and shards on
-// the target. Part of battle_effect.c.
+// the target.
+
+#include "../battle_effect_internal.h"
 
 // The shards the burst throws.
 #define SHARD_COUNT        64

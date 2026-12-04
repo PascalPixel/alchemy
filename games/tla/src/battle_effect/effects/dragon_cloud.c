@@ -1,4 +1,6 @@
-// Dragon Cloud and Epicenter, a flame flown at a foe. Part of battle_effect.c.
+// Dragon Cloud and Epicenter, a flame flown at a foe.
+
+#include "../battle_effect_internal.h"
 
 #define DRAGON_CLOUD_TICKS               150
 // The flame leaves the user at DRAGON_CLOUD_LAUNCH_TICK; at

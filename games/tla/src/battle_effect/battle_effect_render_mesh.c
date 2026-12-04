@@ -1,5 +1,6 @@
-// C software mesh renderers: filled, textured and wireframe meshes. Part of
-// battle_effect.c.
+// C software mesh renderers: filled, textured and wireframe meshes.
+
+#include "battle_effect_internal.h"
 
 // Swaps two integers without a temporary.
 #define XOR_SWAP(a, b)                                                         \

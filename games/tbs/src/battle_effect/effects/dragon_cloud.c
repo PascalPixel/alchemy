@@ -1,4 +1,6 @@
-// Dragon Cloud. Part of battle_effect.c.
+// Dragon Cloud.
+
+#include "../battle_effect_internal.h"
 
 #define DRAGON_CLOUD_TICKS               150
 #define DRAGON_CLOUD_STRIKE_TICK         83 // the flame strikes the first target

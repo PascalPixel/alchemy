@@ -1,4 +1,6 @@
-// Spire. Part of battle_effect.c.
+// Spire.
+
+#include "../battle_effect_internal.h"
 
 // The boulder picture's width, the first in the sprite sheet.
 #define SPIRE_ROCK_WIDTH            34

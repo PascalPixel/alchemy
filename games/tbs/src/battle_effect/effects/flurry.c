@@ -1,4 +1,6 @@
-// Gust, Flying Attack and the rush strikes. Part of battle_effect.c.
+// Gust, Flying Attack and the rush strikes.
+
+#include "../battle_effect_internal.h"
 
 // The motes in PARTICLES, waiting above the target.
 #define FLURRY_WAITING_MOTES    768

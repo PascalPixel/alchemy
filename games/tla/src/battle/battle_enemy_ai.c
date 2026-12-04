@@ -1,4 +1,4 @@
-
+#include "battle_internal.h"
 
 // The battle's state, as the forms of Poseidon and the Doom Dragon read it
 // before btAIChooseAction sets its own battle further on.

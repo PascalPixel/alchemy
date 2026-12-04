@@ -1,5 +1,7 @@
 // Auto battle: the actions it builds and plays without the command menu, the
-// shoulder-key camera and the escape. Part of battle.c.
+// shoulder-key camera and the escape.
+
+#include "battle_internal.h"
 
 // Auto battle: gives every living unit a plain attack and sorts them into
 // action order. Returns how many actions there are.

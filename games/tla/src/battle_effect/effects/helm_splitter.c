@@ -1,4 +1,6 @@
-// Helm Splitter. Part of battle_effect.c.
+// Helm Splitter.
+
+#include "../battle_effect_internal.h"
 
 #define HELM_SPLITTER_TICKS          70
 // The user's leap at the target.

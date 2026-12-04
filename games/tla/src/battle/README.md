@@ -79,7 +79,7 @@ identical `gmBattleRandom` rolls.
 
 | File(s)                                                                                                                                    | Role                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| [`battle.c`](battle.c), `battle_internal.h`                                                                                                | Parent translation unit `#include`ing all `battle_*.c` parts in ROM order                  |
+| `battle_internal.h`                                                                                                                        | Shared internal header included by each `battle_*.c` translation unit                      |
 | `battle_run.c`, `battle_setup.c`, `battle_formation.c`, `battle_targeting.c`                                                               | Engine entry, formation spawning, level-matching setup, and target selection               |
 | `battle_turn.c`, `battle_enemy_ai.c`                                                                                                       | 8-member command collection, Agility sorting, turn-end recovery, and multi-action enemy AI |
 | `battle_action.c`, `battle_staging.c`, `battle_ability.c`, `battle_playback.c`                                                             | Build, staging, target resolution, and concurrent playback queue                           |

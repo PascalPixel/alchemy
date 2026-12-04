@@ -1,10 +1,11 @@
 // Where an effect's pieces are: particles moved a tick at a time, and the
 // screen points of units, which effects anchor on; and the runner for a casting
-// impact, a plain attack or a critical hit. Part of battle_effect.c.
-//
+// impact, a plain attack or a critical hit.
 // A particle moves a tick by its velocity, gravity added to its vertical speed,
 // then slows by a damping out of DAMPING_SCALE. The projections return a point
 // 16 pixels above where a unit stands.
+
+#include "battle_effect_internal.h"
 
 // Moves a particle one tick in three dimensions.
 void btParticleAdvanceWithGravity3D(PARTICLE *particle,

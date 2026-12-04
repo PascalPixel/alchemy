@@ -1,4 +1,6 @@
-// Haunt and the orbiting spirals. Part of battle_effect.c.
+// Haunt and the orbiting spirals.
+
+#include "../battle_effect_internal.h"
 
 // The particles Haunt scatters at random about its centre as it starts, up to
 // 64 pixels out along each axis.

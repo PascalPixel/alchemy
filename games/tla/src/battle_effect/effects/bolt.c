@@ -1,5 +1,6 @@
-// Bolt, Flash Bolt and Blue Bolt: lightning strikes each target in turn. Part
-// of battle_effect.c.
+// Bolt, Flash Bolt and Blue Bolt: lightning strikes each target in turn.
+
+#include "../battle_effect_internal.h"
 
 #define BOLT_INTERVAL 8 // ticks between one target's bolt and the next's
 #define BOLT_SPARKS_PER_TARGET                                                 \

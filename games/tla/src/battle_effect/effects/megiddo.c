@@ -1,4 +1,6 @@
-// Megiddo, the Sol Blade's unleash. Part of battle_effect.c.
+// Megiddo, the Sol Blade's unleash.
+
+#include "../battle_effect_internal.h"
 
 #define MEGIDDO_TICKS                 188
 

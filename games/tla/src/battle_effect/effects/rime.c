@@ -1,6 +1,7 @@
 // Rime and Haze, whose Djinni rises while its sign turns over the target, then
-// the entry points of the abilities btEffectRunGaspFamily plays. Part of
-// battle_effect.c.
+// the entry points of the abilities btEffectRunGaspFamily plays.
+
+#include "../battle_effect_internal.h"
 
 // The Djinni's picture, after the sign's pictures in the state's sprite sheet.
 #define DJINNI_SIGN_DJINNI_PICTURE 26048

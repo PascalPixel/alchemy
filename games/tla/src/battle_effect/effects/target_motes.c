@@ -1,6 +1,8 @@
 // The status motes of Taint, Delude, Paralyze, Heartrender, Mystic Flame,
 // Demonfire and Drown, then Sleep's sheep, Curse's candles, an unused Mercury
-// Djinni heal, and Balm, Tinder and Phoenix. Part of battle_effect.c.
+// Djinni heal, and Balm, Tinder and Phoenix.
+
+#include "../battle_effect_internal.h"
 
 // The target motes' styles (btEffectRunTargetMotes), each named for the effect
 // that plays it.

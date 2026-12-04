@@ -1,5 +1,7 @@
 // Light Surge, then the handlers that play the twisting column for Whorl, Gale,
-// Lethe Albion, Poison Flow and Raging Flood. Part of battle_effect.c.
+// Lethe Albion, Poison Flow and Raging Flood.
+
+#include "../battle_effect_internal.h"
 
 #define LIGHT_SURGE_TICKS        74
 // The tick the battle shows the damage.

@@ -1,5 +1,5 @@
 // An ability applied to one target, btAbilityApplyToTarget: damage, healing and
-// its added effect. Part of battle.c.
+// its added effect.
 
 #include "battle_internal.h"
 

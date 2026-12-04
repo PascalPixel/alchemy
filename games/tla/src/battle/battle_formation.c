@@ -1,5 +1,7 @@
 // Enemy formations: choosing, levelling and building a formation's enemies and
-// assigning their name suffixes. Part of battle.c.
+// assigning their name suffixes.
+
+#include "battle_internal.h"
 
 // The formation a battle falls back on when its own is out of range or has no
 // sure member: the unused Echo alone, the first of the Djinni battles.

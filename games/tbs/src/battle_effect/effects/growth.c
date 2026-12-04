@@ -1,6 +1,8 @@
 // Growth, Punji, Vine and Thorn: columns, vines and thorns spring up one after
 // another, each shaking the screen and throwing up dust from its root, and the
-// targets react a few ticks later. Part of battle_effect.c.
+// targets react a few ticks later.
+
+#include "../battle_effect_internal.h"
 
 // Puffs of dust in PARTICLES.
 #define GROWTH_DUST                          512

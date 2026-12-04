@@ -1,5 +1,4 @@
-// The opening transition: the curtain, or the Venus Lighthouse storm. Part of
-// battle.c.
+// The opening transition: the curtain, or the Venus Lighthouse storm.
 
 #include "battle_internal.h"
 

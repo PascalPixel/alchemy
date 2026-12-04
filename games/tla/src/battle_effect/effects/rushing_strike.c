@@ -1,5 +1,7 @@
 // Rushing strikes (Bone Charge, Brute Force, Onslaught, Headbutt, Stun Muscle,
-// Living Armor). Part of battle_effect.c.
+// Living Armor).
+
+#include "../battle_effect_internal.h"
 
 // Abilities: Bone Charge.
 void btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)

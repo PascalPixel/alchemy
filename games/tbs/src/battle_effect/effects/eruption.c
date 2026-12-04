@@ -1,4 +1,6 @@
-// Smoke Bomb and Blast. Part of battle_effect.c.
+// Smoke Bomb and Blast.
+
+#include "../battle_effect_internal.h"
 
 // The eruption's modes (btEffectRunEruption).
 typedef enum ERUPTION_MODE

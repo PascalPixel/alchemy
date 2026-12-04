@@ -1,5 +1,4 @@
-// A unit's elemental glow: the star field and the other glows. Part of
-// battle.c.
+// A unit's elemental glow: the star field and the other glows.
 
 #include "battle_internal.h"
 

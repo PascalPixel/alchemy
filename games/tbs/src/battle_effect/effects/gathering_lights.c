@@ -1,4 +1,6 @@
-// Demon Night, Rumble and Haunting. Part of battle_effect.c.
+// Demon Night, Rumble and Haunting.
+
+#include "../battle_effect_internal.h"
 
 // Sixteen pink lights burst out of the user and are pulled into each target,
 // with the heavy impact sound.

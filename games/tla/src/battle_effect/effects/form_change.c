@@ -1,5 +1,6 @@
-// The Doom Dragon's change of form (and two unused no-ops before it). Part of
-// battle_effect.c.
+// The Doom Dragon's change of form (and two unused no-ops before it).
+
+#include "../battle_effect_internal.h"
 
 // The form change's flashes, in the effect scratch.
 #define FLASHES              ((PARTICLE *)EffectScratch)

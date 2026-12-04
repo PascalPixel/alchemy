@@ -1,6 +1,7 @@
 // The battle camera each tick, the opening announcement, the unit lists, the
-// tile pattern, and the party's battle state and Djinn as a battle starts. Part
-// of battle.c.
+// tile pattern, and the party's battle state and Djinn as a battle starts.
+
+#include "battle_internal.h"
 
 // Each tick of a turn the camera closes this share of the gap to its target
 // yaw, one sixteenth, so it slows as it nears it.

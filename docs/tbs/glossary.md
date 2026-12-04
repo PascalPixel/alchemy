@@ -67,14 +67,15 @@ the stormy night. Comments opening with `Unused:` explain why, and `UNUSED`
 marks unreferenced functions. Code reachable through [debug menus](#debug-menus)
 is not counted as unused.
 
-### Module, stub, and parts
+### Module, stub, and translation units
 
 One of the **14** fixed-address stretches of always-loaded Thumb code in the
 **main image** (`ld_script.ld`). Cross-module calls jump through fixed 8-byte
 `*Stub` thunks (`stubs.s`, such as `btRunStub` to `btRun`), except module 0
-(`system/`), which resident modules call directly. Large translation units
-(`battle/battle.c`, `system/system.c`, and `shop/shop.c`) `#include` sibling
-`.c` **parts** in ROM order to match one compiled `.o` **object**.
+(`system/`), which resident modules call directly. Each `.c` file under `src/`
+compiles into its own standalone `.o` **object** linked in ROM order, sharing
+a module-local `*_internal.h` (or `sl_local.h`) header for internal types and
+declarations.
 
 ## Engine & Hardware
 

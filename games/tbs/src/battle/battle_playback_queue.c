@@ -1,6 +1,6 @@
 // Battle playback: a downed unit's reset, waiting for the player, and the
 // playback queue, filled by btPlaybackPush and played at once by
-// btPlaybackRunAll. Part of battle.c.
+// btPlaybackRunAll.
 
 #include "battle_internal.h"
 

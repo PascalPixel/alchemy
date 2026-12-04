@@ -1,4 +1,4 @@
-// An enemy's choice of action, btAIChooseAction. Part of battle.c.
+// An enemy's choice of action, btAIChooseAction.
 
 #include "battle_internal.h"
 

@@ -1,5 +1,6 @@
-// Debug: the unit snapshot, the parameter sets and the battle test menu. Part
-// of battle.c.
+// Debug: the unit snapshot, the parameter sets and the battle test menu.
+
+#include "battle_internal.h"
 
 // Unused: runs random encounters one after another, forever.
 UNUSED void btDebugBattleRunForever(void)

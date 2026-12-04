@@ -1,5 +1,6 @@
 // Froth's bubbles that burst into whirling vortices, and Whirlwind's tornadoes.
-// Part of battle_effect.c.
+
+#include "../battle_effect_internal.h"
 
 #define WHIRLWIND_TICKS             80
 

@@ -1,5 +1,5 @@
 // A turn's actions: the party's commands, the enemies' or the link opponent's,
-// and their action order. Part of battle.c.
+// and their action order.
 
 #include "battle_internal.h"
 

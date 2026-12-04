@@ -1,4 +1,6 @@
-// Ray. Part of battle_effect.c.
+// Ray.
+
+#include "../battle_effect_internal.h"
 
 #define RAY_TICKS       64
 

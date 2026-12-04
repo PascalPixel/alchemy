@@ -1,4 +1,4 @@
-// A whole battle, btRun, and the lists of the units in it. Part of battle.c.
+// A whole battle, btRun, and the lists of the units in it.
 
 #include "battle_internal.h"
 

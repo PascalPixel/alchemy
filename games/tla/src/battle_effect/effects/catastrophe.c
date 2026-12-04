@@ -1,15 +1,7 @@
 // The Catastrophe summon: the chained demon over a red sky, its sword's orb
-// landing far below, and lightning and smoke sweeping over the foes. Part of
-// battle_effect.c.
+// landing far below, and lightning and smoke sweeping over the foes.
 
-// A corner of a strip as an effect builds it, in signed bytes: the smoke band
-// of Catastrophe's last act, Haures's bands.
-typedef struct MESH_VERTEX
-{
-    Sint8 x;
-    Sint8 y;
-    Sint8 z;
-} MESH_VERTEX;
+#include "../battle_effect_internal.h"
 
 // Where FlashBurstSheet is decoded in the effect's pictures.
 #define CATASTROPHE_FLASH_BURST_PICTURES 6144
@@ -27,14 +19,12 @@ typedef struct MESH_VERTEX
 // LightningTexture's two 32x48 forks, which flash in act one's sky.
 #define LIGHTNING_FORK_WIDTH             32
 #define LIGHTNING_FORK_HEIGHT            48
-// JaggedStreakSheet's three streaks, and the four 32x128 textures act two
-// copies LightningBoltSheet's bolts into, each bolt in the middle of its own,
-// after TornadoSheet's glints.
-#define JAGGED_STREAK_WIDTH              32
-#define JAGGED_STREAK_HEIGHT             128
+// JaggedStreakSheet's three streaks (defined in battle_effect_internal.h), and
+// the four 32x128 textures act two copies LightningBoltSheet's bolts into,
+// each bolt in the middle of its own, after TornadoSheet's glints.
 #define BOLT_TEXTURE_WIDTH               32
 #define BOLT_TEXTURE_HEIGHT              128
-#define CATASTROPHE_BOLT_TEXTURES        (CATASTROPHE_SWEEP_PICTURES + GLINT_SET_BYTES)
+#define CATASTROPHE_BOLT_TEXTURES (CATASTROPHE_SWEEP_PICTURES + GLINT_SET_BYTES)
 #define CATASTROPHE_BOLT_TEXTURE_COUNT   4
 
 // Catastrophe's sprites, all 32x32: the chained demon (ChainedDemonTiles), its
@@ -761,7 +751,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     if (j == 0)
                     {
                         src   = (Uint16 *)(state->sheet
-                                         + CATASTROPHE_SAVED_OBJ_PALETTE + 2);
+                                           + CATASTROPHE_SAVED_OBJ_PALETTE + 2);
                         count = CATASTROPHE_SAVED_OBJ_COLORS;
                         dest  = (Uint16 *)&OBJ_PLTT_COLOR(0, 1);
                     }
@@ -1100,8 +1090,8 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                                     particle->x * (toFIXED(1) / 8) + half;
                                 fragment->y = particle->y * (toFIXED(1) / 8)
                                             + cameraZ + sway;
-                                angle               = slRandom();
-                                speed               = (slRandom() & 255) + 127;
+                                angle       = slRandom();
+                                speed       = (slRandom() & 255) + 127;
                                 fragment->velocityX = slSin(angle) * speed >> 6;
                                 fragment->velocityY = slCos(angle) * speed >> 6;
                                 fragment->variant   = (slRandom() & 7) + 16;
@@ -1639,7 +1629,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
 
                             x -= BattleEffectGlintPictureWidths[glint] >> 1;
                             y  = top + (FIXEDtoINT(slCos(angle) * radius) >> 1)
-                              - (BattleEffectGlintPictureHeights[glint] >> 1);
+                               - (BattleEffectGlintPictureHeights[glint] >> 1);
                             flip = slRandom();
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                 CatastropheGlintFlips[flip & 3]

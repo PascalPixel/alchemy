@@ -74,10 +74,10 @@ Execution order from power-on begins at `slInit` in
   credits are standalone modules inside `menu/`. Cross-module calls jump through
   8-byte `*Stub` thunks (`stubs.s`), except module 0 (`system/`), which resident
   modules call directly.
-- **Objects and parts:** Functions stay in ROM order inside each translation
-  unit. Very large units (such as `battle/battle.c` at ~13,000 lines,
-  `system/system.c`, or `shop/shop.c`) `#include` sibling `*_*.c` parts in ROM
-  order so the source stays readable while compiling into one matching `.o`.
+- **Translation units:** Each `.c` file under `src/` compiles into its own
+  standalone `.o` object and is linked in ROM order in `ld_script.ld`, sharing
+  a module-local `*_internal.h` (or `sl_local.h` in `system/`) header for
+  cross-unit declarations.
 - **96 compressed overlays:** Each `.c` file in `scene/` or `debug/` links
   `scene/entry.s` (6 stubs) and a build-generated import table
   (`system/overlay/imports.inc`), then packs into the 1,000-row resource

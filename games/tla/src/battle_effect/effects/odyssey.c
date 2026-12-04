@@ -1,5 +1,7 @@
 // Odyssey, a cloud swirl nothing shows, Iris's screen wipe and teardown, and
-// the shade ramps Iris's textures are filled with. Part of battle_effect.c.
+// the shade ramps Iris's textures are filled with.
+
+#include "../battle_effect_internal.h"
 
 #define ODYSSEY_TICKS                 114
 

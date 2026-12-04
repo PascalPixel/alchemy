@@ -1,4 +1,6 @@
-// Quake. Part of battle_effect.c.
+// Quake.
+
+#include "../battle_effect_internal.h"
 
 // The columns of a QuakeTimings row.
 enum

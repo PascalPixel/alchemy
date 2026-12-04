@@ -1,5 +1,7 @@
 // Star Mine, the enemies' Rising Dragon and the backdrop it scrolls, then the
-// entry points of the rushing strikes. Part of battle_effect.c.
+// entry points of the rushing strikes.
+
+#include "../battle_effect_internal.h"
 
 #define STAR_MINE_TICKS                144
 #define STAR_MINE_STARS                6

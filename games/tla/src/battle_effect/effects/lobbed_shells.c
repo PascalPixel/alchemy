@@ -1,6 +1,7 @@
 // Lobbed shells (Mad Spatter, Mud, Decompose, Bone Chiller, Sticky Goo, Poison
-// Ink, Sticky Poison, Rotten Blood, Rising Venom, Formic Acid). Part of
-// battle_effect.c.
+// Ink, Sticky Poison, Rotten Blood, Rising Venom, Formic Acid).
+
+#include "../battle_effect_internal.h"
 
 // The lobbed shells' styles (btEffectRunLobbedShells), each named for the
 // effect that plays it, and its row of LobbedShellsStyles.

@@ -1,5 +1,7 @@
 // The units' movements: returning to their spots, running and leaping, and
-// their positions on the screen. Part of battle.c.
+// their positions on the screen.
+
+#include "battle_internal.h"
 
 #define fdActorStartIdleStub ((void (*)(MOTION_OBJECT *))fdActorStartIdleStub)
 #define fdActorSetMoveTargetStub                                               \

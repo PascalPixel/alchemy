@@ -1,4 +1,6 @@
-// Frost. Part of battle_effect.c.
+// Frost.
+
+#include "../battle_effect_internal.h"
 
 // One row of FrostTimings, for each variant.
 enum

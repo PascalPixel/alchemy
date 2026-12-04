@@ -1,5 +1,7 @@
 // A unit's element glow: the star field of a cast, the streaks, the pillar and
-// the burst, and restoring the background palette. Part of battle.c.
+// the burst, and restoring the background palette.
+
+#include "battle_internal.h"
 
 // One of the star field's sparks, drawn inward to the centre. Sixteen live in
 // STAR_FIELD_STATE.sparks; a spent one starts again while the field is young.

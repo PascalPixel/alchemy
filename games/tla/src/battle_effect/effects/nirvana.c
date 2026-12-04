@@ -1,5 +1,7 @@
 // Nirvana, Stone Justice, Soul Shatter and Serac, and Heavy Divide's and Strong
-// Hit's ways into the heavy blow. Part of battle_effect.c.
+// Hit's ways into the heavy blow.
+
+#include "../battle_effect_internal.h"
 
 #define NIRVANA_TICKS          80
 // The orb is drawn as two rings of NIRVANA_SPARKS / 2 sparks, a quarter turn

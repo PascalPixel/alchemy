@@ -1,6 +1,7 @@
 // The Djinni entrance that opens the Djinn's effects, and the projectile
-// volleys (Slash, Shuriken, Wing Flutter, Blizzard ...). Part of
-// battle_effect.c.
+// volleys (Slash, Shuriken, Wing Flutter, Blizzard ...).
+
+#include "../battle_effect_internal.h"
 
 // The sparks the Djinni entrance sets out round the user, of which the first
 // ENTRANCE_SPARKS spin and gather.

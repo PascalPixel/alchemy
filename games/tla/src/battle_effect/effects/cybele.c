@@ -1,5 +1,7 @@
 // The Cybele summon, and a routine nothing calls that opens and closes a tiled
-// canvas. Part of battle_effect.c.
+// canvas.
+
+#include "../battle_effect_internal.h"
 
 // Opens the canvas layer on BG2, tiled across its map, and closes it again at
 // once.

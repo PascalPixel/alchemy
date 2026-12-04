@@ -1,4 +1,7 @@
-// Trident. Part of battle_effect.c.
+// Trident.
+
+#include "../battle_effect_internal.h"
+
 extern const SCALE TridentUnitScale;
 
 #define TRIDENT_TICKS             104

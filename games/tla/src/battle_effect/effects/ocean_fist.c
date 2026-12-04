@@ -1,4 +1,6 @@
-// Ocean Fist. Part of battle_effect.c.
+// Ocean Fist.
+
+#include "../battle_effect_internal.h"
 
 #define OCEAN_FIST_TICKS           92
 // The drops stop rising and the target is struck; the column fades from here

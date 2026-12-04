@@ -1,4 +1,6 @@
-// Flare. Part of battle_effect.c.
+// Flare.
+
+#include "../battle_effect_internal.h"
 
 // Ticks of the flare.
 #define FLARE_TICKS          80

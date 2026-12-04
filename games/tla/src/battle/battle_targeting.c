@@ -1,6 +1,8 @@
 // How an enemy, or a confused unit, picks whom to aim at: a random living
 // target, the strongest ally, or one its ability would affect, the enemies with
-// a strategy favouring those with the most HP. Part of battle.c.
+// a strategy favouring those with the most HP.
+
+#include "battle_internal.h"
 
 // Picks a random living target on one side: the party (PLACE_PARTY | slot) when
 // party is set, otherwise the enemies (PLACE_ENEMY | slot); 0 when none lives.

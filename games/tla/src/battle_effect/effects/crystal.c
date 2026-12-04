@@ -1,4 +1,6 @@
-// Crystal. Part of battle_effect.c.
+// Crystal.
+
+#include "../battle_effect_internal.h"
 
 #define CRYSTAL_TICKS                      103
 // From this tick the canvas fades out, two sixteenths a tick, from the level it

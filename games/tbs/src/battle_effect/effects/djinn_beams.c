@@ -1,4 +1,6 @@
-// Revive, Water of Life, Quartz and Dew. Part of battle_effect.c.
+// Revive, Water of Life, Quartz and Dew.
+
+#include "../battle_effect_internal.h"
 
 #define DJINN_BEAMS_MOTES             512 // motes in PARTICLES
 // Each target's own run of the motes, of which the first

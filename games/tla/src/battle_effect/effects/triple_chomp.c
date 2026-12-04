@@ -1,5 +1,7 @@
 // Triple Chomp, and the entry points of Beam, Rolling Flame, Ghost Soldier and
-// Blast Breath. Part of battle_effect.c.
+// Blast Breath.
+
+#include "../battle_effect_internal.h"
 
 #define TRIPLE_CHOMP_TICKS            50
 // The bites, closing at TripleChompBiteTicks' three ticks.

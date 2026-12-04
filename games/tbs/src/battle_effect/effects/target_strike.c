@@ -1,4 +1,6 @@
-// Monster bites and slashes on one target. Part of battle_effect.c.
+// Monster bites and slashes on one target.
+
+#include "../battle_effect_internal.h"
 
 // The motes in PARTICLES, 128 for each target, then the strike sparks.
 #define TARGET_STRIKE_MOTES_PER_TARGET 128

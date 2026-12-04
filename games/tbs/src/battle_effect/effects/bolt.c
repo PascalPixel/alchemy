@@ -1,4 +1,6 @@
-// Bolt. Part of battle_effect.c.
+// Bolt.
+
+#include "../battle_effect_internal.h"
 
 // The second blitter, made anew for each glint with its random flip.
 #define BOLT_GLINT_BLITTER EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)

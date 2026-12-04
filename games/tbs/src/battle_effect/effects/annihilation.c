@@ -1,4 +1,6 @@
-// Annihilation. Part of battle_effect.c.
+// Annihilation.
+
+#include "../battle_effect_internal.h"
 
 #define ANNIHILATION_TICKS           64
 #define ANNIHILATION_SHARDS          64

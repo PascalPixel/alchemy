@@ -82,7 +82,7 @@ link cable.
 
 | File(s)                                                                                                                                 | Role                                                                                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [`battle.c`](battle.c)                                                                                                                  | Parent translation unit `#include`ing all `battle_*.c` parts in ROM order                               |
+| `battle_internal.h`                                                                                                                     | Shared internal header included by each `battle_*.c` translation unit                                   |
 | `battle_run.c`, `battle_setup.c`, `battle_formation.c`, `battle_placement.c`, `battle_objects.c`                                        | Engine entry, formation spawning, slot layout, and battle scene objects                                 |
 | `battle_turn.c`, `battle_turn_end.c`, `battle_enemy_ai.c`, `battle_debug.c`                                                             | Command collection, Agility sorting, end-of-turn regen, ailments, Djinn recovery, and enemy AI          |
 | `battle_action.c`, `battle_targeting.c`, `battle_staging.c`, `battle_ability.c`, `battle_motion.c`, `battle_element_glow.c`             | Action building, target spread, staging movement and glows, and 7-step combat resolution                |

@@ -1,4 +1,6 @@
-// The Procne summon. Part of battle_effect.c.
+// The Procne summon.
+
+#include "../battle_effect_internal.h"
 
 // v % 3, through the multiply-high function and the reciprocal of 3, sparing a
 // division.

@@ -1,4 +1,6 @@
-// Volcano. Part of battle_effect.c.
+// Volcano.
+
+#include "../battle_effect_internal.h"
 
 #define VOLCANO_TICKS             96
 // The strongest variant's pillars.

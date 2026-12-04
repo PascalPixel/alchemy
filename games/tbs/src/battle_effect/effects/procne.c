@@ -1,4 +1,6 @@
-// The Procne summon. Part of battle_effect.c.
+// The Procne summon.
+
+#include "../battle_effect_internal.h"
 
 // Ticks of Procne.
 #define PROCNE_TICKS            400

@@ -1,6 +1,7 @@
 // Drawing helpers several effects share (a sprite from the pool, the grey ramp,
-// shaded discs, the mirrored palette), then the Ulysses summon. Part of
-// battle_effect.c.
+// shaded discs, the mirrored palette), then the Ulysses summon.
+
+#include "../battle_effect_internal.h"
 
 // Takes the first free sprite of the actor system's pool with a new animation
 // entry. Its callers also pass the sprite's OAM shape and mode, which it leaves

@@ -1,5 +1,6 @@
-// Flare, and an unused function that lists the indices around a value. Part of
-// battle_effect.c.
+// Flare, and an unused function that lists the indices around a value.
+
+#include "../battle_effect_internal.h"
 
 // Ticks of the flare.
 #define FLARE_TICKS          60

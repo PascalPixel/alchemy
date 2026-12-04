@@ -1,5 +1,4 @@
-// Battle sprites: enemy sprite slots and the party's weapon sprites. Part of
-// battle.c.
+// Battle sprites: enemy sprite slots and the party's weapon sprites.
 
 #include "battle_internal.h"
 

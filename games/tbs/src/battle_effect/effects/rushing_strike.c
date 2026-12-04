@@ -1,5 +1,7 @@
 // Rushing strikes, where the user charges into its target (Bone Charge, Brute
-// Force, Onslaught, Headbutt). Part of battle_effect.c.
+// Force, Onslaught, Headbutt).
+
+#include "../battle_effect_internal.h"
 
 // Squeezes the six yellow orb pictures to half width, keeping every second
 // pixel, for the ring that flares where a rushing strike hits. It always packs

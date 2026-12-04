@@ -1,4 +1,6 @@
-// The spoils: coins, experience, items and level ups. Part of battle.c.
+// The spoils: coins, experience, items and level ups.
+
+#include "battle_internal.h"
 
 // What a level up raised, as places in the halfwords gmUnitTryLevelUp fills
 // (LEVEL_UP_RESULT's fields, read here as an array): each is shown when it is

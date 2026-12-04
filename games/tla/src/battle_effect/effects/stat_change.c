@@ -1,5 +1,6 @@
-// Stat boosts and reductions (Impact, Guard, Ward, Dull, Weaken ...). Part of
-// battle_effect.c.
+// Stat boosts and reductions (Impact, Guard, Ward, Dull, Weaken ...).
+
+#include "../battle_effect_internal.h"
 
 // The stat boosts' modes (btEffectRunStatBoost), each named for the effect that
 // plays it.

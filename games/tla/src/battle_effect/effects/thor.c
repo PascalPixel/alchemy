@@ -1,4 +1,6 @@
-// The Thor summon. Part of battle_effect.c.
+// The Thor summon.
+
+#include "../battle_effect_internal.h"
 
 #define THOR_OPENING_TICKS 170 // ticks of the ring, triangle and beam
 #define THOR_STORM_TICKS   128 // ticks of the pillar, Thor and his bolts

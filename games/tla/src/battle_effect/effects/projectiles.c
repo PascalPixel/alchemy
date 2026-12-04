@@ -1,7 +1,9 @@
 // The Djinni entrance that opens the Djinn effects; the projectile volleys,
 // from Slash and Shuriken to the stings, the wing attacks and the fire and ice
 // volleys of Cutting Edge, Heat Wave and Blizzard; and a battler sent leaping
-// toward another. Part of battle_effect.c.
+// toward another.
+
+#include "../battle_effect_internal.h"
 
 // The axis each of the Djinni entrance's sparks spins on, by its number.
 typedef enum SPIN_AXIS

@@ -2,6 +2,8 @@
 // a template of ARM words, and splices in the pixel fragments of the mode asked
 // for, patching the widths and branches as it goes.
 
+#include "battle_effect_internal.h"
+
 // The displacement field of an ARM branch at `site` to `target`.
 #define BRANCH_FIELD(site, target)                                             \
     ((((Uint32)(target) - (Uint32)(site) - 8) >> 2) & 0x00FFFFFF)

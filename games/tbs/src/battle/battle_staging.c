@@ -1,5 +1,5 @@
 // An action played: its targets, and how an attack, a cast, an item, a summon
-// or a flight is staged. Part of battle.c.
+// or a flight is staged.
 
 #include "battle_internal.h"
 

@@ -1,5 +1,6 @@
-// Link battles: the parties and Djinn exchanged, and the turn handshake. Part
-// of battle.c.
+// Link battles: the parties and Djinn exchanged, and the turn handshake.
+
+#include "battle_internal.h"
 
 // What a link battle sends of each party member, and of the Djinn recovery
 // list, in bytes.

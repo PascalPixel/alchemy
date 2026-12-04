@@ -1,5 +1,7 @@
 // Battle sprites: every unit's sprite placed, enemy sprite slots and the
-// party's weapon sprites. Part of battle.c.
+// party's weapon sprites.
+
+#include "battle_internal.h"
 
 // Readies every unit's sprites, destroying those of units no longer in the
 // battle, and sets each unit's pose again.
@@ -29,7 +31,7 @@ Sint32 btMotionGetSlotPalette(Sint32 id)
 
 // The battle has six enemy sprite slots; a large enemy takes two side by side,
 // a small one one.
-#define ENEMY_SPRITE_SLOTS 6
+// Reserves enemy sprite slots for an enemy's layers.
 
 // Returns 1 if an enemy of the class would find room among the enemy sprite
 // slots, two side by side for a large one.

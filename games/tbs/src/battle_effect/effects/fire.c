@@ -1,4 +1,6 @@
-// Fire. Part of battle_effect.c.
+// Fire.
+
+#include "../battle_effect_internal.h"
 
 // The embers set up in PARTICLES: no row of FireCounts may ask for more.
 #define FIRE_EMBERS      64

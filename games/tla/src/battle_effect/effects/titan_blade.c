@@ -1,5 +1,7 @@
 // The great sword that falls onto the target in Titan Blade and Acheron's
-// Grief. Part of battle_effect.c.
+// Grief.
+
+#include "../battle_effect_internal.h"
 
 // The falling sword's modes (btEffectRunFallingSword).
 typedef enum FALLING_SWORD_MODE

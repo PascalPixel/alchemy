@@ -1,5 +1,4 @@
-// Debug: the parameter sets, the message viewer and the battle test menu. Part
-// of battle.c.
+// Debug: the parameter sets, the message viewer and the battle test menu.
 
 #include "battle_internal.h"
 

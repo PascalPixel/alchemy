@@ -1,4 +1,6 @@
-// Hail and Ground. Part of battle_effect.c.
+// Hail and Ground.
+
+#include "../battle_effect_internal.h"
 
 #define HAIL_CHIPS   64           // ice chips in PARTICLES
 

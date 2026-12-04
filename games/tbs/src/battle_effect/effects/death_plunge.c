@@ -1,4 +1,7 @@
-// Death Plunge. Part of battle_effect.c.
+// Death Plunge.
+
+#include "../battle_effect_internal.h"
+
 #define DEATH_PLUNGE_TICKS         96
 // Both turn upside down in mid-leap at DEATH_PLUNGE_FLIP_TICK and right side up
 // again at DEATH_PLUNGE_RIGHTING_TICK.

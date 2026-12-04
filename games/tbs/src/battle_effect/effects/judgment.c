@@ -1,4 +1,6 @@
-// The Judgment summon. Part of battle_effect.c.
+// The Judgment summon.
+
+#include "../battle_effect_internal.h"
 
 // The bytes of the gathering's pictures at the start of the state's sheet (the
 // pink burst, the burst's quarters and the tornado sprite sheet); the dimmed

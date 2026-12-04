@@ -1,4 +1,6 @@
-// Haunt and the orbiting spirals. Part of battle_effect.c.
+// Haunt and the orbiting spirals.
+
+#include "../battle_effect_internal.h"
 
 // The spirits scattered at the start, up to 64 pixels from their centre.
 #define HAUNT_SCATTERED 512

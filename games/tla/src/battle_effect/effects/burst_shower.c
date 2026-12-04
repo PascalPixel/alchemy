@@ -1,43 +1,8 @@
 // The burst shower: a stream of shots from the user at the targets, which most
 // monster breaths and a few Djinn play, each with its own picture. And the two
-// HBlank DMAs that wave a layer line by line from the effect's line table. Part
-// of battle_effect.c.
+// HBlank DMAs that wave a layer line by line from the effect's line table.
 
-// The burst shower's styles, its mode argument (btEffectRunBurstShower): The
-// Broken Seal's eight, named for how they look, then this game's, each named
-// for the effect that plays it.
-typedef enum BURST_SHOWER_MODE
-{
-    BURST_SHOWER_MODE_FLASH,     // flash bursts: the fire breaths
-    BURST_SHOWER_MODE_ICE,       // unused: in the ice block palette
-    BURST_SHOWER_MODE_SPRAY,     // in the water spray palette: Water Breath
-    BURST_SHOWER_MODE_PINK,      // pink, fired from 16 pixels higher: Acid
-                                 // Breath
-    BURST_SHOWER_MODE_DJINNI,    // in a Mars Djinni's palette, 28 pixels in
-                                 // front: Deadly Gas
-    BURST_SHOWER_MODE_LIGHTNING, // no bursts: a violet lightning bolt (Storm
-                                 // Breath)
-    BURST_SHOWER_MODE_GREY,      // grey; the targets flash black: Dark Breath
-    BURST_SHOWER_MODE_FACES,     // demon faces from 16 pixels in front: Evil
-                                 // Blessing
-    BURST_SHOWER_MODE_PETRA,
-    BURST_SHOWER_MODE_FUGUE,
-    BURST_SHOWER_MODE_AGING_GAS,
-    BURST_SHOWER_MODE_FIRE_DANCE,
-    BURST_SHOWER_MODE_TOXIC_BREATH,
-    BURST_SHOWER_MODE_SAND_BREATH,
-    BURST_SHOWER_MODE_DESERT_GASP,
-    BURST_SHOWER_MODE_BLACK_ICE,
-    BURST_SHOWER_MODE_TYPHOON_BLOW,
-    BURST_SHOWER_MODE_DJINNFEST,
-    BURST_SHOWER_MODE_HEAT_KISS,
-    BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX,
-    BURST_SHOWER_MODE_GRAVEL_BLOW,
-    BURST_SHOWER_MODE_DARKSOL_GASP,
-    BURST_SHOWER_MODE_FURY,
-    BURST_SHOWER_MODE_STORM_BREATH_STRONG,
-    BURST_SHOWER_MODE_CHAR
-} BURST_SHOWER_MODE;
+#include "../battle_effect_internal.h"
 
 // Where the burst shower keeps its pictures in the effect's sprite sheet: the
 // notes, hearts or smoke of the modes that load them first, at 0.

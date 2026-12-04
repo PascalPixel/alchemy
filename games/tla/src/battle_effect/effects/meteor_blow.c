@@ -1,5 +1,7 @@
 // Meteor Blow: a flight through a sky of stars behind a burning meteor, which
-// then crashes down on the foes. Part of battle_effect.c.
+// then crashes down on the foes.
+
+#include "../battle_effect_internal.h"
 
 // Meteor Blow's horizontal-blank callback, the same function as
 // battle_effect_starfield_fall.c's btEffectArmPaletteHBlankDMA: stops DMA 0,

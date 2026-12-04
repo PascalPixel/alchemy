@@ -1,5 +1,4 @@
-// An action announced and built for its targets, btActionRunBuild. Part of
-// battle.c.
+// An action announced and built for its targets, btActionRunBuild.
 
 #include "battle_internal.h"
 

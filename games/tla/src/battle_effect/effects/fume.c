@@ -1,12 +1,6 @@
-// Fume. Part of battle_effect.c.
+// Fume.
 
-// One corner of the plume: signed x, y and depth.
-typedef struct CORNER
-{
-    Sint8 x;
-    Sint8 y;
-    Sint8 z;
-} CORNER;
+#include "../battle_effect_internal.h"
 
 #define FUME_TICKS                50
 // The tick the plume's head reaches the target and the target is hit.

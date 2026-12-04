@@ -1,4 +1,6 @@
-// Planet Diver. Part of battle_effect.c.
+// Planet Diver.
+
+#include "../battle_effect_internal.h"
 
 // One chip of Planet Diver's impact. Chips are kept in particle-sized slots,
 // but with their own layout: the x velocity where a particle keeps z.

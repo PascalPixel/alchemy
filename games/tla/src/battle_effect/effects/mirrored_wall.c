@@ -1,5 +1,6 @@
-// The mirrored wall of Spasm, Berserk, Recovery and Sack. Part of
-// battle_effect.c.
+// The mirrored wall of Spasm, Berserk, Recovery and Sack.
+
+#include "../battle_effect_internal.h"
 
 // Abilities: Spasm.
 void btEffectRunSpasm(BATTLE_EFFECT_PARM *args)

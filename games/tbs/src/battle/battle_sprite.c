@@ -1,5 +1,5 @@
 // Reading a unit's row of BattleSprites by its id (UNIT.id): an enemy's sprite,
-// palette, size, attack and defeat sound. Part of battle.c.
+// palette, size, attack and defeat sound.
 
 #include "battle_internal.h"
 

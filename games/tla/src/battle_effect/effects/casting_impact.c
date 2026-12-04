@@ -3,7 +3,9 @@
 // target and the orb flashes over it in a spray of sparks, and then each impact
 // plays its own effect over the target (CASTING_IMPACT). And the step of the
 // canvas's colours toward a sheet's palette, which many effects take a tick at
-// a time so their colours shift as they play. Part of battle_effect.c.
+// a time so their colours shift as they play.
+
+#include "../battle_effect_internal.h"
 
 // Steps the canvas's 64 colours, background colours 0 to 63, one level towards
 // a sheet's palette; colour 0 stays black.

@@ -1,4 +1,6 @@
-// Bind and Triangle Strike. Part of battle_effect.c.
+// Bind and Triangle Strike.
+
+#include "../battle_effect_internal.h"
 
 // Bind's sprite sheet: the rune, the flare pictures, then the Djinni.
 #define BIND_FLARE_PICTURES        4096

@@ -1,5 +1,7 @@
 // Core and Cannon, a Mars Djinni charging the target, and Rime and Haze, which
-// hand over to the Djinni sign. Part of battle_effect.c.
+// hand over to the Djinni sign.
+
+#include "../battle_effect_internal.h"
 
 // Core's ticks and Cannon's.
 #define DJINNI_CHARGE_CORE_TICKS             102

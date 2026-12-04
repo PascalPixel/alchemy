@@ -1,5 +1,7 @@
 // Gust, Flying Attack, the rush bursts and the claws: the flurry of strikes
-// they all play. Part of battle_effect.c.
+// they all play.
+
+#include "../battle_effect_internal.h"
 
 // Each plays the flurry mode `basic`, `stronger` or `strongest` as the effect's
 // variant (EFFECT_VARIANT) says.

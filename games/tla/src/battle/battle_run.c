@@ -1,6 +1,8 @@
 // A battle from its setup to its end (btRun), the party's reserves stepping in
 // for the fallen, the Doom Dragon's change of form, and the lists of the units
-// that fight. Part of battle.c.
+// that fight.
+
+#include "battle_internal.h"
 
 // The six enemy units, which gmUnitGet reads for unit ids 128 to 133 while the
 // battle lasts (heap slot HEAP_SLOT_ENEMY_UNITS).

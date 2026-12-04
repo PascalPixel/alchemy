@@ -1,5 +1,7 @@
 // The plain attack's slash, and the critical hit's gathering light and
-// crescent. Part of battle_effect.c.
+// crescent.
+
+#include "../battle_effect_internal.h"
 
 // The slash's and the critical hit's length.
 #define BEAM_TICKS              32

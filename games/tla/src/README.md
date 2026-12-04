@@ -74,10 +74,10 @@ Read in execution order from power-on, the game begins at `slInit` in
   `field_engine`, `menu`, and `shop`) shift base addresses slightly per language
   edition. Cross-module calls jump through 8-byte `*Stub` thunks (`stubs.s`),
   except module 0 (`system/`), which other resident modules call directly.
-- **Objects and parts:** Large translation units (`battle/battle.c`,
-  `battle_effect/battle_effect.c`, `system/system.c`, and `shop/shop.c`)
-  `#include` sibling `*_*.c` parts in ROM order so each compiles into one
-  matching `.o`.
+- **Translation units:** Each `.c` file under `src/` compiles into its own
+  standalone `.o` object and is linked in ROM order in `ld_script.ld`, sharing
+  a module-local `*_internal.h` (or `sl_local.h` in `system/`) header for
+  cross-unit declarations.
 - **114 compressed overlays (`-Os`):** Built from `scene/*.c` and `debug/*.c`
   with a 7-stub entry table (`scene/entry.s`, adding `scPrepareMap`) and a
   build-generated import table (`system/overlay/imports.inc`), all compressed

@@ -1,7 +1,8 @@
 // The summons that spend one Djinni: Mercury, Jupiter, Venus and Mars. Each
 // shows its Djinni washed bright, Mercury's white and the others in their
-// element's colour, while what it throws bursts over every target. Part of
-// battle_effect.c.
+// element's colour, while what it throws bursts over every target.
+
+#include "../battle_effect_internal.h"
 
 // Copies a byte picture turned 90 degrees clockwise.
 void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)

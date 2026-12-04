@@ -1,5 +1,7 @@
 // The canvas blitter builder: loading and building ARM blitters from
-// blitter_template.s and blitter_fragments.s. Part of battle_effect.c.
+// blitter_template.s and blitter_fragments.s.
+
+#include "battle_effect_internal.h"
 
 // btEffectBuildBlitter(slot, 7, 7, flags, mode) for a 128 by 128 canvas, with
 // the flags and the mode packed into one word: mode << 4 | flags.

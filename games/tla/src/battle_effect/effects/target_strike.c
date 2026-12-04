@@ -1,5 +1,7 @@
 // Target strikes (Numbing Sting, Cannibal Fang, Poisonous Bite, ...), Mad
-// Zephyr and Blade Rain. Part of battle_effect.c.
+// Zephyr and Blade Rain.
+
+#include "../battle_effect_internal.h"
 
 // One slash, a beam thrust out across the first target, strikes it among
 // glints, in lightning colours.

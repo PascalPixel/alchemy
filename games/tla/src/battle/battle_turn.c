@@ -1,5 +1,7 @@
 // A turn's actions: the party's commands, the enemies' or the link opponent's,
-// and their action order. Part of battle.c.
+// and their action order.
+
+#include "battle_internal.h"
 
 // The odds of fleeing in hundredths of a percent, against a roll below
 // FLEE_ROLL_RANGE: FLEE_BASE_CHANCE, FLEE_CHANCE_PER_FAILURE more for each

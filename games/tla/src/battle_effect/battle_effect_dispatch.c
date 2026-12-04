@@ -1,5 +1,6 @@
-// Running summon and table effects, and shared target helpers. Part of
-// battle_effect.c.
+// Running summon and table effects, and shared target helpers.
+
+#include "battle_effect_internal.h"
 
 // Calls the empty btEffectNoOperation count times: a busy delay.
 void btEffectCallNoOperation(Sint32 count)

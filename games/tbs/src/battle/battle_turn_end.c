@@ -1,5 +1,5 @@
 // The end of an action and of a turn: counters, Djinn recovery, poison and the
-// Grim Reaper. Part of battle.c.
+// Grim Reaper.
 
 #include "battle_internal.h"
 

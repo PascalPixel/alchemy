@@ -1,4 +1,6 @@
-// Rising Dragon and Heartbreak. Part of battle_effect.c.
+// Rising Dragon and Heartbreak.
+
+#include "../battle_effect_internal.h"
 
 // The first strike drives the target to this percent of its place's x, and
 // every strike after it to LATER_STRIKE_ANCHOR_PERCENT, lowered in every

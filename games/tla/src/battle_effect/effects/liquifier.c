@@ -1,5 +1,7 @@
 // Liquifier, and the canvas bursts: a glowing ball that strikes the target in
-// flames and sparks. Part of battle_effect.c.
+// flames and sparks.
+
+#include "../battle_effect_internal.h"
 
 #define LIQUIFIER_TICKS                111
 // The state's particles: the sparks, then the beams.

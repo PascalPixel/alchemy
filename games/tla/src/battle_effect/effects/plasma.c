@@ -1,4 +1,6 @@
-// Plasma, and the spark groups of Blast and Dynamite. Part of battle_effect.c.
+// Plasma, and the spark groups of Blast and Dynamite.
+
+#include "../battle_effect_internal.h"
 
 // The lightning pillars throw their sparks into one pool in PARTICLES, as
 // Volcano's fire pillars do.

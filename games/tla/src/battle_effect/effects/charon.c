@@ -1,6 +1,8 @@
 // The Charon summon, and btRenderBuildQuadStrip, which builds the strip meshes
 // many effects lay their bands, ribbons and flames on (Catastrophe's smoke,
-// Cruel Ruin's ribbons, Megiddo's corona). Part of battle_effect.c.
+// Cruel Ruin's ribbons, Megiddo's corona).
+
+#include "../battle_effect_internal.h"
 
 // The attack's particles in the effect state: the bubbles, each target's curse
 // (where on the screen it caught the target, and the ticks since, -1 before)

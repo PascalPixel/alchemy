@@ -1,4 +1,6 @@
-// Spire. Part of battle_effect.c.
+// Spire.
+
+#include "../battle_effect_internal.h"
 
 #define SPIRE_SHARDS 21 // shards per rock
 #define SPIRE_FALL_TICKS                                                       \

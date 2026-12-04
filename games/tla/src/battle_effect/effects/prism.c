@@ -1,4 +1,6 @@
-// Prism. Part of battle_effect.c.
+// Prism.
+
+#include "../battle_effect_internal.h"
 
 // One of PrismCounts' three numbers for a variant.
 #define PRISM_COUNT(variant, column) PrismCounts[(variant) * 3 + (column)]
@@ -17,8 +19,6 @@
 #define PRISM_SHARD_MIDDLE_X         40
 // y 56, where the crystals shatter.
 #define PRISM_GROUND_Y               toFIXED(56)
-// The shards, after the crystal.
-#define PRISM_SHARD_PICTURES         PICTURE_BYTES(CRYSTAL)
 // A crystal's z once it has hit the ground.
 #define PRISM_SHATTERED              1
 // The shard pictures that PrismShardPictures, PrismShardWidths and
@@ -121,7 +121,7 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
                                 + (shards[i * SHARDS_PER_CRYSTAL + j].variant
                                    / SHARD_TURN)
                                       % 3;
-                        shard = &shards[i * SHARDS_PER_CRYSTAL + j];
+                        shard   = &shards[i * SHARDS_PER_CRYSTAL + j];
                         // UB: kind 4 (j % 5 == 4) asks for pictures 12 to 14,
                         // past the ends of PrismShardWidths and
                         // PrismShardPictures, and picture 14 past

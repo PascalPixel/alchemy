@@ -1,4 +1,6 @@
-// Torch and Kite. Part of battle_effect.c.
+// Torch and Kite.
+
+#include "../battle_effect_internal.h"
 
 #define TORCH_TICKS           80
 #define TORCH_FADE_TICKS      8  // the disc fades in, and later out, over these

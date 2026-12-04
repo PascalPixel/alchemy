@@ -1,5 +1,5 @@
 // The units' movements: returning, running, leaping and knocked back, and their
-// positions on the screen. Part of battle.c.
+// positions on the screen.
 
 #include "battle_internal.h"
 

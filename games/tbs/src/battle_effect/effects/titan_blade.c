@@ -1,4 +1,6 @@
-// Titan Blade. Part of battle_effect.c.
+// Titan Blade.
+
+#include "../battle_effect_internal.h"
 
 // The sparks, in PARTICLES after the dust.
 #define TITAN_BLADE_SWORD_SPARKS                                               \

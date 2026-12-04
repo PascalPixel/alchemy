@@ -1,4 +1,7 @@
-// Helm Splitter. Part of battle_effect.c.
+// Helm Splitter.
+
+#include "../battle_effect_internal.h"
+
 #define HELM_SPLITTER_TICKS         70
 #define HELM_SPLITTER_STRIKE_TICK   18 // the swirl strikes the target
 // Where PinkStarSheet's stars begin in the sheet, in bytes, after the swirl.

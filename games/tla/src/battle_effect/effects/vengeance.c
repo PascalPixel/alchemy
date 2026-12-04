@@ -1,5 +1,7 @@
 // Vengeance and Life Shear, a geyser, swarms of stars and a column of bubbles,
-// and the Coatlicue summon. Part of battle_effect.c.
+// and the Coatlicue summon.
+
+#include "../battle_effect_internal.h"
 
 // The star swarm's modes (btEffectRunStarSwarm).
 typedef enum STAR_SWARM_MODE

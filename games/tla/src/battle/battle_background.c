@@ -1,5 +1,7 @@
 // The battle background, its palette and modes, the camera's zoom and the
-// units' highlights. Part of battle.c.
+// units' highlights.
+
+#include "battle_internal.h"
 
 // The zoomed background's BG2CNT for the first 256 picture tiles: a 256 by 256
 // affine map in screen block 7, 256 colours, priority 2.

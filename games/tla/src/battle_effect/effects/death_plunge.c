@@ -1,5 +1,6 @@
-// Death Plunge and Death Leap, the user's leap at a foe. Part of
-// battle_effect.c.
+// Death Plunge and Death Leap, the user's leap at a foe.
+
+#include "../battle_effect_internal.h"
 
 #define DEATH_PLUNGE_TICKS           96
 // The plunge strikes: the target flashes, the user flashes and the damage

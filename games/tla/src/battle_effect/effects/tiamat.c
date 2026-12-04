@@ -1,4 +1,6 @@
-// The Tiamat summon and Dragon Driver. Part of battle_effect.c.
+// The Tiamat summon and Dragon Driver.
+
+#include "../battle_effect_internal.h"
 
 // Who breathes the dragon's fire (btEffectRunDragonFire).
 typedef enum DRAGON_FIRE_MODE

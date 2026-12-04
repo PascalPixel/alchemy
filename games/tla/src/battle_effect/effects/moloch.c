@@ -1,6 +1,8 @@
 // The Moloch and Iris summons: Moloch's snowstorm and frosty breath, and Iris's
 // opening, petals, drops, pillars and fountain of light, with the diagonal
-// canvas line her light bars are drawn with. Part of battle_effect.c.
+// canvas line her light bars are drawn with.
+
+#include "../battle_effect_internal.h"
 
 struct RENDER_MODEL;
 

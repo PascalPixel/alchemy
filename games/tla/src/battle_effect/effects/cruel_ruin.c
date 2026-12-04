@@ -1,4 +1,6 @@
-// Cruel Ruin, one of the Doom Dragon's attacks. Part of battle_effect.c.
+// Cruel Ruin, one of the Doom Dragon's attacks.
+
+#include "../battle_effect_internal.h"
 
 // Where Cruel Ruin's pictures are built or decoded in the effect's pictures:
 // SwirlTexture; GlowBandTextureA (GlowBandTextureB in the second act) and

@@ -1,23 +1,6 @@
-// The Nereid summon. Part of battle_effect.c.
+// The Nereid summon.
 
-#define NEREID_TICKS            124
-// The columns of water rise among the targets, from the crash to the clatter.
-#define NEREID_COLUMNS_TICK     32
-#define NEREID_COLUMNS_END_TICK 80
-
-// The sprites that draw Nereid on her turtle.
-#define NEREID_OBJECTS          12
-// Wrapping columns of water.
-#define NEREID_COLUMNS          3
-// Drops of spray in PARTICLES.
-#define NEREID_DROPS            PARTICLE_POOL_COUNT
-// The column of water in the sprite sheet.
-#define NEREID_COLUMN_PICTURE   1764
-// The canvas line below which a falling drop has sunk into the waves.
-#define NEREID_WAVES_Y          104
-// Particles given a place and a delay that nothing reads.
-#define NEREID_UNREAD_FIRST     24
-#define NEREID_UNREAD_COUNT     16
+#include "../battle_effect_internal.h"
 
 // Nereid rides in on her turtle over rising waves, columns of water and spray
 // rise over the targets, and she bursts away. A or B skips ahead to her

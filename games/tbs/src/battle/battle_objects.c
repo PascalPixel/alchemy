@@ -1,5 +1,5 @@
 // Each tick's sprite priorities, the status icons, the poses and the sprites of
-// the battle objects. Part of battle.c.
+// the battle objects.
 
 #include "battle_internal.h"
 

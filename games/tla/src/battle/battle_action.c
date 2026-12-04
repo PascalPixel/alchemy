@@ -1,6 +1,7 @@
 // An action announced and built for its targets, btActionRunBuild, with whether
-// a unit is in its side's list and how many Djinn a side has on standby. Part
-// of battle.c.
+// a unit is in its side's list and how many Djinn a side has on standby.
+
+#include "battle_internal.h"
 
 // Returns 1 when the unit is in its side's list of units in the battle
 // (btUnitListIds), 0 otherwise.

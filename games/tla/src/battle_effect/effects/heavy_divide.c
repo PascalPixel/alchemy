@@ -1,6 +1,8 @@
 // The body of Heavy Divide and Strong Hit, then Cool, Wyrd Curse, Radiant Fire
 // and Hurricane, and the handlers that play Earth Force's and Thunder Mine's
-// bolt trail. Part of battle_effect.c.
+// bolt trail.
+
+#include "../battle_effect_internal.h"
 
 // GreatSwordSheet's sword, point up, and the HEAVY_DIVIDE_AFTER_IMAGES copies
 // the effect makes after it, each a silhouette in one colour of its own, BG

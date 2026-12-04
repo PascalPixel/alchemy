@@ -1,5 +1,7 @@
 // The blade rain, the element pillar, the shattering opening, the element burst
-// and the element streaks. Part of battle_effect.c.
+// and the element streaks.
+
+#include "../battle_effect_internal.h"
 
 // A word of two palette entries, both `color`.
 #define COLOR_PAIR(color)         ((color) << 16 | (color))

@@ -1,5 +1,7 @@
 // The summon Azul: a sea serpent that shatters the battlefield, closes the foes
-// in a sphere of water and bursts it over them. Part of battle_effect.c.
+// in a sphere of water and bursts it over them.
+
+#include "../battle_effect_internal.h"
 
 struct MESH_TRIANGLE;
 struct STRIP_QUAD;

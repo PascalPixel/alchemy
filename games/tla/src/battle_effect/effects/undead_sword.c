@@ -1,5 +1,7 @@
 // Undead Sword, Plume Edge and Diamond Berg, and the bodies of Dreamtide and
-// Watery Grave and of Waft and Aroma. Part of battle_effect.c.
+// Watery Grave and of Waft and Aroma.
+
+#include "../battle_effect_internal.h"
 
 // The water sheet's modes (btEffectRunWaterSheet).
 typedef enum WATER_SHEET_MODE

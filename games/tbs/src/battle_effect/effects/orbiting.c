@@ -1,4 +1,6 @@
-// Swirling stars, orbiting skulls and target bursts. Part of battle_effect.c.
+// Swirling stars, orbiting skulls and target bursts.
+
+#include "../battle_effect_internal.h"
 
 // None of the three effects here is called or named by any table: nothing in
 // the game reaches them.

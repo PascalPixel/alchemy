@@ -1,7 +1,8 @@
 // Playing one action of a turn: the staging its ability calls for (an attack, a
 // cast, a summon over a faded field, an item, a flight), the extra strikes that
-// Daedalus, Megaera and Iris add, and a unit's motion graphics. Part of
-// battle.c.
+// Daedalus, Megaera and Iris add, and a unit's motion graphics.
+
+#include "battle_internal.h"
 
 // The plan of the extra action Daedalus queues for the turn's end
 // (COMMAND_DAEDALUS): ABILITY_DAEDALUS_STRIKE from a random unit of the queuing

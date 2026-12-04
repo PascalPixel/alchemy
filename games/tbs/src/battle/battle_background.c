@@ -1,5 +1,5 @@
 // The battle background, its palette and modes, the camera's zoom and the
-// units' highlights. Part of battle.c.
+// units' highlights.
 
 #include "battle_internal.h"
 

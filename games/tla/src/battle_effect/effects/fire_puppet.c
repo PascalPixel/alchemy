@@ -1,4 +1,6 @@
-// Fire Puppet and Whiplash. Part of battle_effect.c.
+// Fire Puppet and Whiplash.
+
+#include "../battle_effect_internal.h"
 
 #define FIRE_PUPPET_TICKS       103
 // The ghost's trail is PUPPET_SEGMENTS pairs of corners, laid in the map cell

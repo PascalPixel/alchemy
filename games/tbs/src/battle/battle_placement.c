@@ -1,4 +1,4 @@
-// Battle objects made and placed on the battlefield. Part of battle.c.
+// Battle objects made and placed on the battlefield.
 
 #include "battle_internal.h"
 

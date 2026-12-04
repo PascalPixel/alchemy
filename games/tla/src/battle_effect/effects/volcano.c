@@ -1,6 +1,7 @@
 // Volcano: pillars of fire scroll up among the targets over a flickering flame,
-// each erupting in a fountain of sparks and spitting more. Part of
-// battle_effect.c.
+// each erupting in a fountain of sparks and spitting more.
+
+#include "../battle_effect_internal.h"
 
 #define VOLCANO_TICKS             96
 // The ticks the pillars burn, and the strongest variant's camera turns.

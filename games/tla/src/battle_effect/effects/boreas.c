@@ -1,5 +1,7 @@
 // The Boreas summon: Boreas in a mass of ice under a violet sky, then a torrent
-// of ice crystals over the targets. Part of battle_effect.c.
+// of ice crystals over the targets.
+
+#include "../battle_effect_internal.h"
 
 // ticks of the crystals, block and spray
 #define BOREAS_OPENING_TICKS       288

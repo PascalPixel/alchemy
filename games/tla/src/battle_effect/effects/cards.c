@@ -1,4 +1,6 @@
-// The Sleep, Baffle, Death and Sword Cards. Part of battle_effect.c.
+// The Sleep, Baffle, Death and Sword Cards.
+
+#include "../battle_effect_internal.h"
 
 // The Death Card's RedCrescentSheetA, decoded at the start of the map cell
 // buffer: its four pictures' bytes.

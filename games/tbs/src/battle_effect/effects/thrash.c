@@ -1,4 +1,6 @@
-// Thrash, Quick Strike and Vorpal Slash. Part of battle_effect.c.
+// Thrash, Quick Strike and Vorpal Slash.
+
+#include "../battle_effect_internal.h"
 
 // The flashing strike's ticks, from the user's arrival: four pictures flash
 // four ticks each, then the canvas floods at its brightest for four ticks, the

@@ -1,5 +1,6 @@
-// The body of Thunder Mine and Earth Force, then Megaera and Void Beam. Part of
-// battle_effect.c.
+// The body of Thunder Mine and Earth Force, then Megaera and Void Beam.
+
+#include "../battle_effect_internal.h"
 
 // Thunder Mine's sparks, in EXTRA_PARTICLES: those cleared, and of them those
 // that burst out as the ball arrives.

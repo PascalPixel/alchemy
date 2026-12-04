@@ -1,4 +1,6 @@
-// Ragnarok. Part of battle_effect.c.
+// Ragnarok.
+
+#include "../battle_effect_internal.h"
 
 // A flash waits out its life, the ring's inner ones least, and in its last
 // FLASH_BURN_TICKS burns down from FlashBurstSheet's fireball to embers, a

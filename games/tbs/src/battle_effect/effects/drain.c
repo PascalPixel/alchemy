@@ -1,4 +1,6 @@
-// Break and Drain. Part of battle_effect.c.
+// Break and Drain.
+
+#include "../battle_effect_internal.h"
 
 // Break and Drain take the targets in turn, this many ticks apart.
 #define DRAIN_TARGET_TICKS      20

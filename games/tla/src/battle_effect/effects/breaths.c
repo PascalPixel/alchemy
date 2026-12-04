@@ -1,7 +1,8 @@
 // The monsters' breaths (Beam, Rolling Flame, Ghost Soldier, Pike Assault and
 // Blast Breath), the crescent slash of Human Hunt and Echo Cut, and the
-// four-way mirrored blit many effects draw their glows with. Part of
-// battle_effect.c.
+// four-way mirrored blit many effects draw their glows with.
+
+#include "../battle_effect_internal.h"
 
 // The crescent slash's modes (btEffectRunCrescentSlash).
 typedef enum CRESCENT_SLASH_MODE

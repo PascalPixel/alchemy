@@ -1,4 +1,6 @@
-// Condemn. Part of battle_effect.c.
+// Condemn.
+
+#include "../battle_effect_internal.h"
 
 #define CONDEMN_TICKS      104
 #define CONDEMN_SWING_TICK 72 // the reaper swings, in a white flash

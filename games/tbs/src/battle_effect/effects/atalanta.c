@@ -1,4 +1,6 @@
-// The Atalanta summon. Part of battle_effect.c.
+// The Atalanta summon.
+
+#include "../battle_effect_internal.h"
 
 // The gathering lasts ATALANTA_GATHER_TICKS, Atalanta crossing the screen in
 // the first ATALANTA_FLIGHT_TICKS of it and the battle background starting to

@@ -1,5 +1,7 @@
 // Raging Heat and Juggle, then the white band the summons sweep in to white out
-// the battle. Part of battle_effect.c.
+// the battle.
+
+#include "../battle_effect_internal.h"
 
 // The ring of fire's texture, 128x128, after the quarter of the circle of runes
 // (64x64) that the pillar's picture then replaces.

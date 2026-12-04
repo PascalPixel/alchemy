@@ -135,7 +135,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                      slResourceGetTableEntry(resource),
                      SHEET_PALETTE_BYTES);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // The user rushes at the target.
     btEffectSetApproachMotion(args->user, args->targets[0], 10, 80);
@@ -328,7 +328,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }

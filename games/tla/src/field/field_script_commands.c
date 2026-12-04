@@ -401,7 +401,7 @@ Sint32 fdActorScriptEnd(ACTOR *interpreter)
 {
     Sint32 result;
 
-    interpreter->script       = ActorScriptIdleScript;
+    interpreter->script       = (const Sint32 *)ActorScriptIdleScript;
     interpreter->scriptCursor = (result = 0);
     return result;
 }

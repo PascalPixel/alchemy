@@ -212,7 +212,7 @@ void fdEffectStartBlankOverlay(Sint32 actor)
     slSetEvent(fdBlankOverlayDrawMarks, EVENT_PASS_TICK);
     slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     if (actor == 0)
-        actor = fdActorLookup(MainRoutineStateWork.leaderActorId);
+        actor = (Sint32)fdActorLookup(MainRoutineStateWork.leaderActorId);
     state->actor = (GROUND_MASK_ACTOR *)actor;
 }
 

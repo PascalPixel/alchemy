@@ -286,7 +286,7 @@ void mnShopDrawMemberItems(WINDOW *window, Sint32 unitId)
         mnItemIconGridShowInventory(window, 8, 0, unitId);
         if (gmInventoryCountStub(unitId) == 0)
             mnTextDrawMessageStub((Sint32)MsgNoItems,
-                                  (Sint32)window,
+                                  window,
                                   SHOP_EMPTY_GRID_X,
                                   SHOP_EMPTY_GRID_Y);
     }

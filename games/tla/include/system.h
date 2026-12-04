@@ -79,7 +79,7 @@ FIXED  slSin(ANGLE angle);
 // The cosine of `angle`, a whole turn being TRIG_TURN, in 16.16; it falls
 // through into slSin a quarter turn on.
 FIXED  slCos(ANGLE angle);
-void   slVectorAddPolarOffset(FIXED radius, ANGLE angle, FIXED *pos);
+void   slVectorAddPolarOffset(FIXED radius, ANGLE angle, void *pos);
 void   slIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler);
 void   slHeapInit(void);
 void  *slHeapSlotAllocate(Sint32 slot, Sint32 size);
@@ -134,7 +134,7 @@ void   slMatrixRotateTranslate(Sint32 *angles, POINT pos);
 void   slMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale);
 void   slLookAtLoad(POINT camera, POINT target);
 // Projects `point` through CurrentMatrix into `screen`; returns its scale.
-Sint32 slConvert3Dto2D(const FIXED *point, struct PROJECTED_POINT *screen);
+Sint32 slConvert3Dto2D(const void *point, void *screen);
 // Sets the projection from a vertical field of view (1/65536 turns).
 void   slPerspective(Sint32 fieldOfView, FIXED nearDepth, FIXED farDepth);
 void   slSetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth);
@@ -455,11 +455,11 @@ static __inline__ void BiosStop(void)
 static __inline__ void slDMAXCopy(const volatile void *src,
                                   volatile void       *dest,
                                   Uint32               control,
-                                  volatile Uint32     *channel)
+                                  volatile void       *channel)
 {
     // In the registers its instructions use: dma to r3, srcReg to r0,
     // destReg to r1 and count to r2.
-    register volatile Uint32 *dma __asm__("r3")     = channel;
+    register volatile Uint32 *dma __asm__("r3") = (volatile Uint32 *)channel;
     register Uint32           srcReg __asm__("r0")  = (Uint32)src;
     register Uint32           destReg __asm__("r1") = (Uint32)dest;
     register Uint32           count __asm__("r2")   = control;

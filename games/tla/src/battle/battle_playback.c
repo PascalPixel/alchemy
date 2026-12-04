@@ -296,8 +296,8 @@ void btPlaybackRun(void)
             slIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
             slIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
             MENU_SPR_INIT(*prompt, PLAYBACK_ARROW_ATTR0);
-            prompt->oam.f.tile =
-                slVRAMCacheReload(events->arrowResource, pictureTiles);
+            prompt->oam.f.tile = slVRAMCacheReload(events->arrowResource,
+                                                   (const void *)pictureTiles);
             x               = window->x * 8 + (msg->x >> 8) + 4;
             prompt->oam.f.x = x;
             prompt->oam.f.y =

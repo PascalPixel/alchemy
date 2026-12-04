@@ -90,7 +90,7 @@ void mnWindowSystemInitField(void)
                 WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     mnWindowSpriteInitFreeList();
     mnPortraitClearSlots();
-    slSetEvent((Sint32)mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
+    slSetEvent(mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
     mnWindowSystemStartFieldUpdate();
 }
 
@@ -130,7 +130,7 @@ void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
                      sizeof(state->tilemap),
                      WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     mnWindowSpriteInitFreeList();
-    slSetEvent((Sint32)mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
+    slSetEvent(mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
     mnWindowSystemStartBattleUpdate(loadGlyphTiles);
     // The first three text tiles take the lower rows of the bottom border
     // tiles, and are kept from text.

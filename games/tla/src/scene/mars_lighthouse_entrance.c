@@ -494,7 +494,7 @@ METATILE_TARGET CrackedTiles      BSS_DATA;
 
 Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
 Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
-void   scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void   scSetActorSpritePriority(void *actor, Sint32 priority);
 
 // Sets the metatiles under an ice cone: standing, it blocks the way, the ground
 // there is raised and it is drawn in front; flattened (its flag, ACTOR.flag,
@@ -558,7 +558,7 @@ void scMarsLighthouseEntrancePlaceIceCones(Uint16 *table)
         object->motionFlags     = 0;
         object->collisionFlags &= ~ACTOR_SOLID;
         object->timer           = flag;
-        scMarsLighthouseEntranceSetIceConeMetatiles(object);
+        scMarsLighthouseEntranceSetIceConeMetatiles((ACTOR *)object);
     }
 }
 
@@ -1770,7 +1770,7 @@ Sint32        scPrepareMap(void)
     if (fdScriptGetFlag(FLAG_MARS_LIGHTHOUSE_THAWED))
         fdMapCopyPalette(MainRoutineStateWork.mapId
                              + MARS_LIGHTHOUSE_THAWED_MAPS,
-                         (Sint32)BG_PLTT);
+                         (void *)BG_PLTT);
     return 0;
 }
 
@@ -2079,7 +2079,7 @@ void scLeaderSetSlideStopped(Sint32 value)
 #include "../field/field_effect_move.c"
 
 #undef DEFINE_BURST_ICE_SHEET
-extern Sint32 FieldEffectDurationScripts[];
+extern const Sint32 *FieldEffectDurationScripts[];
 
 // Puts a short-lived effect sprite, dust unless `options` names another, at a
 // point, moving off at the velocity given and drawn at the leader's priority:
@@ -3420,7 +3420,7 @@ CUE MarsLighthouseCrackedIceCues[] = {
 // 1 while the dragon face at the west end of the long hall breathes fire.
 Sint16 MarsLighthouseEntranceDragonFireOn = 0;
 
-Sint32 FieldEffectDurationScripts[]       = {
+const Sint32 *FieldEffectDurationScripts[]       = {
     FieldEffectShortScript,
     FieldEffectMediumScript,
     FieldEffectLongScript,

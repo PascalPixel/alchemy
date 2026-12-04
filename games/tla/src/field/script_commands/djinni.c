@@ -386,7 +386,7 @@ void fdEffectInitSlots(void)
     state =
         slHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
     DMA_FILL32(0, state, sizeof(FIELD_EFFECT_STATE));
-    slSetEvent((Sint32)fdEffectUpdateAllSlots, EVENT_PASS_TICK);
+    slSetEvent(fdEffectUpdateAllSlots, EVENT_PASS_TICK);
 }
 
 // Stops the field effect sprites: removes their event, frees every slot still

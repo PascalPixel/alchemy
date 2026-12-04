@@ -379,9 +379,10 @@ Sint32 mnDjinnMenuRunScreen(void)
                 gmDjinnPutOnStandbyStub(menu->shownMember[0],
                                         menu->pairElement[0],
                                         menu->pairIndex[0]);
-                result = gmDjinnRecoveryAddStandbyStub(menu->shownMember[0],
-                                                       menu->pairElement[0],
-                                                       menu->pairIndex[0]);
+                result =
+                    (Sint32)gmDjinnRecoveryAddStandbyStub(menu->shownMember[0],
+                                                          menu->pairElement[0],
+                                                          menu->pairIndex[0]);
                 gmUnitCalculateStub(menu->shownMember[0]);
                 menu->cursor->motion = ICON_HIDDEN;
                 mnWindowSpriteClearListStub(menu->listWindow);
@@ -552,7 +553,7 @@ void mnOpenBackdropScreen(void)
         BG_CHAR_BLOCK(1) + DJINN_BACKDROP_DIGIT_TILE * TILE_SIZE_4BPP);
     slWordsCopy(
         DJINN_BACKDROP_BORDER_VRAM, MenuBackdropBorderTile, TILE_SIZE_4BPP);
-    slDMAXCopy(slPaletteGetBasicSpriteColors(),
+    slDMAXCopy((const void *)slPaletteGetBasicSpriteColors(),
                (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
@@ -571,7 +572,7 @@ void mnOpenBackdropScreen(void)
 
     window = menu->statusWindow;
     mnWindowSpriteClearListStub(window);
-    icon         = mnIconCreateHandCursor(window, -8, 11);
+    icon         = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
     icon->motion = ICON_HIDDEN;
     menu->cursor = icon;
     entry        = slVRAMCacheFindFreeEntry();
@@ -723,7 +724,7 @@ Sint32 mnDjinnMenuGetEntryState(Uint32 entry)
 // Draws a Djinni's list entry in a window: its name 8 pixels right of (x, y)
 // and its element's icon tile at the tile under (x, y), then resets the text
 // colour. The names run 20 to an element.
-void mnDjinnMenuDrawEntry(Sint32 window, Sint32 x, Sint32 y, Sint32 entry)
+void mnDjinnMenuDrawEntry(WINDOW *window, Sint32 x, Sint32 y, Sint32 entry)
 {
     Sint32 element = (entry & DJINN_ENTRY_ELEMENT) / (DJINN_ENTRY_INDEX + 1);
 
@@ -747,7 +748,7 @@ void mnDjinnMenuDrawPage(DJINN_MENU_BACKDROP *backdrop, Sint32 page)
 {
     DJINN_MENU_STATE *menu   = RamHeapSlots->menuState;
     WIN_STATE        *state  = RamHeapSlots->windowState;
-    Sint32            window = menu->listWindow;
+    WINDOW           *window = menu->listWindow;
     Sint32            memberCount;
     Sint32            column;
     Sint32            element;
@@ -1134,10 +1135,10 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
     Uint8                requiresTrade[16];
     DJINN_MENU_STATE    *menu       = RamHeapSlots->menuState;
     DJINN_MENU_BACKDROP *backdrop   = menu->backdrop;
-    Sint32               helpWindow = menu->helpWindow;
-    Sint32               listWindow = menu->listWindow;
+    WINDOW              *helpWindow = menu->helpWindow;
+    WINDOW              *listWindow = menu->listWindow;
     UNIT                *unit;
-    Sint32               window;
+    WINDOW              *window;
     Uint32               redraw = DJINN_REDRAW_PAGE;
     Sint32               i;
     Sint32               j;
@@ -1157,7 +1158,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
     Sint32 msg;
     Uint32 pressed;
     Uint32 repeat;
-    Sint32 msgWindow;
+    WINDOW *msgWindow;
     Sint8 *status;
 
     selectedRow = -1;
@@ -1973,7 +1974,7 @@ mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 element)
 
 #undef DJINN_ENTRY_SET
 
-Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
+Sint32 mnDjinnMenuDrawStatPreview(void  *window,
                                   Sint32 x,
                                   Sint32 y,
                                   Sint32 memberId,
@@ -1995,7 +1996,7 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
     menu = RamHeapSlots->menuState;
     if (mode == DJINN_COMPARE_TRADE)
     {
-        mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+        mnDjinnMenuDrawStatPreview(menu->secondWindow,
                                    0,
                                    0,
                                    menu->pairMember[1],
@@ -2016,7 +2017,7 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
     }
     else
     {
-        mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+        mnDjinnMenuDrawStatPreview(menu->secondWindow,
                                    0,
                                    0,
                                    menu->shownMember[1],
@@ -2084,7 +2085,7 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 #define DJINN_PREVIEW_VALUE_X(x)     ((x) * 8 + 72)
 
 // `/` between the current and the maximum HP and PP in the Djinn preview.
-extern const char DjinnMenuTextSlash[];
+extern const Uint8 DjinnMenuTextSlash[];
 
 void              mnIconCreatePsynergyIcon(WINDOW *window,
                                            Sint32  x,
@@ -2116,7 +2117,7 @@ mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 // applied and the unit recalculated; page 0 draws the stats with an arrow
 // beside each one that changes, later pages the Psynergy gained and lost; then
 // the saved unit is copied back.
-Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
+Sint32 mnDjinnMenuDrawStatPreview(void  *window,
                                   Sint32 x,
                                   Sint32 y,
                                   Sint32 memberId,
@@ -2178,11 +2179,11 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
                                          window,
                                          x * 8 + DJINN_PREVIEW_POOL_X,
                                          DJINN_PREVIEW_STAT_Y(y, 1));
-            mnTextDrawStringAtOffsetStub((Sint32)DjinnMenuTextSlash,
+            mnTextDrawStringAtOffsetStub(DjinnMenuTextSlash,
                                          window,
                                          x * 8 + DJINN_PREVIEW_SLASH_X,
                                          DJINN_PREVIEW_STAT_Y(y, 0));
-            mnTextDrawStringAtOffsetStub((Sint32)DjinnMenuTextSlash,
+            mnTextDrawStringAtOffsetStub(DjinnMenuTextSlash,
                                          window,
                                          x * 8 + DJINN_PREVIEW_SLASH_X,
                                          DJINN_PREVIEW_STAT_Y(y, 1));
@@ -2262,10 +2263,9 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
     {
         Sint32 label;
 
+        mnTextDrawStringAtOffsetStub(unit->name, window, x * 8 + 40, y * 8);
         mnTextDrawStringAtOffsetStub(
-            (Sint32)unit->name, window, x * 8 + 40, y * 8);
-        mnTextDrawStringAtOffsetStub(
-            (Sint32)DjinnMenuTextLevel, window, x * 8 + 40, y * 8 + 16);
+            DjinnMenuTextLevel, window, x * 8 + 40, y * 8 + 16);
         mnTextDrawNumberInWindowStub(
             unit->level, 2, window, x * 8 + 88, y * 8 + 16);
         label = STAT_LABELS_MESSAGE;

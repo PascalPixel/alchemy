@@ -107,7 +107,7 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BG2X  = (CANVAS_SIZE / 2 - target.x) << 8;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     if (mode == MIRRORED_WALL_RECOVERY)
     {
         state->shakeFrame = 0;
@@ -175,7 +175,7 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }

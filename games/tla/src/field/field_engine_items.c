@@ -78,7 +78,7 @@ Bool fdItemMatchesFilter(Sint32 filter, Sint32 itemId)
 const CUE *fdFindItemCue(Sint32 item)
 {
     FIELD_STATE *state      = RamHeapSlots->fieldState;
-    const CUE   *cue        = state->cues;
+    const CUE   *cue        = (const CUE *)state->cues;
     Sint32       facing     = fdActorLookup(fdPartyGetLeaderActor())->facing;
     Sint32       actorAhead = fdFindNearbyTalkTarget(fdPartyGetLeaderActor());
     Sint32       tileAhead;
@@ -185,7 +185,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
         if (mostMatchingSlots == 0)
         {
             // "But nothing happens."
-            mnFieldMessageShowStub((Sint32)&MsgNothingHappens,
+            mnFieldMessageShowStub((Sint32)MsgNothingHappens,
                                    FIELD_MESSAGE_ZOOM);
             return -1;
         }
@@ -201,7 +201,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
         {
             mnMessageArgumentPushStub(actorId, MESSAGE_ARGUMENT_ACTOR);
             mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
-            mnFieldMessageShowStub((Sint32)&MsgActorUsesItem,
+            mnFieldMessageShowStub((Sint32)MsgActorUsesItem,
                                    FIELD_MESSAGE_ZOOM);
         }
         if ((Sint32)cue->value < CUE_RESULT_MESSAGE_END)
@@ -240,7 +240,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
                 && !slGameFlagGet(FLAG_RETREAT_BLOCKED))
             {
                 mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
-                mnFieldMessageShowStub((Sint32)&MsgUseItemQuestion,
+                mnFieldMessageShowStub((Sint32)MsgUseItemQuestion,
                                        FIELD_MESSAGE_ZOOM
                                            | FIELD_MESSAGE_KEEP_OPEN
                                            | FIELD_MESSAGE_LOWER);
@@ -258,7 +258,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
 
             mnMessageArgumentPushStub(actorId, MESSAGE_ARGUMENT_ACTOR);
             mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
-            mnFieldMessageShowStub((Sint32)&MsgActorUsesItem,
+            mnFieldMessageShowStub((Sint32)MsgActorUsesItem,
                                    FIELD_MESSAGE_ZOOM);
             fdPsynergyLoadResources(abilityId, 0);
             state->psynergyActing = 1;
@@ -275,7 +275,7 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
 
     if (slGameFlagGet(FLAG_NOTHING_HAPPENS))
         // "But nothing happens."
-        mnFieldMessageShowStub((Sint32)&MsgNothingHappens, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgNothingHappens, FIELD_MESSAGE_ZOOM);
     if (slGameFlagGet(FLAG_ITEM_USED_UP))
         gmInventoryRemoveStub(actorId, slot);
     return result;
@@ -369,7 +369,7 @@ Sint32 fdSelectPsynergyTarget(Sint32 kind)
 // leader faces, whose stage matches filter (PSYNERGY_CUE_ANY takes any) and
 // whose target is what selector names (fdSelectPsynergyTarget: a metatile, an
 // actor, or anything); NULL when there is none.
-CUE *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector)
+void *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     CUE         *event  = (CUE *)state->cues;

@@ -488,7 +488,7 @@ void mnSanctumDrawFee(WINDOW *window, Sint32 unitId)
             msg = (Sint32)MsgNoHealingNeeded;
         msg = mnSanctumGetServiceMessage(msg);
         mnMessageArgumentPushStub(donation, MESSAGE_ARGUMENT_NUMBER);
-        mnTextDrawMessageStub(msg, (Sint32)window, 0, 0);
+        mnTextDrawMessageStub(msg, window, 0, 0);
     }
 }
 

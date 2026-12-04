@@ -215,7 +215,7 @@ void scJupiterLighthouseSetCyclonePadsForLeader(void)
 // An event: draws the glow over the Cyclone pad in use.
 void scJupiterLighthouseDrawGlow(void)
 {
-    fdEffectSpriteDrawAtWorldXYZ((Sint32)&JupiterLighthouseGlowSprite,
+    fdEffectSpriteDrawAtWorldXYZ(&JupiterLighthouseGlowSprite,
                                  JupiterLighthouseGlowPosition[0],
                                  JupiterLighthouseGlowPosition[1],
                                  JupiterLighthouseGlowPosition[2]);

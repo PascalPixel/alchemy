@@ -314,10 +314,6 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The Japanese catalog does not name these yet.
-extern Uint8 MsgLemuriaSpringWhatWillYouThrow[], MsgLemuriaSpringCoins[],
-    MsgLemuriaSpringToss[], MsgLemuriaSpringYouWonCoin[];
-
 // French draws the coin window two tiles wider, its numbers 16 pixels further
 // right; Japanese draws them 16 pixels further left, each followed by its
 // counter word.

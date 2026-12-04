@@ -28,14 +28,14 @@ void fdActorSetSpeedParams(Sint32 actorId, FIXED speedLimit, FIXED acceleration)
 
 // Gives an actor a movement type or actor script (fdActorSetMovementType) and
 // makes it face where it moves (ACTOR_FACES_MOTION).
-void fdActorSetMovementTypeById(Sint32 actorId, const void *script)
+void(fdActorSetMovementTypeById)(Sint32 actorId, Sint32 movement)
 {
     ACTOR *actor = fdActorLookup(actorId);
 
     if (actor != NULL)
     {
         actor->steeringFlags |= ACTOR_FACES_MOTION;
-        fdActorSetMovementType(actor, (Sint32)script);
+        fdActorSetMovementType(actor, movement);
     }
 }
 
@@ -230,7 +230,7 @@ void fdActorWalkByById(Uint32 actorId, Sint32 xOffset, Sint32 zOffset)
     if (actor != NULL)
     {
         actor->paused = 0;
-        fdActorStartScriptStub(actor, (Uint32)ActorOffsetScript);
+        fdActorStartScriptStub(actor, ActorOffsetScript);
         fdActorSelectAnimationStub(actor, ANIM_WALK);
         fdActorSetMoveTargetStub(actor,
                                  actor->x.fixed + toFIXED(xOffset),

@@ -466,7 +466,7 @@ void scSuhallaGateAfterPunchAntBattle(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgMyThatWas);
+    fdScriptSetMessageId((Sint32)MsgMyThatWas);
     fdActorSetPos(ACTOR_CAVE_KRADEN, 512, 432);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 528, 432);
     fdScriptStartScreenTransition();
@@ -504,7 +504,7 @@ void scSuhallaGatePointToMeetingSpot(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgNotThatWay);
+    fdScriptSetMessageId((Sint32)MsgNotThatWay);
     fdActorLaunchFromLeader(ACTOR_CLIFFS_KRADEN, -16, 0, FACING_EAST);
     fdActorWaitForMoveById(ACTOR_CLIFFS_KRADEN);
     // "Not that way, Jenna! The meeting spot is down this way." "We must climb

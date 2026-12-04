@@ -219,7 +219,7 @@ void mnWindowFitOnScreen(Sint32  msg,
                          Uint32  flags);
 Sint32
 mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode);
-Sint32 mnDebugSceneSelectHandleRowInput(Sint32  arg,
+Sint32 mnDebugSceneSelectHandleRowInput(WINDOW *arg,
                                         Sint16  value,
                                         Sint16 *sub,
                                         Sint16 *mode);

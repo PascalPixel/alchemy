@@ -276,11 +276,11 @@ void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
           top,
           MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_UNREAD);
 #endif
-    portrait = mnPortraitOpenWindow(character, 0, portrait, 5);
+    portrait = (Sint32)mnPortraitOpenWindow(character, 0, portrait, 5);
     while (mnMessageAllTyped() == 0)
         slSynch(1);
     scFieldScriptWait(ticks);
-    mnWindowClose(portrait, 2);
+    mnWindowClose((WINDOW *)portrait, 2);
     mnMessageCloseFinishedWindows();
 }
 
@@ -299,7 +299,7 @@ void scLemuriaEntranceShebaAsksPiersAge(void)
     fdActorSetSpeed(ACTOR_SHIP, 0.27);
     fdActorSetScript(ACTOR_SHIP, LemuriaEntranceShipSailsOut);
     scFieldScriptWait(80);
-    scFieldScriptSetMessageId((Sint32)&MsgFieldAddressCompanion);
+    scFieldScriptSetMessageId((Sint32)MsgFieldAddressCompanion);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_SHEBA, 90);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_PIERS, 90);
     scLemuriaEntranceShowLineWithPortrait(ACTOR_SHEBA, 180);

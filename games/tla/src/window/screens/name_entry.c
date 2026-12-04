@@ -162,7 +162,7 @@ Sint32 mnTextMeasureString(const Uint8 *str)
 // in TEXT_COLOR_RED by an underscore for each of the NAME_MAX_LETTERS places
 // still free: the loop fills the text to 7 bytes, the name and the two-byte
 // colour code before the underscores.
-void mnNameEntryDrawName(Sint32 window, Uint8 *name)
+void mnNameEntryDrawName(WINDOW *window, Uint8 *name)
 {
     Uint8  text[20];
     Sint32 length = 0;
@@ -244,13 +244,11 @@ extern const Uint8 NameEntryEndKeyLabel[];
 // (mnNameEntryDrawName); and where the caret under it stands, in pixels: 10 a
 // letter from 72 in Japanese, 70 past the name's width elsewhere.
 #if LANGUAGE == LANGUAGE_JAPANESE
-#    define NAME_ENTRY_DRAW(window, name)                                      \
-        mnTextDrawString(name, (Sint32)(window), 0, 0)
+#    define NAME_ENTRY_DRAW(window, name) mnTextDrawString(name, (window), 0, 0)
 #    define NAME_CARET_X(name) (72 + mnNameEntryCountLetters(name) * 10)
 #else
-#    define NAME_ENTRY_DRAW(window, name)                                      \
-        mnNameEntryDrawName((Sint32)(window), name)
-#    define NAME_CARET_X(name) (mnTextMeasureString(name) + 70)
+#    define NAME_ENTRY_DRAW(window, name) mnNameEntryDrawName((window), name)
+#    define NAME_CARET_X(name)            (mnTextMeasureString(name) + 70)
 #endif
 
 // The rows of the command keys: DEL and END, and in Japanese the page key above
@@ -286,7 +284,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Sint32          letterCount = 0;
     Uint8           text[NAME_MAX_BYTES + 2];
     Uint8          *editedName   = text + 1;
-    Uint8          *originalName = gmUnitGet(member);
+    Uint8          *originalName = gmUnitGet(member)->name;
     WIN_STATE      *state        = (WIN_STATE *)RamHeapSlots->windowState;
     Bool            textDirty    = TRUE;
     Bool            cursorDirty  = TRUE;

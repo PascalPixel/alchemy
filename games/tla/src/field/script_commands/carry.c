@@ -66,7 +66,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         return;
     fdPsynergyFadeToCastColor();
     src->watchedActor = (union FIELD_OBJECT *)target;
-    fdActorStartScriptStub(src, (Uint32)FieldEffectSourceHoldScript);
+    fdActorStartScriptStub(src, FieldEffectSourceHoldScript);
     SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
     actor = fdEffectSpawnCarryHand(
         pos.x + toFIXED(32), pos.y, pos.z, DEGtoANG(180));
@@ -90,7 +90,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     right->x.fixed   = pos.x - toFIXED(16);
     right->velocityX = 0;
     target->update   = fdActorCycleSpriteColors;
-    slSetEvent((Sint32)fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
+    slSetEvent(fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
     slSoundPlayStub(SE_PSYNERGY_START);
     target->motionFlags = ACTOR_FLOATS;
     fdActorSetSpriteFlagsStub(target, 0);
@@ -192,7 +192,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     }
     fdActorSelectAnimationStub(anchors[0], 4);
     fdActorSelectAnimationStub(anchors[1], 4);
-    slCloseEvent((Uint32)fdEffectSpawnFallingParticles);
+    slCloseEvent(fdEffectSpawnFallingParticles);
     slSoundPlayStub(SE_CLICK);
     slSynch(15);
     slSoundPlayStub(SE_CLICK);
@@ -206,7 +206,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         shards[i] = actor;
         if (actor != NULL)
         {
-            fdActorStartScriptStub(actor, (Uint32)FieldEffectFragmentScript);
+            fdActorStartScriptStub(actor, FieldEffectFragmentScript);
             actor->speedLimit   = slRandom() + toFIXED(2);
             actor->acceleration = toFIXED(2);
             actor->motionFlags  = 0;
@@ -218,7 +218,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     fdActorReleaseStub(anchors[0]);
     fdActorReleaseStub(anchors[1]);
     fdActorSetSpriteColorModeStub(target, state->savedPalette);
-    fdActorStartScriptStub(target, (Uint32)(state->savedScript));
+    fdActorStartScriptStub(target, state->savedScript);
     target->update      = state->savedCallback;
     target->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     target->velocityY   = toFIXED(10);

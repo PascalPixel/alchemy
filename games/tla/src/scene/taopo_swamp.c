@@ -31,6 +31,7 @@
 #include "game/game.h"
 #include "scene/scene.h"
 #include "scene/ground_effects.h"
+#include "text/msg_ids.h"
 
 // What the rooms' map metatiles do when Felix steps on them or casts at them,
 // beside their exits, which scene_exits.h numbers, and the vents' gusts
@@ -373,7 +374,6 @@ extern Sint32          TaopoSwampDripFromCeilingScript[];
 extern Sint32          TaopoSwampDripAtRandomScript[];
 extern Sint32          TaopoSwampDropFallScript[];
 extern Uint32          TaopoSwampDropRingFades[];
-extern Uint8           MsgIThoughtI;
 
 // Copies what metatiles do and their flags, as the frozen spots do
 // (fdMapGridCopyMetatileAttributes).
@@ -549,9 +549,9 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
                     fdSpriteStartAnimation(splashSprite, 1);
                     splashSprite->flags    = k;
                     splashSprite->priority = sprite->priority;
-                    fdSpriteSetAnimationColorModes(splashSprite,
+                    fdSpriteSetAnimationColorModes((struct SPR *)splashSprite,
                                                    SPRITE_COLOR_FILL);
-                    fdSpriteSetAnimationSpeed(splashSprite,
+                    fdSpriteSetAnimationSpeed((struct SPR *)splashSprite,
                                               ANIM_STEP_NORMAL / 2);
                 }
             }
@@ -1280,7 +1280,7 @@ void scTaopoSwampScoopStarDust(Sint32 mode)
 // ground!"
 void scTaopoSwampShowSparkleMessage(void)
 {
-    scTaopoSwampShowMessage((Sint32)&MsgIThoughtI);
+    scTaopoSwampShowMessage((Sint32)MsgIThoughtI);
 }
 
 extern CUE TaopoSwampCues[];

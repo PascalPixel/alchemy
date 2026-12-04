@@ -184,7 +184,7 @@ typedef struct ACTOR_PLACE
     sprite, condition, movement, x, y, z, facing, talkFacing, flags)           \
     {sprite,                                                                   \
      condition,                                                                \
-     movement,                                                                 \
+     (Sint32)(movement),                                                       \
      toFIXED(x),                                                               \
      toFIXED(y),                                                               \
      toFIXED(z),                                                               \

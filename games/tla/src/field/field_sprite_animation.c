@@ -353,8 +353,9 @@ void fdSpriteAnimationStart(SPR_ANIMATION *spriteAnimation, Sint32 animation)
 // Starts an animation on every sprite animation of a sprite
 // (SPRITE_ANIMATION_KEEP_PLACE keeps each one's place and timer), unless the
 // sprite plays it already.
-Sint32 fdSpriteStartAnimation(SPR *sprite, Sint32 animation)
+Sint32 fdSpriteStartAnimation(void *rawSprite, Sint32 animation)
 {
+    SPR   *sprite = rawSprite;
     Sint32 keepPlace;
     Sint32 i;
 

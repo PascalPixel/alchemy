@@ -32,7 +32,7 @@ ACTION_DESCRIPTOR *fdFindActorPlacement(Sint32 id)
 
     for (i = 0; i < 4; i++)
     {
-        entry = FieldStateWork->tables[i];
+        entry = (ACTION_DESCRIPTOR *)FieldStateWork->tables[i];
         if (entry == NULL)
             continue;
         if (id < ACTOR_FIRST_PLACED)
@@ -213,7 +213,7 @@ Sint32 fdTalkToActor(Sint32 id)
     Sint32       slot;
     FIELD_STATE *state;
 
-    placement    = fdFindActorPlacement(id);
+    placement     = (ACTOR_PLACE *)fdFindActorPlacement(id);
     result       = -1;
     savedAngle   = 0;
     paused       = 0;
@@ -268,13 +268,13 @@ Sint32 fdTalkToActor(Sint32 id)
             busy  = &talker->paused;
             *busy = 1;
             if (silent == 0)
-                mnFieldMessageShowStub(found + (Sint32)&MsgTileChecked,
+                mnFieldMessageShowStub(found + (Sint32)MsgTileChecked,
                                        FIELD_MESSAGE_ZOOM);
             if (MainRoutineStateWork.next == SCENE_VENUS_LIGHTHOUSE
                 && point == 0 && !slGameFlagGet(flag))
             {
                 mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
-                mnFieldMessageShowStub((Sint32)&MsgChestAlreadyOpen,
+                mnFieldMessageShowStub((Sint32)MsgChestAlreadyOpen,
                                        FIELD_MESSAGE_ZOOM);
             }
             if (!fdGameFlagIsConditionActive(flag))
@@ -296,7 +296,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 fdItemDisplayRaiseAboveLeader(stone);
                 slSoundPlayStub(MUS_TREASURE_FOUND);
                 mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_NUMBER);
-                mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone,
+                mnFieldMessageShowStub((Sint32)MsgGotPsynergyStone,
                                        FIELD_MESSAGE_ZOOM
                                            | FIELD_MESSAGE_WAITING_FOR_SOUND);
                 fdPartyAddPp(PSYNERGY_STONE_PP, 0);
@@ -305,17 +305,17 @@ Sint32 fdTalkToActor(Sint32 id)
                 // "<leader>'s PP are maxed out!" alone, else "The party's PP is
                 // fully restored!"
                 if (gmPartyCountMembersStub() == 1)
-                    mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone + 6,
+                    mnFieldMessageShowStub((Sint32)MsgGotPsynergyStone + 6,
                                            FIELD_MESSAGE_ZOOM);
                 else
-                    mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone + 1,
+                    mnFieldMessageShowStub((Sint32)MsgGotPsynergyStone + 1,
                                            FIELD_MESSAGE_ZOOM);
                 mnPartyStatusCloseStub();
                 stone->update = NULL;
                 fdActorSelectAnimationStub(stone, ANIM_PSYNERGY_STONE_SHATTER);
                 slSoundPlayStub(SE_GLITTER);
                 fdScriptWait(30);
-                mnFieldMessageShowStub((Sint32)&MsgPsynergyStoneDisappeared,
+                mnFieldMessageShowStub((Sint32)MsgPsynergyStoneDisappeared,
                                        FIELD_MESSAGE_ZOOM);
                 fdTreasureSpotRemove(index);
                 if (flag != -1)
@@ -350,17 +350,17 @@ Sint32 fdTalkToActor(Sint32 id)
                 MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
                 fdEncounterSelectBattleMusic(ENCOUNTER_ZONE_MIMIC, contents);
                 slSoundPlayStub(MainRoutineStateWork.battleMusic);
-                mnFieldMessageShowStub((Sint32)&MsgChestWasMimic,
+                mnFieldMessageShowStub((Sint32)MsgChestWasMimic,
                                        FIELD_MESSAGE_ZOOM);
             }
             else
             {
                 if (type == CONTAINER_POND)
-                    mnFieldMessageShowStub((Sint32)&MsgSomethingInTheShallows,
+                    mnFieldMessageShowStub((Sint32)MsgSomethingInTheShallows,
                                            FIELD_MESSAGE_ZOOM);
                 if (fdActorGetSpriteShape(index))
                 {
-                    mnFieldMessageShowStub((Sint32)&MsgSomethingBuriedHere,
+                    mnFieldMessageShowStub((Sint32)MsgSomethingBuriedHere,
                                            FIELD_MESSAGE_ZOOM);
                     if (gmPartyFindOwnerWithActionStub(ABILITY_SCOOP) != -1)
                         FieldStateWork->fieldMenu = 1;
@@ -385,7 +385,7 @@ Sint32 fdTalkToActor(Sint32 id)
                     mnMessageArgumentPushStub(contents,
                                               MESSAGE_ARGUMENT_NUMBER);
                     mnFieldMessageShowStub(
-                        (Sint32)&MsgCoinsReceived,
+                        (Sint32)MsgCoinsReceived,
                         FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
                     gmPartyAdjustCoinsStub(contents);
                     if (flag != -1)
@@ -423,11 +423,11 @@ Sint32 fdTalkToActor(Sint32 id)
                     {
                         mnMessageArgumentPushStub(contents,
                                                   MESSAGE_ARGUMENT_ITEM);
-                        mnFieldMessageShowStub((Sint32)&MsgFoundItem,
+                        mnFieldMessageShowStub((Sint32)MsgFoundItem,
                                                FIELD_MESSAGE_ZOOM);
                         // "But <leader>'s party can't carry any more, so they
                         // left it behind."
-                        mnFieldMessageShowStub((Sint32)&MsgFoundItem + 4,
+                        mnFieldMessageShowStub((Sint32)MsgFoundItem + 4,
                                                FIELD_MESSAGE_ZOOM);
                         if (type != CONTAINER_GROUND)
                             fdActorReleaseIfPresent(shown);
@@ -445,7 +445,7 @@ Sint32 fdTalkToActor(Sint32 id)
                         if (slot == MainRoutineStateWork.leaderActorId)
                         {
                             mnFieldMessageShowStub(
-                                (Sint32)&MsgItemReceived,
+                                (Sint32)MsgItemReceived,
                                 FIELD_MESSAGE_ZOOM
                                     | FIELD_MESSAGE_WAITING_FOR_SOUND);
                         }
@@ -454,7 +454,7 @@ Sint32 fdTalkToActor(Sint32 id)
                             mnMessageArgumentPushStub(slot,
                                                       MESSAGE_ARGUMENT_ACTOR);
                             mnFieldMessageShowStub(
-                                (Sint32)&MsgItemGiven,
+                                (Sint32)MsgItemGiven,
                                 FIELD_MESSAGE_ZOOM
                                     | FIELD_MESSAGE_WAITING_FOR_SOUND);
                         }
@@ -477,7 +477,7 @@ Sint32 fdTalkToActor(Sint32 id)
             }
             goto done;
         empty:
-            mnFieldMessageShowStub(found + (Sint32)&MsgTileResult,
+            mnFieldMessageShowStub(found + (Sint32)MsgTileResult,
                                    FIELD_MESSAGE_ZOOM);
         done:
             *busy = 0;
@@ -506,7 +506,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 fdScriptRunMessage(id,
                                    fdSpeakerGetHaltedLines(id) * 2
                                        + slRandomBelow(2)
-                                       + (Sint32)&MsgPonderEllipsis);
+                                       + (Sint32)MsgPonderEllipsis);
                 goto resume;
             }
         }
@@ -559,7 +559,8 @@ Sint32 fdTalkToActor(Sint32 id)
                          == TALK_FACING_PARTY_AND_BACK)
                 {
                     talker->faceAngle = savedAngle;
-                    fdActorStartScriptStub(talker, ActorStepAngleScript);
+                    fdActorStartScriptStub(
+                        talker, (const Sint32 *)ActorStepAngleScript);
                 }
             }
             talker->paused = 0;
@@ -753,12 +754,11 @@ Sint32 fdExamineMetatile(Sint32 id)
         fdLeaderStopMoving();
         // id, no longer needed, holds the pair's message number.
         id = FieldExamineCueMessageOffsets[index];
-        mnFieldMessageShowStub(id + (Sint32)&MsgTileChecked,
-                               FIELD_MESSAGE_ZOOM);
-        mnFieldMessageShowStub(id + (Sint32)&MsgTileResult, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub(id + (Sint32)MsgTileChecked, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub(id + (Sint32)MsgTileResult, FIELD_MESSAGE_ZOOM);
         return 0;
     }
-    event = fdFindCue(CUE_EXAMINE, id);
+    event = (CUE *)fdFindCue(CUE_EXAMINE, id);
     if (event != NULL)
     {
         Sint32 flags = event->control;
@@ -768,7 +768,7 @@ Sint32 fdExamineMetatile(Sint32 id)
         if (!(event->subject & CUE_SUBJECT_OWN_EFFECT) && kind != 0)
         {
             fdLeaderStopMoving();
-            mnFieldMessageShowStub(kind + (Sint32)&MsgTileChecked,
+            mnFieldMessageShowStub(kind + (Sint32)MsgTileChecked,
                                    FIELD_MESSAGE_ZOOM);
             slGameFlagSet(FLAG_NOTHING_HAPPENS);
         }
@@ -789,7 +789,7 @@ Sint32 fdExamineMetatile(Sint32 id)
                     ((void (*)(Sint32))event->value)(
                         MainRoutineStateWork.leaderActorId);
                 if (slGameFlagGet(FLAG_NOTHING_HAPPENS))
-                    mnFieldMessageShowStub(kind + (Sint32)&MsgTileResult,
+                    mnFieldMessageShowStub(kind + (Sint32)MsgTileResult,
                                            FIELD_MESSAGE_ZOOM);
             }
             else
@@ -798,16 +798,16 @@ Sint32 fdExamineMetatile(Sint32 id)
                     mnFieldMessageShowStub((Uint16)event->value,
                                            FIELD_MESSAGE_ZOOM);
                 else
-                    mnFieldMessageShowStub((Sint32)&MsgButFoundNothing,
+                    mnFieldMessageShowStub((Sint32)MsgButFoundNothing,
                                            FIELD_MESSAGE_ZOOM);
             }
         }
     }
     else
     {
-        mnFieldMessageShowStub((Sint32)&MsgTileChecked + EXAMINE_GROUND,
+        mnFieldMessageShowStub((Sint32)MsgTileChecked + EXAMINE_GROUND,
                                FIELD_MESSAGE_ZOOM);
-        mnFieldMessageShowStub((Sint32)&MsgTileResult + EXAMINE_GROUND,
+        mnFieldMessageShowStub((Sint32)MsgTileResult + EXAMINE_GROUND,
                                FIELD_MESSAGE_ZOOM);
     }
     slGameFlagClear(FLAG_NOTHING_HAPPENS);

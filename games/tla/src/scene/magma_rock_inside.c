@@ -30,7 +30,7 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-void          scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void          scSetActorSpritePriority(void *actor, Sint32 priority);
 
 extern Sint32 MagmaRockInsideFlameScript[];
 
@@ -1925,7 +1925,7 @@ void scMagmaRockInsidePutOutFlames(void)
 // the party can carry it.
 void scMagmaRockInsideExamineEmberStone(void)
 {
-    const Uint8 *msg;
+    Sint32 msg;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -2283,14 +2283,14 @@ Bool scMagmaRockInsideOrbitParent(SPARK_ORBITER *object)
         return FALSE;
     if (object->radius == toFIXED(2))
         return TRUE;
-    scMagmaRockInsideSpawnSpark(object);
+    scMagmaRockInsideSpawnSpark((ACTOR *)object);
     object->radius -= toFIXED(4);
     object->angle  += (Sint16)*speed >> 1;
     *pos            = parent->x;
     object->y       = parent->y + toFIXED(8);
     object->z       = parent->z;
     scFieldVectorAddPolarOffsetFX(object->radius, (Sint16)*angle, pos);
-    scMagmaRockInsideSpawnSpark(object);
+    scMagmaRockInsideSpawnSpark((ACTOR *)object);
     object->radius -= toFIXED(4);
     return TRUE;
 }
@@ -2364,7 +2364,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
     ACTOR       *riser;
     Sint32       i;
     Uint16       noMotion;
-    const Uint8 *script;
+    const Uint32 *script;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
     UNUSED Sint32 unused[3];
@@ -3340,7 +3340,7 @@ void scMagmaRockInsideSpawnDustRing(void)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        sharedSprite;
+    void         *sharedSprite;
     Uint32        i;
 
     if (leader == NULL)

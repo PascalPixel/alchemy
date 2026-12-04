@@ -27,5 +27,5 @@ void fdScoopDustUpdateGrain(EFFECT_SPR              *sprite,
     sprite->x = pos[0];
     sprite->y = pos[2];
     fdEffectSpriteDraw(sprite);
-    fdAdvanceWithGravity3D(particle, 60, 0);
+    fdAdvanceWithGravity3D(&particle->x, 60, 0);
 }

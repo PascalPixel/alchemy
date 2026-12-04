@@ -74,7 +74,7 @@ void          scWorldMapUpdatePlacedActors(void)
 {
     const WORLD_MAP_PLACE *placement = fdWorldMapPlacesGetTable();
     ACTOR                 *leader    = fdActorGetById(fdPartyGetLeaderActor());
-    Sint32                 leaderReach = leader->sprite->scale * leader->radius;
+    Sint32 leaderReach = ((SPR *)leader->sprite)->scale * leader->radius;
     Uint32                 i;
     FIXED                  left, right, top, bottom;
     ACTOR                **slot;
@@ -138,7 +138,7 @@ void          scWorldMapUpdatePlacedActors(void)
                 }
                 if (MainRoutineStateWork.ownerOverride == 0)
                 {
-                    Sint32 scale = actor->sprite->scale;
+                    Sint32 scale = ((SPR *)actor->sprite)->scale;
                     FIXED  dx    = ABS(actor->x.fixed - leader->x.fixed);
 
                     if (dx + ABS(actor->z.fixed - leader->z.fixed)

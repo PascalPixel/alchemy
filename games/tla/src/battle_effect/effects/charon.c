@@ -1769,7 +1769,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         i, CHARON_PARTICLES, CHARON_MOTE_COUNT + CHARON_BURST_COUNT);
     for (i = 0; i != args->targetCount; i++)
     {
-        ACTOR *actor = btObjectGetStub(args->targets[i])->object;
+        ACTOR *actor = (ACTOR *)btObjectGetStub(args->targets[i])->object;
 
         HOMES[i].x   = actor->x.fixed;
         HOMES[i].y   = actor->y.fixed;
@@ -1796,7 +1796,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != args->targetCount; i++)
             {
-                ACTOR *actor = btObjectGetStub(args->targets[i])->object;
+                ACTOR *actor =
+                    (ACTOR *)btObjectGetStub(args->targets[i])->object;
 
                 btEffectTintBattler(args->targets[i],
                                     SPRITE_COLOR_NORMAL,
@@ -1821,7 +1822,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 BATTLE_BACKGROUND_COLORS);
             for (i = 0; i != args->targetCount; i++)
             {
-                ACTOR *actor = btObjectGetStub(args->targets[i])->object;
+                ACTOR *actor =
+                    (ACTOR *)btObjectGetStub(args->targets[i])->object;
 
                 SET_ACTOR_POSITION(actor, 0, toFIXED(124), 0);
                 actor->gravity = 0;
@@ -1872,7 +1874,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
                 for (i = 0; i != args->targetCount; i++)
                 {
-                    ACTOR *actor = btObjectGetStub(args->targets[i])->object;
+                    ACTOR *actor =
+                        (ACTOR *)btObjectGetStub(args->targets[i])->object;
 
                     SET_ACTOR_POSITION(actor, 0, toFIXED(32), HOMES[i].z);
                 }
@@ -2051,7 +2054,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != args->targetCount; i++)
             {
-                ACTOR    *actor  = btObjectGetStub(args->targets[i])->object;
+                ACTOR *actor =
+                    (ACTOR *)btObjectGetStub(args->targets[i])->object;
                 PARTICLE *curse  = &CURSES[i];
                 Sint32    caught = 0;
 
@@ -2074,8 +2078,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         if (caught == 1)
                         {
                             curse->variant = 0;
-                            btEffectPosProjectScaledBattler(args->targets[i],
-                                                            curse);
+                            btEffectPosProjectScaledBattler(
+                                args->targets[i], (SCREEN_POINT *)curse);
                             slSoundPlayStub(SE_CURSE);
                             for (j = 0; j != CHARON_CURSE_MOTES; j++)
                             {
@@ -2313,11 +2317,12 @@ typedef struct STRIP_QUAD
 
 // Builds count quads of a vertex strip two vertices apart, each width texels
 // wide and height texels tall, and ends the list with an empty triangle.
-void btRenderBuildQuadStrip(STRIP_QUAD *quad,
-                            Sint32      width,
-                            Sint32      height,
-                            Sint32      count)
+void btRenderBuildQuadStrip(void  *rawQuad,
+                            Sint32 width,
+                            Sint32 height,
+                            Sint32 count)
 {
+    STRIP_QUAD *quad = rawQuad;
     Sint32 i;
 
     for (i = 0; i != count; i++)

@@ -490,7 +490,7 @@ Sint32 mnLinkCreateCountdownLabelWindow(void)
     || (LANGUAGE == LANGUAGE_ITALIAN)
     mnTextDrawStringAtOffset(LinkTimeLabelString, (WINDOW *)window, 0, 0);
 #else
-    mnTextDrawStringInWindow(LinkTimeLabelString, window, 0, 0);
+    mnTextDrawStringInWindow(LinkTimeLabelString, (WINDOW *)window, 0, 0);
 #endif
     return window;
 }

@@ -204,7 +204,7 @@ void scEasternAlhafraShipEoleoLifts(Sint32 id)
     fdStartColorTransition(8, RGB(16, 16, 4));
     fdBattleEffectStartArcEffect();
     // Eoleo cycles through colours with swelling arcs, as a caster does.
-    fdBattleEffectSetObjectUpdateMode((Sint32)fdActorGetById(id),
+    fdBattleEffectSetObjectUpdateMode(fdActorGetById(id),
                                       CASTER_LOOK_CYCLING_COLORS);
     slSoundPlay(SE_ASCEND);
     fdScriptWait(30);
@@ -216,8 +216,7 @@ void scEasternAlhafraShipEoleoLifts(Sint32 id)
         fdScriptWait(1);
     }
     fdScriptWait(70);
-    fdBattleEffectSetObjectUpdateMode((Sint32)fdActorGetById(id),
-                                      CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGetById(id), CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdStartPaletteTransition(8);
@@ -602,20 +601,20 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptSetMessageId((Sint32)MsgWellThatTakes);
     fdActorSetPos(ACTOR_BRIGGS, 436, 416);
     scFieldActorSetSpriteRotationById(ACTOR_BRIGGS, DEGtoANG(90));
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_BRIGGS), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_BRIGGS), 0);
     fdActorSetPos(ACTOR_BRIGGS_MATE, 456, 432);
     scFieldActorSetSpriteRotationById(ACTOR_BRIGGS_MATE, DEGtoANG(180));
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_BRIGGS_MATE), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_BRIGGS_MATE), 0);
     fdActorGetById(ACTOR_BRIGGS_MATE)->facing = FACING_SOUTH;
     fdActorSetPos(ACTOR_FIRST_PIRATE, 456, 460);
     scFieldActorSetSpriteRotationById(ACTOR_FIRST_PIRATE, DEGtoANG(180));
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_FIRST_PIRATE), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRST_PIRATE), 0);
     fdActorSetPos(ACTOR_SECOND_PIRATE, 420, 424);
     fdActorSetSpriteRotationById(ACTOR_SECOND_PIRATE, DEGtoANG(270));
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_SECOND_PIRATE), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SECOND_PIRATE), 0);
     fdActorSetPos(ACTOR_THIRD_PIRATE, 388, 440);
     fdActorSetSpriteRotationById(ACTOR_THIRD_PIRATE, DEGtoANG(90));
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_THIRD_PIRATE), 0);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_THIRD_PIRATE), 0);
     fdActorSetPos(ACTOR_KRADEN, 456, 376);
     fdActorSetPos(ACTOR_JENNA, 472, 392);
     fdActorSetPos(ACTOR_SHEBA, 472, 376);
@@ -1170,26 +1169,25 @@ void scEasternAlhafraShipBriggsIsCaught(void)
                   briggs->x.part[0].integer + 20,
                   briggs->z.part[0].integer + 8);
     fdActorSetSpriteRotationById(ACTOR_BRIGGS, 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_BRIGGS),
-                          SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_BRIGGS), SPRITE_FLAG_SHADOW);
     fdActorFaceDirection(ACTOR_BRIGGS, FACING_NORTH, 0);
     fdActorJump(ACTOR_BRIGGS, 6, 40);
     fdActorSetAnimationAndWait(ACTOR_BRIGGS, ANIM_SHAKE_HEAD);
     fdActorSetPos(ACTOR_BRIGGS_MATE, 456, 440);
     fdActorSetSpriteRotationById(ACTOR_BRIGGS_MATE, 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_BRIGGS_MATE),
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_BRIGGS_MATE),
                           SPRITE_FLAG_SHADOW);
     fdActorSetPos(ACTOR_FIRST_PIRATE, 456, 456);
     fdActorSetSpriteRotationById(ACTOR_FIRST_PIRATE, 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_FIRST_PIRATE),
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_FIRST_PIRATE),
                           SPRITE_FLAG_SHADOW);
     fdActorSetPos(ACTOR_SECOND_PIRATE, 424, 424);
     fdActorSetSpriteRotationById(ACTOR_SECOND_PIRATE, 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_SECOND_PIRATE),
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_SECOND_PIRATE),
                           SPRITE_FLAG_SHADOW);
     fdActorSetPos(ACTOR_THIRD_PIRATE, 408, 440);
     fdActorSetSpriteRotationById(ACTOR_THIRD_PIRATE, 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_THIRD_PIRATE),
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_THIRD_PIRATE),
                           SPRITE_FLAG_SHADOW);
     fdActorFaceDirection(ACTOR_BRIGGS_MATE, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_FIRST_PIRATE, FACING_NORTH, 0);

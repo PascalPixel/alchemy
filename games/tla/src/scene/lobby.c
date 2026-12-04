@@ -24,8 +24,6 @@
 // A MainRoutineStateWork.party byte with no member in it, all ones.
 #define PARTY_SLOT_EMPTY 255
 
-extern Uint8 MsgLobbyYouHaveSongRequest[];
-extern Uint8 MsgLobbyComeBackWhenYoureReady[];
 // The sounds the song request offers, numbered from 0 in its window.
 #define SONG_REQUEST_SOUNDS 97
 extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
@@ -893,7 +891,7 @@ Sint32 scLinkLobbyEnterBattle(void)
         // meanwhile.
         savedUnits = slHeapSlotAllocateEWRAM(
             HEAP_SLOT_ENEMY_UNITS, ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE);
-        slCloseEvent(scLinkLobbyPollPeerReady);
+        slCloseEvent((EVENT_FUNC)scLinkLobbyPollPeerReady);
         fdTilesetAnimationResume(BATTLE_ARENA_GATE_ANIMATION);
         slSynch(8);
         fdTilesetAnimationPause(BATTLE_ARENA_GATE_ANIMATION);
@@ -931,7 +929,7 @@ Sint32 scLinkLobbyEnterBattle(void)
                 scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
                 slSetEvent((EVENT_FUNC)scLinkLobbyPollPeerReady,
                            EVENT_PASS_TICK);
-                slSetEventFlags(scLinkLobbyPollPeerReady, 1);
+                slSetEventFlags((EVENT_FUNC)scLinkLobbyPollPeerReady, 1);
                 fdScriptClearFlag(FLAG_LINK_LOBBY_PARTNER_ASKED);
                 fdScriptClearFlag(FLAG_LINK_LOBBY_PLAYER_APPLIED);
                 fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_UP);

@@ -21,9 +21,10 @@ Uint32 slRandom(void)
 
 // Moves the point `pos` by `radius` in direction `angle` on the ground plane: x
 // by the cosine, z by the sine.
-void slVectorAddPolarOffset(FIXED radius, ANGLE angle, FIXED *pos)
+void slVectorAddPolarOffset(FIXED radius, ANGLE angle, void *rawPos)
 {
-    *pos++ += slMulFX(radius, slSin(angle + DEGtoANG(90)));
+    FIXED *pos  = rawPos;
+    *pos++     += slMulFX(radius, slSin(angle + DEGtoANG(90)));
     pos++;
     *pos += slMulFX(radius, slSin(angle));
 }

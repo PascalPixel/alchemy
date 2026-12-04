@@ -381,7 +381,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     blitters = draw;
     btEffectBuildCanvasBlitters(0, blitters);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     lift = 0;
     // Every spark starts burnt out.
     {
@@ -533,7 +533,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

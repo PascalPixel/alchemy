@@ -309,7 +309,7 @@ void scTundariaTowerSetUpIceColumns(Uint16 *table)
         object->motionFlags     = 0;
         object->collisionFlags &= ~ACTOR_SOLID;
         object->timer           = flag;
-        scTundariaTowerSetColumnMetatile(object);
+        scTundariaTowerSetColumnMetatile((ACTOR *)object);
     }
 }
 
@@ -593,7 +593,8 @@ void          scTundariaTowerRefluxAppears(void)
     actor->steeringFlags = 0;
     actor->update        = 0;
     fdActorSetDestination(ACTOR_REFLUX, 424, 536);
-    scTundariaTowerStartEffectScript(actor, TundariaTowerRefluxSpinScript);
+    scTundariaTowerStartEffectScript((FIELD_EFFECT *)actor,
+                                     TundariaTowerRefluxSpinScript);
     fdActorWaitForMoveById(ACTOR_REFLUX);
     slGameFlagSet(FLAG_REFLUX_APPEARED);
     fdActorWatchAndSetScript(ACTOR_REFLUX, MainRoutineStateWork.leaderActorId);

@@ -140,16 +140,7 @@ extern ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[];
 extern ACTOR_PLACE IzumoActorPlacements[];
 extern CUE         IzumoCuesOnceTheSerpentIsSlain[];
 extern CUE         IzumoCues[];
-extern Uint8       MsgCanYouImagine[];
-extern Uint8       MsgSeeThisRing[];
-extern Uint8       MsgButItS[];
-extern Uint8       MsgSeeThisRingOf[];
-extern Uint8       MsgLadyUzumeAnd[];
-extern Uint8       MsgWouldYouBe[];
-extern Uint8       MsgTheLegendSays[];
-extern Uint8       MsgFelixWait[];
-extern Uint8       MsgThisTokenIsn[];
-extern Uint8       MsgTheMisalignedStone[];
+#include "text/msg_ids.h"
 
 // Leaves Izumo by one of its exits, as fdScriptSetExitRequest does.
 void               scIzumoSetExitRequest(Sint32 value);
@@ -457,7 +448,7 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
     }
     else
     {
-        const Uint8 *msg = MsgSeeThisRing;
+        Sint32 msg = MsgSeeThisRing;
 
         fdScriptSetMessageId(msg);
         fdMessageShowAtActor(actor, 0);
@@ -492,7 +483,7 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
     }
     else
     {
-        const Uint8 *msg = MsgSeeThisRingOf;
+        Sint32 msg = MsgSeeThisRingOf;
 
         fdScriptSetMessageId(msg);
         fdMessageShowAtActor(actor, 0);
@@ -517,7 +508,7 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
 // Uzume used her powers for the good of all.
 void scIzumoTellOfUzumesFamily(Sint32 actor)
 {
-    const Uint8 *msg;
+    Sint32 msg;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -699,7 +690,7 @@ void scIzumoOfferATokenOfGratitude(void)
 {
     if (!slGameFlagGet(FLAG_TOKEN_OFFERED))
     {
-        const Uint8 *msg;
+        Sint32 msg;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -716,7 +707,7 @@ void scIzumoOfferATokenOfGratitude(void)
         }
         else
         {
-            fdScriptSetMessageId((Sint32)msg - 1);
+            fdScriptSetMessageId(msg - 1);
             fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
         }
         fdScriptEnd();

@@ -9,7 +9,7 @@ void scLightSpritesAdd(Sint32 id, Sint32 frame)
 
         actor->lightFrame         = frame;
         count                     = &LightSpriteCount;
-        LightSpriteActors[*count] = actor;
+        LightSpriteActors[*count] = (__typeof__(LightSpriteActors[0]))actor;
         (*count)++;
     }
 }

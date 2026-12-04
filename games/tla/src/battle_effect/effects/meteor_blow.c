@@ -24,12 +24,13 @@ void btEffectArmMeteorBlowPaletteDMA(void)
 // Fills a grid of columns by rows vertices with two triangles a cell, each cell
 // cellWidth by cellHeight texels of the texture, and ends the list with an
 // all-zero triangle.
-void btMeshBuildGrid(MESH_TRIANGLE *triangles,
-                     Sint32         columns,
-                     Sint32         rows,
-                     Sint32         cellWidth,
-                     Sint32         cellHeight)
+void btMeshBuildGrid(void  *rawTriangles,
+                     Sint32 columns,
+                     Sint32 rows,
+                     Sint32 cellWidth,
+                     Sint32 cellHeight)
 {
+    MESH_TRIANGLE *triangles = rawTriangles;
     Sint32         row;
     Sint32         column;
     MESH_TRIANGLE *second;
@@ -471,8 +472,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             texture.pixels    = state->sheet + METEOR_BLOW_DUST_BLOB_PICTURES;
             model->kind       = MODEL_SHADED_MAX;
             model->texture    = &texture;
-            model->mesh       = coneMesh;
-            model->vertices   = coneProjected;
+            model->mesh       = (const Uint16 *)coneMesh;
+            model->vertices   = (Sint16 *)coneProjected;
             model->shade      = shade;
             model->scrollU    = 0;
             if (tick >= METEOR_BLOW_PLUNGE_TICK)

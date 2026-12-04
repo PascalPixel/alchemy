@@ -494,7 +494,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             // powers of two.
             model->kind     = MODEL_SHADED_MAX;
             t->logWidth     = 6;
-            model->vertices = transformed;
+            model->vertices = (Sint16 *)transformed;
             t->logHeight    = 4;
             model->texture  = t;
             model->shade    = coronaShade;
@@ -502,7 +502,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             t->pixels       = state->sheet + MEGIDDO_FIRE_STRIPES
                             + ((frame / 2) % MEGIDDO_FIRE_STRIPES_PICTURES)
                                   * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
-            model->mesh     = coronaMesh;
+            model->mesh = (const Uint16 *)coronaMesh;
             {
                 FIXED widthScale = toFIXED(1) / 2;
 
@@ -533,7 +533,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             }
             t->pixels   = state->sheet + MEGIDDO_DUST_BLOB;
             model->kind = MODEL_SHADED_ADDITIVE;
-            model->mesh = flameMesh;
+            model->mesh = (const Uint16 *)flameMesh;
             {
                 Sint32 shade = -24;
 

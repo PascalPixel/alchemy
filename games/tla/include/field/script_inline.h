@@ -88,7 +88,7 @@ static inline void scFieldActorLaunchFromLeader(Sint32 actorId,
 // Moves a point radius, in 16.16 fixed point, along a heading on the ground
 // plane (slVectorAddPolarOffset).
 static inline void
-scFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIXED *probe)
+scFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, void *probe)
 {
     slVectorAddPolarOffset(radius, heading, probe);
 }
@@ -217,8 +217,7 @@ static inline void scFieldActorWaitForScriptEndById(Sint32 actorId)
 }
 
 // Sets the colour mode of an actor's sprite (fdActorSetSpriteColor).
-static inline void scFieldActorSetSpriteColor(struct ACTOR *actor,
-                                              Sint32        colorMode)
+static inline void scFieldActorSetSpriteColor(void *actor, Sint32 colorMode)
 {
     fdActorSetSpriteColor(actor, colorMode);
 }

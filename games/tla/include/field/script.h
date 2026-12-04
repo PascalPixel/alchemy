@@ -461,10 +461,8 @@ static inline void scFieldScriptShowTwoMessagesAndWait(Sint32 first,
 
 // Gives an actor a movement type (MOVEMENT_TYPE) or an actor script to run; the
 // script goes on meanwhile.
-static inline void fdActorSetScript(Sint32 actorId, const Sint32 *script)
-{
-    fdActorSetMovementTypeById(actorId, script);
-}
+#define fdActorSetScript(actorId, script)                                      \
+    fdActorSetMovementTypeById((actorId), (Sint32)(script))
 
 // Runs a script, waiting at most 300 ticks for its final command.
 static inline void fdActorRunScriptAndWait(Sint32 actorId, const Sint32 *script)

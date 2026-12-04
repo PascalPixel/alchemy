@@ -217,7 +217,7 @@ void                btElementGlowUpdateStarField(void)
 }
 
 // Copies the drawn canvas to BG2's tiles, at three quarters of its brightness.
-Sint32 btElementGlowUploadStarField(void)
+UNREAD_RESULT btElementGlowUploadStarField(void)
 {
     void                    *src   = RamHeapSlots->battleCanvas;
     struct STAR_FIELD_STATE *state = RamHeapSlots->battleEffect;
@@ -227,11 +227,11 @@ Sint32 btElementGlowUploadStarField(void)
         if (state->ready != 0)
         {
             state->ready = 0;
-            return slColorBufferScaleThreeQuarters(
-                src, (void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
+            RETURN_UNREAD(slColorBufferScaleThreeQuarters(
+                src, (void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE));
         }
     }
-    return (Sint32)src;
+    RETURN_UNREAD((Sint32)src);
 }
 
 // Returns the x of the point at angle and radius from the origin.

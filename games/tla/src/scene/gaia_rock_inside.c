@@ -673,16 +673,14 @@ Sint32 scGaiaRockInsideCaskPours(void)
 // Susa sets a new cask down at his feet.
 Sint32 scGaiaRockInsideSetDownCask(void)
 {
-    fdActorStartScript(((Sint32)fdActorGet(ACTOR_CASK)),
-                       (Sint32)GaiaRockInsideCaskSetDownScript);
+    fdActorStartScript(fdActorGet(ACTOR_CASK), GaiaRockInsideCaskSetDownScript);
     return 0;
 }
 
 // Susa pushes the cask a metatile east, straining.
 Sint32 scGaiaRockInsideSusaPushesCask(void)
 {
-    fdActorStartScript(((Sint32)fdActorGet(ACTOR_CASK)),
-                       (Sint32)GaiaRockInsideCaskPushedScript);
+    fdActorStartScript(fdActorGet(ACTOR_CASK), GaiaRockInsideCaskPushedScript);
     fdActorSetAttachedEffect(ACTOR_SUSA,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     return 0;
@@ -694,7 +692,7 @@ Sint32 scGaiaRockInsideSusaThrowsCask(void)
     ACTOR *actor;
 
     actor = fdActorGet(ACTOR_CASK);
-    fdActorStartScript(actor, (Sint32)GaiaRockInsideCaskThrownScript);
+    fdActorStartScript(actor, GaiaRockInsideCaskThrownScript);
     actor->x.fixed = toFIXED(472);
     fdActorSetAnimationSpeed(actor, ANIM_STEP_NORMAL);
     fdActorSetAttachedEffect(ACTOR_SUSA,
@@ -708,7 +706,7 @@ Sint32 scGaiaRockInsideCaskEmpties(void)
     ACTOR *cask;
 
     cask = fdActorGet(ACTOR_CASK);
-    fdActorStartScript(cask, (Sint32)GaiaRockInsideCaskEmptiesScript);
+    fdActorStartScript(cask, GaiaRockInsideCaskEmptiesScript);
     fdActorSetAnimationSpeed(cask, 0);
     fdActorSetAttachedEffect(ACTOR_SUSA,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1282,7 +1280,7 @@ void scGaiaRockInsideReadSusasMind(void)
     else
     {
         actor = fdActorGet(ACTOR_CASK);
-        if (actor->script == (Sint32)GaiaRockInsideCaskEmptiesScript)
+        if (actor->script == (const Sint32 *)GaiaRockInsideCaskEmptiesScript)
         {
             scFieldActorWaitForScriptEndById(ACTOR_CASK);
         }
@@ -1750,9 +1748,9 @@ void scGaiaRockInsideFindCloudBrand(void)
 // Dancing Idol, the field menu then opens so that he can use it.
 void scGaiaRockInsideCheckAltar(void)
 {
-    const Uint8 *msg = MsgCheckedTheAltar;
-    const Uint8 *next;
-    Sint32       owner;
+    Sint32 msg = MsgCheckedTheAltar;
+    Sint32 next;
+    Sint32 owner;
 
     mnMessageShowCentered(msg, 1);
     owner = scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
@@ -1800,7 +1798,7 @@ void scGaiaRockInsidePlaceDollOnEntranceAltar(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     // "Felix placed a doll on the altar."
-    mnMessageShowCentered((Sint32)&MsgGaiaRockInsidePlacedADollOnThe, 1);
+    mnMessageShowCentered((Sint32)MsgGaiaRockInsidePlacedADollOnThe, 1);
     fdScriptPlaySound(SE_DOLL_PLACED);
     fdActorSetSpritePriorityDirect(doll, 1);
     state    = &MainRoutineStateWork;
@@ -3825,7 +3823,7 @@ void scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep)
 // Starts scGaiaRockCueWallMetatile each tick.
 void scGaiaRockInsideStartWallCues(void)
 {
-    slSetTickEvent((Sint32)scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
+    slSetTickEvent(scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
 }
 
 // clang-format off

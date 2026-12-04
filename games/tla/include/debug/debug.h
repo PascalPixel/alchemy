@@ -52,8 +52,11 @@ void mnDebugWarpKaoruSpecial3(void);
 void mnDebugWarpKaoruSpecial2(void);
 void mnDebugWarpKaoruSpecial1(void);
 
-void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 startFlag);
-Sint32
-mnDebugFlagEditorHandleInput(Sint32 window, Sint32 *page, Sint32 *cursor);
+struct WINDOW;
+
+void   mnDebugFlagEditorDrawTable(struct WINDOW *window, Sint32 startFlag);
+Sint32 mnDebugFlagEditorHandleInput(struct WINDOW *window,
+                                    Sint32        *page,
+                                    Sint32        *cursor);
 
 #endif

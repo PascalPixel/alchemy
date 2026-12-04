@@ -34,7 +34,7 @@ UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
         object->velocityY    = toFIXED(3) / 2;
         fdActorStartIdleStub(object);
         fdActorSetMoveTargetStub(
-            object, slot->anchorX * percent / 100, 0, slot->anchorZ);
+            (ACTOR *)object, slot->anchorX * percent / 100, 0, slot->anchorZ);
     }
     object->verticalMotionStrength = toFIXED(3) / 5;
     object->verticalMotionPhase    = 0;
@@ -898,8 +898,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         for (i = 0; i != 2; i++)
         {
-            SPR *sprite       = fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON
-                                             + i * SPRITE_SECOND_PART);
+            SPR *sprite = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON
+                                                    + i * SPRITE_SECOND_PART);
 
             state->sprites[i] = sprite;
             if (sprite != 0)

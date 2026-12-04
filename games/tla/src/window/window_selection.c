@@ -1125,7 +1125,7 @@ void mnSelectionMenuRedrawIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
     }
     if (node->kind == ICON_KIND_COMMAND || node->kind == ICON_KIND_YES_NO)
     {
-        Uint32 command = node->msg - (Uint32)&MsgCommandName;
+        Uint32 command = node->msg - (Uint32)MsgCommandName;
 
         slot           = node->slot;
         mnIconBuildCommandIconTiles(command, 0, &slot, &tile, 1);
@@ -1148,7 +1148,7 @@ void mnSelectionMenuHighlightIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
     }
     if (node->kind == ICON_KIND_COMMAND || node->kind == ICON_KIND_YES_NO)
     {
-        Uint32 command = node->msg - (Uint32)&MsgCommandName;
+        Uint32 command = node->msg - (Uint32)MsgCommandName;
 
         slot           = node->slot;
         mnIconBuildCommandIconTiles(command, 0, &slot, &tile, 1);

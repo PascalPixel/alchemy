@@ -66,7 +66,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     Uint32                redraw;
     Sint32                frame;
     Sint32                page;
-    Sint32                help;
+    WINDOW               *help;
     Sint32                previewMode;
     Bool                  addPairSlot;
     Sint32                step;
@@ -308,7 +308,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 case DJINN_TUTORIAL_SET_CHANGES:
                     if (backdrop->tutorialTimer == 60)
                     {
-                        Sint32 window;
+                        WINDOW *window;
 
                         slWordsCopyEntry(saved, state->tilemap, size);
                         window = mnMessageOpenWindowStub(
@@ -335,7 +335,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 case DJINN_TUTORIAL_CLASS_PSYNERGY:
                     if (backdrop->tutorialTimer == 60)
                     {
-                        Sint32 window;
+                        WINDOW *window;
 
                         slWordsCopyEntry(saved, state->tilemap, size);
                         window = mnMessageOpenWindowStub(
@@ -386,7 +386,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             }
             state->holdTilemapUpload = 1;
             mnWindowSpritePrepareForRedrawStub(menu->window);
-            mnWindowSpritePrepareForRedrawStub((Sint32)menu->secondWindow);
+            mnWindowSpritePrepareForRedrawStub(menu->secondWindow);
             // DJINN_PREVIEW_REDRAW_LATER waits a tick first.
             if ((redraw >> 1) != 0)
                 slSynch(1);
@@ -419,7 +419,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                                                previewMode,
                                                0,
                                                0);
-                    mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+                    mnDjinnMenuDrawStatPreview(menu->secondWindow,
                                                0,
                                                0,
                                                menu->shownMember[1],
@@ -444,7 +444,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                                                previewMode,
                                                page,
                                                1);
-                    mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+                    mnDjinnMenuDrawStatPreview(menu->secondWindow,
                                                0,
                                                0,
                                                menu->pairMember[0],
@@ -473,20 +473,20 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                     if (index == selectedPages[page])
                         tile -=
                             BG_TILE_PALETTE(WINDOW_PALETTE - HIGHLIGHT_PALETTE);
-                    mnWindowSetTilemapEntryStub((Sint32)list,
+                    mnWindowSetTilemapEntryStub((WINDOW *)list,
                                                 tile,
                                                 list->width - pageCounts[page]
                                                     + index - 2,
                                                 -1,
                                                 0);
                 }
-                mnWindowSetTilemapEntryStub((Sint32)list,
+                mnWindowSetTilemapEntryStub((WINDOW *)list,
                                             PAGE_ARROW_LEFT,
                                             list->width - pageCounts[page] - 3,
                                             -1,
                                             0);
                 mnWindowSetTilemapEntryStub(
-                    (Sint32)list, PAGE_ARROW_RIGHT, list->width - 2, -1, 0);
+                    (WINDOW *)list, PAGE_ARROW_RIGHT, list->width - 2, -1, 0);
                 WINDOW_MARK_TILEMAP_ROW(state, list->y);
             }
         }
@@ -638,7 +638,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     Sint32                frame;
     void                 *leftWindowSlot;
     void                 *rightWindowSlot;
-    Sint32               *helpWindowSlot;
+    WINDOW              **helpWindowSlot;
     WIN_STATE            *render;
     Uint32                pressedKeys;
     Uint32                repeatedKeys;
@@ -702,7 +702,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         {
             render->holdTilemapUpload = 1;
             mnWindowSpritePrepareForRedrawStub(menu->window);
-            mnWindowSpritePrepareForRedrawStub((Sint32)menu->secondWindow);
+            mnWindowSpritePrepareForRedrawStub(menu->secondWindow);
             mnDjinnMenuDrawStatPreview(menu->window,
                                        0,
                                        0,
@@ -712,7 +712,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
                                        DJINN_PREVIEW_NO_CHANGE,
                                        0,
                                        1);
-            mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+            mnDjinnMenuDrawStatPreview(menu->secondWindow,
                                        0,
                                        0,
                                        menu->pairMember[0],
@@ -735,20 +735,20 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
                     tile = WINDOW_TILE('?');
                 if (pageIndex == selectedPages[side])
                     tile -= BG_TILE_PALETTE(WINDOW_PALETTE - HIGHLIGHT_PALETTE);
-                mnWindowSetTilemapEntryStub((Sint32)window,
+                mnWindowSetTilemapEntryStub((WINDOW *)window,
                                             tile,
                                             window->width - pageCounts[side]
                                                 + pageIndex - 2,
                                             -1,
                                             0);
             }
-            mnWindowSetTilemapEntryStub((Sint32)window,
+            mnWindowSetTilemapEntryStub((WINDOW *)window,
                                         PAGE_ARROW_LEFT,
                                         window->width - pageCounts[side] - 3,
                                         -1,
                                         0);
             mnWindowSetTilemapEntryStub(
-                (Sint32)window, PAGE_ARROW_RIGHT, window->width - 2, -1, 0);
+                (WINDOW *)window, PAGE_ARROW_RIGHT, window->width - 2, -1, 0);
             WINDOW_MARK_TILEMAP_ROW(render, window->y);
         }
         frame++;

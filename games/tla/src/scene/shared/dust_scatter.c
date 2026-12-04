@@ -4,7 +4,7 @@ void scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        frame = 0;
+    void         *frame = 0;
     Uint32        i;
     FIXED         y;
 

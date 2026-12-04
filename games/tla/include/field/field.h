@@ -75,7 +75,7 @@ void                fdActorSpawnWaterSplashStub(ACTOR *actor, Sint32 kind);
 void                fdActorSetSquareSprite(Uint32 objectId);
 Sint32              fdActorGetSpriteShape(Uint32 objectId);
 void                fdSpriteAnimationClearStub(void *record);
-void                scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void                scSetActorSpritePriority(void *actor, Sint32 priority);
 
 // The actors fdActorTableSnapshot saved, up to 32, after their slot numbers.
 extern ACTOR        SnapshotObjects[];
@@ -230,7 +230,7 @@ void   fdMapGridSetMetatileBehaviorAtStub(Sint32 terrain,
                                           Sint32 z,
                                           Sint32 value);
 Sint32 fdMapGridIsWallAtStub(Sint32 *pos);
-Sint32 fdMapGridCheckCollisionStub(ACTOR *actor, Sint32 *pos);
+Sint32 fdMapGridCheckCollisionStub(ACTOR *actor, void *pos);
 Sint32
 fdCheckSpheresOverlapStub(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB);
 void   fdMapGridCenterOnFollowedPointStub(void);
@@ -748,7 +748,8 @@ void   gmFlagRefreshLureCapStub(void);
 // The window module's routines the field calls through their stubs: messages,
 // the area name, portraits, item icons, and the messages as someone joins the
 // party.
-Sint32 mnMessageOpenWindowStub(Sint32 msg, Sint32 x, Sint32 y, Sint32 packed);
+struct WINDOW *
+mnMessageOpenWindowStub(Sint32 msg, Sint32 x, Sint32 y, Sint32 packed);
 Sint32 mnWindowIsClosedStub(Sint32 window);
 void   mnAreaNameWindowHideStub(void);
 void   mnPortraitCloseWindowStub(Sint32 sprite);

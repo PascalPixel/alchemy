@@ -631,7 +631,7 @@ void scKandoreanTempleKradenSuspectsTheWall(void)
         scFieldActorLaunchFromLeader(ACTOR_GATE_KRADEN, -16, -16, FACING_NORTH);
         fdActorWaitForMoveById(ACTOR_GATE_KRADEN);
         fdScriptWait(20);
-        fdScriptSetMessageId((Sint32)&MsgKandoreanTempleSuspiciousWall);
+        fdScriptSetMessageId((Sint32)MsgKandoreanTempleSuspiciousWall);
         // "This wall looks rather suspicious, wouldn't you say, Felix?"
         fdScriptShowMessageAndWait(ACTOR_GATE_KRADEN, 0);
         fdActorFaceDirectionAndRefreshById(ACTOR_GATE_KRADEN, FACING_SOUTHEAST);
@@ -1735,7 +1735,7 @@ void scKandoreanTempleReadPoisSign(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Extinguish your desire, and the fire will cool. Empty your mind, and..."
-    mnFieldMessageShow((Sint32)&MsgKandoreanTempleExtinguishYourDesire, 1);
+    mnFieldMessageShow((Sint32)MsgKandoreanTempleExtinguishYourDesire, 1);
     fdScriptEnd();
 }
 
@@ -1746,7 +1746,7 @@ void scKandoreanTempleTryTheLockedDoor(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "The door is tightly locked."
-    mnFieldMessageShow((Sint32)&MsgKandoreanTempleDoorLocked, 1);
+    mnFieldMessageShow((Sint32)MsgKandoreanTempleDoorLocked, 1);
     fdScriptEnd();
 }
 
@@ -1759,7 +1759,7 @@ void scKandoreanTempleAskAboutPoi(void)
     slSynch(1);
     fdActorFaceActorById(
         ACTOR_STUDENT_ASKING_ABOUT_POI, MainRoutineStateWork.leaderActorId, 0);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleComeToSeePoi);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleComeToSeePoi);
     // "Have you come to see Master Poi?"
     fdScriptAskYesNoAndShowResponse(ACTOR_STUDENT_ASKING_ABOUT_POI, 0);
     fdActorGetById(ACTOR_STUDENT_ASKING_ABOUT_POI)->facing =
@@ -1780,7 +1780,7 @@ void scKandoreanTempleTellOfTheMeditation(void)
     fdScriptEndLastingPsynergy(0);
     fdActorFaceActorById(
         ACTOR_STUDENT_ON_GUARD_DUTY, MainRoutineStateWork.leaderActorId, 0);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleMeditationBegun);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleMeditationBegun);
     // "Once the period of meditation has begun, none may enter the temple..."
     fdScriptShowMessageAndWait(ACTOR_STUDENT_ON_GUARD_DUTY, 0);
     fdActorGetById(ACTOR_STUDENT_ON_GUARD_DUTY)->facing =
@@ -1795,7 +1795,7 @@ void scKandoreanTempleAskWhoPassedTheTest(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTemplePassedTheTest);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTemplePassedTheTest);
     // "You were the ones who passed the test?"
     fdScriptAskYesNoAndShowResponse(ACTOR_FIRST_TESTED_STUDENT, 0);
     fdScriptEnd();
@@ -2079,7 +2079,7 @@ void scKandoreanTempleFindTheHiddenPassage(void)
     fdActorLaunchFromLeader(ACTOR_GATE_KRADEN, 16, 16, FACING_NORTHWEST);
     fdActorWaitForMoveById(ACTOR_GATE_KRADEN);
     fdScriptWait(20);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleWatchfulEye);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleWatchfulEye);
     // "Fantastic work, Felix! Keep a watchful eye for any strange-looking..."
     fdScriptShowMessageAndWait(ACTOR_GATE_KRADEN, 0);
     fdScriptWait(30);
@@ -2110,7 +2110,7 @@ void scKandoreanTempleReceiveLash(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraGetActor()->motionFlags = 0;
     fdActorFaceDirectionById(ACTOR_POI, FACING_EAST, 0);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleSecretOfLash);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleSecretOfLash);
     // "This is the power and the secret of our temple!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_POI, 0);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_POI, 0);
@@ -3200,7 +3200,7 @@ void scKandoreanTempleTestTheStudents(void)
     fdCameraMoveTo(436, 72, 664, 1);
     fdCameraWaitForArrival();
     fdActorJump(ACTOR_POI, 4, 0);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleFocusYourMind);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleFocusYourMind);
     // "You there! Focus your mind!"
     fdScriptShowMessageAndWait(ACTOR_POI, 0);
     fdCameraMoveTo(456, 0, 688, 1);
@@ -3413,7 +3413,7 @@ void scKandoreanTemplePassTheTest(void)
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 376, 408);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_POI, 1);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleTestPassed);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleTestPassed);
     // "You have passed a very difficult test. You have pleased your teacher!"
     fdScriptShowMessageAndWait(ACTOR_POI, 0);
     fdActorFaceDirection(ACTOR_POI, FACING_WEST, 20);
@@ -3484,7 +3484,7 @@ void scKandoreanTempleFindTheRopeOnTheFloor(void)
     fdCameraMoveTo(456, 40, 664, 1);
     fdCameraWaitForArrival();
     fdScriptWait(40);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleRopeOnTheFloor);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleRopeOnTheFloor);
     // "The rope is still on the floor."
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_POI, 0);
     fdActorWalkToAndWait(ACTOR_POI, 472, 648);
@@ -3536,7 +3536,7 @@ void scKandoreanTempleMeetPoi(void)
     fdActorFaceDirection(ACTOR_POI, FACING_WEST, 0);
     fdEffectSetAttached(ACTOR_POI,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    fdScriptSetMessageId((Sint32)&MsgKandoreanTempleThroughTheCave);
+    fdScriptSetMessageId((Sint32)MsgKandoreanTempleThroughTheCave);
     // "You must have come through the cave..."
     fdScriptShowMessageAndWait(ACTOR_POI, 0);
     fdActorShowEmoteById(ACTOR_POI, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);

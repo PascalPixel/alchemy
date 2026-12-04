@@ -339,9 +339,10 @@ void fdEffectSpriteDraw(EFFECT_SPR *sprite)
 }
 
 // Places sprite at the screen position of world position and draws it.
-void fdEffectSpriteDrawAtWorldPos(EFFECT_SPR *sprite, Sint32 *pos)
+void fdEffectSpriteDrawAtWorldPos(EFFECT_SPR *sprite, void *rawPos)
 {
-    Sint32 screen[3];
+    Sint32 *pos = rawPos;
+    Sint32  screen[3];
 
     if (sprite != 0)
     {

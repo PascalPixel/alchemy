@@ -31,7 +31,7 @@ extern Uint32          SeaOfTimeSwirlStepTicks;
 // The scene's view of SceneStateWork (system/globals.h): its words.
 #define SceneStateWork ((Uint32 *)SceneStateWork)
 
-void   scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
+void   scSetActorSpritePriority(void *actor, Sint32 priority);
 
 void   scFieldEffectSpawn(Sint32                x,
                           Sint32                y,

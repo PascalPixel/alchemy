@@ -76,7 +76,7 @@ extern Uint8 MenuClassChangeArrowTile[];
 void   mnDjinnMenuDrawPage(struct DJINN_MENU_BACKDROP *backdrop, Sint32 page);
 void   fdScriptFinishScreenTransitionStub(void);
 void   mnItemMenuArrangeCategoryItemIcons(Uint16 *items);
-void   mnItemMenuDrawEquippedItemNames(Sint32 window, Uint16 *items);
+void   mnItemMenuDrawEquippedItemNames(struct WINDOW *window, Uint16 *items);
 void   gmPartyAdjustCoinsStub(Sint32 amount);
 Sint32 gmPartyListMembersStub(Sint16 *unitIds);
 Sint32 gmPartySumDjinnCountsStub(Sint32 element);
@@ -134,15 +134,15 @@ void   mnIconShow(struct WINDOW_SPR *icon);
 Sint32 mnDjinnMenuRun(void);
 // Describes `item` in `window` with the entry's own count, through
 // mnItemMenuDrawItemDetailsWithCount.
-void   mnItemMenuDrawItemDetails(Sint32 window, Sint32 item);
+void   mnItemMenuDrawItemDetails(struct WINDOW *window, Sint32 item);
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its
 // equip bonuses and effects, a curse, the Psynergy it bestows, its uses and its
 // count, or failing all of these whether it is rare or important. `count` is
 // the count to show, which only Japanese reads; mnItemMenuDrawItemDetails
 // passes -1, the entry's own.
-void   mnItemMenuDrawItemDetailsWithCount(Sint32 window,
-                                          Sint32 item,
-                                          Sint32 count);
+void   mnItemMenuDrawItemDetailsWithCount(struct WINDOW *window,
+                                          Sint32         item,
+                                          Sint32         count);
 // Lends HIGHLIGHT_PALETTE to the element icons: copies the first sprite
 // palette, the icons' colours, into it, then WINDOW_BACKGROUND_COLOR over its
 // TEXT_BACKGROUND_COLOR.

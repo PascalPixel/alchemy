@@ -118,9 +118,9 @@ Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "scene/lighthouse_palettes.h"
 
 // An action script's call: clears the actor's sprite flags.
-Sint32 scJupiterLighthouseClearScriptedActorSpriteFlags(Sint32 object)
+Sint32 scJupiterLighthouseClearScriptedActorSpriteFlags(ACTOR *actor)
 {
-    fdActorSetSpriteFlags(object, 0);
+    fdActorSetSpriteFlags(actor, 0);
     return 0;
 }
 

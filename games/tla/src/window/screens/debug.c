@@ -33,7 +33,7 @@ void mnDebugSceneSelectDrawRow(void         *window,
 // The debug destination menu: picks a scene and an entrance, starting from the
 // scene the party came from, and sends the party there with A; returns -1 after
 // setting the destination and -2 when B cancels.
-Sint16 mnDebugSceneSelectRun(void)
+UNREAD_RESULT mnDebugSceneSelectRun(void)
 {
     Sint32   arrowSlot;
     Sint16   field;
@@ -63,13 +63,13 @@ Sint16 mnDebugSceneSelectRun(void)
             mnArrowRelease(arrowSlot);
             mnWindowClose(window, 2);
             fdScriptSetDestinationStub(scene, entrance);
-            return result;
+            RETURN_UNREAD(result);
         }
         if (result == -2)
         {
             mnArrowRelease(arrowSlot);
             mnWindowClose(window, 2);
-            return result;
+            RETURN_UNREAD(result);
         }
 
         mnArrowSetPos(&arrow,
@@ -99,7 +99,7 @@ Sint16 mnDebugSceneSelectRun(void)
 // and L step a scene by DEBUG_LARGE_STEP, setting the entrance to 0, and past
 // either end go to the other; they step an entrance as far, wrapping by
 // DEBUG_ENTRANCE_MAX (95 + 10 gives 6).
-Sint32 mnDebugSceneSelectHandleRowInput(Sint32  window,
+Sint32 mnDebugSceneSelectHandleRowInput(WINDOW *window,
                                         Sint16  scene,
                                         Sint16 *entrance,
                                         Sint16 *field)
@@ -246,7 +246,7 @@ void mnStringFormatHexDigits(Uint32 value, Uint32 count, Uint8 *out)
 // Draws one page of 256 flags as sixteen rows of hexadecimal labels and bits.
 // Each row: its first flag's number in three hex digits, then its 16 flags as 0
 // or 1, lowest first, under a heading of hex digits.
-void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
+void mnDebugFlagEditorDrawTable(WINDOW *window, Sint32 page)
 {
     Sint32 row;
     Sint32 y;
@@ -262,7 +262,7 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
 #else
     ((void (*)())mnWindowSpritePrepareForRedraw)();
 #endif
-    mnTextDrawStringInWindow((Sint32)MenuHexDigitsString, window, 48, 0);
+    mnTextDrawStringInWindow(MenuHexDigitsString, window, 48, 0);
 
     flag = page << 8;
     for (row = 0; row != DEBUG_FLAG_ROWS; row++)
@@ -276,8 +276,8 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
             label[i] = 0;
         }
         mnStringFormatHexDigits(flag, 3, label);
-        mnTextDrawStringInWindow((Sint32)label, window, 0, y);
-        mnTextDrawStringInWindow((Sint32)MenuColonString, window, 32, y);
+        mnTextDrawStringInWindow(label, window, 0, y);
+        mnTextDrawStringInWindow(MenuColonString, window, 32, y);
 
         for (i = 0; i < DEBUG_FLAGS_PER_ROW; i++)
         {
@@ -286,7 +286,7 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
             flag++;
         }
         bits[i] = 0;
-        mnTextDrawStringInWindow((Sint32)bits, window, 48, y);
+        mnTextDrawStringInWindow(bits, window, 48, y);
     }
 }
 
@@ -295,7 +295,8 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
 // toggles flag page * 256 + row * 16 + column; B or Select closes. L and R turn
 // a page, wrapping at either end; with Start held they jump DEBUG_LARGE_STEP,
 // to the other end when that passes it (5 - 10 gives 15).
-Sint32 mnDebugFlagEditorHandleInput(Sint32 window, Sint32 *page, Sint32 *cursor)
+Sint32
+mnDebugFlagEditorHandleInput(WINDOW *window, Sint32 *page, Sint32 *cursor)
 {
     Sint32 *row = &cursor[1];
 

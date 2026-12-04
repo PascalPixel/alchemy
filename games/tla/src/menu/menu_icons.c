@@ -238,7 +238,7 @@ void mnSetPageArrowsLeftRight(Sint32 index, Sint32 count)
 // Sets the page arrows for `index` and sets the chosen party member's figure
 // apart from the others on its page of four: its y MENU_MEMBER_CHOSEN_Y, theirs
 // MENU_MEMBER_Y.
-void mnMarkChosenMember(Sint32 unused, Sint32 index, Sint32 count)
+void mnMarkChosenMember(void *unused, Sint32 index, Sint32 count)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     Sint32           top  = index / 4 * 4;
@@ -259,8 +259,8 @@ void mnMarkChosenMember(Sint32 unused, Sint32 index, Sint32 count)
 void mnUpdatePartyFigures(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
-    Sint32           scale[2];
-    FIXED            transform[4];
+    SPR_SCALE        scale;
+    SPR_PLACEMENT    transform;
     Sint32           i;
 
     if (menu->memberSpritesShown != 0)
@@ -272,16 +272,16 @@ void mnUpdatePartyFigures(void)
 
             if (menu->memberSprites[i] != NULL)
             {
-                scale[0]     = menu->memberScale[i];
-                scale[1]     = menu->memberScale[i];
-                transform[0] = toFIXED(menu->memberX[i]);
-                transform[1] = top;
-                transform[2] = toFIXED(menu->memberY[i]) + top;
-                transform[3] = 0;
+                scale.x                = menu->memberScale[i];
+                scale.y                = menu->memberScale[i];
+                transform.x            = toFIXED(menu->memberX[i]);
+                transform.height       = top;
+                transform.y            = toFIXED(menu->memberY[i]) + top;
+                transform.groundHeight = 0;
                 fdRenderApplyProjectedPlacementAtDepthStub(
                     menu->memberSprites[i],
-                    transform,
-                    scale,
+                    &transform,
+                    &scale,
                     FACING_SOUTH,
                     MENU_FIGURE_DEPTH);
             }
@@ -319,7 +319,8 @@ void   mnCreatePairFigures(Sint32 first, Sint32 second)
         if (id != -1)
         {
             menu->memberSpriteIds[i] = id;
-            figure = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(id));
+            figure =
+                (SPR *)fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(id));
             if (figure != NULL)
             {
                 fdSpriteStartAnimationStub(figure, ANIM_STAND);
@@ -354,7 +355,7 @@ void mnCreatePartyFigures(Sint32 first)
     for (i = 0; i < 4 && members[first + i] != BATTLE_UNIT_LIST_END; i++)
     {
         menu->memberSpriteIds[i] = members[first + i];
-        object                   = fdSpriteCreateStub(
+        object                   = (SPR *)fdSpriteCreateStub(
             fdPartyGetCharacterSpriteStub(members[first + i]));
         if (object != NULL)
         {

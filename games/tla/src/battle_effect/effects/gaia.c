@@ -155,7 +155,7 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
 
     for (i = 0; i != GAIA_ROCKS; i++)
     {
-        SPR *rock         = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
+        SPR *rock         = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
 
         state->sprites[i] = rock;
         if (rock != 0)

@@ -227,7 +227,6 @@ typedef enum ATTEKA_ISLET_HOUSES_ACTOR_ID
     ACTOR_ISLANDER_ON_THE_WEST = ACTOR_FIRST_PLACED
 } ATTEKA_ISLET_HOUSES_ACTOR_ID;
 
-extern Uint8        MsgSettlementsDontTellMeYoureHere[];
 
 extern Sint16       SettlementsFallsObjects[];
 

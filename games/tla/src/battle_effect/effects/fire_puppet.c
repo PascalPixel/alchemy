@@ -213,8 +213,8 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             texture.logHeight = 5;
             texture.pixels    = state->sheet;
             model->kind       = MODEL_SHADED_MAX;
-            model->mesh       = mesh;
-            model->vertices   = projected;
+            model->mesh       = (const Uint16 *)mesh;
+            model->vertices   = (Sint16 *)projected;
             model->shade      = shade;
             model->texture    = &texture;
             btEffectPosProjectScaledBattler(args->user, &caster);
@@ -246,7 +246,7 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             model->mesh       = BattleEffectSquareMesh;
             texture.logWidth  = 6;
             texture.logHeight = 6;
-            model->vertices   = projected;
+            model->vertices   = (Sint16 *)projected;
             model->scrollU    = 0;
             model->scrollV    = 0;
             texture.pixels    = state->sheet + FIRE_PUPPET_GHOST_SKULL;

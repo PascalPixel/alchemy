@@ -240,9 +240,9 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
                                               MESSAGE_ARGUMENT_ACTOR);
                     if (battle->plan.unitId == battle->plan.targetIds[0])
                         mnBattleMessageShowAndWaitStub(
-                            (Sint32)&MsgStopHittingYourself);
+                            (Sint32)MsgStopHittingYourself);
                     else
-                        mnBattleMessageShowAndWaitStub((Sint32)&MsgAttacksAlly);
+                        mnBattleMessageShowAndWaitStub((Sint32)MsgAttacksAlly);
                 }
                 btStagingRunAttack(&battle->plan,
                                    battle->plan.abilityId == ABILITY_MELD
@@ -261,7 +261,7 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
                 btStagingRunPsynergyCast(&battle->plan, CAST_DJINNI);
                 battle->skipPlayback = 0;
                 // "Djinn are recovering more quickly!"
-                mnBattleMessageShowAndWaitStub((Sint32)&MsgDjinnRecoverFaster);
+                mnBattleMessageShowAndWaitStub((Sint32)MsgDjinnRecoverFaster);
                 kept = btDjinnRecoveryCountDownSide(battle->plan.targetIds[0]
                                                     > ALLY_MAX);
                 // "But no Djinn are in Recovery!"
@@ -520,11 +520,11 @@ Sint32 btStagingRunFullScreen(BATTLE_PLAN *plan, Sint32 mode)
         if (plan->failure == ACTION_FAILURE_SEALED)
         {
             btPlaybackPush(PLAYBACK_UNIT_NAME, plan->unitId);
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgPsynergyBlocked);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgPsynergyBlocked);
         }
         else
         {
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgCastLacksPp);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgCastLacksPp);
         }
         btPlaybackRunAll();
         btBackgroundRestorePalette();
@@ -796,7 +796,7 @@ SAVED_BATTLE_OBJECT *btMotionCallBeast(BATTLE_PLAN               *plan,
     if (single)
         saved->buf = slHeapAllocateEWRAM(32768);
     else
-        saved->buf = ActorSpriteSlots;
+        saved->buf = (Uint32 *)ActorSpriteSlots;
     i = fdSpritePictureCacheLoadStub(BEAST_SPRITE_SLOT,
                                      saved->buf,
                                      btSpriteGetSprite(saved->classId),
@@ -1057,7 +1057,7 @@ Sint32 btStagingRunAttack(BATTLE_PLAN *plan, Sint32 mode)
         slSynch(4);
         slSynch(10);
         btPlaybackPush(PLAYBACK_UNIT_NAME, plan->targetIds[0]);
-        btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgNimblyDodgesBlow);
+        btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgNimblyDodgesBlow);
         btPlaybackRunAll();
         btMotionReturnToSpot(state.actors[0]);
     }
@@ -1207,7 +1207,7 @@ Sint32 btStagingRunItem(BATTLE_PLAN          *plan,
 
                 battle->brightness = value;
                 btColorBufferScale(palette,
-                                   (Uint32)BATTLE_BG_PALETTE,
+                                   BATTLE_BG_PALETTE,
                                    value,
                                    BATTLE_BACKGROUND_COLORS);
             }
@@ -1258,7 +1258,7 @@ Sint32 btStagingRunItem(BATTLE_PLAN          *plan,
         {
             btPlaybackPush(PLAYBACK_ITEM_NAME,
                            unit->inventory[selection->param]);
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgItemBroke);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgItemBroke);
             gmInventoryBreakStub(selection->unitId, selection->param);
             btPlaybackRunAll();
         }
@@ -1400,11 +1400,11 @@ Sint32 btStagingRunPsynergyCast(BATTLE_PLAN *plan, Sint32 mode)
         if (plan->failure == ACTION_FAILURE_SEALED)
         {
             btPlaybackPush(PLAYBACK_UNIT_NAME, plan->unitId);
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgPsynergyBlocked);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgPsynergyBlocked);
         }
         else
         {
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgCastLacksPp);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgCastLacksPp);
         }
         btPlaybackRunAll();
         btBackgroundRestorePalette();

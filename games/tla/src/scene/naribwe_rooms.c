@@ -317,7 +317,7 @@ void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
 // it.
 void scNaribweRoomsTalkToFortuneTeller(void)
 {
-    Uint8 *msg;
+    Sint32 msg;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -374,7 +374,7 @@ void scNaribweRoomsReadFortune(void)
 {
     Sint32                 slot, unit;
     UNIT                  *unitData;
-    const Uint8           *msg, *refuse;
+    Sint32                 msg, refuse;
     const ITEM_DEFINITION *info;
 #if !FORTUNE_TELLER_READS_EQUIPPED_TRIDENT
     Sint32 item;
@@ -590,12 +590,12 @@ Sint32 scNaribweRoomsFoeAhead(void);
 Sint32 scNaribweRoomsNextPowerToGain(void);
 Sint32 scNaribweRoomsNextPath(void);
 Sint32 scNaribweRoomsProngToSeek(void);
-Uint8 *scNaribweRoomsGetDjinniHint(void);
+Sint32 scNaribweRoomsGetDjinniHint(void);
 
 // A weapon: the foe that lies beyond it.
 void   scNaribweRoomsReadWeapon(void)
 {
-    Uint8 *msg = MsgNaribweRoomsBeyondWeaponYouSetDown;
+    Sint32 msg = MsgNaribweRoomsBeyondWeaponYouSetDown;
 
     scFieldScriptSetMessageId((Sint32)msg);
     // "Beyond the weapon you set down lies a terrible foe."
@@ -626,7 +626,7 @@ void   scNaribweRoomsReadWeapon(void)
 // waits.
 void scNaribweRoomsReadShiningItem(void)
 {
-    Uint8 *msg = MsgNaribweRoomsIFeelShiningPowerGlowing;
+    Sint32 msg = MsgNaribweRoomsIFeelShiningPowerGlowing;
 
     scFieldScriptSetMessageId((Sint32)msg);
     // "I feel a shining power glowing beyond the item before me."
@@ -756,7 +756,7 @@ void scNaribweRoomsReadOtherItem(void)
 // still missing lies.
 void scNaribweRoomsReadProng(void)
 {
-    Uint8 *msg = MsgNaribweRoomsObjectYouHavePlacedBefore;
+    Sint32 msg = MsgNaribweRoomsObjectYouHavePlacedBefore;
 
     scFieldScriptSetMessageId((Sint32)msg);
     // "The object you have placed before me wields a mighty power over a..."
@@ -947,7 +947,7 @@ Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 // A Djinni the party has passed by, one before the last of its element it has
 // found, is picked at random; when it has passed none by, the first still to be
 // found of the element it has found the fewest of.
-Uint8 *scNaribweRoomsGetDjinniHint(void)
+Sint32 scNaribweRoomsGetDjinniHint(void)
 {
 #if FIX_FUNCTION_SIGNATURES
     Sint32 *hints = (Sint32 *)slHeapSlotAllocateEWRAM(
@@ -965,7 +965,7 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
     Sint32 lowestGroup = 0;
     Uint32 group;
     Sint32 index;
-    Uint8 *msg;
+    Sint32        msg;
 
     for (group = 0; group < ELEMENT_COUNT; group++)
     {

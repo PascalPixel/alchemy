@@ -88,7 +88,7 @@ void fdPsynergyUpdatePound(void)
                 sprite->x = particle->x;
                 sprite->y = particle->y;
                 fdEffectSpriteDraw(sprite);
-                fdAdvanceWithGravity2D(particle, 64, 0);
+                fdAdvanceWithGravity2D(&particle->x, 64, 0);
             }
             particle->timer++;
         }

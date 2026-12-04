@@ -829,7 +829,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         model->kind     = MODEL_SHADED_ADDITIVE;
         model->texture  = &texture;
-        model->mesh     = mesh;
+        model->mesh     = (const Uint16 *)mesh;
         model->vertices = vertices;
         model->shade    = shade;
         model->scrollU  = (frame + phase) & TEXTURE_SCROLL_MASK;
@@ -1260,11 +1260,11 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
         texture.pixels         = state->sheet;
         model->kind            = MODEL_SHADED_MAX;
         model->texture         = &texture;
-        model->mesh            = WIND_FUNNEL_MESH;
+        model->mesh            = (const Uint16 *)WIND_FUNNEL_MESH;
         model->scrollU         = 0;
         model->scrollV         = 0;
         ProjectionWork.centerY = 104;
-        model->vertices        = vertices;
+        model->vertices        = (Sint16 *)vertices;
         model->shade           = shade;
         for (k = 0; k != WindFunnelCounts[mode]; k++)
         {

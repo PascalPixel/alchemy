@@ -60,7 +60,7 @@ void fdPsynergyUpdateLash(void)
             else
                 sprite->oam.index = state->tileB + (timer & 3) * 2;
             fdEffectSpriteDrawAtWorldPos(sprite, particle);
-            fdAdvanceWithGravity3D(particle, 63, -(toFIXED(5) / 64));
+            fdAdvanceWithGravity3D(&particle->x, 63, -(toFIXED(5) / 64));
             if (++particle->timer == 32)
                 particle->timer = -1;
         }

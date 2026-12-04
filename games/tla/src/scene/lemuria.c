@@ -289,7 +289,7 @@ void scLemuriaEnterDoor(Sint32 exit)
     if (exit == LEMURIA_LEMURIA_ROOMS_WEST_C
         && fdScriptGetFlag(FLAG_MET_KING_HYDROS))
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorIsLockedItSounds);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaDoorIsLockedItSounds);
         // "The door is locked... It sounds as if there's a raucous caucus
         // going..."
         fdScriptShowMessage(-1, 0);
@@ -349,13 +349,13 @@ void scLemuriaTalkToSpoiledChild(void)
     scFieldScriptEndLastingPsynergy(0);
     if (state->psynergy == 0)
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaItHasBeenManyMany);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaItHasBeenManyMany);
         fdActorFaceEachOther(
             ACTOR_SPOILED_CHILD, MainRoutineStateWork.leaderActorId, 2);
     }
     else
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaEveryoneSpoilsMeSoMuch);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaEveryoneSpoilsMeSoMuch);
     }
     fdActorSetAnimation(ACTOR_SPOILED_CHILD, 0);
     // "It has been many, many years since a new child was born in Lemuria." or,
@@ -383,13 +383,13 @@ void scLemuriaTalkToLonelyChild(void)
     scFieldScriptEndLastingPsynergy(0);
     if (state->psynergy == 0)
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaWeAreOnlyChildren);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaWeAreOnlyChildren);
         fdActorFaceEachOther(
             ACTOR_LONELY_CHILD, MainRoutineStateWork.leaderActorId, 2);
     }
     else
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaAreThereOtherChildren);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaAreThereOtherChildren);
     }
     fdActorSetAnimation(ACTOR_LONELY_CHILD, 0);
     // "We are the only children in Lemuria. I often wish there were other..."
@@ -592,7 +592,7 @@ void scLemuriaTryStuckDoor(void)
     if (!fdScriptGetFlag(FLAG_PIERS_AT_MOTHERS_GRAVE)
         || fdScriptGetFlag(FLAG_LEMURIA_TOLD_DOOR_IS_BROKEN))
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaDoorDoesntWantToOpen);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaDoorDoesntWantToOpen);
         // "The door doesn't want to open."
         fdScriptShowMessage(-1, 0);
         return;
@@ -600,7 +600,7 @@ void scLemuriaTryStuckDoor(void)
     fdScriptSetFlag(FLAG_LEMURIA_TOLD_DOOR_IS_BROKEN);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    scFieldScriptSetMessageId((Sint32)&MsgLemuriaAreYouKidsPierssTraveling);
+    scFieldScriptSetMessageId((Sint32)MsgLemuriaAreYouKidsPierssTraveling);
     fdActorSetPos(ACTOR_KRADEN_STAND_IN, 872, 880);
     actor = fdActorGet(ACTOR_KRADEN_STAND_IN);
     fdActorSetFirstSpriteAnimation(actor, SPRITE_LUNPA);
@@ -628,7 +628,7 @@ void scLemuriaTryStuckDoor(void)
     if (gmPartyFindOwnerWithAction(ABILITY_LASH) == -1
         && !fdScriptGetFlag(FLAG_LEMURIA_ROPE_TIED))
     {
-        scFieldScriptSetMessageId((Sint32)&MsgLemuriaWhatsMatterCantYouClimb);
+        scFieldScriptSetMessageId((Sint32)MsgLemuriaWhatsMatterCantYouClimb);
         scFieldScriptWait(20);
         fdActorWalkToAndWait(ACTOR_FELIX, 856, 952);
         fdActorFaceDirectionAndWait(ACTOR_FELIX, FACING_NORTH);
@@ -881,7 +881,7 @@ Sint32 scInit(void)
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    scFieldSetTickEvent((Sint32)scLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
+    scFieldSetTickEvent(scLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
     fdEffectStartBlankOverlay(0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SIGN), 0);
     scFieldActorSetSpritePriority(ACTOR_ROPE_HIGH_POST, 3);

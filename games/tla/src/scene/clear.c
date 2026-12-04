@@ -791,14 +791,14 @@ Uint8 ClearPasswordSpare[60] BSS_DATA;
 // The password grid's glyph sprites, one for each place of a page.
 typedef struct PASSWORD_STATE
 {
-    void *unusedCharacters[PASSWORD_SYMBOLS_PER_PAGE]; // Never written: each is
-                                                       // handed to
-                                                       // mnGlyphAddBlankSprite
-                                                       // as the character of a
-                                                       // place's sprite, which
-                                                       // that routine does not
-                                                       // read, since the sprite
-                                                       // starts blank.
+    Sint32 unusedCharacters[PASSWORD_SYMBOLS_PER_PAGE]; // Never written: each
+                                                        // is handed to
+                                                        // mnGlyphAddBlankSprite
+                                                        // as the character of a
+                                                        // place's sprite, which
+                                                        // that routine does not
+                                                        // read, since the
+                                                        // sprite starts blank.
     void *tiles[PASSWORD_SYMBOLS_PER_PAGE];            // the tiles of each
                                                        // place's glyph sprite
     Uint8 shown[PASSWORD_SYMBOLS_PER_PAGE];            // the symbol each place
@@ -1060,8 +1060,6 @@ done:
 
 extern Uint8       ClearFourthPasswordRow[];
 
-extern Uint8       MsgFieldPasswordKana[];
-
 Uint16             scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
 // The password screen calls these without the VRAM cache entry their
 // definitions take (window/screens_name_entry.c).
@@ -1233,8 +1231,8 @@ Sint32 scClearEnterPassword(void)
     row           = 0;
     passwordState = slHeapAllocateEWRAM(sizeof(PASSWORD_STATE));
     advance       = 0;
-    mnGraphicsExpandVRAMTilesByColorTable(BG_CHAR_BLOCK(0)
-                                          + PAGE_DIGITS_TILE * TILE_SIZE_4BPP);
+    mnGraphicsExpandVRAMTilesByColorTable(
+        (Uint16 *)(BG_CHAR_BLOCK(0) + PAGE_DIGITS_TILE * TILE_SIZE_4BPP));
     if (level == PASSWORD_LEVEL_GOLD)
     {
         length = PASSWORD_GOLD_LENGTH;

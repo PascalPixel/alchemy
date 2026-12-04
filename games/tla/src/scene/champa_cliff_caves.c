@@ -214,8 +214,8 @@ typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 #include "text/msg_ids.h"
 
 void scChampaCliffCavesLightForge(const VECTOR3 *origin);
-void scChampaCliffCavesRaiseColumn(ACTOR *glow);
-void scChampaCliffCavesStartForgeFire(const Sint32 *pos);
+void scChampaCliffCavesRaiseColumn(const VECTOR3 *glow);
+void scChampaCliffCavesStartForgeFire(const VECTOR3 *pos);
 
 // Obaba's door opening or closing: the map edit that draws it and the metatile
 // it plays at.
@@ -834,14 +834,14 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     ACTOR  *thrown = fdActorGetById(ACTOR_HELD_ITEM);
     Uint16  dark[FORGE_COLORS];
     Uint16  pale[FORGE_COLORS];
-    Sint32  glow[3];
+    VECTOR3 glow;
     Sint32  i;
     ACTOR  *actor;
     Uint16 *palette;
 
-    glow[0] = toFIXED(662);
-    glow[1] = 0;
-    glow[2] = toFIXED(238);
+    glow.x  = toFIXED(662);
+    glow.y  = 0;
+    glow.z  = toFIXED(238);
     palette = (Uint16 *)&BG_PLTT_COLOR(FORGE_PALETTE, FORGE_FIRST_COLOR);
     dark[0] = *palette++;
     dark[1] = *palette++;
@@ -952,7 +952,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdActorShowEmoteById(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     Call2((void (*)())fdStartColorTransition, 16, RGB(16, 4, 4));
     fdMapGridSetShake(2, 2, 1);
-    scChampaCliffCavesLightForge(glow);
+    scChampaCliffCavesLightForge(&glow);
     fdActorSetAnimationById(ACTOR_OBABA, ANIM_STAND);
     fdActorJump(ACTOR_FELIX, 6, 0);
     slSoundPlay(SE_TABLET_RISE);
@@ -969,7 +969,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdMapGridSetShake(4, 4, 1);
-    scChampaCliffCavesRaiseColumn(glow);
+    scChampaCliffCavesRaiseColumn(&glow);
     slSoundPlay(SE_TABLET_RISE);
     fdScriptWait(10);
     fdActorJump(ACTOR_OBABA, 6, 15);
@@ -1321,7 +1321,7 @@ void scChampaCliffCavesFightAvimander(void)
         actor->groundHeight = 0;
         actor->y.fixed      = toFIXED(32);
         actor->scaleX       = toFIXED(1) / 4;
-        actor->update       = (Sint32)ChampaCliffCavesGrowThrownSlowly;
+        actor->update       = ChampaCliffCavesGrowThrownSlowly;
         actor->scaleY       = toFIXED(1) / 4;
         fdActorJump(ACTOR_AVIMANDER, 11, 0);
         slSoundPlay(SE_BEAST_CRY);
@@ -1388,7 +1388,7 @@ extern Uint32 ChampaCliffCavesChaseToSouthScript[];
 // (FLAG_CHAMPA_AVIMANDER_BEATEN).
 void          scChampaCliffCavesObabaMournsSalamander(void)
 {
-    const Uint8 *scriptA, *scriptB, *scriptC, *scriptD;
+    const Uint32 *scriptA, *scriptB, *scriptC, *scriptD;
     ACTOR       *leader;
 
     fdScriptStart();
@@ -2192,16 +2192,16 @@ void scChampaCliffCavesDrawForgeFire(void)
 
 // The forge's fire at a spot: the glow grows, holds, and the column rises
 // through it, while the room shakes.
-void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
+void scChampaCliffCavesStartForgeFire(const VECTOR3 *pos)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
     Sint32 ticks;
     Sint32 state;
 
-    champaCliffCavesState->pos[0] = pos[0];
-    champaCliffCavesState->pos[1] = pos[1];
-    champaCliffCavesState->pos[2] = pos[2];
+    champaCliffCavesState->pos[0] = pos->x;
+    champaCliffCavesState->pos[1] = pos->y;
+    champaCliffCavesState->pos[2] = pos->z;
     scChampaCliffCavesLoadGlow();
     scChampaCliffCavesLoadColumn();
     champaCliffCavesState->frame = 0;
@@ -2334,7 +2334,7 @@ void scChampaCliffCavesLightForge(const VECTOR3 *origin)
 }
 
 // The column of fire rises through the glow already burning.
-void scChampaCliffCavesRaiseColumn(ACTOR *glow)
+void scChampaCliffCavesRaiseColumn(const VECTOR3 *glow)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));

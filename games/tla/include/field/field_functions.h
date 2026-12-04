@@ -57,7 +57,7 @@ void   fdRenderPlaceProjectedSprite(struct SPR   *sprite,
 Sint32 fdSpriteResetAnimations(struct SPR *sprite);
 // Starting, timing, resetting and adding a sprite's animations and setting
 // their colour modes; a timer step of 16 is normal speed.
-Sint32 fdSpriteStartAnimation(struct SPR *sprite, Sint32 animation);
+Sint32 fdSpriteStartAnimation(void *sprite, Sint32 animation);
 // Sets each playing sprite animation's timer to the given duration in ticks.
 // Returns 0.
 Sint32 fdSpriteSetAnimationTimers(struct SPR *sprite, Sint32 ticks);
@@ -106,7 +106,7 @@ void  fdSpriteAnimationStart(struct SPR_ANIMATION *spriteAnimation,
 void  fdActorSystemInit(Sint32 mode);
 // Starts animation argument on an actor's sprite, or on each of the four
 // sprites of a group (fdSpriteStartAnimation).
-void  fdActorSelectAnimation(struct ACTOR *actor, Sint32 argument);
+void          fdActorSelectAnimation(void *actor, Sint32 argument);
 // Sets the timer step, the animation speed, of an actor's sprite, or of each
 // sprite of a group (ANIM_STEP_NORMAL is normal speed).
 void  fdActorSetAnimationSpeed(struct ACTOR *actor, Sint32 value);
@@ -117,7 +117,7 @@ void  fdActorSetAnimationAndSpeed(struct ACTOR *actor,
                                   Sint32        step);
 // Starting an actor's script and setting its sprite's flags, colour mode and
 // priority.
-void  fdActorStartScript(struct ACTOR *actor, const Sint32 *script);
+void          fdActorStartScript(void *actor, const Sint32 *script);
 // Starts the leader's control script for the way the party moves now
 // (MainRoutineStateWork.movementMode), waiting a tick first for Sand on the
 // World Map.
@@ -295,9 +295,9 @@ void   fdWorldMapSetWindowMetatileTileAndDraw(Sint32 x,
 // The collision at an actor's probe point (field_terrain.c): 2 for a metatile
 // with no tile, 1 a rise of more than 8 pixels, -1 a drop of more than 12, else
 // 0.
-Sint32 fdMapGridCheckCollision(struct ACTOR *actor, struct POS *pos);
+Sint32 fdMapGridCheckCollision(struct ACTOR *actor, void *pos);
 // Sets the flags of a one-sprite actor's sprite (SPR_FLAG).
-void   fdActorSetSpriteFlags(struct ACTOR *actor, Uint32 value);
+void   fdActorSetSpriteFlags(void *actor, Uint32 value);
 // Sets the OAM blend mode of a one-sprite actor's sprite.
 void   fdActorSetBlendMode(struct ACTOR *actor, Uint32 mode);
 // Changes the shake without restarting an axis whose argument is negative.
@@ -412,9 +412,9 @@ FIXED  fdMapGridGetTerrainHeightAbove(FIXED  px,
 // Returns 0 when the world map at position can be walked on (a place there, and
 // collision WORLD_MAP_COLLISION_WALKABLE_FIRST to
 // WORLD_MAP_COLLISION_WALKABLE_LAST), else -1.
-Sint32 fdWorldMapIsWalkable(void *mover, struct WORLD_POS *pos);
+Sint32 fdWorldMapIsWalkable(void *mover, void *pos);
 // Returns 0 where the ship can sail (the sea or shallow water), else -1.
-Sint32 fdWorldMapIsSailable(void *mover, struct WORLD_POS *pos);
+Sint32 fdWorldMapIsSailable(void *mover, void *pos);
 // Reads map's camera bounds from its header, in 8-pixel tiles: bounds[0] its
 // left, bounds[1] its right, bounds[2] its top and bounds[3] its bottom, a
 // right or bottom of 0 standing for the map's whole MAPGRID_TILES.

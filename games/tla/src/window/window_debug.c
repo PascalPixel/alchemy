@@ -12,7 +12,6 @@
 extern const SOUND_TEST_VALUES DebugSoundTestStartValues;
 extern const Uint8             SoundTestMusicString[], SoundTestJingleString[],
     SoundTestSeString[], SoundTestPresetString[];
-extern Uint8       MsgFullPpAndMoney[];
 extern const Uint8 DebugShortcutNoAbilityName[];
 
 // The sound test's rows (SOUND_TEST_VALUES.values), and how many sound presets
@@ -106,16 +105,14 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
             for (i = 0, y = 2; i < SOUND_TEST_ROWS - 1; i++, y += 2)
                 mnWindowDrawDividerLine(window, 0, y, 14, y);
             for (i = 0, value = test.values; i < SOUND_TEST_ROWS; i++)
-                mnTextDrawNumberInWindow(
-                    *value++, 0, (Sint32)window, 72, i * 16);
+                mnTextDrawNumberInWindow(*value++, 0, window, 72, i * 16);
             mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestMusicString, (Sint32)window, 8, 0);
+                (Uint8 *)SoundTestMusicString, window, 8, 0);
             mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestJingleString, (Sint32)window, 8, 16);
+                (Uint8 *)SoundTestJingleString, window, 8, 16);
+            mnTextDrawStringInWindow((Uint8 *)SoundTestSeString, window, 8, 32);
             mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestSeString, (Sint32)window, 8, 32);
-            mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestPresetString, (Sint32)window, 8, 48);
+                (Uint8 *)SoundTestPresetString, window, 8, 48);
             mnCursorSetStub(&state->cursor,
                             (window->x << 3) - 4,
                             (window->y << 3) + (cursor << 4) + 12,
@@ -208,11 +205,11 @@ WINDOW *mnDebugMenuOpen(void)
 
     for (i = 0; i < 4; i++)
         mnWindowDrawDividerLine(window, 0, i * 3 + 3, 17, i * 3 + 3);
-    mnTextDrawMessage((Sint32)MsgFullPpAndMoney, (Sint32)window, 8, 4);
-    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 1, (Sint32)window, 8, 28);
-    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 2, (Sint32)window, 8, 52);
-    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 3, (Sint32)window, 8, 76);
-    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 4, (Sint32)window, 8, 100);
+    mnTextDrawMessage((Sint32)MsgFullPpAndMoney, window, 8, 4);
+    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 1, window, 8, 28);
+    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 2, window, 8, 52);
+    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 3, window, 8, 76);
+    mnTextDrawMessage((Sint32)MsgFullPpAndMoney + 4, window, 8, 100);
     state->cursor.sprite =
         mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),
                              WINDOW_SPRITE_SIZE_16X16,
@@ -433,7 +430,7 @@ WINDOW *mnDebugWarpOpen(void)
     line   = DebugWarpPresets;
     for (;;)
     {
-        mnTextDrawStringInWindow((Uint8 *)line->name, (Sint32)window, 8, y);
+        mnTextDrawStringInWindow((Uint8 *)line->name, window, 8, y);
         y += 16;
         line++;
         if (i == 8)
@@ -546,14 +543,14 @@ void mnDebugShortcutRelease(void)
 
 // Draws an ability's name in the shortcut grid; ability 0, an empty place,
 // draws DebugShortcutNoAbilityName.
-void mnDebugShortcutDrawAbility(Sint32 ability,
-                                Sint32 window,
-                                Sint32 x,
-                                Sint32 y)
+void mnDebugShortcutDrawAbility(Sint32  ability,
+                                WINDOW *window,
+                                Sint32  x,
+                                Sint32  y)
 {
     if (ability != 0)
         mnTextDrawMessageAsTiles(
-            ability + (Sint32)MsgAbilityName, (WINDOW *)window, x, y);
+            ability + (Sint32)MsgAbilityName, window, x, y);
     else
         mnTextDrawStringInWindow(
             (Uint8 *)DebugShortcutNoAbilityName, window, x, y);
@@ -574,14 +571,12 @@ WINDOW *mnDebugShortcutOpen(void)
         mnWindowDrawDividerLine(window, 0, rowY, 29, rowY);
     for (y = 0, i = 0; i < 9; y += 16, i++)
     {
+        mnDebugShortcutDrawAbility(DebugShortcutAbilities[0][i], window, 8, y);
+        mnDebugShortcutDrawAbility(DebugShortcutAbilities[1][i], window, 64, y);
         mnDebugShortcutDrawAbility(
-            DebugShortcutAbilities[0][i], (Sint32)window, 8, y);
+            DebugShortcutAbilities[2][i], window, 120, y);
         mnDebugShortcutDrawAbility(
-            DebugShortcutAbilities[1][i], (Sint32)window, 64, y);
-        mnDebugShortcutDrawAbility(
-            DebugShortcutAbilities[2][i], (Sint32)window, 120, y);
-        mnDebugShortcutDrawAbility(
-            DebugShortcutAbilities[3][i], (Sint32)window, 176, y);
+            DebugShortcutAbilities[3][i], window, 176, y);
     }
     state->cursor.sprite =
         mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),

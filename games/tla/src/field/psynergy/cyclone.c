@@ -61,7 +61,7 @@ void fdParticleBurstEnd(void)
 {
     PARTICLE_BURST_STATE *state = RamHeapSlots->battleEffect;
 
-    slCloseEvent((Uint32)fdParticleBurstUpdate);
+    slCloseEvent(fdParticleBurstUpdate);
     slVRAMCacheFreeEntry(state->cacheEntry);
 }
 

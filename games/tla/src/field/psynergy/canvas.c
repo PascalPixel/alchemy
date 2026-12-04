@@ -716,7 +716,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
     SPR *animation;
 
     DMA_FILL32(0, effect, sizeof *effect);
-    animation      = fdSpriteCreateStub(kind);
+    animation      = (SPR *)fdSpriteCreateStub(kind);
     effect->sprite = animation;
     if (animation != NULL)
         animation->image.priority = 0;

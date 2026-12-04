@@ -116,8 +116,8 @@ typedef struct DJINN_MENU_STATE
                                                // names it.
     Sint32                member;              // The party member whose Djinn
                                                // are shown.
-    Sint32                moneyWindow;         // SHOP_STATE's; not named here.
-    Sint32                statusWindow;        // The top-left window, 13 by 5
+    struct WINDOW        *moneyWindow;         // SHOP_STATE's; not named here.
+    struct WINDOW        *statusWindow;        // The top-left window, 13 by 5
                                                // tiles (mnCursorCreate): the
                                                // party member's name, level and
                                                // class, and "Current status"
@@ -134,9 +134,9 @@ typedef struct DJINN_MENU_STATE
                                                // here.
     Uint8                 unusedAfterSides[4]; // No view of the menu state
                                                // names it.
-    Sint32                itemWindow;          // ITEM_MENU_STATE's and
+    struct WINDOW        *itemWindow;          // ITEM_MENU_STATE's and
                                                // SHOP_STATE's; not named here.
-    Sint32                window;              // The preview's left half, 15 by
+    struct WINDOW        *window;              // The preview's left half, 15 by
                                                // 15 tiles from tile row 5: the
                                                // party member's portrait, class
                                                // and stats. In the Status
@@ -144,12 +144,12 @@ typedef struct DJINN_MENU_STATE
                                                // (mnStatusScreenShowDjinnList),
                                                // the status window the list is
                                                // drawn over.
-    Sint32                unopenedWindow;      // Never given a window
+    struct WINDOW        *unopenedWindow;      // Never given a window
                                                // (mnItemMenuInit clears it);
                                                // the preview only redraws it.
-    Sint32                infoWindow;          // ITEM_MENU_STATE's; not named
+    struct WINDOW        *infoWindow;          // ITEM_MENU_STATE's; not named
                                                // here.
-    Sint32                listWindow;          // The Djinn list, 30 by 15 tiles
+    struct WINDOW        *listWindow;          // The Djinn list, 30 by 15 tiles
                                                // under the top windows: the
                                                // party's figures, their Djinn
                                                // and the chosen Djinni's effect
@@ -163,7 +163,7 @@ typedef struct DJINN_MENU_STATE
     struct WINDOW_SPR    *entryIcons[32];
     Uint8                 unusedAfterIcons[36]; // No view of the menu state
                                                 // names it.
-    Sint32                helpWindow;
+    struct WINDOW        *helpWindow;
     Uint8                 cursorGrid[4];        // ITEM_MENU_STATE's cursor
                                                 // grid; not named here.
     // The party members' figures and where they stand on screen, in pixels.

@@ -168,7 +168,7 @@ void mnWindowDrawDividerLine(
     WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Uint32 y2);
 // Decodes a message and draws it into a text canvas window at pixel (x, y), all
 // at once.
-void mnTextDrawMessage(Sint32 msg, Sint32 window, Sint32 x, Sint32 y);
+void mnTextDrawMessage(Sint32 msg, WINDOW *window, Sint32 x, Sint32 y);
 // Decodes a message and draws it as tiles in a window at pixel (offsetX,
 // offsetY) of its interior. offsetY is rounded down to a tile row; offsetX
 // picks the tile, and its remainder is where the text starts in it.
@@ -177,7 +177,7 @@ void mnTextDrawMessageAsTiles(Sint32  msg,
                               Uint32  offsetX,
                               Uint32  offsetY);
 // Draws a byte string into a text canvas window at pixel (x, y).
-void mnTextDrawString(const Uint8 *text, Sint32 window, Sint32 x, Sint32 y);
+void mnTextDrawString(const Uint8 *text, WINDOW *window, Sint32 x, Sint32 y);
 // Draws a byte string as tiles in window at pixel (offsetX, offsetY) of its
 // interior.
 void mnTextDrawStringAtOffset(const Uint8 *text,
@@ -187,13 +187,13 @@ void mnTextDrawStringAtOffset(const Uint8 *text,
 // Draws a byte string into a window's tilemap at pixel (x, y) of its interior,
 // rounded down to tiles.
 void mnTextDrawStringInWindow(const Uint8 *text,
-                              Sint32       window,
+                              WINDOW      *window,
                               Uint32       x,
                               Uint32       y);
 // Draws a number (width as mnStringFormatNumber) into a text canvas window at
 // pixel (x, y).
 void mnTextDrawNumber(
-    Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
+    Sint32 value, Sint32 width, WINDOW *window, Sint32 x, Sint32 y);
 // Draws a number (width as mnStringFormatNumber) as tiles in a window at pixel
 // (x, y) of its interior.
 void mnTextDrawNumberAtOffset(
@@ -201,7 +201,7 @@ void mnTextDrawNumberAtOffset(
 // Draws a number (width as mnStringFormatNumber takes it) into a window's
 // tilemap at pixel (x, y) of its interior.
 void mnTextDrawNumberInWindow(
-    Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
+    Sint32 value, Sint32 width, WINDOW *window, Sint32 x, Sint32 y);
 // Sets the colour (TEXT_COL) the next text is drawn in.
 void        mnTextSetColor(Sint32 color);
 // Sets the text style (TXT_STYLE) of drawn text: outlined, or a motion of the
@@ -417,7 +417,7 @@ void   mnWindowSetTilemapEntry(
 // The debug destination menu: picks a scene and an entrance, starting from the
 // scene the party came from, and sends the party there with A; returns -1 after
 // setting the destination and -2 when B cancels.
-Sint16      mnDebugSceneSelectRun(void);
+UNREAD_RESULT mnDebugSceneSelectRun(void);
 // The flag browser: shows a page of flags and takes input until closed,
 // starting on page 8. Returns 0.
 Sint32      mnDebugFlagEditorRun(void);

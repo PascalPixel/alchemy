@@ -657,12 +657,21 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     // With a prelude, a Mercury Djinni appears over the user first.
     if (args->prelude == 1)
+#if FIX_POINTER_OUTSIDE_OBJECT
         btEffectRunDjinniEntrance(args,
                                   DJINNI_ENTRANCE(ELEMENT_MERCURY,
                                                   args->side,
                                                   DJINNI_ANCHOR_OVER_USER),
-                                  &screen,
-                                  &world);
+                                  fdScreenPointCoordinates(&screen),
+                                  fdScreenPointCoordinates(&world));
+#else
+        btEffectRunDjinniEntrance(args,
+                                  DJINNI_ENTRANCE(ELEMENT_MERCURY,
+                                                  args->side,
+                                                  DJINNI_ANCHOR_OVER_USER),
+                                  (Sint32 *)&screen,
+                                  (Sint32 *)&world);
+#endif
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 
     // A 128x128 blitter, mirrored for the other side.
@@ -1652,7 +1661,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
 UNUSED void btEffectHopBackToSpot(Sint32 id)
 {
     BATTLE_OBJECT *slot  = btObjectGetStub(id);
-    ACTOR         *actor = slot->object;
+    ACTOR         *actor = (ACTOR *)slot->object;
 
     actor->acceleration  = toFIXED(2);
     actor->speedLimit    = toFIXED(8);

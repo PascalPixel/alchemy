@@ -181,10 +181,6 @@ void               scTeleportStopShimmer(void);
 void               fdPaletteCycleFade(void);
 void               fdTeleportPlaySparks(void);
 
-extern Uint8       MsgUhhhhnnnICan[];
-extern Uint8       MsgKoffKoffYou[];
-extern Uint8       MsgUnnnnIAm[];
-extern Uint8       MsgIUnderstandYour[];
 extern ACTOR_PLACE MarsLighthouseAeriePlacements[];
 extern ACTOR_PLACE MarsLighthouseAerieAfterBattlePlacements[];
 extern ACTOR_PLACE MarsLighthouseAerieBeaconPlacements[];
@@ -209,7 +205,6 @@ Uint16 PaletteCycleIndex BSS_DATA                      ALIGNED(4);
 void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker);
 void scMarsLighthouseAerieStartRisingRings(ACTOR *actor, SPARKLE_STATE *state);
 
-extern Uint8 MsgMarsLighthouseAerieDoNotLetYourSadness[];
 
 Sint32       scListCountEntries(Uint16 *list);
 
@@ -450,7 +445,7 @@ Sint32 scPrepareMap(void)
         && fdScriptGetFlag(FLAG_MARS_BEACON_LIT) == 0)
         fdWeatherStartRain(1);
     fdMapCopyPalette(MainRoutineStateWork.mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
-                     (Sint32)BG_PLTT);
+                     (void *)BG_PLTT);
     return 0;
 }
 

@@ -7,7 +7,7 @@
 #define PSYNERGY_MESSAGE(user, ability, message)                               \
     (mnMessageArgumentPushStub((user), MESSAGE_ARGUMENT_ACTOR),                \
      mnMessageArgumentPushStub((ability), MESSAGE_ARGUMENT_ABILITY),           \
-     mnFieldMessageShowStub((Sint32)&(message), FIELD_MESSAGE_ZOOM))
+     mnFieldMessageShowStub((Sint32)(message), FIELD_MESSAGE_ZOOM))
 
 // Uses Psynergy on the field. code holds the Psynergy (bits 0 to 9), its user
 // (bits 10 to 13; UNIT_NONE for the first party member) and ACT_PACKED to use
@@ -85,7 +85,7 @@ Sint32 fdUsePsynergy(Uint32 code)
         }
         mnMessageArgumentPushStub(ABILITY_RETREAT, MESSAGE_ARGUMENT_ABILITY);
         // "Use Retreat?" Yes: retreat; No: nothing more.
-        mnFieldMessageShowStub((Sint32)&MsgPsynergyUseQuestion,
+        mnFieldMessageShowStub((Sint32)MsgPsynergyUseQuestion,
                                FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
                                    | FIELD_MESSAGE_LOWER);
         declined = fdYesNoAsk(TRUE); // 0 is yes
@@ -142,7 +142,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     {
         ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(abilityId);
 
-        FIELD_UNIT         *unit    = gmUnitGet(userId);
+        UNIT               *unit    = gmUnitGet(userId);
         Sint32              ppCost  = ability->ppCost;
 
         if (unit->pp < ppCost)

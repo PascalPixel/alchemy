@@ -53,7 +53,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     Sint32                   result;
     Sint32                   index;
 
-    state           = RamHeapSlots->windowState;
+    state           = (WIN_STATE *)RamHeapSlots->windowState;
     drawnRow        = -1;
     drawnFirstEntry = -1;
     cursorHandle    = (Sint16)slVRAMCacheAllocateEntry(128);

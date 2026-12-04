@@ -224,6 +224,7 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -Werror=implicit-fallthrough -Werror=unused-variable \
           -Werror=unused-but-set-variable -Werror=discarded-qualifiers \
           -Werror=cast-function-type -Werror=uninitialized \
+          -Werror=incompatible-pointer-types -Werror=int-conversion \
           $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4
@@ -391,7 +392,7 @@ $(BUILD)/text/messages.inc $(BUILD)/text/msg_ids.h: $(BUILD)/text/stamp ;
 $(BUILD)/text/stamp: games/$(GAME)/text/$(LANG).po $(PO2AGS) $(CHARMAP) $(call if_missing,$(BUILD)/text/messages.inc) $(call if_missing,$(BUILD)/text/msg_ids.h)
 	@mkdir -p $(@D)
 	$(PO2AGS) $< $(@D)/messages.inc $(if $(CHARMAP),--charmap $(CHARMAP))
-	$(PO2AGS) $< $(@D)/msg_ids.h --header $(if $(filter tbs,$(GAME)),--as-value)
+	$(PO2AGS) $< $(@D)/msg_ids.h --header --as-value
 	@touch $@
 
 # A header's enum constants for the assembly tables that name its ids:

@@ -860,7 +860,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 landingTexture.pixels    = state->sheet + ECLIPSE_GLOW_BAND_B;
                 model->mesh              = BattleEffectSmallSquareMesh;
                 model->shade             = shade;
-                model->vertices          = MapGridMetatileBuffer;
+                model->vertices          = (Sint16 *)MapGridMetatileBuffer;
                 model->kind              = MODEL_SHADED_MAX;
                 model->texture           = &landingTexture;
                 slInitMatrix();
@@ -917,8 +917,8 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         }
                     }
                 }
-                btMeshBuildCylinderBand(ECLIPSE_BAND_VERTICES,
-                                        ECLIPSE_BAND_MESH,
+                btMeshBuildCylinderBand((MESH_VERTEX *)ECLIPSE_BAND_VERTICES,
+                                        (MESH_TRIANGLE *)ECLIPSE_BAND_MESH,
                                         ECLIPSE_BAND_SEGMENTS);
             }
             landingTexture.logWidth  = 5;

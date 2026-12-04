@@ -1018,7 +1018,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             streakTexture.logHeight = 5;
             streakTexture.pixels    = state->sheet + CRUEL_RUIN_PINK_BAR;
             btRenderBuildQuadStrip(strip, 2, 32, CRUEL_RUIN_RIBBON_QUADS);
-            model->mesh    = strip;
+            model->mesh    = (const Uint16 *)strip;
             model->kind    = MODEL_SHADED_MAX;
             model->scrollU = ~CRUEL_RUIN_RIBBON_SCROLL & TEXTURE_SCROLL_MASK;
             {

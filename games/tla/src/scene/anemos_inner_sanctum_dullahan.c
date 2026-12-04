@@ -160,7 +160,7 @@ void scAnemosInnerSanctumDullahanShadowChallenges(void)
     fdScriptWait(60);
     // "I am the shadow, the keeper of light. If you want the sun's power, show
     // me your own."
-    mnFieldMessageShowCentered((Sint32)&MsgIAmTheShadow, 0, 6);
+    mnFieldMessageShowCentered((Sint32)MsgIAmTheShadow, 0, 6);
     MainRoutineStateWork.pendingDjinni = IF_FLAG_SET(FLAG_DULLAHAN_BEATEN);
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES,

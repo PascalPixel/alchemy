@@ -393,8 +393,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             model->flags      = MODEL_ONE_SIDED | MODEL_CLOCKWISE;
             model->kind       = MODEL_TEXTURED;
             model->texture    = &texture;
-            model->mesh       = mesh;
-            model->vertices   = projected;
+            model->mesh       = (const Uint16 *)mesh;
+            model->vertices   = (Sint16 *)projected;
             model->scrollU    = 0;
             model->scrollV    = 0;
             slInitMatrix();

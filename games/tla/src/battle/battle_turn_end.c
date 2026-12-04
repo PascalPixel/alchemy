@@ -271,12 +271,12 @@ Bool btUnitCountDownRegenerate(Sint32 unitId)
             btPlaybackPush(PLAYBACK_UNIT_NAME, unitId);
             if (hp == unit->hpMax)
             {
-                btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgHpFull);
+                btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgHpFull);
             }
             else
             {
                 btPlaybackPush(PLAYBACK_NUMBER, gain);
-                btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgHpRecover);
+                btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgHpRecover);
             }
             unit->hp = hp;
             gmUnitRecalculateGaugesStub(unitId);
@@ -431,7 +431,7 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
                                        + entry->index + ABILITY_DJINNI_FIRST);
                     btPlaybackPush(PLAYBACK_SOUND, SE_NOTE_HIGH);
                     btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
-                    btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnIsSet);
+                    btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgDjinnIsSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, id);
                     if (btUnitIsListed(id))
                     {
@@ -466,30 +466,30 @@ Sint32 btDjinnRecoveryCountDownSide(Sint32 side)
 // label fits its text.
 #if LANGUAGE == LANGUAGE_JAPANESE
 // ねむりからさめた! ("wakes from slumber"), three before MsgResNormal.
-#    define WAKES_MESSAGE         ((Sint32)&MsgResNormal - 3)
+#    define WAKES_MESSAGE         ((Sint32)MsgResNormal - 3)
 // すばやさが もどった! ("Agility returns to normal"), after MsgDefNormal.
-#    define AGI_NORMAL_MESSAGE    ((Sint32)&MsgDefNormal + 1)
+#    define AGI_NORMAL_MESSAGE    ((Sint32)MsgDefNormal + 1)
 // われにかえった! ("regains consciousness"), two after MsgDefNormal.
-#    define CONSCIOUS_MESSAGE     ((Sint32)&MsgDefNormal + 2)
+#    define CONSCIOUS_MESSAGE     ((Sint32)MsgDefNormal + 2)
 // まぼろしを うちやぶった! ("sees clearly once again"), three before
 // MsgCharmConscious.
-#    define CURE_DELUSION_MESSAGE ((Sint32)&MsgCharmConscious - 3)
+#    define CURE_DELUSION_MESSAGE ((Sint32)MsgCharmConscious - 3)
 // エナジーふうじがとけた! ("Psynergy seal is gone"), two before
 // MsgCharmConscious.
-#    define CURE_SEAL_MESSAGE     ((Sint32)&MsgCharmConscious - 2)
+#    define CURE_SEAL_MESSAGE     ((Sint32)MsgCharmConscious - 2)
 // しびれがきえた! ("no longer stunned"), the message before MsgCharmConscious.
-#    define CURE_STUN_MESSAGE     ((Sint32)&MsgCharmConscious - 1)
+#    define CURE_STUN_MESSAGE     ((Sint32)MsgCharmConscious - 1)
 // リフレクトのこうかがきえた! ("Reflect no longer affects"), after
 // MsgRefrainEnd.
-#    define REFLECT_END_MESSAGE   ((Sint32)&MsgRefrainEnd + 1)
+#    define REFLECT_END_MESSAGE   ((Sint32)MsgRefrainEnd + 1)
 #else
-#    define WAKES_MESSAGE         ((Sint32)&MsgWakes)
-#    define AGI_NORMAL_MESSAGE    ((Sint32)&MsgAgiNormal)
-#    define CONSCIOUS_MESSAGE     ((Sint32)&MsgConfusionConscious)
-#    define CURE_DELUSION_MESSAGE ((Sint32)&MsgCureDelusion)
-#    define CURE_SEAL_MESSAGE     ((Sint32)&MsgCureSeal)
-#    define CURE_STUN_MESSAGE     ((Sint32)&MsgCureStun)
-#    define REFLECT_END_MESSAGE   ((Sint32)&MsgReflectEnd)
+#    define WAKES_MESSAGE         ((Sint32)MsgWakes)
+#    define AGI_NORMAL_MESSAGE    ((Sint32)MsgAgiNormal)
+#    define CONSCIOUS_MESSAGE     ((Sint32)MsgConfusionConscious)
+#    define CURE_DELUSION_MESSAGE ((Sint32)MsgCureDelusion)
+#    define CURE_SEAL_MESSAGE     ((Sint32)MsgCureSeal)
+#    define CURE_STUN_MESSAGE     ((Sint32)MsgCureStun)
+#    define REFLECT_END_MESSAGE   ((Sint32)MsgReflectEnd)
 #endif
 
 // When `test` finds the unit's status over, shows its end, `message`, with the
@@ -578,8 +578,7 @@ void btProcessTurnEnd(void)
                                            + ABILITY_DJINNI_FIRST);
                         btPlaybackPush(PLAYBACK_SOUND, SE_NOTE_HIGH);
                         btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
-                        btPlaybackPush(PLAYBACK_MESSAGE,
-                                       (Uint32)&MsgDjinnIsSet);
+                        btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgDjinnIsSet);
                         btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
                         slSoundPlayStub(SE_POWER_UP);
                         if (btUnitIsListed(unitId))
@@ -670,12 +669,12 @@ void btProcessTurnEnd(void)
                                                   MESSAGE_ARGUMENT_NUMBER);
                         if (unit->hp == unit->hpMax)
                         {
-                            mnBattleMessageShowAndWaitStub((Sint32)&MsgHpFull);
+                            mnBattleMessageShowAndWaitStub((Sint32)MsgHpFull);
                         }
                         else
                         {
                             mnBattleMessageShowAndWaitStub(
-                                (Sint32)&MsgHpRecover);
+                                (Sint32)MsgHpRecover);
                         }
                         slSoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
@@ -694,31 +693,30 @@ void btProcessTurnEnd(void)
                                                   MESSAGE_ARGUMENT_NUMBER);
                         if (unit->pp == unit->ppMax)
                         {
-                            mnBattleMessageShowAndWaitStub((Sint32)&MsgPpFull);
+                            mnBattleMessageShowAndWaitStub((Sint32)MsgPpFull);
                         }
                         else
                         {
                             mnBattleMessageShowAndWaitStub(
-                                (Sint32)&MsgPpRecover);
+                                (Sint32)MsgPpRecover);
                         }
                         slSoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
                     }
                 }
                 ANNOUNCE_END(btUnitCountDownAgilityStage, AGI_NORMAL_MESSAGE);
-                ANNOUNCE_END(btUnitCountDownAttackStage, (Sint32)&MsgAtkNormal);
-                ANNOUNCE_END(btUnitCountDownDefenseStage,
-                             (Sint32)&MsgDefNormal);
+                ANNOUNCE_END(btUnitCountDownAttackStage, (Sint32)MsgAtkNormal);
+                ANNOUNCE_END(btUnitCountDownDefenseStage, (Sint32)MsgDefNormal);
                 ANNOUNCE_END(btUnitCountDownResistanceStage,
-                             (Sint32)&MsgResNormal);
+                             (Sint32)MsgResNormal);
                 ANNOUNCE_END(btUnitCountDownDelusion, CURE_DELUSION_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownConfusion, CONSCIOUS_MESSAGE);
-                ANNOUNCE_END(btUnitCountDownCharm, (Sint32)&MsgCharmConscious);
+                ANNOUNCE_END(btUnitCountDownCharm, (Sint32)MsgCharmConscious);
                 ANNOUNCE_END_POSE(btUnitCountDownStun, CURE_STUN_MESSAGE);
                 ANNOUNCE_END_POSE(btUnitCountDownSleep, WAKES_MESSAGE);
                 ANNOUNCE_END(btUnitCountDownPsynergySeal, CURE_SEAL_MESSAGE);
                 // "... stopped recovering HP!"
-                ANNOUNCE_END(btUnitCountDownRegenerate, (Sint32)&MsgRefrainEnd);
+                ANNOUNCE_END(btUnitCountDownRegenerate, (Sint32)MsgRefrainEnd);
                 ANNOUNCE_END(btUnitCountDownReflect, REFLECT_END_MESSAGE);
             }
         }
@@ -841,7 +839,7 @@ picked:
             btPlaybackPush(PLAYBACK_ABILITY_NAME,
                            element * DJINN_PER_ELEMENT + djinni
                                + ABILITY_DJINNI_FIRST);
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnOnStandby);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgDjinnOnStandby);
             return;
         }
     }
@@ -876,14 +874,14 @@ picked:
                                + ABILITY_DJINNI_FIRST);
             // "...'s ... is drained!", or for an enemy "...'s ... has been
             // drained!"
-            msg = (Uint32)&MsgDjinnDrained;
+            msg = (Uint32)MsgDjinnDrained;
             if (unitId < 0 || unitId > ALLY_MAX)
                 msg++;
             btPlaybackPush(PLAYBACK_MESSAGE, msg);
         }
         else
         {
-            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgAllDjinnDrained);
+            btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgAllDjinnDrained);
         }
     }
     if (all)

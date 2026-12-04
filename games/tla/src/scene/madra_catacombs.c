@@ -284,7 +284,7 @@ void scMadraCatacombsTryLockedDoor(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "The door won't budge. ...Must be locked."
-    mnFieldMessageShow((Sint32)&MsgFieldDoorWontBudge, 1);
+    mnFieldMessageShow((Sint32)MsgFieldDoorWontBudge, 1);
     state->fieldMenu = 1;
     fdScriptEnd();
 }
@@ -469,7 +469,7 @@ void scMadraCatacombsHearEyesOfTruth(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         // "Look upon me with eyes of truth... Then the door will open..."
-        mnFieldMessageShow((Sint32)&MsgFieldEyesOfTruth, 1);
+        mnFieldMessageShow((Sint32)MsgFieldEyesOfTruth, 1);
         fdScriptEnd();
     }
 }

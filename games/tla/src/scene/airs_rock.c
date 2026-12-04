@@ -208,9 +208,9 @@ typedef enum AIRS_ROCK_SUMMIT_ENTRANCE
 #include "shared/field_effect_spawn.c"
 
 // Clears the actor's sprite flags, as a script's call; always 0.
-Sint32 scAirsRockClearScriptedActorSpriteFlags(Sint32 actorId)
+Sint32 scAirsRockClearScriptedActorSpriteFlags(ACTOR *actor)
 {
-    fdActorSetSpriteFlags(actorId, 0);
+    fdActorSetSpriteFlags(actor, 0);
     return 0;
 }
 
@@ -1372,7 +1372,7 @@ void scAirsRockPlacePillar(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceMovedBlock();
-    scBlocksMarkMetatiles(((Uint8 *)AirsRockCliffPillars));
+    scBlocksMarkMetatiles(AirsRockCliffPillars);
     if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed)
         != actor->y.fixed)
     {
@@ -1405,7 +1405,7 @@ void scAirsRockFreezePuddle(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    fdFlagBlockApplyFlags((Sint32)((Uint8 *)AirsRockFrozenPuddle));
+    fdFlagBlockApplyFlags(AirsRockFrozenPuddle);
     fdScriptEnd();
 }
 

@@ -222,8 +222,6 @@ extern const Uint16 SettingsMenuSliderPalette[];
 extern Sint8        SettingsMenuSpeedIcons[];
 extern Sint8        SettingsMenuSpeechIcons[];
 extern Sint8        SettingsMenuSleepIcons[];
-extern Uint8        MsgSpeechLabel[];
-extern Uint8        MsgAutoSleepLabel[];
 
 WINDOW_SPR         *mnCommandIconCreate(
             Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
@@ -248,17 +246,17 @@ WINDOW *mnSettingsMenuOpen(void)
     mnWindowDrawDividerLine(window, 0, 4, OPTION_DIVIDER_END, 4);
     mnWindowDrawDividerLine(window, 0, 7, OPTION_DIVIDER_END, 7);
     mnWindowDrawDividerLine(window, 0, 10, OPTION_DIVIDER_END, 10);
-    msg = (Sint32)&MsgWindowColorLabel;
+    msg = (Sint32)MsgWindowColorLabel;
     mnTextDrawMessageAsTiles(msg, window, 8, 0);
     msg++;
     mnTextDrawMessageAsTiles(msg, window, 8, 16);
 #if (LANGUAGE != LANGUAGE_JAPANESE)
-    msg = (Sint32)&MsgMessageSpeedLabel;
+    msg = (Sint32)MsgMessageSpeedLabel;
     mnTextDrawMessageAsTiles(msg, window, 8, 32);
     msg++;
     mnTextDrawMessageAsTiles(msg, window, 32, 40);
 #else
-    mnTextDrawMessageAsTiles((Sint32)&MsgMessageSpeedLabel, window, 8, 40);
+    mnTextDrawMessageAsTiles((Sint32)MsgMessageSpeedLabel, window, 8, 40);
 #endif
     mnTextDrawMessageAsTiles((Sint32)MsgSpeechLabel, window, 8, 64);
     mnTextDrawMessageAsTiles((Sint32)MsgAutoSleepLabel, window, 8, 88);
@@ -376,8 +374,6 @@ WINDOW *mnSettingsMenuOpen(void)
 #define SETTINGS_HEADING                                                       \
     WHEN(SETTINGS_SHOW_PAUSE_HEADING, MENU_TITLE_PAUSE, MENU_TITLE_SETTINGS)
 
-extern Uint8 MsgMessageSpeedSlow[], MsgSpeechOff[], MsgAutoSleepOff[],
-    MsgWindowColorHelp[], MsgSleepModeHelp[];
 
 // The colour presets SELECT steps through (SettingsMenuHuePresets).
 #define SETTINGS_PRESET_COUNT 6
@@ -515,10 +511,8 @@ Sint32 mnSettingsMenuRun(void)
                 y += 8;
             mnCursorSetStub(&state->cursor.cursor, x, y, 3);
             mnWindowSpriteClearList(helpWindow);
-            mnTextDrawMessage(selectedOption + (Sint32)MsgWindowColorHelp,
-                              (Sint32)helpWindow,
-                              0,
-                              0);
+            mnTextDrawMessage(
+                selectedOption + (Sint32)MsgWindowColorHelp, helpWindow, 0, 0);
         }
         mnTitleBob(pair);
         slSynch(1);
@@ -640,9 +634,6 @@ void mnPauseMenuRelease(void)
     slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
-extern Uint8 MsgSaveYourQuest[];
-extern Uint8 MsgChangeSettings[];
-extern Uint8 MsgRoughMenu[];
 
 #define PAUSE_MENU_ROWS       3  // Save your quest, Sleep and Change settings
 #define PAUSE_MENU_DEBUG_ROWS 3  // the entries added in debug mode
@@ -690,24 +681,23 @@ WINDOW *mnPauseMenuOpen(void)
     if (settingsOnly == 0)
     {
         msg = (Sint32)MsgSaveYourQuest;
-        mnTextDrawMessage(msg, (Sint32)window, PAUSE_MENU_TEXT_X, 4);
+        mnTextDrawMessage(msg, window, PAUSE_MENU_TEXT_X, 4);
         msg++;
         mnTextDrawMessage(
-            msg, (Sint32)window, PAUSE_MENU_TEXT_X, 4 + PAUSE_MENU_ROW_HEIGHT);
+            msg, window, PAUSE_MENU_TEXT_X, 4 + PAUSE_MENU_ROW_HEIGHT);
         y = 4 + 2 * PAUSE_MENU_ROW_HEIGHT;
     }
-    mnTextDrawMessage(
-        (Sint32)MsgChangeSettings, (Sint32)window, PAUSE_MENU_TEXT_X, y);
+    mnTextDrawMessage((Sint32)MsgChangeSettings, window, PAUSE_MENU_TEXT_X, y);
     y += PAUSE_MENU_ROW_HEIGHT;
     if (DebugMode != 0)
     {
         msg = (Sint32)MsgRoughMenu;
-        mnTextDrawMessage(msg, (Sint32)window, PAUSE_MENU_TEXT_X, y);
+        mnTextDrawMessage(msg, window, PAUSE_MENU_TEXT_X, y);
         y += PAUSE_MENU_ROW_HEIGHT;
-        mnTextDrawMessage(msg + 1, (Sint32)window, PAUSE_MENU_TEXT_X, y);
+        mnTextDrawMessage(msg + 1, window, PAUSE_MENU_TEXT_X, y);
         y   += PAUSE_MENU_ROW_HEIGHT;
         msg += 2;
-        mnTextDrawMessage(msg, (Sint32)window, PAUSE_MENU_TEXT_X, y);
+        mnTextDrawMessage(msg, window, PAUSE_MENU_TEXT_X, y);
     }
     state->cursor.sprite =
         mnWindowSpriteCreate(mnPointingHandLoadIntoFreeSlot(),

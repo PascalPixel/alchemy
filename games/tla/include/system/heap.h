@@ -74,7 +74,7 @@ typedef struct HEAP_SLOTS
                                                          // into and released as
                                                          // soon as its tiles
                                                          // are in VRAM.
-    Uint8                     *windowState;              // The window
+    void                      *windowState;              // The window
                                                          // renderer's state
                                                          // (WIN_STATE).
     void                      *partyStatus;              // The party status

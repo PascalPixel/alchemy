@@ -124,8 +124,7 @@ void mnBattleMenuUpdateEachTick(void)
             slSoundPlayStub(SE_TRIPLE_TONE_LOW);
 
         if (state->timerWindow != 0)
-            mnTextDrawNumberInWindow(
-                seconds, 2, (Sint32)state->timerWindow, 16, 8);
+            mnTextDrawNumberInWindow(seconds, 2, state->timerWindow, 16, 8);
     }
 }
 
@@ -139,7 +138,7 @@ void mnBattleMenuUpdateEachTick(void)
 Sint32 mnBattleRefuseFlee(void)
 {
     Sint16        buf[64];
-    Sint32        window;
+    WINDOW       *window;
     Bool          result;
     BATTLE_STATE *battle;
     Sint32        mode;
@@ -169,7 +168,7 @@ Sint32 mnBattleRefuseFlee(void)
                                     | WINDOW_FLAG_BORDERED_CANVAS);
         mnTextFillCanvasBackground();
         BATTLE_MENU_MESSAGE_COPY(
-            (Sint32)&MsgNoTimeToRun, buf, BATTLE_MENU_MESSAGE_CAPACITY);
+            (Sint32)MsgNoTimeToRun, buf, BATTLE_MENU_MESSAGE_CAPACITY);
         mnTextDrawWideStringAtOffset(buf, window, 0, 4);
         do
         {

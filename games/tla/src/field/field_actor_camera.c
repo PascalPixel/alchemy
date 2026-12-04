@@ -238,11 +238,12 @@ void fdActorSystemPlaceSprites(void)
                     point.groundHeight += toFIXED(320);
                 }
                 if (*priorityFlags & ACTOR_PRIORITY_OWN_DEPTH)
-                    fdRenderApplyProjectedPlacementAtDepth(sprite,
-                                                           &point,
-                                                           scale.values,
-                                                           actor->facing,
-                                                           actor->sceneByte);
+                    fdRenderApplyProjectedPlacementAtDepth(
+                        sprite,
+                        slSpritePlacementValues(&point),
+                        scale.values,
+                        actor->facing,
+                        actor->sceneByte);
                 else
                     fdRenderApplyProjectedPlacement(
                         sprite,

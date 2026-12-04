@@ -87,7 +87,7 @@ void mnDjinnFiguresInitTopRow(void)
     }
     for (i = 0; i < 4; i++)
     {
-        object = fdSpriteCreateStub(DjinnFiguresSpriteIds[i]);
+        object = (SPR *)fdSpriteCreateStub(DjinnFiguresSpriteIds[i]);
         if (object != NULL)
         {
             fdSpriteStartAnimationStub(object, ANIM_WALK);
@@ -132,7 +132,7 @@ void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
         fdSpriteDestroyStub(menu->figures[index]);
         menu->figures[index] = NULL;
     }
-    object = fdSpriteCreateStub(DjinnFiguresSpriteIds[kind]);
+    object = (SPR *)fdSpriteCreateStub(DjinnFiguresSpriteIds[kind]);
     if (object != NULL)
     {
         fdSpriteStartAnimationStub(object, animation);

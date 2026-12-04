@@ -35,14 +35,6 @@ typedef struct BATTLE_COMMAND_ROW_ICON
     Sint32   kind;             // Its command: MsgCommandName + kind names it.
 } BATTLE_COMMAND_ROW_ICON;
 
-// The pulsing icon's transform: its scale, 8.8 fixed point, and angle.
-typedef struct COMMAND_ROW_AFFINE
-{
-    Uint16 scaleX;
-    Uint16 scaleY;
-    Uint16 angle;
-} COMMAND_ROW_AFFINE;
-
 // The command row's state: the icons' shared palette, up to six icons, the
 // label window, the pulsing icon's transform and the selection.
 typedef struct BATTLE_COMMAND_ROW_STATE
@@ -53,7 +45,7 @@ typedef struct BATTLE_COMMAND_ROW_STATE
     BATTLE_COMMAND_ROW_ICON entries[6];
     void                   *window;
     Sint32                  iconCount;
-    COMMAND_ROW_AFFINE      affine;
+    AFFINE_TRANSFORM        affine;
     Sint32                  affineIndex;
     Sint32                  selectedIndex;
     Sint32                  drawnIndex;
@@ -250,9 +242,9 @@ WINDOW            *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
                                                       Sint32  encodedDjinn,
                                                       Sint32  page,
                                                       Sint32 *pageCount);
-Sint32             mnBattlePartySplitChoosers(Uint16                *ready,
-                                              BATTLE_ACTION_RECORD **cursor,
-                                              Sint32                *forcedCount);
+Sint32             mnBattlePartySplitChoosers(Uint16         *ready,
+                                              BATTLE_ACTION **cursor,
+                                              Sint32         *forcedCount);
 void               mnBattleStatusDrawPageArrows(Sint32 offset);
 WINDOW            *mnMessageShowAndWait(Sint32 msg, Sint32 x, Sint32 y);
 Sint32        mnMiscellaneousIconLoadIntoSlot(Sint32 resource, Sint32 index);

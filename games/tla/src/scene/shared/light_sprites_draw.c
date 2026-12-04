@@ -20,7 +20,7 @@ void scLightSpritesDraw(void)
 
     for (i = 0; i < LightSpriteCount; i++)
     {
-        ACTOR *actor = LightSpriteActors[i];
+        ACTOR *actor = (ACTOR *)LightSpriteActors[i];
         if (actor != 0 && actor->x.fixed != 0)
         {
             Sint32  large, screenX;

@@ -431,7 +431,7 @@ Sint32 mnPsynergyMenuSelectPartySlot(Sint32 partySlot)
 
 void   mnPsynergyMenuRefreshMemberPsynergy(Sint32 ownerId);
 
-Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner);
+Sint32 mnPsynergyMenuDrawShortcuts(WINDOW *window, Sint32 owner);
 
 // The party member row of the Psynergy menu: moving shows each member's
 // Psynergy, status and shortcuts; A chooses a member who has Psynergy, L or R
@@ -445,7 +445,7 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
     Sint32               redraw;
     Sint32               result;
     void                *unit;
-    Sint32               window;
+    WINDOW              *window;
     Bool                 shown;
     Uint16              *actions;
     Sint8                fieldCount;
@@ -731,13 +731,13 @@ extern const Uint8 MenuShortcutRColonString[];
 // Psynergy and the party member who uses it, or how to set it. German, Spanish,
 // French and Italian leave out the party member's name beside a wide Psynergy
 // name. Returns 1; owner is not used.
-Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
+Sint32 mnPsynergyMenuDrawShortcuts(WINDOW *window, Sint32 owner)
 {
     Sint32 left;
     Sint32 top;
     Sint32 width;
     Sint32 height;
-    Uint8 *name;
+    Sint32 name;
 #    if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
     Bool wide;
 #    endif
@@ -752,7 +752,7 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
         mnTextDrawMessageAsTilesStub(
             (Sint32)MsgShortcutSetL - 2, window, 0, -8);
 
-    name = &MsgAbilityName[MainRoutineStateWork.firstShortcut & ACT_ID_MASK];
+    name = MsgAbilityName + (MainRoutineStateWork.firstShortcut & ACT_ID_MASK);
     mnTextGetMessageSizeStub(name, &left, &top, &width, &height);
 #    if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
     if (width < 0 || width > OWNER_NAME_WIDTH_LIMIT)
@@ -771,8 +771,8 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
         if (!wide)
 #    endif
             mnTextDrawStringAtOffsetStub(
-                (Sint32)gmUnitGet(MainRoutineStateWork.firstShortcut
-                                  >> ACT_UNIT_SHIFT),
+                gmUnitGet(MainRoutineStateWork.firstShortcut >> ACT_UNIT_SHIFT)
+                    ->name,
                 window,
                 80,
                 0);
@@ -783,7 +783,7 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
         mnTextDrawMessageAsTilesStub((Sint32)MsgShortcutSetR + 2, window, 0, 0);
     }
 
-    name = &MsgAbilityName[MainRoutineStateWork.secondShortcut & ACT_ID_MASK];
+    name = MsgAbilityName + (MainRoutineStateWork.secondShortcut & ACT_ID_MASK);
     mnTextGetMessageSizeStub(name, &left, &top, &width, &height);
 #    if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
     if (width < 0 || width > OWNER_NAME_WIDTH_LIMIT)
@@ -802,8 +802,8 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
         if (!wide)
 #    endif
             mnTextDrawStringAtOffsetStub(
-                (Sint32)gmUnitGet(MainRoutineStateWork.secondShortcut
-                                  >> ACT_UNIT_SHIFT),
+                gmUnitGet(MainRoutineStateWork.secondShortcut >> ACT_UNIT_SHIFT)
+                    ->name,
                 window,
                 80,
                 8);
@@ -818,13 +818,13 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
 #else
 // Japanese: draws "L" or "L:" and "R" or "R:" itself before each shortcut's
 // name, dropping the colon for a wide name. Returns 1.
-Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
+Sint32 mnPsynergyMenuDrawShortcuts(WINDOW *window, Sint32 owner)
 {
     Sint32 left;
     Sint32 top;
     Sint32 width;
     Sint32 height;
-    Uint8 *name;
+    Sint32 name;
 
     if (MainRoutineStateWork.firstShortcut != 0
         && MainRoutineStateWork.secondShortcut != 0)
@@ -836,7 +836,7 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
         mnTextDrawMessageAsTilesStub(
             (Sint32)MsgShortcutSetL - 2, window, 0, -8);
 
-    name = &MsgAbilityName[MainRoutineStateWork.firstShortcut & ACT_ID_MASK];
+    name = MsgAbilityName + (MainRoutineStateWork.firstShortcut & ACT_ID_MASK);
     mnTextGetMessageSizeStub(name, &left, &top, &width, &height);
     if (MainRoutineStateWork.firstShortcut != 0)
     {
@@ -852,8 +852,8 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
             mnTextDrawMessageAsTilesStub((Sint32)name, window, 16, 0);
         }
         mnTextDrawStringAtOffsetStub(
-            (Sint32)gmUnitGet(MainRoutineStateWork.firstShortcut
-                              >> ACT_UNIT_SHIFT),
+            gmUnitGet(MainRoutineStateWork.firstShortcut >> ACT_UNIT_SHIFT)
+                ->name,
             window,
             80,
             0);
@@ -865,7 +865,7 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
             (Sint32)MsgShortcutSetR + 2, window, 24, 0);
     }
 
-    name = &MsgAbilityName[MainRoutineStateWork.secondShortcut & ACT_ID_MASK];
+    name = MsgAbilityName + (MainRoutineStateWork.secondShortcut & ACT_ID_MASK);
     mnTextGetMessageSizeStub(name, &left, &top, &width, &height);
     if (MainRoutineStateWork.secondShortcut != 0)
     {
@@ -881,8 +881,8 @@ Sint32 mnPsynergyMenuDrawShortcuts(Sint32 window, Sint32 owner)
             mnTextDrawMessageAsTilesStub((Sint32)name, window, 16, 8);
         }
         mnTextDrawStringAtOffsetStub(
-            (Sint32)gmUnitGet(MainRoutineStateWork.secondShortcut
-                              >> ACT_UNIT_SHIFT),
+            gmUnitGet(MainRoutineStateWork.secondShortcut >> ACT_UNIT_SHIFT)
+                ->name,
             window,
             80,
             8);
@@ -1004,7 +1004,7 @@ Sint32 mnPsynergyMenuBuildPagedList(PAGED_LIST *result, Sint32 index)
     Sint32               selectedIndex;
     Sint32               owner;
 
-    ownerState    = gmUnitGet(menu->memberIds[index]);
+    ownerState    = (Sint32)gmUnitGet(menu->memberIds[index]);
     entryCount    = menu->psynergyCount;
     owner         = menu->memberIds[index];
     selectedIndex = menu->selectedIndexByMember[owner];
@@ -1031,8 +1031,9 @@ Sint32 mnPsynergyMenuBuildPagedList(PAGED_LIST *result, Sint32 index)
 // Updates the Psynergy list for the row under the cursor: puts the Psynergy's
 // description in the info window, unless a kept message is there, and
 // highlights its row of the five. window and scratch are not used.
-Sint32
-mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
+Sint32 mnPsynergyMenuShowSelectedRow(WINDOW     *window,
+                                     Sint32     *scratch,
+                                     PAGED_LIST *state)
 {
     PSYNERGY_MENU_STATE *menu;
     Sint32               combined;
@@ -1114,7 +1115,7 @@ mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
 // Draws one page of the Psynergy list: each name and PP cost, red when the PP
 // is short and yellow when it cannot be used from the menu.
 Sint32
-mnPsynergyMenuDrawPage(Sint32 window, Sint32 unused, const PAGED_LIST *state)
+mnPsynergyMenuDrawPage(WINDOW *window, Sint32 unused, const PAGED_LIST *state)
 {
     Uint32               firstEntry;
     Uint32               visibleCount;
@@ -1220,7 +1221,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
     PSYNERGY_MENU_STATE *menu;
     ABILITY_DEFINITION  *ability;
     WINDOW_SPR          *icon;
-    Sint32               window;
+    WINDOW              *window;
     Bool                 changed;
     Sint32               moved;
     Sint32               listMode;

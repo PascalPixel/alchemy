@@ -541,7 +541,7 @@ fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height)
     }
     else
     {
-        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
+        metatiles = MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
     }
     index = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
@@ -560,8 +560,9 @@ fdMapGridCheckCollisionAt(FIXED px, FIXED pz, Sint32 layer, Sint32 height)
 
 // As fdMapGridCheckCollisionAt for the point position (16.16 pixels, read as
 // its whole-pixel halves) on the actor's layer, against its ground height.
-Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
+Sint32 fdMapGridCheckCollision(ACTOR *actor, void *rawPos)
 {
+    POS         *pos   = rawPos;
     Sint32       x     = ((FIELD_COORDINATE *)&pos->x)->part[0].integer;
     Sint32       z     = ((FIELD_COORDINATE *)&pos->z)->part[0].integer;
     MAP_STATE   *map   = RamHeapSlots->mapGrid;
@@ -583,7 +584,7 @@ Sint32 fdMapGridCheckCollision(ACTOR *actor, POS *pos)
     }
     else
     {
-        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
+        metatiles = MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
     }
     index = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
@@ -624,7 +625,7 @@ Sint32 fdMapGridCheckCollisionAbove(ACTOR *actor, POS *pos)
     }
     else
     {
-        metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
+        metatiles = MapGridMetatileBuffer;
         shapes    = MapShapeGrid;
     }
     index = x / MAPGRID_METATILE_PIXELS + (z / MAPGRID_METATILE_PIXELS << 7);
@@ -736,8 +737,9 @@ Sint32 fdWorldMapGetCollision(WORLD_POS *pos)
 // Returns 0 when the world map at position can be walked on (a place there, and
 // collision WORLD_MAP_COLLISION_WALKABLE_FIRST to
 // WORLD_MAP_COLLISION_WALKABLE_LAST), else -1.
-Sint32 fdWorldMapIsWalkable(void *mover, WORLD_POS *pos)
+Sint32 fdWorldMapIsWalkable(void *mover, void *rawPos)
 {
+    WORLD_POS *pos = rawPos;
     if (fdWorldMapGetBlockMetatileBehavior(pos) != METATILE_BEHAVIOR_WALL)
     {
         if ((Uint32)(fdWorldMapGetCollision(pos)
@@ -750,8 +752,9 @@ Sint32 fdWorldMapIsWalkable(void *mover, WORLD_POS *pos)
 }
 
 // Returns 0 where the ship can sail (the sea or shallow water), else -1.
-Sint32 fdWorldMapIsSailable(void *mover, WORLD_POS *pos)
+Sint32 fdWorldMapIsSailable(void *mover, void *rawPos)
 {
+    WORLD_POS *pos = rawPos;
     if (fdWorldMapGetBlockMetatileBehavior(pos) != METATILE_BEHAVIOR_WALL)
     {
         Sint32       collision = fdWorldMapGetCollision(pos);
@@ -791,8 +794,9 @@ Sint32 fdWorldMapIsSailable(void *mover, WORLD_POS *pos)
 
 // Returns 0 where the flying ship can go, else -1: low down, where it can sail;
 // higher, more of the ground by the kind it last flew over.
-Sint32 fdWorldMapIsFlyable(ACTOR *mover, WORLD_POS *pos)
+Sint32 fdWorldMapIsFlyable(ACTOR *mover, void *rawPos)
 {
+    WORLD_POS *pos = rawPos;
     if (fdWorldMapGetBlockMetatileBehavior(pos) != METATILE_BEHAVIOR_WALL)
     {
         Sint32       collision = fdWorldMapGetCollision(pos);

@@ -2,7 +2,7 @@
 
 #include "../script_commands_internal.h"
 
-extern const Uint8 ActorWaitScript[];
+extern const Sint32 ActorWaitScript[];
 
 // The script command "actor set attached effect", by ATTACHED_EFFECT_FLAG:
 // removes the actor attached to an actor, attaches one (SPRITE_RAY_ARC,

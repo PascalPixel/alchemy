@@ -1606,7 +1606,7 @@ void scVenusLighthouseEntranceUpdateDust(void)
             sprite->oam.index = dustPuffState->tileBase
                               + ((frame >> 1) & 7) * SPRITE_TILES_8BPP(16, 16);
             fdEffectSpriteDrawAtWorldPos(sprite, &state->x);
-            fdBattleEffectStepVector3(state, 64, 0);
+            fdBattleEffectStepVector3((Sint32 *)state, 64, 0);
             state->frame++;
         }
     }

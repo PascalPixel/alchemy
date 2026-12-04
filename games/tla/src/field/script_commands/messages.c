@@ -223,10 +223,10 @@ Sint32 fdMessageShowAtActor(Sint32 speaker, Sint32 unused)
         while (!mnMessageAllTypedStub())
             slSynch(1);
     }
-    state->msgWindow  = (Sint32)handle;
+    state->msgWindow  = handle;
     state->sideWindow = (WINDOW *)portrait;
     state->msg++;
-    return handle;
+    return (Sint32)handle;
 }
 
 // Opens the script's current message at the speaker and waits for its window;
@@ -236,7 +236,7 @@ void fdMessageShowAtActorAndWait(Sint32 speaker, Sint32 flags)
 {
     Sint32       masked;
     FIELD_STATE *state  = RamHeapSlots->fieldState;
-    void        *window = fdMessageShowAtActor(speaker, flags);
+    Sint32       window = fdMessageShowAtActor(speaker, flags);
     Sint32       id;
     Uint32       ticks;
 
@@ -253,7 +253,7 @@ void fdMessageShowAtActorAndWait(Sint32 speaker, Sint32 flags)
 
     if (state->fastForward == 0)
     {
-        while (mnWindowIsClosedStub((Sint32)window) == 0)
+        while (mnWindowIsClosedStub(window) == 0)
         {
             slSynch(1);
             ticks++;
@@ -347,7 +347,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
     {
         Sint32 windowX = pos.x;
         Sint32 windowY = pos.y;
-        Sint32 window;
+        WINDOW *window;
 
         if (windowY > MESSAGE_POSITION_HEIGHT / 2 - 1)
             windowY += MESSAGE_POSITION_SHIFT;
@@ -366,7 +366,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
         window = mnMessageOpenWindowStub(
             (Sint16)state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
         state->msgWindow = window;
-        while (mnWindowIsClosedStub(window) == 0)
+        while (mnWindowIsClosedStub((Sint32)window) == 0)
             slSynch(1);
     }
     state->msg++;
@@ -409,7 +409,7 @@ void fdScriptShowMessageAtPos(Sint32 unusedA,
 
     window = (Sint32)mnMessageOpenWindowStub(
         state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
-    while (mnWindowIsClosedStub((WINDOW *)window) == 0)
+    while (mnWindowIsClosedStub(window) == 0)
         slSynch(1);
     state->msg++;
 }
@@ -444,8 +444,8 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     FIELD_STATE *event        = RamHeapSlots->fieldState;
     Sint32       firstSprite  = fdActorGetSpriteById(first);
     Sint32       secondSprite = fdActorGetSpriteById(second);
-    Sint32       firstWindow;
-    Sint32       secondWindow;
+    WINDOW      *firstWindow;
+    WINDOW      *secondWindow;
 
     firstWindow = mnMessageOpenWindowStub(
         (Sint16)event->msg++,
@@ -479,9 +479,9 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     mnMessageCloseFinishedWindowsStub();
     slSynch(1);
 
-    while (mnWindowIsClosedStub((WINDOW *)firstWindow) == 0)
+    while (mnWindowIsClosedStub((Sint32)firstWindow) == 0)
         slSynch(1);
-    while (mnWindowIsClosedStub((WINDOW *)secondWindow) == 0)
+    while (mnWindowIsClosedStub((Sint32)secondWindow) == 0)
         slSynch(1);
 
     slSynch(1);

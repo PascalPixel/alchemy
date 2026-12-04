@@ -366,7 +366,7 @@ void scChampaTalkToPracticingBoy(Sint32 actorId)
 // way she tells how Briggs found ancient pirate treasure and fed the village.
 void scChampaTellOfBriggsTreasure(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgChampaHeyYouJustCameTo;
+    Sint32 msg = (Sint32)MsgChampaHeyYouJustCameTo;
 
     scFieldScriptSetMessageId(msg);
     // "Hey, you just came to Champa not too long ago, didn't you?" Yes: "You'll
@@ -461,7 +461,7 @@ void scChampaTellOfObaba(Sint32 actor)
 // outside of here, are we?", and hearing his answer to the yes or the no.
 void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgChampaTheChampaSailorsArentWell;
+    Sint32 msg = (Sint32)MsgChampaTheChampaSailorsArentWell;
 
     scFieldScriptSetMessageId(msg);
     // "The Champa sailors aren't...well liked outside of here, are we?" Yes:

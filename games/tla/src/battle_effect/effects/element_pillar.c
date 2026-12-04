@@ -900,8 +900,8 @@ void btEffectDrawStreaks(void)
     Sint32                 i;
     PLUNGE_STREAK         *streak;
     STREAK_POINT           point;
-    STREAK_POINT           head;
-    STREAK_POINT           tail;
+    SCREEN_POINT           head;
+    SCREEN_POINT           tail;
 
     frame = (state->frame)++;
     if (frame == 0)

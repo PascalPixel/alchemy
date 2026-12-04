@@ -37,7 +37,7 @@ void scGaugeDraw(Sint32 progress)
     if (kind + level == GaugeShown)
         return;
     GaugeShown = kind + level;
-    slWordsClear((Sint32)(GaugeTiles), (Sint32)(GAUGE_SIZE));
+    slWordsClear(GaugeTiles, (Sint32)(GAUGE_SIZE));
     if (kind == GAUGE_EMPTY)
     {
         slWordsCopyLinked(

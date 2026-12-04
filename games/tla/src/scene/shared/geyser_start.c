@@ -6,7 +6,7 @@ void scGeyserStart(Sint32 unused, Sint32 firstTerrain)
     void        *buf;
 
     if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
-        slWordsClear((Sint32)state, sizeof(GEYSER_WORK));
+        slWordsClear(state, sizeof(GEYSER_WORK));
 #if FIX_FUNCTION_SIGNATURES
     buf = slHeapAllocateEWRAM(2048);
 #else
@@ -18,8 +18,8 @@ void scGeyserStart(Sint32 unused, Sint32 firstTerrain)
     slHeapRelease(buf);
     state->block = slHeapAllocateEWRAM(GEYSER_SPRITES * 3 * sizeof(Uint32));
     state->firstTerrain = firstTerrain;
-    slSetEvent((Sint32)scGeyserUpdate, EVENT_PASS_TICK + 13);
-    slSetEvent((Sint32)btGeyserDraw, EVENT_PASS_TICK);
+    slSetEvent(scGeyserUpdate, EVENT_PASS_TICK + 13);
+    slSetEvent(btGeyserDraw, EVENT_PASS_TICK);
     fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
 }

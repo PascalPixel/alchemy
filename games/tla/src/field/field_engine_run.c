@@ -45,7 +45,7 @@ Sint32 fdEngineRun(void)
     FIELD_STATE        *state;
     MAIN_ROUTINE_STATE *party;
     ACTOR              *leader;
-    FIELD_UNIT         *unit;
+    UNIT               *unit;
     Sint32              result;
     Sint32              arrivalState;
     Sint32             *leaderId;
@@ -135,7 +135,7 @@ Sint32 fdEngineRun(void)
         state->walkingDistanceScale = 0;
         slGameFlagSet(FLAG_RETREAT_BLOCKED);
     }
-    state->prevMetatile = MapGridMetatileBuffer;
+    state->prevMetatile = (MAP_METATILE *)MapGridMetatileBuffer;
     // A fresh entry (not a return from battle) resets the hazard count to its
     // defaults (damage 1 every HAZARD_LIMIT_DEFAULT steps), the stopped actor
     // and Cloak.

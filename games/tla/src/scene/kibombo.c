@@ -2674,7 +2674,7 @@ void scKibomboAkafubuChants(void)
 {
     ACTOR *center = fdActorGetById(ACTOR_AKAFUBU);
     ACTOR *spark;
-    Sint32 prev = 0;
+    void  *prev = 0;
     Uint32 i;
     // Degrees in 16.16; a spark's userValue takes angle / 360, in 65,536ths of
     // a turn.

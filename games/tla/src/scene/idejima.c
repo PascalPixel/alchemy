@@ -682,9 +682,8 @@ void scIdejimaCatchUpWithFelix(void)
         fdScriptShowMessageAndWait(ACTOR_SHEBA, 0);
         fdActorSetAnimationById(ACTOR_KRADEN, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-        fdActorSetScript(ACTOR_KRADEN, (Sint32)IdejimaJoinTheLeaderScript);
-        fdActorRunScriptAndWait(ACTOR_SHEBA,
-                                (Sint32)IdejimaJoinTheLeaderScript);
+        fdActorSetScript(ACTOR_KRADEN, IdejimaJoinTheLeaderScript);
+        fdActorRunScriptAndWait(ACTOR_SHEBA, IdejimaJoinTheLeaderScript);
         fdScriptAddPartyMember(ACTOR_SHEBA, 1);
         fdActorFaceDirection(
             MainRoutineStateWork.leaderActorId, FACING_SOUTH, 20);
@@ -698,7 +697,7 @@ void scIdejimaCatchUpWithFelix(void)
 // Western Sea, and they ask Sheba why she travels with them.
 void scIdejimaWonderWhereAlexHasGone(void)
 {
-    const Uint8 *script;
+    const Uint32 *script;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);

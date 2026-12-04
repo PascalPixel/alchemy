@@ -745,7 +745,11 @@ void gmPartyGivePiersDjinn(void)
         gmDjinnSet(PIERS, ELEMENT_MERCURY, i - 1);
     }
     // Called with an argument it does not take.
+#if FIX_FUNCTION_SIGNATURES
+    gmPartyBalanceDjinn();
+#else
     ((void (*)(Sint32))gmPartyBalanceDjinn)(0);
+#endif
     count = gmPartyCountMembers();
     for (i = 0; i < count; i++)
         gmUnitCalculate(MainRoutineStateWork.party[i]);
@@ -1090,7 +1094,11 @@ void gmPartyAddIsaacsParty(void)
     gmPartyAddMember(IVAN);
     gmPartyAddMember(MIA);
     // Called with an argument it does not take.
+#if FIX_FUNCTION_SIGNATURES
+    gmPartyBalanceDjinn();
+#else
     ((void (*)(Sint32))gmPartyBalanceDjinn)(0);
+#endif
     gmDjinnSetAllForParty();
     for (i = 0; i <= PIERS; i++)
         gmUnitCalculate(i);

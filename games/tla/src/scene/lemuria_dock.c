@@ -23,7 +23,7 @@ enum
     METATILE_BEHAVIOR_GANGPLANK = 21
 };
 
-extern Uint8    MsgAreWeSetting[];
+#include "text/msg_ids.h"
 extern Sint32   LemuriaDockExits[];
 extern Sint32   LemuriaDockExitsToOtherWayIn[];
 extern MAP_EDIT LemuriaDockCabinDoor;

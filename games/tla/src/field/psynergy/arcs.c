@@ -156,7 +156,7 @@ void fdBattleEffectStartArcEffect(void)
     state->age[0] = ARC_GROUP_UNSPAWNED;
     state->age[1] = ARC_GROUP_UNSPAWNED;
     state->target = 0;
-    slSetEvent((Sint32)fdBattleEffectUpdateArcEffect, EVENT_PASS_TICK);
+    slSetEvent(fdBattleEffectUpdateArcEffect, EVENT_PASS_TICK);
 }
 
 // Ends the swelling arcs: frees their tiles and their state, and stops their
@@ -166,6 +166,6 @@ void fdBattleEffectEndArcEffect(void)
     ARC_EFFECT_STATE *state = RamHeapSlots->arcEffect;
 
     slVRAMCacheFreeEntry(state->resource);
-    slCloseEvent((Uint32)fdBattleEffectUpdateArcEffect);
+    slCloseEvent(fdBattleEffectUpdateArcEffect);
     slHeapSlotRelease(HEAP_SLOT_ARC_EFFECT);
 }

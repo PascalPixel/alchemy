@@ -14,19 +14,7 @@
 #include "battle/blitter.h"
 #include "battle/battle_effect_state.h"
 #include "item_ids.h"
-
-extern char MsgSlotsBet[];        // "Bet"
-extern char MsgSlotsStop[];       // "{button_icon:4}:Stop slots"
-extern char MsgSlotsChooseHeld[]; // "When you've chosen which slots"
-extern char MsgSlotsPullLever[];  // "to lock, pull the lever!"
-extern char MsgSlotsHold[];       // "{button_icon:1}:Stop"
-extern char MsgSlotsRelease[];    // "{button_icon:1}:Spin"
-extern char MsgSlotsStart[];      // "{button_icon:1}:Start machine"
-extern char MsgSlotsAllHeld[];    // "If you lock all the slots,"
-extern char MsgSlotsCannotPull[]; // "you can't pull the lever!"
-extern char MsgSlotsChangeBet[];  // "Press up or down to change value"
-// "{button_icon:1}:Start machine {button_icon:2}:Quit"
-extern char MsgSlotsControls[];
+#include "text/msg_ids.h"
 
 // The paylines' canvas: 256 x 128 pixels of 8-bit colour, shown on BG2 from its
 // tile 212 in the rows of its map from LUCKY_WHEELS_CANVAS_TOP_ROW to

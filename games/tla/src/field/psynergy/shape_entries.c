@@ -6,10 +6,11 @@
 // Sets up Alhafra's and the Alhafran Cave's puddles as fdFlagBlockPlaceAll
 // does, and marks the open metatiles on each puddle's four sides a gap to jump
 // across (fdMapGridMarkJumpIfOpen), so the leader jumps onto a frozen one.
-void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
+void fdFlagBlockPlaceAllMarkingEdges(const void *rawList)
 {
-    MAP_STATE  *map   = RamHeapSlots->mapGrid;
-    ACTOR_FLAG *first = list;
+    const ACTOR_FLAG *list  = rawList;
+    MAP_STATE        *map   = RamHeapSlots->mapGrid;
+    const ACTOR_FLAG *first = list;
     ACTOR      *leader;
 
     for (; list->actor != ACTOR_LIST_END; list++)
@@ -69,9 +70,10 @@ void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
 // clear and the puddle not showing (Frost freezing it), the metatile is raised
 // 32 pixels, open and a gap to jump across, and the flag set. The field state
 // remembers the block.
-void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
+void fdFlagBlockApplyFlags(const void *rawList)
 {
-    FIELD_STATE *state = RamHeapSlots->fieldState;
+    const ACTOR_FLAG *list  = rawList;
+    FIELD_STATE      *state = RamHeapSlots->fieldState;
     Uint8       *grid  = MapShapeGrid;
 
     state->movedBlock  = NULL;

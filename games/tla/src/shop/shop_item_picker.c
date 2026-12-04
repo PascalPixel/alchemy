@@ -431,7 +431,7 @@ void mnItemPickerDrawItem(WINDOW *window, Sint32 unitId, Sint32 slot)
         labelMsg = (Sint32)MsgPriceHeading;
         mnTextDrawMessageAsTilesStub(labelMsg, window, 8, 8);
         mnTextDrawNumberInWindowStub(
-            price, 5, (Sint32)window, ITEM_PICKER_PRICE_NUMBER_X, 8);
+            price, 5, window, ITEM_PICKER_PRICE_NUMBER_X, 8);
         // Five messages before the price heading: MsgCoins.
         mnTextDrawMessageAsTilesStub(
             labelMsg - 5, window, SHOP_PRICE_COINS_X, 8);

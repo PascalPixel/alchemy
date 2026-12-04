@@ -373,12 +373,12 @@ void mnShopDrawMoney(void)
         mnTextDrawMessageAsTilesStub(msg, window, 0, 0);
         msg -= 2;
         mnTextDrawNumberInWindowStub(
-            MainRoutineStateWork.coins, 6, (Sint32)window, 0, 8);
+            MainRoutineStateWork.coins, 6, window, 0, 8);
         mnTextDrawMessageAsTilesStub(msg, window, 48, 8);
 #else
         mnTextDrawMessageAsTilesStub((Sint32)MsgYourCoins, window, 0, 0);
         mnTextDrawNumberInWindowStub(
-            MainRoutineStateWork.coins, 6, (Sint32)window, 32, 8);
+            MainRoutineStateWork.coins, 6, window, 32, 8);
 #endif
     }
 }
@@ -417,8 +417,7 @@ show_price:
     mnTextDrawMessageAsTilesStub(labelMsg, window, SHOP_ITEM_NOTE_X, 8);
     // "Coins", three messages before "Price".
     labelMsg -= 3;
-    mnTextDrawNumberInWindowStub(
-        price, 5, (Sint32)window, SHOP_PRICE_NUMBER_X, 8);
+    mnTextDrawNumberInWindowStub(price, 5, window, SHOP_PRICE_NUMBER_X, 8);
     mnTextDrawMessageAsTilesStub(labelMsg, window, SHOP_PRICE_LABEL_X, 8);
     return;
 draw:
@@ -460,7 +459,7 @@ void mnShopDrawMessage(WINDOW *window, Sint32 msg)
 #if (LANGUAGE != LANGUAGE_JAPANESE)
         mnTextDrawMessageAsTilesStub(msg, window, 0, 0);
 #else
-        mnTextDrawMessageStub(msg, (Sint32)window, 0, 0);
+        mnTextDrawMessageStub(msg, window, 0, 0);
 #endif
     }
 }
@@ -813,7 +812,7 @@ Sint32 mnShopSelectQuantity(Sint32 minimum, Sint32 maximum, Sint32 price)
                     slVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
                     result = selected;
                     mnTextDrawNumberInWindowStub(
-                        result, 2, (Sint32)window, QUANTITY_COUNT_X, 0);
+                        result, 2, window, QUANTITY_COUNT_X, 0);
 #if LANGUAGE == LANGUAGE_JAPANESE
                     // The counter コ after the count: MsgPiece, which the ROM
                     // reaches from MsgCoins, the message before it.
@@ -821,7 +820,7 @@ Sint32 mnShopSelectQuantity(Sint32 minimum, Sint32 maximum, Sint32 price)
                         (Sint32)MsgCoins + 1, window, QUANTITY_PIECE_X, 0);
 #endif
                     mnTextDrawNumberInWindowStub(
-                        price * result, 6, (Sint32)window, QUANTITY_PRICE_X, 0);
+                        price * result, 6, window, QUANTITY_PRICE_X, 0);
                     mnTextDrawMessageAsTilesStub(
                         (Sint32)MsgCoins, window, QUANTITY_COINS_X, 0);
                 }

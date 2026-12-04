@@ -249,7 +249,7 @@ void mnScanlineWindowFillSpans(void *spans)
         RAM_CODE_LOAD(routine,
                       mnScanlineWindowBuildSpansCode,
                       mnScanlineWindowBuildSpansCodeSize);
-        routine(spans, state->tilemap);
+        routine(spans, state->tilemap[0]);
         slHeapRelease(routine);
     }
 }

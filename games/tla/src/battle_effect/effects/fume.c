@@ -264,7 +264,7 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                     texture.logWidth  = 6;
                     texture.logHeight = 5;
                     texture.pixels    = state->sheet;
-                    model->mesh       = mesh;
+                    model->mesh       = (const Uint16 *)mesh;
                     model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 3);
                     slInitMatrix();
                     slTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),

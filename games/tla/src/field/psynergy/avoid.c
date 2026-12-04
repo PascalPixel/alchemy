@@ -152,12 +152,12 @@ void fdPsynergyShowAvoidWoreOff(void)
     if (MainRoutineStateWork.avoidByItem == 0)
     {
         mnMessageArgumentPushStub(ABILITY_AVOID, MESSAGE_ARGUMENT_ABILITY);
-        mnFieldMessageShowStub((Sint32)&MsgAbilityWoreOff, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgAbilityWoreOff, FIELD_MESSAGE_ZOOM);
     }
     else
     {
         mnMessageArgumentPushStub(ITEM_SACRED_FEATHER, MESSAGE_ARGUMENT_ITEM);
-        mnFieldMessageShowStub((Sint32)&MsgItemWoreOff, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgItemWoreOff, FIELD_MESSAGE_ZOOM);
     }
     fdWorldMapReloadPendingAreaGraphics();
 }
@@ -248,5 +248,5 @@ void fdPsynergyAvoid(void)
     slSynch(1);
 
     slVRAMCacheFreeEntry(effectState->arcTileSlot);
-    mnFieldMessageShowStub((Sint32)&MsgMonstersAttackLess, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShowStub((Sint32)MsgMonstersAttackLess, FIELD_MESSAGE_ZOOM);
 }

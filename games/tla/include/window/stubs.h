@@ -124,23 +124,23 @@ struct WINDOW *mnPortraitOpenWindowStub(Sint32 speaker,
 
 // Draws a byte string as tiles in a window at pixel (offsetX, offsetY) of its
 // interior.
-void           mnTextDrawStringAtOffsetStub(const Uint8 *text,
-                                            Sint32       window,
-                                            Sint32       offsetX,
-                                            Sint32       offsetY);
+void           mnTextDrawStringAtOffsetStub(const Uint8   *text,
+                                            struct WINDOW *window,
+                                            Sint32         offsetX,
+                                            Sint32         offsetY);
 // Draws a byte string into a window's tilemap at pixel (x, y) of its interior,
 // rounded down to tiles.
-void           mnTextDrawStringInWindowStub(const Uint8 *text,
-                                            Sint32       window,
-                                            Uint32       x,
-                                            Uint32       y);
+void           mnTextDrawStringInWindowStub(const Uint8   *text,
+                                            struct WINDOW *window,
+                                            Uint32         x,
+                                            Uint32         y);
 // Draws a number, width digits as mnStringFormatNumber takes it, as tiles in a
 // window at pixel (x, y) of its interior.
 void           mnTextDrawNumberAtOffsetStub(
-              Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
+    Sint32 value, Sint32 width, struct WINDOW *window, Sint32 x, Sint32 y);
 // As mnTextDrawNumberAtOffsetStub, into the window's tilemap.
 void mnTextDrawNumberInWindowStub(
-    Sint32 value, Sint32 width, Sint32 window, Sint32 x, Sint32 y);
+    Sint32 value, Sint32 width, struct WINDOW *window, Sint32 x, Sint32 y);
 // Sets the text colour (0 to 15) of drawn text.
 Sint32 mnTextSetColorStub(Sint32 color);
 // mnAbilityBuildIconTiles, for an overlay.
@@ -149,7 +149,7 @@ void   mnAbilityBuildIconTilesStub(
 // Draws a divider from (x1, y1) to (x2, y2), one of which must agree, joining
 // it to the tick and divider tiles already on the tilemap.
 void mnWindowDrawDividerLineStub(
-    Sint32 window, Sint32 x1, Sint32 y1, Sint32 x2, Sint32 y2);
+    struct WINDOW *window, Sint32 x1, Sint32 y1, Sint32 x2, Sint32 y2);
 // Reloads the portrait picture for the key into a portrait slot with that
 // slot's palette (PORTRAIT_PALETTE + slot), reusing the slot's VRAM cache
 // entry.
@@ -171,7 +171,10 @@ struct WINDOW_SPR *mnWindowSpriteCreateFromResourceStub(
 
 // Decodes a message and draws it into a text canvas window at pixel (x, y), all
 // at once.
-void mnTextDrawMessageStub(Sint32 msg, Sint32 window, Sint32 x, Sint32 y);
+void mnTextDrawMessageStub(Sint32         msg,
+                           struct WINDOW *window,
+                           Sint32         x,
+                           Sint32         y);
 
 // Switches the UI tilemap entries of the `width` x `height` tile rectangle at
 // screen tile (x, y) to WINDOW_PALETTE or HIGHLIGHT_PALETTE by bit 12.
@@ -181,7 +184,7 @@ void mnWindowHighlightRectStub(
 // Writes value into a window's tilemap at tile (x, y) of its interior, in the
 // palette mode given (TILEMAP_ENTRY_).
 void mnWindowSetTilemapEntryStub(
-    Sint32 window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
+    struct WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
 
 // Draws an item's icon with layers `mode` and loads it into VRAM cache entry
 // `resource`.

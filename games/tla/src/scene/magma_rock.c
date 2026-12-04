@@ -2668,7 +2668,7 @@ void scMagmaRockSpawnDustRing(void)
 {
     ACTOR        *leader;
     FIELD_EFFECT *effect;
-    Sint32        state;
+    void         *state;
     Uint32        i;
     Sint32        angle;
 

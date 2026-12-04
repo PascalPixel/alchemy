@@ -109,7 +109,7 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             for (i = 0, thrown = state->particles; i != STAR_MINE_STARS;
                  i++, thrown++)
             {
-                ACTOR *caster = btObjectGetStub(args->user)->object;
+                ACTOR *caster = (ACTOR *)btObjectGetStub(args->user)->object;
                 Sint32 height = btUnitGetEffectHeightStub(args->user) / 2;
                 Sint32 velocity;
 
@@ -153,7 +153,7 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             FIXED  targetX;
 
             member = i % args->targetCount;
-            target = btObjectGetStub(args->targets[member])->object;
+            target = (ACTOR *)btObjectGetStub(args->targets[member])->object;
             height = btUnitGetEffectHeightStub(args->targets[member]) / 2;
             if (star->variant < 0)
             {
@@ -674,12 +674,12 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                 model->kind       = MODEL_SHADED_MAX;
                 model->shade      = zero;
                 model->scrollV    = zero;
-                model->vertices   = vertices;
+                model->vertices   = (Sint16 *)vertices;
                 model->texture    = &texture;
                 texture.logWidth  = 6;
                 texture.logHeight = 5;
                 texture.pixels    = state->sheet;
-                model->mesh       = strip;
+                model->mesh       = (const Uint16 *)strip;
                 model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 2);
                 slInitMatrix();
                 slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);

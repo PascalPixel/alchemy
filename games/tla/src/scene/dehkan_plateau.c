@@ -410,7 +410,7 @@ extern CUE         DehkanPlateauCavesCues[];
 extern CUE         DehkanPlateauPoundCubeCues[];
 extern CUE         DehkanPlateauCannonCues[];
 
-const Uint8       *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -1504,7 +1504,7 @@ extern Uint32 DehkanPlateauDustScript[];
 void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
 {
     ACTOR *standing;
-    Sint32 vramEntry;
+    void  *vramEntry;
     Uint32 i;
     FIXED  y;
 

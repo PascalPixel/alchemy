@@ -334,7 +334,7 @@ void mnStatusScreenShowDjinnList(void)
     DJINN_MENU_STATE *menu = RamHeapSlots->menuState;
     Sint32            page;
     Sint32            redraw;
-    Sint32            window;
+    WINDOW           *window;
     Sint32            element;
     Sint32            row;
     Sint32            djinn;
@@ -701,7 +701,7 @@ void mnStatusScreenInit(Sint32 unusedA,
     state->rowCount       = 2;
 }
 
-void mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode);
+void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 ownerId, Sint32 mode);
 
 // Shows party member ownerId's status in the party row's status window, opening
 // it the first time with the party member's portrait (and, for the party member
@@ -709,7 +709,7 @@ void mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode);
 void mnStatusScreenShowMemberStatus(Sint32 ownerId, Sint32 page)
 {
     Sint32               created;
-    Sint32               window;
+    WINDOW              *window;
     void                *portrait;
     STATUS_SCREEN_STATE *state;
 
@@ -746,7 +746,7 @@ void   mnStatusScreenDrawSelectionCursor(Sint32 column,
                                          Uint8 *entries,
                                          Sint32 clear);
 
-void   mnStatusScreenDrawSelectionLabels(Sint32       window,
+void   mnStatusScreenDrawSelectionLabels(WINDOW      *window,
                                          Sint32       selected,
                                          const Uint8 *entries);
 void   mnStatusScreenShowMemberProgressMessage(void  *window,
@@ -769,8 +769,8 @@ Sint32 mnStatusScreenRunStatusPage(void)
     Bool                 hasDjinn;
     Bool                 redraw;
     Sint32               member;
-    Sint32               window;
-    Sint32               helpWindow;
+    WINDOW              *window;
+    WINDOW              *helpWindow;
     Sint32               i;
     Uint8                entries[8];
 
@@ -977,7 +977,7 @@ void mnStatusScreenDrawSelectionCursor(Sint32 column,
 // Writes the advice for the selected status (two lines, for example how to
 // revive a party member who is down) into window, or that the party member is
 // well when they have no status.
-void mnStatusScreenDrawSelectionLabels(Sint32       window,
+void mnStatusScreenDrawSelectionLabels(WINDOW      *window,
                                        Sint32       selected,
                                        const Uint8 *entries)
 {
@@ -1072,7 +1072,7 @@ extern const Uint8 MenuLvString[];
 // Djinn count.
 extern const Uint8 MenuSlashString[];
 
-void   mnStatusScreenDrawTopRows(Sint32 window, Sint32 owner, Sint32 flags);
+void   mnStatusScreenDrawTopRows(WINDOW *window, Sint32 owner, Sint32 flags);
 
 void   mnPanelDrawEntryList(WINDOW      *panel,
                             Sint32       x,
@@ -1086,7 +1086,7 @@ Sint32 gmUnitGetElementLevelStub(Sint32 ownerId, Sint32 element);
 // chooser page the Djinn counts by element and, on the full page
 // (STATUS_PAGE_FULL), the elemental levels, Power and Resist. With
 // STATUS_PAGE_NO_CLEAR in mode the window is not cleared first.
-void   mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode)
+void   mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 ownerId, Sint32 mode)
 {
     STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
     UNIT                *unit;
@@ -1209,7 +1209,7 @@ extern const Uint8 MenuPpString[];
 // Draws the top rows of party member owner's status page into window: name,
 // class, level, experience, HP and PP on the left, Attack, Defense, Agility and
 // Luck on the right.
-void mnStatusScreenDrawTopRows(Sint32 window, Sint32 owner, Sint32 flags)
+void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 owner, Sint32 flags)
 {
     ITEM_MENU_STATE *menu;
     UNIT            *unit;
@@ -1358,7 +1358,7 @@ void mnBuildPatternTiles(void)
 // ability's range less one (0 for the aimed unit alone), or RANGE_ICON_ALL for
 // ABILITY_RANGE_ALL (mnStatusScreenDrawPsynergyPage).
 void mnPsynergyMenuDrawRange(
-    Sint32 window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused)
+    WINDOW *window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused)
 {
     Sint32 pairOffset;
     Sint32 tile;
@@ -1407,7 +1407,7 @@ void mnPsynergyMenuDrawRange(
 // description in the info window, where it can be used (in the field, in
 // battle, or anywhere), and the row highlights with the range icons.
 Sint32
-mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
+mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *list)
 {
     PSYNERGY_MENU_STATE *menu;
     ABILITY_DEFINITION  *ability;
@@ -1423,7 +1423,7 @@ mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
         mnStatusScreenDrawInfo(
             (menu->psynergies[list->selectedIndex] & ACTION_ID_MASK)
                 + (Sint32)MsgAbilityDescription,
-            (Sint32)menu->infoWindow,
+            menu->infoWindow,
             0,
             0);
         ability = gmAbilityGetDefinitionStub(
@@ -1562,7 +1562,7 @@ mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
 // Draws one page of the Status menu's Psynergy page into window: each ability's
 // name, PP cost and range, "You have no Psynergy." when there is none, then the
 // party member's name, class and level.
-Sint32 mnStatusScreenDrawPsynergyPage(Sint32            window,
+Sint32 mnStatusScreenDrawPsynergyPage(WINDOW           *window,
                                       Sint32            unused,
                                       const PAGED_LIST *list)
 {
@@ -1684,7 +1684,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
 {
     PSYNERGY_MENU_STATE *menu;
     Sint32               result;
-    Sint32               window;
+    WINDOW              *window;
     Sint32               refresh;
     Bool                 listNeedsRedraw;
     Sint32               navigation;
@@ -1795,7 +1795,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
 // item's description in the info window, the row highlights, and in the
 // equipment window the highlight of the slot the item is worn in, if it is.
 Sint32
-mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
+mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST *list)
 {
     ITEM_MENU_STATE *menu;
     ITEM_DEFINITION *item;
@@ -1928,7 +1928,7 @@ mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
 // Draws one page of the member's items into window: STATUS_LIST_PAGE_ROWS
 // names, or "no items", then the member's name, Attack and Defense.
 Sint32
-mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST *list)
+mnStatusScreenDrawEquipmentPage(WINDOW *window, Sint32 unused, PAGED_LIST *list)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     UNIT            *unit;
@@ -1936,7 +1936,7 @@ mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST *list)
     Sint32           firstEntry;
     Uint32           rowCount;
     Uint32           rowIndex;
-    Uint8           *msg;
+    Sint32           msg;
 
     unit = gmUnitGet(menu->sideMember[0]);
     mnWindowClearInteriorTilesStub(window, 128, 8, 224, 96);
@@ -1996,7 +1996,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     ITEM_MENU_STATE *menu;
     UNIT            *owner;
     Sint32           result;
-    Sint32           window;
+    WINDOW          *window;
     Sint32           refresh;
     Bool             listNeedsRedraw;
     Sint32           navigation;
@@ -2107,10 +2107,10 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
 // Writes the four equipment slot labels ("Weapon", "Head", "Shield" and
 // "Chest", one a 16-pixel row) and the names of the items worn in them into
 // window; mode 0 also shows their icons at the right.
-void mnItemMenuDrawEquipment(Sint32 window, Sint32 ownerId, Sint32 mode)
+void mnItemMenuDrawEquipment(WINDOW *window, Sint32 ownerId, Sint32 mode)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
-    Uint8           *items;
+    Uint16          *items;
 
     mnHideEntryIcons();
     mnItemMenuHideAllIcons();
@@ -2118,19 +2118,19 @@ void mnItemMenuDrawEquipment(Sint32 window, Sint32 ownerId, Sint32 mode)
     mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 1, window, 0, 32);
     mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 2, window, 0, 16);
     mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 3, window, 0, 48);
-    items = (Uint8 *)menu->items;
+    items = menu->items;
     mnItemMenuDrawEquippedItemNames(window, items);
     if (mode == 0)
     {
         slSynch(1);
-        mnItemMenuDrawIcons((Uint16 *)items, 1);
-        mnItemMenuArrangeCategoryItemIcons((Uint16 *)items);
+        mnItemMenuDrawIcons(items, 1);
+        mnItemMenuArrangeCategoryItemIcons(items);
     }
 }
 
 // Writes the name of each equipped item of the inventory into window, below its
 // slot's label: the weapon, the helm, the shield, then the armor.
-void mnItemMenuDrawEquippedItemNames(Sint32 window, Uint16 *items)
+void mnItemMenuDrawEquippedItemNames(WINDOW *window, Uint16 *items)
 {
     Sint32 i;
     Sint32 item;

@@ -1506,7 +1506,7 @@ void scLemuriaRoomsMeetLunpa(void)
     lunpa->timer                                = 3;
     slSynch(1);
     lunpa->update = NULL;
-    fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_LUNPA), 1);
+    fdActorSetSpriteFlags(fdActorGetById(ACTOR_LUNPA), 1);
     fdScriptWait(40);
     fdMapGridSetShake(0, 0, 0);
     fdScriptWait(20);

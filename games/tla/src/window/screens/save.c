@@ -112,20 +112,18 @@ WINDOW *mnSaveProgressOpen(Uint32 kind)
     switch (kind)
     {
         case SAVE_PROGRESS_SAVING:
-            mnTextDrawMessage((Sint32)&MsgSaving, (Sint32)window, SAVING_X, 40);
+            mnTextDrawMessage((Sint32)MsgSaving, window, SAVING_X, 40);
             break;
         case SAVE_PROGRESS_ERASING:
-            mnTextDrawMessage(
-                (Sint32)&MsgErasing, (Sint32)window, ERASING_X, 40);
+            mnTextDrawMessage((Sint32)MsgErasing, window, ERASING_X, 40);
             break;
         case SAVE_PROGRESS_COPYING:
-            mnTextDrawMessage(
-                (Sint32)&MsgCopying, (Sint32)window, COPYING_X, 40);
+            mnTextDrawMessage((Sint32)MsgCopying, window, COPYING_X, 40);
             break;
     }
-    msg = (Sint32)&MsgDoNotTurnThePower;
-    mnTextDrawMessage(msg, (Sint32)window, 40, 88);
-    mnTextDrawMessage(msg + 1, (Sint32)window, 40, 104);
+    msg = (Sint32)MsgDoNotTurnThePower;
+    mnTextDrawMessage(msg, window, 40, 88);
+    mnTextDrawMessage(msg + 1, window, 40, 104);
     slSoundSetBGMVolumeTargetStub(0, PROGRESS_MUSIC_FADE_STEP);
     slSoundPlayStub(SE_STOP_EXIT_SE);
     slSynch(10);
@@ -485,12 +483,12 @@ Sint32 mnSaveWriteFile(Sint32 file)
 
     if (slBupInitState() != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_NO_MEMORY;
     }
     else if (mnSaveWritePartMasked(file, BupBuffer) != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgSaveFailed, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgSaveFailed, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_WRITE;
     }
     slBupReleaseState();
@@ -516,7 +514,7 @@ Sint32 mnSaveWriteLinkTallies(void)
         error = slBupInitState();
         if (error != 0)
         {
-            mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
             result = SAVE_ERROR_NO_MEMORY;
         }
         else
@@ -528,7 +526,7 @@ Sint32 mnSaveWriteLinkTallies(void)
             // from whatever the buffer holds.
             if (error != 0)
             {
-                mnFieldMessageShow((Sint32)&MsgSaveFailed, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShow((Sint32)MsgSaveFailed, FIELD_MESSAGE_ZOOM);
                 result = SAVE_ERROR_READ;
             }
             // The tallies' place in the part is their place in the save buffer.
@@ -542,7 +540,7 @@ Sint32 mnSaveWriteLinkTallies(void)
             mnSaveProgressClose((WINDOW *)progress);
             if (error != 0)
             {
-                mnFieldMessageShow((Sint32)&MsgSaveFailed, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShow((Sint32)MsgSaveFailed, FIELD_MESSAGE_ZOOM);
                 result = SAVE_ERROR_WRITE;
             }
         }
@@ -564,7 +562,7 @@ Sint32 mnSaveToFile(Uint32 file)
         file = BUP_FILE_COUNT - 1;
     if (slBupInitState() != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_NO_MEMORY;
     }
     else
@@ -572,7 +570,7 @@ Sint32 mnSaveToFile(Uint32 file)
         slBupLoadFileSummaries();
         BupSlot = file;
         slSoundPlayStub(MUS_SAVED);
-        mnFieldMessageShow((Sint32)&MsgSaving,
+        mnFieldMessageShow((Sint32)MsgSaving,
                            FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
                                | FIELD_MESSAGE_LOWER);
         mnSaveBuildFileSummary();
@@ -583,12 +581,12 @@ Sint32 mnSaveToFile(Uint32 file)
         mnMessageCloseFinishedWindows();
         if (error != 0)
         {
-            mnFieldMessageShow((Sint32)&MsgSaveFailed, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShow((Sint32)MsgSaveFailed, FIELD_MESSAGE_ZOOM);
             result = SAVE_ERROR_WRITE;
         }
         else
         {
-            mnFieldMessageShow((Sint32)&MsgGameSaved,
+            mnFieldMessageShow((Sint32)MsgGameSaved,
                                FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
         }
     }
@@ -608,7 +606,7 @@ Sint32 mnSaveToChosenFile(void)
 
     if (slBupInitState() != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_NO_MEMORY;
     }
     else
@@ -624,7 +622,7 @@ Sint32 mnSaveToChosenFile(void)
             state = RamHeapSlots->bupState;
             if (state->summary[file].level != 0)
             {
-                mnFieldMessageShow((Sint32)&MsgOverwriteConfirm,
+                mnFieldMessageShow((Sint32)MsgOverwriteConfirm,
                                    FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
                                        | FIELD_MESSAGE_LOWER);
                 while (mnMessageAllTyped() == 0)
@@ -645,12 +643,12 @@ Sint32 mnSaveToChosenFile(void)
             mnMessageCloseFinishedWindows();
             if (error != 0)
             {
-                mnFieldMessageShow((Sint32)&MsgSaveFailed, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShow((Sint32)MsgSaveFailed, FIELD_MESSAGE_ZOOM);
                 result = SAVE_ERROR_WRITE;
             }
             else
             {
-                mnFieldMessageShow((Sint32)&MsgGameSaved,
+                mnFieldMessageShow((Sint32)MsgGameSaved,
                                    FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
             }
         }
@@ -670,7 +668,7 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 purpose)
 
     if (slBupInitState() != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_NO_MEMORY;
     }
     else
@@ -683,7 +681,7 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 purpose)
         }
         else if (slBupReadPart(file, BupBuffer) != 0)
         {
-            mnFieldMessageShow((Sint32)&MsgLoadFailed, FIELD_MESSAGE_ZOOM);
+            mnFieldMessageShow((Sint32)MsgLoadFailed, FIELD_MESSAGE_ZOOM);
             result = SAVE_ERROR_READ;
         }
         else
@@ -709,7 +707,7 @@ Sint32 mnSaveCopyFile(void)
 
     if (slBupInitState() != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_NO_MEMORY;
     }
     else
@@ -727,7 +725,7 @@ Sint32 mnSaveCopyFile(void)
             status    = slBupReadPart(file, buf);
             if (status != 0)
             {
-                mnFieldMessageShow((Sint32)&MsgLoadFailed, FIELD_MESSAGE_ZOOM);
+                mnFieldMessageShow((Sint32)MsgLoadFailed, FIELD_MESSAGE_ZOOM);
                 result = SAVE_ERROR_READ;
             }
             else
@@ -735,7 +733,7 @@ Sint32 mnSaveCopyFile(void)
                 file = mnSaveFindFreeFile();
                 if (file == SAVE_NO_FREE_FILE)
                 {
-                    mnFieldMessageShow((Sint32)&MsgEraseFailed,
+                    mnFieldMessageShow((Sint32)MsgEraseFailed,
                                        FIELD_MESSAGE_ZOOM);
                     result = SAVE_ERROR_NO_FILE;
                 }
@@ -747,13 +745,13 @@ Sint32 mnSaveCopyFile(void)
                     mnSaveProgressClose((WINDOW *)progress);
                     if (status != 0)
                     {
-                        mnFieldMessageShow((Sint32)&MsgEraseFailed,
+                        mnFieldMessageShow((Sint32)MsgEraseFailed,
                                            FIELD_MESSAGE_ZOOM);
                         result = SAVE_ERROR_WRITE;
                     }
                     else
                     {
-                        mnFieldMessageShow((Sint32)&MsgFileCopied,
+                        mnFieldMessageShow((Sint32)MsgFileCopied,
                                            FIELD_MESSAGE_ZOOM);
                     }
                 }
@@ -781,7 +779,7 @@ Sint32 mnSaveEraseSelectedFile(void)
 
     if (slBupInitState() != 0)
     {
-        mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShow((Sint32)MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
         result = SAVE_ERROR_NO_MEMORY;
     }
     else
@@ -794,7 +792,7 @@ Sint32 mnSaveEraseSelectedFile(void)
         }
         else
         {
-            mnMessageOpenWindow((Sint32)&MsgEraseConfirm,
+            mnMessageOpenWindow((Sint32)MsgEraseConfirm,
                                 ERASE_CONFIRM_X,
                                 1,
                                 MESSAGE_WINDOW_UNREAD);
@@ -812,13 +810,13 @@ Sint32 mnSaveEraseSelectedFile(void)
                 mnSaveProgressClose((WINDOW *)progress);
                 if (error != 0)
                 {
-                    mnFieldMessageShow((Sint32)&MsgEraseFailed,
+                    mnFieldMessageShow((Sint32)MsgEraseFailed,
                                        FIELD_MESSAGE_ZOOM);
                     result = SAVE_ERROR_ERASE;
                 }
                 else
                 {
-                    mnFieldMessageShow((Sint32)&MsgFileErased,
+                    mnFieldMessageShow((Sint32)MsgFileErased,
                                        FIELD_MESSAGE_ZOOM);
                 }
             }
@@ -870,13 +868,13 @@ void mnFileListUpdatePulse(void)
 // Starts the palette glow (mnFileListUpdatePulse) as an event.
 void mnFileListStartPulse(void)
 {
-    slSetEvent((Sint32)mnFileListUpdatePulse, EVENT_PASS_TICK);
+    slSetEvent(mnFileListUpdatePulse, EVENT_PASS_TICK);
 }
 
 // Stops the palette glow.
 void mnFileListStopPulse(void)
 {
-    slCloseEvent((Uint32)((Sint32)mnFileListUpdatePulse));
+    slCloseEvent(mnFileListUpdatePulse);
 }
 
 // The window tile the file list's chosen row is filled with, drawn in
@@ -984,7 +982,7 @@ void mnFileListHidePartySprites(void)
     FILE_LIST_STATE *state = RamHeapSlots->menuState;
     Sint32           i;
 
-    slCloseEvent((Sint32)mnFileListPlacePartySprites);
+    slCloseEvent(mnFileListPlacePartySprites);
     for (i = 0; i < 4; i++)
     {
         if (state->partyMemberIcons[i] != NULL)
@@ -1076,30 +1074,30 @@ void mnFileListDrawSummary(WINDOW *window, BUP_SUMMARY *summary)
             (Uint8 *)StatusMenuLevelLetterString, window, SUMMARY_LEVEL_X, 0);
 #else
         mnTextDrawStringInWindow(
-            (Uint8 *)StatusMenuLevelLetterString, (Sint32)window, 72, 0);
+            (Uint8 *)StatusMenuLevelLetterString, window, 72, 0);
 #endif
         mnTextDrawNumberAtOffset(summary->level, 2, window, 80, y);
         mnTextDrawMessageAsTiles(
             summary->classId + (Sint32)MsgClassName, window, 0, 16);
 #if (LANGUAGE == LANGUAGE_JAPANESE)
         y = 32;
-        mnTextDrawNumberInWindow(summary->coins, 6, (Sint32)window, 24, y);
+        mnTextDrawNumberInWindow(summary->coins, 6, window, 24, y);
         mnTextDrawMessageAsTiles((Sint32)MsgCoins, window, 72, 32);
         mnTextDrawMessageAsTiles((Sint32)MsgStatusLabel, window, 0, 48);
         mnTextDrawStringInWindow(
             mnStringFormatPlayTime(summary->playTime, (Uint8 *)playTime),
-            (Sint32)window,
+            window,
             48,
             48);
 #else
         mnTextDrawMessageAsTiles((Sint32)MsgStatusLabel, window, 0, 32);
         mnTextDrawStringInWindow(
             mnStringFormatPlayTime(summary->playTime, (Uint8 *)playTime),
-            (Sint32)window,
+            window,
             48,
             40);
         y = 48;
-        mnTextDrawNumberInWindow(summary->coins, 6, (Sint32)window, 0, y);
+        mnTextDrawNumberInWindow(summary->coins, 6, window, 0, y);
 #    if (LANGUAGE == LANGUAGE_FRENCH)
         // French takes the singular "Pièce" for one coin or none.
         if (summary->coins > 1)
@@ -1215,37 +1213,31 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
     {
         if (save->summary[i].level == 0)
         {
-            mnTextDrawMessage(
-                (Sint32)MsgSaveNoData, (Sint32)fileList, 10, i * 16);
+            mnTextDrawMessage((Sint32)MsgSaveNoData, fileList, 10, i * 16);
         }
         else if (save->summary[i].buildStamp < buildStamp)
         {
-            mnTextDrawMessage(
-                (Sint32)MsgSaveContinue, (Sint32)fileList, 10, i * 16);
+            mnTextDrawMessage((Sint32)MsgSaveContinue, fileList, 10, i * 16);
         }
         else if (save->summary[i].playTime
                  != save->summary[i].secondPartPlayTime)
         {
-            mnTextDrawMessage(
-                (Sint32)MsgSaveCorrupted, (Sint32)fileList, 10, i * 16);
+            mnTextDrawMessage((Sint32)MsgSaveCorrupted, fileList, 10, i * 16);
         }
         else if (purpose == FILE_LIST_CLEARED && save->summary[i].sendFlag == 0)
         {
-            mnTextDrawMessage(
-                (Sint32)MsgSaveNotCleared, (Sint32)fileList, 10, i * 16);
+            mnTextDrawMessage((Sint32)MsgSaveNotCleared, fileList, 10, i * 16);
         }
         else if (purpose == FILE_LIST_UPDATE && save->summary[i].reunited != 0)
         {
-            mnTextDrawMessage(
-                (Sint32)MsgSavePostReunion, (Sint32)fileList, 10, i * 16);
+            mnTextDrawMessage((Sint32)MsgSavePostReunion, fileList, 10, i * 16);
         }
         else
         {
             y = i * 16;
-            mnTextDrawString(
-                summary->name, (Sint32)fileList, FILE_LIST_LEADER_X, y);
+            mnTextDrawString(summary->name, fileList, FILE_LIST_LEADER_X, y);
             mnTextDrawMessage(save->summary[i].area + (Sint32)MsgDebugAreaName,
-                              (Sint32)fileList,
+                              fileList,
                               FILE_LIST_AREA_X,
                               y);
         }

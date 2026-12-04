@@ -257,7 +257,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(HAURES_CLAW_PIECES, SPRITE_HAURES, 2);
     for (i = 0; i != HAURES_FLAME_COUNT; i++)
     {
-        sprite = fdSpriteCreateStub(SPRITE_HAURES_FLAME);
+        sprite = (FIELD_SPR *)fdSpriteCreateStub(SPRITE_HAURES_FLAME);
         state->sprites[HAURES_FIRST_FLAME + i] = sprite;
         if (sprite != NULL)
         {
@@ -273,7 +273,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     }
     for (i = 0; i != HAURES_DROP_SPRITE_COUNT; i++)
     {
-        sprite = fdSpriteCreateStub(SPRITE_HAURES_DOT);
+        sprite = (FIELD_SPR *)fdSpriteCreateStub(SPRITE_HAURES_DOT);
         state->sprites[HAURES_FIRST_DROP_SPRITE + i] = sprite;
         if (sprite != NULL)
         {
@@ -683,8 +683,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     }
                     model->flags    = 0;
                     model->kind     = MODEL_SOLID;
-                    model->mesh     = strip;
-                    model->vertices = buf;
+                    model->mesh     = (const Uint16 *)strip;
+                    model->vertices = (Sint16 *)buf;
                     if ((Uint32)(tick - HAURES_GLOW_TICK) < HAURES_GLOW_TICKS)
                     {
                         Sint32 glow = tick - (HAURES_GLOW_TICK - 1);
@@ -1057,7 +1057,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != HAURES_SHARDS; i++)
                 {
                     PARTICLE *p = &state->particles[i];
-                    model->mesh = mesh + i * HAURES_SHARD_MESH_BYTES;
+                    model->mesh =
+                        (const Uint16 *)(mesh + i * HAURES_SHARD_MESH_BYTES);
                     if ((Uint32)(FIXED_INTEGER_PART(p->x) + HAURES_SHARD_REACH)
                             <= DISPLAY_WIDTH / 2 + 2 * HAURES_SHARD_REACH
                         && FIXEDtoINT(p->y) >= -HAURES_SHARD_REACH

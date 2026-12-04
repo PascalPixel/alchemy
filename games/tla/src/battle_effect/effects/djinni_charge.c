@@ -566,14 +566,15 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     model->kind     = MODEL_SHADED_MAX;
                     model->texture  = &texture;
-                    model->mesh     = mesh;
-                    model->vertices = projected;
+                    model->mesh     = (const Uint16 *)mesh;
+                    model->vertices = (Sint16 *)projected;
                     model->scrollU  = (frame / 4) & 63;
                     model->scrollV  = frame & 63;
                     model->shade    = shade;
                     model->flags    = MODEL_ONE_SIDED | MODEL_CLOCKWISE;
-                    btRenderProjectVertices(
-                        cells, projected, DJINNI_CHARGE_FIREBALL_VERTICES);
+                    btRenderProjectVertices((const MODEL_VERTEX *)cells,
+                                            (PROJECTED_VERTEX *)projected,
+                                            DJINNI_CHARGE_FIREBALL_VERTICES);
                     btRenderDrawModelList(model);
                 }
                 ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;

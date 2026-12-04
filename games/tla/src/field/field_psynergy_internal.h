@@ -229,7 +229,7 @@ void   fdScoopDustUpdateGrain(EFFECT_SPR              *sprite,
                               FIELD_PSYNERGY_PARTICLE *particle,
                               Sint32                   tiles);
 void   fdBgMapDrawClipped16x16(Sint32 x, Sint32 y);
-void   fdCanvasPlotPolarPixel(Sint32 unused,
+void   fdCanvasPlotPolarPixel(void  *unused,
                               FIXED  radius,
                               Sint32 angle,
                               Sint32 color);

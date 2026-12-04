@@ -241,13 +241,13 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
                 mnItemMenuFitMessageWindowToQuestion();
                 mnItemMenuPlaceItemWindowBelowQuestion();
                 menu->selectedItemIcon->motion = ICON_HIDDEN;
-                mnItemMenuDrawMessage(0, (Sint32)&MsgWhoseItem);
+                mnItemMenuDrawMessage(0, (Sint32)MsgWhoseItem);
 #if LANGUAGE != LANGUAGE_JAPANESE
                 // Japanese redraws the information window after each modal
                 // message instead.
                 mnWindowSpriteRedrawSavedRectStub((WINDOW *)menu->infoWindow);
 #endif
-                mnDrawCoins((Sint32)menu->infoWindow);
+                mnDrawCoins(menu->infoWindow);
                 command = mnItemMenuSelectMember(0);
                 if (command == -1)
                 {
@@ -274,7 +274,7 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
                 mnItemMenuPlaceItemWindowBelowQuestion();
                 menu->selectedItemIcon->motion = ICON_HIDDEN;
                 menu->sideIcons[0]->motion     = ICON_SHOWN;
-                mnItemMenuDrawMessage(0, (Sint32)&MsgWhichItem);
+                mnItemMenuDrawMessage(0, (Sint32)MsgWhichItem);
                 selection = mnItemMenuRunList(0);
                 state     = ITEM_STEP_MEMBER;
                 if (selection == -1)
@@ -657,7 +657,7 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
                 transferFailed = 0;
                 mnItemMenuFitMessageWindowToQuestion();
                 mnItemMenuPlaceItemWindowBelowQuestion();
-                mnItemMenuDrawMessage(0, (Sint32)&MsgSwapForWhat);
+                mnItemMenuDrawMessage(0, (Sint32)MsgSwapForWhat);
                 if (mnItemMenuRunList(1) == -1)
                 {
                     state = ITEM_STEP_TARGET;
@@ -983,9 +983,10 @@ void mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 // Creates the 32 item icon sprites in window, off screen until placed: slots 0
 // to 7 at MENU_ICON_HIDDEN_X, the rest 8 pixels further, all at
 // MENU_ICON_HIDDEN_Y, each showing item graphic slot of the same number.
-void mnSpawnIconEntries(ITEM_MENU_STATE *menu, WINDOW *window)
+void mnSpawnIconEntries(void *rawMenu, WINDOW *window)
 {
-    WINDOW_SPR **firstIcons;
+    ITEM_MENU_STATE *menu = rawMenu;
+    WINDOW_SPR     **firstIcons;
     Sint32       firstSlot;
     WINDOW_SPR **secondIcons;
     Sint32       secondSlot;
@@ -1508,7 +1509,7 @@ void mnItemMenuDrawMessage(Sint32 unused, Sint32 msg)
 
     menu = RamHeapSlots->menuState;
     mnWindowSpriteRedrawSavedRectStub(menu->questionWindow);
-    mnTextDrawMessageAsTilesStub(msg, (Sint32)menu->questionWindow, 0, 0);
+    mnTextDrawMessageAsTilesStub(msg, menu->questionWindow, 0, 0);
 }
 
 // Hides the icon of each of the 32 list entries whose item is 0. Each of the 32
@@ -1805,7 +1806,7 @@ Sint32 mnItemMenuGetCommandCursorY(Sint32 column, Sint32 row);
 
 void   mnItemMenuBuildCommands(Sint8 *commandStates);
 void   mnItemMenuFitMessageWindowToItemChoices(void);
-void   mnItemMenuDrawCommands(const Sint8 *commandStates, Sint32 window);
+void   mnItemMenuDrawCommands(const Sint8 *commandStates, WINDOW *window);
 
 // The item command grid: Use, Equip and Details on the top row, Give, Remove
 // and Drop below (grid index = row * 3 + column, as ITEM_MENU_COMMAND counts
@@ -2085,7 +2086,7 @@ void   mnItemMenuBuildCommands(Sint8 *commandStates)
 #define TEXT_COLOR_DISABLED TEXT_COLOR_GREY
 
 // Writes the six command names into window, the disabled ones in grey.
-void mnItemMenuDrawCommands(const Sint8 *commandStates, Sint32 window)
+void mnItemMenuDrawCommands(const Sint8 *commandStates, WINDOW *window)
 {
     Sint32 useState;
     Uint32 firstCommandMsg;
@@ -2247,7 +2248,7 @@ Sint32 mnItemMenuShowDetails(Sint32 entry)
 #if LANGUAGE != LANGUAGE_JAPANESE
     WINDOW_SPR *itemIcon = menu->selectedItemIcon;
 #endif
-    Sint32 window;
+    WINDOW *window;
     Sint32 counter = 0;
 
 #if LANGUAGE != LANGUAGE_JAPANESE
@@ -2328,7 +2329,7 @@ Sint32 mnItemMenuShowDetails(Sint32 entry)
 
 // Describes item in window with the entry's own count, through
 // mnItemMenuDrawItemDetailsWithCount.
-void mnItemMenuDrawItemDetails(Sint32 window, Sint32 item)
+void mnItemMenuDrawItemDetails(WINDOW *window, Sint32 item)
 {
     mnItemMenuDrawItemDetailsWithCount(window, item, -1);
 }
@@ -2364,16 +2365,16 @@ void mnItemMenuDrawItemDetails(Sint32 window, Sint32 item)
 extern Uint8 MenuPointString[];
 
 void         mnItemMenuDrawStat(
-            Sint32 delta, Sint32 unused, Sint32 window, Sint32 x, Sint32 y);
+    Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
 
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its
 // equip bonuses and effects, a curse, the Psynergy it bestows, its uses and its
 // count, or failing all of these whether it is rare or important. count is the
 // count to show, which only Japanese reads; mnItemMenuDrawItemDetails passes
 // -1, the entry's own.
-void mnItemMenuDrawItemDetailsWithCount(Sint32 window,
-                                        Sint32 item,
-                                        Sint32 count)
+void mnItemMenuDrawItemDetailsWithCount(WINDOW *window,
+                                        Sint32  item,
+                                        Sint32  count)
 {
     ITEM_DEFINITION *definition;
     Sint32           i;
@@ -2707,13 +2708,16 @@ void mnItemMenuDrawItemDetailsWithCount(Sint32 window,
 
 // Called here with signed x and y, the sign's x being reckoned back from the
 // number's.
-#define mnTextDrawStringInWindowStub                                           \
-    ((void (*)(Uint8 *, Sint32, Sint32, Sint32))mnTextDrawStringInWindowStub)
+#if !FIX_FUNCTION_SIGNATURES
+#    define mnTextDrawStringInWindowStub                                       \
+        ((void (*)(Uint8 *, struct WINDOW *, Sint32, Sint32))                  \
+             mnTextDrawStringInWindowStub)
+#endif
 
 // Writes a signed stat change at (x, y) of window: the number, with a plus or
 // minus sign just before its first digit.
 void mnItemMenuDrawStat(
-    Sint32 statChange, Sint32 unused, Sint32 window, Sint32 x, Sint32 y)
+    Sint32 statChange, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint32 digits;
     Sint32 magnitude;
@@ -2899,10 +2903,10 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
 #endif
                 }
                 mnTextDrawStringAtOffsetStub(
-                    gmUnitGet(menu->sideMember[0]), window, 16, 16);
+                    gmUnitGet(menu->sideMember[0])->name, window, 16, 16);
                 if (dropMode == 0)
                     mnTextDrawStringAtOffsetStub(
-                        gmUnitGet(menu->sideMember[1]), window, 80, 16);
+                        gmUnitGet(menu->sideMember[1])->name, window, 80, 16);
             }
             if (PerWork.push & KEY_A)
             {
@@ -2958,7 +2962,7 @@ void mnItemMenuDrawItemHead(void)
     menu->selectedItemIcon->y      = 8;
     mnIconShow(menu->selectedItemIcon);
     mnTextDrawStringAtOffsetStub(
-        gmUnitGet(menu->sideMember[0]), menu->questionWindow, 16, 0);
+        gmUnitGet(menu->sideMember[0])->name, menu->questionWindow, 16, 0);
     mnTextDrawMessageAsTilesStub(
         (menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK) + (Sint32)MsgItemName,
         menu->questionWindow,
@@ -2973,7 +2977,7 @@ void mnItemMenuDrawItemHead(void)
 // Yes or No, No first. Returns 0 for Yes and 1 for No, B or Start.
 Sint32 mnItemMenuConfirmDrop(Sint32 item)
 {
-    Sint32 window;
+    WINDOW *window;
     Sint32 itemId;
     Sint32 question;
     Sint32 answer;
@@ -3080,7 +3084,7 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
     ITEM_MENU_STATE *menu      = (ITEM_MENU_STATE *)RamHeapSlots->menuState;
     void            *unit      = gmUnitGet(menu->sideMember[1]);
     void            *saved;
-    Sint32           window;
+    WINDOW          *window;
     Sint32           slot;
     Sint32           member;
     Sint32           result;
@@ -3185,7 +3189,7 @@ Sint32 mnItemMenuBuildPagedList(PAGED_LIST *list, Sint32 side)
     Sint32           selected;
 
     count    = mnItemMenuCountItems(menu->sideMember[side]);
-    unit     = gmUnitGet(menu->sideMember[side]);
+    unit     = (Sint32)gmUnitGet(menu->sideMember[side]);
     selected = menu->selectedIndexByMember[menu->sideMember[side]];
     if ((selected + 1) > count)
     {
@@ -3210,13 +3214,13 @@ Sint32 mnItemMenuBuildPagedList(PAGED_LIST *list, Sint32 side)
 // Describes the item under the list's cursor in the info window and highlights
 // its row alone.
 Sint32
-mnItemMenuShowSelectedRow(Sint32 listWindow, void *unused, PAGED_LIST *list)
+mnItemMenuShowSelectedRow(WINDOW *listWindow, void *unused, PAGED_LIST *list)
 {
     ITEM_MENU_STATE *menu;
     Sint32           page;
     Sint32           combined;
     Sint32           row;
-    Sint32           window;
+    WINDOW          *window;
 
     page                 = list->page;
     menu                 = RamHeapSlots->menuState;
@@ -3262,7 +3266,7 @@ mnItemMenuShowSelectedRow(Sint32 listWindow, void *unused, PAGED_LIST *list)
 // Draws one page of the item list into window: a divider, the page's icons and
 // page numbers, and up to five item names.
 Sint32
-mnItemMenuDrawListPage(Sint32 window, Sint32 unused, const PAGED_LIST *list)
+mnItemMenuDrawListPage(WINDOW *window, Sint32 unused, const PAGED_LIST *list)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     Uint32           page;

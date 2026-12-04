@@ -285,7 +285,7 @@ void scLohoFireCannon(void)
     LOHO_SPARK *table;
     Sint32     *timer;
     Sint32      tiles, entry, i, zero;
-    Sint32      sheet;
+    void        *sheet;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
     UNUSED Uint8 unused[4];

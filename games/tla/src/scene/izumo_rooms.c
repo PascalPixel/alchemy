@@ -1388,7 +1388,7 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgAhCouldIt);
+    fdScriptSetMessageId((Sint32)MsgAhCouldIt);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 144, 536);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
@@ -1399,19 +1399,19 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     if (!fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId,
                                             0))
     {
-        fdScriptSetMessageId((Sint32)&MsgAhCouldIt + 1);
+        fdScriptSetMessageId((Sint32)MsgAhCouldIt + 1);
         // "You found this at the peak of Mt. Mikage?"
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     }
     else
     {
-        fdScriptSetMessageId((Sint32)&MsgAhCouldIt + 2);
+        fdScriptSetMessageId((Sint32)MsgAhCouldIt + 2);
         // "Don't lie to me. The style, the craftsmanship... You must have
         // found..."
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     }
     fdActorShowEmoteById(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 60);
-    fdScriptSetMessageId((Sint32)&MsgAgainYouHave);
+    fdScriptSetMessageId((Sint32)MsgAgainYouHave);
     // "Again, you have done more for me than I can properly reward you for..."
     fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     fdActorShowEmote(ACTOR_UZUME, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 120);

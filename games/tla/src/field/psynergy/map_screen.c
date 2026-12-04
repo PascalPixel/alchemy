@@ -134,7 +134,7 @@ void fdMapScreenRelease(void)
 {
     slVRAMCacheFreeEntry(WorldMapStateWork.vramBlock);
     slVRAMCacheFreeEntry(WorldMapStateWork.windowSlot);
-    mnWindowCloseStub((Uint32)WorldMapStateWork.window, 2);
+    mnWindowCloseStub(WorldMapStateWork.window, 2);
 }
 
 // Unused: nothing calls it. Puts the leader at the world map position of image

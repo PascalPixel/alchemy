@@ -110,7 +110,6 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 void            scMikasallaClimbDownLadder(void);
 
-extern Uint8    MsgFieldAreYouLookingForSomeone[];
 
 extern MAP_EDIT MikasallaDoors[];
 
@@ -188,7 +187,7 @@ void scMikasallaAskLookingForSomeone(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    msg = (Sint32)&MsgFieldAreYouLookingForSomeone;
+    msg = (Sint32)MsgFieldAreYouLookingForSomeone;
     fdScriptSetMessageId(msg);
     // "Are you looking for someone?" Yes: "Well, if you're looking for
     // someone... I'd say the best place to start would be... somewhere else."

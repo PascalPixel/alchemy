@@ -647,7 +647,7 @@ Sint32 scInit(void)
         ACTOR_PRIORITY_IGNORES_RISES;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
     {
-        slSetEvent((Sint32)scGaiaRockStatueBlowsWind, EVENT_PASS_TICK);
+        slSetEvent(scGaiaRockStatueBlowsWind, EVENT_PASS_TICK);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE, 1);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 1, 1);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 2, 1);

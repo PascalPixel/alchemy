@@ -47,7 +47,7 @@ FIXED  slSin(ANGLE angle);
 // The cosine of `angle`, a whole turn being TRIG_TURN, in 16.16; it falls
 // through into slSin a quarter turn on.
 FIXED  slCos(ANGLE angle);
-void   slVectorAddPolarOffset(FIXED radius, ANGLE angle, FIXED *pos);
+void   slVectorAddPolarOffset(FIXED radius, ANGLE angle, void *pos);
 void   slIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler);
 void   slHeapInit(void);
 void  *slHeapSlotAllocate(Sint32 slot, Sint32 size);
@@ -91,7 +91,7 @@ void   slMatrixScaleVector(const VECTOR scale);
 void   slMatrixRotateTranslate(Sint32 *angles, POINT pos);
 void   slMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale);
 void   slLookAtLoad(POINT camera, POINT target);
-Sint32 slConvert3Dto2D(const FIXED *point, Sint32 *screen);
+Sint32 slConvert3Dto2D(const void *point, void *screen);
 void   slPerspective(Uint32 fieldOfView, FIXED nearDepth, FIXED farDepth);
 void   slSetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth);
 void   slCopyBuildStamp(void);

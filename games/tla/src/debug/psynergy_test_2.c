@@ -186,7 +186,7 @@ void dbPsynergyTest2UpdateRocks(void)
             sprite->oam.index =
                 state->tileBase + ((particle->variant >> 2) & 7) * 8;
             fdEffectSpriteDrawAtWorldPos(sprite, particle);
-            fdBattleEffectStepVector3(particle, 63, step);
+            fdBattleEffectStepVector3((Sint32 *)particle, 63, step);
             particle->variant++;
         }
         sprite++;

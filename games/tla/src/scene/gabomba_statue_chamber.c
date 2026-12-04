@@ -526,15 +526,15 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
         leader             = fdActorGet(MainRoutineStateWork.leaderActorId);
         actor              = GabombaStatueChamberShownItem;
         actor->motionFlags = 0;
-        fdActorSetMoveTarget((Sint32)actor,
+        fdActorSetMoveTarget(actor,
                              leader->x.fixed,
                              leader->y.fixed + toFIXED(36),
                              leader->z.fixed);
-        fdActorWaitForMove((Sint32)GabombaStatueChamberShownItem);
+        fdActorWaitForMove(GabombaStatueChamberShownItem);
     }
     fdPartyInventoryGiveItem(ITEM_BLACK_CRYSTAL, 0);
     if (GabombaStatueChamberShownItem != 0)
-        fdActorRelease((Sint32)GabombaStatueChamberShownItem);
+        fdActorRelease(GabombaStatueChamberShownItem);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_SOUTHWEST, 0);
@@ -981,9 +981,8 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
         block = (Uint8 *)slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                             sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_BLACK_CRYSTAL);
-        slVRAMCacheLoad(sprite->slot,
-                        ICON_TILE_BYTES,
-                        (Sint32)((ICON_TRANSFER *)block)->tiles);
+        slVRAMCacheLoad(
+            sprite->slot, ICON_TILE_BYTES, ((ICON_TRANSFER *)block)->tiles);
         slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
     scGabombaStatueChamberUnrollTongue();
@@ -1276,7 +1275,7 @@ void scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdActorSetSpeed(ACTOR_JENNA, 1);
     fdActorSetSpeed(ACTOR_SHEBA, 1.2);
     {
-        Sint32 path = (Sint32)GabombaStatueChamberRejoinLeaderScript;
+        const Uint32 *path = GabombaStatueChamberRejoinLeaderScript;
 
         fdActorSetScript(ACTOR_KRADEN, path);
         fdActorSetScript(ACTOR_PIERS, path);

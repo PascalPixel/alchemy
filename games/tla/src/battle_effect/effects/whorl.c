@@ -872,9 +872,10 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                    - frame * (TRIG_TURN / 32));
                         }
                         slScale(toFIXED(4), toFIXED(1), toFIXED(1));
-                        btRenderProjectVertices(MapGridMetatileBuffer,
-                                                vertices,
-                                                TWISTING_COLUMN_VERTICES);
+                        btRenderProjectVertices(
+                            (const MODEL_VERTEX *)MapGridMetatileBuffer,
+                            vertices,
+                            TWISTING_COLUMN_VERTICES);
                         btRenderDrawModelList(model);
                         slPopMatrix();
                     }

@@ -1165,7 +1165,6 @@ void          scYallamShowSongGame(void)
 }
 
 // The moon song's words, sung verse by verse.
-extern Uint8 MsgIfYouWant[];
 
 // The song of the moon, sung and run round the meadow's rings verse by verse as
 // the stars song was; then the boy offers the third song.
@@ -1179,7 +1178,7 @@ void         scYallamSingMoonSong(void)
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
                                 FACING_EAST);
-    scFieldScriptSetMessageId((Sint32)&MsgIfYouWant);
+    scFieldScriptSetMessageId((Sint32)MsgIfYouWant);
     // "If you want to go to the moon, if you want to go to the moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamResumeSongGame();
@@ -1249,7 +1248,6 @@ void         scYallamSingMoonSong(void)
 }
 
 // The sun song's words, sung verse by verse.
-extern Uint8 MsgIfYouWantTo[];
 
 // The song of the sun, sung and run round the meadow's rings verse by verse;
 // then each child hops away and back in turn, the boy says that is all the
@@ -1265,7 +1263,7 @@ void         scYallamSingSunSong(void)
     fdActorFaceDirection(ACTOR_STORY_CHILD, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
                                 FACING_SOUTHWEST);
-    scFieldScriptSetMessageId((Sint32)&MsgIfYouWantTo);
+    scFieldScriptSetMessageId((Sint32)MsgIfYouWantTo);
     // "If you want to go to the sun, if you want to go to the sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamResumeSongGame();

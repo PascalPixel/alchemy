@@ -501,22 +501,22 @@ STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, mode) == 620);
 
 // The menu object's functions its parts call before their definitions, or with
 // declarations of their own that disagree.
-void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window);
+void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window);
 void mnTextDrawStatComparison(const UNIT *after,
                               const UNIT *before,
-                              Sint32      window);
+                              WINDOW     *window);
 
 // Tags the parts name in prototypes before the part that defines them.
 struct DJINN_MENU_BACKDROP;
 
 // What several parts call, declared once here for all of them.
 Sint32 gmInventoryEquipStub(Sint32 unitId, Sint32 slot);
-void   mnMarkChosenMember(Sint32 unused, Sint32 index, Sint32 count);
+void   mnMarkChosenMember(void *unused, Sint32 index, Sint32 count);
 Sint32 mnMoveGridCursor(Sint32 *selection, Sint32 count, Sint32 columns);
 Sint32 fdSpriteStartAnimationStub(void *object, Sint32 argument);
 Sint32
 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId);
-void   mnItemMenuDrawEquipment(Sint32 window, Sint32 memberId, Sint32 mode);
+void   mnItemMenuDrawEquipment(WINDOW *window, Sint32 memberId, Sint32 mode);
 Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                                Sint32 userId,
                                Sint32 targetId,
@@ -658,10 +658,10 @@ extern const Uint8 StatusPanelPpString[];
 extern const Uint8 StatusPanelSlashString[];
 // Draws a number right-aligned in a field ending at pixel x of a window: the HP
 // and PP figures outside Japan.
-void               mnTextDrawNumberRightAligned(Sint32 number,
-                                                Sint32 window,
-                                                Sint32 x,
-                                                Sint32 y);
+void               mnTextDrawNumberRightAligned(Sint32  number,
+                                                WINDOW *window,
+                                                Sint32  x,
+                                                Sint32  y);
 
 // A status panel request: the panel's kind in the low byte, and a bit to draw
 // only its lower part.
@@ -703,9 +703,9 @@ typedef enum STAT_ARROW
 WINDOW *mnCursorCreate(void *state);
 void    mnCursorPos(Sint32 xOffset, Sint32 yOffset);
 void    mnCursorSlide(Sint32 x, Sint32 y);
-void    mnDjinnMenuDrawEntry(Sint32 window, Sint32 x, Sint32 y, Sint32 entry);
+void    mnDjinnMenuDrawEntry(WINDOW *window, Sint32 x, Sint32 y, Sint32 entry);
 Sint32  mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex);
-Sint32  mnDjinnMenuDrawStatPreview(Sint32 window,
+Sint32  mnDjinnMenuDrawStatPreview(void  *window,
                                    Sint32 x,
                                    Sint32 y,
                                    Sint32 memberId,
@@ -714,7 +714,7 @@ Sint32  mnDjinnMenuDrawStatPreview(Sint32 window,
                                    Sint32 previewMode,
                                    Sint32 page,
                                    Sint32 side);
-void    mnDrawCoins(Sint32 window);
+void    mnDrawCoins(WINDOW *window);
 Sint32  mnGetDjinnGiveMessage(void);
 void    mnHideEmptyEntryIcons(const Uint16 *items);
 void    mnInitState(Sint32 unused);
@@ -727,11 +727,11 @@ void    mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns);
 void    mnItemMenuPlaceIcons(Sint32 layout);
 void    mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y);
 Sint32  mnItemMenuSort(Uint16 *inventory, Sint32 mode);
-void    mnPagedListDrawPageNumbers(Sint32 window,
-                                   Sint32 itemCount,
-                                   Sint32 pageSize,
-                                   Sint32 selectedPage,
-                                   Sint32 rightEdge);
+void    mnPagedListDrawPageNumbers(WINDOW *window,
+                                   Sint32  itemCount,
+                                   Sint32  pageSize,
+                                   Sint32  selectedPage,
+                                   Sint32  rightEdge);
 Sint32  mnPagedListHandleInput(Sint32  horizontal,
                                Sint32  count,
                                Sint32  pageSize,
@@ -748,15 +748,15 @@ void    mnPsynergyMenuDrawPsynergyIcons(Uint16 *psynergies);
 void    mnPsynergyMenuPlaceEntryIcons(Sint32 originX,
                                       Sint32 originY,
                                       Sint32 columns);
-void    mnReloadMemberPortrait(Sint32 menu, Sint32 unit);
+void    mnReloadMemberPortrait(void *menu, Sint32 unit);
 void    mnSetPageIcons(
-    Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint32 y);
-void mnSpawnIconEntries(ITEM_MENU_STATE *menu, WINDOW *window);
+    Sint32 pageSize, Sint32 first, WINDOW *window, Sint32 x, Sint32 y);
+void   mnSpawnIconEntries(void *rawMenu, WINDOW *window);
 void mnStartWatchingStart(void);
 void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode);
 void mnStopWatchingStart(void);
 Sint32 mnUseSoundPlay(Sint32 sound);
-void   mnWindowCloseIfOpen(void **handle, Sint32 release);
+void   mnWindowCloseIfOpen(void *handle, Sint32 release);
 void   mnWindowSetHighlightRect(const WINDOW *window,
                                 Sint32        x,
                                 Sint32        y,
@@ -764,7 +764,7 @@ void   mnWindowSetHighlightRect(const WINDOW *window,
                                 Sint32        height,
                                 Uint32        palette);
 Sint32 mnWindowUpdateOrCreate(
-    Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags);
+    void *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags);
 Sint32 mnWrapIndex(Sint32 value, Sint32 modulus);
 
 #endif

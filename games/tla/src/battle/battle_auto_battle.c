@@ -133,7 +133,7 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION_RECORD *action)
     switch (action->command)
     {
         case COMMAND_FLEE:
-            mnBattleMessageShowAndWaitStub((Sint32)&MsgPartyFlees);
+            mnBattleMessageShowAndWaitStub((Sint32)MsgPartyFlees);
             if (btFleePlayRun(action) != 0)
                 return 1;
             break;

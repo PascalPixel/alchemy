@@ -620,7 +620,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     for (i = 0; i != JUDGMENT_DEBRIS_OBJECTS; i++)
     {
-        SPR *object       = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
+        SPR *object       = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
 
         state->sprites[i] = object;
         if (object)

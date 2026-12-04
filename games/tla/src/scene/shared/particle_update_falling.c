@@ -27,8 +27,9 @@ void scParticleUpdateFalling(void)
             Sint32  attribute = sprite->attr2;
 
             sprite->attr2     = (attribute & ~OBJ_TILE_MASK) | tile;
-            fdEffectSpriteDrawAtWorldPos(sprite, particle);
-            fdBattleEffectStepVector3(particle, DAMPING_SCALE - 1, step);
+            fdEffectSpriteDrawAtWorldPos((struct EFFECT_SPR *)sprite, particle);
+            fdBattleEffectStepVector3(
+                (Sint32 *)particle, DAMPING_SCALE - 1, step);
             particle->variant++;
         }
     }

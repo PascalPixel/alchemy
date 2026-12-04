@@ -242,7 +242,7 @@ typedef enum TABLET_STAGE
 } TABLET_STAGE;
 
 extern const Sint32 SummonTabletSquashScript[];
-extern const Uint8  MovementTypeSquashScript[];
+extern const Sint32 MovementTypeSquashScript[];
 
 // Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined
 // the stone tablet"): pebbles fly off the tablet as it is struck, and its runes
@@ -541,10 +541,11 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
 // frozen ones and sets their flags again, and the leader is lifted onto the
 // ground if it now lies below it. A scene with such puddles calls it as it
 // starts.
-void fdFlagBlockPlaceAll(ACTOR_FLAG *actors)
+void fdFlagBlockPlaceAll(const void *rawActors)
 {
-    MAP_STATE  *map  = RamHeapSlots->mapGrid;
-    ACTOR_FLAG *list = actors;
+    const ACTOR_FLAG *actors = rawActors;
+    MAP_STATE        *map    = RamHeapSlots->mapGrid;
+    const ACTOR_FLAG *list   = actors;
     ACTOR      *leader;
     Sint32      height;
 

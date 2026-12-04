@@ -626,10 +626,10 @@ extern ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[];
 extern ACTOR_PLACE GabombaStatueEyesActorPlacements[];
 extern ACTOR_PLACE GabombaStatueEntranceActorPlacements[];
 
-const Uint8       *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    Sint16       scene = MainRoutineStateWork.next;
-    const Uint8 *table = GabombaStatuePlacements;
+    Sint16             scene = MainRoutineStateWork.next;
+    const ACTOR_PLACE *table = GabombaStatuePlacements;
 
     if (scene == SCENE_GABOMBA_STATUE_CORRIDORS)
         table = GabombaStatueCorridorsActorPlacements;
@@ -1279,10 +1279,10 @@ extern CUE   GabombaStatueUpperCogsCues[];
 extern CUE   GabombaStatueEyesCues[];
 extern CUE   GabombaStatueEntranceCues[];
 
-const Uint8 *scGetCues(void)
+const CUE   *scGetCues(void)
 {
-    Sint16       scene = MainRoutineStateWork.next;
-    const Uint8 *table = GabombaStatueCues;
+    Sint16     scene = MainRoutineStateWork.next;
+    const CUE *table = GabombaStatueCues;
 
     if (scene == SCENE_GABOMBA_STATUE_CORRIDORS)
         table = GabombaStatueCorridorsCues;
@@ -2873,7 +2873,7 @@ void scGabombaStatueInitEyes(void)
 
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE),
                                SPRITE_COLOR_BGR);
-    slSetTickEvent((Sint32)scGabombaStatueFadeByDepth, EVENT_PASS_TICK);
+    slSetTickEvent(scGabombaStatueFadeByDepth, EVENT_PASS_TICK);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_CHARGE_A),
                                SPRITE_COLOR_GREEN_TINT);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_CHARGE_B),
@@ -2914,8 +2914,7 @@ void scGabombaStatueInitEyes(void)
         && !fdScriptGetFlag(FLAG_AKAFUBU_OFFERED_HELP))
     {
         scGabombaStatueStartClock(0);
-        slSetTickEvent((Sint32)scGabombaStatueCheckOfferingClock,
-                       EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueCheckOfferingClock, EVENT_PASS_TICK);
     }
     seed = scGabombaStatueGetPuzzleSeed();
     scGabombaStatueSetUpChannelPuzzle(CHANNEL_ORIGIN_COLUMN,

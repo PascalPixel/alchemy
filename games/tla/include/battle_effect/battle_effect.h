@@ -221,10 +221,10 @@ void btParticleAdvanceWithGravity2D(PARTICLE *step,
                                     Sint32    gravity);
 // Builds `count` quads of a vertex strip, each width by height texels, and ends
 // the list with an empty triangle.
-void btRenderBuildQuadStrip(struct STRIP_QUAD *quad,
-                            Sint32             width,
-                            Sint32             height,
-                            Sint32             count);
+void btRenderBuildQuadStrip(void  *quad,
+                            Sint32 width,
+                            Sint32 height,
+                            Sint32 count);
 // Moves a particle one tick in three dimensions: its velocity scaled by
 // `damping` sixty-fourths, then `gravity` added to its y speed.
 void btParticleAdvanceWithGravity3D(PARTICLE *step,
@@ -259,11 +259,11 @@ void btMeshBuildCylinderBand(struct MESH_VERTEX   *vertices,
 void btGraphicsLoadGreyRamp(void);
 // Fills a grid of columns by rows vertices with two triangles a cell, each
 // cellWidth by cellHeight texels, and ends the list.
-void btMeshBuildGrid(struct MESH_TRIANGLE *triangles,
-                     Sint32                columns,
-                     Sint32                rows,
-                     Sint32                cellWidth,
-                     Sint32                cellHeight);
+void btMeshBuildGrid(void  *triangles,
+                     Sint32 columns,
+                     Sint32 rows,
+                     Sint32 cellWidth,
+                     Sint32 cellHeight);
 // Brightens background colours 1 to 63 by a step in each channel, or darkens
 // them by a negative one.
 void btPaletteBrightenBgEntries(Sint32 blueDelta,

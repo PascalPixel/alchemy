@@ -88,7 +88,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     Sint32             iconSlots[BATTLE_LIST_ROWS];
     MENU_SPR           sprites[BATTLE_LIST_ROWS];
 
-    state           = RamHeapSlots->windowState;
+    state           = (WIN_STATE *)RamHeapSlots->windowState;
     drawnFirstEntry = -1;
     drawnRow        = -1;
     cursorHandle    = slVRAMCacheAllocateEntry(128);

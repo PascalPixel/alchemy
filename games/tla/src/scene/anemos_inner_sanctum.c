@@ -383,7 +383,7 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 #include "shared/actor_create_silhouette.c"
 #include "../field/field_effect_move.c"
 
-extern Sint32 AnemosInnerSanctumDurationScripts[];
+extern const Sint32 *AnemosInnerSanctumDurationScripts[];
 
 // Spawns a field effect at x, y, z moving at the velocity given, its type,
 // scale, palette, priority, script, rotation, spin and update chosen by the
@@ -426,7 +426,7 @@ void          scFieldEffectSpawn(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    scSetActorSpritePriority(effect, party->sprite->priority);
+    scSetActorSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -482,9 +482,9 @@ void          scFieldEffectSpawn(Sint32                x,
 }
 
 // Clears the actor's sprite flags, as a script's call; always 0.
-Sint32 scAnemosInnerSanctumClearScriptedActorSpriteFlags(Sint32 actorId)
+Sint32 scAnemosInnerSanctumClearScriptedActorSpriteFlags(ACTOR *actor)
 {
-    fdActorSetSpriteFlags(actorId, 0);
+    fdActorSetSpriteFlags(actor, 0);
     return 0;
 }
 
@@ -534,14 +534,14 @@ Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
     spark->y      = spark->height;
     spark->z      = spark->originZ;
     scFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
-    scAnemosInnerSanctumLeaveSpark(spark);
+    scAnemosInnerSanctumLeaveSpark((ACTOR *)spark);
     spark->radius -= spark->step >> 1;
     spark->angle  += spark->spin >> 1;
     spark->x       = spark->originX;
     spark->y       = spark->height;
     spark->z       = spark->originZ;
     scFieldVectorAddPolarOffsetFX(spark->radius, spark->angle, &spark->x);
-    scAnemosInnerSanctumLeaveSpark(spark);
+    scAnemosInnerSanctumLeaveSpark((ACTOR *)spark);
     spark->radius -= spark->step >> 1;
     spark->height -= spark->fall;
     return TRUE;
@@ -635,7 +635,7 @@ Sint16        palette;
     spark->step        = distance / 16;
     spark->height      = from->y;
     spark->fall        = (from->y - to->y) / 16;
-    fdActorSetBlendMode(spark, 1);
+    fdActorSetBlendMode((ACTOR *)spark, 1);
     scFieldActorSetSpriteColor(spark, (Uint16)palette);
     scSetActorSpritePriority(spark, 2);
     fdActorSelectAnimation(spark, 7);
@@ -821,7 +821,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
         djinni->motionFlags = 0;
         djinni->scaleY      = toFIXED(1) / 10;
         djinni->scaleX      = toFIXED(1) / 10;
-        fdActorSetSpriteFlags((Sint32)djinni, 0);
+        fdActorSetSpriteFlags(djinni, 0);
         fdActorStartScript(djinni, AnemosInnerSanctumDjinniRisesScript);
         fdActorSetBlendMode(djinni, 1);
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
@@ -997,13 +997,13 @@ void          scAnemosInnerSanctumStartMovingBlock(void)
 {
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
     {
-        fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumElevatorBlocks);
+        fdActorLiftTargetBlock(AnemosInnerSanctumElevatorBlocks);
     }
     else
     {
         if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
         {
-            fdActorLiftTargetBlock((Sint32)AnemosInnerSanctumBoulderBlocks);
+            fdActorLiftTargetBlock(AnemosInnerSanctumBoulderBlocks);
             fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
                                     toFIXED(72),
                                     toFIXED(440),
@@ -1014,8 +1014,7 @@ void          scAnemosInnerSanctumStartMovingBlock(void)
             if (MainRoutineStateWork.next
                 == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR)
             {
-                fdActorLiftTargetBlock(
-                    (Sint32)AnemosInnerSanctumCrackedFloorBlocks);
+                fdActorLiftTargetBlock(AnemosInnerSanctumCrackedFloorBlocks);
                 fdSetMetatileBehaviorAt(MAPGRID_LAYER_OVERHEAD,
                                         toFIXED(280),
                                         toFIXED(344),
@@ -1728,10 +1727,10 @@ Sint32        scInit(void)
     scene = MainRoutineStateWork.next;
     if (scene == SCENE_ANEMOS_INNER_SANCTUM_GATE)
     {
-        scPaletteSetColorsFade((Sint32)TeleportCirclePaletteSlots,
-                               (Sint32)TeleportCircleColors,
-                               (Sint32)TeleportCircleShimmerColors,
-                               (Sint32)TeleportCircleShimmerSlots);
+        scPaletteSetColorsFade(TeleportCirclePaletteSlots,
+                               TeleportCircleColors,
+                               TeleportCircleShimmerColors,
+                               TeleportCircleShimmerSlots);
         if (fdScriptGetFlag(FLAG_ANEMOS_VENUS_TORCH_LIT))
         {
             scAnemosInnerSanctumLightTorch(
@@ -2041,8 +2040,8 @@ void scEffectMoveLocal(FIELD_OBJECT *object)
     sprite->rotation      += object->effect.spin;
 }
 
-extern Sint32 FieldEffectDurationScripts[];
-void          scEffectSetSpritePriority(ACTOR *actor, Sint32 priority);
+extern const Sint32 *FieldEffectDurationScripts[];
+void                 scEffectSetSpritePriority(void *actor, Sint32 priority);
 
 // As scFieldEffectSpawn, the effect taking the leader's sprite priority and
 // moved by scEffectMoveLocal: the shared spawner's update and priority setter
@@ -2081,7 +2080,7 @@ void          scFieldEffectSpawnLocal(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    scEffectSetSpritePriority(effect, party->sprite->priority);
+    scEffectSetSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -2348,10 +2347,10 @@ Sint32 AnemosInnerSanctumPlateOffsets[][2] = {
 
 // The field effects' scripts by how long they last, which scFieldEffectSpawn picks by its flags
 // (EFFECT_SCRIPT_MASK).
-Sint32 AnemosInnerSanctumDurationScripts[] = {
-    (Sint32)AnemosInnerSanctumShortScript,
-    (Sint32)AnemosInnerSanctumMediumScript,
-    (Sint32)AnemosInnerSanctumLongScript,
+const Sint32 *AnemosInnerSanctumDurationScripts[] = {
+    AnemosInnerSanctumShortScript,
+    AnemosInnerSanctumMediumScript,
+    AnemosInnerSanctumLongScript,
 };
 
 #define TELEPORT_CIRCLE_FIRST_ENTRY 89
@@ -3031,8 +3030,8 @@ MAP_EDIT      AnemosInnerSanctumMimicStoneDoors[] = {
     {AnemosInnerSanctumMimicStoneDoorFrames, 53, 4},
 };
 
-Sint32 FieldEffectDurationScripts[] = {
-    (Sint32)FieldEffectShortScript,
-    (Sint32)FieldEffectMediumScript,
-    (Sint32)FieldEffectLongScript,
+const Sint32 *FieldEffectDurationScripts[] = {
+    FieldEffectShortScript,
+    FieldEffectMediumScript,
+    FieldEffectLongScript,
 };

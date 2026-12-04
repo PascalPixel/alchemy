@@ -227,11 +227,11 @@ void scMadraTalkToWeaponMerchant(Sint32 arg)
         return;
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
-        fdScriptSetMessageId((Sint32)&MsgMadraItLooksLikeKibomboMust);
+        fdScriptSetMessageId((Sint32)MsgMadraItLooksLikeKibomboMust);
     else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-        fdScriptSetMessageId((Sint32)&MsgMadraArmorerAndIAreBusy);
+        fdScriptSetMessageId((Sint32)MsgMadraArmorerAndIAreBusy);
     else
-        fdScriptSetMessageId((Sint32)&MsgMadraAfterChampaOpenedJailCells);
+        fdScriptSetMessageId((Sint32)MsgMadraAfterChampaOpenedJailCells);
     // "After the Champa opened the jail metatiles, they came over here...
     // All..."
     fdScriptShowMessage(ACTOR_WEAPON_MERCHANT, 0);
@@ -251,11 +251,11 @@ void scMadraTalkToArmorMerchant(Sint32 arg)
         return;
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
-        fdScriptSetMessageId((Sint32)&MsgMadraPeopleAreSayingChampa);
+        fdScriptSetMessageId((Sint32)MsgMadraPeopleAreSayingChampa);
     else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-        fdScriptSetMessageId((Sint32)&MsgMadraIKnewThereWasSomething);
+        fdScriptSetMessageId((Sint32)MsgMadraIKnewThereWasSomething);
     else
-        fdScriptSetMessageId((Sint32)&MsgMadraOwOwOwIThink);
+        fdScriptSetMessageId((Sint32)MsgMadraOwOwOwIThink);
     // "Ow. Ow. Ow... I think I got a bone bruise. I hate those..."
     fdScriptShowMessage(ACTOR_ARMOR_MERCHANT, 0);
 }
@@ -275,11 +275,11 @@ void scMadraTalkToItemMerchant(Sint32 arg)
         return;
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED))
-        fdScriptSetMessageId((Sint32)&MsgMadraMyBoyfriendShinSeems);
+        fdScriptSetMessageId((Sint32)MsgMadraMyBoyfriendShinSeems);
     else if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
-        fdScriptSetMessageId((Sint32)&MsgMadraAllMyInjuriesHaveHealed);
+        fdScriptSetMessageId((Sint32)MsgMadraAllMyInjuriesHaveHealed);
     else
-        fdScriptSetMessageId((Sint32)&MsgMadraMySisterWasHurtWhen);
+        fdScriptSetMessageId((Sint32)MsgMadraMySisterWasHurtWhen);
     // "My sister was hurt when the Champa attacked... She's recovering, but..."
     fdScriptShowMessage(arg, 0);
 }
@@ -288,7 +288,7 @@ void scMadraTalkToItemMerchant(Sint32 arg)
 // off: "If you don't know my sister, then I have nothing to say to you."
 void scMadraKarstSendsPartyAway(void)
 {
-    fdScriptSetMessageId((Sint32)&MsgMadraIfYouDontKnow);
+    fdScriptSetMessageId((Sint32)MsgMadraIfYouDontKnow);
     fdActorSetAnimationAndWait(ACTOR_KARST, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
     // "If you don't know my sister, then I have nothing to say to you. Get..."
@@ -357,7 +357,7 @@ void scMadraKarstCallsForMenardi(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
-        fdScriptSetMessageId((Sint32)&MsgMadraWhereCouldMenardiHaveGone);
+        fdScriptSetMessageId((Sint32)MsgMadraWhereCouldMenardiHaveGone);
         // "Where could Menardi have gone? Where are you, my sister?"
         fdScriptShowMessageThenWait(ACTOR_KARST, 0, 10);
         fdScriptEnd();
@@ -371,7 +371,7 @@ void scMadraKarstCallsForMenardi(void)
 // announced a truce.
 void scMadraAskAfraidOfKibombo(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgMadraEveryoneHereInMadra;
+    Sint32 msg = (Sint32)MsgMadraEveryoneHereInMadra;
 
     fdScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
@@ -399,11 +399,11 @@ void scMadraAskComingThroughHole(void)
     fdActorFaceActor(ACTOR_HOLE_WORKER, ACTOR_FELIX, 0);
     if (fdScriptGetFlag(FLAG_MADRA_TOLD_WORKER_COMING_THROUGH))
     {
-        fdScriptSetMessageId((Sint32)&MsgMadraYeahWellWereWorkin);
+        fdScriptSetMessageId((Sint32)MsgMadraYeahWellWereWorkin);
     }
     else
     {
-        msg = (Sint32)&MsgMadraYouCominThroughHere;
+        msg = (Sint32)MsgMadraYouCominThroughHere;
         fdScriptSetMessageId(msg);
         // "You comin' through here?"
         fdScriptOpenMessage(ACTOR_HOLE_WORKER, 0);
@@ -435,11 +435,11 @@ void scMadraAskComingThroughSealedHole(void)
     fdActorFaceActor(ACTOR_HOLE_WORKER, ACTOR_FELIX, 0);
     if (fdScriptGetFlag(FLAG_MADRA_TOLD_WORKER_COMING_THROUGH))
     {
-        fdScriptSetMessageId((Sint32)&MsgMadraYeahUhWereSealingHole);
+        fdScriptSetMessageId((Sint32)MsgMadraYeahUhWereSealingHole);
     }
     else
     {
-        msg = (Sint32)&MsgMadraOhUhYouComingThrough;
+        msg = (Sint32)MsgMadraOhUhYouComingThrough;
         fdScriptSetMessageId(msg);
         // "Oh, uh... You coming through?"
         fdScriptOpenMessage(ACTOR_HOLE_WORKER, 0);
@@ -628,7 +628,7 @@ void scMadraAskAboutIceShaft(Sint32 actor)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    msg = (Sint32)&MsgMadraWasIJustDreamingWhen;
+    msg = (Sint32)MsgMadraWasIJustDreamingWhen;
     fdScriptSetMessageId(msg);
     // "Was I just dreaming when that shaft of ice appeared?"
     fdScriptOpenMessage(actor, 0);
@@ -666,7 +666,7 @@ void scMadraAskAboutBriggs(void)
     fdScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
-        msg = (Sint32)&MsgMadraHeyMisterAreYouGuy;
+        msg = (Sint32)MsgMadraHeyMisterAreYouGuy;
         fdScriptSetMessageId(msg);
         // "Hey, mister! Are you the guy who beat up Briggs?"
         fdScriptOpenMessage(BRIGGS_FAN_SPEAKER, 0);
@@ -686,7 +686,7 @@ void scMadraAskAboutBriggs(void)
     {
         if (fdScriptGetFlag(FLAG_MADRA_BOY_HAS_ASKED) == 0)
             fdActorFaceActor(ACTOR_BRIGGS_FAN, ACTOR_FELIX, 0);
-        msg = (Sint32)&MsgMadraDidYouComeHereOver;
+        msg = (Sint32)MsgMadraDidYouComeHereOver;
         fdScriptSetMessageId(msg);
         // "Did you come here over the Dehkan Plateau? Yeah? You must have
         // seen..."
@@ -720,7 +720,7 @@ void scMadraMindReadBriggsFan(void)
     fdScriptEndLastingPsynergy(0);
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
-        msg = (Sint32)&MsgMadraHeyMisterAreYouGuy;
+        msg = (Sint32)MsgMadraHeyMisterAreYouGuy;
         fdScriptSetMessageId(msg);
         // "Hey, mister! Are you the guy who beat up Briggs?"
         fdScriptOpenMessage(BRIGGS_FAN_SPEAKER, 0);
@@ -745,7 +745,7 @@ void scMadraMindReadBriggsFan(void)
             scFieldActorShowEmote(ACTOR_BRIGGS_FAN, x, z);
             fdActorFaceActor(ACTOR_BRIGGS_FAN, ACTOR_FELIX, 0);
         }
-        msg = (Sint32)&MsgMadraDidYouComeHereOver;
+        msg = (Sint32)MsgMadraDidYouComeHereOver;
         fdScriptSetMessageId(msg);
         // "Did you come here over the Dehkan Plateau? Yeah? You must have
         // seen..."
@@ -779,7 +779,7 @@ void scMadraAskAboutJenna(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorFaceActor(ACTOR_BOAT_OWNER, ACTOR_FELIX, 0);
-    fdScriptSetMessageId((Sint32)&MsgMadraIsThereByAnyChance);
+    fdScriptSetMessageId((Sint32)MsgMadraIsThereByAnyChance);
     flags = 0;
     // "Is there by any chance a girl named Jenna with you?" Yes: "Ah! Those
     // people must have been looking for..." No: "Oh... Well, if you run across

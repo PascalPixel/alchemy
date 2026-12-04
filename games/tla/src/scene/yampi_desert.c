@@ -1461,7 +1461,8 @@ void          scYampiDesertTravelersLookUp(Sint32 metatile)
 
         fdActorSetMovementTypeById(ACTOR_DIZZY_TRAVELER, path);
         scFieldScriptWait(20);
-        fdActorSetMovementTypeAndWaitById(ACTOR_PARCHED_TRAVELER, path);
+        fdActorSetMovementTypeAndWaitById(ACTOR_PARCHED_TRAVELER,
+                                          (const void *)path);
     }
     fdActorStop(state->leaderActorId);
     slSynch(1);
@@ -1896,7 +1897,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
 // there.
 #define WALK(state_, x, z)                                                     \
     case state_:                                                               \
-        scFieldActorSetMoveTarget((Sint32)actor, x, 0, z);                     \
+        scFieldActorSetMoveTarget(actor, x, 0, z);                             \
         *state = state_ + 1;                                                   \
         break
 
@@ -1904,7 +1905,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
 #define WALK_ON(state_, x, z)                                                  \
     case state_:                                                               \
         scYampiDesertClearRaisedCue();                                         \
-        scFieldActorSetMoveTarget((Sint32)actor, x, 0, z);                     \
+        scFieldActorSetMoveTarget(actor, x, 0, z);                             \
         *state = state_ + 1;                                                   \
         break
 

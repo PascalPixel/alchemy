@@ -118,7 +118,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // The woman who asks what the party thinks of Alhafra, and answers yes or no.
 void scAlhafraManorAskAboutAlhafra(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgAlhafraManorWhatDoYouThinkOf;
+    Sint32 msg = (Sint32)MsgAlhafraManorWhatDoYouThinkOf;
 
     fdScriptSetMessageId(msg);
     // "What do you think of Alhafra? Have you taken a fancy to it?"
@@ -143,7 +143,7 @@ void scAlhafraManorAskAboutAlhafra(Sint32 actor)
 // leader steps up beside him and the world map shows it.
 void scAlhafraManorPointOutAirsRock(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgAlhafraManorLookeeHereCantYouSee;
+    Sint32 msg = (Sint32)MsgAlhafraManorLookeeHereCantYouSee;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -175,7 +175,7 @@ void scAlhafraManorPointOutAirsRock(Sint32 actor)
 // answers yes or no.
 void scAlhafraManorAskIfTheHeroes(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgAlhafraManorAreYouTheBraveHero;
+    Sint32 msg = (Sint32)MsgAlhafraManorAreYouTheBraveHero;
 
     fdScriptSetMessageId(msg);
     // "Are you the brave hero who defeated the pirates?"
@@ -206,7 +206,7 @@ void scAlhafraManorComplainAboutTheMayor(void)
     slGameFlagSet(FLAG_COMPLAINED_ABOUT_THE_MAYOR);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgAlhafraManorDarnThatMayor);
+    fdScriptSetMessageId((Sint32)MsgAlhafraManorDarnThatMayor);
     if (state->psynergy != 0)
         fdActorShowEmote(
             ACTOR_MADRAS_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
@@ -234,7 +234,7 @@ void scAlhafraManorDefendTheMayor(void)
     slGameFlagSet(FLAG_DEFENDED_THE_MAYOR);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgAlhafraManorImSureTheMayorHas);
+    fdScriptSetMessageId((Sint32)MsgAlhafraManorImSureTheMayorHas);
     if (state->psynergy != 0)
         fdActorShowEmote(ACTOR_JIYA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorWatchAndSetScript(ACTOR_JIYA, MainRoutineStateWork.leaderActorId);
@@ -286,7 +286,7 @@ void scAlhafraManorTellOfTheEasternSea(void)
     slGameFlagSet(FLAG_TOLD_OF_THE_EASTERN_SEA);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    fdScriptSetMessageId((Sint32)&MsgAlhafraManorBriggsTellsMeThereAre);
+    fdScriptSetMessageId((Sint32)MsgAlhafraManorBriggsTellsMeThereAre);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_MAYOR, 2);
     fdScriptWait(10);
@@ -367,7 +367,7 @@ Sint32 scInit(void)
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(10);
-        fdScriptSetMessageId((Sint32)&MsgAlhafraManorFromHereItJustLooks);
+        fdScriptSetMessageId((Sint32)MsgAlhafraManorFromHereItJustLooks);
         // "From here, it just looks like a regular old rock, but from up
         // close..."
         fdScriptShowMessageAndWait(ACTOR_MAN_GAZING_AT_AIRS_ROCK, 0);

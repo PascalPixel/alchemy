@@ -1002,7 +1002,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32 spawned;
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-        slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+        slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
         spawned = 0;
         btResourceLoadAndDecompress(
             RESOURCE_YELLOW_GLOW_SHEET, sparkPictures, 0, 0);
@@ -1218,7 +1218,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
     }
     EFFECT_RELEASE_BLITTERS();
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -1289,7 +1289,7 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
         ticks = 72;
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     for (tick = 0; tick != ticks; tick++)
     {
@@ -1459,7 +1459,7 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }
@@ -1878,8 +1878,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     FILL_GRADIENT(table, i, lift, color);
     slSetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
     skip = 0;
-    btMeshBuildCylinderBand(
-        COATLICUE_COIL_CORNERS, coilMesh, COATLICUE_COIL_SEGMENTS);
+    btMeshBuildCylinderBand((MESH_VERTEX *)COATLICUE_COIL_CORNERS,
+                            (MESH_TRIANGLE *)coilMesh,
+                            COATLICUE_COIL_SEGMENTS);
     units[0] = BATTLE_UNIT_LIST_END;
     btActorSpawnObjectsForListStub(units, 0);
     {
@@ -2809,7 +2810,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             texture.logHeight = 4;
             texture.pixels    = state->sheet + COATLICUE_SCALES;
             model->kind       = MODEL_SHADED_ADDITIVE;
-            model->mesh       = coilMesh;
+            model->mesh       = (const Uint16 *)coilMesh;
             model->vertices   = verts;
             model->scrollU    = zero;
             model->scrollV    = zero;

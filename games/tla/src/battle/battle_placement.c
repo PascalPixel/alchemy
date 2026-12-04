@@ -67,7 +67,7 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
 
     fixedX = toFIXED(x);
     fixedZ = toFIXED(y);
-    object = fdActorCreateStub(
+    object = (MOTION_OBJECT *)fdActorCreateStub(
         ACTOR_CREATE_KIND(BATTLE_OBJECT_ACTOR_KIND), fixedX, 0, fixedZ);
     unit             = gmUnitGet(unitId);
     palette          = 0;

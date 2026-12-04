@@ -371,9 +371,10 @@ void fdPsynergyEndSand(void)
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
     slSynch(1);
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_NORMAL);
-    fdPsynergyDecodePicture(((SPR *)owner->sprite)->entries[0],
-                            state->picture,
-                            sizeof(state->picture));
+    fdPsynergyDecodePicture(
+        (PICTURE_SOURCE *)((SPR *)owner->sprite)->entries[0],
+        state->picture,
+        sizeof(state->picture));
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
     pictureEntry = slVRAMCacheFindFreeEntry();
     sprite       = slVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);

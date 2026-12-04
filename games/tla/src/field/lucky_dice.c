@@ -458,19 +458,19 @@ void fdLuckyDiceRun(void)
         DICE_COINS_WINDOW_X, 0, DICE_COINS_WINDOW_WIDTH, 3, 6);
     sprites->coinsWindow = window;
     mnTextDrawMessageAsTilesStub(
-        (Sint32)&MsgLuckyDiceCoins, window, DICE_COINS_LABEL_X, 0);
+        (Sint32)MsgLuckyDiceCoins, window, DICE_COINS_LABEL_X, 0);
     mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
                                  DICE_COIN_DIGITS,
-                                 (Sint32)sprites->coinsWindow,
+                                 sprites->coinsWindow,
                                  0,
                                  0);
     window = mnWindowCreateStub(
         DICE_HELP_WINDOW_X, 16, DICE_HELP_WINDOW_WIDTH, 4, 6);
     sprites->helpWindow = window;
     mnTextDrawMessageAsTilesStub(
-        (Sint32)&MsgLuckyDiceCoins + DICE_HELP_THROW, window, 0, 0);
+        (Sint32)MsgLuckyDiceCoins + DICE_HELP_THROW, window, 0, 0);
     mnTextDrawMessageAsTilesStub(
-        (Sint32)&MsgLuckyDiceCoins + DICE_HELP_QUIT, sprites->helpWindow, 0, 8);
+        (Sint32)MsgLuckyDiceCoins + DICE_HELP_QUIT, sprites->helpWindow, 0, 8);
 
     frame = 0;
     for (;;)
@@ -601,15 +601,15 @@ void fdLuckyDiceRun(void)
                                             6);
                 sprites->winningsWindow = window;
                 mnTextDrawMessageAsTilesStub(
-                    (Sint32)&MsgLuckyDiceWinnings, window, 0, 0);
+                    (Sint32)MsgLuckyDiceWinnings, window, 0, 0);
                 // "Coins" after the number (MsgLuckyDiceCoins, one before).
-                mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceWinnings - 1,
+                mnTextDrawMessageAsTilesStub((Sint32)MsgLuckyDiceWinnings - 1,
                                              sprites->winningsWindow,
                                              digits * 8 + DICE_WINNINGS_COINS_X,
                                              0);
                 mnTextDrawNumberInWindowStub(winnings,
                                              digits,
-                                             (Sint32)sprites->winningsWindow,
+                                             sprites->winningsWindow,
                                              DICE_WINNINGS_NUMBER_X,
                                              0);
             }
@@ -642,12 +642,12 @@ void fdLuckyDiceRun(void)
                 winnings = 0;
                 mnTextDrawNumberInWindowStub(0,
                                              digits,
-                                             (Sint32)sprites->winningsWindow,
+                                             sprites->winningsWindow,
                                              DICE_WINNINGS_NUMBER_X,
                                              0);
                 mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
                                              DICE_COIN_DIGITS,
-                                             (Sint32)sprites->coinsWindow,
+                                             sprites->coinsWindow,
                                              0,
                                              0);
             }
@@ -662,8 +662,8 @@ void fdLuckyDiceRun(void)
                                             6);
                 sprites->helpWindow = window;
                 mnTextDrawMessageAsTilesStub(
-                    (Sint32)&MsgLuckyDiceCoins + DICE_HELP_THROW, window, 0, 0);
-                mnTextDrawMessageAsTilesStub((Sint32)&MsgLuckyDiceCoins
+                    (Sint32)MsgLuckyDiceCoins + DICE_HELP_THROW, window, 0, 0);
+                mnTextDrawMessageAsTilesStub((Sint32)MsgLuckyDiceCoins
                                                  + DICE_HELP_QUIT,
                                              sprites->helpWindow,
                                              0,
@@ -733,7 +733,7 @@ void fdLuckyDiceRun(void)
                 gmPartyAdjustCoinsStub(-bet);
                 mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
                                              DICE_COIN_DIGITS,
-                                             (Sint32)sprites->coinsWindow,
+                                             sprites->coinsWindow,
                                              0,
                                              0);
                 for (index = 0; index != DICE_COUNT; index++)
@@ -1104,7 +1104,7 @@ void fdLuckyDiceRun(void)
                     }
                     mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
                                                  DICE_COIN_DIGITS,
-                                                 (Sint32)sprites->coinsWindow,
+                                                 sprites->coinsWindow,
                                                  0,
                                                  0);
                     slSoundPlayStub(MUS_SUPER_LUCKY);
@@ -1128,23 +1128,21 @@ void fdLuckyDiceRun(void)
                     if (pairCount == 1)
                     {
                         winnings = bet;
-                        mnTextDrawNumberInWindowStub(
-                            MainRoutineStateWork.coins,
-                            DICE_COIN_DIGITS,
-                            (Sint32)sprites->coinsWindow,
-                            0,
-                            0);
+                        mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
+                                                     DICE_COIN_DIGITS,
+                                                     sprites->coinsWindow,
+                                                     0,
+                                                     0);
                         resultKind = DICE_RESULT_ONE_PAIR;
                     }
                     if (pairCount == 2)
                     {
                         winnings = bet * 2;
-                        mnTextDrawNumberInWindowStub(
-                            MainRoutineStateWork.coins,
-                            DICE_COIN_DIGITS,
-                            (Sint32)sprites->coinsWindow,
-                            0,
-                            0);
+                        mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
+                                                     DICE_COIN_DIGITS,
+                                                     sprites->coinsWindow,
+                                                     0,
+                                                     0);
                         flashTimer[slRandom() & 1] = DICE_FLASH_TICKS;
                         resultKind                 = DICE_RESULT_TWO_PAIR;
                         slSoundPlayStub(MUS_LUCKY);
@@ -1152,12 +1150,11 @@ void fdLuckyDiceRun(void)
                     if (pairCount == 3)
                     {
                         winnings = bet * 3;
-                        mnTextDrawNumberInWindowStub(
-                            MainRoutineStateWork.coins,
-                            DICE_COIN_DIGITS,
-                            (Sint32)sprites->coinsWindow,
-                            0,
-                            0);
+                        mnTextDrawNumberInWindowStub(MainRoutineStateWork.coins,
+                                                     DICE_COIN_DIGITS,
+                                                     sprites->coinsWindow,
+                                                     0,
+                                                     0);
                         flashTimer[slRandom() & 1] = DICE_FLASH_TICKS;
                         resultKind                 = DICE_RESULT_TRIPLE;
                         slSoundPlayStub(MUS_VERY_LUCKY);

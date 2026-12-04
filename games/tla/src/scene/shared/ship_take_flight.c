@@ -9,7 +9,8 @@ void scShipTakeFlight(void)
     scActorSetFlightMode(ship, SHIP_POWERING_UP);
     for (i = 0; i < 20; i++)
     {
-        Sint32 behavior = fdWorldMapGetBlockMetatileBehavior(&ship->x.fixed);
+        Sint32 behavior = fdWorldMapGetBlockMetatileBehavior(
+            (struct WORLD_POS *)&ship->x.fixed);
 
         if (behavior != 0
             && scSceneCueFindActiveRecord(CUE_STEP, behavior) != 0)

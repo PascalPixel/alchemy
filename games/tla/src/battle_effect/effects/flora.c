@@ -1198,7 +1198,7 @@ UNUSED void btEffectStartActorMotionOutward(Sint32 id)
             x = object->x + toFIXED(15);
         else
             x = object->x - toFIXED(15);
-        fdActorSetMoveTargetStub(object, x, 0, slot->anchorZ);
+        fdActorSetMoveTargetStub((ACTOR *)object, x, 0, slot->anchorZ);
     }
     object->verticalMotionStrength = toFIXED(3) / 5;
     object->verticalMotionPhase    = 0;
@@ -1244,7 +1244,7 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
         RESOURCE_CROSSED_DAGGERS_SHEET, state->sheet, 1, 1);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     REG_BLDCNT = 0;
-    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // Centre the canvas's x 64 on the target.
     btObjectGetStub(args->targets[0]);
@@ -1351,7 +1351,7 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -1423,7 +1423,7 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draw[0] = RamHeapSlots->ramCode;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     targetObject                 = btObjectGetStub(args->targets[0])->object;
     casterObject                 = btObjectGetStub(args->user)->object;
     battle                       = RamHeapSlots->battleState;
@@ -1556,7 +1556,7 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
     }
 
     battle->keepObjectPriorities = 0;
-    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }

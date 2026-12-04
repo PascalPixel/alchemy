@@ -1399,7 +1399,7 @@ Sint32        scInit(void)
         {
             scFlameThrowersStart(MarsLighthouseTowersMarsButtonFlameThrowers,
                                  MarsLighthouseTowersMarsButtonFlameStops,
-                                 scMarsLighthouseTowersLightTorch,
+                                 (Sint32)scMarsLighthouseTowersLightTorch,
                                  STEP_CUE_FLAME_HIT);
             if (fdScriptGetFlag(FLAG_MARS_TORCH_LIT))
                 fdActorSetPos(ACTOR_UNLIT_MARS_TORCH, 0, 0);
@@ -1431,10 +1431,11 @@ Sint32        scInit(void)
     {
         fdEffectStartBlankOverlay(0);
         ((FIELD_STATE *)heap->fieldState)->transition = transition;
-        scFlameThrowersStart(MarsLighthouseTowersMercuryFlameThrowers,
-                             MarsLighthouseTowersMercuryFlameStops,
-                             scMarsLighthouseTowersShootFireballAtIcebergs,
-                             STEP_CUE_FLAME_HIT);
+        scFlameThrowersStart(
+            MarsLighthouseTowersMercuryFlameThrowers,
+            MarsLighthouseTowersMercuryFlameStops,
+            (Sint32)scMarsLighthouseTowersShootFireballAtIcebergs,
+            STEP_CUE_FLAME_HIT);
         scFlameThrowerSetPuffsOffScreen(MERCURY_DRAGON_HEAD, 1);
         if (entrance == MERCURY_TOWER_PIPE_HALL_DOORWAY)
             scFlameThrowersReleaseFlame();
@@ -1519,7 +1520,7 @@ Sint32        scInit(void)
         {
             scFlameThrowersStart(MarsLighthouseTowersJupiterUpperFlameThrowers,
                                  MarsLighthouseTowersJupiterUpperFlameStops,
-                                 scMarsLighthouseTowersDropFireball,
+                                 (Sint32)scMarsLighthouseTowersDropFireball,
                                  STEP_CUE_FLAME_HIT);
             scFlameThrowerSetPuffsOffScreen(0, 1);
         }
@@ -1627,7 +1628,7 @@ Sint32        scPrepareMap(void)
     state                    = &MainRoutineStateWork;
     if (fdScriptGetFlag(flag))
         fdMapCopyPalette(state->mapId + MARS_LIGHTHOUSE_THAWED_MAPS,
-                         (Sint32)BG_PLTT);
+                         (void *)BG_PLTT);
     return 0;
 }
 

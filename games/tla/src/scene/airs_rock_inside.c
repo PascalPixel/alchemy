@@ -991,7 +991,7 @@ void scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
         actor->steeringFlags = 0;
         actor->timer         = timer;
         actor->sceneCount    = landingLayer;
-        actor->update        = (Sint32)scAirsRockInsideStatueBreathesWhirlwind;
+        actor->update        = scAirsRockInsideStatueBreathesWhirlwind;
     }
 }
 
@@ -1148,7 +1148,7 @@ void scAirsRockInsideWakeMovableStatue(ACTOR *actor,
         actor->steeringFlags = 0;
         actor->timer         = timer;
         actor->sceneCount    = landingLayer;
-        actor->update = (Sint32)scAirsRockInsideStatueBreathesPooledWhirlwind;
+        actor->update        = scAirsRockInsideStatueBreathesPooledWhirlwind;
         fdActorSetSpriteFlags(actor, 0);
     }
 }
@@ -1244,7 +1244,7 @@ void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
     actor->speedLimit    = toFIXED(4);
     actor->acceleration  = ((slRandom() & 0x7fff) << 1) - (toFIXED(1) / 2 - 1);
     actor->sceneWord     = toFIXED(7) / 32;
-    actor->update        = (Sint32)scAirsRockInsideUpdateVentPuff;
+    actor->update        = scAirsRockInsideUpdateVentPuff;
 }
 
 // An event: on two ticks in eight, while no menu, Psynergy or item is in use, a
@@ -2877,7 +2877,7 @@ Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
     orbiter->y      = anchor->y.fixed + toFIXED(8);
     orbiter->z      = anchor->z.fixed;
     scFieldVectorAddPolarOffsetFX(
-        orbiter->orbitRadius, orbiter->angle, (Sint32)&orbiter->x);
+        orbiter->orbitRadius, orbiter->angle, &orbiter->x);
     if (--orbiter->countdown == 0)
         return FALSE;
     if (orbiter->orbitRadius == toFIXED(2))
@@ -3005,7 +3005,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
         scFieldVectorAddPolarOffsetFX(
-            spark->sceneWord, spark->circleAngle, (Sint32)&spark->x.fixed);
+            spark->sceneWord, spark->circleAngle, &spark->x.fixed);
         fdActorStartScript(spark, AirsRockInsideOrbitingSparkScript);
         if (i == 3)
         {
@@ -3382,7 +3382,7 @@ void scAirsRockInsideRideFaceVent(void)
 // Checking the Psynergy Stone restores the party's PP.
 void scAirsRockInsideCheckPsynergyStone(void)
 {
-    const Uint8 *msg;
+    Sint32 msg;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);

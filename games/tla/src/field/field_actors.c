@@ -361,8 +361,9 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
 
 // Gives an actor a script and starts it from the top. Sets the script and
 // clears the cursor, the pause, the loop count and the last flag test.
-void fdActorStartScript(ACTOR *actor, const Sint32 *script)
+void fdActorStartScript(void *rawActor, const Sint32 *script)
 {
+    ACTOR *actor = rawActor;
     if (actor != 0)
     {
         actor->scriptCursor    = 0;
@@ -375,8 +376,9 @@ void fdActorStartScript(ACTOR *actor, const Sint32 *script)
 
 // Starts an animation on an actor's sprite, or on each of the four sprites of a
 // group.
-void fdActorSelectAnimation(ACTOR *actor, Sint32 animation)
+void fdActorSelectAnimation(void *rawActor, Sint32 animation)
 {
+    ACTOR *actor = rawActor;
     SPR  **sprites;
     SPR   *sprite;
     Sint32 i;
@@ -585,8 +587,9 @@ void fdActorWaitForScriptEnd(ACTOR *actor)
 }
 
 // Sets the flags of a one-sprite actor's sprite (SPR_FLAG).
-void fdActorSetSpriteFlags(ACTOR *actor, Uint32 value)
+void fdActorSetSpriteFlags(void *rawActor, Uint32 value)
 {
+    ACTOR *actor = rawActor;
     if (actor != NULL
         && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
                == ACTOR_SPRITE_ONE)

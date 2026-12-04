@@ -118,11 +118,12 @@ restart:
     ring = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, 160);
     slVRAMCacheReset();
     fdActorSystemInit(ACTOR_SYSTEM_MAP);
-    fdSpritePictureCacheLoad(0, MapGridMetatileBuffer, layers[0].spriteId, 0);
+    fdSpritePictureCacheLoad(
+        0, (Uint32 *)MapGridMetatileBuffer, layers[0].spriteId, 0);
     if (fdResourceGetMetadataRecordStub(layers[0].spriteId)->drawKind
         == ANIM_FACING_TWO_PART)
         fdSpritePictureCacheLoad(
-            1, ActorSpriteSlots, layers[0].spriteId + 1, 0);
+            1, (Uint32 *)ActorSpriteSlots, layers[0].spriteId + 1, 0);
     for (i = 0; i < SPRITE_VIEWER_COPY_COUNT; i++)
     {
         SPR   *sprite;
@@ -132,8 +133,8 @@ restart:
                 == ANIM_FACING_TWO_PART
             && (i & 1))
             part = 1;
-        sprite =
-            fdSpriteCreate(SPRITE_PICTURE_TAG(part, layers[0].spriteId + part));
+        sprite = (SPR *)fdSpriteCreate(
+            SPRITE_PICTURE_TAG(part, layers[0].spriteId + part));
         fdSpriteAddAnimation(sprite, layers[1].spriteId);
         fdSpriteAddAnimation(sprite, layers[2].spriteId);
         fdSpriteAddAnimation(sprite, layers[3].spriteId);
@@ -342,7 +343,7 @@ next:
         {
             slInitEvent();
             slDummyReturnZero(RESOURCE_SPRITE_METADATA,
-                              SpriteAnimationMetadata);
+                              (const Uint8 *)SpriteAnimationMetadata);
             goto restart;
         }
         if (PerWork.push & KEY_B)

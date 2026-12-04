@@ -337,9 +337,9 @@ void scWorldMapCircleEcho(BOBBING_MARKER *marker)
     FIXED   rise;
 
     if (TickCount & 2)
-        fdActorSetSpriteColorMode(marker, SPRITE_COLOR_RED_TINT);
+        fdActorSetSpriteColorMode((ACTOR *)marker, SPRITE_COLOR_RED_TINT);
     else
-        fdActorSetSpriteColorMode(marker, SPRITE_COLOR_WHITE);
+        fdActorSetSpriteColorMode((ACTOR *)marker, SPRITE_COLOR_WHITE);
     if (marker->stopped == 0)
     {
         angle           = &marker->angle;
@@ -575,7 +575,7 @@ void scWorldMapLeaveShip(void)
     ACTOR       *leader   = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR       *ship     = fdActorGetById(ACTOR_SHIP);
     FIELD_STATE *state    = RamHeapSlots->fieldState;
-    Sint32       metatile = fdWorldMapGetCollision(&ship->x.fixed);
+    Sint32       metatile = fdWorldMapGetCollision((WORLD_POS *)&ship->x.fixed);
     FIXED        pos[3];
     Sint32       shore = 0;
     Sint32       blocked;

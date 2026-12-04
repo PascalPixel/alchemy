@@ -1017,7 +1017,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         }
                         color[0]      = p->variant;
                         p->variant   -= 2;
-                        model->shade  = color;
+                        model->shade   = (long)color;
                         btParticleAdvanceWithGravity3D(p, 62, toFIXED(1) / 64);
                         slPushMatrix();
                         slTranslate(p->x, p->y, p->z);
@@ -1064,16 +1064,16 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     {
                         scale = SERAC_SPIRE_SCALE;
                     }
-                    model->shade = (const void *)spireShade;
+                    model->shade = spireShade;
                     slTranslate(target->x, -toFIXED(4), target->z);
                     slScale(scale, scale, scale);
-                    btRenderProjectVertices((const Uint8 *)SERAC_SPIRE_CORNERS,
-                                            vertices,
-                                            SERAC_SPIRE_RINGS
-                                                * SERAC_SPIRE_SIDES);
+                    btRenderProjectVertices(
+                        (const MODEL_VERTEX *)SERAC_SPIRE_CORNERS,
+                        vertices,
+                        SERAC_SPIRE_RINGS * SERAC_SPIRE_SIDES);
                     btRenderDrawModelList(model);
                     spireShade     = -32;
-                    model->shade   = (const void *)spireShade;
+                    model->shade   = spireShade;
                     model->kind    = MODEL_SHADED_ADDITIVE;
                     model->scrollU = 0;
                     model->scrollV = (tick / 2) & 31;
@@ -1115,7 +1115,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                             continue;
                         }
                         slPushMatrix();
-                        model->shade = (const void *)shade;
+                        model->shade = shade;
                         slTranslate(
                             target->x, toFIXED(SeracRingHeights[i]), target->z);
                         slScale(size, size, size);

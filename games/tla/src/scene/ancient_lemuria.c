@@ -391,7 +391,7 @@ const CUE *scGetCues(void)
 // The water's shine: every four ticks the rotating colours of both water
 // palettes move on by one, and the shining colour takes the next of
 // AncientLemuriaShiningWaterColors.
-Sint32 scAncientLemuriaCycleWaterColors(void)
+UNREAD_RESULT scAncientLemuriaCycleWaterColors(void)
 {
     if ((*RamTickCount & 3) == 0)
     {
@@ -420,7 +420,7 @@ Sint32 scAncientLemuriaCycleWaterColors(void)
                                                         % SHINING_WATER_COLORS];
 
         BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, WATER_SHINING_COLOR) = color;
-        return color;
+        RETURN_UNREAD(color);
     }
 }
 

@@ -576,7 +576,7 @@ void scApojiiIslandsFatherSeesTheStone(void)
     scFieldScriptEndLastingPsynergy(0);
     fdActorGet(ACTOR_AQUA_STONE)->update =
         (OBJECT_UPDATE)scApojiiIslandsStopFlashing;
-    scFieldScriptSetMessageId((Sint32)&MsgWhatWhatJust);
+    scFieldScriptSetMessageId((Sint32)MsgWhatWhatJust);
     fdActorFaceActor(MainRoutineStateWork.leaderActorId, ACTOR_FATHER, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -726,7 +726,7 @@ Sint32 scApojiiIslandsTalkToSon(void)
     if (facing != FACING_EAST)
     {
         fdActorFaceActor(ACTOR_SON, MainRoutineStateWork.leaderActorId, 0);
-        scFieldScriptSetMessageId((Sint32)&MsgWhyDoesMy);
+        scFieldScriptSetMessageId((Sint32)MsgWhyDoesMy);
         // "Why does my father keep staring at that rock every day?"
         fdScriptShowMessage(ACTOR_SON, 0);
         fdActorFaceDirection(ACTOR_SON, FACING_SOUTHEAST, 0);
@@ -747,7 +747,7 @@ Sint32 scApojiiIslandsMindReadSon(void)
     scFieldScriptEndLastingPsynergy(0);
     if (facing != FACING_EAST)
     {
-        scFieldScriptSetMessageId((Sint32)&MsgICanTEver);
+        scFieldScriptSetMessageId((Sint32)MsgICanTEver);
         // "I can't ever tell what kind of mood Mom and Dad are in. At least..."
         fdScriptShowMessage(ACTOR_SON, 0);
     }
@@ -799,7 +799,7 @@ void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
     }
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    scFieldScriptSetMessageId((Sint32)&MsgWowYouLook);
+    scFieldScriptSetMessageId((Sint32)MsgWowYouLook);
     // "Wow! You look just like the guy who showed up in the fancy boat. He..."
     fdScriptShowMessage(actor, 0);
     fdScriptEnd();
@@ -813,7 +813,7 @@ void scApojiiIslandsAskAboutWarriors(Sint32 actor)
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    msg = (Sint32)&MsgYouGuysAren;
+    msg = (Sint32)MsgYouGuysAren;
     scFieldScriptSetMessageId(msg);
     // "You guys aren't the warriors who came in that boat, are you?"
     fdScriptOpenMessage(actor, 0);
@@ -849,7 +849,7 @@ void scApojiiIslandsTalkToGeneralStorekeeper(Sint32 actor)
     }
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    scFieldScriptSetMessageId((Sint32)&MsgItDBe);
+    scFieldScriptSetMessageId((Sint32)MsgItDBe);
     // "It'd be nice if we could import some items that our visitors would
     // like."
     fdScriptShowMessage(actor, 0);

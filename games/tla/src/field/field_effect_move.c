@@ -7,9 +7,9 @@
 // its speed, grows it at its rates and turns its sprite by its spin.
 void fdEffectUpdateMotionScaleAndSpin(FIELD_OBJECT *object)
 {
-    Sint32 x;
-    Sint32 velocityX;
-    SPR   *sprite;
+    Sint32     x;
+    Sint32     velocityX;
+    FIELD_SPR *sprite;
 
     x                      = object->effect.x;
     velocityX              = object->effect.velocity.x;

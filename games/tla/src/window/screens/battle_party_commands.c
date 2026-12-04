@@ -147,12 +147,12 @@ Sint32 btUnitListLivingStub(Sint32 sideMask, Uint16 *unitIds);
 // (COMMAND_NONE) and written at *cursor, which moves past them, their count
 // going to *forcedCount; every other member's actions are listed in ready to be
 // chosen. Returns how many are listed.
-Sint32 mnBattlePartySplitChoosers(Uint16                *ready,
-                                  BATTLE_ACTION_RECORD **cursor,
-                                  Sint32                *forcedCount)
+Sint32 mnBattlePartySplitChoosers(Uint16         *ready,
+                                  BATTLE_ACTION **cursor,
+                                  Sint32         *forcedCount)
 {
-    Uint16               *unitIds = slHeapAllocateEWRAM(9);
-    BATTLE_ACTION_RECORD *entries = *cursor;
+    Uint16        *unitIds = slHeapAllocateEWRAM(9);
+    BATTLE_ACTION *entries = *cursor;
     Sint32 count      = btUnitListLivingStub(BATTLE_SIDE_MASK_PARTY, unitIds);
     Sint32 readyCount = 0;
     Sint32 forced     = 0;
@@ -168,7 +168,7 @@ Sint32 mnBattlePartySplitChoosers(Uint16                *ready,
             if (unit->sleep != 0 || unit->confusion != 0 || unit->charm != 0
                 || unit->stun != 0)
             {
-                BATTLE_ACTION_RECORD *entry = &entries[forced];
+                BATTLE_ACTION *entry        = &entries[forced];
 
                 entry->unitId               = unitIds[i];
                 entry->priority             = unit->agility;

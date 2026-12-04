@@ -104,7 +104,9 @@ void          fdActorSetSpeedParams(Sint32 actorId,
                                     FIXED  acceleration);
 // Gives an actor a movement type or actor script (fdActorSetMovementType) and
 // makes it face where it moves (ACTOR_FACES_MOTION).
-void          fdActorSetMovementTypeById(Sint32 actorId, const void *script);
+void          fdActorSetMovementTypeById(Sint32 actorId, Sint32 movement);
+#define fdActorSetMovementTypeById(actorId, movement)                          \
+    (fdActorSetMovementTypeById)((actorId), (Sint32)(movement))
 // Waits, at most 300 ticks, for an actor's script to reach its end (SC_END).
 void          fdActorWaitForScriptEndById(Uint32 actorId);
 // The script command "stop actor": stops its movement type and puts it back
@@ -697,7 +699,7 @@ void   fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z);
 void   fdParticleFree(FIELD_PARTICLE *effect);
 // Converts a world position (16.16 pixels) to the screen: x and z receive the
 // screen's x and y and y becomes 0.
-void   fdCameraWorldToScreen(struct VECTOR3 *pos);
+void   fdCameraWorldToScreen(void *pos);
 // Returns the voice of sprite id's messages: the first of its four blip sounds,
 // SE_VOICE_FIRST plus its definition's value, or 0 for none
 // (SPEAKER_VOICE_NONE) or with the Speech option off
@@ -839,18 +841,18 @@ const struct WORLD_MAP_PLACE *fdWorldMapPlacesGetTable(void);
 // frozen ones and sets their flags again, and the leader is lifted onto the
 // ground if it now lies below it. A scene with such puddles calls it as it
 // starts.
-void                          fdFlagBlockPlaceAll(struct ACTOR_FLAG *actors);
+void                          fdFlagBlockPlaceAll(const void *actors);
 // Sets up Alhafra's and the Alhafran Cave's puddles as fdFlagBlockPlaceAll
 // does, and marks the open metatiles on each puddle's four sides a gap to jump
 // across (fdMapGridMarkJumpIfOpen), so the leader jumps onto a frozen one.
-void          fdFlagBlockPlaceAllMarkingEdges(struct ACTOR_FLAG *list);
+void                          fdFlagBlockPlaceAllMarkingEdges(const void *list);
 // For each flag block whose animation disagrees with its flag, turns its
 // metatile and flag over: with the flag set and the ice pillar not showing, the
 // metatile is lowered 32 pixels to a wall and the flag cleared; with the flag
 // clear and the puddle not showing (Frost freezing it), the metatile is raised
 // 32 pixels, open and a gap to jump across, and the flag set. The field state
 // remembers the block.
-void          fdFlagBlockApplyFlags(struct ACTOR_FLAG *list);
+void                          fdFlagBlockApplyFlags(const void *list);
 // The rest of what the script commands share: actors, metatiles, sound and the
 // party.
 Sint32        fdActorGetMetatileIndex(struct ACTOR *actor);
@@ -973,7 +975,7 @@ void   fdEffectSpriteInit(struct EFFECT_SPR *sprite,
 // join the OAM bucket of their depth.
 void   fdEffectSpriteDraw(struct EFFECT_SPR *sprite);
 // Places sprite at the screen position of world position and draws it.
-void   fdEffectSpriteDrawAtWorldPos(struct EFFECT_SPR *sprite, Sint32 *pos);
+void   fdEffectSpriteDrawAtWorldPos(struct EFFECT_SPR *sprite, void *pos);
 // Moves a 2D point by its velocity, damped and pulled by gravity
 // (fdAdvanceWithGravity2D).
 void fdBattleEffectStepVector2(Sint32 *vector, Sint32 damping, Sint32 gravity);

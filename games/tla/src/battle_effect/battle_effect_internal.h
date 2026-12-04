@@ -1117,10 +1117,10 @@ void           btEffectRunCriticalHit(BATTLE_EFFECT_PARM *effect);
 void           btEffectRunAttackSlash(BATTLE_EFFECT_PARM *effect);
 
 // battle_effect_charon.c
-void           btRenderBuildQuadStrip(struct STRIP_QUAD *quad,
-                                      Sint32             width,
-                                      Sint32             height,
-                                      Sint32             count);
+void           btRenderBuildQuadStrip(void  *quad,
+                                      Sint32 width,
+                                      Sint32 height,
+                                      Sint32 count);
 
 // battle_effect_ulysses.c
 void           btPaletteMirrorBgColors(void);
@@ -1136,11 +1136,11 @@ void           btEffectGetTargetsMidpoint(SCREEN_POINT *pos);
 void           btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos);
 
 // battle_effect_meteor_blow.c
-void           btMeshBuildGrid(MESH_TRIANGLE *triangles,
-                               Sint32         columns,
-                               Sint32         rows,
-                               Sint32         cellWidth,
-                               Sint32         cellHeight);
+void           btMeshBuildGrid(void  *triangles,
+                               Sint32 columns,
+                               Sint32 rows,
+                               Sint32 cellWidth,
+                               Sint32 cellHeight);
 void           btEffectArmMeteorBlowPaletteDMA(void);
 
 // battle_effect_casting_impact.c
@@ -1245,10 +1245,10 @@ void          btEffectRunMysticFlame(BATTLE_EFFECT_PARM *args);
 
 // Functions of other modules the parts call, through their stub calls.
 void btColorBufferScaleStub(void *src, void *dest, Sint32 scale, Sint32 count);
-void fdRenderApplyProjectedPlacementStub(SPR    *sprite,
-                                         Sint32 *pos,
-                                         Sint32 *scale,
-                                         Sint32  mode);
+void   fdRenderApplyProjectedPlacementStub(void  *sprite,
+                                           void  *pos,
+                                           void  *scale,
+                                           Sint32 mode);
 // Knocks a unit back as the knockback variant (BATTLE_KNOCKBACK) says
 // (btMotionApplyKnockback).
 void btMotionApplyKnockbackStub(Sint32 actor, Sint32 motion);

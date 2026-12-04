@@ -155,7 +155,7 @@ Sint32 btRun(Sint32 formationId)
     Sint32                   actionCount;
     Sint32                   i;
     Sint32                   result;
-    Sint32                   window;
+    WINDOW                  *window;
     Sint32                   linkWaitTicks;
     Uint32                   copyIndex;
     Uint32                   actingUnit;

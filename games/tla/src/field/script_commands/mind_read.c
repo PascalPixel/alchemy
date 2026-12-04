@@ -195,7 +195,7 @@ void fdMindReadUpdateCrescent(ACTOR *target)
         if ((ty == tx) && (target->targetZ == ty))
         {
             fdActorStartScriptStub((ACTOR *)target,
-                                   (Uint32)MindReadCrescentEndScript);
+                                   (const Sint32 *)MindReadCrescentEndScript);
         }
     }
 }

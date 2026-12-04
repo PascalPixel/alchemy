@@ -3255,9 +3255,9 @@ Sint32 ContigoEnterSanctumDoorScript[] = {
 #include "shared/teleport_circle_palette.c"
 
 const Sint32 *FieldEffectDurationScripts[] = {
-    (Sint32)FieldEffectShortScript,
-    (Sint32)FieldEffectMediumScript,
-    (Sint32)FieldEffectLongScript,
+    FieldEffectShortScript,
+    FieldEffectMediumScript,
+    FieldEffectLongScript,
 };
 
 // The two children's walk round the middle of the village: the same six-point loop, the girl

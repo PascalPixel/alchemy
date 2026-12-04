@@ -952,7 +952,7 @@ void scGarohInitPath(void)
         fdPaletteFadePackTarget();
         scGarohLoadPathNightColors();
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
-        slSetTickEvent((Sint32)scGarohWavePathLayer, EVENT_PASS_VBLANK);
+        slSetTickEvent(scGarohWavePathLayer, EVENT_PASS_VBLANK);
     }
     else
     {

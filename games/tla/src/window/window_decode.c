@@ -306,9 +306,6 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 extern const Uint8 TextDecodeSymbolCode[];
 extern Uint8       TextDecodeSymbolCodeSize[];
 
-extern Uint8       MsgClassName[], MsgItemName[], MsgAbilityName[],
-    MsgDebugAreaName[];
-
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
 #    if LANGUAGE == LANGUAGE_FRENCH
 extern const Sint8 LocalizedWordItemPronoun[];
@@ -959,7 +956,6 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 
 #if LANGUAGE == LANGUAGE_JAPANESE
 
-extern Uint8 MsgWaitingForOpponent[];
 
 // なぞの男 ("Mystery Man"), the message after MsgWaitingForOpponent;
 // なぞの女 ("Mystery Woman") follows it.

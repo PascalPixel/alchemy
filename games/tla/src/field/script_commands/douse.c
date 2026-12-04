@@ -15,7 +15,7 @@ void fdEffectLandDouseDrop(ACTOR *actor)
     if (actor->y.fixed <= actor->groundHeight)
     {
         actor->wait = 2;
-        fdActorStartScriptStub(actor, (Uint32)FieldEffectReleaseScript);
+        fdActorStartScriptStub(actor, FieldEffectReleaseScript);
         actor->update = 0;
     }
 }

@@ -952,10 +952,10 @@ void dbShopTestRaisePartyLevels(Sint32 levels)
 // on B. Talking to ACTOR_LEVEL_EDITOR.
 void dbShopTestRunLevelEditor(void)
 {
-    UNIT        *unit   = gmUnitGet(MainRoutineStateWork.leaderActorId);
-    void        *window = mnWindowCreate(0, 0, 30, 9, WINDOW_FLAG_INSTANT);
-    const Uint8 *msg    = MsgRaiseEveryoneS;
-    Sint32       redraw;
+    UNIT  *unit   = gmUnitGet(MainRoutineStateWork.leaderActorId);
+    void  *window = mnWindowCreate(0, 0, 30, 9, WINDOW_FLAG_INSTANT);
+    Sint32 msg    = MsgRaiseEveryoneS;
+    Sint32 redraw;
 
     mnTextDrawMessage(msg, window, 0, 0);
     mnTextDrawMessage(msg + 1, window, 0, 16);
@@ -1040,7 +1040,7 @@ void dbShopTestSelectItem(void)
                     (Sint32)(item + MsgItemName), window, 120, 0);
                 mnTextDrawMessage(
                     (Sint32)(item + MsgItemDescription), window, 0, 16);
-                mnItemMenuDrawItemDetails((Sint32)details, item);
+                mnItemMenuDrawItemDetails(details, item);
             }
             else
             {

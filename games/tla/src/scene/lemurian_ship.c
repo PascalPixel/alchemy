@@ -309,10 +309,10 @@ Uint8                *scGetEntrances(void)
     Sint16 scene = MainRoutineStateWork.next;
 
     if (scene == SCENE_LEMURIAN_SHIP_CABINS)
-        return LemurianShipCabinsEntrances;
+        return (Uint8 *)LemurianShipCabinsEntrances;
     if (scene == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
         return (Uint8 *)LemurianShipAquaHydraEntrances;
-    return LemurianShipEntrances;
+    return (Uint8 *)LemurianShipEntrances;
 }
 
 Uint8 *scGetExitRegions(void)
@@ -320,9 +320,9 @@ Uint8 *scGetExitRegions(void)
     Sint16 scene = MainRoutineStateWork.next;
 
     if (scene == SCENE_LEMURIAN_SHIP_CABINS)
-        return LemurianShipCabinsRegions;
+        return (Uint8 *)LemurianShipCabinsRegions;
     if (scene == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
-        return LemurianShipAquaHydraRegions;
+        return (Uint8 *)LemurianShipAquaHydraRegions;
     return 0;
 }
 
@@ -469,7 +469,7 @@ void scLemurianShipOpenDoor(void)
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdMapGridCopyMetatilesTo(
         0, 0, LemurianShipDoors[found].x, LemurianShipDoors[found].z, 1, 2);
-    fdMapGridAnimateMetatiles(LemurianShipDoors[found].value,
+    fdMapGridAnimateMetatiles((const Uint16 *)LemurianShipDoors[found].value,
                               LemurianShipDoors[found].x,
                               LemurianShipDoors[found].z + OVERHEAD_LAYER_ROW);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
@@ -526,10 +526,10 @@ void scLemurianShipOpenLowerDoor(void)
                              LemurianShipLowerDoors[found].z,
                              1,
                              2);
-    fdMapGridAnimateMetatiles(LemurianShipLowerDoors[found].value,
-                              LemurianShipLowerDoors[found].x,
-                              LemurianShipLowerDoors[found].z
-                                  + OVERHEAD_LAYER_ROW);
+    fdMapGridAnimateMetatiles(
+        (const Uint16 *)LemurianShipLowerDoors[found].value,
+        LemurianShipLowerDoors[found].x,
+        LemurianShipLowerDoors[found].z + OVERHEAD_LAYER_ROW);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorCenterOnColumn(MainRoutineStateWork.leaderActorId, 2, -4);

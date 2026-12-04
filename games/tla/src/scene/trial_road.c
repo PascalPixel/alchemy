@@ -405,7 +405,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     Sint32 pattern = TrialRoadStateWork->pattern;
 
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_STAGES)
-        return TrialRoadStagesPlacements[pattern & 7];
+        return (const ACTOR_PLACE *)TrialRoadStagesPlacements[pattern & 7];
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE)
         return TrialRoadCavePlacements;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_GASP)
@@ -759,7 +759,7 @@ Bool scTrialRoadOfferToGiveUp(void)
         fdScriptPlaySound(SE_SPLASH);
         fdActorFaceDirection(
             MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
-        msg = (Sint32)&MsgTrialRoadGiveUpPrompt;
+        msg = (Sint32)MsgTrialRoadGiveUpPrompt;
         // "Do you want to give up?"
         mnFieldMessageShow(msg, QUESTION_MESSAGE);
         state->choiceMsg       = msg + 1;
@@ -854,7 +854,7 @@ void scTrialRoadPutItemInChest(Sint32 item, Sint32 owner, Sint32 slot)
     mnMessageArgumentPush(owner, MESSAGE_ARGUMENT_ACTOR);
     mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
     // "Felix put ...'s ... in the chest."
-    mnFieldMessageShow((Sint32)&MsgTrialRoadStoredItem, FIELD_MESSAGE_ZOOM);
+    mnFieldMessageShow((Sint32)MsgTrialRoadStoredItem, FIELD_MESSAGE_ZOOM);
     fdScriptPlaySound(SE_CHEST_CLOSE);
     fdActorSetAnimationAndWait(chest, 5);
     if (chest == ACTOR_LEFT_INNER_CHEST || chest == ACTOR_RIGHT_INNER_CHEST)
@@ -1910,7 +1910,7 @@ const CUE    *scGetCues(void)
     Sint32 pattern = TrialRoadStateWork->pattern;
 
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_STAGES)
-        return TrialRoadStagesCues[pattern & 7];
+        return (const CUE *)TrialRoadStagesCues[pattern & 7];
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE)
         return TrialRoadCaveCues;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_GASP)
@@ -2614,7 +2614,7 @@ void          scTrialRoadStartRival(Sint32 mirrored);
 // Clears the race's state and deals the stage order from the sum of the
 // leader's name's letters, with scPrepareMap's locals.
 #define DEAL_STAGE_ORDER()                                                     \
-    unit = gmUnitGet(MainRoutineStateWork.leaderActorId);                      \
+    unit = (Uint8 *)gmUnitGet(MainRoutineStateWork.leaderActorId);             \
     slWordsClearEntry(state, sizeof(*state));                                  \
     value = 0;                                                                 \
     for (n = 0; n < UNIT_NAME_SIZE - 1; n++)                                   \
@@ -3912,7 +3912,7 @@ void scTrialRoadDriftDust(FIELD_OBJECT *object)
 
     party               = &MainRoutineStateWork;
 
-    leader              = fdActorGetById(party->leaderActorId);
+    leader               = (FIELD_OBJECT *)fdActorGetById(party->leaderActorId);
     to                  = (EFFECT_SPR_ATTR *)effect->sprite;
     from                = (EFFECT_SPR_ATTR *)leader->effect.sprite;
     src                 = from->bits;
@@ -3929,7 +3929,7 @@ void          scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        sharedSprite = 0;
+    void         *sharedSprite = 0;
     Uint32        i;
 
     for (i = 0; i <= 7; i++)
@@ -3986,7 +3986,7 @@ void scMagmaRockInsideSpawnDustRing(void)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        sharedSprite;
+    void         *sharedSprite;
     Uint32        i;
 
     if (leader == 0)
@@ -4034,7 +4034,7 @@ extern Uint32 TrialRoadHexDigits[];
 UNUSED void   scStringWriteU32AsHex(Uint8 *text, Uint32 value)
 {
     Sint32       i;
-    const Uint8 *digits  = TrialRoadHexDigits;
+    const Uint8 *digits   = (const Uint8 *)TrialRoadHexDigits;
 
     text                += 8;
     *text                = 0;

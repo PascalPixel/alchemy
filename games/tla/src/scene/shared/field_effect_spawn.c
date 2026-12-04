@@ -63,7 +63,7 @@ void                 EFFECT_SPAWN(Sint32                x,
     if ((flags & EFFECT_OPTION_MASK) == 0 || options == 0)
         return;
     if ((flags & EFFECT_USE_PALETTE) != 0)
-        fdActorSetSpriteColor(effect, options->palette);
+        fdActorSetSpriteColor((ACTOR *)effect, options->palette);
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
 #ifdef EFFECT_SPRITE_PRIORITY

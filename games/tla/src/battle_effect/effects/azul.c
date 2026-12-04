@@ -723,7 +723,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != AZUL_PARTS; i++)
             {
                 particle    = &state->particles[i];
-                model->mesh = &faces[i * 3];
+                model->mesh = (const Uint16 *)&faces[i * 3];
                 slInitMatrix();
                 slTranslate(
                     particle->x - toFIXED(64), particle->y - toFIXED(64), 0);
@@ -886,8 +886,8 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 scratchTexture.pixels    = mapCells;
                 model->kind              = MODEL_SHADED_ADDITIVE;
                 model->texture           = &scratchTexture;
-                model->mesh              = grid;
-                model->vertices          = meshVertices;
+                model->mesh              = (const Uint16 *)grid;
+                model->vertices          = (Sint16 *)meshVertices;
                 model->shade             = shade;
                 model->scrollU           = shade;
                 model->scrollV           = shade;

@@ -455,8 +455,8 @@ void scGondowanCliffsSetUpPass(void)
     fdTightropeInit();
     fdTightropePlace(
         0, ACTOR_PASS_TIGHTROPE_POST_A, ACTOR_PASS_TIGHTROPE_POST_B);
-    slWordsCopy((Sint32)GondowanCliffsSavedWaterColors,
-                (Sint32)&BG_PLTT_COLOR(0, FIRST_WATER_COLOR),
+    slWordsCopy(GondowanCliffsSavedWaterColors,
+                &BG_PLTT_COLOR(0, FIRST_WATER_COLOR),
                 sizeof(GondowanCliffsSavedWaterColors));
     slSetTickEvent(scGondowanCliffsCycleWaterColors, EVENT_PASS_TICK);
 }

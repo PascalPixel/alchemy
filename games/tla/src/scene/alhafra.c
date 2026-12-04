@@ -323,7 +323,7 @@ void scAlhafraAskWhetherIndraMoved(Sint32 actor)
 
     if (fdScriptGetFlag(FLAG_TOLD_INDRA_MOVED) == 0)
     {
-        msg = (Sint32)&MsgAlhafraIHearTheTidalWave;
+        msg = (Sint32)MsgAlhafraIHearTheTidalWave;
         fdScriptSetMessageId(msg);
         // "I hear the tidal wave knocked Indra into Osenia. Is that true?"
         fdMessageShowAtActor(actor, 0);
@@ -340,7 +340,7 @@ void scAlhafraAskWhetherIndraMoved(Sint32 actor)
     }
     else
     {
-        fdScriptSetMessageId((Sint32)&MsgAlhafraIGuessWhatThoseMen);
+        fdScriptSetMessageId((Sint32)MsgAlhafraIGuessWhatThoseMen);
         // "I guess what those men told me was true... I'd figured they were..."
         fdScriptShowMessageAndWait(actor, 0);
     }
@@ -350,7 +350,7 @@ void scAlhafraAskWhetherIndraMoved(Sint32 actor)
 // is too backlogged with preorders to make it.
 void scAlhafraBackloggedWithCanoes(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgAlhafraLetMeGuessYoureHere;
+    Sint32 msg = (Sint32)MsgAlhafraLetMeGuessYoureHere;
 
     fdScriptSetMessageId(msg);
     // "Let me guess... You're here because you want to buy a canoe, right?"
@@ -374,7 +374,7 @@ void scAlhafraBackloggedWithCanoes(Sint32 actor)
 // meeting.
 void scAlhafraMayorInAMeeting(Sint32 actor)
 {
-    Sint32 msg = (Sint32)&MsgAlhafraDidYouWantToSee;
+    Sint32 msg = (Sint32)MsgAlhafraDidYouWantToSee;
 
     fdScriptSetMessageId(msg);
     // "Did you want to see the mayor?"
@@ -432,7 +432,7 @@ extern Sint16 AlhafraPuddles[];
 // in town, and it freezes into a pillar of ice.
 void          scAlhafraFreezePuddle(Sint32 unused, Sint32 actorId)
 {
-    fdFlagBlockApplyFlags((Sint32)AlhafraPuddles);
+    fdFlagBlockApplyFlags(AlhafraPuddles);
     fdActorGetById(actorId)->priorityFlags = 0;
 }
 
@@ -777,7 +777,7 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_WOMAN_ON_THE_LOST_SHIPS, 536, 760);
         if (slGameFlagGet(FLAG_PIRATE_LEFT))
             fdActorSetPos(ACTOR_PIRATE, 0, 0);
-        fdFlagBlockPlaceAllMarkingEdges((Sint32)&AlhafraPuddles);
+        fdFlagBlockPlaceAllMarkingEdges(AlhafraPuddles);
         fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_A),
                                MOVEMENT_TYPE_TAKE_LEADER_LAYER);
         fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_B),

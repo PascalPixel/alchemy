@@ -25,13 +25,13 @@ void mnAreaNameWindowShow(void)
     x          = 8;
     y          = 8;
     areaMsg    = fdAreaGetNameIndexStub(state->next, state->entrance)
-               + (Sint32)&MsgDebugAreaName;
+               + (Sint32)MsgDebugAreaName;
     mnTextGetMessageSize(areaMsg, &x, &y, &width, &height);
     x          = (DISPLAY_TILE_WIDTH - width) >> 1;
     y          = (10 - height) >> 1;
     nameWindow = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
     fieldState->noticeWindow = nameWindow;
-    mnTextDrawMessage(areaMsg, (Sint32)nameWindow, 0, 0);
+    mnTextDrawMessage(areaMsg, nameWindow, 0, 0);
     fieldState->noticeFrame = AREA_NAME_WINDOW_TICKS;
     slSetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
 }

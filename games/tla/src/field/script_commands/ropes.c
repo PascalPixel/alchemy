@@ -634,7 +634,7 @@ Sint32 fdRopeThrow(Sint32 index,
 #endif
     slot->state = ROPE_THROWN;
     segments    = slot->segments;
-    cursor = nodes = slHeapAllocate(512);
+    cursor      = (void **)(nodes = slHeapAllocate(512));
     for (i = 0; i <= segments; i++)
     {
         *cursor++ = node;
@@ -1940,7 +1940,7 @@ void fdHangingVineHang(Sint32 objectId, Sint32 grow)
     Sint32              frame;
     Sint32              last;
     Sint32              spriteId;
-    Sint32              running;
+    void               *running;
 
     actor    = fdActorGetById(objectId);
     running  = RamHeapSlots->hangingVine;

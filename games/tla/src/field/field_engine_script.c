@@ -78,7 +78,7 @@ void fdScriptStart(void)
     state->unusedAfterMsg        = -1;
     state->unusedBeforeCamera[0] = -1;
     state->unusedBeforeCamera[1] = -1;
-    slSetEvent((Sint32)fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
+    slSetEvent(fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
     // XXX (no evidence): what flag 0x132 means; every script start in both
     // games clears it, and nothing in either game's code, tables or cleared
     // ranges of flags sets or reads it.
@@ -96,7 +96,7 @@ void fdScriptStart(void)
 // (gmFlagRefreshLureCap).
 void fdScriptEnd(void)
 {
-    slCloseEvent((Uint32)fdScriptUpdateDebugSkip);
+    slCloseEvent(fdScriptUpdateDebugSkip);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
         if (party->ownerOverride == 0)
@@ -137,7 +137,7 @@ void fdScriptSpawnActorsAfterLast(Sint32 table)
 // Replaces the scene's cue table with scripts.
 void fdScriptSetSceneCues(Sint32 events)
 {
-    FieldStateWork->cues = events;
+    FieldStateWork->cues = (const CUE_VIEW *)events;
 }
 
 // Adds unit to the party. With announce nonzero it also shows `<name> joined
@@ -270,13 +270,13 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
     {
         mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
         // "Felix got <item>."
-        mnFieldMessageShowStub((Sint32)&MsgItemReceived, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgItemReceived, FIELD_MESSAGE_ZOOM);
         // "But you can't carry any more items."
-        mnFieldMessageShowStub((Sint32)&MsgItemCannotCarry, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgItemCannotCarry, FIELD_MESSAGE_ZOOM);
     retry:
     {
         // "What will you drop?"
-        mnFieldMessageShowStub((Sint32)&MsgItemDropPrompt, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgItemDropPrompt, FIELD_MESSAGE_ZOOM);
         result = mnItemPickerRunToDropStub(&member, &slot);
         if (result == -1)
         {
@@ -284,13 +284,13 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
             {
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
                 // "That <item>'s valuable! You must get it!"
-                mnFieldMessageShowStub((Sint32)&MsgItemDropPrompt + 4,
+                mnFieldMessageShowStub((Sint32)MsgItemDropPrompt + 4,
                                        FIELD_MESSAGE_ZOOM);
                 goto retry;
             }
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
             // "Drop the <item>?"
-            mnFieldMessageShowStub((Sint32)&MsgItemDropPrompt + 1,
+            mnFieldMessageShowStub((Sint32)MsgItemDropPrompt + 1,
                                    FIELD_MESSAGE_ZOOM
                                        | FIELD_MESSAGE_KEEP_OPEN);
             result = fdYesNoAsk(1);
@@ -300,7 +300,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
             gmItemAdjustRareItemStockStub(item, 1);
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
             // "Felix drops the <item>."
-            mnFieldMessageShowStub((Sint32)&MsgItemDropPrompt + 2,
+            mnFieldMessageShowStub((Sint32)MsgItemDropPrompt + 2,
                                    FIELD_MESSAGE_ZOOM);
             goto done;
         }
@@ -316,7 +316,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
             // "Empty": the line every edition's text has here, the word for
             // an empty inventory slot, though the member and item pushed
             // suit a sentence such as MsgPartyCannotCarry's.
-            mnFieldMessageShowStub((Sint32)&MsgItemDropPrompt + 7,
+            mnFieldMessageShowStub((Sint32)MsgItemDropPrompt + 7,
                                    FIELD_MESSAGE_ZOOM);
             goto retry;
         }
@@ -329,7 +329,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         if (owner == MainRoutineStateWork.leaderActorId)
         {
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
-            mnFieldMessageShowStub((Sint32)&MsgItemReceived,
+            mnFieldMessageShowStub((Sint32)MsgItemReceived,
                                    FIELD_MESSAGE_ZOOM
                                        | FIELD_MESSAGE_WAITING_FOR_SOUND);
         }
@@ -338,7 +338,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
             mnMessageArgumentPushStub(owner, MESSAGE_ARGUMENT_ACTOR);
 #if !GIFT_TO_MEMBER_AFTER_DROP_NOT_SHOWN
-            mnFieldMessageShowStub((Sint32)&MsgItemGiven,
+            mnFieldMessageShowStub((Sint32)MsgItemGiven,
                                    GIFT_RECEIVED_MESSAGE_MODE);
 #endif
         }
@@ -351,15 +351,14 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
     // when someone other than the leader carries it.
     slSoundPlayStub(MUS_TREASURE_FOUND);
     mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
-    mnFieldMessageShowStub((Sint32)&MsgItemReceived,
+    mnFieldMessageShowStub((Sint32)MsgItemReceived,
                            FIELD_MESSAGE_ZOOM
                                | FIELD_MESSAGE_WAITING_FOR_SOUND);
     if (owner != MainRoutineStateWork.leaderActorId)
     {
         mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
         mnMessageArgumentPushStub(owner, MESSAGE_ARGUMENT_ACTOR);
-        mnFieldMessageShowStub((Sint32)&MsgItemReceived + 1,
-                               FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgItemReceived + 1, FIELD_MESSAGE_ZOOM);
     }
     state->msg = saved;
     return owner;
@@ -486,9 +485,9 @@ Sint32 fdScriptPickUpItem(Sint32 actor, Sint32 item, Sint32 flag)
                               ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
         mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
         // "Felix found <item>."
-        mnFieldMessageShowStub((Sint32)&MsgFoundItem, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgFoundItem, FIELD_MESSAGE_ZOOM);
         // "But Felix's party can't carry any more, so they left it behind."
-        mnFieldMessageShowStub((Sint32)&MsgFoundItem + 4, FIELD_MESSAGE_ZOOM);
+        mnFieldMessageShowStub((Sint32)MsgFoundItem + 4, FIELD_MESSAGE_ZOOM);
         fdActorGetById(actor)->scaleX = toFIXED(1);
         fdActorFaceActorById(MainRoutineStateWork.leaderActorId, actor, 0);
         fdScriptWait(20);

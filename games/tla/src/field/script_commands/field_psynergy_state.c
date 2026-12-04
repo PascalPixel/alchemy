@@ -25,8 +25,9 @@ void fdPsynergyFadeFromCastColor(void)
 
 // Converts a world position (16.16 pixels) to the screen: x and z receive the
 // screen's x and y and y becomes 0.
-void fdCameraWorldToScreen(VECTOR3 *pos)
+void fdCameraWorldToScreen(void *rawPos)
 {
+    VECTOR3    *pos  = rawPos;
     HEAP_SLOTS *heap = RamHeapSlots;
 
     if (((FIELD_STATE *)heap->fieldState)->mode == ACTOR_SYSTEM_WORLD_MAP)
@@ -205,7 +206,7 @@ void fdPsynergyStartCast(void)
         state->msgShown = 1;
         fdActorSetOthersPaused(actor, 1, 0);
         mnMessageArgumentPushStub(ability, MESSAGE_ARGUMENT_ABILITY);
-        mnFieldMessageShowStub((Sint32)&MsgCastAbilityName, state->msgMode);
+        mnFieldMessageShowStub((Sint32)MsgCastAbilityName, state->msgMode);
         fdActorSetOthersPaused(actor, 0, ANIM_STEP_NORMAL);
         state->msgShown = 0;
     }

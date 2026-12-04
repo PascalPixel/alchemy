@@ -79,19 +79,19 @@ void scFlameThrowersPuff(void)
                     break;
                 case FLAME_BACKWARD:
                     scFlameThrowerSendBackward(
-                        &entry->actor->x.fixed, entry->reach, offScreen);
+                        (void *)&entry->actor->x, entry->reach, offScreen);
                     break;
                 case FLAME_WEST:
                     scFlameThrowerSendWest(
-                        &entry->actor->x.fixed, entry->reach, offScreen);
+                        (void *)&entry->actor->x, entry->reach, offScreen);
                     break;
                 case FLAME_EAST:
                     scFlameThrowerSendEast(
-                        &entry->actor->x.fixed, entry->reach, offScreen);
+                        (void *)&entry->actor->x, entry->reach, offScreen);
                     break;
                 case FLAME_FORWARD:
                     scFlameThrowerSendForward(
-                        &entry->actor->x.fixed, entry->reach, offScreen);
+                        (void *)&entry->actor->x, entry->reach, offScreen);
                     break;
             }
             next = 8; // the next in nine ticks

@@ -340,7 +340,7 @@ void btEffectRunRisingDragon(BATTLE_EFFECT_PARM *args)
                     texture.logWidth  = 6;
                     texture.logHeight = 5;
                     texture.pixels    = state->sheet;
-                    model->mesh       = stripMesh;
+                    model->mesh       = (const Uint16 *)stripMesh;
                     model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 3);
                     slInitMatrix();
                     if (args->side == EFFECT_SIDE_ENEMIES)

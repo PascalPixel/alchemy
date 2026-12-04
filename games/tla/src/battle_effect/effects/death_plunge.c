@@ -95,8 +95,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     // The run, most of the way to the target.
     userObject   = btObjectGetStub(args->user);
     targetObject = btObjectGetStub(args->targets[0]);
-    user         = userObject->object;
-    target       = targetObject->object;
+    user         = (ACTOR *)userObject->object;
+    target       = (ACTOR *)targetObject->object;
     percent      = DEATH_PLUNGE_RUN_PERCENT;
     x = user->x.fixed + percent * (target->x.fixed - user->x.fixed) / 100;
     z = user->z.fixed + percent * (target->z.fixed - user->z.fixed) / 100;

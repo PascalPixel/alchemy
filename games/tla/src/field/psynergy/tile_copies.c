@@ -133,11 +133,11 @@ void   fdPsynergyRunTouchedScripts(void)
 
     for (i = 0; ids[i] != -1; i++)
     {
-        Sint32 id    = ids[i];
-        Sint32 event = fdFindPsynergyCue(
+        Sint32       id    = ids[i];
+        PENDING_CUE *event = fdFindPsynergyCue(
             PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), effectState->fieldPsynergy, id);
 
-        if (event != 0)
+        if (event != NULL)
             fdRunPsynergyScript(
                 event, effectState->casterId, effectState->targetId);
     }

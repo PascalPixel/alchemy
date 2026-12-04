@@ -778,8 +778,8 @@ void scIsletsTradeWithBird(void)
 // not know why, and after the trade it praises its neckerchief.
 void scIsletsTradeWithCow(void)
 {
-    ACTOR       *item, *leader, *given;
-    const Uint8 *asked, *noticed;
+    ACTOR *item, *leader, *given;
+    Sint32 asked, noticed;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1070,7 +1070,7 @@ void scIsletsTradeWithDog(void)
                                       MainRoutineStateWork.leaderActorId);
         if (item != 0)
         {
-            void (*splash)(void);
+            void (*splash)(ACTOR *);
             item->collisionFlags = ACTOR_NOT_TARGETED | ACTOR_SOLID;
             scFieldActorSetPosAndResetMotion(
                 item, toFIXED(104), 0, toFIXED(840));
@@ -1197,7 +1197,7 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     fdPsynergyGreyMindReadPalette();
     fdActorShowEmote(ACTOR_LONESOME_GEORGE, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     george->update = scActorEmitWadingSplashes;
-    fdActorRunScriptAndWait(ACTOR_LONESOME_GEORGE, &script);
+    fdActorRunScriptAndWait(ACTOR_LONESOME_GEORGE, script.words);
     george->update = 0;
     scFieldScriptSetMessageId(MsgAtLongLast);
     // "At long last, I have a friend! Lonesome George I am no more! I'm so..."
@@ -1288,9 +1288,9 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
 // secret spot again; before, without it, he is just very lonely.
 void scIsletsGiveTurtle(void)
 {
-    ACTOR       *leader, *george;
-    const Uint8 *msg;
-    Sint32       answer;
+    ACTOR *leader, *george;
+    Sint32 msg;
+    Sint32 answer;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);

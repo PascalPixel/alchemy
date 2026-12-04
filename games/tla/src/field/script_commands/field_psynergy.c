@@ -370,8 +370,10 @@ void *fdSpriteShareVRAMCacheEntry(void *srcSprite, void *sharedSprite)
     return shared;
 }
 
-#define fdActorSetAnimationSpeedStub                                           \
-    ((void (*)(ACTOR *, Sint32))fdActorSetAnimationSpeedStub)
+#if !FIX_FUNCTION_SIGNATURES
+#    define fdActorSetAnimationSpeedStub                                       \
+        ((void (*)(ACTOR *, Sint32))fdActorSetAnimationSpeedStub)
+#endif
 
 // Creates an actor for a field Psynergy, at the caster's ground height, with
 // sprite priority 0 and animation 1.

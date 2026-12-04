@@ -197,11 +197,15 @@ typedef struct ACTOR
                                         // treasure spot that stands for a map
                                         // metatile), and scene code a resting
                                         // height.
-    struct SPR      *sprite;            // Its sprite for ACTOR_SPRITE_ONE (read
-                                        // as a FIELD_SPR or a struct Sprite),
-                                        // or its list of sprites for
-                                        // ACTOR_SPRITE_GROUP, which code that
-                                        // reads it converts.
+#ifdef MODERN
+    void *sprite;                       // Its sprite for ACTOR_SPRITE_ONE (read
+#else
+    struct SPR *sprite; // Its sprite for ACTOR_SPRITE_ONE (read
+#endif
+                  // as a FIELD_SPR or a struct Sprite),
+                  // or its list of sprites for
+                  // ACTOR_SPRITE_GROUP, which code that
+                  // reads it converts.
     Uint8            spriteStorageKind; // ACTOR_SPRITE_ONE or
                                         // ACTOR_SPRITE_GROUP in the low four
                                         // bits, which is all the field and the
@@ -619,12 +623,12 @@ STATIC_ASSERT(offsetof(ACTOR, collisionFlags) == 89);
 void fdActorMoveHalfwayTowardTarget(ACTOR *actor);
 void fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor);
 
-void fdActorStartIdleStub(ACTOR *);
+void fdActorStartIdleStub(void *);
 void fdActorSetMoveTargetStub(ACTOR *, Sint32, Sint32, Sint32);
 // Waits up to 600 ticks for an actor to reach its movement target.
 void fdActorWaitForMoveStub(ACTOR *);
 // Switches every sprite of an actor, one or a group of four, to an animation.
-void fdActorSelectAnimationStub(ACTOR *, Sint32);
+void fdActorSelectAnimationStub(void *, Sint32);
 void fdActorWaitForScriptEndStub(ACTOR *);
 void scActorWaitUntilLanded(ACTOR *actor);
 void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,

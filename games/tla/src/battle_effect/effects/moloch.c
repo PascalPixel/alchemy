@@ -106,7 +106,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                 EFFECT_FREE_PARTICLES(i, state->particles, 64);
 
                 // The snowflakes start along the top, each after its own delay.
-                flakes = MapGridMetatileBuffer;
+                flakes = (PARTICLE *)MapGridMetatileBuffer;
                 for (i = 0; i != MOLOCH_SNOWFLAKES; i++)
                 {
                     flake = &flakes[i];
@@ -144,7 +144,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
 
             if (tick <= 271)
             {
-                flakes = MapGridMetatileBuffer;
+                flakes = (PARTICLE *)MapGridMetatileBuffer;
                 for (i = 0; i != MOLOCH_SNOWFLAKES; i++)
                 {
                     flake = &flakes[i];
@@ -647,7 +647,11 @@ void btIrisDrawPillar(Sint32 halfWidth, Sint32 x, Sint32 height)
 
     slInitMatrix();
     SET_POSITION(&pos, toFIXED(x) - toFIXED(63), toFIXED(63 - height), 0);
-    slMatrixTranslateVector(&pos);
+#if FIX_POINTER_OUTSIDE_OBJECT
+    slMatrixTranslateVector(pos.coordinates);
+#else
+    slMatrixTranslateVector(&pos.x);
+#endif
 
     model->kind     = MODEL_TEXTURED_MAX;
     model->texture  = &texture;

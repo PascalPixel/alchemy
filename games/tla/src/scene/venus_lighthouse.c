@@ -247,7 +247,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x  = velocityX;
     effect->velocity.y  = velocityY;
     effect->velocity.z  = velocityZ;
-    scSetActorSpritePriority(effect, leader->sprite->priority);
+    scSetActorSpritePriority(effect, ((FIELD_SPR *)leader->sprite)->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;

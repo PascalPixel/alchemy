@@ -9,7 +9,7 @@ struct MENU_CURSOR;
 
 // Moves a menu cursor a tick along its straight line toward its target
 // (mnCursorAdvance).
-void mnCursorAdvanceStub(struct MENU_CURSOR *cursor);
+void mnCursorAdvanceStub(void *cursor);
 
 // Moves a menu cursor a quarter of the way to its target, at least a pixel
 // (mnCursorMoveTowardTarget).

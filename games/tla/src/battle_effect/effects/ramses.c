@@ -61,7 +61,7 @@ void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(RAMSES_FIRST_ROCK_SPRITE, SPRITE_RAMSES, 2);
     for (i = 0; i != RAMSES_ROCKS; i++)
     {
-        SPR *sprite = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
+        SPR *sprite = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
 
         state->sprites[RAMSES_FIRST_ROCK_SPRITE + i] = sprite;
         if (sprite != 0)

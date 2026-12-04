@@ -51,10 +51,11 @@ void mnInitState(Sint32 unused)
 // Creates *handle's window if absent and returns 1. Otherwise returns 0,
 // redrawing its saved rectangle unless flags has WINDOW_KEEP_EXISTING set.
 Sint32 mnWindowUpdateOrCreate(
-    Sint32 *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
+    void *rawHandle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags)
 {
-    WINDOW *window;
-    Sint32  style;
+    WINDOW **handle = rawHandle;
+    WINDOW  *window;
+    Sint32   style;
 
     window = *handle;
     if (window != 0)
@@ -73,8 +74,10 @@ Sint32 mnWindowUpdateOrCreate(
 
 // Closes *handle's window if present, erasing it at once when release is set,
 // then sets the handle to NULL.
-void mnWindowCloseIfOpen(void **handle, Sint32 release)
+void mnWindowCloseIfOpen(void *rawHandle, Sint32 release)
 {
+    void **handle = rawHandle;
+
     if (*handle != NULL)
     {
         mnWindowCloseStub(*handle, release);
@@ -96,17 +99,17 @@ void mnWindowCloseIfOpen(void **handle, Sint32 release)
 #define CLASS_CHANGE_ARROW_TILE     298
 
 // The status panel's messages, as its functions pass them.
-#define MESSAGE_CLASS_NAME          ((Sint32)&MsgClassName)
-#define MESSAGE_EXP_LABEL           ((Sint32)&MsgExpLabel)
-#define MESSAGE_PANEL_STAT_LABEL    ((Sint32)&MsgPanelAttackLabel)
-#define MESSAGE_ABILITY_NAME        ((Sint32)&MsgAbilityName)
-#define MESSAGE_POISON_LABEL        ((Sint32)&MsgPoisonLabel)
-#define MESSAGE_VENOM_LABEL         ((Sint32)&MsgVenomLabel)
-#define MESSAGE_CURSE_LABEL         ((Sint32)&MsgCurseLabel)
-#define MESSAGE_HAUNT_LABEL         ((Sint32)&MsgHauntLabel)
-#define MESSAGE_CANNOT_EQUIP        ((Sint32)&MsgCannotEquip)
-#define MESSAGE_WILL_LEARN          ((Sint32)&MsgWillLearn)
-#define MESSAGE_LEARNED             ((Sint32)&MsgLearned)
+#define MESSAGE_CLASS_NAME          ((Sint32)MsgClassName)
+#define MESSAGE_EXP_LABEL           ((Sint32)MsgExpLabel)
+#define MESSAGE_PANEL_STAT_LABEL    ((Sint32)MsgPanelAttackLabel)
+#define MESSAGE_ABILITY_NAME        ((Sint32)MsgAbilityName)
+#define MESSAGE_POISON_LABEL        ((Sint32)MsgPoisonLabel)
+#define MESSAGE_VENOM_LABEL         ((Sint32)MsgVenomLabel)
+#define MESSAGE_CURSE_LABEL         ((Sint32)MsgCurseLabel)
+#define MESSAGE_HAUNT_LABEL         ((Sint32)MsgHauntLabel)
+#define MESSAGE_CANNOT_EQUIP        ((Sint32)MsgCannotEquip)
+#define MESSAGE_WILL_LEARN          ((Sint32)MsgWillLearn)
+#define MESSAGE_LEARNED             ((Sint32)MsgLearned)
 
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern const Uint8 StatusPanelLvString[];
@@ -160,7 +163,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
             mnWindowClearInteriorTilesStub(state->statusWindow, 0, 0, 88, 32);
         }
         mnTextDrawStringAtOffsetStub(
-            unit->name, (Sint32)window, STATUS_PANEL_NAME_X, 0);
+            unit->name, window, STATUS_PANEL_NAME_X, 0);
         mnStatusScreenListStatuses(ailments, 1, owner);
         ailmentRows = 0;
         if (ailments[CHARACTER_POISON])
@@ -199,8 +202,8 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
         {
             value = unit->level;
             MENU_DRAW_STATUS_LABEL(
-                (Uint8 *)StatusPanelLvString, (Sint32)window, 40, 16);
-            mnTextDrawNumberInWindowStub(value, 4, (Sint32)window, 56, 16);
+                (Uint8 *)StatusPanelLvString, window, 40, 16);
+            mnTextDrawNumberInWindowStub(value, 4, window, 56, 16);
         }
     }
 
@@ -250,7 +253,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
             // The blinking arrow down from the class now to the class the
             // equipment would give.
             mnWindowSetTilemapEntryStub(
-                (Sint32)window, WINDOW_TILE(CLASS_CHANGE_ARROW_TILE), 3, 5, 0);
+                window, WINDOW_TILE(CLASS_CHANGE_ARROW_TILE), 3, 5, 0);
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 48);
             slWordsCopy(unit, backup, sizeof(UNIT));
@@ -260,15 +263,15 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
         experience:
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 32);
-            mnStatusPanelDrawHpPp(unit, (Sint32)window);
+            mnStatusPanelDrawHpPp(unit, window);
             value = unit->experience;
             mnTextDrawMessageAsTilesStub(MESSAGE_EXP_LABEL, window, 0, 64);
-            mnTextDrawNumberInWindowStub(value, 8, (Sint32)window, 24, 72);
+            mnTextDrawNumberInWindowStub(value, 8, window, 24, 72);
             break;
         case STATUS_PANEL_CLASS:
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 32);
-            mnStatusPanelDrawHpPp(unit, (Sint32)window);
+            mnStatusPanelDrawHpPp(unit, window);
             break;
         case STATUS_PANEL_EQUIP:
         case STATUS_PANEL_EQUIP + 1:
@@ -287,7 +290,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
             else
                 gmInventoryEquipStub(owner, slot);
             gmUnitCalculateStub(owner);
-            mnTextDrawStatComparison(unit, backup, (Sint32)window);
+            mnTextDrawStatComparison(unit, backup, window);
             slWordsCopy(unit, backup, sizeof(UNIT));
             slHeapRelease(backup);
             break;
@@ -332,16 +335,16 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 
             mnTextDrawMessageAsTilesStub(labels, window, 0, 40);     // Attack
             value = unit->attack;
-            mnTextDrawNumberInWindowStub(value, 3, (Sint32)window, 64, 40);
+            mnTextDrawNumberInWindowStub(value, 3, window, 64, 40);
             mnTextDrawMessageAsTilesStub(labels + 1, window, 0, 48); // Defense
             value = unit->defense;
-            mnTextDrawNumberInWindowStub(value, 3, (Sint32)window, 64, 48);
+            mnTextDrawNumberInWindowStub(value, 3, window, 64, 48);
             mnTextDrawMessageAsTilesStub(labels + 4, window, 0, 56); // Agility
             value = unit->agility;
-            mnTextDrawNumberInWindowStub(value, 3, (Sint32)window, 64, 56);
+            mnTextDrawNumberInWindowStub(value, 3, window, 64, 56);
             mnTextDrawMessageAsTilesStub(labels + 3, window, 0, 64); // Luck
             value = unit->luck;
-            mnTextDrawNumberInWindowStub(value, 3, (Sint32)window, 64, 64);
+            mnTextDrawNumberInWindowStub(value, 3, window, 64, 64);
             break;
         }
     }
@@ -378,10 +381,10 @@ static inline Sint32 mnCountDigits(Sint32 number)
 // Japanese pads them with spaces, its font's space as wide as a digit; the
 // Latin font's space is narrower, so each figure gets a field as wide as its
 // digits instead.
-void mnTextDrawNumberRightAligned(Sint32 number,
-                                  Sint32 window,
-                                  Sint32 x,
-                                  Sint32 y)
+void mnTextDrawNumberRightAligned(Sint32  number,
+                                  WINDOW *window,
+                                  Sint32  x,
+                                  Sint32  y)
 {
     Sint32 width  = mnCountDigits(number);
 
@@ -396,7 +399,7 @@ void mnTextDrawNumberRightAligned(Sint32 number,
 // Draws a party member's HP and PP into window as two rows, "HP
 // current/maximum" at pixel row 40 and "PP current/maximum" at row 48. The
 // current HP is yellow below a quarter of the maximum, and red at 0.
-void mnStatusPanelDrawHpPp(UNIT *unit, Sint32 window)
+void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
 {
     Sint16 value; // each figure in turn
 
@@ -464,10 +467,9 @@ mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 // or down arrow: the equipment preview.
 void mnTextDrawStatComparison(const UNIT *after,
                               const UNIT *before,
-                              Sint32      window)
+                              WINDOW     *window)
 {
-    mnTextDrawMessageAsTilesStub(
-        (Sint32)MsgPanelAttackLabel, (WINDOW *)window, 0, 32);
+    mnTextDrawMessageAsTilesStub((Sint32)MsgPanelAttackLabel, window, 0, 32);
     mnTextDrawNumberAtOffsetStub(before->attack, 3, window, 16, 40);
     if (after->attack != before->attack)
     {
@@ -547,7 +549,7 @@ void mnIconShow(WINDOW_SPR *icon)
 
 // Loads the graphics of party member unit into menu entry slot 0. The calling
 // menu argument is not used.
-void mnReloadMemberPortrait(Sint32 menu, Sint32 unit)
+void mnReloadMemberPortrait(void *menu, Sint32 unit)
 {
     mnPortraitReloadStub(0, unit, 0);
 }
@@ -563,10 +565,9 @@ WINDOW *mnCursorCreate(void *state)
     Sint32           slot;
 
     menu->mainWindow = NULL;
-    mnWindowUpdateOrCreate(
-        (Sint32 *)&menu->mainWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
+    mnWindowUpdateOrCreate(&menu->mainWindow, 0, 0, 13, 5, WINDOW_FLAG_INSTANT);
     window = menu->mainWindow;
-    mnWindowDrawDividerLineStub((Sint32)window, 0, 3, 12, 3);
+    mnWindowDrawDividerLineStub(window, 0, 3, 12, 3);
     icon               = (WINDOW_SPR *)mnIconCreateHandCursor(window, -8, 11);
     icon->motion       = ICON_HIDDEN;
     menu->sideIndex[0] = -1;
@@ -863,12 +864,12 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
     mnWindowSpriteRedrawSavedRectStub((WINDOW *)window);
     mnWindowSpriteClearListStub(window);
 #if LANGUAGE == LANGUAGE_JAPANESE
-    mnTextDrawMessageStub(msg, (Sint32)window, 0, 0);
+    mnTextDrawMessageStub(msg, window, 0, 0);
 #else
     if (y == -1)
         mnTextDrawMessageAsTilesStub(msg, window, 0, 0);
     else
-        mnTextDrawMessageStub(msg, (Sint32)window, 0, 0);
+        mnTextDrawMessageStub(msg, window, 0, 0);
 #endif
     if (x != -1)
     {
@@ -1142,11 +1143,11 @@ void mnPaletteLightenHighlight(Sint32 paletteNumber)
 // Draws a paged list's page numbers on the top border of window, ending at tile
 // rightEdge: one digit per page between the page arrows, selectedPage in the
 // highlight palette and the others in the window's.
-void mnPagedListDrawPageNumbers(Sint32 window,
-                                Sint32 itemCount,
-                                Sint32 pageSize,
-                                Sint32 selectedPage,
-                                Sint32 rightEdge)
+void mnPagedListDrawPageNumbers(WINDOW *window,
+                                Sint32  itemCount,
+                                Sint32  pageSize,
+                                Sint32  selectedPage,
+                                Sint32  rightEdge)
 {
     Sint32 pageCount;
     Sint32 page;
@@ -1263,7 +1264,7 @@ void mnPaletteLoadIconsIntoHighlight(void)
 // entries first to first + pageSize - 1, stopping early at an empty icon slot
 // or the state's itemCount. Hides all the others.
 void mnSetPageIcons(
-    Sint32 pageSize, Sint32 first, Sint32 window, Sint32 x, Sint32 y)
+    Sint32 pageSize, Sint32 first, WINDOW *window, Sint32 x, Sint32 y)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     WINDOW_SPR      *icon;
@@ -1288,7 +1289,7 @@ void mnSetPageIcons(
 
 // Writes the party's coins and the "Coins" label into window: the info window
 // of the Item and Psynergy screens' party member choice.
-void mnDrawCoins(Sint32 window)
+void mnDrawCoins(WINDOW *window)
 {
     mnTextDrawNumberAtOffsetStub(MainRoutineStateWork.coins, 7, window, 8, 0);
     mnTextDrawMessageAsTilesStub(MsgCoinsLabel, window, 64, 0);
@@ -1349,7 +1350,7 @@ void mnWatchStart(void)
     {
         slSoundPlayStub(SE_MENU_CANCEL);
         slGameFlagSet(FLAG_MENU_START_PRESSED);
-        slCloseEvent((Uint32)((Sint32)mnWatchStart));
+        slCloseEvent(mnWatchStart);
     }
     // DEAD: walks the free window sprites to the end of their list and keeps
     // nothing; the ROM keeps the loop.
@@ -1364,7 +1365,7 @@ void mnWatchStart(void)
 void mnStartWatchingStart(void)
 {
     slGameFlagClear(FLAG_MENU_START_PRESSED);
-    slSetEvent((Sint32)mnWatchStart, EVENT_PASS_TICK);
+    slSetEvent(mnWatchStart, EVENT_PASS_TICK);
 }
 
 // Stops watching for Start, if Start has not removed the watch already.
@@ -1372,7 +1373,7 @@ void mnStopWatchingStart(void)
 {
     if (slGameFlagGet(FLAG_MENU_START_PRESSED) == 0)
     {
-        slCloseEvent((Uint32)((Sint32)mnWatchStart));
+        slCloseEvent(mnWatchStart);
     }
 }
 

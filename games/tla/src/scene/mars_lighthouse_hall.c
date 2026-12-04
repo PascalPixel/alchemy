@@ -715,10 +715,10 @@ Sint32        scInit(void)
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptSetFlag(FLAG_IN_MARS_LIGHTHOUSE);
-    scPaletteSetColorsFade((Sint32)TeleportCirclePaletteSlots,
-                           (Sint32)TeleportCircleColors,
-                           (Sint32)TeleportCircleShimmerColors,
-                           (Sint32)TeleportCircleShimmerSlots);
+    scPaletteSetColorsFade(TeleportCirclePaletteSlots,
+                           TeleportCircleColors,
+                           TeleportCircleShimmerColors,
+                           TeleportCircleShimmerSlots);
     if (scene != SCENE_MARS_LIGHTHOUSE_BEACON_LEDGE
         && scene == SCENE_MARS_LIGHTHOUSE_HALL)
     {
@@ -926,7 +926,7 @@ Sint32 scPrepareMap(void)
     {
         fdMapCopyPalette(MainRoutineStateWork.mapId
                              + MARS_LIGHTHOUSE_THAWED_MAPS,
-                         (Sint32)BG_PLTT);
+                         (void *)BG_PLTT);
     }
     return 0;
 }

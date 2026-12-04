@@ -895,8 +895,8 @@ void scAquaRockInsideOpenDoorToTablet(Sint32 exit)
 // "You placed the Aquarius Stone."
 void scAquaRockInsideCheckColumn(void)
 {
-    Sint32       seen;
-    const Uint8 *msg;
+    Sint32 seen;
+    Sint32 msg;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1471,8 +1471,8 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
     ACTOR       *spark;
     ACTOR       *swirl;
     Sint32       i;
-    Uint16       noMotion;
-    const Uint8 *script;
+    Uint16        noMotion;
+    const Uint32 *script;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
     UNUSED Sint32 unused[3];
@@ -1619,13 +1619,13 @@ void scAquaRockInsideReadParchTablet(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     // "Felix checked the tablet. It looks like there are strange characters..."
-    mnMessageShowCentered((Sint32)&MsgCheckedTheTabletIt, 1);
+    mnMessageShowCentered((Sint32)MsgCheckedTheTabletIt, 1);
     if (fdScriptGetFlag(FLAG_PIERS_LEARNED_PARCH))
     {
         fdScriptEnd();
         return;
     }
-    scFieldScriptSetMessageId((Sint32)&MsgCheckedTheTabletIt);
+    scFieldScriptSetMessageId((Sint32)MsgCheckedTheTabletIt);
     FieldStateWork->msg = (FieldStateWork->msg + 1);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
     scFieldScriptWait(1);
@@ -1655,7 +1655,7 @@ void scAquaRockInsideReadParchTablet(void)
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
     scFieldScriptWait(20);
     // "{actor_name:8} tried to touch the stone slate."
-    mnMessageShowCentered(((Sint32)&MsgCheckedTheTabletIt + 2), 1);
+    mnMessageShowCentered(((Sint32)MsgCheckedTheTabletIt + 2), 1);
     scAquaRockInsidePiersLearnsParch(ACTOR_PARCH_TABLET, ACTOR_PIERS);
     fdPartyLearnAbility(PIERS, ABILITY_PARCH);
     fdScriptSetFlag(FLAG_PIERS_LEARNED_PARCH);
@@ -1671,7 +1671,7 @@ void scAquaRockInsideReadParchTablet(void)
     scAquaRockInsideWaterSinks();
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     scFieldScriptWait(30);
-    scFieldScriptSetMessageId((Sint32)&MsgWhatWentWrong);
+    scFieldScriptSetMessageId((Sint32)MsgWhatWentWrong);
     fdActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     fdActorFaceEachOther(MainRoutineStateWork.leaderActorId, ACTOR_PIERS, 0);
     scFieldScriptWait(10);

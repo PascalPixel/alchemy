@@ -437,7 +437,7 @@ Sint32 scPrepareMap(void)
     if (fdScriptGetFlag(FLAG_MARS_LIGHTHOUSE_THAWED))
         fdMapCopyPalette(MainRoutineStateWork.mapId
                              + MARS_LIGHTHOUSE_THAWED_MAPS,
-                         (Sint32)BG_PLTT);
+                         (void *)BG_PLTT);
     if (MainRoutineStateWork.entrance
         == MARS_LIGHTHOUSE_STAR_ROOM_AFTER_FLAME_DRAGONS_BATTLE)
         fdScriptSetFlag(FLAG_FLAME_DRAGONS_BEATEN);
@@ -489,7 +489,6 @@ void scMarsLighthouseStarRoomWakeFlameDragons(void)
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 0);
 }
 
-extern Uint8  MsgMarsLighthouseStarRoomWhyWhyAmILying[];
 extern Sint32 MarsLighthouseStarRoomLightRiseScript[];
 extern Sint32 MarsLighthouseStarRoomLightSinkScript[];
 extern Sint32 MarsLighthouseStarRoomAgatioDragonShrinkScript[];
@@ -553,13 +552,13 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     fdActorSetScript(ACTOR_AGATIO_LIGHT,
                      (Sint32)&MarsLighthouseStarRoomLightRiseScript);
     fdActorRunScriptAndWait(ACTOR_KARST_LIGHT,
-                            (Sint32)&MarsLighthouseStarRoomLightRiseScript);
+                            MarsLighthouseStarRoomLightRiseScript);
     scMarsLighthouseStarRoomLayDownAdept(ACTOR_AGATIO);
     scMarsLighthouseStarRoomLayDownAdept(ACTOR_KARST);
     fdActorSetScript(ACTOR_AGATIO_LIGHT,
                      (Sint32)&MarsLighthouseStarRoomLightSinkScript);
     fdActorRunScriptAndWait(ACTOR_KARST_LIGHT,
-                            (Sint32)&MarsLighthouseStarRoomLightSinkScript);
+                            MarsLighthouseStarRoomLightSinkScript);
     scFieldScriptWait(10);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_AGATIO), SPRITE_COLOR_NORMAL);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST), SPRITE_COLOR_NORMAL);
@@ -567,7 +566,7 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 2);
     fdActorSetAnimation(ACTOR_AGATIO, 5);
     scFieldScriptWait(20);
-    scFieldScriptSetMessageId((Sint32)&MsgMarsLighthouseStarRoomWhyWhyAmILying);
+    scFieldScriptSetMessageId((Sint32)MsgMarsLighthouseStarRoomWhyWhyAmILying);
     // "Why... Why am I lying here?"
     scFieldScriptShowMessageThenWait(ACTOR_AGATIO, 0, 80);
     fdActorRunRepeatedMotion(ACTOR_AGATIO, 1);
@@ -1030,14 +1029,14 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
             actor->speedLimit   = toFIXED(2);
             actor->acceleration = toFIXED(1);
             scFieldActorSetMoveTarget(actor, 672, 0, 160);
-            scFieldActorWaitForMove((Sint32)*slot);
+            scFieldActorWaitForMove(*slot);
             fdScriptPlaySound(SE_CLICK);
             actor               = *slot;
             actor->acceleration = toFIXED(1) / 2;
             actor->velocityY    = toFIXED(4);
             actor->speedLimit   = toFIXED(1);
             scFieldActorSetMoveTarget(actor, 664, 0, 158);
-            scFieldActorWaitForMove((Sint32)*slot);
+            scFieldActorWaitForMove(*slot);
         }
         scFieldScriptWait(20);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
@@ -1134,14 +1133,14 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         placedStar->speedLimit   = toFIXED(2);
         placedStar->acceleration = toFIXED(1);
         scFieldActorSetMoveTarget(placedStar, 672, 0, 160);
-        scFieldActorWaitForMove((Sint32)*placedStarSlot);
+        scFieldActorWaitForMove(*placedStarSlot);
         fdScriptPlaySound(SE_CLICK);
         placedStar               = *placedStarSlot;
         placedStar->acceleration = toFIXED(1) / 2;
         placedStar->velocityY    = toFIXED(4);
         placedStar->speedLimit   = toFIXED(1);
         scFieldActorSetMoveTarget(placedStar, 664, 0, 158);
-        scFieldActorWaitForMove((Sint32)*placedStarSlot);
+        scFieldActorWaitForMove(*placedStarSlot);
     }
     scFieldScriptWait(20);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);

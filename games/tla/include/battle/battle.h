@@ -128,7 +128,7 @@ void   btHighlightSetModes(Uint16 *actors, Sint32 mode);
 void   btPlaybackStart(Sint32 sound);
 // Writes size BGR555 colours of source to destination scaled by value / 256, at
 // most 1.0: a palette dimmed toward black.
-void   btColorBufferScale(Uint16 *src, Uint32 dest, Sint32 value, Sint32 size);
+void   btColorBufferScale(Uint16 *src, void *dest, Sint32 value, Sint32 size);
 // Brings the party's recovering Djinn one turn nearer, setting each that is
 // ready, and returns 1 when any was set.
 Sint32 btDjinnRecoveryCountDown(void);
@@ -469,7 +469,7 @@ void fdPaletteFadeUpdate(void);
 // read them.
 struct ACTION_DESCRIPTOR *fdFindActorPlacement(Sint32 id);
 Sint32                    fdSelectPsynergyTarget(Sint32 kind);
-struct CUE *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector);
+void       *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector);
 Sint32      fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId);
 Sint32      fdEncounterResolveWorldMapZoneAndBackdrop(void *pos);
 
@@ -494,12 +494,12 @@ void   fdActorSetPosAndResetMotionStub(struct ACTOR *actor,
                                        Sint32        y,
                                        Sint32        z);
 // Sets the timer step of every sprite of an actor (16 is normal speed).
-void   fdActorSetAnimationSpeedStub(struct ACTOR *actor, Sint32 value);
+void   fdActorSetAnimationSpeedStub(void *actor, Sint32 value);
 void   fdActorReleaseStub(struct ACTOR *actor);
-void   fdRenderApplyProjectedPlacementStub(SPR    *sprite,
-                                           Sint32 *pos,
-                                           Sint32 *scale,
-                                           Sint32  mode);
+void   fdRenderApplyProjectedPlacementStub(void  *sprite,
+                                           void  *pos,
+                                           void  *scale,
+                                           Sint32 mode);
 Sint32 fdSpriteDissolveRunStub(void *object);
 void   fdSpriteDissolveRunManyStub(void **sprites, Sint32 count);
 void   fdSpriteDissolveStepStub(void *record, Sint32 step);

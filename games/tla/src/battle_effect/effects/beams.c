@@ -611,7 +611,7 @@ void btEffectStartActorMotion(Sint32 id,
             object->velocityY = velocityY;
         fdActorStartIdleStub(object);
         fdActorSetMoveTargetStub(
-            object, slot->anchorX * percent / 100, 0, slot->anchorZ);
+            (ACTOR *)object, slot->anchorX * percent / 100, 0, slot->anchorZ);
     }
     object->verticalMotionStrength = toFIXED(3) / 5;
     object->verticalMotionPhase    = 0;

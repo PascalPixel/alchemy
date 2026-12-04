@@ -44,7 +44,6 @@ void          scAlhafranCaveSetUpCave(void);
 void          scAlhafranCaveSetUpJail(void);
 extern Sint16 AlhafranCavePuddles[];
 extern Uint16 AlhafranCavePoundStakes[];
-extern Uint8  MsgYouHereTo[];
 
 // Declared as this file calls them, with no arguments and no result, though
 // their definitions take the actor (and fdActorTakeLeaderLayer returns an
@@ -313,7 +312,7 @@ void scAlhafranCaveCheckUpperLevel(void)
 }
 
 // The jail's event: draws the crate's top where the crate stands.
-Sint32 scAlhafranCaveDrawCrateSprite(void)
+UNREAD_RESULT scAlhafranCaveDrawCrateSprite(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_CRATE);
 
@@ -321,7 +320,7 @@ Sint32 scAlhafranCaveDrawCrateSprite(void)
                                  actor->x.fixed,
                                  actor->y.fixed + toFIXED(28),
                                  actor->z.fixed);
-    return 0;
+    RETURN_UNREAD(0);
 }
 
 // Sets up the cave or the jail.

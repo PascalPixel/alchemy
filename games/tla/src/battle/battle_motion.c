@@ -3,13 +3,6 @@
 
 #include "battle_internal.h"
 
-#define fdActorStartIdleStub ((void (*)(MOTION_OBJECT *))fdActorStartIdleStub)
-#define fdActorSetMoveTargetStub                                               \
-    ((void (*)(                                                                \
-        MOTION_OBJECT *, Sint32, Sint32, Sint32))fdActorSetMoveTargetStub)
-#define fdActorSelectAnimationStub                                             \
-    ((void (*)(MOTION_OBJECT *, Sint32))fdActorSelectAnimationStub)
-
 // Sends unitId back to its spot, landing exactly there (snapToTarget), and
 // turns it to face the centre at once.
 void btMotionReturnToSpot(Sint32 unitId)
@@ -27,7 +20,7 @@ void btMotionReturnToSpot(Sint32 unitId)
     object->autoFaceMotion         = 0;
     object->snapToTarget           = 1;
     fdActorStartIdleStub(object);
-    fdActorSetMoveTargetStub(object, slot->anchorX, 0, slot->anchorZ);
+    fdActorSetMoveTargetStub((ACTOR *)object, slot->anchorX, 0, slot->anchorZ);
     // As btObjectMake turns a new actor.
     object->angle =
         (Sint16)(slAtan(slot->anchorZ / 8, slot->anchorX) - DEGtoANG(180));
@@ -49,7 +42,8 @@ void btMotionSetupEscapeObject(Sint32 unitId)
     object->verticalMotionPhase    = 0;
     object->autoFaceMotion         = 0;
     fdActorStartIdleStub(object);
-    fdActorSetMoveTargetStub(object, slot->anchorX * 3, 0, slot->anchorZ);
+    fdActorSetMoveTargetStub(
+        (ACTOR *)object, slot->anchorX * 3, 0, slot->anchorZ);
     fdActorSelectAnimationStub(object, POSE_STANDING);
 }
 
@@ -85,7 +79,7 @@ void btMotionReturnObjectToSpot(BATTLE_OBJECT *slot)
     object->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
     object->verticalMotionPhase    = 0;
     object->autoFaceMotion         = 0;
-    fdActorSetMoveTargetStub(object, slot->anchorX, 0, slot->anchorZ);
+    fdActorSetMoveTargetStub((ACTOR *)object, slot->anchorX, 0, slot->anchorZ);
 }
 
 // Sends unitId hopping out to one and a half times its spot's distance from the
@@ -104,7 +98,8 @@ void btMotionHopBack(Sint32 unitId)
     object->verticalMotionPhase    = 0;
     object->autoFaceMotion         = 0;
     fdActorStartIdleStub(object);
-    fdActorSetMoveTargetStub(object, slot->anchorX * 3 / 2, 0, slot->anchorZ);
+    fdActorSetMoveTargetStub(
+        (ACTOR *)object, slot->anchorX * 3 / 2, 0, slot->anchorZ);
 }
 
 // Unused: sends unitId leaping back to 1.3 times its spot's distance from the
@@ -129,7 +124,7 @@ void btMotionLeapBack(Sint32 unitId)
 
         mul           = slMulFX;
         fdActorSetMoveTargetStub(
-            object, mul(anchor, toFIXED(13) / 10), 0, slot->anchorZ);
+            (ACTOR *)object, mul(anchor, toFIXED(13) / 10), 0, slot->anchorZ);
     }
     fdActorSelectAnimationStub(object, POSE_DAMAGE);
 }
@@ -160,7 +155,7 @@ void btMotionApplyKnockback(Sint32 id, Sint32 variant)
         fdActorStartIdleStub(object);
         scale = slot->anchorX;
         x     = (scale * BattleKnockbackDistancePercent[variant]) / 100;
-        fdActorSetMoveTargetStub(object, x, 0, slot->anchorZ);
+        fdActorSetMoveTargetStub((ACTOR *)object, x, 0, slot->anchorZ);
     }
     object->verticalMotionStrength = toFIXED(3) / 5;
     object->verticalMotionPhase    = 0;
@@ -212,7 +207,7 @@ void btMotionApproachTarget(Sint32 actorId,
     object->autoFaceMotion         = 1;
     fdActorStartIdleStub(object);
     if (distance != 0)
-        fdActorSetMoveTargetStub(object, x, 0, z);
+        fdActorSetMoveTargetStub((ACTOR *)object, x, 0, z);
     fdActorSelectAnimationStub(object, POSE_LEAP);
 }
 
@@ -225,10 +220,6 @@ void btMotionRestartLeap(Sint32 id)
     fdActorStartIdleStub(object);
     fdActorSelectAnimationStub(object, POSE_LEAP);
 }
-
-#undef fdActorStartIdleStub
-#undef fdActorSetMoveTargetStub
-#undef fdActorSelectAnimationStub
 
 // Does nothing; btMotionApplyPairMidpoint, its only caller, passes it a
 // position and a distance.

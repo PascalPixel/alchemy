@@ -118,8 +118,16 @@ SECTIONS
 {
     ewram (NOLOAD) :
     {
-        "*/games/tbs/src/system/ewram.o"(.sym_ewram)
+        "*/games/tbs/src/system/ewram.o"(.ewram)
     } > EWRAM
+    RareItemStock = MainRoutineStateWork + 320;
+    OverflowItem = MainRoutineStateWork + 572;
+    PlayerActorId = MainRoutineStateWork + 586;
+    BattleArenaSaveStamp = MainRoutineStateWork + 676;
+    CreditsScrollPosition = WaitForFlashWriteWork;
+    CreditsEndOfText = ProgramFlashSectorWork;
+    CreditsLastLinePosition = FlashWork;
+    CreditsScrollObjects = FlashNumRemainingBytes;
     .rom_start :
     {
         "*/games/tbs/src/system/rom_start.o"(.text)
@@ -145,8 +153,10 @@ SECTIONS
     } > IWRAM AT>ROM
     iwram (NOLOAD) :
     {
-        "*/games/tbs/src/system/iwram.o"(.sym_iwram)
+        "*/games/tbs/src/system/iwram.o"(.iwram)
     } > IWRAM
+    NumberBufferHexEnd = NumberBuffer + 8;
+    NumberBufferDecimalEnd = NumberBuffer + 10;
     .rom_main :
     {
         "*/games/tbs/src/system/decompress_byte_lz.o"(.text)
@@ -348,9 +358,9 @@ SECTIONS
     {
         "*/games/common/sdk/sound/mixer.o"(.text .rodata .data .padding)
     } > IWRAM AT>ROM
-    iwram_high (NOLOAD) :
+    iwram_high 0x3007800 (NOLOAD) :
     {
-        "*/games/tbs/src/system/iwram_high.o"(.sym_iwram_high)
+        "*/games/tbs/src/system/iwram_high.o"(.iwram_high)
     } > IWRAM
     .rom_tail :
     {
@@ -669,6 +679,7 @@ ASSERT(OverlayArea == 0x02008000, "OverlayArea is not at 0x02008000 (OVERLAY_BAS
 ASSERT(ADDR(ewram) + SIZEOF(ewram) <= 0x02040000, "EWRAM sections exceed 256 KB")
 ASSERT((LOADADDR(.iwram_resident) & 3) == 0 && (SIZEOF(.iwram_resident) & 3) == 0, ".iwram_resident is not word-aligned")
 ASSERT(ADDR(iwram) + SIZEOF(iwram) <= ADDR(.iwram_mixer), "IWRAM resident code and variables overlap .iwram_mixer")
+ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= ADDR(iwram_high), ".iwram_mixer overlaps iwram_high")
 ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= 0x03007f00, ".iwram_mixer reaches the GBA stack area")
 ASSERT(IrqVector == 0x03007ffc, "IrqVector is not at the GBA BIOS IRQ vector 0x03007ffc")
 ASSERT(ADDR(.rom_tail) + SIZEOF(.rom_tail) <= (ROM_SHIFT ? 0x0a000000 : 0x08800000), "ROM image exceeds Game Pak size")

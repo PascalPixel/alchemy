@@ -266,7 +266,7 @@ typedef enum HEAP_SLOT
 } HEAP_SLOT;
 
 #ifdef MODERN
-extern Uint8 HeapSlotsWork[];
+extern HEAP_SLOTS HeapSlotsWork;
 #endif
 
 #define RamHeapSlots FIXED_ADDRESS((HEAP_SLOTS *), 0x03000000, HeapSlotsWork)

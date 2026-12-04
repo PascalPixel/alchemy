@@ -115,8 +115,33 @@ SECTIONS
 {
     ewram (NOLOAD) :
     {
-        "*/games/tla/src/system/ewram.o"(.sym_ewram)
+        "*/games/tla/src/system/ewram.o"(.ewram)
     } > EWRAM
+    PartyDjinnRecovery = MainRoutineStateWork + 12;
+    MapScreenChoice = MainRoutineStateWork + 704;
+    LinkPeerSignatures = SerialPeerPayloads + 4;
+    CreditsGreyColors = WaitForFlashWriteWork;
+    HauresMoundCorners = MapGridMetatileBuffer + 0x4f0;
+    IrisTileBuffer = MapGridMetatileBuffer + 0x578;
+    HauresMoundStrip = MapGridMetatileBuffer + 0xae8;
+    HauresMoundStripEnd = MapGridMetatileBuffer + 0xbe0;
+    HauresMoundShades = MapGridMetatileBuffer + 0xfa0;
+    SeracMeshEnd = MapGridMetatileBuffer + 0x2540;
+    EffectScratch = MapGridMetatileBuffer + 0x4000;
+    FloraPetalTiles = MapGridMetatileBuffer + 0x4002;
+    FloraSpritePalettes = MapGridMetatileBuffer + 0x4260;
+    MapScreenCursorMarker = WorldMapStateWork + 1568;
+    MapScreenCursor = WorldMapStateWork + 1580;
+    MapScreenScrollX = WorldMapStateWork + 1584;
+    MapScreenScrollY = WorldMapStateWork + 1588;
+    MapScreenZoomed = WorldMapStateWork + 1600;
+    MapScreenFirstListOnly = WorldMapStateWork + 1602;
+    MapScreenGlideTargetX = WorldMapStateWork + 1604;
+    MapScreenGlideTargetY = WorldMapStateWork + 1608;
+    MapScreenNameRedrawDelay = MapScreenNameRedrawPending + 2;
+    MapSceneEditsOffset = MapScene + 2;
+    MapSceneBoundsOffset = MapScene + 4;
+    MapScenePoints = MapScene + 8;
     .rom_start :
     {
         "*/games/tla/src/system/rom_start.o"(.text)
@@ -127,7 +152,7 @@ SECTIONS
     } > ROM
     iwram_slots 0x3000000 (NOLOAD) :
     {
-        "*/games/tla/src/system/iwram.o"(.sym_iwram_slots)
+        "*/games/tla/src/system/iwram.o"(.iwram_slots)
     } > IWRAM
     .iwram_resident 0x3000100 :
     {
@@ -147,8 +172,10 @@ SECTIONS
     } > IWRAM AT>ROM
     iwram (NOLOAD) :
     {
-        "*/games/tla/src/system/iwram.o"(.sym_iwram)
+        "*/games/tla/src/system/iwram.o"(.iwram)
     } > IWRAM
+    NumberTextHexEnd = NumberTextBuffer + 8;
+    NumberTextDecimalEnd = NumberTextBuffer + 10;
     .rom_main :
     {
         "*/games/tla/src/system/decompress_byte_lz.o"(.text)
@@ -397,9 +424,9 @@ SECTIONS
     {
         "*/games/common/sdk/sound/mixer.o"(.text .rodata .data .padding)
     } > IWRAM AT>ROM
-    iwram_high (NOLOAD) :
+    iwram_high 0x3006fc0 (NOLOAD) :
     {
-        "*/games/tla/src/system/iwram_high.o"(.sym_iwram_high)
+        "*/games/tla/src/system/iwram_high.o"(.iwram_high)
     } > IWRAM
     .rom_tail :
     {
@@ -899,6 +926,7 @@ ASSERT(ADDR(ewram) + SIZEOF(ewram) <= 0x02040000, "EWRAM sections exceed 256 KB"
 ASSERT((LOADADDR(.iwram_resident) & 3) == 0 && (SIZEOF(.iwram_resident) & 3) == 0, ".iwram_resident is not word-aligned")
 ASSERT(ADDR(iwram_slots) + SIZEOF(iwram_slots) <= ADDR(.iwram_resident), "iwram_slots overlaps .iwram_resident")
 ASSERT(ADDR(iwram) + SIZEOF(iwram) <= ADDR(.iwram_mixer), "IWRAM resident code and variables overlap .iwram_mixer")
+ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= ADDR(iwram_high), ".iwram_mixer overlaps iwram_high")
 ASSERT(ADDR(.iwram_mixer) + SIZEOF(.iwram_mixer) <= 0x03007f00, ".iwram_mixer reaches the GBA stack area")
 ASSERT(IrqVector == 0x03007ffc, "IrqVector is not at the GBA BIOS IRQ vector 0x03007ffc")
 ASSERT(ADDR(.rom_tail) + SIZEOF(.rom_tail) <= (ROM_SHIFT ? 0x0a000000 : 0x09000000), "ROM image exceeds Game Pak size")

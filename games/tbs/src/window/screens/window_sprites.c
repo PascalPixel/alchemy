@@ -47,14 +47,13 @@ WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
         words[0] = OBJ_X(x) | y | oamFlags;
         // Attribute 2: the first tile of the slot's VRAM block (32 bytes a
         // tile).
-        words[1] = ((VRAM_CACHE_ENTRY *)RamVramCacheEntries)[slot].offset >> 5;
+        words[1] = VramCacheEntries[slot].offset >> 5;
         __builtin_memcpy(&sprite->sprite.oam, words, sizeof(words));
     }
 #else
     *(Uint32 *)&sprite->sprite.oam = OBJ_X(x) | y | oamFlags;
     // Attribute 2: the first tile of the slot's VRAM block (32 bytes a tile).
-    ((Uint32 *)&sprite->sprite.oam)[1] =
-        ((VRAM_CACHE_ENTRY *)RamVramCacheEntries)[slot].offset >> 5;
+    ((Uint32 *)&sprite->sprite.oam)[1] = VramCacheEntries[slot].offset >> 5;
 #endif
     sprite->depth  = OAM_DEPTH_FRONT;
     sprite->next   = NULL;

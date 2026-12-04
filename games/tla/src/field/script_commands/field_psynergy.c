@@ -370,11 +370,6 @@ void *fdSpriteShareVRAMCacheEntry(void *srcSprite, void *sharedSprite)
     return shared;
 }
 
-#if !FIX_FUNCTION_SIGNATURES
-#    define fdActorSetAnimationSpeedStub                                       \
-        ((void (*)(ACTOR *, Sint32))fdActorSetAnimationSpeedStub)
-#endif
-
 // Creates an actor for a field Psynergy, at the caster's ground height, with
 // sprite priority 0 and animation 1.
 ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
@@ -531,5 +526,4 @@ void fdPsynergyFadeToCastColor(void)
     fdStartColorTransition(8, FieldPsynergyCastColors[tint]);
 }
 
-#undef fdActorSetAnimationSpeedStub
 #undef BG_CHANNELS

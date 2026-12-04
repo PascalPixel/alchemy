@@ -1040,24 +1040,8 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick == 0)
             {
                 spawned = 0;
-                // UB: the lives are cleared through one Sint32 pointer stepped
-                // a whole drop at a time, past the drop's other members.
-#if FIX_POINTER_OUTSIDE_OBJECT
                 for (i = 0; i != GEYSER_DROP_COUNT; i++)
                     PARTICLES[i].variant = -1;
-#else
-                {
-                    Sint32 *life;
-
-                    i    = 0;
-                    life = &PARTICLES->variant;
-                    for (; i != GEYSER_DROP_COUNT; i++)
-                    {
-                        *life  = -1;
-                        life  += sizeof(PARTICLE) / sizeof(*life);
-                    }
-                }
-#endif
             }
 
             // Djinn Storm and Djinn Blast step the palette three times a tick

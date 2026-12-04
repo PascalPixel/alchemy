@@ -121,10 +121,6 @@ extern Uint8 slIWRAMWordsCopy[];
 #define RamIwramHeapEnd                                                        \
     FIXED_ADDRESS((Uint8 *), 0x03006fc0, IwramSoundMixWorkspace)
 
-// The tick counter, as the overlays of Airs Rock, Atteka Inlet and Ancient
-// Lemuria read it.
-#define RamTickCount FIXED_ADDRESS((Uint32 *), 0x0300122c, TickCount)
-
 // The map screen's scroll (x, then y, 16.16 pixels), as fdMapScreenUpdateScroll
 // reads it.
 #define RamWorldMapScroll                                                      \

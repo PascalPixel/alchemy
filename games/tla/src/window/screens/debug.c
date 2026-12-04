@@ -254,14 +254,7 @@ void mnDebugFlagEditorDrawTable(WINDOW *window, Sint32 page)
     Uint8  label[5];
     char   bits[17];
 
-    // UB: called with no argument; the window it redraws is this one, left
-    // where the argument would be. The ROM's code makes the call with no
-    // declaration in scope; the cast to an unprototyped function keeps it so.
-#if FIX_FUNCTION_SIGNATURES
     mnWindowSpritePrepareForRedraw(window);
-#else
-    ((void (*)())mnWindowSpritePrepareForRedraw)();
-#endif
     mnTextDrawStringInWindow(MenuHexDigitsString, window, 48, 0);
 
     flag = page << 8;

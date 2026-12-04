@@ -6,11 +6,6 @@
 // The ticks the first motes and sparkles are spread over as they start.
 #define FIRST_SPAWN_TICKS  16
 
-#if !FIX_FUNCTION_SIGNATURES
-#    define slDecompressByteLZ                                                 \
-        ((void (*)(const void *, void *))slDecompressByteLZ)
-#endif
-
 // Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64
 // floating motes (fdMotesUpdate): loads their tiles and puts each under the
 // leader with staggered timers, drawn semi-transparent.
@@ -65,8 +60,6 @@ void fdMotesStart(void)
     IO_WRITE16(0, &REG_BLDY);
     slSetEvent(fdMotesUpdate, EVENT_PASS_TICK);
 }
-
-#undef slDecompressByteLZ
 
 // Starts fdWeatherUpdateRain's raindrops: allocates and clears
 // HEAP_SLOT_WEATHER, decodes the streak tiles into VRAM, sets each of the 64
@@ -257,11 +250,6 @@ void fdEffectUpdateSparkles(void)
         sparkle++;
     } while (i < WEATHER_PARTICLE_COUNT);
 }
-
-#if !FIX_FUNCTION_SIGNATURES
-#    define slDecompressByteLZ                                                 \
-        ((void (*)(const void *, void *))slDecompressByteLZ)
-#endif
 
 // Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep
 // their own copy (shared/ground_particles_start.c). Starts the sparkles

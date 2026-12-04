@@ -300,13 +300,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
             }
             command = &commandsOut[commandIndex];
             actorId = actors[commandIndex];
-            // UB: gmUnitGet returns a pointer, not the cast's doubleword
-            // result.
-#if FIX_FUNCTION_SIGNATURES
             unit = gmUnitGet(actorId);
-#else
-            unit = (UNIT *)(Sint32)((Sint64 (*)(Sint32))gmUnitGet)(actorId);
-#endif
             {
                 MENU_SPR *iconSprite;
 

@@ -1660,7 +1660,7 @@ void scAirsRockDriftFog(void)
     volatile Uint16 *channel;
 
     REG_BLDALPHA = BLEND_ALPHA(AirsRockFogAlpha, BLEND_WEIGHT_MAX);
-    if ((*RamTickCount & 15) == 0)
+    if ((TickCount & 15) == 0)
     {
         AirsRockFogAlpha += AirsRockFogAlphaStep;
         if (AirsRockFogAlpha == FOG_WEIGHT
@@ -1670,7 +1670,7 @@ void scAirsRockDriftFog(void)
     for (i = 0; i != DISPLAY_HEIGHT; i++)
     {
         *line = FIXEDtoINT(layer->x)
-              + (slSin((i + (Uint8)*RamTickCount + FIXEDtoINT(layer->y)) << 9)
+              + (slSin((i + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9)
                  >> FOG_RIPPLE_SHIFT);
         line++;
     }

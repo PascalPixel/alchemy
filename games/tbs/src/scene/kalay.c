@@ -2412,9 +2412,7 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
     particle->velocityX  = velocityX - velocityX / TUNNEL_PARTICLE_DRAG_X;
     particle->velocityY  = velocityY - velocityY / TUNNEL_PARTICLE_DRAG_Y;
     particle->timer--;
-#if FIX_FUNCTION_SIGNATURES
     return 1;
-#endif
 }
 
 // Where the first statue stands once pushed a metatile east of where it starts,

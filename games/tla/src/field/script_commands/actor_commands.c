@@ -219,13 +219,7 @@ void fdActorShowItemIconById(Sint32 id, Sint32 item)
             icon = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                       sizeof(ICON_TRANSFER));
             DMA_FILL32(0, icon->tiles, ICON_TILE_BYTES);
-#if FIX_FUNCTION_SIGNATURES
             mnIconDrawItemStub(item);
-#else
-            // UB: mnIconDrawItem takes the item alone; the call passes the
-            // tiles too.
-            ((void (*)(Sint32, Uint8 *))mnIconDrawItemStub)(item, icon->tiles);
-#endif
             tile = slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
             slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             actor->retainSpriteCache = kind;

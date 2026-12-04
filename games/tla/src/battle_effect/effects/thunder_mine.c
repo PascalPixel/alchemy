@@ -181,22 +181,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 bolt->variant = slRandom() & 3;
             }
-            // UB: the variants are cleared through one Sint32 pointer stepped a
-            // whole step at a time, past the step's scalar members.
-#if FIX_POINTER_OUTSIDE_OBJECT
             for (i = 0; i != BALL_LIGHTNING_SPARKS_CLEARED; i++)
                 EXTRA_PARTICLES[i].variant = -1;
-#else
-            {
-                Sint32 *variant = &EXTRA_PARTICLES[0].variant;
-
-                for (i = 0; i != BALL_LIGHTNING_SPARKS_CLEARED; i++)
-                {
-                    *variant  = -1;
-                    variant  += sizeof(PARTICLE) / sizeof(Sint32);
-                }
-            }
-#endif
         }
 
         if (tick == flightTicks)

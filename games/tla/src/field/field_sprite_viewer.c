@@ -415,12 +415,7 @@ Sint32 fdSpriteViewerStepSpriteId(Sint32 spriteId, Sint32 delta)
         }
         return spriteId;
     }
-#if FIX_FUNCTION_SIGNATURES
     return spriteId;
-#else
-    // UB: no return statement for a delta of 0; UBFIX returns spriteId
-    // unchanged.
-#endif
 }
 
 // Lays out the sprite viewer's ring around (centerX, centerY), in pixels: one

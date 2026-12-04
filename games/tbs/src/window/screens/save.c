@@ -581,12 +581,8 @@ void mnFileListUpdateGlow(void)
 #    endif
         colour = sine / (toFIXED(1) / 4);
         {
-#    if FIX_UNDEFINED_SHIFT
             // A negative sine must be shifted as unsigned bits.
             Uint32 red = (Uint32)colour << 1;
-#    else
-            Uint32 red = colour << 1;
-#    endif
             Uint32 green  = colour;
 
             red          += FILE_LIST_GLOW_RED;

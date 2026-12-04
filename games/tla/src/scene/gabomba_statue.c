@@ -736,11 +736,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor,
     Uint8 *flags = &actor->motionFlags;
     Uint8  saved;
 
-#if FIX_FUNCTION_SIGNATURES
     slImportLeaderStopMoving();
-#else
-    slImportLeaderStopMoving(actor);
-#endif
     saved = *flags;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
     slSynch(6);

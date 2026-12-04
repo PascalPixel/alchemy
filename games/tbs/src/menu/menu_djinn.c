@@ -602,13 +602,7 @@ MENU_BACKDROP_RESULT mnOpenBackdropScreen(void)
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     BG_PLTT_COLOR(DJINN_DIM_PALETTE, WINDOW_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
-    // UB: returns the result of mnDjinnMenuDrawElementList, which returns none.
-    // The sole caller ignores it.
-#if FIX_FUNCTION_SIGNATURES
     mnDjinnMenuDrawElementList(&backdrop->list);
-#else
-    return mnDjinnMenuDrawElementList(&backdrop->list);
-#endif
 }
 
 // Lists into actionsOut the Psynergy a change leaves (after), those it gives

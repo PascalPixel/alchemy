@@ -394,14 +394,9 @@ enum
     FLAG_CHEST_NUT         = 0xf67
 };
 
-// UB: the fountain rows include negative pixel offsets. Their range is -23..0,
-// so multiplication is defined and fits the fixed-point coordinate.
-#if FIX_UNDEFINED_SHIFT
-#    define MERCURY_LIGHTHOUSE_OFFSET_FIXED(value) ((value) * toFIXED(1))
-#else
-#    define MERCURY_LIGHTHOUSE_OFFSET_FIXED(value) toFIXED(value)
-#endif
-
+// Fountain row pixel offsets can be negative (-23..0); multiply instead of
+// shifting a signed value.
+#define MERCURY_LIGHTHOUSE_OFFSET_FIXED(value) ((value) * toFIXED(1))
 
 // Talking to Sleet, the Mercury Djinni in the small room that the third
 // waterfall from the west of the first room of six waterfalls leads to, starts

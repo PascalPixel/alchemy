@@ -559,14 +559,10 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                                 MESSAGE_ARGUMENT_NUMBER, clear);
                             magnitude = value;
                             if (value < 0)
-#    if FIX_SIGNED_OVERFLOW
                                 // Signed -value overflows for INT_MIN; its
                                 // unsigned magnitude still gives the correct
                                 // singular/plural comparison.
                                 magnitude = 0U - (Uint32)value;
-#    else
-                                magnitude = -value;
-#    endif
                             plural = 1;
                             if (magnitude <= 1)
                                 plural = 0;

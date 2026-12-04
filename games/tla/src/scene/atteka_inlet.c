@@ -697,7 +697,7 @@ void scAttekaInletShareLeadersPriorityWithBoulder(void)
 // one step every eight ticks.
 void scAttekaInletRotateHullBandAndSurfColors(void)
 {
-    if ((*RamTickCount & 7) == 0)
+    if ((TickCount & 7) == 0)
     {
         Sint16 saved;
         Sint32 index;
@@ -709,7 +709,7 @@ void scAttekaInletRotateHullBandAndSurfColors(void)
                 BG_PLTT_COLOR(LEMURIAN_SHIP_PALETTE, index - 1);
         BG_PLTT_COLOR(LEMURIAN_SHIP_PALETTE, HULL_BAND_FIRST_COLOR) = saved;
     }
-    if ((*RamTickCount & 7) == 0)
+    if ((TickCount & 7) == 0)
     {
         Sint16 saved;
         Sint32 index;

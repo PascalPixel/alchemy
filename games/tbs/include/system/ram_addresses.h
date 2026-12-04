@@ -110,15 +110,6 @@ extern Uint8 TickWaitStackTop[];
 #define RamTickWaitStackTop                                                    \
     FIXED_ADDRESS((Uint8 *), 0x03007a00, TickWaitStackTop)
 
-// IWRAM variables the code reaches as constants; German moves them 16 bytes up.
-#if IWRAM_LAYOUT_SHIFT
-#    define RamVramCacheEntries                                                \
-        FIXED_ADDRESS((Uint8 *), 0x03001b20, VramCacheEntries)
-#else
-#    define RamVramCacheEntries                                                \
-        FIXED_ADDRESS((Uint8 *), 0x03001b10, VramCacheEntries)
-#endif
-
 // State pointers in HeapSlots, by name, from the heap group's slot numbers.
 #define RamMapGridState     ((void **)&HeapSlots[HEAP_SLOT_MAP_GRID])
 #define RamFieldState       ((void **)&HeapSlots[HEAP_SLOT_FIELD])

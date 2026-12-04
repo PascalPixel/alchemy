@@ -321,17 +321,10 @@ void fdPsynergyFadeFromCastColor(void)
 // screen's x and y and y becomes 0.
 void fdCameraWorldToScreen(VECTOR3 *pos)
 {
-#if FIX_POINTER_OUTSIDE_OBJECT
     FIELD_STATE *fieldState = FieldStateWork;
 
     if (fieldState->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-#else
-    FIELD_STATE **fieldStateSlot = (FIELD_STATE **)&FieldStateWork;
-
-    if ((*fieldStateSlot)->mode == ACTOR_SYSTEM_WORLD_MAP)
-    {
-#endif
         Sint32 result[3];
 
         slConvert3Dto2D((const FIXED *)pos, result);
@@ -341,16 +334,7 @@ void fdCameraWorldToScreen(VECTOR3 *pos)
     }
     else
     {
-#if FIX_POINTER_OUTSIDE_OBJECT
         MAP_GRID_SCROLL_STATE *state = MapGridState[0];
-#else
-        // UB: MapGridState's heap slot, reached by stepping back from
-        // FieldStateWork's.
-        MAP_GRID_SCROLL_STATE *state =
-            *(MAP_GRID_SCROLL_STATE **)((Uint8 *)fieldStateSlot
-                                        - (HEAP_SLOT_FIELD - HEAP_SLOT_MAP_GRID)
-                                              * sizeof(void *));
-#endif
         Sint32 x  = state->view[0] & FIELD_PIXEL_MASK;
         Sint32 z  = state->view[1] & FIELD_PIXEL_MASK;
 

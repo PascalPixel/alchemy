@@ -253,13 +253,9 @@ typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_SOCKET_PILLARS            = 45
 } VENUS_LIGHTHOUSE_METATILE_BEHAVIOR;
 
-// UB: passage offsets and dust directions can be negative. The callers use
-// bounded pixel offsets or directions -1..1, so these products fit Sint32.
-#if FIX_UNDEFINED_SHIFT
-#    define VENUS_LIGHTHOUSE_FIXED_OFFSET(value, bits) ((value) * (1 << (bits)))
-#else
-#    define VENUS_LIGHTHOUSE_FIXED_OFFSET(value, bits) ((value) << (bits))
-#endif
+// Passage offsets and dust directions can be negative (-1..1); multiply instead
+// of shifting a signed value.
+#define VENUS_LIGHTHOUSE_FIXED_OFFSET(value, bits) ((value) * (1 << (bits)))
 
 // UB: this calls a void function through an Sint32 function type; UBFIX calls
 // it as declared.

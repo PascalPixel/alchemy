@@ -393,7 +393,7 @@ const CUE *scGetCues(void)
 // AncientLemuriaShiningWaterColors.
 UNREAD_RESULT scAncientLemuriaCycleWaterColors(void)
 {
-    if ((*RamTickCount & 3) == 0)
+    if ((TickCount & 3) == 0)
     {
         Sint16 saved;
         Sint32 index;
@@ -416,7 +416,7 @@ UNREAD_RESULT scAncientLemuriaCycleWaterColors(void)
             saved;
     }
     {
-        Sint16 color = AncientLemuriaShiningWaterColors[(*RamTickCount >> 2)
+        Sint16 color = AncientLemuriaShiningWaterColors[(TickCount >> 2)
                                                         % SHINING_WATER_COLORS];
 
         BG_PLTT_COLOR(FIRST_SHORE_WATER_PALETTE, WATER_SHINING_COLOR) = color;

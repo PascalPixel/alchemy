@@ -2706,14 +2706,6 @@ void mnItemMenuDrawItemDetailsWithCount(WINDOW *window,
 
 #undef ITEM_DETAILS_MULTIPLIER_X
 
-// Called here with signed x and y, the sign's x being reckoned back from the
-// number's.
-#if !FIX_FUNCTION_SIGNATURES
-#    define mnTextDrawStringInWindowStub                                       \
-        ((void (*)(Uint8 *, struct WINDOW *, Sint32, Sint32))                  \
-             mnTextDrawStringInWindowStub)
-#endif
-
 // Writes a signed stat change at (x, y) of window: the number, with a plus or
 // minus sign just before its first digit.
 void mnItemMenuDrawStat(
@@ -2795,7 +2787,6 @@ void mnItemMenuFitMessageWindowToQuestion(void)
     mnWindowSetBounds(ITEM_MENU->questionWindow, 13, 0, 17, 3);
 }
 
-#undef mnTextDrawStringInWindowStub
 #undef ITEM_MENU
 
 // The Japanese window asks いくつ? ("How many?") on the count's row instead

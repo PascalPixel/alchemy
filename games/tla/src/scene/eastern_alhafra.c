@@ -317,9 +317,7 @@ void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
         scRockEndFalling();
 }
 
-#if FIX_FUNCTION_SIGNATURES
 void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
-#endif
 
 // Felix Pounds the stake on the cliff top east of the sail: it sinks into the
 // ground, and the two ropes it held taut fall slack onto the sail's east pole.
@@ -399,12 +397,8 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 #include "text/msg_ids.h"
 
-#if !FIX_FUNCTION_SIGNATURES
-void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
-#else
 Bool scPushTargetFillRectangle(Sint32 id);
 Bool scPushTargetFindStop(PUSH_TARGET *target);
-#endif
 
 extern MAP_EDIT EasternAlhafraShipDoor;
 

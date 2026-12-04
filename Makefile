@@ -17,6 +17,10 @@ TLA      := $(filter tla-%,$(EDITIONS))
 ifneq ($(and $(SHIFT),$(filter compare%,$(MAKECMDGOALS))),)
 $(error SHIFT builds the shift test, which never matches rom.sha1: compare takes no SHIFT)
 endif
+# make MODERN=1 builds with a modern GCC (MODERN_CC), which never matches rom.sha1.
+ifneq ($(and $(MODERN),$(filter compare%,$(MAKECMDGOALS))),)
+$(error MODERN builds with a modern GCC, which never matches rom.sha1: compare takes no MODERN)
+endif
 
 ifndef EDITION
 CPUS := $(shell sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
@@ -44,7 +48,7 @@ help:
 	  'make compare-tbs-en     build one edition and check it against rom.sha1' \
 	  'make compare-tbs        the six ☀️ editions' \
 	  'make compare-editions   all twelve editions' \
-	  'make modern             all twelve editions'\'' C through GCC 13.2.1 (MODERN_CC)' \
+	  'make modern             build all twelve editions with GCC 13.2.1 (MODERN_CC) into out/modern/' \
 	  'make test               test the C build tools and the format' \
 	  'make format             format all C in games/ and tools/ with clang-format-20' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
@@ -56,7 +60,7 @@ help:
 # busy-waits when a parallel make waits for a job, so there each edition
 # builds serially while the editions still build side by side.
 SERIAL := $(if $(filter 3.%,$(MAKE_VERSION)),-j1)
-$(EDITIONS): bootstrap lists
+$(EDITIONS): $(if $(MODERN),tools,bootstrap) lists
 	@$(MAKE) $(SERIAL) -f Makefile EDITION=$@ rom
 
 $(addprefix compare-,$(EDITIONS)): compare-%: %
@@ -67,15 +71,16 @@ compare-tla: $(addprefix compare-,$(TLA))
 compare-editions: compare-tbs compare-tla
 compare: compare-tbs-en
 
-# make modern: all twelve editions' C through GCC 13.2.1 (MODERN_CC);
-# modern-tbs and modern-tla for one game's six.
+# make modern: all twelve editions built and linked with GCC 13.2.1 (MODERN_CC)
+# into out/modern/<edition>/<edition>.gba; modern-tbs and modern-tla for one
+# game's six. Does not require alchemy-gcc.
 ifndef EDITION
 .PHONY: modern modern-tbs modern-tla
 modern-tbs: $(addprefix modern-,$(TBS))
 modern-tla: $(addprefix modern-,$(TLA))
 modern: modern-tbs modern-tla
-modern-%: tools compilers
-	@$(MAKE) $(SERIAL) -f Makefile EDITION=$* modern
+modern-%: tools lists
+	@$(MAKE) $(SERIAL) -f Makefile EDITION=$* MODERN=1 rom
 endif
 
 clean:
@@ -171,8 +176,8 @@ LANG  := $(word 2,$(subst -, ,$(EDITION)))
 # make SHIFT=n tbs-en is the shift test: everything after the header moves n
 # bytes (a multiple of 4), built into out/shift-n/ so out/<edition> is untouched.
 # make test-linking builds with LINKING=1, into out/linking/, as the shift test
-# builds into its own folder.
-BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(EDITION)
+# builds into its own folder; make modern builds with MODERN=1, into out/modern/.
+BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(if $(MODERN),modern/)$(EDITION)
 ROM   := $(BUILD)/$(EDITION).gba
 ELF   := $(BUILD)/$(EDITION).elf
 
@@ -197,9 +202,25 @@ INCLUDES := -Igames/$(GAME)/include -Igames/common
 
 # Game C: alchemy-gcc's GCC of July 2000, one option set per game;
 # ⚓️'s overlays swap -O2 for -Os below, by file and place in the build.
+# Under MODERN=1, every C file goes through MODERN_CC (GCC 13.2.1 by default,
+# Ubuntu 24.04's gcc-arm-none-eabi, so warnings and errors match CI) and links
+# into a complete ROM in out/modern/<edition>/<edition>.gba.
+MODERN_CC ?= arm-none-eabi-gcc
+MODERN_GCC_VERSION ?= 13.2.1
+ifdef MODERN
+LIBGCC := $(shell $(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -print-libgcc-file-name)
+CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
+          -ffreestanding -nostdinc -fno-zero-initialized-in-bss -fno-tree-loop-distribute-patterns \
+          -fno-unwind-tables -fno-asynchronous-unwind-tables \
+          -DMODERN=1 -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter \
+          -Wno-missing-field-initializers -Wno-pointer-sign -fdiagnostics-plain-output \
+          -Werror=implicit-int -Werror=missing-parameter-type \
+          $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
+else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4
 CFLAGS_tla := -O2 -mthumb -nostdinc -fcall-used-r4 -mtune=gba
 CFLAGS := $(CFLAGS_$(GAME)) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
+endif
 
 # The sound and flash libraries: pret's old_agbcc. ARM C: GCC 2.95.2.
 CPPFLAGS_ARM := -lang-c -nostdinc '-Acpu(arm)' '-Amachine(arm)' -D__CHAR_UNSIGNED__ -D__OPTIMIZE__ \
@@ -229,7 +250,11 @@ OVERLAY_STREAM := games/$(GAME)/src/system/overlay/overlays.list
 # An overlay has no number here: that is its row in the resource directory.
 OVERLAY_LD := games/$(GAME)/src/system/overlay/overlay.ld
 OVERLAY_NAMES := $(shell sed -n 's/^\#\(el\)*if defined(OVERLAY_\([A-Za-z0-9]*\))$$/\2/p' $(OVERLAY_LD))
-LD_CPPFLAGS := -P -lang-asm -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
+ifdef MODERN
+LD_CPP := $(MODERN_CC) -E -P -x assembler-with-cpp -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 -DMODERN=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
+else
+LD_CPP := $(CPP) -P -lang-asm -nostdinc -Igames/$(GAME)/include -D$(DEFINE)=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
+endif
 LD_HEADERS := $(addprefix games/$(GAME)/include/,config.h edition.h features.h fixes.h)
 LD_SCRIPT := $(BUILD)/ld/main.ld
 LD_NO_WARN_RWX := $(shell $(LD) --help 2>/dev/null | grep -q -- --no-warn-rwx-segments && echo --no-warn-rwx-segments)
@@ -237,20 +262,18 @@ LDFLAGS := --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(LD_SCRIPT)
 OVERLAY_SCRIPT = --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(BUILD)/ld/overlay_$*.ld
 # A script is rewritten only when its text changes, so an edit that leaves an
 # image's script as it was relinks nothing; its stamp records when it last ran,
-# and a script that has gone missing runs its stamp's recipe again. Two makes of
-# one edition may run a recipe at once (make compare-editions modern builds the
-# ROM and the modern objects together), so each writes a new file of its own.
+# and a script that has gone missing runs its stamp's recipe again.
 if_missing = $(if $(wildcard $(1)),,FORCE)
 update_if_changed = { cmp -s $(1) $(2) && rm $(1) || mv $(1) $(2); }
 $(BUILD)/ld/main.ld: $(BUILD)/ld/main.stamp ;
-$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(call if_missing,$(BUILD)/ld/main.ld)
+$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(call if_missing,$(BUILD)/ld/main.ld) $(if $(MODERN),| modern-gcc)
 	@mkdir -p $(@D)
-	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) $< $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
+	new=$(@:.stamp=.ld).$$$$.new; $(LD_CPP) $< -o $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
 $(BUILD)/ld/overlay_%.ld: $(BUILD)/ld/overlay_%.stamp ;
-$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
+$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld) $(if $(MODERN),| modern-gcc)
 	@mkdir -p $(@D)
-	new=$(@:.stamp=.ld).$$$$.new; $(CPP) $(LD_CPPFLAGS) -DOVERLAY -DOVERLAY_$* $< $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
+	new=$(@:.stamp=.ld).$$$$.new; $(LD_CPP) -DOVERLAY -DOVERLAY_$* $< -o $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
 .PHONY: FORCE
 FORCE:
@@ -285,7 +308,8 @@ source = $(firstword $(wildcard $(1).c $(1).s $(1).mid))
 OVERLAY_OBJS := $(foreach name,$(OVERLAYS),$(OVERLAY_OBJS_$(name)))
 OBJS := $(sort $(MAIN_OBJS) $(OVERLAY_OBJS))
 # ⚓️'s overlays are built for size: C linked only into overlays takes -Os.
-ifeq ($(GAME),tla)
+# Under MODERN=1, ☀️'s overlays also take -Os so the tightest scenes stay inside OverlayArea.
+ifneq ($(or $(filter tla,$(GAME)),$(MODERN)),)
 $(filter-out $(MAIN_OBJS),$(OVERLAY_OBJS)): CFLAGS := $(subst -O2,-Os,$(CFLAGS))
 endif
 SRCS := $(foreach object,$(OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object)))
@@ -298,12 +322,9 @@ LINKED := $(filter-out $(STREAM),$(MAIN_OBJS))
 $(BUILD)/deps.mk: $(BUILD)/objects.mk $(SCANINC) $(SRCS)
 	$(SCANINC) $@ $(BUILD) $(BUILD)/obj $(INCLUDES) -I$(BUILD) -G enums/ -G text/ -G overlays/ -- $(SRCS)
 # Read once the object list is: the scan needs its sources.
-# Skipped for make modern, which generates its own .d files via -MMD -MP.
-ifeq ($(filter modern,$(MAKECMDGOALS)),)
 ifneq ($(wildcard $(BUILD)/objects.mk),)
 include $(BUILD)/deps.mk
 -include $(wildcard $(addsuffix .d,$(filter $(addprefix %.,$(ASSET_SUFFIXES)),$(DEPENDENCIES))))
-endif
 endif
 
 .PHONY: rom elf
@@ -376,6 +397,22 @@ $(BUILD)/enums/%.inc: games/$(GAME)/include/%.h $(ENUMS)
 
 # --- Objects -------------------------------------------------------------
 
+ifdef MODERN
+.PHONY: modern-gcc
+modern-gcc:
+	@test -z "$(MODERN_GCC_VERSION)" || \
+	  test "$$($(MODERN_CC) -dumpfullversion 2>/dev/null)" = "$(MODERN_GCC_VERSION)" || \
+	  { echo "make modern: $(MODERN_CC) is not GCC $(MODERN_GCC_VERSION)"; exit 1; }
+
+ROM_START_C := games/$(GAME)/src/system/rom_start.c
+INTERWORK_C := $(filter-out $(ROM_START_C),$(ARM_C)) $(SOUND_C) $(FLASH_C)
+
+$(BUILD)/obj/%.o: %.c | modern-gcc
+	@mkdir -p $(@D)
+	$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) \
+	    $(if $(or $(filter $(INTERWORK_C),$<),$(and $(filter tbs,$(GAME)),$(if $(filter $(ROM_START_C),$<),,1))),-mthumb-interwork,-mno-thumb-interwork) \
+	    $(CFLAGS) $(if $(filter $(SOUND_C) $(FLASH_C),$<),,-fcall-used-r4) -c -o $@ $<
+else
 $(BUILD)/obj/%.o: %.c
 	@mkdir -p $(@D)
 	$(XGCC) $(CFLAGS) -S -o $(@:.o=.s) $<
@@ -392,6 +429,7 @@ $(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o)): $(BUILD)/obj/%.o: %.c
 	$(CPP) $(CPPFLAGS_ARMCC) $< $(@:.o=.i)
 	$(ARMCC) $(@:.o=.i) -dumpbase $(<F) -O2 -mthumb-interwork -fomit-frame-pointer -fcall-used-r4 -o $(@:.o=.s)
 	$(CCAS) $(CCASFLAGS) -mthumb-interwork -o $@ $(@:.o=.s)
+endif
 
 $(BUILD)/obj/%.o: %.s
 	@mkdir -p $(@D)
@@ -426,37 +464,6 @@ $(BUILD)/obj/%.o: %.mid $(MID2AGS)
 	@mkdir -p $(@D)
 	$(MID2AGS) $< $(@:.o=.s)
 	$(AS) $(ASFLAGS) -o $@ $(@:.o=.s)
-
-# --- make modern ----------------------------------------------------------
-# The same C through a modern GCC, as pret's `make modern`: every file must
-# compile, with no match expected. Errors stop it; warnings are shown. The GCC
-# is one release, 13.2.1 (Arm's 13.2.rel1, Ubuntu 24.04's gcc-arm-none-eabi),
-# so that its warnings and errors are the same on every machine and in CI.
-MODERN_CC ?= arm-none-eabi-gcc
-MODERN_GCC_VERSION := 13.2.1
-MODERN_CFLAGS := -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
-                 -ffreestanding -nostdinc -fno-zero-initialized-in-bss -fno-tree-loop-distribute-patterns \
-                 -DMODERN=1 -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter \
-                 -Wno-missing-field-initializers -Wno-pointer-sign -fdiagnostics-plain-output \
-                 -Werror=implicit-int -Werror=missing-parameter-type \
-                 $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
-MODERN_OBJS := $(patsubst %.c,$(BUILD)/modern/%.o,$(filter %.c,$(SRCS)))
-
-.PHONY: modern modern-gcc
-modern: $(MODERN_OBJS)
-modern-gcc:
-	@test "$$($(MODERN_CC) -dumpfullversion 2>/dev/null)" = "$(MODERN_GCC_VERSION)" || \
-	  { echo "make modern: $(MODERN_CC) is not GCC $(MODERN_GCC_VERSION)"; exit 1; }
-
-$(BUILD)/modern/%.o: %.c | $(BUILD)/text/msg_ids.h modern-gcc
-	@mkdir -p $(@D)
-	$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) $(MODERN_CFLAGS) \
-	    $(if $(filter $(SOUND_C) $(FLASH_C),$<),,-fcall-used-r4) -MMD -MP -c -o $@ $<
-# Read only when building modern: as included makefiles, make would check
-# every one before any other build, which slowed a ROM build by minutes.
-ifneq ($(filter modern,$(MAKECMDGOALS)),)
--include $(MODERN_OBJS:.o=.d)
-endif
 endif
 
 ifndef EDITION
@@ -593,7 +600,7 @@ ARM_C_KERNELS_tla := src/window/glyph_arm.o src/window/window_spans.o \
 .PHONY: test-objects
 test-objects: $(OBJECTS_EDITIONS)
 	@for edition in $(OBJECTS_EDITIONS); do \
-	  game=$${edition%%-*}; dir=out/$$edition; bad=0; pic=0; armc=0; iwram=0; \
+	  game=$${edition%%-*}; dir=out/$(if $(MODERN),modern/)$$edition; bad=0; pic=0; armc=0; iwram=0; \
 	  if [ "$$game" = "tbs" ]; then \
 	    pic_list="$(PIC_KERNELS_tbs)"; armc_list="$(ARM_C_KERNELS_tbs)"; \
 	  else \

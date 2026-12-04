@@ -17,6 +17,19 @@
 
 #define OVERLAY_BASE 0x2008000
 
+#ifdef MODERN
+#define LIBGCC_TEXT \
+    *libgcc.a:*(.text .text.* .rodata .rodata.* .glue_7 .glue_7t .v4_bx)
+#define LIBGCC_RODATA
+#define OVERLAY_MODERN_EXTRA \
+    *(.text .text.* .glue_7 .glue_7t .v4_bx) \
+    . = ALIGN(4); \
+    *(.rodata .rodata.*) \
+    . = ALIGN(4); \
+    *(.data .data.*)
+#define OVERLAY_MODERN_BSS *(.bss .bss.* COMMON)
+#define OVERLAY_DISCARD *(.ARM.attributes) *(.ARM.exidx* .ARM.extab*) *(.comment) *(.note*)
+#else
 #define LIBGCC_TEXT \
     *libgcc.a:_call_via_rX.o(.text) \
     *libgcc.a:_addsub_df.o(.text) \
@@ -26,6 +39,11 @@
     *libgcc.a:_pack_df.o(.text) \
     *libgcc.a:_unpack_df.o(.text) \
     *libgcc.a:_thenan_df.o(.text)
+#define LIBGCC_RODATA *libgcc.a:_thenan_df.o(.rodata)
+#define OVERLAY_MODERN_EXTRA
+#define OVERLAY_MODERN_BSS
+#define OVERLAY_DISCARD *(.ARM.attributes) *(.comment) *(.note*)
+#endif
 
 #define OVERLAY_TEXT_BODY(object) \
     */games/tbs/src/scene/entry.o(.text) \
@@ -33,7 +51,7 @@
     */imports.o(.text) \
     LIBGCC_TEXT \
     */games/tbs/src/object.o(.rodata) \
-    *libgcc.a:_thenan_df.o(.rodata)
+    LIBGCC_RODATA
 
 #define OVERLAY_LAYOUT(object, body, bss_sections) \
 SECTIONS \
@@ -42,12 +60,14 @@ SECTIONS \
     { \
         OVERLAY_TEXT_BODY(object) \
         body \
+        OVERLAY_MODERN_EXTRA \
     } \
     .bss : \
     { \
         bss_sections \
+        OVERLAY_MODERN_BSS \
     } \
-    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
+    /DISCARD/ : { OVERLAY_DISCARD } \
 } \
 ASSERT(ADDR(.text) == OverlayArea, "Overlay does not load at OverlayArea") \
 ASSERT(ADDR(.text) + SIZEOF(.text) <= MapGridMetatileBuffer, "Overlay code and data exceed OverlayArea") \

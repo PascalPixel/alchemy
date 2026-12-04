@@ -180,8 +180,9 @@ request.
 
 ```bash
 make compare-tla-de   # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
-make modern           # compile all twelve editions' C through GCC 13.2.1 (arm-none-eabi-gcc)
+make modern           # build and link all twelve editions with GCC 13.2.1 (arm-none-eabi-gcc) into out/modern/
 make test-linking     # insert dummy scene/map/resource rows to verify symbol-based linking
+make test-objects     # check PIC RAM-copied kernels and IWRAM-resident relocations
 make help             # list all targets
 ```
 

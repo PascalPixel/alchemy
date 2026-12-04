@@ -20,6 +20,22 @@
     RODATA(graphics/field/cached_b.list) \
     RODATA(graphics/field/cached_c.list)
 
+#ifdef MODERN
+#define OVERLAY_MODERN_EXTRA \
+    *libgcc.a:*(.text .text.* .rodata .rodata.* .glue_7 .glue_7t .v4_bx) \
+    *(.text .text.* .glue_7 .glue_7t .v4_bx) \
+    . = ALIGN(4); \
+    *(.rodata .rodata.*) \
+    . = ALIGN(4); \
+    *(.data .data.*)
+#define OVERLAY_MODERN_BSS *(.bss .bss.* COMMON)
+#define OVERLAY_DISCARD *(.ARM.attributes) *(.ARM.exidx* .ARM.extab*) *(.comment) *(.note*)
+#else
+#define OVERLAY_MODERN_EXTRA
+#define OVERLAY_MODERN_BSS
+#define OVERLAY_DISCARD *(.ARM.attributes) *(.comment) *(.note*)
+#endif
+
 #define OVERLAY_LAYOUT(entry, object, body, bss_sections) \
 SECTIONS \
 { \
@@ -29,12 +45,14 @@ SECTIONS \
         */games/tla/src/object.o(.text) \
         */imports.o(.text) \
         body \
+        OVERLAY_MODERN_EXTRA \
     } \
     .bss : \
     { \
         bss_sections \
+        OVERLAY_MODERN_BSS \
     } \
-    /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) } \
+    /DISCARD/ : { OVERLAY_DISCARD } \
 } \
 ASSERT(ADDR(.text) == OverlayArea, "Overlay does not load at OverlayArea") \
 ASSERT(ADDR(.text) + SIZEOF(.text) <= ScriptedBattleSnapshot, "Overlay code and data exceed OverlayArea") \

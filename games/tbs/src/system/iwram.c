@@ -82,4 +82,8 @@ IWRAM_DATA UNUSED static Uint8 sBeforeIwramHeap[116] = {0};
 #else
 IWRAM_DATA UNUSED static Uint8 sBeforeIwramHeap[132] = {0};
 #endif
+#ifdef MODERN
+__attribute__((section(".iwram_heap"))) Uint8 IwramHeap[4] = {0};
+#else
 IWRAM_DATA Uint8 IwramHeap[4] = {0};
+#endif

@@ -176,3 +176,16 @@ void *slHeapAllocateEWRAM(Sint32 size)
 UNUSED void slHeapReservedNoOperation(void)
 {
 }
+
+#ifdef MODERN
+// Freestanding memcpy for explicit calls and GCC struct copies under MODERN.
+void *memcpy(void *dest, const void *src, unsigned long size)
+{
+    Uint8       *d = dest;
+    const Uint8 *s = src;
+
+    while (size-- != 0)
+        *d++ = *s++;
+    return dest;
+}
+#endif

@@ -13,7 +13,14 @@ struct ACTOR;
 
 // The C library's absolute value, which the channel puzzle measures its paths
 // with.
-Sint32        abs(Sint32);
+#ifdef MODERN
+static inline Sint32 abs(Sint32 value)
+{
+    return value < 0 ? -value : value;
+}
+#else
+Sint32 abs(Sint32);
+#endif
 
 void          scGabombaStatueTurnCogs(Sint32 direction);
 

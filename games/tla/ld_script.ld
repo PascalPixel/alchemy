@@ -13,12 +13,19 @@
 #include "edition.h"
 
 /* The shift test (make SHIFT=n) moves everything after the header n bytes,
-   so every module starts n bytes later; 0 in every other build. */
+   so every module starts n bytes later; 0 in every other build. Under MODERN,
+   code sizes differ from GCC 2.96, so banks pack on 4-byte boundaries instead
+   of retail's fixed bank start addresses. */
 #ifndef ROM_SHIFT
 #define ROM_SHIFT 0
 #endif
 #if ROM_SHIFT % 4 != 0
 #error "SHIFT must be a multiple of 4: words and Thumb literal pools in byte-aligned sections would misalign"
+#endif
+#ifdef MODERN
+#define BANK_START(addr) . = ALIGN(4)
+#else
+#define BANK_START(addr) . = ABSOLUTE(ROM_SHIFT + (addr))
 #endif
 
 /* Where each stub call module starts, and the resource directory after them.
@@ -173,6 +180,12 @@ SECTIONS
     iwram (NOLOAD) :
     {
         "*/games/tla/src/system/iwram.o"(.iwram)
+#ifdef MODERN
+        . = ALIGN(4);
+        *(.bss .bss.* COMMON)
+        . = ALIGN(16);
+        "*/games/tla/src/system/iwram.o"(.iwram_heap)
+#endif
     } > IWRAM
     NumberTextHexEnd = NumberTextBuffer + 8;
     NumberTextDecimalEnd = NumberTextBuffer + 10;
@@ -233,7 +246,7 @@ SECTIONS
         "*/games/common/sdk/flash/program_flash_sector.o"(.rodata)
         "*/games/common/sdk/flash/flashat.o"(.rodata)
         "*/games/common/sdk/flash/atmel.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + FIELD_BANK_START);
+        BANK_START(FIELD_BANK_START);
         "*/games/tla/src/field/stubs.o"(.text)
         "*/games/tla/src/field/sprite_color_tables.o"(.rodata)
         "*/games/tla/src/field/picture_decode.o"(.text .data)
@@ -267,7 +280,7 @@ SECTIONS
         "*/games/tla/src/field/terrain_tables.o"(.data)
         "*/games/tla/src/field/map_grid_data.o"(.rodata)
         "*/games/tla/src/map/resources.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + WINDOW_BANK_START);
+        BANK_START(WINDOW_BANK_START);
         "*/games/tla/src/window/stubs.o"(.text)
         "*/games/tla/src/window/message_decode.o"(.text)
         "*/games/tla/src/window/glyph_arm_entries.o"(.text)
@@ -345,7 +358,7 @@ SECTIONS
         "*/games/tla/src/window/debug_tables.o"(.rodata)
         "*/games/tla/src/window/keyboard.list.o"(.rodata)
         "*/games/tla/src/window/fixed_tile_blocks.o"(.data)
-        . = ABSOLUTE(ROM_SHIFT + GAME_BANK_START);
+        BANK_START(GAME_BANK_START);
         "*/games/tla/src/game/stubs.o"(.text)
         "*/games/tla/src/game/game_units.o"(.text)
         "*/games/tla/src/game/game_inventory.o"(.text)
@@ -374,7 +387,7 @@ SECTIONS
         "*/games/tla/src/game/class_table.o"(.rodata)
         "*/games/tla/src/game/element_table.o"(.rodata)
         "*/games/tla/src/game/djinn_table.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + FIELD_ENGINE_BANK_START);
+        BANK_START(FIELD_ENGINE_BANK_START);
         "*/games/tla/src/field/engine_stubs.o"(.text)
         "*/games/tla/src/field/advance_with_gravity.o"(.text)
         "*/games/tla/src/field/field_engine_sprite_color_tables.o"(.rodata)
@@ -495,7 +508,7 @@ SECTIONS
         "*/games/tla/src/field/field_effect_data.o"(.rodata)
         "*/games/tla/src/field/burst_glow.list.o"(.rodata)
         "*/games/tla/src/field/field_psynergy_lookups.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + MENU_BANK_START);
+        BANK_START(MENU_BANK_START);
         "*/games/tla/src/menu/stubs.o"(.text)
         "*/games/tla/src/menu/menu_shared.o"(.text)
         "*/games/tla/src/menu/menu_item.o"(.text)
@@ -514,7 +527,7 @@ SECTIONS
         "*/games/tla/src/menu/menu_tiles.list.o"(.rodata)
         "*/games/tla/src/menu/djinn_menu_strings.o"(.rodata)
         "*/games/tla/src/menu/menu_tables.o"(.data)
-        . = ABSOLUTE(ROM_SHIFT + SHOP_BANK_START);
+        BANK_START(SHOP_BANK_START);
         "*/games/tla/src/shop/stubs.o"(.text)
         "*/games/tla/src/shop/shop_run.o"(.text)
         "*/games/tla/src/shop/shop_cursor.o"(.text)
@@ -528,7 +541,7 @@ SECTIONS
         "*/games/tla/src/shop/shop_item_picker.o"(.text)
         "*/games/tla/src/graphics/ui/shop_sprites.list.o"(.rodata)
         "*/games/tla/src/shop/shop_tables.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + BATTLE_BANK_START);
+        BANK_START(BATTLE_BANK_START);
         "*/games/tla/src/battle/stubs.o"(.text)
         "*/games/tla/src/battle/background_decode.o"(.text)
         "*/games/tla/src/battle/color_scale.o"(.text.kernel_entry)
@@ -575,7 +588,7 @@ SECTIONS
         "*/games/tla/src/battle/highlight_tables.o"(.data)
         "*/games/tla/src/battle/formations.o"(.data)
         "*/games/tla/src/battle/battle_sprites.o"(.data)
-        . = ABSOLUTE(ROM_SHIFT + BATTLE_EFFECT_BANK_START);
+        BANK_START(BATTLE_EFFECT_BANK_START);
         "*/games/tla/src/battle_effect/stubs.o"(.text)
         "*/games/tla/src/battle_effect/advance_with_gravity.o"(.text)
         "*/games/tla/src/battle_effect/render_fill_mesh_kernels.o"(.text)
@@ -694,32 +707,32 @@ SECTIONS
         "*/games/tla/src/battle_effect/blitter_template.o"(.text)
         "*/games/tla/src/battle_effect/blitter_operands.o"(.rodata)
         "*/games/tla/src/battle_effect/battle_effect_table.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + CREDITS_BANK_START);
+        BANK_START(CREDITS_BANK_START);
         "*/games/tla/src/menu/credits_stubs.o"(.text)
         "*/games/tla/src/menu/credits_background_decode.o"(.text)
         "*/games/tla/src/menu/credits.o"(.text)
         "*/games/tla/src/menu/credits.o"(.rodata)
         "*/games/tla/src/menu/credits.o"(.data)
         "*/games/tla/src/graphics/credits/font.list.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + TITLE_BANK_START);
+        BANK_START(TITLE_BANK_START);
         "*/games/tla/src/menu/title_stubs.o"(.text)
         "*/games/tla/src/menu/title_intro.o"(.text)
         "*/games/tla/src/graphics/title/prompt.list.o"(.rodata)
         "*/games/tla/src/menu/title_intro.o"(.rodata)
         "*/games/tla/src/menu/title_intro.o"(.data)
-        . = ABSOLUTE(ROM_SHIFT + LUCKY_DICE_BANK_START);
+        BANK_START(LUCKY_DICE_BANK_START);
         "*/games/tla/src/field/lucky_dice_stubs.o"(.text)
         "*/games/tla/src/field/lucky_dice.o"(.text)
         "*/games/tla/src/field/lucky_dice.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + LUCKY_WHEELS_BANK_START);
+        BANK_START(LUCKY_WHEELS_BANK_START);
         "*/games/tla/src/field/lucky_wheels_stubs.o"(.text)
         "*/games/tla/src/field/lucky_wheels.o"(.text)
         "*/games/tla/src/field/lucky_wheels.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + SUPER_LUCKY_DICE_BANK_START);
+        BANK_START(SUPER_LUCKY_DICE_BANK_START);
         "*/games/tla/src/field/super_lucky_dice_stubs.o"(.text)
         "*/games/tla/src/field/super_lucky_dice.o"(.text)
         "*/games/tla/src/field/super_lucky_dice.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + SOUND_BANK_START);
+        BANK_START(SOUND_BANK_START);
         "*/games/tla/src/sound/stubs.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text)
         "*/games/tla/src/sound/sdk/leftover_driver.o"(.text.set_lfo_speed)
@@ -747,6 +760,10 @@ SECTIONS
         "*/games/common/sdk/sound/sound_get_jump_list.o"(.text)
         "*/games/common/sdk/sound/driver.o"(.text)
         "*/games/common/sdk/sound/empty_callback.o"(.text)
+#ifdef MODERN
+        *libgcc.a:*(.text .text.* .rodata .rodata.* .glue_7 .glue_7t .v4_bx)
+        *(.text.* .glue_7 .glue_7t .v4_bx)
+#endif
         "*/games/tla/src/sound/sound_test.o"(.rodata)
         "*/games/common/sdk/sound/tables.o"(.rodata)
         "*/games/tla/sound/voice_groups.o"(.rodata)
@@ -1163,9 +1180,9 @@ SECTIONS
         "*/games/tla/sound/songs/mus_battle_with_sentinel.o"(.rodata)
         "*/games/tla/sound/songs/mus_battle_with_dullahan.o"(.rodata)
         "*/games/tla/sound/songs/mus_to_be_continued.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + SPRITE_BANK_START);
+        BANK_START(SPRITE_BANK_START);
         "*/games/tla/src/graphics/sprite/sprites.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + RESOURCE_DIRECTORY_START);
+        BANK_START(RESOURCE_DIRECTORY_START);
         "*/games/tla/src/system/resource_directory.o"(.rodata)
         "*/games/tla/src/graphics/ui/ui.list.o"(.rodata.a)
         "*/games/tla/src/graphics/field/clock_digits.list.o"(.rodata)
@@ -1226,11 +1243,21 @@ SECTIONS
         "*/games/tla/src/graphics/monster/monster.list.o"(.rodata.a)
         "*/games/tla/src/map/maps.o"(.rodata)
         "*/games/tla/src/system/overlay/overlays.list.o"(.rodata)
+#ifdef MODERN
+        . = ALIGN(4);
+        *(.rodata .rodata.*)
+        . = ALIGN(4);
+        *(.data .data.*)
+#endif
     } > ROM
     IwramResidentRom = LOADADDR(.iwram_resident);
     slSoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;
     MixerCallViaR3Rom = LOADADDR(.iwram_mixer) + (MixerCallViaR3 - ADDR(.iwram_mixer));
+#ifdef MODERN
+    /DISCARD/ : { *(.ARM.attributes) *(.ARM.exidx* .ARM.extab*) *(.comment) *(.note*) }
+#else
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) }
+#endif
 }
 ASSERT(StubsSystem - RomStart == 0xc0 + ROM_SHIFT, "Cartridge header (rom_start + sl_header) is not 0xc0 bytes")
 ASSERT(OverlayArea == 0x02008000, "OverlayArea is not at 0x02008000 (OVERLAY_BASE)")

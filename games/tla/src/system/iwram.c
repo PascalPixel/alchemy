@@ -63,4 +63,8 @@ IWRAM_DATA OAM_USAGE           OamUsageWork                               = {0};
 IWRAM_DATA volatile Uint16     LinkStatusWork                             = 0;
 IWRAM_DATA                     ALIGNED(16) Uint8 NumberTextBuffer[12]     = {0};
 IWRAM_DATA UNUSED static Uint8 sBeforeIwramHeap[164]                      = {0};
-IWRAM_DATA Uint8               IwramHeap[4]                               = {0};
+#ifdef MODERN
+__attribute__((section(".iwram_heap"))) Uint8 IwramHeap[4] = {0};
+#else
+IWRAM_DATA Uint8 IwramHeap[4] = {0};
+#endif

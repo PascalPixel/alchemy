@@ -775,7 +775,6 @@ void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
     fdScriptEnd();
 }
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // Move on a pillar. The pillar by the top's red moai keeps its metatile in the
 // area's flags, and stopped before one of them stops that moai's stream; the

@@ -1153,7 +1153,6 @@ void scMarsLighthouseHallHearDragonStatue(void)
 
 void   scTeleportArriveWhirling(void);
 
-Sint32 fdLeaderKnockBack(void);
 Sint32 scFireballCarryLeader(void);
 void   fdActorLaunchAhead(ACTOR *self);
 

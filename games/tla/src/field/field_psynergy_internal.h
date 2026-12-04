@@ -240,5 +240,7 @@ void   fdMapScreenInit(void);
 void   fdMapScreenRelease(void);
 void   fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
 void   fdSpriteSetAnimationSpeedStub(void *sprite, Sint32 value);
+Sint32 fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing);
+void   fdPsynergyStartSceneSprite(void);
 
 #endif

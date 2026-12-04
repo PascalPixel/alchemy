@@ -821,7 +821,9 @@ void   fdTightropeInit(void);
 // Lays tightrope slotNo straight between posts firstId and secondId, and shows
 // the rope wound round both. Declared Sint32, as the scenes call it, though it
 // returns no value; no caller reads one.
-Sint32 fdTightropePlace(Sint32 slotNo, Sint32 firstId, Sint32 secondId);
+#if FIX_FUNCTION_SIGNATURES
+void fdTightropePlace(Sint32 slotNo, Sint32 firstId, Sint32 secondId);
+#endif
 // Returns rope index's ROPE_SLOT_STATE, or -1 while the ropes have no state.
 Sint32 fdRopeGetState(Sint32 index);
 // Gives rope index its flag and places it between posts firstId and secondId:
@@ -1176,5 +1178,7 @@ void             fdPaletteFadePackTarget(void);
 // Takes colors as the BG colours of the palette copy and makes them, unchanged,
 // the BG colours' target.
 void             fdPaletteFadeLoadPalette(const Uint16 *colors);
+// Plays sound if actor is on screen.
+void             fdActorPlaySoundInView(struct ACTOR *actor, Sint32 sound);
 
 #endif

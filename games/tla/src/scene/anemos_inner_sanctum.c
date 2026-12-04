@@ -2213,7 +2213,6 @@ void scCrackedTileDropIn(void)
     fdScriptEnd();
 }
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 

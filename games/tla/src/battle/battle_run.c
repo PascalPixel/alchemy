@@ -3,6 +3,7 @@
 // that fight.
 
 #include "battle_internal.h"
+#include "field/engine_stubs.h"
 
 // The six enemy units, which gmUnitGet reads for unit ids 128 to 133 while the
 // battle lasts (heap slot HEAP_SLOT_ENEMY_UNITS).

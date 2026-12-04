@@ -97,7 +97,7 @@ next_page:
                                 SHOP_PRICE_KIND_BUY);
             redraw = 0;
         }
-        if (key = PerWork.push & KEY_A)
+        if ((key = PerWork.push & KEY_A))
         {
             selected = selectionIndex;
             slSoundPlayStub(SE_MENU_CONFIRM);
@@ -207,7 +207,7 @@ next_page:
                 mnShopDrawEquipComparison(
                     itemWindow, unitId, shop->selectedItem);
         }
-        if (key = PerWork.push & KEY_A)
+        if ((key = PerWork.push & KEY_A))
         {
             redraw = MENU_GRID_CHANGED_PAGE;
             mnWindowSpritePrepareForRedrawStub(partyWindow);

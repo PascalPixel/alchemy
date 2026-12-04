@@ -3,6 +3,7 @@
 // (fdEffectSpawnRadialParticleRing) spawns through it.
 
 #include "field/field_engine_functions.h"
+#include "field/stubs.h"
 #include "sprite_ids.h"
 #include "field/field_effect.h"
 #include "field/sprite.h"

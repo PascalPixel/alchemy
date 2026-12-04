@@ -33,6 +33,14 @@
 #include "field/actor_script.h"
 #include "shop/shop.h"
 
+void   scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
+void   scKibomboInitCeremony(void);
+void   scKibomboInitHouses(void);
+void   scKibomboInitStatueFace(void);
+void   scKibomboInitStatueGroundsByDay(void);
+void   scKibomboInitStatueGroundsCeremony(void);
+void   scKibomboInitVillageByDay(void);
+
 ACTOR *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
 void   slImportScriptSetExitRequest(Sint32 exit);
 

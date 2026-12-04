@@ -2,6 +2,7 @@
 // stamp and the resource table.
 
 #include "sl_local.h"
+#include "field/engine_stubs.h"
 #include "sound/stubs.h"
 
 // Powers the game up: stops any HBlank DMA left running, sets the cartridge

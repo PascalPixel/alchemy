@@ -83,7 +83,7 @@ Sint32 slGameFlagGetByte(Sint32 flag)
 }
 
 // Sets the whole byte `flags` is in.
-Uint32 slGameFlagSetByte(Uint32 flag, Uint8 value)
+Uint32 slGameFlagSetByte(Sint32 flag, Sint32 value)
 {
     flag                = GAME_FLAG_BYTE(flag);
     GameFlagBytes[flag] = value;

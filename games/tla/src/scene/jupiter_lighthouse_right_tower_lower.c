@@ -26,6 +26,9 @@
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
 
+void          fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
+void          scLightSpritesSetPriority(Uint16 value);
+
 extern Sint16 JupiterLighthouseWestPathMetatiles[][2];
 
 void          scJupiterLighthouseLightWestPath(Sint32 how);
@@ -1137,7 +1140,6 @@ void scFieldEffectSpawn(Sint32                x,
 
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

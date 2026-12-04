@@ -461,5 +461,12 @@ void        mnTextDrawWideStringInWindow(Sint16 *text,
 WINDOW_SPR *mnWindowSpriteAcquireFree(void);
 void        mnWindowSpriteAppendToList(WINDOW_SPR_LIST *list, WINDOW_SPR *node);
 #endif
+#if FIX_FUNCTION_SIGNATURES
+void mnPartyStatusCloseWithMenu(void);
+void mnTextDrawPrefixedNumberAtOffset(
+    Sint32 value, WINDOW *window, Sint32 offsetX, Sint32 offsetY, Sint32 label);
+void mnWindowPutGlyph(
+    WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 kind);
+#endif
 
 #endif

@@ -4,7 +4,7 @@
 
 // A hand appears 32 pixels to either side, each moves 14 pixels in, and they
 // lift the target 32 pixels with them.
-void fdPsynergyLiftOnTarget(void)
+void fdPsynergyLiftOnTarget(Sint32 targetId)
 {
     FIELD_EFFECT_STATE *effectState;
     ACTOR              *caster;

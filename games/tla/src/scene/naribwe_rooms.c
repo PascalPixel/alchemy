@@ -869,6 +869,9 @@ Sint32 scNaribweRoomsProngToSeek(void)
         && scFieldPartyInventoryFindMember(ITEM_LEFT_PRONG) != -1
         && scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1)
         return READING_ALL_PRONGS;
+#ifdef MODERN
+    return 0;
+#endif
 }
 
 // One past the last Djinni of an element the party has found, of those this

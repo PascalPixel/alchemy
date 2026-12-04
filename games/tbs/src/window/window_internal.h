@@ -56,7 +56,18 @@
 
 #ifdef MODERN
 // The window code calls these before any declaration of them.
-void mnWindowPutGlyph(
+void     mnWindowSpriteAppendToList(WINDOW_SPR_LIST *list, WINDOW_SPR *node);
+MESSAGE *mnMessageStart(WINDOW *window,
+                        Sint32  entry,
+                        Sint32  x,
+                        Sint32  y,
+                        Uint16 *spacing,
+                        Sint32  flags);
+void     mnTextDrawWideStringInWindow(Sint16 *text,
+                                      WINDOW *window,
+                                      Sint32  x,
+                                      Sint32  y);
+void     mnWindowPutGlyph(
     WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
 void mnWindowClearTextTilesInRect(Sint32 x,
                                   Sint32 y,

@@ -440,7 +440,6 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void          slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
@@ -686,7 +685,6 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

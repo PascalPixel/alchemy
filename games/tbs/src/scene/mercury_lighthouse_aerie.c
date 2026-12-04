@@ -98,6 +98,8 @@ extern SCENE_ENTRANCE MercuryLighthouseAerieEntrances[];
 extern Uint32         MercuryLighthouseAerieExits[];
 extern ACTOR_PLACE    MercuryLighthouseAerieActorPlacements[];
 extern CUE            MercuryLighthouseAerieCues[];
+
+Sint32                scActorFindNearestFloatingPlatform(void);
 extern Sint32         MercuryLighthouseAerieLandedPlatform;
 extern Sint32         BeaconSparkScript[];
 

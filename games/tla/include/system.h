@@ -186,9 +186,15 @@ void               slSerialStepBlockTransfer(void);
 Sint32             slSetEventFlags(EVENT_FUNC callback, Uint32 mask);
 struct UNIT       *gmUnitGet(Uint32 unitId);
 Sint32             slGameFlagGet(Sint32 flag);
+#if FIX_FUNCTION_SIGNATURES
+Sint32 slGameFlagSet(Sint32 flag);
+#endif
 void               slGameFlagClear(Sint32 flag);
 Uint32             slGameFlagToggle(Sint32 flag);
 Sint32             slGameFlagGetByte(Sint32 flag);
+#if FIX_FUNCTION_SIGNATURES
+Uint32 slGameFlagSetByte(Sint32 flag, Sint32 value);
+#endif
 Uint8              slGameFlagIncrementByte(Sint32 flag);
 Uint8              slGameFlagDecrementByte(Sint32 flag);
 Sint32             slGameFlagGetNibble(Uint32 flag);

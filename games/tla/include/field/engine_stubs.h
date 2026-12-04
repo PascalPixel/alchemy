@@ -56,4 +56,7 @@ Sint32 fdFlagBlockPlaceAllMarkingEdgesStub(struct ACTOR *actor);
 // Checks whether the actor is blocked.
 Sint32 fdActorCheckBlockedStub(struct ACTOR *actor);
 
+// Returns whether item has a field cue in the current scene.
+Uint32 fdHasItemCueStub(Uint16 item);
+
 #endif

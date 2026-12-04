@@ -38,7 +38,15 @@ typedef struct MAP_EDIT
 } MAP_EDIT;
 
 // Sets a game flag, called for no result: field/flag_call.h says why.
+#if FIX_FUNCTION_SIGNATURES
+Sint32 slGameFlagSet(Sint32 flag);
+Uint32 slGameFlagSetByte(Sint32 flag, Sint32 value);
+#else
 void          slGameFlagSet(Sint32 flag);
+#    ifndef ALCHEMY_GAME_FLAGS_H
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
+#    endif
+#endif
 // Creates an actor at (x, y, z), 16.16 pixels, or returns 0 when every slot is
 // taken (fdActorCreate, through the overlay's own import row).
 struct ACTOR *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);

@@ -108,7 +108,8 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
 }
 
 // Party unit ids run to ALLY_MAX; enemy units start at FIRST_ENEMY_UNIT.
-#define IS_PARTY_UNIT(unitId) ((unitId) >= 0 && (unitId) <= ALLY_MAX)
+#define IS_PARTY_UNIT(unitId)                                                  \
+    ((Sint32)(unitId) >= 0 && (Sint32)(unitId) <= ALLY_MAX)
 
 // Whether two units are on opposite sides: party unit ids are below
 // FIRST_ENEMY_UNIT, enemy ids from it.
@@ -166,7 +167,7 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
 // of README.md's "How an ability resolves", queueing what playback will show.
 // The Lost Age adds the shields that turn an ability away, the abilities that
 // call reinforcements, and the Djinn and summon effects of its own.
-Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
+void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
 {
     ABILITY_DEFINITION *ability;
     Sint32              abilityId;
@@ -227,6 +228,9 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     // Meld and Mold strike with the stats of the unit that joins the user. BUG:
     // abilityId is tested before it is read from the plan, so this reads a
     // local not yet set.
+#if FIX_UNINITIALIZED_READ
+    abilityId = plan->abilityId;
+#endif
     if (abilityId == ABILITY_MELD || abilityId == ABILITY_MOLD)
         unitId = plan->partnerId;
     else

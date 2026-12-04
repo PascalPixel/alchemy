@@ -28,6 +28,10 @@
 #include "edition.h"
 #include "text/msg_ids.h"
 
+#if FIX_FUNCTION_SIGNATURES
+void scFieldScriptWait(Sint32 ticks);
+#endif
+
 // The metatiles beside each of the sanctuary's puddles once it has drained,
 // named by the side they lie on: walking from one into the puddle hops over it.
 typedef enum DAILA_ROOMS_METATILE

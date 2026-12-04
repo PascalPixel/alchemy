@@ -385,7 +385,7 @@ UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId)
 
 // Gives the first enemy of the kind on the field the first suffix (0), appended
 // to its name, once a second of its kind arrives.
-Sint32 btEnemyLetterFirstOfKind(Sint32 enemyId)
+void btEnemyLetterFirstOfKind(Sint32 enemyId)
 {
     UNIT  *unit;
     Sint32 enemyIndex;

@@ -206,7 +206,6 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 #include "shared/palette_cycle_set_pauses_in_scripts.c"
 
-void               slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32      PaletteCycleTick;
 

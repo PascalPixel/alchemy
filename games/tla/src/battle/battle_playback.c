@@ -472,7 +472,7 @@ void btPlaybackRun(void)
 }
 
 // Stops playback and empties the playback queue.
-Uint32 btPlaybackReset(void)
+void btPlaybackReset(void)
 {
     BATTLE_PLAYBACK_STATE *events;
     BATTLE_STATE          *battle;
@@ -491,7 +491,7 @@ Uint32 btPlaybackReset(void)
 
 // Waits until playback has played every target, starting it if the effect never
 // showed the damage.
-Sint32 btPlaybackWaitForReady(void)
+void btPlaybackWaitForReady(void)
 {
     Sint32                 state;
     BATTLE_PLAYBACK_STATE *events;
@@ -511,5 +511,5 @@ Sint32 btPlaybackWaitForReady(void)
         } while (events->phase != BATTLE_PLAYBACK_PHASE_READY);
     }
     slCloseEvent(btPlaybackRun);
-    return btPlaybackReset();
+    btPlaybackReset();
 }

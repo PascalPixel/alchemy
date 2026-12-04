@@ -117,7 +117,7 @@ Sint32 gmClassDetermine(Sint32 character, Uint32 *djinn, Sint32 item);
 // A unit's level in each element (game_classes.c).
 Sint32 gmUnitGetElementLevels(Sint32       characterOrEnemy,
                               const Uint8 *djinn,
-                              Sint32      *output);
+                              Sint32       output[ELEMENT_COUNT]);
 // Rebuilds a character's Psynergy list from what it learned, its class and its
 // items (game_levels.c).
 Sint32 gmUnitRebuildPsynergyList(Sint32 owner);

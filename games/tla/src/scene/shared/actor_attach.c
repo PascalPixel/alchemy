@@ -1,11 +1,11 @@
 // Puts actor `id` on actor `srcId` and starts its script; at the script's end
 // it launches actor `launchedId` ahead of it, facing `launchFacing`
 // (scActorPark).
-void scActorAttach(Sint32      srcId,
-                   Sint32      id,
-                   Sint32      launchedId,
-                   Sint32      launchFacing,
-                   const void *script)
+Sint32 scActorAttach(Sint32      srcId,
+                     Sint32      id,
+                     Sint32      launchedId,
+                     Sint32      launchFacing,
+                     const void *script)
 {
     ACTOR *src   = fdActorGet(srcId);
     ACTOR *actor = fdActorGet(id);
@@ -21,4 +21,7 @@ void scActorAttach(Sint32      srcId,
     actor->launchFacing    = launchFacing;
     actor->launchedActorId = launchedId;
     actor->update          = scActorHoldDuringScript;
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }

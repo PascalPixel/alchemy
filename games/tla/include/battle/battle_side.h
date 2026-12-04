@@ -83,7 +83,7 @@ typedef struct DJINN_RECOVERY_TABLE
 } DJINN_RECOVERY_TABLE;
 
 Sint32 btEnemyList(Sint16 *unitIds);
-Sint32 btPartyAssignOpponentSlots(void);
+void   btPartyAssignOpponentSlots(void);
 
 Bool   btUnitRollCounterEarlyEnd(Sint32 unitId, Sint32 turns, Sint32 bias);
 Bool   btUnitCountDownAttackStage(Sint32 unitId);

@@ -215,6 +215,9 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -DMODERN=1 -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter \
           -Wno-missing-field-initializers -Wno-pointer-sign -fdiagnostics-plain-output \
           -Werror=implicit-int -Werror=missing-parameter-type \
+          -Werror=implicit-function-declaration -Werror=return-type \
+          -Werror=zero-length-bounds -Werror=parentheses -Werror=sequence-point \
+          -Werror=address -Werror=unused-value -Werror=overflow \
           $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4

@@ -325,6 +325,20 @@ void   scMarsLighthouseTowersShootFireballAtWall(void);
 
 #include "scene/jupiter_lighthouse_aerie.h"
 
+#if FIX_FUNCTION_SIGNATURES
+Sint32 scActorAttach(Sint32      torchId,
+                     Sint32      sparkleId,
+                     Sint32      fireballId,
+                     Sint32      facing,
+                     const void *path);
+Bool   scFireballCarryLeaderIfHit(void);
+Sint32 scFlameThrowersHasHitLeader(void);
+void   scFlameThrowersStart(Uint16 *targets,
+                            Uint16 *stops,
+                            Sint32  onBlocked,
+                            Sint32  hitCue);
+#endif
+
 struct EFFECT_OPTIONS;
 struct LIGHT_OAM;
 
@@ -1869,7 +1883,6 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

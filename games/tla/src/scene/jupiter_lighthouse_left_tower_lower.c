@@ -28,6 +28,9 @@
 #include "macros.h"
 #include "field/actor_script.h"
 
+Sint32 scCrackedTileFind(
+    Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z);
+
 // Set once Move has dropped the pillar into the gap in the floor; cleared
 // whenever the party comes into the scene, except back from a battle
 // (FLAG_KEEP_PARTY_POSITION), so the pillar stands again.
@@ -243,7 +246,6 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void          slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 

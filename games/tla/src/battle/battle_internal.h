@@ -351,7 +351,31 @@ extern const Uint16 BattleUnitWeaponAnimationsPiers[];
 #define ENEMY_SPRITE_SLOTS 6
 
 // Cross-unit callbacks shared by the battle translation units.
-void btCameraUpdate(void);
-void btBackgroundShowZoomedPage(void);
+void          btCameraUpdate(void);
+void          btBackgroundShowZoomedPage(void);
+Sint32        btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action);
+UNREAD_RESULT btCameraApplyTransform(void);
+void          btClearSerialTransferPayload(void);
+void          btDjinnRecoveryReconcile(void);
+Sint32        btGetUnitAtPlace(Sint32 taggedPlace);
+Sint32        btLinkBattleSyncTurn(void);
+void          btMessageWaitForTyping(void);
+void          btMotionFlashHit(Sint32 id, Sint32 unusedA, Sint32 unusedB);
+void          btMotionShowDowned(Sint32 id);
+void          btPartyBattleSetupNoOperation(Sint32 unused);
+UNREAD_RESULT btPartyClearBattleStatuses(void);
+void          btPartyClearGuards(void);
+Bool          btPlacementContainsId(Sint16 *list, Sint32 place);
+void btPlaybackGrantDjinnBonus(BATTLE_PLAYBACK_STATE *runtime, Uint32 operand);
+Sint32 btPlaybackSchedulePhase(Sint32 ticks);
+void   btScriptedBattleRestoreUnits(void);
+void   btScriptedBattleSaveUnits(void);
+void   btTransitionBuildAffineTilemap(void *tilemap);
+void   btTransitionBuildFlatTilemap(Sint32 *dest);
+void   btUnitClearStatuses(Sint32 unitId);
+void   btUnitCollect(void);
+Sint32 btUnitFindStrongestAlly(Uint32 unitId);
+Sint32 btUnitGetWeaponSprite(Sint32 owner);
+Bool   btUnitKeepsOneHp(Sint32 unitId);
 
 #endif

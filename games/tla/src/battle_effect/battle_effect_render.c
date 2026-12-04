@@ -118,7 +118,8 @@ typedef void (*MODEL_KERNEL)(RENDER_MODEL *model);
 #define COPY_TEXTURE()                                                         \
     {                                                                          \
         if (!(model->flags & MODEL_TEXTURE_IN_PLACE)                           \
-            && btRenderCopyTextureToIWRAM(texture, &copy))                     \
+            && btRenderCopyTextureToIWRAM((TEXTURE *)texture,                  \
+                                          (TEXTURE *)&copy))                   \
             model->texture = &copy;                                            \
     }
 
@@ -128,10 +129,10 @@ typedef void (*MODEL_KERNEL)(RENDER_MODEL *model);
 // room, and the copy is freed after the model is drawn.
 void btRenderDrawModelList(RENDER_MODEL *model)
 {
-    MODEL_KERNEL code     = NULL;
-    Sint32       lastKind = 0;
-    TEXTURE      copy;
-    TEXTURE     *texture;
+    MODEL_KERNEL   code     = NULL;
+    Sint32         lastKind = 0;
+    MODEL_TEXTURE  copy;
+    MODEL_TEXTURE *texture;
 
     for (;;)
     {

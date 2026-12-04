@@ -26,6 +26,9 @@ Sint32 mnStringFormatNumberToHalfwords(Sint16 *out, Sint32 value)
     {
         *dest++ = *src++;
     }
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // A changed stat's arrow, right of its value on window tile row `row` (HP on
@@ -125,6 +128,9 @@ Sint32 mnWindowSpriteCreateAbilityIcon(WINDOW *window,
         // If the sprite pool is full, the creator releases iconSlot itself.
         mnWindowSpriteCreate(iconSlot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     }
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Where the line at the bottom starts: further left in French.

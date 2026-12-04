@@ -2,6 +2,7 @@
 
 #include "game_internal.h"
 #include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // A unit whose name suffix is below NAME_SUFFIX_COUNT gets one more character
 // after its name, NAME_SUFFIX_BASE plus the suffix: the digits 1 to 9 outside

@@ -266,6 +266,13 @@ enum
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
+void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
+void scGabombaStatuePlaceSwitchActors(const Uint16 *entry);
+#if FIX_FUNCTION_SIGNATURES
+void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick);
+void slImportLeaderStopMoving(void);
+#endif
+
 extern const Sint32 *FieldEffectDurationScripts[];
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
@@ -733,7 +740,11 @@ void scGabombaStatueHopOffCog(ACTOR *actor,
     Uint8 *flags = &actor->motionFlags;
     Uint8  saved;
 
+#if FIX_FUNCTION_SIGNATURES
+    slImportLeaderStopMoving();
+#else
     slImportLeaderStopMoving(actor);
+#endif
     saved = *flags;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
     slSynch(6);
@@ -1671,7 +1682,11 @@ void scGabombaStatueCogsTurnBack(void)
 // fist lands is left to whatever that argument holds.
 void scGabombaStatuePoundEyesStake(Sint32 landed)
 {
+#if FIX_FUNCTION_SIGNATURES
+    scGabombaStatueRaiseBlocks(landed, 0);
+#else
     scGabombaStatueRaiseBlocks(landed);
+#endif
     if (landed == POUND_STAGE_LANDED)
         FieldStateWork->raisedCue = RAISED_STAKE_STANDS_UP;
 }

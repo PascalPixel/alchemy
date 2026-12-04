@@ -19,6 +19,7 @@
 #include "field/call.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
+#include "shop/shop.h"
 
 // The placed actors between the archers and the lid (ACTOR_RIGHT_ARCHER and
 // ACTOR_LID, scene/jupiter_lighthouse_aerie.h).

@@ -94,6 +94,9 @@ static void scCrossboneIsleKeysPlaceDemonAxeChestCue(void);
 static void scCrossboneIsleKeysInitKeys(void);
 static void scCrossboneIsleKeysInitStatues(void);
 static void scCrossboneIsleKeysInitBane(void);
+#if FIX_FUNCTION_SIGNATURES
+void scColossoShowItemIcon(Sint32 id, Sint32 item);
+#endif
 
 // The room of keys' placed actors, numbered in the order of
 // CrossboneIsleKeysRoomActorPlacements.

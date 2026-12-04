@@ -213,6 +213,10 @@ typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 #include "macros.h"
 #include "text/msg_ids.h"
 
+void scChampaCliffCavesLightForge(const VECTOR3 *origin);
+void scChampaCliffCavesRaiseColumn(ACTOR *glow);
+void scChampaCliffCavesStartForgeFire(const Sint32 *pos);
+
 // Obaba's door opening or closing: the map edit that draws it and the metatile
 // it plays at.
 typedef struct DOOR_EDIT
@@ -2330,7 +2334,7 @@ void scChampaCliffCavesLightForge(const VECTOR3 *origin)
 }
 
 // The column of fire rises through the glow already burning.
-void scChampaCliffCavesRaiseColumn(void)
+void scChampaCliffCavesRaiseColumn(ACTOR *glow)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));

@@ -135,5 +135,15 @@ Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor);
 void   fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle);
 void   fdEffectUpdateDescendingOrbitActor(ACTOR *mote);
 void   fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect);
+ACTOR *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 id);
+Bool   fdActorIsNotAttachedEffect(ACTOR *actor);
+Sint32 fdInputGetDpadAngle(Uint32 unused);
+Sint32 fdMapGridIsCloakMetatile(Sint32 x, Sint32 z, Sint32 layer);
+void   fdPsynergyLiftOnTarget(Sint32 targetId);
+void   fdPsynergyPlyOnTarget(Sint32 targetId);
+Sint32 fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing);
+void   fdPsynergyStartSceneSprite(void);
+void   mnShopRestoreFieldPaletteStub(void);
+void   mnShopSaveAndTintFieldPaletteStub(Sint32 tint);
 
 #endif

@@ -2292,4 +2292,12 @@ typedef enum BURST_SHOWER_MODE
     BURST_SHOWER_MODE_CHAR
 } BURST_SHOWER_MODE;
 
+// Cross-unit internal prototypes shared by the battle_effect translation units.
+void btEffectPackYellowOrbs(Uint8 *src,
+                            Uint8 *dest,
+                            Sint32 stride,
+                            Sint32 height);
+void btEffectRunTiamat(BATTLE_EFFECT_PARM *args);
+void btEffectRunZagan(BATTLE_EFFECT_PARM *args);
+
 #endif

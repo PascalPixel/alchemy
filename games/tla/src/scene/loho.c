@@ -20,6 +20,7 @@
 #include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "field/actor_script.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 // Loho, by the rows of LohoTownPlacements. Each digger is named for what he

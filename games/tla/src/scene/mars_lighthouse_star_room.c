@@ -30,6 +30,16 @@
 #include "graphics/glyph.h"
 #include "text/msg_ids.h"
 
+Sint32 scActorAttach(Sint32      torchId,
+                     Sint32      sparkleId,
+                     Sint32      fireballId,
+                     Sint32      facing,
+                     const void *path);
+void   scFlameThrowersStart(Uint16 *targets,
+                            Uint16 *stops,
+                            Sint32  onBlocked,
+                            Sint32  hitCue);
+
 // Felix has taken the Mars Star from the floor by Agatio.
 #define FLAG_MARS_STAR_TAKEN            0xa3a
 // Agatio and Karst have woken after the battle and asked Felix to light the
@@ -1477,7 +1487,6 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef METATILE_PUSH_SLOT_ENTRY
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

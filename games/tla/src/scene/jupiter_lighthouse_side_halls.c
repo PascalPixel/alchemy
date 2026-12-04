@@ -439,7 +439,6 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #undef METATILE_PUSH_SLOT_ENTRY
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_drop_in.c"
 

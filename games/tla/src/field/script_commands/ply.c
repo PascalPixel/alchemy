@@ -97,7 +97,7 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
 }
 
 // Ply cast on a target: runs Ply, then stops the caster's hook.
-void fdPsynergyPlyOnTarget(void)
+void fdPsynergyPlyOnTarget(Sint32 targetId)
 {
     fdPsynergyPly();
     fdBattleEffectStopMainActor();

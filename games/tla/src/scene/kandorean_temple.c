@@ -33,6 +33,23 @@
 #include "field/call.h"
 #include "text/msg_ids.h"
 
+void scKandoreanTempleArriveOnEastVent(void);
+void scKandoreanTempleArriveOnWestVent(void);
+void scKandoreanTempleCreateLashPebble(void);
+void scKandoreanTempleFindTheRopeOnTheFloor(void);
+void scKandoreanTempleLandFromAbove(void);
+void scKandoreanTempleLowerTheLadder(void);
+void scKandoreanTempleMeetPoi(void);
+void scKandoreanTemplePassTheTest(void);
+void scKandoreanTempleStartChestbeaterRoom(void);
+void scKandoreanTempleStartCurrentRoom(void);
+void scKandoreanTempleStartFogRoom(void);
+void scKandoreanTempleStartLiftRoom(void);
+void scKandoreanTempleStartMimicRoom(void);
+void scKandoreanTempleStartPoisRoom(void);
+void scKandoreanTempleStartStreamRoom(void);
+void scKandoreanTempleStartVentRoom(void);
+
 #include "shared/actor_set_sprite_priority.c"
 #include "../field/field_effect_move.c"
 

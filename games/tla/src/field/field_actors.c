@@ -673,7 +673,11 @@ Sint32 fdActorGetSpriteId(ACTOR *actor)
 {
     SPR *sprite = actor->sprite;
 
+#ifdef MODERN
+    if (actor != NULL && sprite != NULL)
+#else
     if (actor != NULL && sprite != NULL && sprite->entries != NULL)
+#endif
         return sprite->entries[0]->animationId;
     return 0;
 }

@@ -25,6 +25,7 @@
 #include "scene/cycle_pictures.h"
 #include "text/msg_ids.h"
 #include "scene/lighthouse_palettes.h"
+#include "shop/shop.h"
 
 // Set while the leader stands in the center of the hall, so the voice speaks
 // once each time he steps in.
@@ -961,7 +962,6 @@ void scFieldEffectSpawn(Sint32                x,
 
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

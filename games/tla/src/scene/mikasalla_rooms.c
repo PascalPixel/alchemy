@@ -13,6 +13,7 @@
 #include "scene/scene.h"
 #include "field/actor_script.h"
 #include "field/field_engine.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 // Set once Galahad has met the party and warned it of Isaac's enemies.

@@ -500,4 +500,9 @@ static inline Sint32 fdWorldMapGetRegionGroupGraphics(Sint32 group)
     }
 }
 
+// Cross-unit internal prototypes shared by the field translation units.
+void   fdActorListRunning(ACTOR *actor, ACTOR **out);
+Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction);
+Sint32 fdWorldMapIsFlyable(ACTOR *mover, WORLD_POS *pos);
+
 #endif

@@ -15,6 +15,7 @@
 #include "field/lucky_dice_stubs.h"
 #include "field/lucky_wheels_stubs.h"
 #include "field/super_lucky_dice_stubs.h"
+#include "sound/stubs.h"
 #include "window/stubs.h"
 
 // The ROM's caller here is compiled against this form, which takes the entrance

@@ -7,6 +7,7 @@
 #include "edition.h"
 #include "field/lucky_wheels_lzpack.h"
 #include "game/stubs.h"
+#include "sound/stubs.h"
 #include "window/stubs.h"
 #include "field/lucky_wheels.h"
 #include "field/field_engine.h"

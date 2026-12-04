@@ -1329,6 +1329,9 @@ Sint32 scGarohMetWerewolves(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
         return fdScriptGetFlag(FLAG_GAROH_MET_WEREWOLVES);
+#ifdef MODERN
+    return 0;
+#endif
 }
 
 // Pops a "?" bubble up at (x, y, z), tilted by rotation, for the given ticks.

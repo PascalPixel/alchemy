@@ -26,6 +26,9 @@
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
 
+Sint32 scCrackedTileFind(
+    Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z);
+
 // Where a stone face's whirlwind starts: an unseen actor moved to the face that
 // blows, which the whirlwind takes its place and heading from.
 enum
@@ -386,7 +389,6 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void          slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
@@ -623,7 +625,6 @@ extern Uint32 FieldEffectMediumScript[];
 
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

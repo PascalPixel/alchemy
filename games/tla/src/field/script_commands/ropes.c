@@ -498,6 +498,15 @@ Sint32        fdRopeRecoil(Sint32 index,
                            Sint32 toY,
                            Sint32 toZ,
                            Sint32 wave);
+#if FIX_FUNCTION_SIGNATURES
+Sint32 fdTightropeThrow(Sint32 index,
+                        Sint32 x,
+                        Sint32 y,
+                        Sint32 z,
+                        Sint32 toX,
+                        Sint32 toY,
+                        Sint32 toZ);
+#endif
 
 // Lash: throws rope index from post fromId to post toId and winds it round
 // both. A rope coiled too short to reach falls back to its post.
@@ -608,7 +617,11 @@ Sint32 fdRopeThrow(Sint32 index,
     ROPE_NODE **nodes;
 
     if (slot->state == ROPE_THROWN)
+#if FIX_FUNCTION_SIGNATURES
+        return 0;
+#else
         return;
+#endif
     slot->state = ROPE_THROWN;
     segments    = slot->segments;
     cursor = nodes = slHeapAllocate(512);
@@ -729,7 +742,11 @@ Sint32 fdRopeRecoil(Sint32 index,
     void     **nodes;
 
     if (slot->state == ROPE_COILED)
+#if FIX_FUNCTION_SIGNATURES
+        return 0;
+#else
         return;
+#endif
     slot->state = ROPE_COILED;
     segments    = slot->segments;
     cursor = nodes = slHeapAllocate(512);
@@ -1098,7 +1115,7 @@ TIGHTROPE_NODE *fdTightropeAllocateNode(void)
 // Lays tightrope slotNo straight between posts firstId and secondId, and shows
 // the rope wound round both. Declared Sint32, as the scenes call it, though it
 // returns no value; no caller reads one.
-Sint32 fdTightropePlace(Sint32 slotNo, Sint32 firstId, Sint32 secondId)
+void fdTightropePlace(Sint32 slotNo, Sint32 firstId, Sint32 secondId)
 {
     TIGHTROPE_WORK *state  = TIGHTROPE_STATE;
     ACTOR          *first  = fdActorLookup(firstId);
@@ -1317,6 +1334,15 @@ UNUSED void   fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
 
     if (first != NULL && second != NULL)
     {
+#if FIX_FUNCTION_SIGNATURES
+        fdTightropeThrow(index,
+                         first->x.fixed,
+                         first->y.fixed + toFIXED(8),
+                         first->z.fixed,
+                         second->x.fixed,
+                         second->y.fixed + toFIXED(8),
+                         second->z.fixed);
+#else
         fdTightropeThrow(index,
                          first->x.fixed,
                          first->y.fixed + toFIXED(8),
@@ -1325,6 +1351,7 @@ UNUSED void   fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
                          second->y.fixed + toFIXED(8),
                          second->z.fixed,
                          slSin(TightropeLashPhase) << 2);
+#endif
         TightropeLashPhase += TRIG_TURN / 16;
         slSynch(6);
         fdActorSelectAnimationStub(first, ANIM_POST_TIE);

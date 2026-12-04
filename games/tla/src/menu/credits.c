@@ -11,6 +11,7 @@
 #include "menu/menu.h"
 #include "edition.h"
 #include "text/msg_ids.h"
+#include "window/stubs.h"
 #include "macros.h"
 
 struct QUEUED_SPR;

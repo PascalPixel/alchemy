@@ -199,4 +199,18 @@ enum
     TREASURE_SPOT_CHEST_MIMIC         = 7  // jumping up as a mimic
 };
 
+// Cross-unit internal prototypes shared by the field_engine translation units.
+void       fdClearRequests(void);
+Sint32     fdCountRequests(void);
+Sint32     fdEncounterRollMapStep(Uint32 terrain, FIXED steps);
+Sint32     fdEncounterRollWorldMap(Sint32 pos, FIXED steps);
+void       fdEncounterSelectMapZones(Sint32 useRules);
+const CUE *fdFindItemCue(Sint32 item);
+Sint32     fdFlagEntriesGetValue(Sint32 flag);
+Sint32     fdGetCollisionAheadOfLeader(void);
+Sint32     fdGetCollisionUnderLeader(void);
+void       fdSetRestartPoint(void);
+void       fdUpdateHoverReady(void);
+void       fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z);
+
 #endif

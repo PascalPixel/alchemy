@@ -17,6 +17,7 @@
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
 #include "field/actor_script.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 // Set once the old man of the mushroom house has been given the Healing Fungus

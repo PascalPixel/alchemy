@@ -239,12 +239,12 @@ void mnSoundWaitForJingle(void)
 // says: the armor shop, the item shop and the general store each have their own
 // version, as many messages on.
 #define SHOP_KEEPER_LINE(message, shopType)                                    \
-    ((shopType) == SHOP_TYPE_GENERAL_STORE                                     \
-         && ((message) += MsgGeneralStoreWelcome - MsgWeaponShopWelcome),      \
-     (shopType) == SHOP_TYPE_ARMOR                                             \
-         && ((message) += MsgArmorShopWelcome - MsgWeaponShopWelcome),         \
-     (shopType) == SHOP_TYPE_ITEMS                                             \
-         && ((message) += MsgItemShopWelcome - MsgWeaponShopWelcome))
+    ((void)((shopType) == SHOP_TYPE_GENERAL_STORE                              \
+            && ((message) += MsgGeneralStoreWelcome - MsgWeaponShopWelcome)),  \
+     (void)((shopType) == SHOP_TYPE_ARMOR                                      \
+            && ((message) += MsgArmorShopWelcome - MsgWeaponShopWelcome)),     \
+     (void)((shopType) == SHOP_TYPE_ITEMS                                      \
+            && ((message) += MsgItemShopWelcome - MsgWeaponShopWelcome)))
 
 // Shows the shopkeeper's line `msgId`, given as the weapon shop's
 // (SHOP_KEEPER_LINE), and waits until it is typed out.

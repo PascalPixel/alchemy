@@ -325,7 +325,6 @@ enum
 };
 
 Sint32 fdMapGetTerrainHeight(Sint32 terrain, Sint32 x, Sint32 z);
-void   slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // The vents' routines, from the shared vent files included below.
 void   scVentBounce(ACTOR *actor);

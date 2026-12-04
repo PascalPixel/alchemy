@@ -23,6 +23,8 @@ Sint32 mnItemMenuConfirmDrop(Sint32 item);
 Sint32 mnItemMenuConfirmEquip(Sint32 unused);
 Sint32 mnItemMenuCountItems(Sint32 ownerId);
 void   mnItemMenuDrawIcons(Uint16 *items, Sint32 style);
+void   mnItemMenuFitMessageWindowToLongItemQuestion(void);
+Sint32 fdHasItemCueStub(Sint32 item);
 void   mnItemMenuDrawItemHead(void);
 void   mnItemMenuDrawMessage(Sint32 unused, Sint32 msg);
 Sint32 mnItemMenuGetItemQuantity(Sint32 owner, Sint32 item);
@@ -1992,7 +1994,6 @@ Sint32 mnItemMenuChooseCommand(void)
 #undef COMMAND_CURSOR_Y
 
 // Returns whether the scene has a script for item on what the leader faces.
-Sint32 fdHasItemCueStub(Sint32 item);
 
 // Fills commandStates (indexed by ITEM_MENU_COMMAND) with
 // ITEM_COMMAND_STATE_AVAILABLE or _DISABLED for the selected item: Use for

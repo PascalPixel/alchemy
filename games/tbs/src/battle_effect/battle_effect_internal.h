@@ -249,11 +249,11 @@ static inline void btDMAStop(volatile Uint16 *channel)
 // Swells a falling mote as the drops clear (Nereid's drops, Titan Blade's
 // dust).
 #define EFFECT_SWELL_MOTE(size, tick)                                          \
-    ((tick) > 68 && (size) <= 5 && ((size) = 6),                               \
-     (tick) > 70 && (size) <= 6 && ((size) = 7),                               \
-     (tick) > 72 && (size) <= 7 && ((size) = 8),                               \
-     (tick) > 74 && (size) <= 8 && ((size) = 9),                               \
-     (tick) > 76 && ((size) = 10))
+    ((void)((tick) > 68 && (size) <= 5 && ((size) = 6)),                       \
+     (void)((tick) > 70 && (size) <= 6 && ((size) = 7)),                       \
+     (void)((tick) > 72 && (size) <= 7 && ((size) = 8)),                       \
+     (void)((tick) > 74 && (size) <= 8 && ((size) = 9)),                       \
+     (void)((tick) > 76 && ((size) = 10)))
 
 // A falling mote's vertical speed: it falls under `gravity`, then from tick 80
 // rises.

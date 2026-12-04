@@ -145,4 +145,7 @@ Sint32 KNOCK_BACK(void)
     if (routine->movementMode == LEADER_MOVEMENT_WALK)
 #endif
         state->active = 0;
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }

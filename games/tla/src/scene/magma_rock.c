@@ -334,6 +334,10 @@ typedef enum MAGMA_ROCK_SUMMIT_ACTOR_ID
 
 #include "scene/pushed_actor.h"
 
+void fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
+void scMagmaRockStepOnCrumblingPillar(Uint16 *list);
+void scRockEndFalling(void);
+
 // Unused: creates a hidden effect actor at a place: no motion, never targeted,
 // drawn under the actors.
 UNUSED ACTOR *

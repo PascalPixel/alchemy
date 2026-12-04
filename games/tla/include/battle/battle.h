@@ -334,7 +334,7 @@ Uint32 btUnitIsListed(Uint32 id);
 Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds);
 void   btUnitRefreshPlacement(void);
 Sint32 btUnitGetPartyAttackEffect(Sint32 kind);
-Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot);
+void   btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot);
 Uint32 btAbilityIsPsynergy(Sint32 actionId);
 Sint32 btAbilityReplaceDefeated(const struct BATTLE_ACTION_RECORD *action);
 Sint32 btActionRunBuild(struct BATTLE_ACTION_RECORD *request,
@@ -349,9 +349,9 @@ Sint32 btFormationGetRandomMember(Sint32 formationId);
 Sint32 btFormationBuildEnemyList(Sint32 formationId);
 Sint32 btEnemyClaimNameLetter(Sint32 classId, Sint32 n);
 UNREAD_RESULT btEnemyReleaseNameLetter(Sint32 unitId);
-Sint32        btEnemyLetterFirstOfKind(Sint32 classId);
+void          btEnemyLetterFirstOfKind(Sint32 classId);
 void          btPlacementRelayoutEnemies(void);
-Sint32        btUnitRemoveEnemy(Sint32 unitId);
+void          btUnitRemoveEnemy(Sint32 unitId);
 
 // An enemy kind's battle sprite, palette, attack effect and defeat sound.
 Sint32        btSpriteGetSprite(Sint32 index);
@@ -381,10 +381,10 @@ void          btPlaybackPush(Uint32 opcode, Uint32 operand);
 // Queues a message that waits for the player.
 #define PUSH_MESSAGE(message)                                                  \
     btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)(message))
-Uint32 btPlaybackRunAll(void);
+void   btPlaybackRunAll(void);
 void   btPlaybackRun(void);
-Sint32 btPlaybackWaitForReady(void);
-Uint32 btPlaybackReset(void);
+void   btPlaybackWaitForReady(void);
+void   btPlaybackReset(void);
 void   btMessageWaitForAdvance(void);
 // The advance arrow's room in sprite VRAM: one of its pictures
 // (BattleMessageAdvanceArrowTiles), an 8 by 16 sprite of 256 colours.

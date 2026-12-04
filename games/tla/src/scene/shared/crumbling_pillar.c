@@ -7,6 +7,8 @@
 #include "actor_set_metatile_open.c"
 #include "scene/pillar_stand_in.h"
 
+void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
+
 // Places each crumbling pillar of an (actor, flag) list: one that has given way
 // is moved out of sight; the others stand as their metatile's ground, 32 pixels
 // above the floor, which the leader jumps onto (MAP_METATILE_JUMP), and a

@@ -22,7 +22,11 @@ static inline Sint32 fdFlagIsSet(Sint32 flag)
 
 // Sets a game flag. Its callers here take no result, though it returns the
 // flag's old state.
+#if FIX_FUNCTION_SIGNATURES
+Sint32 slGameFlagSet(Sint32 flag);
+#else
 void               slGameFlagSet(Sint32 flag);
+#endif
 
 static inline void fdFlagSet(Sint32 flag)
 {

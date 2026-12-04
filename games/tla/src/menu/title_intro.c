@@ -15,6 +15,7 @@
 #include "field/actor.h"
 #include "resource_ids.h"
 #include "scene/title.h"
+#include "sound/stubs.h"
 
 // The Title's "Press Start" prompt, byte-LZ compressed, in each language.
 extern const Uint8 TitlePromptTiles[];

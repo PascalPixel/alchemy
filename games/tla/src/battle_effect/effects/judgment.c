@@ -498,7 +498,11 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             if (tick >= JUDGMENT_BEAM_TICK && tick <= JUDGMENT_BEAM_TICK + 8)
             {
                 // FAKEMATCH(dead): step assigned to itself as it is set.
+#if FIX_UNSEQUENCED_SIDE_EFFECT
+                step = 304 - tick * 2;
+#else
                 step = step = 304 - tick * 2;
+#endif
                 addB = addR = addG = step;
                 recolor            = 1;
             }

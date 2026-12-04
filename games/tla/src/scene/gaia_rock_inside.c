@@ -34,6 +34,7 @@
 #include "macros.h"
 #include "item_ids.h"
 #include "field/field_engine.h"
+#include "game/game_flags.h"
 #include "field/script_inline.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
@@ -407,7 +408,7 @@ extern Uint32         FieldEffectLongScript[];
 extern SCENE_REGION   GaiaRockInsideCobwebExitRegions[];
 extern Uint32         GaiaRockInsidePourScript[];
 extern Sint32         GaiaRockInsideCaskSetDownScript[];
-extern Uint32         GaiaRockInsideCaskPushedScript[];
+extern Sint32         GaiaRockInsideCaskPushedScript[];
 extern ACTOR_PLACE    GaiaRockInsideEntranceActorPlacements[];
 extern Sint32         GaiaRockInsideArrowTick;
 extern Sint32         GaiaRockInsideSquashXScript[];
@@ -716,6 +717,9 @@ Sint32 scGaiaRockInsideCaskEmpties(void)
 
 #include "shared/field_effect_advance_motion_priority.c"
 #include "text/msg_ids.h"
+
+void   scGaiaRockInsideStartPlatforms(Uint8 animation);
+void   scStoneHeadBurstOut(Sint32 id, Sint32 flag);
 
 // The tossed cask bursts in four puffs of dust.
 Sint32 scGaiaRockInsideCaskBursts(void)
@@ -4105,7 +4109,7 @@ Sint32 GaiaRockInsideCaskSetDownScript[] = {
     SC_END,
 };
 
-Uint32 GaiaRockInsideCaskPushedScript[] = {
+Sint32 GaiaRockInsideCaskPushedScript[] = {
     SC_SPEED(0.25),
     SC_MOVE_BY(16, 0, 0),
     SC_SYNC,

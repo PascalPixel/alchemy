@@ -87,7 +87,7 @@ Sint32 btLinkBattleReceiveParty(void)
 
 // Unused: sends the party, then the Djinn recovery list, each unit under the id
 // the opponent knows it by.
-Sint32 btLinkBattleSendParty(void)
+void btLinkBattleSendParty(void)
 {
     Uint8               *buf;
     BATTLE_STATE        *battle;
@@ -370,7 +370,7 @@ Sint32 btLinkBattleSyncTurn(void)
 // Records the unit id the link opponent knows each party member by: an enemy's,
 // FIRST_ENEMY_UNIT on from the first member, as memberSlot - FIRST_ENEMY_UNIT
 // comes out in the byte it is stored in.
-Sint32 btPartyAssignOpponentSlots(void)
+void btPartyAssignOpponentSlots(void)
 {
     Uint16        activeMembers[8];
     BATTLE_STATE *battle    = RamHeapSlots->battleState;

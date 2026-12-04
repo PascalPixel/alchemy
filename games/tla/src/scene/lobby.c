@@ -55,7 +55,6 @@ const SCENE_REGION *scGetExitRegions(void)
     return 0;
 }
 
-void               slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // Stores value in the eight game flags from flag, the lowest bit in flag
 // itself.
@@ -403,6 +402,9 @@ Sint32 scLinkLobbyPromptToParticipate(void)
     slSynch(5);
     fdScriptSetFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // The attendant behind the left counter says, "The link was disconnected."
@@ -421,6 +423,9 @@ Sint32 scLinkLobbyReportLinkDisconnected(void)
     fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
     fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_LOST_UNREPORTED);
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Both sizes are whole 20-byte blocks, since the serial runtime sends 20 bytes
@@ -826,9 +831,17 @@ Sint32 scLinkLobbyEnterBattle(void)
     else
     {
         if (!fdScriptGetFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED))
+#if FIX_FUNCTION_SIGNATURES
+            return 0;
+#else
             return;
+#endif
         if (fdScriptGetFlag(FLAG_LINK_LOBBY_LINK_LOST_UNREPORTED))
+#if FIX_FUNCTION_SIGNATURES
+            return 0;
+#else
             return;
+#endif
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptSetFlag(FLAG_LINK_LOBBY_ENTERING_BATTLE);
@@ -926,7 +939,11 @@ Sint32 scLinkLobbyEnterBattle(void)
                 fdScriptClearFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
                 state->raisedCue = LOBBY_CUE_DISCONNECTED;
                 fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+                return 0;
+#else
                 return;
+#endif
             }
             fdActorSetSpeed(ACTOR_FELIX, 0.5);
             fdActorWaitForMoveById(ACTOR_FELIX);
@@ -961,6 +978,9 @@ Sint32 scLinkLobbyEnterBattle(void)
         slHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
     }
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Felix talks to the attendant behind the counter left of the arched door: with
@@ -1090,6 +1110,9 @@ Sint32 scLinkLobbyChooseBattleMode(void)
         }
     }
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Felix talks to the man behind the counter right of the arched door: across
@@ -1146,6 +1169,9 @@ Sint32 scLinkLobbyReportWinTallies(Sint32 actor)
             fdScriptShowMessage(actor, 0);
         }
     }
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // A developer's leftover: the white-bearded man in green placed below the hall,
@@ -1213,7 +1239,11 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
         fdScriptShowMessage(ACTOR_LINKED_WINS_TELLER, 0);
         slSynch(10);
         fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+        return 0;
+#else
         return;
+#endif
     }
     if (missing != 0)
     {
@@ -1229,6 +1259,9 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
     }
     slSynch(10);
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Felix talks to the healer on the carpeted floor above the hall: she offers a
@@ -1409,6 +1442,9 @@ Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
         fdScriptWait(10);
     }
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Felix walks out of the hall's south doorway, metatile (13, 19): the link ends
@@ -1439,7 +1475,11 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
     if (actor == ACTOR_MACHO_LOVING_VISITOR && (PerWork.data & KEYS_SHOULDERS))
     {
         scLinkLobbyTakeSongRequest(ACTOR_MACHO_LOVING_VISITOR);
+#if FIX_FUNCTION_SIGNATURES
+        return 0;
+#else
         return;
+#endif
     }
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1489,6 +1529,9 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
         fdScriptOpenMessage(ACTOR_MACHO_LOVING_VISITOR, 0);
     }
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Felix talks to the fair-haired boy on the raised floor at the west of the
@@ -1526,6 +1569,9 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
     fdScriptSetMessageId(msg);
     fdScriptOpenMessage(actor, 0);
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Felix talks to the old man with a cane right of the arched door: he tells the
@@ -1555,6 +1601,9 @@ Sint32 scLinkLobbyReportMonsterRecord(Sint32 actor)
     }
     fdScriptOpenMessage(actor, 0);
     fdScriptEnd();
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 const CUE *scGetCues(void)
@@ -1567,6 +1616,9 @@ Sint32 scLinkLobbySaveBattleResults(void)
 {
     mnSaveWriteLinkTallies();
     mnFieldMessageShow(MsgLobbyBattleResultsWereSaved, 1);
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Saves the Battle Arena's tallies: "Monster Battle results were saved."
@@ -1574,6 +1626,9 @@ Sint32 scLinkLobbySaveMonsterBattleResults(void)
 {
     mnSaveWriteLinkTallies();
     mnFieldMessageShow(MsgLobbyMonsterBattleResultsWereSaved, 1);
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // The most the wall board's three digits show.

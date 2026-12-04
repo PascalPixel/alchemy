@@ -175,7 +175,11 @@ redraw:
         if (PerWork.repeat & KEY_SELECT)
             break;
         // DEAD: a read of TickCount nothing uses; the ROM keeps its load.
+#ifdef MODERN
+        (void)*(volatile Uint32 *)&TickCount;
+#else
         TickCount;
+#endif
         slSynch(1);
     }
     slWindowLoadGraphics();

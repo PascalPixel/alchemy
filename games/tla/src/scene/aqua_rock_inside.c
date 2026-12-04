@@ -188,6 +188,11 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 
 #include "text/msg_ids.h"
 
+#if FIX_FUNCTION_SIGNATURES
+void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height);
+void scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void));
+#endif
+
 // How far the water rises or falls when a Moai fills, in pixels.
 #define WATER_LEVEL_STEP                                 32
 
@@ -947,6 +952,9 @@ Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value)
         metatile->collisionCode  = value;
         metatile->attributeB    |= MAP_METATILE_JUMP;
     }
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Once the Moai of the lower exit's puzzle has filled, the square under the
@@ -2829,6 +2837,9 @@ scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction)
                  FIELD_METATILE_ORIGIN(y),
                  FIELD_METATILE_CENTER(z));
     entry->direction = direction;
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // Advances Aqua Rock's two water streams one metatile along the map: each
@@ -2979,6 +2990,9 @@ Sint32 scVentSetBlowing(Sint32 index, Sint32 blowing)
 
     state                                    = VENT_STATE;
     VENT_AT(state, index)->entries[0].active = blowing;
+#if FIX_FUNCTION_SIGNATURES
+    return 0;
+#endif
 }
 
 // The vents' tick counter, which their cycles time their gusts by.

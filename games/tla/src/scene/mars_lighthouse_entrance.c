@@ -38,6 +38,20 @@
 #include "text/msg_ids.h"
 #include "window/window.h"
 
+#if FIX_FUNCTION_SIGNATURES
+void scFieldEffectSpawn(Sint32                x,
+                        Sint32                y,
+                        Sint32                z,
+                        Sint32                velocityX,
+                        Sint32                velocityY,
+                        Sint32                velocityZ,
+                        Uint32                flags,
+                        const EFFECT_OPTIONS *options);
+void scFlameThrowerSet(Sint32 index, Sint32 value);
+void scFlameThrowersCreate(void);
+void scFlameThrowersSetMode(Sint16 value);
+#endif
+
 // Felix has teleported from the north circle once.
 #define FLAG_TELEPORTED_ONCE                  0xa36
 // Grind on the shaft of ice cracked the ice sheet a floor below.
@@ -1278,7 +1292,6 @@ void scMarsLighthouseEntranceSlideFromEdge(void)
     scMarsLighthouseEntranceRideFireballIfHit();
 }
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // Felix drops through a cracked tile of the cracked ice room: startled, he
 // raises his arms and sinks out of sight, and lands in the room below. The
@@ -2219,7 +2232,6 @@ void fdTeleportPlayWhirl(void);
 
 #include "shared/cracked_tile_drop_in.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 #include "shared/teleport_shimmer.c"

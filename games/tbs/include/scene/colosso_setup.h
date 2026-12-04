@@ -27,6 +27,7 @@ void scColossoStartRaceGauge(Sint32 playerActorId,
                              FIXED  finishZ,
                              Sint32 finishItemActorIdA,
                              Sint32 finishItemActorIdB);
+void scColossoShowItemIcon(Sint32 id, Sint32 item);
 #endif
 // Has the opponent run its recorded path (resource) toward the finish.
 void          scColossoStartOpponent(Sint32 resource);

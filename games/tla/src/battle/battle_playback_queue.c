@@ -145,7 +145,7 @@ void btMessageWaitForTyping(void)
 }
 
 // Takes an enemy out of the battle at once, one that leaves rather than falls.
-Sint32 btUnitRemoveEnemy(Sint32 unitId)
+void btUnitRemoveEnemy(Sint32 unitId)
 {
     // UB: declared Sint32 but returns no value; no caller reads it.
     UNIT          *creature;
@@ -171,7 +171,7 @@ void btPlaybackGrantDjinnBonus(BATTLE_PLAYBACK_STATE *runtime, Uint32 operand)
 }
 
 // Runs the queued battle events in order, then resets the queue.
-Uint32 btPlaybackRunAll(void)
+void btPlaybackRunAll(void)
 {
     BATTLE_STATE          *battle;
     BATTLE_PLAYBACK_STATE *runtime;
@@ -252,7 +252,7 @@ Uint32 btPlaybackRunAll(void)
                     break;
             }
     }
-    return btPlaybackReset();
+    btPlaybackReset();
 }
 
 // Queues one playback command with its operand. Nothing checks the queue's

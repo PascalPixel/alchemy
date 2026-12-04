@@ -5,7 +5,10 @@
 // Packs YellowOrbSheet's six pictures to half width for the canvas, which holds
 // every other column: each row keeps its odd columns. stride is a source row's
 // bytes; a packed row takes half as many.
-void btEffectPackYellowOrbs(Uint8 *src, Uint8 *dest, Sint32 stride)
+void btEffectPackYellowOrbs(Uint8 *src,
+                            Uint8 *dest,
+                            Sint32 stride,
+                            Sint32 height)
 {
     Sint32 row    = 0;
     Sint32 rows   = YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT;

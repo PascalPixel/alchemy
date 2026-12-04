@@ -2,6 +2,7 @@
 // party. "Oh, wait, I don't want to take your Djinni."
 
 #include "djinn_ids.h"
+#include "battle/battle.h"
 
 // Brings every Djinni back from recovery (twenty turns of it), then, if Ivan
 // holds DJINNI_FLINT, gives it back to Isaac and recalculates both.

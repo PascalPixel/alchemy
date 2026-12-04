@@ -23,6 +23,14 @@
 #include "field/metatile_target.h"
 #include "scene/lighthouse_palettes.h"
 
+Sint32 scCrackedTileFind(
+    Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z);
+#if FIX_FUNCTION_SIGNATURES
+Bool scCrackedTileStep(void);
+#else
+Bool scCrackedTileStep();
+#endif
+
 // Declared without its parameters, and read back as a whole Sint32, as these
 // rooms call it; the field defines it taking three Sint32 values and returning
 // a Uint8.
@@ -139,7 +147,12 @@ void          scJupiterLighthouseCloseDoor(void);
 void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
-        && scCrackedTileStep(metatileBehavior))
+#if FIX_FUNCTION_SIGNATURES
+        && scCrackedTileStep()
+#else
+        && scCrackedTileStep(metatileBehavior)
+#endif
+    )
         scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
@@ -148,7 +161,12 @@ void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
 void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
-        && scCrackedTileStep(metatileBehavior))
+#if FIX_FUNCTION_SIGNATURES
+        && scCrackedTileStep()
+#else
+        && scCrackedTileStep(metatileBehavior)
+#endif
+    )
         scFieldScriptSetExitRequest(
             JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_NORTH);
 }
@@ -288,7 +306,6 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/palette_cycle_set_pauses_in_scripts.c"
 #include "shared/palette_cycle_step.c"

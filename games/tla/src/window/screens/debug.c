@@ -301,7 +301,7 @@ Sint32 mnDebugFlagEditorHandleInput(Sint32 window, Sint32 *page, Sint32 *cursor)
 
     if (PerWork.repeat & KEY_A)
     {
-        Sint32 flag = ((*page << 4) + *row << 4) + cursor[0];
+        Sint32 flag = (((*page << 4) + *row) << 4) + cursor[0];
 
         if (slGameFlagGet(flag))
             slGameFlagClear(flag);

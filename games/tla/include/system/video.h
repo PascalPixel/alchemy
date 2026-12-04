@@ -77,7 +77,11 @@
 // tile.
 #define PIXELS_4BPP(color)               ((color) * 0x11111111u)
 // A word of four 8-bit pixels, all colour `color`.
-#define PIXELS_8BPP(color)               ((color) * 0x01010101)
+#ifdef MODERN
+#    define PIXELS_8BPP(color) ((color) * 0x01010101u)
+#else
+#    define PIXELS_8BPP(color) ((color) * 0x01010101)
+#endif
 
 // Background tile memory's 16 KB character block `n`, 0 to 3.
 #define BG_CHAR_BLOCK(n)                 ((Uint8 *)VRAM + (n) * BG_CHAR_SIZE)

@@ -2,6 +2,7 @@
 // map, and the configured keys checked from a script.
 
 #include "field_internal.h"
+#include "game/stubs.h"
 
 // The flying ship's animation once it is 4 pixels up: its picture moved 10
 // pixels (ANIMCMD_OFFSET_Y) and its wings beating, the seventh of

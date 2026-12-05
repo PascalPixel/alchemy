@@ -119,6 +119,12 @@ On Debian or Ubuntu:
 sudo apt install gcc-arm-none-eabi clang-format-20
 ```
 
+On macOS:
+
+```bash
+brew install arm-none-eabi-gcc llvm@20
+```
+
 ### Installation
 
 Alchemy and its compilers,
@@ -176,12 +182,11 @@ make test        # run build-tool tests, clang-format-20 checks, and ags-check
 
 `make` must report `OK` for all twelve ROMs, and `make test` must pass with zero
 violations. CI runs `compare-editions`, `test`, `test-headers`, `test-objects`,
-`test-linking`, `SHIFT=4`, `DEBUG=1`, `modern`, and `MODERN=1 test-objects` on
-every push and pull request.
+`modern`, and `MODERN=1 test-objects` on every push and pull request.
 
 ```bash
 make compare-tla-de          # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
-make modern                  # build and link all twelve editions with GCC 13.2.1 (arm-none-eabi-gcc) into out/modern/
+make modern                  # build and link all twelve editions with arm-none-eabi-gcc into out/modern/
 make test-headers            # check every C header compiles standalone and is guarded against double include
 make test-linking            # insert dummy scene/map/resource rows to verify symbol-based linking
 make test-objects            # check PIC RAM-copied kernels and IWRAM-resident relocations

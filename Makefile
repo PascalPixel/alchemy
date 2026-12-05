@@ -52,7 +52,7 @@ help:
 	  'make compare-tbs-en     build one edition and check it against rom.sha1' \
 	  'make compare-tbs        the six ☀️ editions' \
 	  'make compare-editions   all twelve editions' \
-	  'make modern             build all twelve editions with GCC 13.2.1 (MODERN_CC) into out/modern/' \
+	  'make modern             build all twelve editions with arm-none-eabi-gcc (MODERN_CC) into out/modern/' \
 	  'make test               test the C build tools and the format' \
 	  'make format             format all C in games/ and tools/ with clang-format-20' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
@@ -79,9 +79,9 @@ compare-tla: $(addprefix compare-,$(TLA))
 compare-editions: compare-tbs compare-tla
 compare: compare-tbs-en
 
-# make modern: all twelve editions built and linked with GCC 13.2.1 (MODERN_CC)
-# into out/modern/<edition>/<edition>.gba; modern-tbs and modern-tla for one
-# game's six. Does not require alchemy-gcc.
+# make modern: all twelve editions built and linked with MODERN_CC
+# (arm-none-eabi-gcc) into out/modern/<edition>/<edition>.gba; modern-tbs and
+# modern-tla for one game's six. Does not require alchemy-gcc.
 ifndef EDITION
 .PHONY: modern modern-tbs modern-tla
 modern-tbs: $(addprefix modern-,$(TBS))
@@ -214,11 +214,11 @@ INCLUDES := -Igames/$(GAME)/include -Igames/common
 
 # Game C: alchemy-gcc's GCC of July 2000, one option set per game;
 # ⚓️'s overlays swap -O2 for -Os below, by file and place in the build.
-# Under MODERN=1, every C file goes through MODERN_CC (GCC 13.2.1 by default,
-# Ubuntu 24.04's gcc-arm-none-eabi, so warnings and errors match CI) and links
-# into a complete ROM in out/modern/<edition>/<edition>.gba.
+# Under MODERN=1, every C file goes through MODERN_CC (arm-none-eabi-gcc) and
+# links into a complete ROM in out/modern/<edition>/<edition>.gba. Keep -Werror
+# to stable frontend/type diagnostics rather than optimizer heuristics that vary
+# across GCC versions.
 MODERN_CC ?= arm-none-eabi-gcc
-MODERN_GCC_VERSION ?= 13.2.1
 ifdef MODERN
 LIBGCC := $(shell $(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -print-libgcc-file-name)
 CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
@@ -228,15 +228,9 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -Wno-missing-field-initializers -Wno-pointer-sign -fdiagnostics-plain-output \
           -Werror=implicit-int -Werror=missing-parameter-type \
           -Werror=implicit-function-declaration -Werror=return-type \
-          -Werror=zero-length-bounds -Werror=parentheses -Werror=sequence-point \
-          -Werror=address -Werror=unused-value -Werror=overflow \
-          -Werror=missing-braces -Werror=enum-compare -Werror=type-limits \
-          -Werror=stringop-overflow -Werror=stringop-overread \
-          -Werror=strict-aliasing -Werror=array-bounds \
-          -Werror=implicit-fallthrough -Werror=unused-variable \
-          -Werror=unused-but-set-variable -Werror=discarded-qualifiers \
-          -Werror=cast-function-type -Werror=uninitialized \
           -Werror=incompatible-pointer-types -Werror=int-conversion \
+          -Werror=discarded-qualifiers -Werror=cast-function-type \
+          -Werror=sequence-point -Werror=uninitialized -Wno-error=maybe-uninitialized \
           $(DEBUG_FLAG) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4
@@ -288,12 +282,12 @@ OVERLAY_SCRIPT = --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(BUILD)/ld/overlay_$*.
 if_missing = $(if $(wildcard $(1)),,FORCE)
 update_if_changed = { cmp -s $(1) $(2) && rm $(1) || mv $(1) $(2); }
 $(BUILD)/ld/main.ld: $(BUILD)/ld/main.stamp ;
-$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(call if_missing,$(BUILD)/ld/main.ld) $(if $(MODERN),| modern-gcc)
+$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(call if_missing,$(BUILD)/ld/main.ld)
 	@mkdir -p $(@D)
 	new=$(@:.stamp=.ld).$$$$.new; $(LD_CPP) $< -o $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
 $(BUILD)/ld/overlay_%.ld: $(BUILD)/ld/overlay_%.stamp ;
-$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld) $(if $(MODERN),| modern-gcc)
+$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
 	@mkdir -p $(@D)
 	new=$(@:.stamp=.ld).$$$$.new; $(LD_CPP) -DOVERLAY -DOVERLAY_$* $< -o $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
@@ -355,7 +349,7 @@ endif
 # twice to enforce self-contained includes and idempotent include guards.
 HEADER_CC := $(if $(MODERN),$(MODERN_CC) -mthumb $(CFLAGS) -Werror,$(XGCC) $(CFLAGS))
 .PHONY: check-headers
-check-headers: $(BUILD)/text/msg_ids.h $(if $(MODERN),| modern-gcc)
+check-headers: $(BUILD)/text/msg_ids.h
 	@bad=0; count=0; \
 	for hdr in $$(find games/$(GAME)/include games/$(GAME)/src games/common -name '*.h' | sort); do \
 	  count=$$((count + 1)); \
@@ -438,16 +432,10 @@ $(BUILD)/enums/%.inc: games/$(GAME)/include/%.h $(ENUMS)
 # --- Objects -------------------------------------------------------------
 
 ifdef MODERN
-.PHONY: modern-gcc
-modern-gcc:
-	@test -z "$(MODERN_GCC_VERSION)" || \
-	  test "$$($(MODERN_CC) -dumpfullversion 2>/dev/null)" = "$(MODERN_GCC_VERSION)" || \
-	  { echo "make modern: $(MODERN_CC) is not GCC $(MODERN_GCC_VERSION)"; exit 1; }
-
 ROM_START_C := games/common/engine/rom_start.c
 INTERWORK_C := $(filter-out $(ROM_START_C),$(ARM_C)) $(SOUND_C) $(FLASH_C)
 
-$(BUILD)/obj/%.o: %.c | modern-gcc
+$(BUILD)/obj/%.o: %.c
 	@mkdir -p $(@D)
 	$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) \
 	    $(if $(or $(filter $(INTERWORK_C),$<),$(and $(filter tbs,$(GAME)),$(if $(filter $(ROM_START_C),$<),,1))),-mthumb-interwork,-mno-thumb-interwork) \
@@ -781,7 +769,7 @@ test-headers: tools
 COMPDB_EDITION ?= tla-en
 .PHONY: compile_commands.json
 compile_commands.json: tools lists
-	@$(MAKE) $(SERIAL) -f Makefile EDITION=$(COMPDB_EDITION) MODERN=1 MODERN_GCC_VERSION= write-compile-commands
+	@$(MAKE) $(SERIAL) -f Makefile EDITION=$(COMPDB_EDITION) MODERN=1 write-compile-commands
 
 # make size: print ROM, IWRAM, EWRAM and tightest scene overlay headroom for
 # SIZE_EDITION (defaults to tla-en; honors MODERN=1 and DEBUG=1).

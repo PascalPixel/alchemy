@@ -235,10 +235,10 @@ enum
 
 static void
 scMcCoyPalaceClaimReward(Sint32 chestActorId, Sint32 itemId, Sint32 chestFlag);
-static void scMcCoyPalaceAudienceWithMcCoy(void);
-static void scMcCoyPalaceCaptainTalksAboutBarricade(void);
-static void scMcCoyPalaceMcCoyRewardsParty(void);
-static void scMcCoyPalacePresentRewardChests(void);
+static void           scMcCoyPalaceAudienceWithMcCoy(void);
+static void           scMcCoyPalaceCaptainTalksAboutBarricade(void);
+static void           scMcCoyPalaceMcCoyRewardsParty(void);
+static void           scMcCoyPalacePresentRewardChests(void);
 
 // scTurnTowardTarget, the call McCoyPalaceTurnTowardWatched makes.
 

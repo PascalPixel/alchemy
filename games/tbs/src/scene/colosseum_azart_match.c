@@ -1553,4 +1553,3 @@ Sint16 ColossoLetteringSlot = -1;
 
 // The VRAM cache entry holding the marker's tiles, -1 when none is loaded.
 Sint16 ColossoPointerSlot = -1;
-

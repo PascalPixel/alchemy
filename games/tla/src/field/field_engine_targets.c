@@ -233,22 +233,22 @@ Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
 // cannot be pushed; the Japanese release has no such test.
 Bool fdLeaderCanPushObjectAhead(void)
 {
-    Sint32 pos[3];
-    FIXED  above[3];
-    ACTOR *owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ACTOR *target;
-    ACTOR *hit;
+    Sint32        pos[3];
+    FIXED         above[3];
+    ACTOR        *owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR        *target;
+    ACTOR        *hit;
     UNUSED Sint32 id;
-    Sint32 terrain;
-    Sint32 result;
-    Sint32 angle = owner->facing / FACING_STEP;
+    Sint32        terrain;
+    Sint32        result;
+    Sint32        angle = owner->facing / FACING_STEP;
 
     // The facing rounded to the nearest quarter turn, in sixteenths; the probe
     // starts at the leader's height rounded to the nearest 8 pixels.
-    angle        = ((angle + 2) & 0xc) << FACING_STEP_SHIFT;
-    pos[0]       = owner->x.fixed;
-    pos[1]       = (owner->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
-    pos[2]       = owner->z.fixed;
+    angle               = ((angle + 2) & 0xc) << FACING_STEP_SHIFT;
+    pos[0]              = owner->x.fixed;
+    pos[1]              = (owner->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
+    pos[2]              = owner->z.fixed;
     slVectorAddPolarOffset(toFIXED(16), angle, pos);
     target = fdActorFindAtMetatile(pos, TRUE);
     if (target == 0)

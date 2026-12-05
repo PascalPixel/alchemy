@@ -224,9 +224,9 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         // Ticks 0 to 17: the puff arc rises, one picture every three ticks.
         if (frame <= 17)
         {
-            Sint32 picture = frame / 3;
+            Sint32        picture = frame / 3;
             UNUSED Sint32 width;
-            Sint32 offset;
+            Sint32        offset;
 
             offset = BattleEffectEmberStreakPictures[picture];
             // LEFTOVER(template): width, read from the puff table as

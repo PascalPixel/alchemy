@@ -124,17 +124,17 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
 // starts once it reaches encounterThreshold.
 Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 {
-    FIELD_STATE    *state;
+    FIELD_STATE          *state;
     const ENCOUNTER_ZONE *entry;
-    Sint32          rate;
-    Sint32          level;
-    Sint32          bias;
-    FIXED           step;
-    Sint32          total;
-    Sint32          sum;
-    Sint32          pick;
-    Sint32          formation;
-    Sint32          i;
+    Sint32                rate;
+    Sint32                level;
+    Sint32                bias;
+    FIXED                 step;
+    Sint32                total;
+    Sint32                sum;
+    Sint32                pick;
+    Sint32                formation;
+    Sint32                i;
 
     state = RamHeapSlots->fieldState;
     // UB: FLAG_IGNORE_ENCOUNTER_CHECKS reaches the draw without setting entry.
@@ -425,7 +425,7 @@ void fdBattleBackgroundSelectForMap(void)
 #if FIX_UNINITIALIZED_READ
     Sint32 backdrop = 0;
 #else
-    Sint32        backdrop;
+    Sint32 backdrop;
 #endif
 
     if (entry != 0 && entry != target)
@@ -510,9 +510,9 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
 #if FIX_UNINITIALIZED_READ
     Uint16 music = 0;
 #else
-    Uint16        music;
+    Uint16 music;
 #endif
-    Uint16        value;
+    Uint16 value;
 
     if (slGameFlagGet(FLAG_LINK_BATTLE))
     {

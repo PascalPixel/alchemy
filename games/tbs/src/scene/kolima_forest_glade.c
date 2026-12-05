@@ -47,7 +47,6 @@ typedef enum KOLIMA_FOREST_GLADE_ACTOR_ID
 // GLADE_CURSE_DIVISOR of themselves (scKolimaPaletteCurse).
 #define GLADE_CURSE_DIVISOR 11
 
-
 // Where the party enters, from SceneIdKolimaForestEntrance and
 // SceneIdKolimaForestCliff.
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -115,7 +114,6 @@ Sint32 scInit(void)
     }
     return 0;
 }
-
 
 // clang-format off
 

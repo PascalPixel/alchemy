@@ -369,17 +369,17 @@ typedef enum FOOTPRINT_ANIMATION
                              // after a stop
 } FOOTPRINT_ANIMATION;
 
-#define ACTOR_WAIT_TICKS_MAX   600
+#define ACTOR_WAIT_TICKS_MAX         600
 
 // How far ahead of the leader the field map and the world map test the ground,
 // 16.16 pixels.
-#define FIELD_PROBE_RADIUS     toFIXED(8)
-#define WORLD_MAP_PROBE_RADIUS toFIXED(8)
+#define FIELD_PROBE_RADIUS           toFIXED(8)
+#define WORLD_MAP_PROBE_RADIUS       toFIXED(8)
 
 // The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point.
-#define FIELD_WALK_SPEED       toFIXED(1)       // 1 pixel a tick
-#define FIELD_RUN_SPEED        (toFIXED(3) / 2) // 1.5, with a dash key held
-#define FIELD_ACCELERATION (toFIXED(1) / 4) // a quarter pixel faster each tick
+#define FIELD_WALK_SPEED             toFIXED(1)       // 1 pixel a tick
+#define FIELD_RUN_SPEED              (toFIXED(3) / 2) // 1.5, with a dash key held
+#define FIELD_ACCELERATION           (toFIXED(1) / 4) // a quarter pixel faster each tick
 #define FIELD_FAST_WALK_SPEED        toFIXED(4) // 4, B held with FLAG_FAST_WALK
 #define FIELD_FAST_WALK_ACCELERATION toFIXED(1)
 #define WORLD_MAP_WALK_SPEED         (toFIXED(1) / 2) // half a pixel a tick

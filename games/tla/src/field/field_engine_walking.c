@@ -114,9 +114,9 @@ Sint32 fdGetCollisionAheadOfLeader(void)
         x         = pos[0];
         metatile  = (Uint8 *)map->layers[0].metatiles;
         z         = pos[2];
-        metatile  += ((x / toFIXED(MAPGRID_METATILE_PIXELS)
-                       + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE)
-                      << 2);
+        metatile += ((x / toFIXED(MAPGRID_METATILE_PIXELS)
+                      + z / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE)
+                     << 2);
     }
     return metatile[2];
 }

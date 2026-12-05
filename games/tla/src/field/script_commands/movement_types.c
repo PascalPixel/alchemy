@@ -8,7 +8,7 @@ extern const Sint32 ActorWaitScript[];
 // removes the actor attached to an actor, attaches one (SPRITE_RAY_ARC,
 // animation 1) unless one already is, or shows a one-off one (animation 2) that
 // ends by itself (ActorWaitScript).
-void               fdEffectSetAttached(Sint32 actorId, Sint32 flags)
+void                fdEffectSetAttached(Sint32 actorId, Sint32 flags)
 {
     ACTOR *actor = fdActorLookup(actorId);
     ACTOR *effect;

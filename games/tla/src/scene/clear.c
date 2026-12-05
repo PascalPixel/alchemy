@@ -799,12 +799,12 @@ typedef struct PASSWORD_STATE
                                                         // that routine does not
                                                         // read, since the
                                                         // sprite starts blank.
-    void *tiles[PASSWORD_SYMBOLS_PER_PAGE];            // the tiles of each
-                                                       // place's glyph sprite
-    Uint8 shown[PASSWORD_SYMBOLS_PER_PAGE];            // the symbol each place
-                                                       // shows
-    Uint8 unused[26];                                  // cleared on entry, read
-                                                       // by nothing
+    void  *tiles[PASSWORD_SYMBOLS_PER_PAGE];            // the tiles of each
+                                                        // place's glyph sprite
+    Uint8  shown[PASSWORD_SYMBOLS_PER_PAGE];            // the symbol each place
+                                                        // shows
+    Uint8  unused[26]; // cleared on entry, read
+                       // by nothing
 } PASSWORD_STATE;
 
 // The password's symbols in the font: in the Japanese edition kana in their
@@ -2038,7 +2038,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 
             for (m = 0; m != PASSWORD_STACK_ITEMS; m++)
             {
-                Sint32 count = 0;
+                Sint32        count = 0;
                 UNUSED Uint16 quantity;
                 // FAKEMATCH(dead): the form kept; as no quantity copy.
 

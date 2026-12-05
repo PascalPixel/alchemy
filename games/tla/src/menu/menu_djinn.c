@@ -1159,7 +1159,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
     Uint32 pressed;
     Uint32 repeat;
     WINDOW *msgWindow;
-    Sint8 *status;
+    Sint8  *status;
 
     selectedRow = -1;
     status      = columnFlags;
@@ -2087,10 +2087,10 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 // `/` between the current and the maximum HP and PP in the Djinn preview.
 extern const Uint8 DjinnMenuTextSlash[];
 
-void              mnIconCreatePsynergyIcon(WINDOW *window,
-                                           Sint32  x,
-                                           Sint32  y,
-                                           Sint32  abilityId);
+void               mnIconCreatePsynergyIcon(WINDOW *window,
+                                            Sint32  x,
+                                            Sint32  y,
+                                            Sint32  abilityId);
 Sint32
 mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 

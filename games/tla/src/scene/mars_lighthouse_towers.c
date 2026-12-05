@@ -344,46 +344,46 @@ struct LIGHT_OAM;
 
 extern Sint16 SlideOnIceStraightAngles[];
 
-void scMarsLighthouseTowersMeltPuddle(Sint32 id);
+void          scMarsLighthouseTowersMeltPuddle(Sint32 id);
 
-void scLeaderSetSlideStopped(Sint32 value);
+void          scLeaderSetSlideStopped(Sint32 value);
 
-void scFlameThrowersCreate(void);
+void          scFlameThrowersCreate(void);
 
-void scFlameThrowersReleaseFlame(void);
+void          scFlameThrowersReleaseFlame(void);
 
-void scFlameThrowerSetPuffsOffScreen(Sint32 index, Sint16 value);
+void          scFlameThrowerSetPuffsOffScreen(Sint32 index, Sint16 value);
 
-void scCrackedTileDropIn(void);
+void          scCrackedTileDropIn(void);
 
-Bool scPushTargetFillRectangle(Sint32 id);
+Bool          scPushTargetFillRectangle(Sint32 id);
 
-void scLightSpritesInitPathGlows(void);
+void          scLightSpritesInitPathGlows(void);
 
-void scLightSpritesAdd(Sint32 id, Sint32 value);
+void          scLightSpritesAdd(Sint32 id, Sint32 value);
 
-void scLightSpritesSetPriority(Sint32 value);
+void          scLightSpritesSetPriority(Sint32 value);
 
-void scMarsLighthouseTowersShootFireballAtIcebergs(void);
+void          scMarsLighthouseTowersShootFireballAtIcebergs(void);
 
-void scMarsLighthouseTowersDropFireball(void);
+void          scMarsLighthouseTowersDropFireball(void);
 
-void scWhirlwindUpdate(ACTOR *self);
+void          scWhirlwindUpdate(ACTOR *self);
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void          scFieldEffectSpawn(Sint32                x,
+                                 Sint32                y,
+                                 Sint32                z,
+                                 Sint32                velocityX,
+                                 Sint32                velocityY,
+                                 Sint32                velocityZ,
+                                 Uint32                flags,
+                                 const EFFECT_OPTIONS *options);
 
-Bool fdActorIsTouching(ACTOR *a, ACTOR *b);
-Bool fdActorIsBeside(ACTOR *a, ACTOR *b);
-void scFlameUpdateForward(ACTOR *actor);
+Bool          fdActorIsTouching(ACTOR *a, ACTOR *b);
+Bool          fdActorIsBeside(ACTOR *a, ACTOR *b);
+void          scFlameUpdateForward(ACTOR *actor);
 
-void scFlameUpdateSideways(ACTOR *actor);
+void          scFlameUpdateSideways(ACTOR *actor);
 
 void scFlameThrowerSendForward(Sint32 *pos, Sint32 speed, Sint32 offScreen);
 void scFlameThrowerSendBackward(Sint32 *pos, Sint32 speed, Sint32 offScreen);

@@ -13,10 +13,10 @@ void scSmokeSpawn(Sint32 x, Sint32 y, Sint32 z)
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
         ((FIELD_SPR *)actor->sprite)->priority = 1;
         fdActorSetSpriteFlags(actor, 0);
-        actor->scaleX                   = toFIXED(1) / 2;
-        actor->scaleY                   = toFIXED(1) / 2;
-        ACTOR_WATCHED_TICKS(actor)      = SMOKE_TICKS;
-        actor->update                   = (OBJECT_UPDATE)scSmokeDrift;
+        actor->scaleX              = toFIXED(1) / 2;
+        actor->scaleY              = toFIXED(1) / 2;
+        ACTOR_WATCHED_TICKS(actor) = SMOKE_TICKS;
+        actor->update              = (OBJECT_UPDATE)scSmokeDrift;
         fdActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, 1);
     }

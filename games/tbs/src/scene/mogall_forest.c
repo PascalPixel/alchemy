@@ -303,8 +303,6 @@ enum
         FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT
 #endif
 
-
-
 // Talking to Quartz, the Venus Djinni at the bottom of the second area's river
 // clearing, starts the battle with it.
 static void scMogallForestStartDjinnBattle(void)
@@ -1829,7 +1827,6 @@ Sint32 scInit(void)
     }
     return 0;
 }
-
 
 // clang-format off
 

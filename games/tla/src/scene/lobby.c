@@ -22,7 +22,7 @@
 #include "shop/shop.h"
 
 // A MainRoutineStateWork.party byte with no member in it, all ones.
-#define PARTY_SLOT_EMPTY 255
+#define PARTY_SLOT_EMPTY    255
 
 // The sounds the song request offers, numbered from 0 in its window.
 #define SONG_REQUEST_SOUNDS 97
@@ -52,7 +52,6 @@ const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
-
 
 // Stores value in the eight game flags from flag, the lowest bit in flag
 // itself.

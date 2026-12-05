@@ -1017,7 +1017,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         }
                         color[0]      = p->variant;
                         p->variant   -= 2;
-                        model->shade   = (long)color;
+                        model->shade  = (long)color;
                         btParticleAdvanceWithGravity3D(p, 62, toFIXED(1) / 64);
                         slPushMatrix();
                         slTranslate(p->x, p->y, p->z);

@@ -398,7 +398,7 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-extern Sint32      PaletteCycleTick;
+extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
 
@@ -406,14 +406,14 @@ extern Sint32 WhirlwindEndScript[];
 // defines it returning a Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void          scFieldEffectSpawn(Sint32                x,
+                                 Sint32                y,
+                                 Sint32                z,
+                                 Sint32                velocityX,
+                                 Sint32                velocityY,
+                                 Sint32                velocityZ,
+                                 Uint32                flags,
+                                 const EFFECT_OPTIONS *options);
 
 extern Uint32 FieldEffectLongScript[];
 
@@ -577,4 +577,3 @@ extern const Sint32 *FieldEffectDurationScripts[];
 void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
-

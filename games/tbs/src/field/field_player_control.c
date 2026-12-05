@@ -12,7 +12,7 @@
 
 // The leader's speeds and accelerations, in pixels a tick as 16.16 fixed point:
 // the top 16 bits are whole pixels, so toFIXED(1) is one pixel.
-#define FIELD_WALK_SPEED             toFIXED(1)       // 1 pixel a tick
+#define FIELD_WALK_SPEED             toFIXED(1) // 1 pixel a tick
 // 1.5, with a dash key held
 #define FIELD_RUN_SPEED              (toFIXED(3) / 2)
 // a quarter pixel faster each tick

@@ -960,11 +960,11 @@ Sint32 scNaribweRoomsGetDjinniHint(void)
                          ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
 #endif
     UNUSED Sint32 limits[ELEMENT_COUNT];
-    Sint32 count       = 0;
-    Sint32 lowest      = HINT_LIMIT_ABOVE_ALL;
-    Sint32 lowestGroup = 0;
-    Uint32 group;
-    Sint32 index;
+    Sint32        count       = 0;
+    Sint32        lowest      = HINT_LIMIT_ABOVE_ALL;
+    Sint32        lowestGroup = 0;
+    Uint32        group;
+    Sint32        index;
     Sint32        msg;
 
     for (group = 0; group < ELEMENT_COUNT; group++)

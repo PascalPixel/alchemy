@@ -81,7 +81,7 @@ void fdRopeDraw(void)
 #if FIX_UNINITIALIZED_READ
     Uint32 angle = 0;
 #else
-    Uint32           angle;
+    Uint32 angle;
 #endif
 
     for (i = 0; i < ROPE_SLOT_COUNT; i++, slot++)
@@ -510,7 +510,7 @@ Sint32 fdTightropeThrow(Sint32 index,
 
 // Lash: throws rope index from post fromId to post toId and winds it round
 // both. A rope coiled too short to reach falls back to its post.
-void          fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId)
+void fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId)
 {
     ROPE_WORK *state = ROPE_STATE;
     ACTOR     *from  = fdActorLookup(fromId);
@@ -596,24 +596,24 @@ Sint32 fdRopeThrow(Sint32 index,
                    Sint32 toZ,
                    Sint32 wave)
 {
-    ROPE_WORK  *state = ROPE_STATE;
-    Sint32      dx    = toX - x;
-    Sint32      ex    = dx >> 8;
-    Sint32      dy    = toY - y;
-    Sint32      ey    = dy >> 8;
-    Sint32      dz    = toZ - z;
-    Sint32      segments;
-    Sint32      frame;
-    FIXED       sine;
-    FIXED       cosine;
+    ROPE_WORK *state = ROPE_STATE;
+    Sint32     dx    = toX - x;
+    Sint32     ex    = dx >> 8;
+    Sint32     dy    = toY - y;
+    Sint32     ey    = dy >> 8;
+    Sint32     dz    = toZ - z;
+    Sint32     segments;
+    Sint32     frame;
+    FIXED      sine;
+    FIXED      cosine;
 #if FIX_UNINITIALIZED_READ
     Sint32 lastX = 0;
     Sint32 lastY = 0;
     Sint32 lastZ = 0;
 #else
-    Sint32      lastX;
-    Sint32      lastY;
-    Sint32      lastZ;
+    Sint32 lastX;
+    Sint32 lastY;
+    Sint32 lastZ;
 #endif
     ROPE_SLOT  *slot = &state->slots[index];
     ROPE_NODE  *node = slot->head;
@@ -1392,7 +1392,7 @@ Sint32 fdTightropeThrow(Sint32 index,
 #if FIX_UNINITIALIZED_READ
     Sint32 lastX = 0, lastY = 0, lastZ = 0;
 #else
-    Sint32          lastX, lastY, lastZ;
+    Sint32 lastX, lastY, lastZ;
 #endif
     void          **nodes;
     void          **cursor;
@@ -1705,10 +1705,10 @@ void fdHangingVineDraw(void)
 #if FIX_UNINITIALIZED_READ
     Uint32 angle = 0;
 #else
-    Uint32             angle;
+    Uint32 angle;
 #endif
-    Sint32             prevX = 0;
-    Sint32             prevY = 0;
+    Sint32 prevX = 0;
+    Sint32 prevY = 0;
     Uint32 tiles = VramCacheEntries[state->vramEntry].offset / TILE_SIZE_4BPP;
     Sint32 prevZ = 0;
     MAP_STATE         *map    = RamHeapSlots->mapGrid;

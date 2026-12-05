@@ -94,7 +94,7 @@ Sint32 mnGlyphDrawArm(
 #if FIX_UNINITIALIZED_READ
             Uint32 bits = 0;
 #else
-            Uint32       bits;
+            Uint32 bits;
 #endif
 #if (LANGUAGE == LANGUAGE_JAPANESE)
             Uint32 fontWidth;

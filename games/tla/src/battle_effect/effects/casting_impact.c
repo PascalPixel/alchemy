@@ -3040,8 +3040,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 if (frame > 3)
                 {
                     UNUSED PARTICLE *p;
-                    RENDER_MODEL *model;
-                    void         *vertices;
+                    RENDER_MODEL    *model;
+                    void            *vertices;
 
                     vertices                  = slHeapAllocateEWRAM(32);
                     model                     = btRenderAllocateModelList(1);

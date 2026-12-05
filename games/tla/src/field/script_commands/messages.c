@@ -345,8 +345,8 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
     state->speaker = speaker;
     if (state->fastForward == 0)
     {
-        Sint32 windowX = pos.x;
-        Sint32 windowY = pos.y;
+        Sint32  windowX = pos.x;
+        Sint32  windowY = pos.y;
         WINDOW *window;
 
         if (windowY > MESSAGE_POSITION_HEIGHT / 2 - 1)

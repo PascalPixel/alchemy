@@ -680,21 +680,21 @@ Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 // the view may not show.
 Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
 {
-    ACTOR     *camera = interpreter;
-    ACTOR     *leader;
-    MAP_STATE *bounds;
-    FIXED      minX;
-    FIXED      minZ;
-    FIXED      maxX;
-    FIXED      maxZ;
-    FIXED      x;
-    FIXED      y;
-    FIXED      z;
-    Sint32     dz;
-    Sint32     dy;
-    Sint32     dx;
-    FIXED      distance;
-    FIXED      moveStep;
+    ACTOR        *camera = interpreter;
+    ACTOR        *leader;
+    MAP_STATE    *bounds;
+    FIXED         minX;
+    FIXED         minZ;
+    FIXED         maxX;
+    FIXED         maxZ;
+    FIXED         x;
+    FIXED         y;
+    FIXED         z;
+    Sint32        dz;
+    Sint32        dy;
+    Sint32        dx;
+    FIXED         distance;
+    FIXED         moveStep;
     const Sint16 *region;
 
     bounds = RamHeapSlots->mapGrid;

@@ -168,14 +168,14 @@ Sint32 mnBattlePartySplitChoosers(Uint16         *ready,
             if (unit->sleep != 0 || unit->confusion != 0 || unit->charm != 0
                 || unit->stun != 0)
             {
-                BATTLE_ACTION *entry        = &entries[forced];
+                BATTLE_ACTION *entry = &entries[forced];
 
-                entry->unitId               = unitIds[i];
-                entry->priority             = unit->agility;
-                entry->command              = COMMAND_NONE;
-                entry->param                = 0;
+                entry->unitId        = unitIds[i];
+                entry->priority      = unit->agility;
+                entry->command       = COMMAND_NONE;
+                entry->param         = 0;
                 // The other side's place 0, as a lost action's target.
-                entry->target               = PLACE_ENEMY;
+                entry->target        = PLACE_ENEMY;
                 forced++;
             }
             else

@@ -18,7 +18,7 @@ Sint32        scPosFlatDistance(FIXED *a, FIXED *b);
 
 // A whirlwind's update: it travels forward, catches the leader it reaches and
 // ends off screen or at a wall.
-void scWhirlwindUpdate(ACTOR *self)
+void          scWhirlwindUpdate(ACTOR *self)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

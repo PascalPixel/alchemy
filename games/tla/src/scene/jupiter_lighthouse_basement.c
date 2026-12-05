@@ -360,14 +360,14 @@ void scActorRaiseFromMetatile(Sint32 id)
         actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
 }
 
-extern Sint32 WhirlwindEndScript[];
+extern Sint32        WhirlwindEndScript[];
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
 struct METATILE_TARGET_ENTRY;
 
-void scCrackedTileCrack();
-void scCrackedTileFall();
+void          scCrackedTileCrack();
+void          scCrackedTileFall();
 
 // clang-format off
 

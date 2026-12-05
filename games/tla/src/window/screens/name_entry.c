@@ -245,7 +245,7 @@ extern const Uint8 NameEntryEndKeyLabel[];
 // letter from 72 in Japanese, 70 past the name's width elsewhere.
 #if LANGUAGE == LANGUAGE_JAPANESE
 #    define NAME_ENTRY_DRAW(window, name) mnTextDrawString(name, (window), 0, 0)
-#    define NAME_CARET_X(name) (72 + mnNameEntryCountLetters(name) * 10)
+#    define NAME_CARET_X(name)            (72 + mnNameEntryCountLetters(name) * 10)
 #else
 #    define NAME_ENTRY_DRAW(window, name) mnNameEntryDrawName((window), name)
 #    define NAME_CARET_X(name)            (mnTextMeasureString(name) + 70)

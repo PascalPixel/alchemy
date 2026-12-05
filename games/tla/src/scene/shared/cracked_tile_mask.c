@@ -24,13 +24,13 @@ extern METATILE_TARGET CrackedTiles;
 #    define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #endif
 
-Sint32                 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
-void                   METATILE_PUSH_SLOT_ENTRY(void *entry, Sint32 priority);
+Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
+void   METATILE_PUSH_SLOT_ENTRY(void *entry, Sint32 priority);
 
 // Clears the current entry once the leader has left its metatile; while the
 // leader stays on it and the mask is shown, draws the mask over the metatile at
 // the height of the ground there, unless it is off screen.
-void                   scCrackedTileUpdate(void)
+void   scCrackedTileUpdate(void)
 {
     METATILE_TARGET       *table = &CrackedTiles;
     METATILE_TARGET_ENTRY *entry;

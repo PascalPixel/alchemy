@@ -74,13 +74,13 @@ void          scWorldMapUpdatePlacedActors(void)
 {
     const WORLD_MAP_PLACE *placement = fdWorldMapPlacesGetTable();
     ACTOR                 *leader    = fdActorGetById(fdPartyGetLeaderActor());
-    Sint32 leaderReach = ((SPR *)leader->sprite)->scale * leader->radius;
-    Uint32                 i;
-    FIXED                  left, right, top, bottom;
-    ACTOR                **slot;
-    FIELD_STATE           *state = RamHeapSlots->fieldState;
-    MAP_STATE             *map   = RamHeapSlots->mapGrid;
-    ACTOR                 *actor = state->camera;
+    Sint32       leaderReach = ((SPR *)leader->sprite)->scale * leader->radius;
+    Uint32       i;
+    FIXED        left, right, top, bottom;
+    ACTOR      **slot;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
+    MAP_STATE   *map   = RamHeapSlots->mapGrid;
+    ACTOR       *actor = state->camera;
 
     if (map->zoom <= toFIXED(1))
     {

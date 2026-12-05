@@ -128,7 +128,6 @@ static void           scCottageRoomsBShowMythrilBag(void);
 static void           scCottageRoomsBSpawnRingPair(ACTOR *actor);
 static void           scCottageRoomsBDemonstrateCatch(void);
 
-
 // Back from Kalay, Dora has got out of her sickbed on this visit to show Isaac
 // she is well.
 #define FLAG_VALE_DORA_OUT_OF_BED FLAG_SCENE_TEMP(0x03)

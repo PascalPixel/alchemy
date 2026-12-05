@@ -82,9 +82,9 @@ void btMessageWaitForAdvance(void)
                           | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
         prompt->oam.f.tile =
             slVRAMCacheReload(tileSlot, (const void *)pictureTiles);
-        prompt->oam.f.x    = window->x * 8 + (msg->x >> 8) + 4;
+        prompt->oam.f.x = window->x * 8 + (msg->x >> 8) + 4;
         // Bob up and down by up to 2 pixels, once every 16 ticks.
-        prompt->oam.f.y    = CURSOR_BOB_Y() + window->y * 8 + (msg->y >> 8) + 6;
+        prompt->oam.f.y = CURSOR_BOB_Y() + window->y * 8 + (msg->y >> 8) + 6;
         slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
         // A held advance key counts only after 16 ticks, so one still held from
         // the previous message does not skip this one.
@@ -125,8 +125,8 @@ Sint32 btMessageWaitForAdvanceAt(Sint32 x, Sint32 y)
         MENU_SPR_INIT(*prompt, OBJ_SIZE_16X16);
         prompt->oam.f.tile =
             slVRAMCacheReload(tileSlot, (const void *)ptrTiles);
-        prompt->oam.f.x    = pos.x + ((TickCount & 4) >> 1) - 4;
-        prompt->oam.f.y    = pos.y - ((TickCount & 4) >> 2) - 8;
+        prompt->oam.f.x = pos.x + ((TickCount & 4) >> 1) - 4;
+        prompt->oam.f.y = pos.y - ((TickCount & 4) >> 2) - 8;
         slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
         if (PerWork.push & KEY_ADVANCE)
             break;

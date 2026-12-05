@@ -32,30 +32,30 @@
 // Holding Select shows the item's details. Repeats until B.
 Sint32 mnShopSelectBuy(void)
 {
-    SHOP_STATE      *shop        = RamHeapSlots->menuState;
-    WINDOW          *priceWindow = 0;
-    WINDOW          *stockWindow;
-    WINDOW          *descriptionWindow;
-    WINDOW          *partyWindow;
-    Sint32           selected = 0;
-    Sint32           quantity;
-    Sint32           stockCount;
-    Sint16          *stockIds;
+    SHOP_STATE             *shop        = RamHeapSlots->menuState;
+    WINDOW                 *priceWindow = 0;
+    WINDOW                 *stockWindow;
+    WINDOW                 *descriptionWindow;
+    WINDOW                 *partyWindow;
+    Sint32                  selected = 0;
+    Sint32                  quantity;
+    Sint32                  stockCount;
+    Sint16                 *stockIds;
     UNUSED ITEM_DEFINITION *heldDefinition;
-    ITEM_DEFINITION *selectedDefinition;
-    Bool             repromptRecipient;
-    WINDOW          *itemWindow;
-    Sint32           redraw;
-    Sint32           selectionIndex;
-    Sint32           itemId;
-    ITEM_DEFINITION *stockDefinition;
-    Sint32           selectionResult;
-    Sint32           purchaseResult;
-    Sint32           unitId;
-    Sint32           capacitySlot;
-    Sint32           removedCount;
+    ITEM_DEFINITION        *selectedDefinition;
+    Bool                    repromptRecipient;
+    WINDOW                 *itemWindow;
+    Sint32                  redraw;
+    Sint32                  selectionIndex;
+    Sint32                  itemId;
+    ITEM_DEFINITION        *stockDefinition;
+    Sint32                  selectionResult;
+    Sint32                  purchaseResult;
+    Sint32                  unitId;
+    Sint32                  capacitySlot;
+    Sint32                  removedCount;
     // FAKEMATCH(dead): both A-button tests also store into key.
-    Sint32           key;
+    Sint32                  key;
 
     shop->itemWindow  = 0;
     shop->moneyWindow = mnWindowCreateStub(30 - SHOP_COIN_WINDOW_WIDTH,

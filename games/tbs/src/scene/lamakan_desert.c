@@ -735,17 +735,17 @@ static Sint32 scLamakanDesertPixelsToOasis(const Sint32 *pos,
 // his head while the heat gauge drains, for at least a second, then hops out.
 static void scLamakanDesertBatheInOasis(void)
 {
-    FIELD_STATE   *state;
-    Sint32         ticks;
-    FIXED          best;
-    Sint32         count;
-    const Sint32  *oases;
-    Sint32         total;
-    const Sint32  *oasis;
+    FIELD_STATE  *state;
+    Sint32        ticks;
+    FIXED         best;
+    Sint32        count;
+    const Sint32 *oases;
+    Sint32        total;
+    const Sint32 *oasis;
 #if FIX_UNINITIALIZED_READ
     Sint32 nearest = 0;
 #else
-    Sint32         nearest;
+    Sint32 nearest;
 #endif
     Sint32         distance;
     ACTOR         *leader;

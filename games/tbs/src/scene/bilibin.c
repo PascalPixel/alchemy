@@ -179,7 +179,6 @@ typedef struct BILIBIN_RIPPLE_TIMER
 
 BILIBIN_RIPPLE_TIMER BilibinRippleTimer;
 
-
 // The party has looked once at the tree at Bilibin's entrance, so a second look
 // says it looks like a living person.
 #define FLAG_BILIBIN_TREE_EXAMINED         FLAG_AREA_TEMP(0x01)

@@ -1209,13 +1209,13 @@ void scMagmaRockInsideRaiseLava(void)
 #if FIX_UNINITIALIZED_READ
     Sint32 pos[3] = {0, 0, 0};
 #else
-    Sint32         pos[3];
+    Sint32 pos[3];
 #endif
     // LAVA_ALREADY_UP when the room is already flooded; then the ticks the lava
     // takes to rise.
-    Uint32         tick = 0;
-    Uint32         i;
-    Uint32         row;
+    Uint32 tick = 0;
+    Uint32 i;
+    Uint32 row;
 
     options.type        = SPRITE_FLAME_PUFF;
     options.priority    = 1;
@@ -2355,13 +2355,13 @@ extern Sint32 LessonAdeptSettleScript[];
 // too, the screen flashes white, and both settle back as the music returns.
 void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
 {
-    ACTOR       *tablet  = fdActorGetById(tabletId);
-    ACTOR       *learner = fdActorGetById(learnerId);
-    ACTOR       *actor;
-    ACTOR       *spark;
-    ACTOR       *riser;
-    Sint32       i;
-    Uint16       noMotion;
+    ACTOR        *tablet  = fdActorGetById(tabletId);
+    ACTOR        *learner = fdActorGetById(learnerId);
+    ACTOR        *actor;
+    ACTOR        *spark;
+    ACTOR        *riser;
+    Sint32        i;
+    Uint16        noMotion;
     const Uint32 *script;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.

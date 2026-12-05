@@ -150,48 +150,48 @@ void   slScreenFadeFromWhite(Sint32 frames);
 // Starts a fade of any layers, toward white when `bright` is 1, black when 0.
 void   slScreenFadeStart(
       Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames);
-void               slScreenFadeWait(void);
+void         slScreenFadeWait(void);
 // Unused: five empty exports the stub table reserves.
-void               slDummyReservedNoOperationA(void);
-void               slDummyReservedNoOperationB(void);
-void               slDummyReservedNoOperationC(void);
-void               slDummyReservedNoOperationD(void);
-void               slDummyReservedNoOperationE(void);
-void               slSerialInit(void);
+void         slDummyReservedNoOperationA(void);
+void         slDummyReservedNoOperationB(void);
+void         slDummyReservedNoOperationC(void);
+void         slDummyReservedNoOperationD(void);
+void         slDummyReservedNoOperationE(void);
+void         slSerialInit(void);
 // Looks for the link partner and, once connected, does one exchange.
-Sint32             slSerialPollAndTransfer(void *send, void *receive);
-void               slIOWriteQueueStore8(Uint32 addr, Uint32 value);
-void               slIOWriteQueueStore16(Uint32 addr, Uint32 value);
-void               slIOWriteQueueStore32(Uint32 addr, Uint32 value);
-void               slIOWriteQueueSetBits8(Uint32 addr, Uint32 value);
-void               slIOWriteQueueSetBits16(Uint32 addr, Uint32 value);
-void               slIOWriteQueueSetBits32(Uint32 addr, Uint32 value);
-void               slIOWriteQueueClearBits8(Uint32 addr, Uint32 value);
-void               slIOWriteQueueClearBits16(Uint32 addr, Uint32 value);
-void               slIOWriteQueueClearBits32(Uint32 addr, Uint32 value);
-void               slInputResetKeyRepeat(void);
-void               slLookAt(POINT camera, POINT target);
+Sint32       slSerialPollAndTransfer(void *send, void *receive);
+void         slIOWriteQueueStore8(Uint32 addr, Uint32 value);
+void         slIOWriteQueueStore16(Uint32 addr, Uint32 value);
+void         slIOWriteQueueStore32(Uint32 addr, Uint32 value);
+void         slIOWriteQueueSetBits8(Uint32 addr, Uint32 value);
+void         slIOWriteQueueSetBits16(Uint32 addr, Uint32 value);
+void         slIOWriteQueueSetBits32(Uint32 addr, Uint32 value);
+void         slIOWriteQueueClearBits8(Uint32 addr, Uint32 value);
+void         slIOWriteQueueClearBits16(Uint32 addr, Uint32 value);
+void         slIOWriteQueueClearBits32(Uint32 addr, Uint32 value);
+void         slInputResetKeyRepeat(void);
+void         slLookAt(POINT camera, POINT target);
 // Waits for the status bits in `mask`; returns this console's multiplayer id.
-Uint32             slSerialWaitForStatusMask(Sint32 mask);
-void               slSerialRemoveIRQHandlers(void);
+Uint32       slSerialWaitForStatusMask(Sint32 mask);
+void         slSerialRemoveIRQHandlers(void);
 // Checks reverb code `code`'s range and returns 0, loading nothing.
-Sint32             slSoundLoadReverbCode(Sint32 code);
-Sint32             slSerialStartSend(void *src, Sint32 size);
-Sint32             slSerialStartReceive(void *dest);
-void               slSerialWaitForSend(void);
-void               slSerialWaitForReceive(void);
-void               slSerialWaitForTransfers(void);
-Sint32             slSerialGetActiveTransfers(void);
-void               slSerialStepBlockTransfer(void);
-Sint32             slSetEventFlags(EVENT_FUNC callback, Uint32 mask);
-struct UNIT       *gmUnitGet(Uint32 unitId);
-Sint32             slGameFlagGet(Sint32 flag);
+Sint32       slSoundLoadReverbCode(Sint32 code);
+Sint32       slSerialStartSend(void *src, Sint32 size);
+Sint32       slSerialStartReceive(void *dest);
+void         slSerialWaitForSend(void);
+void         slSerialWaitForReceive(void);
+void         slSerialWaitForTransfers(void);
+Sint32       slSerialGetActiveTransfers(void);
+void         slSerialStepBlockTransfer(void);
+Sint32       slSetEventFlags(EVENT_FUNC callback, Uint32 mask);
+struct UNIT *gmUnitGet(Uint32 unitId);
+Sint32       slGameFlagGet(Sint32 flag);
 #if FIX_FUNCTION_SIGNATURES
 Sint32 slGameFlagSet(Sint32 flag);
 #endif
-void               slGameFlagClear(Sint32 flag);
-Uint32             slGameFlagToggle(Sint32 flag);
-Sint32             slGameFlagGetByte(Sint32 flag);
+void   slGameFlagClear(Sint32 flag);
+Uint32 slGameFlagToggle(Sint32 flag);
+Sint32 slGameFlagGetByte(Sint32 flag);
 #if FIX_FUNCTION_SIGNATURES
 Uint32 slGameFlagSetByte(Sint32 flag, Sint32 value);
 #endif
@@ -459,8 +459,8 @@ static __inline__ void slDMAXCopy(const volatile void *src,
 {
     // In the registers its instructions use: dma to r3, srcReg to r0,
     // destReg to r1 and count to r2.
-    register volatile Uint32 *dma __asm__("r3") = (volatile Uint32 *)channel;
-    register Uint32           srcReg __asm__("r0")  = (Uint32)src;
+    register volatile Uint32 *dma __asm__("r3")    = (volatile Uint32 *)channel;
+    register Uint32           srcReg __asm__("r0") = (Uint32)src;
     register Uint32           destReg __asm__("r1") = (Uint32)dest;
     register Uint32           count __asm__("r2")   = control;
     // The channel's three registers in one stmia.

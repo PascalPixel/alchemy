@@ -926,7 +926,7 @@ void scIsletCaveRideSeventhLogSouth(void)
 void scIsletCaveSentinelAwaits(void)
 {
     UNUSED Sint32 sound;
-    ACTOR *actor;
+    ACTOR        *actor;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);

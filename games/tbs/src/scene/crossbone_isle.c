@@ -358,12 +358,10 @@ enum
     TREASURE_SPOT_CROSSBONE_ISLE_FLOATING_LOGS_SLEEP_BOMB
 };
 
-static void scCrossboneIsleRestorePillar(void);
-static void scCrossboneIsleOpenEastDoorAfterBattle(void);
-static void scCrossboneIsleRestoreIvy(void);
-static void scCrossboneIslePlaceLogs(void);
-
-
+static void        scCrossboneIsleRestorePillar(void);
+static void        scCrossboneIsleOpenEastDoorAfterBattle(void);
+static void        scCrossboneIsleRestoreIvy(void);
+static void        scCrossboneIslePlaceLogs(void);
 
 // Unused: an empty function nothing refers to.
 UNUSED static void scCrossboneIsleUnusedNoOperation(void)
@@ -2856,7 +2854,6 @@ static void scCrossboneIsleRideLogIEast(void)
         row - 1);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
-
 
 #include "shared/pushed_actor_tables.c"
 // clang-format off

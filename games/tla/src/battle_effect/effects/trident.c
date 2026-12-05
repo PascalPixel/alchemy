@@ -92,12 +92,12 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
 #if FIX_UNINITIALIZED_READ
     Sint32 palette = RESOURCE_VIOLET_PALETTE_F;
 #else
-    Sint32               palette;
+    Sint32 palette;
 #endif
-    Uint8               *cells;
-    Sint32               orange;
-    Sint32               orangeBase;
-    DRAW_RECTANGLE       draw;
+    Uint8         *cells;
+    Sint32         orange;
+    Sint32         orangeBase;
+    DRAW_RECTANGLE draw;
 
     state   = RamHeapSlots->battleEffect;
     canvas  = RamHeapSlots->battleCanvas;

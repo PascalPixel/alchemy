@@ -238,13 +238,13 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-extern Sint32      PaletteCycleTick;
+extern Sint32 PaletteCycleTick;
 
 // Sets up the rooms as the party enters: the window in, the door as the pillar
 // or the button leaves it, and the cracked tiles of the room entered: the room
 // of cracked tiles by its stairs, or else the hall below, with the landing of a
 // fall from above. Returns 0.
-Sint32 scInit(void)
+Sint32        scInit(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -302,14 +302,14 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 WhirlwindEndScript[];
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void          scFieldEffectSpawn(Sint32                x,
+                                 Sint32                y,
+                                 Sint32                z,
+                                 Sint32                velocityX,
+                                 Sint32                velocityY,
+                                 Sint32                velocityZ,
+                                 Uint32                flags,
+                                 const EFFECT_OPTIONS *options);
 
 // clang-format off
 
@@ -464,4 +464,3 @@ extern const Sint32 *FieldEffectDurationScripts[];
 struct METATILE_TARGET_ENTRY;
 
 void scCrackedTileCrack(METATILE_TARGET *state, METATILE_TARGET_ENTRY *entry);
-

@@ -573,16 +573,16 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
     UNUSED Uint32 unused[8];
-    Uint8  *canvas;
-    Uint8  *src;
-    Uint8  *dest;
-    Uint32 *tiles;
-    Uint32 *top;
-    Sint32  busy;
-    Sint32  i;
-    Sint32  j;
-    Sint32  row;
-    Sint32  offset;
+    Uint8        *canvas;
+    Uint8        *src;
+    Uint8        *dest;
+    Uint32       *tiles;
+    Uint32       *top;
+    Sint32        busy;
+    Sint32        i;
+    Sint32        j;
+    Sint32        row;
+    Sint32        offset;
 
     canvas = slHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
     // BUG: the clear, and the packing loop's reads below, cover 3,072 bytes of

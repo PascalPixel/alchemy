@@ -1176,7 +1176,6 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
 
 #include "shared/hermes_water_bottle.c"
 
-
 // Garet, Ivan and Mia step out from the leader to stand round him before Tret
 // (scKolimaForestTreeRestoreTret), and at the end walk back into him.
 Sint32 KolimaForestTreeGaretApproachActions[] = {

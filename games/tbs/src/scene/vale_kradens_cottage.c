@@ -206,7 +206,6 @@ typedef enum VALE_KRADENS_COTTAGE_ACTOR_ID
                           // so many memories of this cottage, don't you?"
 } VALE_KRADENS_COTTAGE_ACTOR_ID;
 
-
 // The front door of Kraden's cottage stands open since Kraden set off, so
 // walking in (METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR) skips its opening.
 #define FLAG_VALE_KRADENS_DOOR_OPEN FLAG_SCENE_TEMP(0x42)

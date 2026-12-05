@@ -748,7 +748,7 @@ void   gmFlagRefreshLureCapStub(void);
 // The window module's routines the field calls through their stubs: messages,
 // the area name, portraits, item icons, and the messages as someone joins the
 // party.
-struct WINDOW *
+struct WINDOW        *
 mnMessageOpenWindowStub(Sint32 msg, Sint32 x, Sint32 y, Sint32 packed);
 Sint32 mnWindowIsClosedStub(Sint32 window);
 void   mnAreaNameWindowHideStub(void);

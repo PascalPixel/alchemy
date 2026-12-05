@@ -92,7 +92,6 @@ extern Uint32         XianExits[];
 extern ACTOR_PLACE    XianActorPlacements[];
 extern CUE            XianCues[];
 
-
 // The actors, numbering the rows of XianActorPlacements. Each person is named
 // by what their sprite shows and what they talk of before Xian hears of Hsu.
 typedef enum XIAN_ACTOR_ID
@@ -1019,7 +1018,6 @@ Sint32 scInit(void)
     fdActorGet(ACTOR_FORCE_TARGET)->targetY     = ACTOR_NO_TARGET;
     return 0;
 }
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

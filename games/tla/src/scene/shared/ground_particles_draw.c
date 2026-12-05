@@ -14,7 +14,7 @@
 
 extern Sint16 GroundParticleFrames[];
 
-void fdGroundParticlesDraw(void)
+void          fdGroundParticlesDraw(void)
 {
     MAP_STATE             *view     = RamHeapSlots->mapGrid;
     GROUND_PARTICLE_STATE *state    = RamHeapSlots->weather;

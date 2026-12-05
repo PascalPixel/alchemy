@@ -4,7 +4,7 @@
 #include "../script_commands_internal.h"
 
 // The ticks the first motes and sparkles are spread over as they start.
-#define FIRST_SPAWN_TICKS  16
+#define FIRST_SPAWN_TICKS 16
 
 // Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64
 // floating motes (fdMotesUpdate): loads their tiles and puts each under the

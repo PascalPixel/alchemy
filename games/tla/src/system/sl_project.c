@@ -14,12 +14,12 @@ Sint32 slConvert3Dto2D(const void *rawPoint, void *rawScreen)
 {
     const FIXED     *point  = rawPoint;
     PROJECTED_POINT *screen = rawScreen;
-    PROJECTED_POINT view;
-    PROJECTION     *projection;
-    Sint32          depth;
-    Sint32          scale;
-    Sint32          x;
-    Sint32          y;
+    PROJECTED_POINT  view;
+    PROJECTION      *projection;
+    Sint32           depth;
+    Sint32           scale;
+    Sint32           x;
+    Sint32           y;
 
     slCalcPoint(point, &view.x);
     depth      = -view.z;

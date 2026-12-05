@@ -3165,11 +3165,11 @@ void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
         ((FIELD_SPR *)actor->sprite)->priority  = 1;
         actor->priorityFlags                   |= ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpriteFlags(actor, 0);
-        actor->scaleX                   = toFIXED(1) / 2;
-        actor->scaleY                   = toFIXED(1) / 2;
+        actor->scaleX              = toFIXED(1) / 2;
+        actor->scaleY              = toFIXED(1) / 2;
         // Its ticks left, which scSmokeDrift counts down.
-        ACTOR_WATCHED_TICKS(actor)      = SMOKE_TICKS;
-        actor->update                   = scSmokeDrift;
+        ACTOR_WATCHED_TICKS(actor) = SMOKE_TICKS;
+        actor->update              = scSmokeDrift;
         slImportActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
     }

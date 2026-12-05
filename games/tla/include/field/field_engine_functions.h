@@ -108,11 +108,11 @@ void          fdActorSetMovementTypeById(Sint32 actorId, Sint32 movement);
 #define fdActorSetMovementTypeById(actorId, movement)                          \
     (fdActorSetMovementTypeById)((actorId), (Sint32)(movement))
 // Waits, at most 300 ticks, for an actor's script to reach its end (SC_END).
-void          fdActorWaitForScriptEndById(Uint32 actorId);
+void fdActorWaitForScriptEndById(Uint32 actorId);
 // The script command "stop actor": stops its movement type and puts it back
 // under script control, on the idle script (a lone SC_END), and makes it face
 // where it moves.
-void          fdActorStop(Sint32 actorId);
+void fdActorStop(Sint32 actorId);
 // Starts a movement type or supplied actor script, as
 // fdActorSetMovementTypeById does, then waits up to 300 ticks for its script to
 // end.
@@ -816,10 +816,10 @@ void fdRopeCoil(Sint32 index, Sint32 firstId, Sint32 secondId);
 void fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId);
 #endif
 // Unties rope index between posts fromId and toId (fdRopeRecoil).
-void   fdRopeUntie(Sint32 index, Sint32 fromId, Sint32 toId);
+void fdRopeUntie(Sint32 index, Sint32 fromId, Sint32 toId);
 // Allocates the tightropes' state, loads their node picture and starts
 // fdTightropeDraw and fdTightropeUpdate.
-void   fdTightropeInit(void);
+void fdTightropeInit(void);
 // Lays tightrope slotNo straight between posts firstId and secondId, and shows
 // the rope wound round both. Declared Sint32, as the scenes call it, though it
 // returns no value; no caller reads one.
@@ -855,22 +855,22 @@ void                          fdFlagBlockPlaceAllMarkingEdges(const void *list);
 void                          fdFlagBlockApplyFlags(const void *list);
 // The rest of what the script commands share: actors, metatiles, sound and the
 // party.
-Sint32        fdActorGetMetatileIndex(struct ACTOR *actor);
+Sint32                        fdActorGetMetatileIndex(struct ACTOR *actor);
 // Makes each listed actor (ids, ended by ACTOR_LIST_END) a block in the map:
 // its metatile's shape is tagged BLOCK_HEIGHT_STEPS above the ground, so the
 // party can stand on it, its metatile is marked MAP_METATILE_JUMP, a gap to
 // jump onto from another block (the old mark kept in the actor), and the
 // overhead layer's metatile is a wall. A leader below the new ground is lifted
 // onto it. Scenes call it as they start, for the blocks Move pushes.
-void          fdActorPlaceBlocks(Uint16 *actors);
+void                          fdActorPlaceBlocks(Uint16 *actors);
 // Takes the block about to move out of the map: the field effect's target while
 // one runs, else the actor ahead of the leader, if it is one of the listed
 // actors. Its metatile goes back to the ground and its old mark, and the script
 // state remembers it for fdActorPlaceMovedBlock.
-void          fdActorLiftTargetBlock(Uint16 *actors);
+void                          fdActorLiftTargetBlock(Uint16 *actors);
 // Puts the block fdActorLiftTargetBlock remembered back into the map at the
 // metatile it has moved to, as fdActorPlaceBlocks places each.
-void          fdActorPlaceMovedBlock(void);
+void                          fdActorPlaceMovedBlock(void);
 // Returns the index of the map's shape entry (MapGridShapes, MAP_SHAPE) of
 // shape whose first height is height, in 8-pixel steps, writing it into the
 // first free entry (MAP_SHAPE_FREE) when there is none: the entry a raised or

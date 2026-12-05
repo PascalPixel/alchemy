@@ -1389,7 +1389,7 @@ extern Uint32 ChampaCliffCavesChaseToSouthScript[];
 void          scChampaCliffCavesObabaMournsSalamander(void)
 {
     const Uint32 *scriptA, *scriptB, *scriptC, *scriptD;
-    ACTOR       *leader;
+    ACTOR        *leader;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);

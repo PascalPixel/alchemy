@@ -134,27 +134,27 @@ typedef enum APOJII_ISLANDS_HAZE_ACTOR_ID
 #include "field/script_inline.h"
 #include "text/msg_ids.h"
 
-void   scApojiiIslandsCycleFallsColors(void);
-void   scApojiiIslandsCycleSeaColors(void);
-void   scApojiiIslandsCycleAquaStoneColors(void);
-void   scApojiiIslandsStopFlashing(ACTOR *actor);
-void   scActorFlashWhite(ACTOR *actor);
-void   scApojiiIslandsFatherSeesTheStone(void);
-void   scScrollHBlank(void);
-void   scLayerTrackScroll(void);
-void   scScrollStartHBlank(void);
-void   scApojiiIslandsInitHaze(void);
-void   scApojiiIslandsEnterSeaOfTimeIsletHouse(void);
-void   scActorSpawnWadingSplash(ACTOR *actor);
+void          scApojiiIslandsCycleFallsColors(void);
+void          scApojiiIslandsCycleSeaColors(void);
+void          scApojiiIslandsCycleAquaStoneColors(void);
+void          scApojiiIslandsStopFlashing(ACTOR *actor);
+void          scActorFlashWhite(ACTOR *actor);
+void          scApojiiIslandsFatherSeesTheStone(void);
+void          scScrollHBlank(void);
+void          scLayerTrackScroll(void);
+void          scScrollStartHBlank(void);
+void          scApojiiIslandsInitHaze(void);
+void          scApojiiIslandsEnterSeaOfTimeIsletHouse(void);
+void          scActorSpawnWadingSplash(ACTOR *actor);
 UNREAD_RESULT scActorEmitMist(ACTOR *actor);
-void   scLeaderRiseFromWater(void);
-void   scApojiiIslandsDrawMetatileMarkers(void);
-void   scApojiiIslandsStartMetatileMarkers(void);
-void   scApojiiIslandsAddMetatileMarkers(Uint32 base,
-                                         Sint32 level,
-                                         Sint32 restLevel);
-void   fdGroundParticlesDraw(void);
-void   scGroundParticlesSetAnchor(Sint32 id);
+void          scLeaderRiseFromWater(void);
+void          scApojiiIslandsDrawMetatileMarkers(void);
+void          scApojiiIslandsStartMetatileMarkers(void);
+void          scApojiiIslandsAddMetatileMarkers(Uint32 base,
+                                                Sint32 level,
+                                                Sint32 restLevel);
+void          fdGroundParticlesDraw(void);
+void          scGroundParticlesSetAnchor(Sint32 id);
 
 // The markers the woken Aqua Stone lays over the spring: at most this many.
 #define METATILE_MARKERS      128

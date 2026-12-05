@@ -589,10 +589,10 @@ void scWorldMapLeaveShip(void)
     slVectorAddPolarOffset(toFIXED(24), ship->facing, pos);
     blocked = 0;
     block   = &blocks->blocks[(pos[0] / toFIXED(WORLD_MAP_METATILE_PIXELS)
+                             & (WORLD_MAP_VIEW_METATILES - 1))
+                            + (pos[2] / toFIXED(WORLD_MAP_METATILE_PIXELS)
                                & (WORLD_MAP_VIEW_METATILES - 1))
-                              + (pos[2] / toFIXED(WORLD_MAP_METATILE_PIXELS)
-                                 & (WORLD_MAP_VIEW_METATILES - 1))
-                                    * WORLD_MAP_VIEW_METATILES];
+                                  * WORLD_MAP_VIEW_METATILES];
     if (metatile > WORLD_MAP_COLLISION_WALKABLE_LAST)
     {
         blocked = 1;

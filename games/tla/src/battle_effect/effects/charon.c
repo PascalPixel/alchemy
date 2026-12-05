@@ -2330,7 +2330,7 @@ void btRenderBuildQuadStrip(void  *rawQuad,
                             Sint32 count)
 {
     STRIP_QUAD *quad = rawQuad;
-    Sint32 i;
+    Sint32      i;
 
     for (i = 0; i != count; i++)
     {

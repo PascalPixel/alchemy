@@ -137,7 +137,7 @@ void           mnTextDrawStringInWindowStub(const Uint8   *text,
 // Draws a number, width digits as mnStringFormatNumber takes it, as tiles in a
 // window at pixel (x, y) of its interior.
 void           mnTextDrawNumberAtOffsetStub(
-    Sint32 value, Sint32 width, struct WINDOW *window, Sint32 x, Sint32 y);
+              Sint32 value, Sint32 width, struct WINDOW *window, Sint32 x, Sint32 y);
 // As mnTextDrawNumberAtOffsetStub, into the window's tilemap.
 void mnTextDrawNumberInWindowStub(
     Sint32 value, Sint32 width, struct WINDOW *window, Sint32 x, Sint32 y);

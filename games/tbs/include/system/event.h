@@ -35,7 +35,7 @@ typedef enum KEY_MASK
     KEYS_SHOULDERS  = KEY_R | KEY_L
 } KEY_MASK;
 
-#define KEYS_MASK 0x3ff // the ten keys' bits; KEYINPUT reads 0 for a held key
+#define KEYS_MASK         0x3ff // the ten keys' bits; KEYINPUT reads 0 for a held key
 
 // The direction pad's four keys (KEY_RIGHT to KEY_DOWN) as a number 0 to 15, to
 // index a table with a row for each combination held.

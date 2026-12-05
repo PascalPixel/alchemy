@@ -106,7 +106,7 @@ void  fdSpriteAnimationStart(struct SPR_ANIMATION *spriteAnimation,
 void  fdActorSystemInit(Sint32 mode);
 // Starts animation argument on an actor's sprite, or on each of the four
 // sprites of a group (fdSpriteStartAnimation).
-void          fdActorSelectAnimation(void *actor, Sint32 argument);
+void  fdActorSelectAnimation(void *actor, Sint32 argument);
 // Sets the timer step, the animation speed, of an actor's sprite, or of each
 // sprite of a group (ANIM_STEP_NORMAL is normal speed).
 void  fdActorSetAnimationSpeed(struct ACTOR *actor, Sint32 value);
@@ -117,7 +117,7 @@ void  fdActorSetAnimationAndSpeed(struct ACTOR *actor,
                                   Sint32        step);
 // Starting an actor's script and setting its sprite's flags, colour mode and
 // priority.
-void          fdActorStartScript(void *actor, const Sint32 *script);
+void  fdActorStartScript(void *actor, const Sint32 *script);
 // Starts the leader's control script for the way the party moves now
 // (MainRoutineStateWork.movementMode), waiting a tick first for Sand on the
 // World Map.

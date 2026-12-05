@@ -718,27 +718,27 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-extern Sint32 PaletteCyclePausesInScripts;
+extern Sint32        PaletteCyclePausesInScripts;
 
-extern Sint32      PaletteCycleTick;
+extern Sint32        PaletteCycleTick;
 
-extern Sint32 WhirlwindEndScript[];
+extern Sint32        WhirlwindEndScript[];
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void                 scFieldEffectSpawn(Sint32                x,
+                                        Sint32                y,
+                                        Sint32                z,
+                                        Sint32                velocityX,
+                                        Sint32                velocityY,
+                                        Sint32                velocityZ,
+                                        Uint32                flags,
+                                        const EFFECT_OPTIONS *options);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
 struct METATILE_TARGET_ENTRY;
 
-void scCrackedTileCrack();
-void scCrackedTileFall();
+void          scCrackedTileCrack();
+void          scCrackedTileFall();
 
 // clang-format off
 

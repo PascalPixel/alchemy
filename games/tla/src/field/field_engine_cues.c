@@ -213,7 +213,7 @@ Sint32 fdTalkToActor(Sint32 id)
     Sint32       slot;
     FIELD_STATE *state;
 
-    placement     = (ACTOR_PLACE *)fdFindActorPlacement(id);
+    placement    = (ACTOR_PLACE *)fdFindActorPlacement(id);
     result       = -1;
     savedAngle   = 0;
     paused       = 0;

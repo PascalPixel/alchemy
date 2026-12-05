@@ -74,7 +74,6 @@ static void scGomaCaveEntranceWhirlwindOnStumpIvy(void);
 static void scLeapStump(Sint32 stumpId);
 static void scGomaCaveEntranceGiveShamansRod(void);
 
-
 // Shows the next message over the speaker, then pauses.
 static void scGomaCaveEntranceSayThenWait(Sint32 actorId, Sint32 ticks)
 {
@@ -636,7 +635,6 @@ retry:
             gmInventoryEquip(IVAN, i);
     }
 }
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

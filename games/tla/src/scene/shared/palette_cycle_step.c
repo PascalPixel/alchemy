@@ -10,7 +10,7 @@ extern Uint16 PaletteCycleColors[16];
 
 // Steps the palette cycle, unless a script, Reveal, the pause menu or any field
 // Psynergy but Hover holds the field.
-void fdPaletteCycleStep(void)
+void          fdPaletteCycleStep(void)
 {
     Uint16 colors[16];
     Sint32 phase = (PaletteCycleTick / CYCLE_STEP_TICKS) % CYCLE_PLACES;

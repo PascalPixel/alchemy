@@ -186,8 +186,6 @@ static FIELD_POS SparkOrigin ALIGNED(8);
 static Sint32                SparkTick;
 static Sint16               *LastLeaf;
 
-
-
 // Each leaf's flag is set once the leaf is torn, so that landing on it again
 // breaks it. Four start torn: scInit sets their flags.
 
@@ -1345,7 +1343,6 @@ static void scTreeRoomsLandFromFall(void)
     fdActorGet(ACTOR_PARTY_LEADER)->bounce  = toFIXED(1) / 4;
     fdScriptEnd();
 }
-
 
 // The leaves torn again after a battle. Each row is the leaf's flag, whether it
 // is redrawn (0 for the four the map draws torn), the torn picture's metatile

@@ -202,7 +202,7 @@ static const Uint8 BupHeaderTemplate[8] = {
 // failed: 1 no free place, 2 the new copy, 3 invalidating the old one, and,
 // once the counter passes BUP_COUNTER_LIMIT and the copy is written again with
 // counter 1 over the old place, 4 that write and 5 invalidating the new copy.
-Sint32             slBupWritePart(Sint32 partId, void *src)
+Sint32 slBupWritePart(Sint32 partId, void *src)
 {
     BUP_WORKSPACE    *state = RamHeapSlots->bupState;
     BUP_SECTOR_HEADER header;

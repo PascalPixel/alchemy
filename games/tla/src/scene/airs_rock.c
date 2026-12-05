@@ -2035,7 +2035,8 @@ Sint32 scInit(void)
                     LEADER()->y.fixed += toFIXED(16);
                 }
                 // Fall through.
-            case ENTRANCE_DOWN_FROM_THE_CLIFF_EAST: scLeaderLift(toFIXED(56));
+            case ENTRANCE_DOWN_FROM_THE_CLIFF_EAST:
+                scLeaderLift(toFIXED(56));
                 // Fall through.
             case AIRS_ROCK_CLIFF_AIRS_ROCK_INSIDE_HALL:
             breathing:
@@ -2145,7 +2146,8 @@ Sint32 scInit(void)
                 if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     LEADER()->y.fixed += toFIXED(24);
                 // Fall through.
-            case ENTRANCE_BELOW_THE_FOG_EAST: scLeaderLift(toFIXED(72));
+            case ENTRANCE_BELOW_THE_FOG_EAST:
+                scLeaderLift(toFIXED(72));
                 // Fall through.
             case ENTRANCE_LOWER_PATH:
             case ENTRANCE_UPPER_PATH:

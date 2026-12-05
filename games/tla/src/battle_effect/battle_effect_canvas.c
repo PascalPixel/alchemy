@@ -476,7 +476,7 @@ void btEffectStartTiledCanvas(Sint32 bgControl)
     btEffectStartCanvasLayer(bgControl);
     REG_BG2CNT = bgControl | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7) | BGCNT_SIZE(1);
-    offset     = 0;
+    offset = 0;
     for (row = 0; row != CANVAS_TILES; row++)
     {
         EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
@@ -502,7 +502,7 @@ void btEffectStartTiledCanvasFilled(Sint32 bgControl)
     btEffectStartCanvasLayer(bgControl);
     REG_BG2CNT = bgControl | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7) | BGCNT_SIZE(1);
-    offset     = 0;
+    offset = 0;
     for (row = 0; row != CANVAS_TILES; row++)
     {
         EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
@@ -636,11 +636,11 @@ void btEffectSetupCanvasTileMap(void)
     }
     REG_DISPCNT = EFFECT_DISPCNT;
     REG_BG1CNT  = BGCNT_PRIORITY(1) | BGCNT_256_COLORS
-                | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
-    REG_BLDCNT  = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
+               | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
+    REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     EFFECT_SET_BATTLE_WINDOWS();
-    REG_WININ    = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
-                 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
+    REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
+              | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT   = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     slWordsClear(canvas, CANVAS_BYTES);

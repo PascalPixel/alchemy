@@ -110,7 +110,6 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 void            scMikasallaClimbDownLadder(void);
 
-
 extern MAP_EDIT MikasallaDoors[];
 
 // Felix walks north into one of the village's doors: the inn's, the northeast

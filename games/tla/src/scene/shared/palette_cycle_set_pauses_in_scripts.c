@@ -3,7 +3,7 @@
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-void scPaletteCycleSetPausesInScripts(Sint32 value)
+void          scPaletteCycleSetPausesInScripts(Sint32 value)
 {
     PaletteCyclePausesInScripts = value;
 }

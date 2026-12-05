@@ -1091,10 +1091,9 @@ void btEffectRunFlora(BATTLE_EFFECT_PARM *args)
                     {
                         for (pair = 0; pair != 4; pair++)
                         {
-                            tile =
-                                (((picture * 2 + tileRow) << 4) + tileColumn)
-                                    * 8
-                                + line * FLORA_PETAL_SIZE + pair * 2;
+                            tile = (((picture * 2 + tileRow) << 4) + tileColumn)
+                                     * 8
+                                 + line * FLORA_PETAL_SIZE + pair * 2;
                             rightPixel       = state->sheet[i] >> 4 & 0xf;
                             petals[tile]     = state->sheet[i] & 0xf;
                             petals[tile + 1] = rightPixel;

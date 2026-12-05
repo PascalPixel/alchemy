@@ -188,21 +188,21 @@ void fdWindowSpriteListMove(WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy)
 // marker's name beside it.
 void fdMapScreenUpdateMarkers(void)
 {
-    WORLD_MAP_STATE       *state;
-    WORLD_MAP_MARKER      *marker;
-    Sint32                 tileBase;
-    Sint32                 blend;
-    Sint32                 nearest;
-    Sint32                 nearestDistance;
-    Sint32                 nearestX;
-    Sint32                 nearestY;
-    Sint32                 name;
+    WORLD_MAP_STATE  *state;
+    WORLD_MAP_MARKER *marker;
+    Sint32            tileBase;
+    Sint32            blend;
+    Sint32            nearest;
+    Sint32            nearestDistance;
+    Sint32            nearestX;
+    Sint32            nearestY;
+    Sint32            name;
 #if FIX_UNINITIALIZED_READ
     Sint32 nearestName     = 0;
     Sint32 nearestEntrance = 0;
 #else
-    Sint32                 nearestName;
-    Sint32                 nearestEntrance;
+    Sint32 nearestName;
+    Sint32 nearestEntrance;
 #endif
     Sint32                 entrance;
     const WORLD_MAP_PLACE *places;

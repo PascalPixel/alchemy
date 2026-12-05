@@ -320,35 +320,35 @@ void fdLuckyDiceRun(void)
 #if FIX_UNINITIALIZED_READ
     Sint32 digits = 0;
 #else
-    Sint32               digits;
+    Sint32 digits;
 #endif
-    Sint32               spriteCount;
-    PARTICLE            *rollingDie;
-    PARTICLE            *otherDie;
-    Sint32               resetDice; // put the dice back at the throwing line
-    WINDOW              *window;
-    Sint32               index;
-    Sint32               otherIndex;
-    Sint32               rollAngle; // a die's roll angle, in DICE_ROLL_PER_TILE
-                                    // steps
-    Sint32               x;
-    Sint32               y;
-    Sint32               halfSize;
-    Sint32               faceTile; // which of a face's three tiles the roll
-                                   // shows
-    Sint32               sortedDie;
-    Sint32               tileX;
-    Sint32               tileY;
-    Sint32               resourceAddr;
-    Sint32               separationX;
-    Sint32               separationY;
-    Sint32               separationZ;
-    Sint32               separation;
-    Sint32               bounceSpeed;
-    Uint32               bounceAngle;
-    FIXED                scale;
-    Sint32               pairCount;
-    Sint16               affineScale;
+    Sint32    spriteCount;
+    PARTICLE *rollingDie;
+    PARTICLE *otherDie;
+    Sint32    resetDice; // put the dice back at the throwing line
+    WINDOW   *window;
+    Sint32    index;
+    Sint32    otherIndex;
+    Sint32    rollAngle; // a die's roll angle, in DICE_ROLL_PER_TILE
+                         // steps
+    Sint32    x;
+    Sint32    y;
+    Sint32    halfSize;
+    Sint32    faceTile; // which of a face's three tiles the roll
+                        // shows
+    Sint32    sortedDie;
+    Sint32    tileX;
+    Sint32    tileY;
+    Sint32    resourceAddr;
+    Sint32    separationX;
+    Sint32    separationY;
+    Sint32    separationZ;
+    Sint32    separation;
+    Sint32    bounceSpeed;
+    Uint32    bounceAngle;
+    FIXED     scale;
+    Sint32    pairCount;
+    Sint16    affineScale;
 
     // Allocate the screen's state blocks and reset the camera and events.
     slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, GLOW_SHEET_ROOM);

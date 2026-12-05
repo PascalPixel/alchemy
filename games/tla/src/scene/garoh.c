@@ -300,16 +300,16 @@ void scGarohWavePathLayer(void)
         // register allocation.
         if (tick & 256)
             i = 1;
-        line += i;
-        line -= i;
-        z     = FIXEDtoINT(layer->y);
-        x     = FIXEDtoINT(layer->x);
+        line  += i;
+        line  -= i;
+        z      = FIXEDtoINT(layer->y);
+        x      = FIXEDtoINT(layer->x);
         // The two waves: their angles at the top line, and the steps each line
         // turns them on by.
-        stepA = TRIG_TURN * 51 / 256;
-        stepB = TRIG_TURN * 153 / 2048;
-        a     = z * stepA + tick * (TRIG_TURN / 64);
-        b     = z * stepB - tick * (TRIG_TURN / 64);
+        stepA  = TRIG_TURN * 51 / 256;
+        stepB  = TRIG_TURN * 153 / 2048;
+        a      = z * stepA + tick * (TRIG_TURN / 64);
+        b      = z * stepB - tick * (TRIG_TURN / 64);
 
         // FAKEMATCH(dead): cancelling updates of line that weight it for a low
         // register.

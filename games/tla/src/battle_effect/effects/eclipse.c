@@ -565,8 +565,8 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         Sint32 radius = ECLIPSE_ORB.variant;
 
                         x             = (FIXEDtoINT(orbX)) - (along >> 1)
-                                      - (BattleEffectGlintPictureWidths[t] >> 1)
-                                      + slRandom() % radius - radius / 2 - 8;
+                          - (BattleEffectGlintPictureWidths[t] >> 1)
+                          + slRandom() % radius - radius / 2 - 8;
                         y = along + (FIXEDtoINT(orbY))
                           - (BattleEffectGlintPictureHeights[t] >> 1);
                     }
@@ -616,8 +616,8 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     slSynch(1);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
-                 | BLDCNT_TGT2_ALL;
-    REG_DISPCNT  = EFFECT_DISPCNT;
+               | BLDCNT_TGT2_ALL;
+    REG_DISPCNT            = EFFECT_DISPCNT;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
     slWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -811,19 +811,19 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             // tick.
             for (i = 0; i != ECLIPSE_MOTES_A_TICK; i++)
             {
-                PARTICLE *q      = EXTRA_PARTICLES
-                                 + ((frame * ECLIPSE_MOTES_A_TICK + i)
-                                    & (ECLIPSE_MOTE_COUNT - 1));
-                Sint32    angle  = 0;
-                Sint32    radius = 0;
+                PARTICLE *q = EXTRA_PARTICLES
+                            + ((frame * ECLIPSE_MOTES_A_TICK + i)
+                               & (ECLIPSE_MOTE_COUNT - 1));
+                Sint32 angle  = 0;
+                Sint32 radius = 0;
 
-                angle            = slRandom();
-                radius           = (slRandom() & 15) + frame * 2;
-                q->x             = slSin(angle) * radius + toFIXED(60);
-                q->y             = slCos(angle) * radius + toFIXED(60);
-                q->velocityX     = 0;
-                q->velocityY     = 0;
-                q->variant       = (slRandom() & 15) + 16;
+                angle         = slRandom();
+                radius        = (slRandom() & 15) + frame * 2;
+                q->x          = slSin(angle) * radius + toFIXED(60);
+                q->y          = slCos(angle) * radius + toFIXED(60);
+                q->velocityX  = 0;
+                q->velocityY  = 0;
+                q->variant    = (slRandom() & 15) + 16;
             }
             for (i = 0; i != ECLIPSE_MOTE_COUNT; i++)
             {
@@ -970,7 +970,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     Sint32 s = EclipseRingGrowth[i] * age * (toFIXED(1) / 64)
                              + toFIXED(0.25);
 
-                    shade    = 0;
+                    shade = 0;
                     if (age < ECLIPSE_RING_FADE_IN)
                     {
                         shade = age * 4 + MODEL_SHADE_INVISIBLE;

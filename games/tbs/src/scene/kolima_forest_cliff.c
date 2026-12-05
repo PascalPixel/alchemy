@@ -40,7 +40,6 @@ enum
     ACTOR_RIVER_LOG = ACTOR_FIRST_LOG + 2
 };
 
-
 // The river log has tipped into the river and floats there as ground the party
 // can cross.
 #define FLAG_KOLIMA_FOREST_CLIFF_LOG_IN_RIVER FLAG_SCENE_TEMP(0x01)
@@ -141,7 +140,6 @@ Sint32 scInit(void)
     }
     return 0;
 }
-
 
 // clang-format off
 

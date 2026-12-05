@@ -301,17 +301,17 @@ const Uint32 *scGetExits(void)
 // and swims there; after three misses it turns around.
 Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
 {
-    VECTOR3 spot;
+    VECTOR3        spot;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
     UNUSED VECTOR3 unused;
-    Sint32  x;
-    FIXED   coordinate;
-    Sint32  tries              = 0;
-    Sint32  maxDistanceSquared = 16 * 16;
-    FIXED   distance;
-    Sint32  dx, dz;
-    Uint32  a, b;
+    Sint32         x;
+    FIXED          coordinate;
+    Sint32         tries              = 0;
+    Sint32         maxDistanceSquared = 16 * 16;
+    FIXED          distance;
+    Sint32         dx, dz;
+    Uint32         a, b;
 
 again:
     tries++;

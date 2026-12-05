@@ -205,12 +205,11 @@ Uint16 PaletteCycleIndex BSS_DATA                      ALIGNED(4);
 void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker);
 void scMarsLighthouseAerieStartRisingRings(ACTOR *actor, SPARKLE_STATE *state);
 
-
-Sint32       scListCountEntries(Uint16 *list);
+Sint32 scListCountEntries(Uint16 *list);
 
 // Each tick while waiting in the storm: now and then the actor looks another
 // way.
-void         scMarsLighthouseAerieLookAround(ACTOR *actor)
+void   scMarsLighthouseAerieLookAround(ACTOR *actor)
 {
     Uint8 *timer = &actor->sceneCount;
 

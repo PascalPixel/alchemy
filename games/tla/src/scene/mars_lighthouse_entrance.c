@@ -2083,14 +2083,14 @@ extern const Sint32 *FieldEffectDurationScripts[];
 // Puts a short-lived effect sprite, dust unless `options` names another, at a
 // point, moving off at the velocity given and drawn at the leader's priority:
 // this overlay's own copy of field_effect_spawn.c.
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options)
+void                 scFieldEffectSpawn(Sint32                x,
+                                        Sint32                y,
+                                        Sint32                z,
+                                        Sint32                velocityX,
+                                        Sint32                velocityY,
+                                        Sint32                velocityZ,
+                                        Uint32                flags,
+                                        const EFFECT_OPTIONS *options)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
@@ -3413,7 +3413,7 @@ CUE MarsLighthouseCrackedIceCues[] = {
 };
 
 // 1 while the dragon face at the west end of the long hall breathes fire.
-Sint16 MarsLighthouseEntranceDragonFireOn = 0;
+Sint16        MarsLighthouseEntranceDragonFireOn = 0;
 
 const Sint32 *FieldEffectDurationScripts[]       = {
     FieldEffectShortScript,

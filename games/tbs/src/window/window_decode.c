@@ -423,7 +423,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
                                                     clear);
                             break;
-                        case MESSAGE_END     :
+                        case MESSAGE_END:
                         case MESSAGE_END_WAIT:
                         case MESSAGE_END_NOW : running = FALSE; break;
                         case MESSAGE_ARGUMENT_SIGNED_NUMBER:
@@ -443,7 +443,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
                                                     clear);
                             break;
-                        case MESSAGE_TEXT_COLOR :
+                        case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
                         case MESSAGE_ACTOR_NAME : decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME:
@@ -543,10 +543,10 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                     // and keep style codes with their operands.
                     switch (code)
                     {
-                        case MESSAGE_END        :
-                        case MESSAGE_END_WAIT   :
-                        case MESSAGE_END_NOW    : running = FALSE; break;
-                        case MESSAGE_TEXT_COLOR :
+                        case MESSAGE_END:
+                        case MESSAGE_END_WAIT:
+                        case MESSAGE_END_NOW : running = FALSE; break;
+                        case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT:
                         case MESSAGE_ARTICLE_CLASS:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
@@ -835,7 +835,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             }
 #    endif
                             break;
-                        case -1                : break;
+                        case -1: break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK:
 #    if LANGUAGE == LANGUAGE_ENGLISH
@@ -975,8 +975,8 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_CLASS,
                                                     clear);
                             break;
-                        case MESSAGE_END        :
-                        case MESSAGE_END_WAIT   :
+                        case MESSAGE_END:
+                        case MESSAGE_END_WAIT:
                         case MESSAGE_END_NOW    : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR :
                         case MESSAGE_TEXT_EFFECT: decode(&reader); break;
@@ -996,7 +996,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_LOCATION,
                                                     clear);
                             break;
-                        case MESSAGE_ACTOR_NAME: decode(&reader); break;
+                        case MESSAGE_ACTOR_NAME         : decode(&reader); break;
                         case MESSAGE_ARGUMENT_ACTOR_NAME: break;
                         case MESSAGE_PAGE_BREAK:
                             running = FALSE;
@@ -1059,9 +1059,9 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                     // style codes with their operands.
                     switch (code)
                     {
-                        case MESSAGE_END       :
-                        case MESSAGE_END_WAIT  :
-                        case MESSAGE_END_NOW   : running = FALSE; break;
+                        case MESSAGE_END:
+                        case MESSAGE_END_WAIT:
+                        case MESSAGE_END_NOW : running = FALSE; break;
                         case MESSAGE_TEXT_COLOR:
                         case MESSAGE_TEXT_EFFECT:
                             TEXT_APPEND(entry, writePos, (Uint16)code);
@@ -1177,7 +1177,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             writePos = mnMessageAppendArticleName(
                                 inBattleMsg, name, writePos, entry, 0, 0, 0);
                             break;
-                        case -1                : break;
+                        case -1: break;
                         case MESSAGE_PAGE_BREAK:
                         case MESSAGE_LINE_BREAK:
                             lineStart = 1;

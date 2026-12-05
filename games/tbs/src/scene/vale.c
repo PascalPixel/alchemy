@@ -430,7 +430,6 @@ typedef enum VALE_ANIMATION
     ANIM_GARET_STARTLED = 13
 } VALE_ANIMATION;
 
-
 // The roof of Isaac's house has just been mended. For the rest of the visit
 // Dora frets about the hole Garet left.
 #define FLAG_VALE_ROOF_JUST_MENDED              FLAG_SCENE_TEMP(0x02)
@@ -3789,8 +3788,6 @@ static void scValeCycleActorPalette(ACTOR *actor)
     if ((TickCount & 1) != 0)
         fdActorSetColorMode(actor, (TickCount >> 1) % 6);
 }
-
-
 
 // clang-format off
 

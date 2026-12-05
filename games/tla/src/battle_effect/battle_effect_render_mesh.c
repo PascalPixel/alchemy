@@ -57,12 +57,12 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
 #if FIX_UNINITIALIZED_READ
     FIXED slopeA = 0, slopeB = 0;
 #else
-    FIXED       slopeA, slopeB;
+    FIXED slopeA, slopeB;
 #endif
-    Sint32      top, middle, bottom;
-    Uint8       color;
-    FIXED       edgeA, edgeB;
-    Sint32      row;
+    Sint32 top, middle, bottom;
+    Uint8  color;
+    FIXED  edgeA, edgeB;
+    Sint32 row;
 
     // From here on, the count of words: three to a point.
     vertexCount *= 3;
@@ -222,17 +222,17 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
                                      Sint32 (*uvs)[3][2],
                                      Sint32 textureShift)
 {
-    Sint32               i;
-    Sint32              *vertices;
-    Uint8               *canvas;
-    MESH_POLYGON        *faces;
-    Sint32              *ax, *bx, *cx, *cy, *ay, *by;
-    Sint32               uv[3][2];
-    Sint32               width;
+    Sint32        i;
+    Sint32       *vertices;
+    Uint8        *canvas;
+    MESH_POLYGON *faces;
+    Sint32       *ax, *bx, *cx, *cy, *ay, *by;
+    Sint32        uv[3][2];
+    Sint32        width;
 #if FIX_UNINITIALIZED_READ
     FIXED dxA = 0, dxB = 0, duA = 0, dvA = 0, duB = 0, dvB = 0;
 #else
-    FIXED                dxA, dxB, duA, dvA, duB, dvB;
+    FIXED dxA, dxB, duA, dvA, duB, dvB;
 #endif
     FIXED                xA, xB, uA, vA, uB, vB;
     Sint32               top, middle, bottom;

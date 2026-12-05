@@ -152,53 +152,53 @@ typedef enum ACTOR_SPR_CACHE_FLAG
 // and update hook.
 typedef struct ACTOR
 {
-    const Sint32    *script;            // The actor script it runs; null when
-                                        // it is free.
-    Sint16           scriptCursor;      // The script cursor, in words.
-    Uint16           facing;            // 1/65536 turns.
-    FIELD_COORDINATE x;                 // 16.16 fixed-point pixels.
-    FIELD_COORDINATE y;                 // 16.16 fixed-point pixels.
-    FIELD_COORDINATE z;                 // 16.16 fixed-point pixels.
-    FIXED            groundHeight;      // 16.16 fixed-point pixels.
-    FIXED            scaleX;            // 16.16 fixed point, toFIXED(1) full
-                                        // size.
-    FIXED            scaleY;            // 16.16 fixed point, toFIXED(1) full
-                                        // size.
-    Uint16           radius;            // Collision radius in pixels.
-    Uint8            layer;             // The map layer its ground height is
-                                        // read from.
-    Uint8            priorityFlags;     // ACTOR_PRIORITY_FLAG bits;
-                                        // fdActorSetSpritePriorityDirect clears
-                                        // ACTOR_PRIORITY_AUTOMATIC as it fixes
-                                        // its sprite's priority.
-    FIXED            velocityX;         // 16.16 fixed-point pixels per tick.
-    FIXED            velocityY;         // 16.16 fixed-point pixels per tick.
-    FIXED            velocityZ;         // 16.16 fixed-point pixels per tick.
-    FIXED            speedLimit;        // 16.16 fixed-point pixels per tick.
-    FIXED            acceleration;      // Added toward the target each tick, or
-                                        // taken off the speed when there is
-                                        // none, in 16.16 fixed-point pixels per
-                                        // tick.
-    FIXED            targetX;           // 16.16 fixed-point pixels;
-                                        // ACTOR_NO_TARGET when unset.
-    FIXED            targetY;           // 16.16 fixed-point pixels;
-                                        // ACTOR_NO_TARGET when unset.
-    FIXED            targetZ;           // 16.16 fixed-point pixels;
-                                        // ACTOR_NO_TARGET when unset.
-    FIXED            bounce;            // The share of its falling speed kept
-                                        // as it bounces on landing, 16.16 fixed
-                                        // point.
-    FIXED            gravity;           // Taken off the vertical velocity each
-                                        // tick while it is above the ground, in
-                                        // 16.16 fixed-point pixels per tick.
-    Sint32           sceneWord;         // Not read by the motion update; field
-                                        // code keeps its own values here (a
-                                        // drifting speed, or the mark of a
-                                        // treasure spot that stands for a map
-                                        // metatile), and scene code a resting
-                                        // height.
+    const Sint32    *script;        // The actor script it runs; null when
+                                    // it is free.
+    Sint16           scriptCursor;  // The script cursor, in words.
+    Uint16           facing;        // 1/65536 turns.
+    FIELD_COORDINATE x;             // 16.16 fixed-point pixels.
+    FIELD_COORDINATE y;             // 16.16 fixed-point pixels.
+    FIELD_COORDINATE z;             // 16.16 fixed-point pixels.
+    FIXED            groundHeight;  // 16.16 fixed-point pixels.
+    FIXED            scaleX;        // 16.16 fixed point, toFIXED(1) full
+                                    // size.
+    FIXED            scaleY;        // 16.16 fixed point, toFIXED(1) full
+                                    // size.
+    Uint16           radius;        // Collision radius in pixels.
+    Uint8            layer;         // The map layer its ground height is
+                                    // read from.
+    Uint8            priorityFlags; // ACTOR_PRIORITY_FLAG bits;
+                                    // fdActorSetSpritePriorityDirect clears
+                                    // ACTOR_PRIORITY_AUTOMATIC as it fixes
+                                    // its sprite's priority.
+    FIXED            velocityX;     // 16.16 fixed-point pixels per tick.
+    FIXED            velocityY;     // 16.16 fixed-point pixels per tick.
+    FIXED            velocityZ;     // 16.16 fixed-point pixels per tick.
+    FIXED            speedLimit;    // 16.16 fixed-point pixels per tick.
+    FIXED            acceleration;  // Added toward the target each tick, or
+                                    // taken off the speed when there is
+                                    // none, in 16.16 fixed-point pixels per
+                                    // tick.
+    FIXED            targetX;       // 16.16 fixed-point pixels;
+                                    // ACTOR_NO_TARGET when unset.
+    FIXED            targetY;       // 16.16 fixed-point pixels;
+                                    // ACTOR_NO_TARGET when unset.
+    FIXED            targetZ;       // 16.16 fixed-point pixels;
+                                    // ACTOR_NO_TARGET when unset.
+    FIXED            bounce;        // The share of its falling speed kept
+                                    // as it bounces on landing, 16.16 fixed
+                                    // point.
+    FIXED            gravity;       // Taken off the vertical velocity each
+                                    // tick while it is above the ground, in
+                                    // 16.16 fixed-point pixels per tick.
+    Sint32           sceneWord;     // Not read by the motion update; field
+                                    // code keeps its own values here (a
+                                    // drifting speed, or the mark of a
+                                    // treasure spot that stands for a map
+                                    // metatile), and scene code a resting
+                                    // height.
 #ifdef MODERN
-    void *sprite;                       // Its sprite for ACTOR_SPRITE_ONE (read
+    void *sprite;                   // Its sprite for ACTOR_SPRITE_ONE (read
 #else
     struct SPR *sprite; // Its sprite for ACTOR_SPRITE_ONE (read
 #endif
@@ -206,32 +206,32 @@ typedef struct ACTOR
                   // or its list of sprites for
                   // ACTOR_SPRITE_GROUP, which code that
                   // reads it converts.
-    Uint8            spriteStorageKind; // ACTOR_SPRITE_ONE or
-                                        // ACTOR_SPRITE_GROUP in the low four
-                                        // bits, which is all the field and the
-                                        // scenes test.
-    Uint8            motionFlags;       // ACTOR_MOTION_FLAG bits.
-    Uint8            arrivalAxis;       // The ARRIVAL_AXIS_* watched for
-                                        // arrival at the target;
-                                        // ARRIVAL_AXIS_NONE once it arrives,
-                                        // and cleared with the target.
-    Uint8            conditionResult;   // The actor script's last flag test.
-    Uint8            snapToTarget;      // Nonzero lands it exactly on its
-                                        // target.
-    Uint8            collisionFlags;    // ACTOR_COLLISION_FLAG bits.
-    Uint8            steeringFlags;     // ACTOR_STEERING_FLAG bits.
-    Uint8            paused;
-    Uint8            retainSpriteCache; // ACTOR_SPR_CACHE_FLAG bits: what its
-                                        // sprite keeps while the field is
-                                        // suspended or the actor is off screen
-                                        // (fdActorSystemPlaceSprites).
-    Uint8            repeatCount;       // The actor script's loop count.
-    Sint16           wait;              // The actor script's wait, in ticks.
+    Uint8  spriteStorageKind; // ACTOR_SPRITE_ONE or
+                              // ACTOR_SPRITE_GROUP in the low four
+                              // bits, which is all the field and the
+                              // scenes test.
+    Uint8  motionFlags;       // ACTOR_MOTION_FLAG bits.
+    Uint8  arrivalAxis;       // The ARRIVAL_AXIS_* watched for
+                              // arrival at the target;
+                              // ARRIVAL_AXIS_NONE once it arrives,
+                              // and cleared with the target.
+    Uint8  conditionResult;   // The actor script's last flag test.
+    Uint8  snapToTarget;      // Nonzero lands it exactly on its
+                              // target.
+    Uint8  collisionFlags;    // ACTOR_COLLISION_FLAG bits.
+    Uint8  steeringFlags;     // ACTOR_STEERING_FLAG bits.
+    Uint8  paused;
+    Uint8  retainSpriteCache; // ACTOR_SPR_CACHE_FLAG bits: what its
+                              // sprite keeps while the field is
+                              // suspended or the actor is off screen
+                              // (fdActorSystemPlaceSprites).
+    Uint8  repeatCount;       // The actor script's loop count.
+    Sint16 wait;              // The actor script's wait, in ticks.
 
-    union                               // The field's effects keep a hook here;
-                                        // a scene whose actor bobs keeps its
-                                        // own tick count in the third byte
-                                        // instead.
+    union                     // The field's effects keep a hook here;
+                              // a scene whose actor bobs keeps its
+                              // own tick count in the third byte
+                              // instead.
     {
         void *callback;
 
@@ -599,9 +599,9 @@ typedef struct ACTOR
                                       // call, a sparkle state, a VRAM address
                                       // or a tick count.
 #endif
-    void               *update;       // The actor's per-tick hook (an
-                                      // OBJECT_UPDATE), kept as a plain pointer
-                                      // as the effect options' hook is.
+    void               *update; // The actor's per-tick hook (an
+                                // OBJECT_UPDATE), kept as a plain pointer
+                                // as the effect options' hook is.
     // What a carrier moved this tick, which fdActorMoveWithCarriers adds to an
     // actor riding it, and that actor's carrier: the platform actor it stands
     // on, held as a field object.

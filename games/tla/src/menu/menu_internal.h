@@ -48,18 +48,18 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-#define TEXT_COLOR_NORMAL  TEXT_COLOR_WHITE // the window text's default colour
+#define TEXT_COLOR_NORMAL     TEXT_COLOR_WHITE // the window text's default colour
 
 // WINDOW_SPR.motion as the menu sets it: shown, or hidden but kept.
-#define ICON_SHOWN         WINDOW_SPRITE_MOTION_STILL
-#define ICON_HIDDEN        WINDOW_SPRITE_MOTION_HIDDEN
+#define ICON_SHOWN            WINDOW_SPRITE_MOTION_STILL
+#define ICON_HIDDEN           WINDOW_SPRITE_MOTION_HIDDEN
 
 // The menus' list entries, each with an icon sprite.
-#define MENU_ENTRY_ICONS   32
+#define MENU_ENTRY_ICONS      32
 // Where an entry icon waits, just past the screen's bottom right corner, until
 // a screen places it.
-#define MENU_ICON_HIDDEN_X (DISPLAY_WIDTH + 8)
-#define MENU_ICON_HIDDEN_Y (DISPLAY_HEIGHT + 8)
+#define MENU_ICON_HIDDEN_X    (DISPLAY_WIDTH + 8)
+#define MENU_ICON_HIDDEN_Y    (DISPLAY_HEIGHT + 8)
 // The y a party or Djinn figure is parked at below the screen, where the
 // projected placement does not draw it.
 #define MENU_FIGURE_HIDDEN_Y  200
@@ -750,8 +750,8 @@ void    mnPsynergyMenuPlaceEntryIcons(Sint32 originX,
                                       Sint32 columns);
 void    mnReloadMemberPortrait(void *menu, Sint32 unit);
 void    mnSetPageIcons(
-    Sint32 pageSize, Sint32 first, WINDOW *window, Sint32 x, Sint32 y);
-void   mnSpawnIconEntries(void *rawMenu, WINDOW *window);
+       Sint32 pageSize, Sint32 first, WINDOW *window, Sint32 x, Sint32 y);
+void mnSpawnIconEntries(void *rawMenu, WINDOW *window);
 void mnStartWatchingStart(void);
 void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode);
 void mnStopWatchingStart(void);

@@ -176,6 +176,7 @@ void fdPsynergyPoundOnTarget(void)
 }
 
 void fdPsynergyStartSceneSprite(void);
+
 // Moves actor back toward the caster as it shrinks away.
 
 // Pound ("Drive objects into the ground."): a giant fist forms over the spot 32

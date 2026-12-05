@@ -5,7 +5,7 @@
 extern Sint16 LightSpriteCount;
 extern ACTOR *LightSpriteActors[16];
 
-void scLightSpritesAdd(Sint32 id, Sint32 frame)
+void          scLightSpritesAdd(Sint32 id, Sint32 frame)
 {
     ACTOR *actor = fdActorGet(id);
 

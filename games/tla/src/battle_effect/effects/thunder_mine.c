@@ -474,16 +474,16 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
     VECTOR2 pos      = {0, 0};
     VECTOR2 velocity = {0, 0};
 #else
-    VECTOR2              pos;
-    VECTOR2              velocity;
+    VECTOR2 pos;
+    VECTOR2 velocity;
 #endif
-    DRAW_RECTANGLE       blitters[2];
-    SCALE                scale;
-    Sint32               placement[4];
-    PARTICLE            *particle;
-    Uint8               *pictures;
-    Sint32               i;
-    Sint32               j;
+    DRAW_RECTANGLE blitters[2];
+    SCALE          scale;
+    Sint32         placement[4];
+    PARTICLE      *particle;
+    Uint8         *pictures;
+    Sint32         i;
+    Sint32         j;
 
     canvas   = RamHeapSlots->battleCanvas;
     state    = RamHeapSlots->battleEffect;

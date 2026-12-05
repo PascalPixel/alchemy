@@ -719,7 +719,7 @@ void         scTaopoSwampStepIntoGust(Sint32 gust)
 #if FIX_UNINITIALIZED_READ
     Sint32 found = 0, result, slip;
 #else
-    Sint32  found, result, slip;
+    Sint32 found, result, slip;
 #endif
 
     if (MainRoutineStateWork.next == SCENE_TAOPO_SWAMP_VENTS)

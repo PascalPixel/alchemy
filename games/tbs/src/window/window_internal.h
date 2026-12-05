@@ -68,7 +68,7 @@ void     mnTextDrawWideStringInWindow(Sint16 *text,
                                       Sint32  x,
                                       Sint32  y);
 void     mnWindowPutGlyph(
-    WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
+        WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode);
 void mnWindowClearTextTilesInRect(Sint32 x,
                                   Sint32 y,
                                   Uint32 width,
@@ -76,19 +76,19 @@ void mnWindowClearTextTilesInRect(Sint32 x,
 #endif
 
 // WIN_STATE owns three messages, each with four line gaps.
-#define MESSAGE_COUNT      3
-#define MESSAGE_LINE_COUNT 4 // lines a page; spacing has one gap each
-#define TEXT_DEFAULT_COLOR TEXT_COLOR_WHITE // a message's text colour at start
-#define TEXT_DEFAULT_LINE_SPACING 10        // a message's line spacing at start
-#define TEXT_LINE_HEIGHT          15 // pixels per text line in a fitted window
+#define MESSAGE_COUNT                3
+#define MESSAGE_LINE_COUNT           4 // lines a page; spacing has one gap each
+#define TEXT_DEFAULT_COLOR           TEXT_COLOR_WHITE // a message's text colour at start
+#define TEXT_DEFAULT_LINE_SPACING    10 // a message's line spacing at start
+#define TEXT_LINE_HEIGHT             15 // pixels per text line in a fitted window
 
 // Window animation lengths.
-#define WINDOW_OPEN_TICKS         8
-#define WINDOW_CLOSE_TICKS        4
+#define WINDOW_OPEN_TICKS            8
+#define WINDOW_CLOSE_TICKS           4
 
 // Scratch capacities are in bytes unless the name says halfwords.
 // mnStringFormatNumber writes 14 of them.
-#define TEXT_NUMBER_BUFFER_SIZE   16
+#define TEXT_NUMBER_BUFFER_SIZE      16
 // A byte string widened to codes: 255 bytes and the terminator.
 #define TEXT_WIDE_STRING_BUFFER_SIZE 512
 // A name the decoder writes out into a message, decoded first into a buffer of

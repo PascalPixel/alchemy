@@ -446,12 +446,11 @@ static void scValePlazaSayThenWait(Sint32 speaker, Sint32 ticks);
 static void scValePlazaFlashPsynergyPalette(ACTOR *actor);
 static void
 scValePlazaFaceDirectionAndWait(Sint32 actorId, Sint32 facing, Sint32 ticks);
-static void scValePlazaSpawnEffectPair(ACTOR *parent);
-static void scValePlazaUpdateRockLiftingBoyPsynergy(void);
-static void scValePlazaUpdateShowingStrongmanPsynergy(void);
-static void scValePlazaUpdateSmallRockPalette(void);
-static void scValePlazaSetProgressFlagsAndExit(void);
-
+static void           scValePlazaSpawnEffectPair(ACTOR *parent);
+static void           scValePlazaUpdateRockLiftingBoyPsynergy(void);
+static void           scValePlazaUpdateShowingStrongmanPsynergy(void);
+static void           scValePlazaUpdateSmallRockPalette(void);
+static void           scValePlazaSetProgressFlagsAndExit(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

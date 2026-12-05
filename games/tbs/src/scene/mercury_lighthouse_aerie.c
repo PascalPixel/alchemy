@@ -165,16 +165,14 @@ enum
     FLAG_PSYNERGY_STONE = FLAG_AREA_TEMP(0x50)
 };
 
-static void scMercuryLighthouseAeriePartyArrives(void);
-static void scMercuryLighthouseAerieFloatPlatforms(void);
-static void scMercuryLighthouseAerieAlexAppears(void);
-static void scMercuryLighthouseAerieSaturosAndAlexWarpOut(void);
-static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void);
-static void scMercuryLighthouseAerieLowerLift(void);
-static void scMercuryLighthouseAerieRaiseLift(void);
-static void scMercuryLighthouseAerieFlickerBeacon(void);
-
-
+static void           scMercuryLighthouseAeriePartyArrives(void);
+static void           scMercuryLighthouseAerieFloatPlatforms(void);
+static void           scMercuryLighthouseAerieAlexAppears(void);
+static void           scMercuryLighthouseAerieSaturosAndAlexWarpOut(void);
+static void           scMercuryLighthouseAerieSaturosAndAlexWarpIn(void);
+static void           scMercuryLighthouseAerieLowerLift(void);
+static void           scMercuryLighthouseAerieRaiseLift(void);
+static void           scMercuryLighthouseAerieFlickerBeacon(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -2096,7 +2094,6 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     sprite->image.priority = beacon->sprite->image.priority;
 }
 
-
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
     FieldEffectMediumScript,
@@ -2224,4 +2221,3 @@ CUE MercuryLighthouseAerieCues[] = {
 
 // The floating platform the leader has landed on, 0 when none.
 Sint32 MercuryLighthouseAerieLandedPlatform = 0;
-

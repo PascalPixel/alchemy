@@ -223,8 +223,6 @@ enum
 static void scBabiLighthouseCloseTruthDoor(void);
 static void scBabiLighthouseRedrawPillarMetatiles(void);
 
-
-
 // Talking to Luff, the Jupiter Djinni on the pillar in the ground floor's pit,
 // starts a battle with it.
 static void scBabiLighthouseStartDjinnBattle(void)
@@ -1452,9 +1450,9 @@ static void scBabiLighthouseRedrawPillarMetatiles(void)
 // otherwise, so that he passes behind a pillar south of him.
 static void scBabiLighthouseMatchLeaderPriority(ACTOR *updated)
 {
-    SPR   *sprite;
+    SPR          *sprite;
     UNUSED ACTOR *actor;
-    Sint32 priority;
+    Sint32        priority;
 
     sprite = fdActorGet(ACTOR_PARTY_LEADER)->sprite;
     if (fdActorGet(ACTOR_LEFT_PILLAR)->z.fixed
@@ -1698,8 +1696,6 @@ Sint32 scInit(void)
     }
     return 0;
 }
-
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

@@ -58,7 +58,6 @@ const CUE *scGetCues(void)
     return SolSanctumMazeCues;
 }
 
-
 SCENE_ENTRANCE SolSanctumMazeEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,

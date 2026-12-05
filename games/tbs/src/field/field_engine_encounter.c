@@ -358,7 +358,7 @@ void fdBattleBackgroundSelectForMap(void)
 #if FIX_UNINITIALIZED_READ
     Sint32 backdrop = 0;
 #else
-    Sint32  backdrop;
+    Sint32 backdrop;
 #endif
 
     while (entry != 0 && entry != target)
@@ -413,9 +413,9 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
 #if FIX_UNINITIALIZED_READ
     Uint16 music = 0;
 #else
-    Uint16        music;
+    Uint16 music;
 #endif
-    Uint16        value;
+    Uint16 value;
 
     if (gmFlagGetStub(FLAG_LINK_BATTLE))
     {

@@ -202,7 +202,7 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 PaletteCyclePausesInScripts;
 
-extern Sint32      PaletteCycleTick;
+extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
 

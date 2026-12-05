@@ -114,10 +114,9 @@ enum
     FLAG_KEEPING_MCCOY_WAITING = FLAG_AREA_TEMP(0x04)
 };
 
-static void scMcCoyPalaceGroundsRestoreStory(void);
-static void scMcCoyPalaceGroundsGuardsArrestParty(void);
-static void scMcCoyPalaceGroundsOpenDoor(void);
-
+static void           scMcCoyPalaceGroundsRestoreStory(void);
+static void           scMcCoyPalaceGroundsGuardsArrestParty(void);
+static void           scMcCoyPalaceGroundsOpenDoor(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -527,7 +526,6 @@ static void scMcCoyPalaceGroundsOpenDoor(void)
     fdMapGridPlayMapEdit(McCoyPalaceGroundsDoorOpenSteps, 52, 11);
     gmFlagSet(FLAG_DOOR_OPEN);
 }
-
 
 // clang-format off
 // The door's opening, drawn in three steps of 5 ticks each from the spare metatiles at (34, 25) to

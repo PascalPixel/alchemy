@@ -129,32 +129,32 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     VECTOR2 pos      = {0, 0};
     VECTOR2 velocity = {0, 0};
 #else
-    VECTOR2              base;
-    VECTOR2              pos;
-    VECTOR2              velocity;
+    VECTOR2 base;
+    VECTOR2 pos;
+    VECTOR2 velocity;
 #endif
-    MODEL_VERTEX        *meshVertices;
-    AZUL_FACE           *faces;
-    Uint8               *sphere;
-    Uint8               *grid;
-    Sint32               i;
-    Sint32               j;
-    Sint32               k;
-    Sint32               n;        // a byte along a line of the background,
-                                   // then a shard
-    Uint32               shatterTick;
-    Uint32               sphereTick;
-    FIXED                place[4]; // a sprite's x, height, y and ground
-    MODEL_TEXTURE        texture;
-    MODEL_TEXTURE        scratchTexture;
-    PARTICLE            *particle;
-    RENDER_MODEL        *model;
-    void                *vertices;
-    SPR                 *sprite;
-    const Uint8         *objectX;
-    Uint8               *mapCells;
-    Uint8               *planes;
-    Sint32               wispBottom;
+    MODEL_VERTEX *meshVertices;
+    AZUL_FACE    *faces;
+    Uint8        *sphere;
+    Uint8        *grid;
+    Sint32        i;
+    Sint32        j;
+    Sint32        k;
+    Sint32        n;        // a byte along a line of the background,
+                            // then a shard
+    Uint32        shatterTick;
+    Uint32        sphereTick;
+    FIXED         place[4]; // a sprite's x, height, y and ground
+    MODEL_TEXTURE texture;
+    MODEL_TEXTURE scratchTexture;
+    PARTICLE     *particle;
+    RENDER_MODEL *model;
+    void         *vertices;
+    SPR          *sprite;
+    const Uint8  *objectX;
+    Uint8        *mapCells;
+    Uint8        *planes;
+    Sint32        wispBottom;
 
     canvas  = RamHeapSlots->battleCanvas;
     state   = RamHeapSlots->battleEffect;

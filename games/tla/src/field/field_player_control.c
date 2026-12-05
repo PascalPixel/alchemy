@@ -744,15 +744,15 @@ record_step:
             metatiles = (MAP_METATILE *)MapGridMetatileBuffer;
         metatiles += actor->x.fixed / toFIXED(16)
                    + (actor->z.fixed / toFIXED(16)) * MAPGRID_SIZE;
-        attribute  = metatiles->attributeB;
-        oldFlags   = sprite->flags;
+        attribute = metatiles->attributeB;
+        oldFlags  = sprite->flags;
         if (attribute & MAP_METATILE_WATER)
         {
             if (!(oldFlags & SPRITE_FLAG_SUNK))
             {
                 sprite->sunkRows = 4;
                 sprite->flags    = ((Uint8)oldFlags | SPRITE_FLAG_SHADED)
-                                 & ~SPRITE_FLAG_SHADOW;
+                              & ~SPRITE_FLAG_SHADOW;
             }
             if (actor->footprintTicks == 0 && collision == 0 && !onPlatform)
             {

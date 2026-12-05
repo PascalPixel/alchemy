@@ -1059,11 +1059,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (tick >= 0 && tick <= 23)
                 {
                     UNUSED DRAW_RECTANGLE *draw;
-                    Sint32          width;
-                    Sint32          columnX;
-                    Sint32          columnY;
-                    Sint32          top;
-                    Sint32          originX;
+                    Sint32                 width;
+                    Sint32                 columnX;
+                    Sint32                 columnY;
+                    Sint32                 top;
+                    Sint32                 originX;
 
                     originX = targetPos.x / 2;
                     fall    = tick * 32 - 232;

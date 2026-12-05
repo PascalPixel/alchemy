@@ -263,7 +263,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 // Mold, just dug out of the snow pile at the head of the frozen river, joins
 // the party: "Felix found the Venus Djinni Mold!" It runs as soon as
 // `scProxScoopUpMold` has set it off, while the lighthouse is still unlit.
-void scProxMoldJoins(void)
+void                 scProxMoldJoins(void)
 {
     fdDjinnJoinParty(
         ACTOR_MOLD, DJINNI_MOLD / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_MOLD));

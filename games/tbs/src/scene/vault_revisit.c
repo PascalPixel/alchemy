@@ -618,7 +618,6 @@ Sint32 scInit(void)
     return 0;
 }
 
-
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
     FieldEffectMediumScript,

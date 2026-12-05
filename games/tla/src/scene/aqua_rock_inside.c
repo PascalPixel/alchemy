@@ -111,17 +111,17 @@ typedef struct STREAM_STATE
 // The great pool's pictures as it drains, from full to dry.
 #define POOL_LEVELS 16
 
-void   scActorSpawnWadingSplash(ACTOR *actor);
+void          scActorSpawnWadingSplash(ACTOR *actor);
 UNREAD_RESULT scActorEmitMist(ACTOR *actor);
 
-void   scAquaRockInsideDrainStream(void);
-Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value);
-void   scAquaRockInsideSetPillarMetatileJumpableInWater(void);
-void   scAquaRockInsideAddMoaiWater(Sint32 id);
-void   scAquaRockInsideDrawPillars(void);
-void   scAquaRockInsideSetPillarsHeight(Sint32 value);
-void   scAquaRockInsideDrawSplashes(void);
-void   scAquaRockInsideStartSplashes(void);
+void          scAquaRockInsideDrainStream(void);
+Sint32        scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value);
+void          scAquaRockInsideSetPillarMetatileJumpableInWater(void);
+void          scAquaRockInsideAddMoaiWater(Sint32 id);
+void          scAquaRockInsideDrawPillars(void);
+void          scAquaRockInsideSetPillarsHeight(Sint32 value);
+void          scAquaRockInsideDrawSplashes(void);
+void          scAquaRockInsideStartSplashes(void);
 Sint32
 scAquaRockInsideStartStream(Sint32 x, Sint32 y, Sint32 z, Sint32 direction);
 Sint32        scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target);
@@ -1461,12 +1461,12 @@ void scAquaRockInsideParchLastPool(void)
 // and he learns Parch in a flash.
 void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
 {
-    ACTOR       *tablet = fdActorGetById(tabletId);
-    ACTOR       *adept  = fdActorGetById(adeptId);
-    ACTOR       *actor;
-    ACTOR       *spark;
-    ACTOR       *swirl;
-    Sint32       i;
+    ACTOR        *tablet = fdActorGetById(tabletId);
+    ACTOR        *adept  = fdActorGetById(adeptId);
+    ACTOR        *actor;
+    ACTOR        *spark;
+    ACTOR        *swirl;
+    Sint32        i;
     Uint16        noMotion;
     const Uint32 *script;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
@@ -2835,12 +2835,12 @@ Sint32 scAquaRockInsideAdvanceStreams(Sint32 first, Sint32 target)
 #if FIX_UNINITIALIZED_READ
     Sint32 turn = STREAM_STOP;
 #else
-    Sint32        turn;
+    Sint32 turn;
 #endif
-    Bool          again = FALSE;
-    Sint32        i;
-    STREAM_HEAD  *stream = state->entries;
-    SPLASH       *splash;
+    Bool         again = FALSE;
+    Sint32       i;
+    STREAM_HEAD *stream = state->entries;
+    SPLASH      *splash;
 
     for (i = 0; i < 2; i++)
     {

@@ -12,7 +12,7 @@ extern Sint16 LightSpritesLarge;
 extern Sint16 LightSpritePriority;
 void          scLightSpritesDraw(void);
 
-UNUSED void scLightSpritesInitChannelPieces(void)
+UNUSED void   scLightSpritesInitChannelPieces(void)
 {
     Uint8 *buf = slHeapCallAlternatePool(slHeapAllocate, 3072);
 

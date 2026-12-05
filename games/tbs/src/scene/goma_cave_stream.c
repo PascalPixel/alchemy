@@ -67,8 +67,7 @@ enum
     ENTRANCE_BESIDE_STUMP = 99
 };
 
-static void scLeapStump(Sint32 stumpId);
-
+static void           scLeapStump(Sint32 stumpId);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -161,7 +160,6 @@ Sint32 scInit(void)
 #define STUMP_RESTING_Z    292
 #define STUMP_FLOOR_HEIGHT 0
 #include "shared/stump_leap.c"
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

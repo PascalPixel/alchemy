@@ -36,12 +36,12 @@ typedef enum COLOSSO_LETTERING_COMMAND
 // The lettering's tables and scripts (shared/colosso_lettering_tables.c and
 // shared/colosso_lettering_scripts.c), and the sprite slot it is drawn in,
 // which each match defines.
-extern const Uint8  ColossoLetteringPaletteOffsets[];
-extern const Sint16 ColossoLetteringDigit[];
-extern const Sint16 ColossoLetteringLose[];
-extern Sint16       ColossoLetteringTitle[];
-extern Sint16       ColossoLetteringGo[];
-extern Sint16       ColossoLetteringWin[];
+extern const Uint8        ColossoLetteringPaletteOffsets[];
+extern const Sint16       ColossoLetteringDigit[];
+extern const Sint16       ColossoLetteringLose[];
+extern Sint16             ColossoLetteringTitle[];
+extern Sint16             ColossoLetteringGo[];
+extern Sint16             ColossoLetteringWin[];
 extern Sint16             ColossoLetteringSlot;
 // Shared Colosso match state (shared/colosso_state.c).
 extern Sint16             ColossoPointerStep;

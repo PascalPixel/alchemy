@@ -420,43 +420,43 @@ void   mnWindowSetTilemapEntry(
 UNREAD_RESULT mnDebugSceneSelectRun(void);
 // The flag browser: shows a page of flags and takes input until closed,
 // starting on page 8. Returns 0.
-Sint32      mnDebugFlagEditorRun(void);
+Sint32        mnDebugFlagEditorRun(void);
 // Loads the icon of a selection entry, of `kind` (ICON_KIND) and number
 // `value`, into VRAM cache entry `slot` (a free one when -1) and returns the
 // slot, or -1 when none was free. `option` is a command's base icon or a
 // Psynergy icon's withBase.
-Sint32      mnSelectionIconLoadIntoSlot(Sint32 kind,
-                                        Sint32 value,
-                                        Sint32 slot,
-                                        Sint32 option);
+Sint32        mnSelectionIconLoadIntoSlot(Sint32 kind,
+                                          Sint32 value,
+                                          Sint32 slot,
+                                          Sint32 option);
 // Marks the text tiles the tilemap shows, and frees those it no longer shows.
-void        mnWindowMarkVisibleTextTiles(void);
+void          mnWindowMarkVisibleTextTiles(void);
 // Draws an item's icon into the glyph buffer from its inventory code with the
 // layers asked for (ICON_ flags).
-Sint32      mnItemIconCompose(Uint32 code, Uint32 layers);
+Sint32        mnItemIconCompose(Uint32 code, Uint32 layers);
 // Highlights the party status columns of the units in `ids`, ended by
 // BATTLE_UNIT_LIST_END.
-Sint32      mnPartyStatusHighlightMembers(Uint16 *ids);
+Sint32        mnPartyStatusHighlightMembers(Uint16 *ids);
 // Builds item icon glyph, over the icon base when withBase is set, and loads it
 // into *cacheSlot (a free slot unless reuse is set). Returns the tile in
 // *tileOut.
-void        mnIconBuildItemIconTiles(Uint32  glyph,
-                                     Sint32  withBase,
-                                     Sint32 *cacheSlot,
-                                     Sint32 *tileOut,
-                                     Sint32  reuse);
+void          mnIconBuildItemIconTiles(Uint32  glyph,
+                                       Sint32  withBase,
+                                       Sint32 *cacheSlot,
+                                       Sint32 *tileOut,
+                                       Sint32  reuse);
 // Builds a Psynergy icon, over the icon base when withBase is set, and loads it
 // into *cacheSlot (a free slot unless reuse is set). Returns the tile in
 // *tileOut.
-void        mnIconBuildAbilityIconTiles(Uint32  glyph,
-                                        Sint32  withBase,
-                                        Sint32 *cacheSlot,
-                                        Sint32 *tileOut,
-                                        Sint32  reuse);
+void          mnIconBuildAbilityIconTiles(Uint32  glyph,
+                                          Sint32  withBase,
+                                          Sint32 *cacheSlot,
+                                          Sint32 *tileOut,
+                                          Sint32  reuse);
 // Copies icon `icon` (with `layers` passed on to the copier) into a free VRAM
 // slot and shows it as a 16x16 sprite at (x, y) in `window`.
-WINDOW_SPR *mnWindowSpriteCreateLoaded(
-    Sint32 icon, Sint32 layers, WINDOW *window, Sint32 x, Sint32 y);
+WINDOW_SPR   *mnWindowSpriteCreateLoaded(
+      Sint32 icon, Sint32 layers, WINDOW *window, Sint32 x, Sint32 y);
 // Lets the player choose a file and saves the game to it, asking before it
 // writes over a file in use.
 Sint32 mnSaveToChosenFile(void);
@@ -1156,11 +1156,11 @@ void               mnPartyStatusOpenAndWait(void);
 // mark 1, the cross, on an item with INVENTORY_BROKEN
 #define ICON_BROKEN          8
 #define ICON_EQUIPPED                                                          \
-    16                         // mark 0, the equip mark, on an item with
-                               // INVENTORY_EQUIPPED
+    16 // mark 0, the equip mark, on an item with
+       // INVENTORY_EQUIPPED
 #define ICON_CURSED                                                            \
-    32                         // mark 2: ITEM_CURSED + ITEM_CANNOT_UNEQUIP on
-                               // INVENTORY_EQUIPPED
+    32 // mark 2: ITEM_CURSED + ITEM_CANNOT_UNEQUIP on
+       // INVENTORY_EQUIPPED
 
 // An action's id in its encoded list entry, below its flags.
 #define ACTION_ID_MASK 0x3fff

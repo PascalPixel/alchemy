@@ -1262,16 +1262,16 @@ void scGabombaStatueHearTheOffering(void)
     }
 }
 
-extern CUE   GabombaStatueCues[];
-extern CUE   GabombaStatueCorridorsCues[];
-extern CUE   GabombaStatueLowerCogsCues[];
-extern CUE   GabombaStatueSteelCues[];
-extern CUE   GabombaStatueMouseCues[];
-extern CUE   GabombaStatueUpperCogsCues[];
-extern CUE   GabombaStatueEyesCues[];
-extern CUE   GabombaStatueEntranceCues[];
+extern CUE GabombaStatueCues[];
+extern CUE GabombaStatueCorridorsCues[];
+extern CUE GabombaStatueLowerCogsCues[];
+extern CUE GabombaStatueSteelCues[];
+extern CUE GabombaStatueMouseCues[];
+extern CUE GabombaStatueUpperCogsCues[];
+extern CUE GabombaStatueEyesCues[];
+extern CUE GabombaStatueEntranceCues[];
 
-const CUE   *scGetCues(void)
+const CUE *scGetCues(void)
 {
     Sint16     scene = MainRoutineStateWork.next;
     const CUE *table = GabombaStatueCues;
@@ -3617,7 +3617,7 @@ void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
 
                 if (metatile->occupied != 0)
                 {
-                    ACTOR *actor = fdActorGet(id);
+                    ACTOR        *actor = fdActorGet(id);
                     UNUSED Sint32 mapX;
                     UNUSED Sint32 mapZ;
                     UNUSED Sint32 kind;
@@ -3978,24 +3978,24 @@ enum
 // The actor id scGabombaStatueRunCharges passes is never read.
 void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
 {
-    Sint16      *savedColumn  = &charge->chargeColumn;
-    Sint32       column       = *savedColumn;
-    Sint16      *savedRow     = &charge->chargeRow;
-    Sint32       row          = *savedRow;
-    Uint8       *savedHeading = &charge->chargeHeading;
-    Sint32       heading      = *savedHeading;
-    Sint32       angle        = heading * DEGtoANG(90);
+    Sint16       *savedColumn  = &charge->chargeColumn;
+    Sint32        column       = *savedColumn;
+    Sint16       *savedRow     = &charge->chargeRow;
+    Sint32        row          = *savedRow;
+    Uint8        *savedHeading = &charge->chargeHeading;
+    Sint32        heading      = *savedHeading;
+    Sint32        angle        = heading * DEGtoANG(90);
     UNUSED Sint32 metatile     = row * CHANNEL_COLUMNS + column;
-    SCENE_STATE *state        = &SceneStateWork;
-    Sint32       piece        = state->metatiles[row][column].kind;
-    Sint32       occupied     = state->metatiles[row][column].occupied;
-    Sint32       key          = CHARGE_STEP(heading, piece);
-    Sint32       fromCenter   = step - MAPGRID_METATILE_PIXELS / 2;
-    Sint32       arc    = step * (DEGtoANG(90) / CHARGE_STEPS_PER_METATILE);
-    FIXED        sine   = slMathMulFX(toFIXED(8), slSin(arc));
-    FIXED        cosine = slMathMulFX(toFIXED(8), slCos(arc));
-    Sint32       z;
-    Sint32       x;
+    SCENE_STATE  *state        = &SceneStateWork;
+    Sint32        piece        = state->metatiles[row][column].kind;
+    Sint32        occupied     = state->metatiles[row][column].occupied;
+    Sint32        key          = CHARGE_STEP(heading, piece);
+    Sint32        fromCenter   = step - MAPGRID_METATILE_PIXELS / 2;
+    Sint32        arc    = step * (DEGtoANG(90) / CHARGE_STEPS_PER_METATILE);
+    FIXED         sine   = slMathMulFX(toFIXED(8), slSin(arc));
+    FIXED         cosine = slMathMulFX(toFIXED(8), slCos(arc));
+    Sint32        z;
+    Sint32        x;
 
     x = FIELD_METATILE_CENTER(state->originX + column);
     z = FIELD_METATILE_CENTER(state->originZ + row);

@@ -34,34 +34,34 @@
 
 // A 15-bit colour from its red, green and blue levels (0 to 31 each), as the
 // palette stores it: blue in the high bits.
-#define RGB(r, g, b)     (((b) << BLUE_SHIFT) | ((g) << GREEN_SHIFT) | (r))
+#define RGB(r, g, b)                (((b) << BLUE_SHIFT) | ((g) << GREEN_SHIFT) | (r))
 // Where a 15-bit colour keeps its green and blue levels, red being in the low
 // bits.
-#define GREEN_SHIFT      5
-#define BLUE_SHIFT       10
+#define GREEN_SHIFT                 5
+#define BLUE_SHIFT                  10
 // A 15-bit colour's red, green and blue levels, 0 to 31 each.
-#define RGB_RED(color)   ((color) & 0x1f)
-#define RGB_GREEN(color) (((color) >> GREEN_SHIFT) & 0x1f)
-#define RGB_BLUE(color)  (((color) >> BLUE_SHIFT) & 0x1f)
+#define RGB_RED(color)              ((color) & 0x1f)
+#define RGB_GREEN(color)            (((color) >> GREEN_SHIFT) & 0x1f)
+#define RGB_BLUE(color)             (((color) >> BLUE_SHIFT) & 0x1f)
 // A colour channel's brightest level.
-#define RGB_LEVEL_MAX    31
+#define RGB_LEVEL_MAX               31
 // The brightest colour, every channel at its highest level.
-#define RGB_WHITE        RGB(RGB_LEVEL_MAX, RGB_LEVEL_MAX, RGB_LEVEL_MAX)
+#define RGB_WHITE                   RGB(RGB_LEVEL_MAX, RGB_LEVEL_MAX, RGB_LEVEL_MAX)
 // A 15-bit colour's red, green and blue bits.
-#define RED_BITS         RGB(RGB_LEVEL_MAX, 0, 0)
-#define GREEN_BITS       RGB(0, RGB_LEVEL_MAX, 0)
-#define BLUE_BITS        RGB(0, 0, RGB_LEVEL_MAX)
+#define RED_BITS                    RGB(RGB_LEVEL_MAX, 0, 0)
+#define GREEN_BITS                  RGB(0, RGB_LEVEL_MAX, 0)
+#define BLUE_BITS                   RGB(0, 0, RGB_LEVEL_MAX)
 
 // Video RAM: background tiles and maps, then sprite tiles.
-#define VRAM             0x06000000
+#define VRAM                        0x06000000
 // Bytes in a character block, 16 KB.
-#define BG_CHAR_SIZE     16384
+#define BG_CHAR_SIZE                16384
 // Bytes in a screen block, 2 KB.
-#define BG_SCREEN_SIZE   2048
+#define BG_SCREEN_SIZE              2048
 // Tiles in a row of a screen block, whose map is 32 tiles square.
-#define BG_SCREEN_WIDTH  32
+#define BG_SCREEN_WIDTH             32
 // The bytes of one row of a text background map, 32 entries.
-#define MAP_ROW_BYTES    (BG_SCREEN_WIDTH * 2)
+#define MAP_ROW_BYTES               (BG_SCREEN_WIDTH * 2)
 // Two background map entries side by side, written a word at a time.
 #define MAP_ENTRY_PAIR(left, right) ((right) << 16 | (left))
 // A screen block entry's 16-colour palette, in its top four bits (its flip bits
@@ -110,55 +110,55 @@ typedef enum SPR_MODE
 // A sprite's attributes 0 and 1 as one word, attr0 | attr1 << 16, the way
 // functions that build their own sprite lists write them; x, 0 to 511, is
 // shifted into the high half and y, 0 to 255, is the low byte.
-#define OBJ_SIZE_8X8                0x00000000
-#define OBJ_SIZE_16X16              0x40000000
-#define OBJ_SIZE_32X32              0x80000000
-#define OBJ_SIZE_64X64              0xc0000000
-#define OBJ_SIZE_16X8               0x00004000
-#define OBJ_SIZE_32X8               0x40004000
-#define OBJ_SIZE_32X16              0x80004000
-#define OBJ_SIZE_64X32              0xc0004000
-#define OBJ_SIZE_8X16               0x00008000
-#define OBJ_SIZE_16X32              0x80008000
-#define OBJ_SIZE_32X64              0xc0008000
+#define OBJ_SIZE_8X8                     0x00000000
+#define OBJ_SIZE_16X16                   0x40000000
+#define OBJ_SIZE_32X32                   0x80000000
+#define OBJ_SIZE_64X64                   0xc0000000
+#define OBJ_SIZE_16X8                    0x00004000
+#define OBJ_SIZE_32X8                    0x40004000
+#define OBJ_SIZE_32X16                   0x80004000
+#define OBJ_SIZE_64X32                   0xc0004000
+#define OBJ_SIZE_8X16                    0x00008000
+#define OBJ_SIZE_16X32                   0x80008000
+#define OBJ_SIZE_32X64                   0xc0008000
 // Drawn through its affine matrix.
-#define OBJ_AFFINE                  0x00000100
+#define OBJ_AFFINE                       0x00000100
 // An affine sprite drawn in a box twice its size, so turning never clips it.
-#define OBJ_DOUBLE_SIZE             0x00000200
+#define OBJ_DOUBLE_SIZE                  0x00000200
 // An SPR_MODE.
-#define OBJ_MODE(mode)              ((mode) << 10)
+#define OBJ_MODE(mode)                   ((mode) << 10)
 // 8bpp tiles, as BGCNT_256_COLORS.
-#define OBJ_256_COLORS              0x00002000
+#define OBJ_256_COLORS                   0x00002000
 // A plain sprite mirrored left to right.
-#define OBJ_HFLIP                   0x10000000
+#define OBJ_HFLIP                        0x10000000
 // A plain sprite mirrored top to bottom.
-#define OBJ_VFLIP                   0x20000000
+#define OBJ_VFLIP                        0x20000000
 // Attribute 2 above its tile number: the sprite's priority, 0 in front to 3
 // behind, and its 16-colour palette.
-#define OBJ_PRIORITY(n)             ((n) << 10)
-#define OBJ_PALETTE(n)              ((n) << 12)
+#define OBJ_PRIORITY(n)                  ((n) << 10)
+#define OBJ_PALETTE(n)                   ((n) << 12)
 // A sprite's x in the attr01 word of an OAM_WORDS entry, whose attribute 1 is
 // its high half.
-#define OBJ_X(x)                    ((x) << 16)
+#define OBJ_X(x)                         ((x) << 16)
 // An affine sprite's matrix number, attribute 1's bits 9 to 13, in the attr01
 // word.
-#define OBJ_MATRIX(n)               ((n) << 25)
+#define OBJ_MATRIX(n)                    ((n) << 25)
 // An affine parameter in the high half of an OAM_WORDS entry's attr2 word: the
 // entries 4n to 4n + 3 hold affine matrix n's four.
-#define OBJ_AFFINE_PARAMETER(value) ((value) << 16)
+#define OBJ_AFFINE_PARAMETER(value)      ((value) << 16)
 // Attribute 1's nine bits of x: a sprite left of the screen is at 512 less its
 // distance.
-#define OBJ_X_MASK                  0x1ff
+#define OBJ_X_MASK                       0x1ff
 // A sprite's place in its attr01 word: x in attribute 1's nine bits and y in
 // attribute 0's eight, each wrapped as the screen wraps them.
-#define OBJ_POSITION(x, y)          (OBJ_X((x) & OBJ_X_MASK) | ((y) & 0xff))
+#define OBJ_POSITION(x, y)               (OBJ_X((x) & OBJ_X_MASK) | ((y) & 0xff))
 // Attribute 2's ten bits of tile number, counted in 4-bit tiles from the start
 // of sprite VRAM.
-#define OBJ_TILE_MASK               0x3ff
+#define OBJ_TILE_MASK                    0x3ff
 // The tile numbers a sprite of width by height pixels takes, of 16 colours and
 // of 256 (two numbers to a tile): a picture's sprites follow one another so in
 // sprite VRAM.
-#define SPRITE_TILES(width, height) ((width) / 8 * ((height) / 8))
+#define SPRITE_TILES(width, height)      ((width) / 8 * ((height) / 8))
 #define SPRITE_TILES_8BPP(width, height) (2 * SPRITE_TILES(width, height))
 // Attribute 0 holds eight bits of a sprite's y, so its y wraps round at 256
 // lines.

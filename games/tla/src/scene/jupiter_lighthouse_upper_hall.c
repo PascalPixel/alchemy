@@ -926,17 +926,17 @@ void scJupiterLighthouseEndSparkRing(void)
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void                 scFieldEffectSpawn(Sint32                x,
+                                        Sint32                y,
+                                        Sint32                z,
+                                        Sint32                velocityX,
+                                        Sint32                velocityY,
+                                        Sint32                velocityZ,
+                                        Uint32                flags,
+                                        const EFFECT_OPTIONS *options);
 
-void          scJupiterLighthouseLiftPushedBlock(void);
-void          scJupiterLighthouseActivateTheLighthouse(void);
+void                 scJupiterLighthouseLiftPushedBlock(void);
+void                 scJupiterLighthouseActivateTheLighthouse(void);
 
 // clang-format off
 
@@ -1112,7 +1112,7 @@ Sint32 WhirlwindEndScript[] = {
 };
 // clang-format on
 
-const Sint32 *FieldEffectDurationScripts[] = {
+const Sint32        *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
     FieldEffectMediumScript,
     FieldEffectLongScript,

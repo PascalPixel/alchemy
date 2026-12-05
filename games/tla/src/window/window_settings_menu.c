@@ -374,7 +374,6 @@ WINDOW *mnSettingsMenuOpen(void)
 #define SETTINGS_HEADING                                                       \
     WHEN(SETTINGS_SHOW_PAUSE_HEADING, MENU_TITLE_PAUSE, MENU_TITLE_SETTINGS)
 
-
 // The colour presets SELECT steps through (SettingsMenuHuePresets).
 #define SETTINGS_PRESET_COUNT 6
 
@@ -633,7 +632,6 @@ void mnPauseMenuRelease(void)
     slCloseEvent(mnPauseMenuAnimateCursor);
     slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
-
 
 #define PAUSE_MENU_ROWS       3  // Save your quest, Sleep and Change settings
 #define PAUSE_MENU_DEBUG_ROWS 3  // the entries added in debug mode

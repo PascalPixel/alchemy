@@ -397,8 +397,8 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 #include "text/msg_ids.h"
 
-Bool scPushTargetFillRectangle(Sint32 id);
-Bool scPushTargetFindStop(PUSH_TARGET *target);
+Bool            scPushTargetFillRectangle(Sint32 id);
+Bool            scPushTargetFindStop(PUSH_TARGET *target);
 
 extern MAP_EDIT EasternAlhafraShipDoor;
 

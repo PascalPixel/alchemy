@@ -207,27 +207,27 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     VECTOR2 pos      = {0, 0};
     VECTOR2 velocity = {0, 0};
 #else
-    VECTOR2                  pos;
-    VECTOR2                  velocity;
+    VECTOR2 pos;
+    VECTOR2 velocity;
 #endif
-    Sint32                   morph;
-    Sint32                   morphStep;
-    Sint32                   dived;
-    Sint32                   i;
-    Sint32                   dropPlace[4];
-    FIXED                    bodyPlace[4];
-    SCALE                    riseScale;
-    SCALE                    chargeScale;
-    SCALE                    orbitScale;
-    MODEL_TEXTURE            texture;
-    MODEL_TEXTURE            burstTexture;
-    MODEL_TEXTURE            wideTexture;
-    MODEL_TEXTURE            bandTexture;
-    FIELD_SPR               *sprite;
-    const Uint8             *particleX;
-    Uint8                   *buf;
-    Uint8                   *shades;
-    Uint16                  *dest;
+    Sint32        morph;
+    Sint32        morphStep;
+    Sint32        dived;
+    Sint32        i;
+    Sint32        dropPlace[4];
+    FIXED         bodyPlace[4];
+    SCALE         riseScale;
+    SCALE         chargeScale;
+    SCALE         orbitScale;
+    MODEL_TEXTURE texture;
+    MODEL_TEXTURE burstTexture;
+    MODEL_TEXTURE wideTexture;
+    MODEL_TEXTURE bandTexture;
+    FIELD_SPR    *sprite;
+    const Uint8  *particleX;
+    Uint8        *buf;
+    Uint8        *shades;
+    Uint16       *dest;
 
     buf        = MapGridMetatileBuffer;
     shades     = HauresMoundShades;

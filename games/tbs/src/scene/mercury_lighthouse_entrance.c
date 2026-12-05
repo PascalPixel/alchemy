@@ -812,8 +812,6 @@ void scMercuryLighthouseSpawnRipple(ACTOR *src)
     }
 }
 
-
-
 // clang-format off
 
 Sint32 MercuryLighthouseEntranceRippleScript[] = {

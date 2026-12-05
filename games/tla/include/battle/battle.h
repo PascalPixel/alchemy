@@ -381,11 +381,11 @@ void          btPlaybackPush(Uint32 opcode, Uint32 operand);
 // Queues a message that waits for the player.
 #define PUSH_MESSAGE(message)                                                  \
     btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)(message))
-void   btPlaybackRunAll(void);
-void   btPlaybackRun(void);
-void   btPlaybackWaitForReady(void);
-void   btPlaybackReset(void);
-void   btMessageWaitForAdvance(void);
+void btPlaybackRunAll(void);
+void btPlaybackRun(void);
+void btPlaybackWaitForReady(void);
+void btPlaybackReset(void);
+void btMessageWaitForAdvance(void);
 // The advance arrow's room in sprite VRAM: one of its pictures
 // (BattleMessageAdvanceArrowTiles), an 8 by 16 sprite of 256 colours.
 #define ADVANCE_ARROW_PICTURE_BYTES (2 * TILE_SIZE_8BPP)
@@ -469,13 +469,13 @@ void fdPaletteFadeUpdate(void);
 // read them.
 struct ACTION_DESCRIPTOR *fdFindActorPlacement(Sint32 id);
 Sint32                    fdSelectPsynergyTarget(Sint32 kind);
-void       *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector);
-Sint32      fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId);
-Sint32      fdEncounterResolveWorldMapZoneAndBackdrop(void *pos);
+void  *fdFindPsynergyCue(Sint32 filter, Sint32 kind, Sint32 selector);
+Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId);
+Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos);
 
 // The game logic: units, Djinn, flags and elements.
-Sint32      gmBattleGetElementMultiplier(Sint32 selector, Sint32 mode);
-Sint32      gmEnemyGetAttackElement(UNIT *unit);
+Sint32 gmBattleGetElementMultiplier(Sint32 selector, Sint32 mode);
+Sint32 gmEnemyGetAttackElement(UNIT *unit);
 #ifndef OWN_gmUnitCalculateStub
 // Works a unit's stats out again from its base stats, equipment, set Djinn,
 // class and battle stat levels, keeping its HP and PP at the same fraction.

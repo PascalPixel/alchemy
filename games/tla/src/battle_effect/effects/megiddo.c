@@ -487,9 +487,9 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             // so its load schedules ahead of the first store.
             Sint32         coronaShade;
 
-            model       = btRenderAllocateModelList(1);
-            t           = &texture;
-            coronaShade = 0;
+            model           = btRenderAllocateModelList(1);
+            t               = &texture;
+            coronaShade     = 0;
             // The corona: a 64x16 picture of the fire stripes, its sizes as
             // powers of two.
             model->kind     = MODEL_SHADED_MAX;
@@ -500,8 +500,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             model->shade    = coronaShade;
             model->scrollV  = coronaShade;
             t->pixels       = state->sheet + MEGIDDO_FIRE_STRIPES
-                            + ((frame / 2) % MEGIDDO_FIRE_STRIPES_PICTURES)
-                                  * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
+                      + ((frame / 2) % MEGIDDO_FIRE_STRIPES_PICTURES)
+                            * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
             model->mesh = (const Uint16 *)coronaMesh;
             {
                 FIXED widthScale = toFIXED(1) / 2;

@@ -3,7 +3,7 @@
 
 extern Sint16 LightSpritePriority;
 
-void scLightSpritesSetPriority(Sint32 value)
+void          scLightSpritesSetPriority(Sint32 value)
 {
     LightSpritePriority = value;
 }

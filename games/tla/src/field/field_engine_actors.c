@@ -441,7 +441,7 @@ ACTOR *fdActorLookup(Uint32 actorId)
 // sprite flags and priority, so that they can be put back.
 void fdActorTableSnapshot(void)
 {
-    ACTOR *copy        = SnapshotObjects;
+    ACTOR *copy = SnapshotObjects;
     Uint8 *indices =
         (Uint8 *)((Uint32)SnapshotObjects - ACTOR_SNAPSHOT_CAPACITY);
     Uint8 *animations  = (Uint8 *)&SnapshotObjects[ACTOR_SNAPSHOT_CAPACITY];
@@ -492,8 +492,8 @@ void fdActorTableSnapshot(void)
 // leader's height.
 void fdActorRestore(void)
 {
-    ACTOR  *copy        = SnapshotObjects;
-    Uint8  *indices =
+    ACTOR *copy = SnapshotObjects;
+    Uint8 *indices =
         (Uint8 *)((Uint32)SnapshotObjects - ACTOR_SNAPSHOT_CAPACITY);
     Uint8  *animations  = (Uint8 *)&SnapshotObjects[ACTOR_SNAPSHOT_CAPACITY];
     Uint8  *spriteFlags = animations + ACTOR_SNAPSHOT_CAPACITY;

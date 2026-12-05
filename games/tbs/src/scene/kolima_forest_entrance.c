@@ -82,7 +82,6 @@ static void scKolimaForestEntranceFaceActorAndWait(Sint32 actorId,
 static void scKolimaForestEntranceSpawnCurseSparkle(void);
 static void scKolimaForestEntranceFlickerPsynergyFields(void);
 
-
 // The river log has tipped into the river and floats there as ground the party
 // can cross.
 #define FLAG_KOLIMA_FOREST_ENTRANCE_LOG_IN_RIVER FLAG_SCENE_TEMP(0x00)
@@ -1346,7 +1345,6 @@ static void scKolimaForestEntranceFlickerPsynergyFields(void)
         }
     }
 }
-
 
 // Garet, Ivan and Mia walk to their places beside the leader.
 Sint32 KolimaForestEntranceGaretAction[] = {

@@ -3503,8 +3503,8 @@ void scKandoreanTemplePoiWalksUp(void)
 // table, and waits there for them to follow.
 void scKandoreanTempleMeetPoi(void)
 {
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
+    ACTOR        *actor;
+    FIELD_SPR    *sprite;
     UNUSED Uint8 *flags;
 
     fdScriptStart();

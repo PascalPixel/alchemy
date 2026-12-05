@@ -258,7 +258,6 @@ enum
     PALETTE_EFFECT             = 15
 };
 
-
 // Frost has frozen the hidden puddle into an ice pillar to stand on.
 #define FLAG_LUNPA_PUDDLE_FROZEN                      FLAG_SCENE_TEMP(0x00)
 // The town's secrets are hidden: Reveal is not shining.
@@ -275,7 +274,6 @@ enum
 #define FLAG_LUNPA_FORTRESS_GATES_GARET_WARNING       FLAG_SCENE_TEMP(0x43)
 // The guards have caught the party and are marching it down the steps.
 #define FLAG_LUNPA_FORTRESS_GATES_GUARDS_CAUGHT_PARTY FLAG_SCENE_TEMP(0x44)
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

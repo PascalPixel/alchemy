@@ -233,12 +233,11 @@ static void   scSuhallaDesertSetUpSecondMapStorms(void);
 static Uint16 SuhallaDesertSavedColor;
 
 // The colour Reveal pulses, the last of BG palette 12.
-#define SUHALLA_REVEAL_PALETTE_COLOR BG_PLTT_COLOR(12, 15)
+#define SUHALLA_REVEAL_PALETTE_COLOR                  BG_PLTT_COLOR(12, 15)
 
 // Lalivero's area, whose FLAG_AREA_VISITED says the party has been there
 // (MapScreenAreaMarkers marks it at SCENE_LALIVERO).
-#define AREA_LALIVERO                55
-
+#define AREA_LALIVERO                                 55
 
 // The first sandstorm (ACTOR_FIRST_SANDSTORM) has risen on this visit.
 //
@@ -1128,7 +1127,6 @@ static void scSuhallaDesertSetUpSecondMapStorms(void)
                         ((BLEND_WEIGHT_MAX - hazeWeight) << 8) | hazeWeight,
                         IO_WRITE_HALFWORD);
 }
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

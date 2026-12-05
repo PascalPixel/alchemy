@@ -138,7 +138,6 @@ static void scVaultShowMessageAndWait(Sint32 actorId, Sint32 delay);
 static void
 scVaultFaceEachOtherAndWait(Sint32 actorId, Sint32 other, Sint32 delay);
 
-
 #include "shared/vault_nearby.c"
 
 // The woman wanting the roof fixed paces in front of the inn looking for the
@@ -1091,7 +1090,6 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     sprite->flags          = 0;
     sprite->image.priority = anchor->sprite->image.priority;
 }
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

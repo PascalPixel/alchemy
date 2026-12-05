@@ -850,7 +850,7 @@ void mnFileListUpdatePulse(void)
         colour = sine / (toFIXED(1) / 4);
         {
             // A negative sine must be shifted as unsigned bits.
-            Uint32 red = (Uint32)colour << 1;
+            Uint32 red    = (Uint32)colour << 1;
             Uint32 green  = colour;
 
             red          += FILE_LIST_GLOW_RED;

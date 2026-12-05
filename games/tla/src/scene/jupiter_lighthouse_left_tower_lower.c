@@ -313,7 +313,7 @@ void scActorStopAtPushTarget(ACTOR *actor);
 void scLeaderCenterInMetatile(void);
 void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-extern const Sint32 *FieldEffectDurationScripts[];
+extern const Sint32    *FieldEffectDurationScripts[];
 
 extern Uint32           FieldEffectShortScript[];
 extern Uint32           FieldEffectMediumScript[];

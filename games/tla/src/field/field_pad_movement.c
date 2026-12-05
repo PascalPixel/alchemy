@@ -285,7 +285,7 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
             UNUSED Sint32 freeEntries = 0;
             UNUSED Sint32 freeActors  = 0;
             UNUSED Sint32 freeSprites = 0;
-            Sint32 i;
+            Sint32        i;
 
             for (i = 0; i < VRAM_BLOCK_COUNT; i++)
                 if (VramCacheBlockOwners[i] == VRAM_BLOCK_OWNER_FREE)

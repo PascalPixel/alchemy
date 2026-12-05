@@ -794,7 +794,7 @@ size: $(if $(MODERN),modern-$(SIZE_EDITION),$(SIZE_EDITION))
 # read a cast such as (Sint32)&x as a bitwise and, whatever .clang-format's
 # TypeNames say. Without clang-format-20 installed both targets say so and are
 # skipped.
-CLANG_FORMAT ?= clang-format-20
+CLANG_FORMAT ?= $(shell { command -v clang-format-20 || (test -x /opt/homebrew/opt/llvm@20/bin/clang-format && echo /opt/homebrew/opt/llvm@20/bin/clang-format); } 2>/dev/null || echo clang-format-20)
 FORMATTED = $(shell git ls-files 'games/*.c' 'games/*.h' 'tools/*.c' 'tools/*.h')
 run_clang_format = @if command -v $(CLANG_FORMAT) >/dev/null; then \
   $(CLANG_FORMAT) $(1) $(FORMATTED); \

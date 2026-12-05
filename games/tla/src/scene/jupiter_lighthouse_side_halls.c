@@ -407,11 +407,11 @@ void scActorStopAtPushTarget(ACTOR *actor);
 #undef FLAG_LEFT_PILLAR_IN_GAP
 #undef FLAG_RIGHT_PILLAR_IN_GAP
 
-void                 scCrackedTileUpdate(void);
+void                    scCrackedTileUpdate(void);
 
-extern const Sint32 *FieldEffectDurationScripts[];
+extern const Sint32    *FieldEffectDurationScripts[];
 
-void scCrackedTileCrack();
+void                    scCrackedTileCrack();
 
 extern Uint32           FieldEffectShortScript[];
 extern Uint32           FieldEffectMediumScript[];

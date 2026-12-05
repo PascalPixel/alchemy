@@ -208,7 +208,6 @@ enum
     ANIM_LEADER_KNOCKED_DOWN          = 19
 };
 
-
 // The heavy breathing of someone worn out: Saturos and Menardi lying hurt after
 // the first battle, and Isaac as he gets up after Sheba's fall. The sprite
 // stretches taller and narrower and settles back over six ticks, then keeps
@@ -3650,7 +3649,6 @@ static void scVenusLighthouseAerieUpdateOrbitingEffect(ACTOR *actor)
     effect->spin   -= TRIG_TURN / 128;
 }
 
-
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
     FieldEffectMediumScript,
@@ -3945,4 +3943,3 @@ CUE VenusLighthouseAerieCues[] = {
     { CUE_TABLE_END },
 };
 // clang-format on
-

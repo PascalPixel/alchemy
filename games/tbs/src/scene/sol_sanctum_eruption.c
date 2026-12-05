@@ -2046,7 +2046,6 @@ static void scSolSanctumEruptionUpdateWiseOnePalette(void)
     scSolSanctumEruptionCycleActorPalette(fdActorGet(ACTOR_WISE_ONE));
 }
 
-
 // Unused: an actor script nothing starts. It sends an actor up at 6 pixels a
 // tick, growing it by a 25th each tick of its loop, then sets it back to full
 // size.

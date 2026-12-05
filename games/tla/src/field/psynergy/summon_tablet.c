@@ -296,8 +296,8 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                          summonTabletState->pictures);
     runeEntry = slVRAMCacheFindFreeEntry();
     runeTile  = slVRAMCacheLoad(runeEntry,
-                                sizeof(summonTabletState->pictures),
-                                summonTabletState->pictures);
+                               sizeof(summonTabletState->pictures),
+                               summonTabletState->pictures);
     piece     = summonTabletState->runes;
     i         = 0;
     sprite    = summonTabletState->runeSprites;
@@ -325,10 +325,10 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     }
     slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_PEBBLES),
                          summonTabletState->pictures);
-    pebbleEntry = slVRAMCacheFindFreeEntry();
-    pebbleTile  = slVRAMCacheLoad(pebbleEntry,
-                                  sizeof(summonTabletState->pictures),
-                                  summonTabletState->pictures);
+    pebbleEntry                   = slVRAMCacheFindFreeEntry();
+    pebbleTile                    = slVRAMCacheLoad(pebbleEntry,
+                                 sizeof(summonTabletState->pictures),
+                                 summonTabletState->pictures);
     summonTabletState->pebbleTile = pebbleTile;
     piece                         = summonTabletState->pebbles;
     sprite                        = summonTabletState->pebbleSprites;
@@ -546,8 +546,8 @@ void fdFlagBlockPlaceAll(const void *rawActors)
     const ACTOR_FLAG *actors = rawActors;
     MAP_STATE        *map    = RamHeapSlots->mapGrid;
     const ACTOR_FLAG *list   = actors;
-    ACTOR      *leader;
-    Sint32      height;
+    ACTOR            *leader;
+    Sint32            height;
 
     for (; actors->actor != ACTOR_LIST_END; actors++)
     {

@@ -233,7 +233,7 @@ struct SCREEN_TRANSITION_STATE;
     (*(struct SCREEN_TRANSITION_STATE *                                        \
            *)&HeapSlots[HEAP_SLOT_SCREEN_TRANSITION])
 // HEAP_SLOT_BATTLE_ENTRY_TIMER: the battle's entry transition timer in ticks.
-#define BattleEntryTimer (*(Sint32 **)&HeapSlots[HEAP_SLOT_BATTLE_ENTRY_TIMER])
+#define BattleEntryTimer     (*(Sint32 **)&HeapSlots[HEAP_SLOT_BATTLE_ENTRY_TIMER])
 // The running Psynergy effect's state (FIELD_EFFECT_STATE), heap slot
 // HEAP_SLOT_FIELD_EFFECT.
 #define FieldEffectStateWork (*(void **)&HeapSlots[HEAP_SLOT_FIELD_EFFECT])

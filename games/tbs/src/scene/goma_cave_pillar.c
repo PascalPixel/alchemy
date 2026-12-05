@@ -124,7 +124,6 @@ typedef enum GOMA_CAVE_PILLAR_RAISED_CUE
     RAISED_FORGE_JOINED = 99
 } GOMA_CAVE_PILLAR_RAISED_CUE;
 
-
 // Isaac talks to Forge, the Mars Djinni on the ledge in the east: the man
 // beside it jumps in surprise, and the battle with the Djinni begins.
 static void scGomaCavePillarFightForge(void)

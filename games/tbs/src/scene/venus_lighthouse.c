@@ -480,17 +480,17 @@ enum
     VENUS_COLOR_MARK_TAG = 0x212
 };
 
-UNUSED Sint32        scMapGridFillCollisionRectangle(Uint32 layer,
-                                                     Sint32 x,
-                                                     Sint32 z,
-                                                     Uint32 width,
-                                                     Uint32 height,
-                                                     Sint32 value);
+UNUSED Sint32 scMapGridFillCollisionRectangle(Uint32 layer,
+                                              Sint32 x,
+                                              Sint32 z,
+                                              Uint32 width,
+                                              Uint32 height,
+                                              Sint32 value);
 
 // Makes a mask still, never a talk or Psynergy target, shadowless and drawn in
 // the given colour mode.
-static void          scVenusLighthouseConfigurePassageEffect(ACTOR *actor,
-                                                             Sint32 colorMode)
+static void   scVenusLighthouseConfigurePassageEffect(ACTOR *actor,
+                                                      Sint32 colorMode)
 {
     actor->motionFlags    = 0;
     actor->collisionFlags = ACTOR_NOT_TARGETED;
@@ -4211,8 +4211,6 @@ static Sint32 scVenusLighthouseRouteLight(ACTOR *light)
     }
     return 0;
 }
-
-
 
 // The third floor's four sockets, by metatile: northwest, northeast, southwest
 // and southeast.

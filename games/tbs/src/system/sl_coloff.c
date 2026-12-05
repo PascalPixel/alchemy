@@ -45,10 +45,10 @@ void slScreenFadeUpdate(void)
             // moves in a straight line and reaches the target as remaining
             // reaches 0
             ScreenFadeFramesLeft--;
-            level     = ScreenFadeTargetLevel;
-            level    += (ScreenFadeStartLevel - ScreenFadeTargetLevel)
-                      * ScreenFadeFramesLeft / ScreenFadeFrames;
-            REG_BLDY  = level;
+            level  = ScreenFadeTargetLevel;
+            level += (ScreenFadeStartLevel - ScreenFadeTargetLevel)
+                   * ScreenFadeFramesLeft / ScreenFadeFrames;
+            REG_BLDY = level;
             if (ScreenFadeFramesLeft == 0)
                 ScreenFadeFrames = 0;
         }

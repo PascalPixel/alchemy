@@ -46,13 +46,13 @@
 
 // A global kept in its object's .bss in the order written, where a plain one
 // would be a common symbol the linker places in an order of its own.
-#define BSS_DATA         __attribute__((section(".bss")))
+#define BSS_DATA           __attribute__((section(".bss")))
 
 // Globals placed in EWRAM or IWRAM (NOLOAD sections in ld_script.ld), in the
 // order written.
-#define EWRAM_DATA       __attribute__((section(".ewram")))
-#define IWRAM_DATA       __attribute__((section(".iwram")))
-#define IWRAM_SLOTS_DATA __attribute__((section(".iwram_slots")))
-#define IWRAM_HIGH_DATA  __attribute__((section(".iwram_high")))
+#define EWRAM_DATA         __attribute__((section(".ewram")))
+#define IWRAM_DATA         __attribute__((section(".iwram")))
+#define IWRAM_SLOTS_DATA   __attribute__((section(".iwram_slots")))
+#define IWRAM_HIGH_DATA    __attribute__((section(".iwram_high")))
 
 #endif

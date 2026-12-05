@@ -699,8 +699,8 @@ void scYallamRunSongPath(Sint32 actorId)
     songStep = &actor->songStep;
     switch (state)
     {
-        case RUNNER_GOING           : fdActorSelectAnimation(actor, ANIM_WALK); break;
-        case RUNNER_HALTED          : break;
+        case RUNNER_GOING : fdActorSelectAnimation(actor, ANIM_WALK); break;
+        case RUNNER_HALTED: break;
         case RUNNER_HALTING_TO_STAND:
             fdActorSelectAnimation(actor, ANIM_STAND);
             // Fall through.
@@ -1168,7 +1168,7 @@ void          scYallamShowSongGame(void)
 
 // The song of the moon, sung and run round the meadow's rings verse by verse as
 // the stars song was; then the boy offers the third song.
-void         scYallamSingMoonSong(void)
+void scYallamSingMoonSong(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
 
@@ -1252,7 +1252,7 @@ void         scYallamSingMoonSong(void)
 // The song of the sun, sung and run round the meadow's rings verse by verse;
 // then each child hops away and back in turn, the boy says that is all the
 // games they have, and the screen fades back to the village.
-void         scYallamSingSunSong(void)
+void scYallamSingSunSong(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
     FIXED  x, z;

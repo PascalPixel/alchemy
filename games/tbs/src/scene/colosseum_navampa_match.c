@@ -2575,4 +2575,3 @@ Sint16 ColossoLetteringSlot = -1;
 // clang-format on
 
 Sint16 ColossoPointerSlot = -1;
-

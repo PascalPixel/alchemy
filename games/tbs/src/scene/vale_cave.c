@@ -224,7 +224,6 @@ static void
 scValeCaveCenterActorOnMetatile(Sint32 actorId, Sint32 column, Sint32 row);
 static void scValeCaveApplyEntryState(void);
 
-
 // In the room of logs, the west log has been rolled into the pool.
 #define FLAG_VALE_CAVE_WEST_LOG_PUSHED_OFF_LEDGE FLAG_SCENE_TEMP(0x02)
 // In the room of logs, the east log has been pushed along its ledge and has
@@ -1008,7 +1007,6 @@ static void scValeCaveTouchRidingLog(void)
     fdActorSetAnimation(ACTOR_RIDING_LOG, FLOATING_LOG_ANIMATION_FLOAT);
     fdActorSetAnimation(ACTOR_RIDING_LOG, FLOATING_LOG_ANIMATION_SETTLE);
 }
-
 
 // clang-format off
 

@@ -2537,8 +2537,6 @@ static void scKalayFreezePuddle(void)
     gmFlagSet(FLAG_TUNNEL_PUDDLE_FROZEN);
 }
 
-
-
 Sint32 KalayTourGroupWalkScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-80, 0, 0),

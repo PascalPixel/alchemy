@@ -314,11 +314,9 @@ static void          scTunnelRuinsUpdateSecondPillarMetatiles(void);
 static void          scTunnelRuinsUpdateSmallPillarMetatiles(void);
 static void          scTunnelRuinsUpdateGreyPillarMetatiles(void);
 
-
-
 // Takes the shadow off the small Venus Lighthouse on the floor before the giant
 // statue, once TunnelRuinsSmallLighthouseScript has made it small.
-static Sint32 scTunnelRuinsHideLighthouseShadow(ACTOR *actor)
+static Sint32        scTunnelRuinsHideLighthouseShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -2154,8 +2152,6 @@ Sint32 scInit(void)
     }
     return 0;
 }
-
-
 
 #include "shared/balance_heights.c"
 

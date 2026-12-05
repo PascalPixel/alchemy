@@ -93,14 +93,14 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
         Uint32 *words;
     } dest;
 
-    Uint32 *noRows;
-    Uint32 *noColumns;
-    Uint32 *row;
-    Uint32 *skip;
-    Uint32 *run;
-    Sint32  runSize;
-    Uint32 *runCopy;
-    Uint32  control;
+    Uint32       *noRows;
+    Uint32       *noColumns;
+    Uint32       *row;
+    Uint32       *skip;
+    Uint32       *run;
+    Sint32        runSize;
+    Uint32       *runCopy;
+    Uint32        control;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
     UNUSED Uint32 frame[34];

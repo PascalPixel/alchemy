@@ -22,7 +22,7 @@ void *scPlaceHiddenActorFX(FIXED x, FIXED y, FIXED z, Sint32 type);
     scPlaceHiddenActorFX(toFIXED(x), toFIXED(y), toFIXED(z), type)
 
 // Moves, scales and spins a small effect by one tick.
-void scFieldEffectUpdateMotionScaleAndSpin(struct ACTOR *actor);
+void          scFieldEffectUpdateMotionScaleAndSpin(struct ACTOR *actor);
 
 // Places a small field effect moving at a velocity with its duration script.
 void          fdEffectSpawn(Sint32                x,

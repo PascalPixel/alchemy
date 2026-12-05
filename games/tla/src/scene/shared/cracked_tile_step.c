@@ -7,7 +7,7 @@
 
 extern METATILE_TARGET CrackedTiles;
 
-Bool scCrackedTileStep(void)
+Bool                   scCrackedTileStep(void)
 {
     ACTOR           *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32           x     = FIELD_METATILE(actor->x.fixed);

@@ -224,7 +224,6 @@ static void scFuchinTempleFinishMindReadDemonstration(void);
 static void scFuchinTempleSpawnNyunpasParticles(void);
 static void scFuchinTempleAnimateRevealLesson(void);
 
-
 // The Psynergy Stone outside the temple has been taken. It refills once the
 // party enters another area.
 #define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
@@ -3022,7 +3021,6 @@ static void scFuchinTempleAnimateRevealLesson(void)
     fdActorSetSpriteColorById(ACTOR_HAMA, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColorById(ACTOR_IVAN, SPRITE_COLOR_NORMAL);
 }
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

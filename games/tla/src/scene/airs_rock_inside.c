@@ -2932,9 +2932,9 @@ enum
 // The tablet rises in a rumble, sparks circle Sheba and she learns Reveal.
 void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
 {
-    ACTOR *tablet = fdActorGetById(tabletId);
-    ACTOR *sheba  = fdActorGetById(shebaId);
-    Sint32 i;
+    ACTOR        *tablet = fdActorGetById(tabletId);
+    ACTOR        *sheba  = fdActorGetById(shebaId);
+    Sint32        i;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
     UNUSED Sint32 unused[3];

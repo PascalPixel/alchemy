@@ -91,7 +91,6 @@ enum
     ANIM_HSU_IN_BED = 6
 };
 
-
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return LacquerRoomsBEntrances;
@@ -335,7 +334,6 @@ Sint32 scInit(void)
     }
     return 0;
 }
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

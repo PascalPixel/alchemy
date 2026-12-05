@@ -64,12 +64,12 @@ enum
 // The palette fade's three channels of one 16-colour palette.
 #define PALETTE_CHANNELS (3 * PALETTE_COLORS)
 
-extern const Sint32 *FieldEffectDurationScripts[];
+extern const Sint32  *FieldEffectDurationScripts[];
 
-extern Uint32        FieldEffectShortScript[];
+extern Uint32         FieldEffectShortScript[];
 
-extern Uint32        FieldEffectMediumScript[];
-extern Uint32        FieldEffectLongScript[];
+extern Uint32         FieldEffectMediumScript[];
+extern Uint32         FieldEffectLongScript[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

@@ -1486,7 +1486,6 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef METATILE_PUSH_SLOT_ENTRY
 #include "shared/cracked_tile_drop_in.c"
 
-
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 

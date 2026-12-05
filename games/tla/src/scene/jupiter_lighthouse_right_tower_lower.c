@@ -1041,7 +1041,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-extern Sint32      PaletteCycleTick;
+extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
 // These rooms read the metatile behavior back as a whole Sint32; the field
@@ -1076,14 +1076,14 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 struct METATILE_TARGET_ENTRY;
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void                    scFieldEffectSpawn(Sint32                x,
+                                           Sint32                y,
+                                           Sint32                z,
+                                           Sint32                velocityX,
+                                           Sint32                velocityY,
+                                           Sint32                velocityZ,
+                                           Uint32                flags,
+                                           const EFFECT_OPTIONS *options);
 
 // The metatiles of the west hall's path, ending at an x of -1.
 // clang-format off

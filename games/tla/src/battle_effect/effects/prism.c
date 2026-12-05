@@ -121,7 +121,7 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
                                 + (shards[i * SHARDS_PER_CRYSTAL + j].variant
                                    / SHARD_TURN)
                                       % 3;
-                        shard   = &shards[i * SHARDS_PER_CRYSTAL + j];
+                        shard = &shards[i * SHARDS_PER_CRYSTAL + j];
                         // UB: kind 4 (j % 5 == 4) asks for pictures 12 to 14,
                         // past the ends of PrismShardWidths and
                         // PrismShardPictures, and picture 14 past

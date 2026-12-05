@@ -16,35 +16,35 @@ void fdActorSystemPlaceSprites(void)
 {
     // Unused, as in The Broken Seal.
     UNUSED ACTOR_CAMERA_POINT unusedPoints[3];
-    SPR_PLACEMENT       point;
-    SPR_SCALE           scale;
-    Sint32              i;
-    MAP_STATE          *map;
-    Sint32              viewX;
-    Sint32              viewZ;
-    ACTOR_SYSTEM_STATE *system;
-    ACTOR              *actor;
-    Uint32              kind;
-    FIXED               dx;
-    FIXED               dz;
-    Sint32              originY;
-    SPR                *sprite;
-    FIXED               screenTop;
-    Uint8              *priorityFlags;
-    Sint32              layer;
-    Uint8              *standingLayer;
-    MAP_METATILE       *metatiles;
-    FIXED               feetZ;
-    Sint32              feetHeight;
-    FIXED               probeX;
-    Sint32              priority;
-    Sint32              leftPriority;
-    Sint32              rightPriority;
-    Sint32              middlePriority;
-    Sint32              height;
-    Sint32              rise;
-    Uint32              layerPlusOne;
-    Sint8              *basePriority;
+    SPR_PLACEMENT             point;
+    SPR_SCALE                 scale;
+    Sint32                    i;
+    MAP_STATE                *map;
+    Sint32                    viewX;
+    Sint32                    viewZ;
+    ACTOR_SYSTEM_STATE       *system;
+    ACTOR                    *actor;
+    Uint32                    kind;
+    FIXED                     dx;
+    FIXED                     dz;
+    Sint32                    originY;
+    SPR                      *sprite;
+    FIXED                     screenTop;
+    Uint8                    *priorityFlags;
+    Sint32                    layer;
+    Uint8                    *standingLayer;
+    MAP_METATILE             *metatiles;
+    FIXED                     feetZ;
+    Sint32                    feetHeight;
+    FIXED                     probeX;
+    Sint32                    priority;
+    Sint32                    leftPriority;
+    Sint32                    rightPriority;
+    Sint32                    middlePriority;
+    Sint32                    height;
+    Sint32                    rise;
+    Uint32                    layerPlusOne;
+    Sint8                    *basePriority;
 
     map     = RamHeapSlots->mapGrid;
     viewX   = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
@@ -335,13 +335,13 @@ void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
 // fixed view matrix and turns the actors by an eighth of a turn less.
 void fdActorSystemProjectSprites(void)
 {
-    ACTOR_CAMERA_FIXED *camera = RamHeapSlots->cameraState;
-    ACTOR_SYSTEM_STATE *system = RamHeapSlots->actorSystem;
-    ACTOR_CAMERA_POINT *eye;
-    ACTOR_CAMERA_POINT *target;
-    ACTOR              *actor;
-    Sint32              angle;
-    Sint32              i;
+    ACTOR_CAMERA_FIXED       *camera = RamHeapSlots->cameraState;
+    ACTOR_SYSTEM_STATE       *system = RamHeapSlots->actorSystem;
+    ACTOR_CAMERA_POINT       *eye;
+    ACTOR_CAMERA_POINT       *target;
+    ACTOR                    *actor;
+    Sint32                    angle;
+    Sint32                    i;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
     UNUSED ACTOR_CAMERA_POINT unused;

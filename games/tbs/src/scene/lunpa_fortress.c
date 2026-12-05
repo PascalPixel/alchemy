@@ -573,7 +573,6 @@ static void   scLunpaFortressRestoreUpperFloorDoors(void);
 static void   scLunpaFortressRestoreCaveDoors(void);
 static void   scLunpaFortressRestoreToadonpaDoors(void);
 
-
 // Donpa has judged Dodonpa, so Hammet's cell no longer starts the trap.
 #define FLAG_LUNPA_FORTRESS_DODONPA_JUDGED              FLAG_AREA_TEMP(0x01)
 // Donpa's attendant has told the party of Donpa and his spoiled son.

@@ -13,7 +13,7 @@ extern Sint16 LightSpritesLarge;
 extern Sint16 LightSpritePriority;
 void          scLightSpritesDraw(void);
 
-void scLightSpritesInitPathGlows(void)
+void          scLightSpritesInitPathGlows(void)
 {
     Uint8 *buf = slHeapAllocate(3072);
 

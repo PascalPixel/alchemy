@@ -393,14 +393,14 @@ extern const Sint32 *AnemosInnerSanctumDurationScripts[];
 // include: this one takes actor 0's sprite priority rather than the leader's,
 // picks from the overlay's own duration scripts, and sets a requested priority
 // on the sprite itself as well as on the actor.
-void          scFieldEffectSpawn(Sint32                x,
-                                 Sint32                y,
-                                 Sint32                z,
-                                 Sint32                velocityX,
-                                 Sint32                velocityY,
-                                 Sint32                velocityZ,
-                                 Uint32                flags,
-                                 const EFFECT_OPTIONS *options)
+void                 scFieldEffectSpawn(Sint32                x,
+                                        Sint32                y,
+                                        Sint32                z,
+                                        Sint32                velocityX,
+                                        Sint32                velocityY,
+                                        Sint32                velocityZ,
+                                        Uint32                flags,
+                                        const EFFECT_OPTIONS *options)
 {
     FIELD_EFFECT *party = ((FIELD_EFFECT *)fdActorGetById(0));
     FIELD_EFFECT *effect;
@@ -2046,14 +2046,14 @@ void                 scEffectSetSpritePriority(void *actor, Sint32 priority);
 // As scFieldEffectSpawn, the effect taking the leader's sprite priority and
 // moved by scEffectMoveLocal: the shared spawner's update and priority setter
 // are fixed, so this copy is written out too.
-void          scFieldEffectSpawnLocal(Sint32                x,
-                                      Sint32                y,
-                                      Sint32                z,
-                                      Sint32                velocityX,
-                                      Sint32                velocityY,
-                                      Sint32                velocityZ,
-                                      Uint32                flags,
-                                      const EFFECT_OPTIONS *options)
+void                 scFieldEffectSpawnLocal(Sint32                x,
+                                             Sint32                y,
+                                             Sint32                z,
+                                             Sint32                velocityX,
+                                             Sint32                velocityY,
+                                             Sint32                velocityZ,
+                                             Uint32                flags,
+                                             const EFFECT_OPTIONS *options)
 {
     FIELD_EFFECT *party =
         ((FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId));

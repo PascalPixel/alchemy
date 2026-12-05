@@ -987,11 +987,11 @@ void mnSpawnIconEntries(void *rawMenu, WINDOW *window)
 {
     ITEM_MENU_STATE *menu = rawMenu;
     WINDOW_SPR     **firstIcons;
-    Sint32       firstSlot;
-    WINDOW_SPR **secondIcons;
-    Sint32       secondSlot;
-    WINDOW_SPR **remainingIcons;
-    Sint32       remainingSlot;
+    Sint32           firstSlot;
+    WINDOW_SPR     **secondIcons;
+    Sint32           secondSlot;
+    WINDOW_SPR     **remainingIcons;
+    Sint32           remainingSlot;
 
     firstSlot = 0;
     {
@@ -2003,7 +2003,7 @@ Sint32 mnItemMenuChooseCommand(void)
 // worn equipment that is not cursed, Give with someone to give to, Drop unless
 // the item is indispensable, and neither for cursed equipment being worn.
 // Details is always available. Each later test overrides the earlier ones.
-void   mnItemMenuBuildCommands(Sint8 *commandStates)
+void mnItemMenuBuildCommands(Sint8 *commandStates)
 {
     ITEM_MENU_STATE *menu;
     ITEM_DEFINITION *item;
@@ -2249,7 +2249,7 @@ Sint32 mnItemMenuShowDetails(Sint32 entry)
     WINDOW_SPR *itemIcon = menu->selectedItemIcon;
 #endif
     WINDOW *window;
-    Sint32 counter = 0;
+    Sint32  counter = 0;
 
 #if LANGUAGE != LANGUAGE_JAPANESE
     itemIcon->motion = ICON_HIDDEN;
@@ -2365,7 +2365,7 @@ void mnItemMenuDrawItemDetails(WINDOW *window, Sint32 item)
 extern Uint8 MenuPointString[];
 
 void         mnItemMenuDrawStat(
-    Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
+            Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
 
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its
 // equip bonuses and effects, a curse, the Psynergy it bestows, its uses and its
@@ -2969,15 +2969,15 @@ void mnItemMenuDrawItemHead(void)
 Sint32 mnItemMenuConfirmDrop(Sint32 item)
 {
     WINDOW *window;
-    Sint32 itemId;
-    Sint32 question;
-    Sint32 answer;
-    Sint32 rows      = 2;
-    Sint32 selection = 1;
-    Bool   changed   = TRUE;
+    Sint32  itemId;
+    Sint32  question;
+    Sint32  answer;
+    Sint32  rows      = 2;
+    Sint32  selection = 1;
+    Bool    changed   = TRUE;
 
-    window           = mnWindowCreateStub(13, 3, 17, 10, WINDOW_FLAG_INSTANT);
-    itemId           = item & INVENTORY_ITEM_ID_MASK;
+    window            = mnWindowCreateStub(13, 3, 17, 10, WINDOW_FLAG_INSTANT);
+    itemId            = item & INVENTORY_ITEM_ID_MASK;
     gmItemGetDefinitionStub(itemId);
     mnTextDrawMessageAsTilesStub(itemId + (Sint32)MsgItemName, window, 24, 0);
     question = (Sint32)MsgConfirmDrop;

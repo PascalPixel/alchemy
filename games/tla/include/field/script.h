@@ -42,7 +42,7 @@ typedef struct MAP_EDIT
 Sint32 slGameFlagSet(Sint32 flag);
 Uint32 slGameFlagSetByte(Sint32 flag, Sint32 value);
 #else
-void          slGameFlagSet(Sint32 flag);
+void slGameFlagSet(Sint32 flag);
 #    ifndef ALCHEMY_GAME_FLAGS_H
 void slGameFlagSetByte(Sint32 flag, Sint32 value);
 #    endif

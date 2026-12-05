@@ -276,15 +276,15 @@ void scLohoExamineCannon(void)
 // cannon and carry it off to its ship.
 void scLohoFireCannon(void)
 {
-    Sint32      west, north, south, z;
-    ACTOR      *miner;
-    ACTOR      *felix;
-    ACTOR      *cannon;
-    ACTOR      *walkingMiner;
-    LOHO_SPARK *spark;
-    LOHO_SPARK *table;
-    Sint32     *timer;
-    Sint32      tiles, entry, i, zero;
+    Sint32       west, north, south, z;
+    ACTOR       *miner;
+    ACTOR       *felix;
+    ACTOR       *cannon;
+    ACTOR       *walkingMiner;
+    LOHO_SPARK  *spark;
+    LOHO_SPARK  *table;
+    Sint32      *timer;
+    Sint32       tiles, entry, i, zero;
     void        *sheet;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.

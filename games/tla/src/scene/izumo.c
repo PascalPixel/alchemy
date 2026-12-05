@@ -143,10 +143,10 @@ extern CUE         IzumoCues[];
 #include "text/msg_ids.h"
 
 // Leaves Izumo by one of its exits, as fdScriptSetExitRequest does.
-void               scIzumoSetExitRequest(Sint32 value);
-void               scIzumoRotateWaterColors(void);
-void               scIzumoStopThePartyToThankThem(void);
-void               scIzumoTellTheCloudBrandLegend(void);
+void scIzumoSetExitRequest(Sint32 value);
+void scIzumoRotateWaterColors(void);
+void scIzumoStopThePartyToThankThem(void);
+void scIzumoTellTheCloudBrandLegend(void);
 
 // The ring's centre, the 3 by 3 metatiles from (22, 8) round the centre
 // metatile, redrawn from one of the map's spare copies: as Reveal shows it with

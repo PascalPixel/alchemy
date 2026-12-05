@@ -276,9 +276,9 @@ void fdPsynergyCyclone(void)
     offsets                      = RamHeapSlots->canvasMap;
     pixels                       = RamHeapSlots->battleCanvas;
     whirlwind                    = fdActorSpawn(SPRITE_WHIRLWIND,
-                                                caster->x.fixed,
-                                                caster->y.fixed - toFIXED(6),
-                                                caster->z.fixed);
+                             caster->x.fixed,
+                             caster->y.fixed - toFIXED(6),
+                             caster->z.fixed);
     fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_SPIN);
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = 0;

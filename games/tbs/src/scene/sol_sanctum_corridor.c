@@ -46,7 +46,6 @@ const CUE *scGetCues(void)
     return SolSanctumCorridorCues;
 }
 
-
 SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,

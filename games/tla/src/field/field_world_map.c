@@ -56,7 +56,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         MapGridMetatileBuffer);
     perspective->shownLayers = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
                              | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
-    perspective->wideTiles   = WORLD_MAP_WIDE_TILES;
+    perspective->wideTiles = WORLD_MAP_WIDE_TILES;
     slDecompressTaggedLZ(
         slResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
     IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8)
@@ -82,7 +82,7 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 
     camera = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     affineState           = slHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE,
-                                               sizeof(WORLD_MAP_AFFINE_STATE));
+                                     sizeof(WORLD_MAP_AFFINE_STATE));
     affinePages           = affineState->pages;
     farPlane              = toFIXED(510);
     perspective->farPlane = farPlane;
@@ -270,7 +270,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
 
     buf         = slHeapAllocate(BG_PLTT_SIZE);
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    block = &((WORLD_MAP_METATILE *)
+    block       = &((WORLD_MAP_METATILE *)
                   RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
                                  & (WORLD_MAP_VIEW_METATILES - 1))
                                 + (((z / toFIXED(WORLD_MAP_METATILE_PIXELS))
@@ -461,9 +461,9 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
     srcMetatile = RamMapBlocks
                 + (((Sint32)tileRow / 2) & (WORLD_MAP_VIEW_METATILES - 1))
                       * WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
-    screenTile  = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
-                            + (tileRow & (WORLD_MAP_TILE_MAP_WIDTH - 2))
-                                  * WORLD_MAP_TILE_MAP_WIDTH);
+    screenTile      = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
+                           + (tileRow & (WORLD_MAP_TILE_MAP_WIDTH - 2))
+                                 * WORLD_MAP_TILE_MAP_WIDTH);
     metatilesCopied = 0;
     do
     {
@@ -474,11 +474,11 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
     } while (metatilesCopied < WORLD_MAP_VIEW_METATILES);
 
     // The upper layer's tile map and metatiles follow the lower layer's.
-    screenTile      += WORLD_MAP_TILE_MAP_WIDTH * WORLD_MAP_TILE_MAP_WIDTH
-                     - WORLD_MAP_TILE_MAP_WIDTH;
-    srcMetatile     += WORLD_MAP_VIEW_LAYER_BYTES
-                     - WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
-    metatilesCopied  = 0;
+    screenTile += WORLD_MAP_TILE_MAP_WIDTH * WORLD_MAP_TILE_MAP_WIDTH
+                - WORLD_MAP_TILE_MAP_WIDTH;
+    srcMetatile += WORLD_MAP_VIEW_LAYER_BYTES
+                 - WORLD_MAP_VIEW_METATILES * sizeof(WORLD_MAP_METATILE);
+    metatilesCopied = 0;
     do
     {
         fdWorldMapCopyMetatileTiles(srcMetatile, screenTile);
@@ -500,8 +500,8 @@ void fdWorldMapDrawMetatileColumn(Uint32 tileColumn)
     srcMetatile = RamMapBlocks
                 + (((Sint32)tileColumn / 2) & (WORLD_MAP_VIEW_METATILES - 1))
                       * sizeof(WORLD_MAP_METATILE);
-    screenTile  = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
-                            + (tileColumn & (WORLD_MAP_TILE_MAP_WIDTH - 2)));
+    screenTile      = (Uint8 *)((Uint32)WORLD_MAP_LOWER_TILE_MAP
+                           + (tileColumn & (WORLD_MAP_TILE_MAP_WIDTH - 2)));
     metatilesCopied = 0;
     do
     {

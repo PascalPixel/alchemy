@@ -222,7 +222,6 @@ typedef enum SOL_SANCTUM_ELEMENTAL_STAR_ROOM_METATILE_BEHAVIOR
 
 struct ACTOR;
 
-
 // Advances through the current dialogue's consecutive messages.
 static inline void scSolSanctumElementalStarRoomSkipMessages(Sint32 amount)
 {
@@ -2515,8 +2514,6 @@ static void scSolSanctumElementalStarRoomAlexWarpsIn(void)
     fdActorSetSpriteColorById(ACTOR_ALEX, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), SPRITE_FLAG_SHADOW);
 }
-
-
 
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,

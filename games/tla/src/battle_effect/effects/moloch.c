@@ -2194,14 +2194,14 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         if (IRIS_DURING(
                 tick, IRIS_PILLARS_END_TICK + 1, IRIS_PILLARS_END_TICK + 20))
         {
-            Sint32 step = tick - IRIS_PILLARS_END_TICK;
-            Sint32 first;
+            Sint32        step = tick - IRIS_PILLARS_END_TICK;
+            Sint32        first;
             UNUSED Sint32 dead;
-            Sint32 top;
-            Sint32 offset;
-            Sint32 k;
-            Sint32 m;
-            Uint8  v;
+            Sint32        top;
+            Sint32        offset;
+            Sint32        k;
+            Sint32        m;
+            Uint8         v;
 
             top    = CANVAS_SIZE - 8;
             first  = top - step * 8;

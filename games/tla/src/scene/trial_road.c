@@ -1500,16 +1500,16 @@ Sint32 scTrialRoadIsLogBlocked(Sint32 x, Sint32 z)
 // jump across it.
 void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
 {
-    ACTOR  *actor  = fdActorGetById(id);
-    ACTOR  *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32  fromX  = FIELD_METATILE(actor->x.fixed);
-    Sint32  fromZ  = FIELD_METATILE(actor->z.fixed);
-    Sint32  toX    = fromX;
-    Sint32  toZ    = fromZ;
-    Sint32  n;
-    Sint32  mode = 2;
-    Sint32  x    = FIELD_METATILE(leader->x.fixed);
-    Sint32  z    = FIELD_METATILE(leader->z.fixed);
+    ACTOR         *actor  = fdActorGetById(id);
+    ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    Sint32         fromX  = FIELD_METATILE(actor->x.fixed);
+    Sint32         fromZ  = FIELD_METATILE(actor->z.fixed);
+    Sint32         toX    = fromX;
+    Sint32         toZ    = fromZ;
+    Sint32         n;
+    Sint32         mode = 2;
+    Sint32         x    = FIELD_METATILE(leader->x.fixed);
+    Sint32         z    = FIELD_METATILE(leader->z.fixed);
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // * touches.
     UNUSED VECTOR3 unused;
@@ -3912,7 +3912,7 @@ void scTrialRoadDriftDust(FIELD_OBJECT *object)
 
     party               = &MainRoutineStateWork;
 
-    leader               = (FIELD_OBJECT *)fdActorGetById(party->leaderActorId);
+    leader              = (FIELD_OBJECT *)fdActorGetById(party->leaderActorId);
     to                  = (EFFECT_SPR_ATTR *)effect->sprite;
     from                = (EFFECT_SPR_ATTR *)leader->effect.sprite;
     src                 = from->bits;
@@ -4034,7 +4034,7 @@ extern Uint32 TrialRoadHexDigits[];
 UNUSED void   scStringWriteU32AsHex(Uint8 *text, Uint32 value)
 {
     Sint32       i;
-    const Uint8 *digits   = (const Uint8 *)TrialRoadHexDigits;
+    const Uint8 *digits  = (const Uint8 *)TrialRoadHexDigits;
 
     text                += 8;
     *text                = 0;

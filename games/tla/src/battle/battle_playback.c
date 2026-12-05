@@ -299,8 +299,8 @@ void btPlaybackRun(void)
             MENU_SPR_INIT(*prompt, PLAYBACK_ARROW_ATTR0);
             prompt->oam.f.tile = slVRAMCacheReload(events->arrowResource,
                                                    (const void *)pictureTiles);
-            x               = window->x * 8 + (msg->x >> 8) + 4;
-            prompt->oam.f.x = x;
+            x                  = window->x * 8 + (msg->x >> 8) + 4;
+            prompt->oam.f.x    = x;
             prompt->oam.f.y =
                 CURSOR_BOB_Y() + window->y * 8 + (msg->y >> 8) + 6;
             if ((PerWork.data & KEY_B) || (PerWork.pendingPush & KEY_ADVANCE)

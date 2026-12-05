@@ -460,7 +460,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
 void scJupiterLighthousePulseBeacon(void)
 {
     UNUSED ACTOR *actor = fdActorGet(ACTOR_BEACON_ORB);
-    MAP_STATE *map   = RamHeapSlots->mapGrid;
+    MAP_STATE    *map   = RamHeapSlots->mapGrid;
 
     slRandom();
 #if BEACON_ORB_NULL_CHECK
@@ -2505,37 +2505,37 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-extern Sint32 PaletteCyclePausesInScripts;
+extern Sint32        PaletteCyclePausesInScripts;
 
-extern Sint32      PaletteCycleTick;
+extern Sint32        PaletteCycleTick;
 
-extern Sint32 WhirlwindEndScript[];
+extern Sint32        WhirlwindEndScript[];
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void                 scFieldEffectSpawn(Sint32                x,
+                                        Sint32                y,
+                                        Sint32                z,
+                                        Sint32                velocityX,
+                                        Sint32                velocityY,
+                                        Sint32                velocityZ,
+                                        Uint32                flags,
+                                        const EFFECT_OPTIONS *options);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
-void scCrackedTileUpdate(void);
+void                 scCrackedTileUpdate(void);
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void                 scFieldEffectSpawn(Sint32                x,
+                                        Sint32                y,
+                                        Sint32                z,
+                                        Sint32                velocityX,
+                                        Sint32                velocityY,
+                                        Sint32                velocityZ,
+                                        Uint32                flags,
+                                        const EFFECT_OPTIONS *options);
 
 // Who the elevator carries down, by scJupiterLighthouseLowerElevator's descent:
 // Alex, Agatio and Karst; Isaac; Felix; no one.
-Sint32 JupiterLighthouseFirstElevatorRiders[] = {
+Sint32               JupiterLighthouseFirstElevatorRiders[] = {
     ACTOR_ALEX, ACTOR_AGATIO, ACTOR_KARST, ELEVATOR_RIDERS_END};
 Sint32        JupiterLighthouseSecondElevatorRiders[] = {ACTOR_ISAAC,
                                                          ELEVATOR_RIDERS_END};

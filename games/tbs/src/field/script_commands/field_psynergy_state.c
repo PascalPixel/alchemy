@@ -334,16 +334,16 @@ void fdCameraWorldToScreen(VECTOR3 *pos)
     }
     else
     {
-        MAP_GRID_SCROLL_STATE *state = MapGridState[0];
-        Sint32 x  = state->view[0] & FIELD_PIXEL_MASK;
-        Sint32 z  = state->view[1] & FIELD_PIXEL_MASK;
+        MAP_GRID_SCROLL_STATE *state  = MapGridState[0];
+        Sint32                 x      = state->view[0] & FIELD_PIXEL_MASK;
+        Sint32                 z      = state->view[1] & FIELD_PIXEL_MASK;
 
         // Relative to the view's whole-pixel corner; height lifts a point up
         // the screen.
-        pos->x   -= x;
-        pos->z   -= pos->y;
-        pos->z   -= z;
-        pos->y    = 0;
+        pos->x                       -= x;
+        pos->z                       -= pos->y;
+        pos->z                       -= z;
+        pos->y                        = 0;
     }
 }
 

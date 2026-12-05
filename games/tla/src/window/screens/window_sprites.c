@@ -24,10 +24,10 @@ WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
         return NULL;
     }
     // Window tiles to screen pixels, wrapped to OAM's 9-bit X and 8-bit Y.
-    x                                   = offsetX + window->x * 8 + 8;
-    y                                   = offsetY + window->y * 8 + 8;
-    x                                  &= OBJ_X_MASK;
-    y                                  &= OBJ_Y_MASK;
+    x  = offsetX + window->x * 8 + 8;
+    y  = offsetY + window->y * 8 + 8;
+    x &= OBJ_X_MASK;
+    y &= OBJ_Y_MASK;
 #if FIX_TYPE_PUNNING
     {
         union
@@ -41,18 +41,18 @@ WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
         sprite->sprite.oam = oam.oam;
     }
 #else
-    *(Uint32 *)&sprite->sprite.oam      = OBJ_X(x) | y | oamFlags;
+    *(Uint32 *)&sprite->sprite.oam     = OBJ_X(x) | y | oamFlags;
     // Attribute 2: the first tile of the slot's VRAM block (32 bytes a tile).
-    ((Uint32 *)&sprite->sprite.oam)[1]  = VramCacheEntries[slot].offset >> 5;
+    ((Uint32 *)&sprite->sprite.oam)[1] = VramCacheEntries[slot].offset >> 5;
 #endif
-    sprite->depth                       = OAM_DEPTH_FRONT - 1;
-    sprite->x                           = x;
-    sprite->y                           = (Sint16)y;
-    sprite->next                        = NULL;
-    sprite->index                       = (Sint8)slot;
+    sprite->depth  = OAM_DEPTH_FRONT - 1;
+    sprite->x      = x;
+    sprite->y      = (Sint16)y;
+    sprite->next   = NULL;
+    sprite->index  = (Sint8)slot;
     // An icon owns its VRAM cache slot, which is freed with it.
-    sprite->kind                        = WINDOW_SPRITE_ICON;
-    sprite->motion                      = WINDOW_SPRITE_MOTION_STILL;
+    sprite->kind   = WINDOW_SPRITE_ICON;
+    sprite->motion = WINDOW_SPRITE_MOTION_STILL;
     mnWindowSpriteAppendToList((WINDOW_SPR_LIST *)window, sprite);
     return sprite;
 }

@@ -11,7 +11,7 @@ void fdFlagBlockPlaceAllMarkingEdges(const void *rawList)
     const ACTOR_FLAG *list  = rawList;
     MAP_STATE        *map   = RamHeapSlots->mapGrid;
     const ACTOR_FLAG *first = list;
-    ACTOR      *leader;
+    ACTOR            *leader;
 
     for (; list->actor != ACTOR_LIST_END; list++)
     {
@@ -74,9 +74,9 @@ void fdFlagBlockApplyFlags(const void *rawList)
 {
     const ACTOR_FLAG *list  = rawList;
     FIELD_STATE      *state = RamHeapSlots->fieldState;
-    Uint8       *grid  = MapShapeGrid;
+    Uint8            *grid  = MapShapeGrid;
 
-    state->movedBlock  = NULL;
+    state->movedBlock       = NULL;
     for (; list->actor != ACTOR_LIST_END; list++)
     {
         Sint32 change    = 0;

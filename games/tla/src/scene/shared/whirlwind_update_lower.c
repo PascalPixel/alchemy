@@ -19,7 +19,7 @@ Sint32        scPosFlatDistance(FIXED *a, FIXED *b);
 // Unused: the lower floors' copy of a whirlwind's update (whirlwind_update.c),
 // for nothing in these rooms spawns a whirlwind. It travels forward, catches
 // the leader it reaches and ends off screen or at a wall.
-void scWhirlwindUpdate(ACTOR *self)
+void          scWhirlwindUpdate(ACTOR *self)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

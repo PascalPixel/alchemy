@@ -203,9 +203,8 @@ enum
 // with her lying sick in it.
 #define JENNAS_GRANDMOTHERS_SICKBED_ANIMATION 4
 
-static void scCottageRoomsAGaretComesHome(void);
-static void scCottageRoomsASpawnSleepZ(void);
-
+static void   scCottageRoomsAGaretComesHome(void);
+static void   scCottageRoomsASpawnSleepZ(void);
 
 // Moves and grows a Z drifting up from Garet's sleeping grandfather.
 static Sint32 scCottageRoomsAAdvanceSleepZ(ACTOR *actor)

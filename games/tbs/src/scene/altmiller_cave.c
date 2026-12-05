@@ -379,7 +379,6 @@ enum
 // The ring of lights.
 LIGHT_WHEEL AltmillerCaveLightWheelState __attribute__((nocommon)) ALIGNED(4);
 
-
 // Talking to Squall, the Jupiter Djinni in the north-west corner of the hall of
 // fallen columns, starts a battle with it.
 static void scAltmillerCaveStartDjinnBattle(void)
@@ -2592,7 +2591,6 @@ static void scAltmillerCaveReleaseWallBurst(void)
     mnShopRestoreFieldPalette();
     fdEffectReleaseSlots();
 }
-
 
 // The ring of lights, as the cave's code reaches it.
 LIGHT_WHEEL   *AltmillerCaveLightWheel  = &AltmillerCaveLightWheelState;

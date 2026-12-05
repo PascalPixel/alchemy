@@ -94,9 +94,9 @@ typedef struct HEAP_SLOTS
                                                          // code there between
                                                          // its own uses.
     void                      *pictureUploader;          // A RAM copy of
-                                                // fdRenderCopyStridedCode,
-                                                // which uploads field sprite
-                                                // pictures to VRAM.
+                           // fdRenderCopyStridedCode,
+                           // which uploads field sprite
+                           // pictures to VRAM.
     void                      *mindRead;     // Mind Read's wave state.
     void                      *battleEffect; // The running battle effect's own
                                              // state. The dice games keep their
@@ -110,11 +110,11 @@ typedef struct HEAP_SLOTS
     // writes (a DRAW_RECTANGLE), or the world map's copy of
     // fdWorldMapUpdateAffineLines, which the world map calls as its own.
     Sint32                     (*ramCode)(void       *destination,
-                                          const void *source,
-                                          Sint32      x,
-                                          Sint32      y,
-                                          Sint32      width,
-                                          Sint32      height);
+                      const void *source,
+                      Sint32      x,
+                      Sint32      y,
+                      Sint32      width,
+                      Sint32      height);
     void                      *fieldState;               // A field scene's
                                                          // FIELD_STATE.
     void                      *paletteCycles;            // The palette cycles.
@@ -171,11 +171,11 @@ typedef struct HEAP_SLOTS
     // A second function as ramCode, released before it: always a
     // btEffectBuildBlitter function, the second of a pair.
     Sint32                          (*ramCodePaired)(void       *destination,
-                                                     const void *source,
-                                                     Sint32      x,
-                                                     Sint32      y,
-                                                     Sint32      width,
-                                                     Sint32      height);
+                            const void *source,
+                            Sint32      x,
+                            Sint32      y,
+                            Sint32      width,
+                            Sint32      height);
     void   *unusedAfterRamCodePaired; // No code allocates or reads this slot.
     void   *unusedBeforeMsgDecoder;   // No code allocates or reads this slot.
     void   *msgDecoder;               // The message decoder function
@@ -269,7 +269,7 @@ typedef enum HEAP_SLOT
 extern HEAP_SLOTS HeapSlotsWork;
 #endif
 
-#define RamHeapSlots FIXED_ADDRESS((HEAP_SLOTS *), 0x03000000, HeapSlotsWork)
+#define RamHeapSlots              FIXED_ADDRESS((HEAP_SLOTS *), 0x03000000, HeapSlotsWork)
 
 // Heap slot `kind` of the heap's words `state`, by its byte offset (enum
 // HEAP_SLOT): the block, or null while none is allocated.

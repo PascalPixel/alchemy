@@ -85,12 +85,12 @@ void fdScriptSpawnActorPlacements(ACTOR_PLACE *entry, Sint32 slot)
 #if FIX_UNINITIALIZED_READ
     Sint32 actorIndex = 0;
 #else
-    Sint32       actorIndex;
+    Sint32 actorIndex;
 #endif
-    Sint32       spriteId;
-    Sint32       condition;
-    Uint8        spriteSlot;
-    Uint16       placementSprite;
+    Sint32 spriteId;
+    Sint32 condition;
+    Uint8  spriteSlot;
+    Uint16 placementSprite;
 
     state = FieldStateWork;
     // Remember the table once, before consuming slots for its actor placements.

@@ -342,20 +342,16 @@ void fdRopeSwingBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
                        height);
 }
 
-// VIEW(ropes): routine slAtan as returning Sint16; system.h has it return
-// Sint32.
-extern Sint16 slTrigAtanHalfword(Sint32 x, Sint32 y);
-
 // Lays a rope's nodes along the line between two points again, bowed by half a
 // sine height pixels (16.16) high.
-Sint32        fdRopeLayBowed(Sint32 index,
-                             Sint32 x,
-                             Sint32 y,
-                             Sint32 z,
-                             Sint32 toX,
-                             Sint32 toY,
-                             Sint32 toZ,
-                             FIXED  height)
+Sint32 fdRopeLayBowed(Sint32 index,
+                      Sint32 x,
+                      Sint32 y,
+                      Sint32 z,
+                      Sint32 toX,
+                      Sint32 toY,
+                      Sint32 toZ,
+                      FIXED  height)
 {
     ROPE_WORK *state    = ROPE_STATE;
     Sint32     dx       = toX - x;
@@ -363,7 +359,7 @@ Sint32        fdRopeLayBowed(Sint32 index,
     Sint32     dy       = toY - y;
     ROPE_SLOT *slot     = &state->slots[index];
     ROPE_NODE *node     = slot->head;
-    Uint16     angle    = slTrigAtanHalfword(ax, dy >> 8);
+    Uint16     angle    = slAtan(ax, dy >> 8);
     FIXED      sin      = slSin(angle);
     FIXED      cos      = slCos(angle);
     Sint32     segments = slot->segments;

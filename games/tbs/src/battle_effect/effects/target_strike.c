@@ -219,7 +219,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 0);
 
     // LEFTOVER(template): a per-target loop whose count is 1, the first target
-    // only, as btEffectRunDrain (battle_effect_drain.c) seeds each target's
+    // only, as btEffectRunDrain (effects/drain.c) seeds each target's
     // motes over every target; as its body once with k 0.
     for (k = 0; k != 1; k++)
     {

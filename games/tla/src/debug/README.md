@@ -30,7 +30,7 @@ of `games/tla/src/` for `DebugMode` finds every hook):
 | `Start + Select`                                  | `system/sl_frame.c`                                    | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
 | `R` or `L` during cutscenes                       | `field/field_engine_script.c`                          | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
 | Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                               | Instant battle victory (`R + Select` defeats the party)                                                         |
-| Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`               | Inspect enemy Status screens                                                                                    |
+| Hold `Start` + Status in battle                   | `window/screens/battle_party_commands.c`               | Inspect enemy Status screens                                                                                    |
 | `FLAG_DEBUG_STEPS_OFF`, or `FLAG_FAST_WALK` + `B` | `field/`                                               | Disable random encounters, or move at fast-walk speed                                                           |
 | Pause menu and 4 hidden boot starts               | `window/window_settings_menu.c`, `game/main_routine.c` | Adds `Rough menu`, `Debug menu`, `Restart quest`, and 4 hidden `gmMainRoutineRun` starts                        |
 

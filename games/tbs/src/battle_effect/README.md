@@ -25,7 +25,7 @@ described in
 tiered spells such as Quake, Earthquake, and Quake Sphere share one handler at
 variants `0`, `1`, and `2`. Families reuse art widely: Herbs borrow Ply's
 sparkles, Gaia and Rockfall share one rock-wall handler, and
-`battle_effect_casting_impact.c` drives 8 Djinn plus many weapon unleashes.
+`effects/casting_impact.c` drives 8 Djinn plus many weapon unleashes.
 
 Nearly every effect draws 6-bit brightness values (`0..63`) onto a **128×128
 software canvas**, then maps those values through an effect-supplied 64-colour
@@ -68,10 +68,10 @@ quarter dimmer.**
   slanted shard band, Heartrender's wave, and Meteor's sky gradient. Every
   handler unregisters its events before freeing heap memory.
 - **Starting point and unused handlers:**
-  [`battle_effect_bolt.c`](battle_effect_bolt.c) contains a short handler loop.
-  `btEffectRunUnusedSevereBlowLeap` (`battle_effect_thrash.c`) goes unused in
+  [`effects/bolt.c`](effects/bolt.c) contains a short handler loop.
+  `btEffectRunUnusedSevereBlowLeap` (`effects/thrash.c`) goes unused in
   TBS and becomes Severe Blow in _The Lost Age_.
-  `btEffectRunUnusedTriangleStrike` (`battle_effect_bind.c`) is unused in both
+  `btEffectRunUnusedTriangleStrike` (`effects/bind.c`) is unused in both
   games
   ([How The Lost Age Evolved from The Broken Seal](../../../../docs/tla/sequel.md)).
 

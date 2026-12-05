@@ -76,8 +76,6 @@
 #else
 OUTPUT_ARCH(arm)
 ENTRY(slEntry)
-/* The ropes call slAtan as returning a halfword, under this name. */
-slTrigAtanHalfword = slAtan;
 /* The mixer's line limit, 0 for none. */
 MaxLines = 0;
 /* The start-up copies of player_work_copy.c: each address no link filled in, as 0, and each call

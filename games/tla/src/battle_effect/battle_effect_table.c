@@ -18,7 +18,7 @@
 // A face of no corners ends a textured mesh.
 #define MESH_END 0, 0, 0, 0, 0, 0
 
-// A row of LobbedShellsStyles, the four bytes battle_effect_lobbed_shells.c
+// A row of LobbedShellsStyles, the four bytes effects/lobbed_shells.c
 // reads through its LOBBED_SHELLS_ macros: whether the shells burst into shards
 // rather than smoke; the blitter they are drawn with, 0 keeping the brighter
 // level and 1 adding; the shells lobbed at each target; and the ticks the
@@ -121,7 +121,7 @@ const Uint8 IceCounts[]      = {16, 46, 20, 52, 32, 80};
 
 // Douse's drops, four bytes for each variant: the drops that fall, the droplets
 // each splashes into, their spacing in pixels and the ticks
-// (battle_effect_falling.c's DOUSE_ macros).
+// (effects/falling.c's DOUSE_ macros).
 const Uint8 DouseCounts[]    = {6, 8, 32, 80, 8, 16, 24, 80, 32, 4, 8, 80};
 
 // The streak styles, four flags for each (STREAK_ANIMATE, STREAK_HIT,
@@ -497,7 +497,7 @@ const Sint32 NereidGravity[]             = {
 
 // Froth, by variant: the FROTH_ columns.
 const Uint8 VorticesCounts[][2] = {
-    // bubbles (at most 30, battle_effect_vortices.c), ticks
+    // bubbles (at most 30, effects/vortices.c), ticks
     [EFFECT_VARIANT_BASIC]     = {6,  140}, // Froth
     [EFFECT_VARIANT_STRONGER]  = {12, 160}, // Froth Sphere
     [EFFECT_VARIANT_STRONGEST] = {30, 200}, // Froth Spiral

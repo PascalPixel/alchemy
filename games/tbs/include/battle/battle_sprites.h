@@ -13,7 +13,7 @@ typedef struct BATTLE_SPR_DEFINITION
 {
     Uint16 animation;        // the enemy's battle sprite
     Uint8  isSmall      : 1; // 1 for a small enemy, which takes one sprite slot
-    Uint8  attackEffect : 4; // attack beam, BEAM_KIND (battle_effect_beams.c);
+    Uint8  attackEffect : 4; // attack beam, BEAM_KIND (effects/beams.c);
                              // 0 reads as 1
     Uint8  attackHop    : 3; // how high it hops as it runs up to attack, in
                              // pixels

@@ -212,7 +212,7 @@ extern char ResourceIdLuckyDiceBoard;
 extern char ResourceIdLuckyDiceSprites;
 #define RESOURCE_LUCKY_DICE_SPRITES ((Sint32)&ResourceIdLuckyDiceSprites)
 
-// The flashing strikes' pictures (battle_effect/battle_effect_thrash.c). Each
+// The flashing strikes' pictures (battle_effect/effects/thrash.c). Each
 // holds two pictures; the first of a pair fills state->imageStorage, the second
 // the start of RamMapGridMetatileBuffer.
 
@@ -260,7 +260,7 @@ extern char ResourceIdProjectileVolleyImage;
 // The Shuriken volley's spinning shurikens.
 extern char ResourceIdShurikenSheet;
 #define RESOURCE_SHURIKEN_SHEET ((Sint32)&ResourceIdShurikenSheet)
-// The target bursts of battle_effect_orbiting.c.
+// The target bursts of effects/orbiting.c.
 extern char ResourceIdTargetBurstImage;
 #define RESOURCE_TARGET_BURST_IMAGE ((Sint32)&ResourceIdTargetBurstImage)
 // Hail, the Neptune summon and the blessings' burst showers; Nereid takes its
@@ -304,7 +304,7 @@ extern char ResourceIdGreenPillarSheet;
 // btEffectRunGrowingColumns' other modes.
 extern char ResourceIdVineSheet;
 #define RESOURCE_VINE_SHEET ((Sint32)&ResourceIdVineSheet)
-// The swirling stars of battle_effect_orbiting.c.
+// The swirling stars of effects/orbiting.c.
 extern char ResourceIdStarDotSheet;
 #define RESOURCE_STAR_DOT_SHEET ((Sint32)&ResourceIdStarDotSheet)
 // Borrowed mostly for its colours: by the showers, the casting impact, Rumble's
@@ -331,7 +331,7 @@ extern char ResourceIdReaperSheet;    // Condemn and the casting impact.
 // Condemn and the casting impact, beside ReaperSheet.
 extern char ResourceIdRedCrescentSheetA;
 #define RESOURCE_RED_CRESCENT_SHEET_A ((Sint32)&ResourceIdRedCrescentSheetA)
-// The orbiting spirals of battle_effect_planet_diver.c.
+// The orbiting spirals of effects/planet_diver.c.
 extern char ResourceIdSpiralSheet;
 #define RESOURCE_SPIRAL_SHEET ((Sint32)&ResourceIdSpiralSheet)
 // The fire family: Fire, Flare, Atalanta, Dragon Cloud, Tiamat, the casting
@@ -554,7 +554,7 @@ extern char ResourceIdFireSwirlSheet;      // Helm Splitter.
 #define RESOURCE_FIRE_SWIRL_SHEET ((Sint32)&ResourceIdFireSwirlSheet)
 extern char ResourceIdFireBurstSheet;      // Annihilation.
 #define RESOURCE_FIRE_BURST_SHEET ((Sint32)&ResourceIdFireBurstSheet)
-// Heat Wave's fireballs, and the walls of battle_effect_mirrored_wall.c.
+// Heat Wave's fireballs, and the walls of effects/mirrored_wall.c.
 extern char ResourceIdFireballSheet;
 #define RESOURCE_FIREBALL_SHEET ((Sint32)&ResourceIdFireballSheet)
 // The three lights of Demon Night, Rumble and Haunting.
@@ -566,7 +566,7 @@ extern char ResourceIdWaveSheet;
 #define RESOURCE_WAVE_SHEET ((Sint32)&ResourceIdWaveSheet)
 extern char ResourceIdPinkStarSheet; // Helm Splitter.
 #define RESOURCE_PINK_STAR_SHEET ((Sint32)&ResourceIdPinkStarSheet)
-// Gaia, the walls, Revive and its family (battle_effect_djinn_beams.c) and the
+// Gaia, the walls, Revive and its family (effects/djinn_beams.c) and the
 // streaks.
 extern char ResourceIdEarthWallSheet;
 #define RESOURCE_EARTH_WALL_SHEET ((Sint32)&ResourceIdEarthWallSheet)
@@ -603,7 +603,7 @@ extern char ResourceIdStatReductionShardSheet;
 // Heartrender, among the status motes.
 extern char ResourceIdHeartSheet;
 #define RESOURCE_HEART_SHEET ((Sint32)&ResourceIdHeartSheet)
-// Revive and its family (battle_effect_djinn_beams.c).
+// Revive and its family (effects/djinn_beams.c).
 extern char ResourceIdCrescentMoonSheet;
 #define RESOURCE_CRESCENT_MOON_SHEET ((Sint32)&ResourceIdCrescentMoonSheet)
 // The beams and the rush bursts.

@@ -11,50 +11,50 @@
 typedef enum SUMMON_EFFECT_ID
 {
     SUMMON_EFFECT_NONE,            // runs Meteor's effect
-    SUMMON_EFFECT_RAMSES,          // btEffectRunRamses (battle_effect_ramses.c)
-    SUMMON_EFFECT_NEREID,          // btEffectRunNereid (battle_effect_nereid.c)
-    SUMMON_EFFECT_KIRIN,           // btEffectRunKirin (battle_effect_kirin.c)
+    SUMMON_EFFECT_RAMSES,          // btEffectRunRamses (effects/ramses.c)
+    SUMMON_EFFECT_NEREID,          // btEffectRunNereid (effects/nereid.c)
+    SUMMON_EFFECT_KIRIN,           // btEffectRunKirin (effects/kirin.c)
     SUMMON_EFFECT_ATALANTA,        // btEffectRunAtalanta
-                                   // (battle_effect_atalanta.c)
-    SUMMON_EFFECT_CYBELE,          // btEffectRunCybele (battle_effect_cybele.c)
+                                   // (effects/atalanta.c)
+    SUMMON_EFFECT_CYBELE,          // btEffectRunCybele (effects/cybele.c)
     SUMMON_EFFECT_NEPTUNE,         // btEffectRunNeptune
-                                   // (battle_effect_neptune.c)
-    SUMMON_EFFECT_TIAMAT,          // btEffectRunTiamat (battle_effect_tiamat.c)
-    SUMMON_EFFECT_PROCNE,          // btEffectRunProcne (battle_effect_procne.c)
+                                   // (effects/neptune.c)
+    SUMMON_EFFECT_TIAMAT,          // btEffectRunTiamat (effects/tiamat.c)
+    SUMMON_EFFECT_PROCNE,          // btEffectRunProcne (effects/procne.c)
     SUMMON_EFFECT_JUDGMENT,        // btEffectRunJudgment
-                                   // (battle_effect_judgment.c)
-    SUMMON_EFFECT_BOREAS,          // btEffectRunBoreas (battle_effect_boreas.c)
+                                   // (effects/judgment.c)
+    SUMMON_EFFECT_BOREAS,          // btEffectRunBoreas (effects/boreas.c)
     SUMMON_EFFECT_METEOR,          // btEffectRunMeteor
-                                   // (battle_effect_starfield_fall.c)
-    SUMMON_EFFECT_THOR,            // btEffectRunThor (battle_effect_thor.c)
+                                   // (effects/starfield_fall.c)
+    SUMMON_EFFECT_THOR,            // btEffectRunThor (effects/thor.c)
     SUMMON_EFFECT_ZAGAN,           // btEffectRunZagan
-                                   // (battle_effect_djinn_heal.c)
+                                   // (effects/djinn_heal.c)
     SUMMON_EFFECT_MEGAERA,         // btEffectRunMegaera
-                                   // (battle_effect_thunder_mine.c)
-    SUMMON_EFFECT_FLORA,           // btEffectRunFlora (battle_effect_flora.c)
-    SUMMON_EFFECT_MOLOCH,          // btEffectRunMoloch (battle_effect_moloch.c)
+                                   // (effects/thunder_mine.c)
+    SUMMON_EFFECT_FLORA,           // btEffectRunFlora (effects/flora.c)
+    SUMMON_EFFECT_MOLOCH,          // btEffectRunMoloch (effects/moloch.c)
     SUMMON_EFFECT_ULYSSES,         // btEffectRunUlysses
-                                   // (battle_effect_ulysses.c)
-    SUMMON_EFFECT_HAURES,          // btEffectRunHaures (battle_effect_haures.c)
+                                   // (effects/ulysses.c)
+    SUMMON_EFFECT_HAURES,          // btEffectRunHaures (effects/haures.c)
     SUMMON_EFFECT_ECLIPSE,         // btEffectRunEclipse
                                    // (battle_effect_canvas.c)
     SUMMON_EFFECT_COATLICUE,       // btEffectRunCoatlicue
-                                   // (battle_effect_vengeance.c)
+                                   // (effects/vengeance.c)
     SUMMON_EFFECT_DAEDALUS,        // btEffectRunDaedalus
-                                   // (battle_effect_daedalus.c)
-    SUMMON_EFFECT_AZUL,            // btEffectRunAzul (battle_effect_azul.c)
+                                   // (effects/daedalus.c)
+    SUMMON_EFFECT_AZUL,            // btEffectRunAzul (effects/azul.c)
     SUMMON_EFFECT_CATASTROPHE,     // btEffectRunCatastrophe
-                                   // (battle_effect_catastrophe.c)
-    SUMMON_EFFECT_CHARON,          // btEffectRunCharon (battle_effect_charon.c)
-    SUMMON_EFFECT_IRIS,            // btEffectRunIris (battle_effect_moloch.c)
+                                   // (effects/catastrophe.c)
+    SUMMON_EFFECT_CHARON,          // btEffectRunCharon (effects/charon.c)
+    SUMMON_EFFECT_IRIS,            // btEffectRunIris (effects/moloch.c)
     SUMMON_EFFECT_DAEDALUS_STRIKE, // btEffectRunDaedalusStrike
-                                   // (battle_effect_daedalus.c)
+                                   // (effects/daedalus.c)
     SUMMON_EFFECT_TRIDENT,         // btEffectRunTrident
-                                   // (battle_effect_trident.c)
+                                   // (effects/trident.c)
     SUMMON_EFFECT_CRUEL_RUIN,      // btEffectRunCruelRuin
-                                   // (battle_effect_cruel_ruin.c)
+                                   // (effects/cruel_ruin.c)
     SUMMON_EFFECT_METEOR_BLOW      // btEffectRunMeteorBlow
-                                   // (battle_effect_meteor_blow.c)
+                                   // (effects/meteor_blow.c)
 } SUMMON_EFFECT_ID;
 
 // Effect kinds: the kind an ability's AbilityBattleEffects row selects for

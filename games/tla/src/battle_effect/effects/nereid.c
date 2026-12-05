@@ -263,4 +263,4 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
 // NEREID_TICKS, NEREID_COLUMNS_TICK, NEREID_COLUMNS_END_TICK, NEREID_OBJECTS,
 // NEREID_COLUMNS, NEREID_DROPS, NEREID_COLUMN_PICTURE, NEREID_WAVES_Y,
 // NEREID_UNREAD_FIRST and NEREID_UNREAD_COUNT stay defined:
-// battle_effect_starfield_fall.c's copy of Nereid runs by them.
+// effects/starfield_fall.c's copy of Nereid runs by them.

@@ -12,7 +12,7 @@ typedef enum ACTION_CHANCE
 } ACTION_CHANCE;
 
 // A party member's plain attack, by the beam it plays (BEAM_KIND,
-// battle_effect_beams.c): one blue slash for Isaac, Garet and Jenna, three
+// effects/beams.c): one blue slash for Isaac, Garet and Jenna, three
 // short blue arcs for Ivan and Mia.
 #define ATTACK_BEAM_SLASH  1
 #define ATTACK_BEAM_WAVE   4

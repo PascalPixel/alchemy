@@ -16,8 +16,12 @@ const Sint32 ClassSeriesByElements[] = {
 
 // A character's base power and resistance in an element, by its whole element level 0 to 15;
 // gmUnitCalculateBaseElements adds the level's tenths to both.
+#ifdef MODERN
+const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16] = {
+#else
 ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16]
     __attribute__((section(".rodata"))) = {
+#endif
     {75, 85},   {80, 90},   {85, 95},   {90, 100},
     {95, 105},  {100, 110}, {105, 115}, {110, 120},
     {115, 125}, {120, 130}, {125, 135}, {130, 140},

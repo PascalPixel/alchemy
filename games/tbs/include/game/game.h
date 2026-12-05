@@ -68,7 +68,11 @@ typedef struct ELEMENT_LEVEL_BONUS
 
 // The power and resistance by element level (element_table.c); nothing writes
 // it, though it is not declared const.
-extern ELEMENT_LEVEL_BONUS    ElementPowerResistByLevel[16];
+#ifdef MODERN
+extern const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16];
+#else
+extern ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16];
+#endif
 // The class series by a character's strongest and second element, a 4 by 4
 // table read as [strongest
 // * 4 + second] (gmClassGetSeries).

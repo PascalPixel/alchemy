@@ -10,19 +10,19 @@
 typedef enum SUMMON_EFFECT_ID
 {
     SUMMON_EFFECT_NONE,     // no row uses it; runs Meteor's effect too
-    SUMMON_EFFECT_RAMSES,   // btEffectRunRamses (battle_effect_ramses.c)
-    SUMMON_EFFECT_NEREID,   // btEffectRunNereid (battle_effect_nereid.c)
-    SUMMON_EFFECT_KIRIN,    // btEffectRunKirin (battle_effect_kirin.c)
-    SUMMON_EFFECT_ATALANTA, // btEffectRunAtalanta (battle_effect_atalanta.c)
-    SUMMON_EFFECT_CYBELE,   // btEffectRunCybele (battle_effect_cybele.c)
-    SUMMON_EFFECT_NEPTUNE,  // btEffectRunNeptune (battle_effect_neptune.c)
-    SUMMON_EFFECT_TIAMAT,   // btEffectRunTiamat (battle_effect_tiamat.c)
-    SUMMON_EFFECT_PROCNE,   // btEffectRunProcne (battle_effect_procne.c)
-    SUMMON_EFFECT_JUDGMENT, // btEffectRunJudgment (battle_effect_judgment.c)
-    SUMMON_EFFECT_BOREAS,   // btEffectRunBoreas (battle_effect_boreas.c)
+    SUMMON_EFFECT_RAMSES,   // btEffectRunRamses (effects/ramses.c)
+    SUMMON_EFFECT_NEREID,   // btEffectRunNereid (effects/nereid.c)
+    SUMMON_EFFECT_KIRIN,    // btEffectRunKirin (effects/kirin.c)
+    SUMMON_EFFECT_ATALANTA, // btEffectRunAtalanta (effects/atalanta.c)
+    SUMMON_EFFECT_CYBELE,   // btEffectRunCybele (effects/cybele.c)
+    SUMMON_EFFECT_NEPTUNE,  // btEffectRunNeptune (effects/neptune.c)
+    SUMMON_EFFECT_TIAMAT,   // btEffectRunTiamat (effects/tiamat.c)
+    SUMMON_EFFECT_PROCNE,   // btEffectRunProcne (effects/procne.c)
+    SUMMON_EFFECT_JUDGMENT, // btEffectRunJudgment (effects/judgment.c)
+    SUMMON_EFFECT_BOREAS,   // btEffectRunBoreas (effects/boreas.c)
     SUMMON_EFFECT_METEOR,   // btEffectRunMeteor
-                            // (battle_effect_starfield_fall.c)
-    SUMMON_EFFECT_THOR      // btEffectRunThor (battle_effect_thor.c)
+                            // (effects/starfield_fall.c)
+    SUMMON_EFFECT_THOR      // btEffectRunThor (effects/thor.c)
 } SUMMON_EFFECT_ID;
 
 // Effect kinds: the kind an ability's AbilityBattleEffects entry selects, by

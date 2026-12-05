@@ -175,15 +175,21 @@ make test        # run build-tool tests, clang-format-20 checks, and ags-check
 ```
 
 `make` must report `OK` for all twelve ROMs, and `make test` must pass with zero
-violations. CI runs both, together with `make modern`, on every push and pull
-request.
+violations. CI runs `compare-editions`, `test`, `test-headers`, `test-objects`,
+`test-linking`, `SHIFT=4`, `DEBUG=1`, `modern`, and `MODERN=1 test-objects` on
+every push and pull request.
 
 ```bash
-make compare-tla-de   # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
-make modern           # build and link all twelve editions with GCC 13.2.1 (arm-none-eabi-gcc) into out/modern/
-make test-linking     # insert dummy scene/map/resource rows to verify symbol-based linking
-make test-objects     # check PIC RAM-copied kernels and IWRAM-resident relocations
-make help             # list all targets
+make compare-tla-de          # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
+make modern                  # build and link all twelve editions with GCC 13.2.1 (arm-none-eabi-gcc) into out/modern/
+make test-headers            # check every C header compiles standalone and is guarded against double include
+make test-linking            # insert dummy scene/map/resource rows to verify symbol-based linking
+make test-objects            # check PIC RAM-copied kernels and IWRAM-resident relocations
+make SHIFT=4 tbs-en          # shift everything after the ROM header by 4 bytes to verify shiftability
+make DEBUG=1 tbs-en          # build with DWARF debug info into out/debug/ (combine with MODERN=1 for DWARF-5)
+make size                    # print ROM, IWRAM, EWRAM and tightest scene overlay headroom
+make compile_commands.json   # write a clangd/LSP compilation database (COMPDB_EDITION=tla-en)
+make help                    # list all targets
 ```
 
 Should incremental builds behave inconsistently after a change of branch or a
@@ -284,7 +290,6 @@ line it shows above it, quoted from the English text
 | `// DEAD:`              | Code kept for ROM matching that cannot affect runtime output        |
 | `// LEFTOVER(kind):`    | Camelot’s code that does nothing here but shapes the bytes          |
 | `// FAKEMATCH(kind):`   | A form kept only so the old compiler emits the same code            |
-| `/* VIEW(part): ... */` | A part of a merged file that sees a name differently (unfinished)   |
 | `Unused:`, `UNUSED`     | Code or data nothing in the game reaches                            |
 | `XXX:`                  | Open question, with what would settle it                            |
 

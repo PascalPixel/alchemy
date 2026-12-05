@@ -28,7 +28,7 @@ enum
 };
 
 // Where a file's second copy of the play time lies in its second part:
-// mnSaveBuildFileSummary (window/screens_save.c) writes it into
+// mnSaveBuildFileSummary (window/screens/save.c) writes it into
 // SceneLocalState, which opens the save image's second half, after the part's
 // header.
 #define BUP_SECOND_PLAY_TIME_OFFSET                                            \

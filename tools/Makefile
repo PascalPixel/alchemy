@@ -23,7 +23,7 @@ OBJECTS := $(patsubst tools/%.c,$(OBJ)/%.o,$(SOURCES))
 all: dependencies $(BINARIES)
 
 dependencies:
-	@command -v $(LIBPNG_CONFIG) >/dev/null || { echo 'Install the libpng development package (see README.md).' >&2; exit 1; }
+	@command -v $(LIBPNG_CONFIG) >/dev/null || { echo 'Install the libpng development package (see CONTRIBUTING.md).' >&2; exit 1; }
 	@new=tools/compile_flags.txt.$$$$.new; printf '%s\n' -xc -std=c11 $(PNG_CFLAGS) > $$new && \
 	  { cmp -s $$new tools/compile_flags.txt && rm $$new || mv $$new tools/compile_flags.txt; }
 

@@ -973,7 +973,7 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
                             view.x >>= 1;
                             // LEFTOVER(template): the clamp and size by depth,
                             // * idle here, as btEffectRunHealingMotes
-                            // * (battle_effect_healing.c) clamps the depth and
+                            // * (effects/healing.c) clamps the depth and
                             // * sizes its motes by it, overwriting the size
                             //   only
                             // * for Ply's, Spring's, Breath's and Salt's

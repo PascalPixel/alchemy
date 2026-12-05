@@ -41,7 +41,7 @@ UI, and a full file map. The conceptual architecture is described in
 ![Isaac opens the Pause menu by Vale's river, picks Save your quest, chooses slot 1, and sees the save confirmation](https://alchemy.pascalpixel.com/guides/window/save.gif)
 
 `window_settings_menu.c` implements Save, Sleep, and global Settings (every box
-shares one palette). `screens_save.c` drives Save and the File Screen slot list
+shares one palette). `screens/save.c` drives Save and the File Screen slot list
 from compact summary headers without reading full save slots (see
 [System library](../system/README.md#flash-chip-hardware) for flash write
 safety).

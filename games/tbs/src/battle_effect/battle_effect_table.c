@@ -84,7 +84,7 @@ Uint16 BattleEffectGlintPictures[]         = {0, 589, 1302, 2015, 2414, 2750};
 Uint8  BattleEffectGlintPictureWidths[]    = {19, 23, 23, 19, 16, 17};
 Uint8  BattleEffectGlintPictureHeights[]   = {31, 31, 31, 21, 21, 24};
 
-// battle_effect_falling.c: Falling shard and bolt wave counts.
+// effects/falling.c: Falling shard and bolt wave counts.
 
 // Ice, by variant: shards and ticks (ICE_SHARD_COUNT, ICE_TICKS).
 Uint8  IceCounts[][2]                      = {
@@ -101,11 +101,11 @@ Uint8 DouseCounts[][4] = {
     [EFFECT_VARIANT_STRONGEST] = {32, 4,  8,  80}, // Deluge
 };
 
-// battle_effect_streaks.c: Streak volley styles and the struck target's
+// effects/streaks.c: Streak volley styles and the struck target's
 // tremble.
 
 // Each streak style's effect, hit, motion and shake, by the STREAK_ columns
-// (battle_effect_streaks.c).
+// (effects/streaks.c).
 Sint8 StreakStyles[][4] = {
     // STREAK_ANIMATE, STREAK_HIT, STREAK_MOTION, STREAK_SHAKE
     {0, 1, 0,  0}, // STREAK_STYLE_EMBER
@@ -117,10 +117,10 @@ Sint8 StreakStyles[][4] = {
 // Pixels the target trembles by, tick by tick.
 Sint8  StreakTremble[]                = {-1, -1, 1, 1, 1, 1, -1, -1};
 
-// battle_effect_target_strike.c: Target strike timing, motion and pictures.
+// effects/target_strike.c: Target strike timing, motion and pictures.
 
 // Each of the twelve target strike styles, by the TARGET_STRIKE_ columns
-// (battle_effect_target_strike.c).
+// (effects/target_strike.c).
 // clang-format off
 Uint8 TargetStrikeStyles[][7] = {
     // TARGET_STRIKE_KIND, _HITS, _FLAGS, _COLOR, _PICTURE_TICKS, _COMPOSITE, _TICKS
@@ -164,7 +164,7 @@ Uint8  TargetStrikeBiteStages[]       = {0, 1, 2, 3, 2};
 // The flips a glint may be drawn in.
 Uint8  TargetStrikeGlintDrawFlags[]   = GLINT_FLIPS;
 
-// battle_effect_element_pillar.c: Blade rain and shattering tile pieces.
+// effects/element_pillar.c: Blade rain and shattering tile pieces.
 
 // The sword pictures, by how steeply the sword falls.
 Uint8  BladeRainSwordWidths[]         = {20, 21, 22, 25};
@@ -191,7 +191,7 @@ Uint8 ShatteringOpeningPieceStartY[] = {
     0,  0,  0,  0,  0,  0,  19, 17, 23, 28, 8,  36, 43, 43,  40, 47, 48,
     37, 42, 67, 60, 79, 62, 75, 61, 62, 60, 70, 74, 85, 108, 63, 74};
 
-// battle_effect_element_pillar.c and battle_effect_spider_web.c: Canvas corner
+// effects/element_pillar.c and effects/spider_web.c: Canvas corner
 // sparks and two-resource pictures.
 
 // The element burst's corner sparks: offsets and flips.
@@ -206,7 +206,7 @@ Uint16 SwirlSwipePictures[]       = {0, 2240, 11200, 18368, 0, 7040};
 Uint8  SwirlSwipePictureX[]       = {72, 0, 0, 0, 32, 64, 16, 16, 16, 16, 8, 0};
 Sint8  SwirlSwipePictureBiasY[]   = {0, 4, 24, -6, -20, -28, 0, 0};
 
-// battle_effect_gathering_lights.c
+// effects/gathering_lights.c
 
 // Gathering lights, by mode (GATHERING_LIGHTS_MODE): the lights per target and
 // the ticks before the targets' turns.
@@ -217,7 +217,7 @@ Uint8  GatheringLightsCounts[][2] = {
     [GATHERING_LIGHTS_HAUNTING]    = {12, 80},
 };
 
-// battle_effect_mirrored_wall.c: Mirrored earth wall pictures.
+// effects/mirrored_wall.c: Mirrored earth wall pictures.
 
 // The earth wall's three images: the mirrored wall reads them at the start of
 // its sprite sheet, the rising wall after its rebuilt rows. Both share the
@@ -226,7 +226,7 @@ Uint16 MirroredWallPictures[]       = EARTH_WALL_PICTURES;
 Uint8  MirroredWallPictureWidths[]  = EARTH_WALL_PICTURE_WIDTHS;
 Uint8  MirroredWallPictureHeights[] = EARTH_WALL_PICTURE_HEIGHTS;
 
-// battle_effect_djinn_beams.c: Djinni beam motes and heads.
+// effects/djinn_beams.c: Djinni beam motes and heads.
 
 // The picture of each step of a mote's eight-step cycle.
 Uint8  DjinnBeamsMotePictures[]     = {2, 1, 0, 1, 2, 3, 4, 3};
@@ -235,9 +235,9 @@ Uint16 DjinnBeamsHeadPictures[]     = EARTH_WALL_PICTURES;
 Uint8  DjinnBeamsHeadWidths[]       = EARTH_WALL_PICTURE_WIDTHS;
 Uint8  DjinnBeamsHeadHeights[]      = EARTH_WALL_PICTURE_HEIGHTS;
 
-// battle_effect_lobbed_shells.c: Shell explosion rows and shards.
+// effects/lobbed_shells.c: Shell explosion rows and shards.
 
-// Each lobbed shell style (LOBBED_SHELLS_MODE, battle_effect_lobbed_shells.c):
+// Each lobbed shell style (LOBBED_SHELLS_MODE, effects/lobbed_shells.c):
 // the LOBBED_SHELLS_STYLE_ columns.
 Sint8  LobbedShellsStyles[][2]      = {
     // shatter, unused
@@ -274,7 +274,7 @@ Uint16 LobbedShellsShardPictures[] = {0,
                                       1389,
                                       1413};
 
-// battle_effect_condemn.c: Where the reaper's pictures are drawn.
+// effects/condemn.c: Where the reaper's pictures are drawn.
 
 // Where each of the reaper's seven pictures is drawn, in pixels, by the casting
 // side's column (X) and row (Y).
@@ -285,7 +285,7 @@ Uint8  CondemnPictureY[][7]        = {
     {0, 9, 4, 4, 4, 4, 4},
 };
 
-// battle_effect_bind.c: Spinning and striking triangle vertices.
+// effects/bind.c: Spinning and striking triangle vertices.
 
 // The spinning triangle's first vertex, 24 up from its centre.
 VECTOR3 BindVertex[] = {
@@ -296,7 +296,7 @@ VECTOR3 BindTriangleStrikeVertex[] = {
     {.x = 0, .y = 24, .z = 0}
 };
 
-// battle_effect_stars.c and battle_effect_procne.c: The star outlines; Procne's
+// effects/stars.c and effects/procne.c: The star outlines; Procne's
 // sprite grid, strike ticks and comet pictures.
 
 // The two star points, 48 and 28 pixels up (16.16).
@@ -313,7 +313,7 @@ Uint8  ProcnePictureHeights[] = {14, 19, 24};
 Uint8  ProcnePictureBiasY[]   = {8, 12, 17};
 Uint16 ProcnePictures[]       = {13824, 14020, 14476};
 
-// battle_effect_tiamat.c and battle_effect_nereid.c: Tiamat's embers and
+// effects/tiamat.c and effects/nereid.c: Tiamat's embers and
 // flames; Nereid's columns of water and falling drops.
 
 // Ember speeds, by ember index & 3: added to a random 0 to 127, in 128ths of a
@@ -343,11 +343,11 @@ Uint8  NereidColumns[][2]     = {
 Sint32 NereidGravity[] = {
     toFIXED(1) / 2, toFIXED(1) / 4, toFIXED(1) / 4, toFIXED(1) / 8};
 
-// battle_effect_vortices.c: Vortex mote counts and tornado shapes.
+// effects/vortices.c: Vortex mote counts and tornado shapes.
 
 // Froth, by variant: motes and ticks.
 Uint8 VorticesCounts[][2] = {
-    // bubbles (at most 30, battle_effect_vortices.c), ticks
+    // bubbles (at most 30, effects/vortices.c), ticks
     [EFFECT_VARIANT_BASIC]     = {6,  140}, // Froth
     [EFFECT_VARIANT_STRONGER]  = {12, 160}, // Froth Sphere
     [EFFECT_VARIANT_STRONGEST] = {30, 200}, // Froth Spiral
@@ -361,7 +361,7 @@ Uint8 VorticesShapes[][3] = {
     [EFFECT_VARIANT_STRONGEST] = {4, 32, 4}, // Tempest, Hurricane
 };
 
-// battle_effect_prism.c: Crystal counts and pictures.
+// effects/prism.c: Crystal counts and pictures.
 
 // Where each of the 16 shards starts in the crystal: x, then y.
 Uint8 PrismShardStarts[][2] = {
@@ -396,7 +396,7 @@ Uint8  PrismShardHeights[]  = {14, 10, 7, 13, 14, 14, 32, 30, 24, 38, 20, 20};
 Sint32 PrismShardPictures[] = {
     0, 70, 170, 247, 429, 597, 751, 1359, 1899, 2451, 2907, 3347};
 
-// battle_effect_plasma.c: Lightning pillar sparks, columns and counts.
+// effects/plasma.c: Lightning pillar sparks, columns and counts.
 
 // Plasma, by variant: sparks per pillar and shake ticks.
 Uint16 PlasmaSparks[][2] = {
@@ -413,7 +413,7 @@ Uint8 PlasmaColumns[][7] = {
 // How many pillars strike, by variant.
 Uint8  PlasmaCounts[]         = {1, 3, 7};
 
-// battle_effect_plasma.c: Spark group shapes and flash pictures.
+// effects/plasma.c: Spark group shapes and flash pictures.
 
 // The spark groups, by variant: the SPARK_GROUPS_ columns.
 Uint16 SparkGroupsShapes[][5] = {
@@ -427,7 +427,7 @@ Uint16 SparkGroupsShapes[][5] = {
 // The flash picture for each three ticks at the end of a flash's life.
 Uint8 PlasmaFlashPictures[] = FLASH_FADE_PICTURES;
 
-// battle_effect_volcano.c: Fire pillar counts, depths and start ticks.
+// effects/volcano.c: Fire pillar counts, depths and start ticks.
 
 // How many pillars stand, by variant.
 Uint8 VolcanoCounts[]       = {1, 2, 4};
@@ -441,7 +441,7 @@ Sint8 VolcanoDepths[][4]    = {
 // is never read.
 Uint8                 VolcanoStartTicks[]     = {8, 18, 24, 30, 34};
 
-// battle_effect_target_motes.c: Target mote glint orientations.
+// effects/target_motes.c: Target mote glint orientations.
 
 // Glint orientations: none, and mirrored each way and both.
 Uint8                 TargetMotesGlintFlips[] = GLINT_FLIPS;
@@ -450,336 +450,336 @@ Uint8                 TargetMotesGlintFlips[] = GLINT_FLIPS;
 // btEffectRunFromTable calls; BATTLE_EFFECT_NONE is no effect, for which it
 // only clears args->variant.
 BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
-    // battle_effect_quake.c: Quake
+    // effects/quake.c: Quake
     [BATTLE_EFFECT_QUAKE - 1]       = btEffectRunQuake,
-    // battle_effect_spire.c: Spire
+    // effects/spire.c: Spire
     [BATTLE_EFFECT_SPIRE - 1]       = btEffectRunSpire,
-    // battle_effect_gaia.c: Gaia
+    // effects/gaia.c: Gaia
     [BATTLE_EFFECT_GAIA - 1]        = btEffectRunGaia,
-    // battle_effect_growth.c: Growth
+    // effects/growth.c: Growth
     [BATTLE_EFFECT_GROWTH - 1]      = btEffectRunGrowth,
-    // battle_effect_growth.c: Thorn
+    // effects/growth.c: Thorn
     [BATTLE_EFFECT_THORN - 1]       = btEffectRunThorn,
-    // battle_effect_frost.c: Frost
+    // effects/frost.c: Frost
     [BATTLE_EFFECT_FROST - 1]       = btEffectRunFrost,
-    // battle_effect_falling.c: Ice
+    // effects/falling.c: Ice
     [BATTLE_EFFECT_ICE - 1]         = btEffectRunIce,
-    // battle_effect_prism.c: Prism
+    // effects/prism.c: Prism
     [BATTLE_EFFECT_PRISM - 1]       = btEffectRunPrism,
-    // battle_effect_falling.c: Douse
+    // effects/falling.c: Douse
     [BATTLE_EFFECT_DOUSE - 1]       = btEffectRunDouse,
-    // battle_effect_vortices.c: Froth
+    // effects/vortices.c: Froth
     [BATTLE_EFFECT_FROTH - 1]       = btEffectRunFroth,
-    // battle_effect_flare.c: Flare
+    // effects/flare.c: Flare
     [BATTLE_EFFECT_FLARE - 1]       = btEffectRunFlare,
-    // battle_effect_fire.c: Fire
+    // effects/fire.c: Fire
     [BATTLE_EFFECT_FIRE - 1]        = btEffectRunFire,
-    // battle_effect_volcano.c: Volcano
+    // effects/volcano.c: Volcano
     [BATTLE_EFFECT_VOLCANO - 1]     = btEffectRunVolcano,
-    // battle_effect_eruption.c: Blast
+    // effects/eruption.c: Blast
     [BATTLE_EFFECT_BLAST - 1]       = btEffectRunBlast,
-    // battle_effect_plasma.c: Nova
+    // effects/plasma.c: Nova
     [BATTLE_EFFECT_NOVA - 1]        = btEffectRunNova,
-    // battle_effect_bolt.c: Bolt
+    // effects/bolt.c: Bolt
     [BATTLE_EFFECT_BOLT - 1]        = btEffectRunBolt,
-    // battle_effect_ray.c: Ray
+    // effects/ray.c: Ray
     [BATTLE_EFFECT_RAY - 1]         = btEffectRunRay,
-    // battle_effect_plasma.c: Plasma
+    // effects/plasma.c: Plasma
     [BATTLE_EFFECT_PLASMA - 1]      = btEffectRunPlasma,
-    // battle_effect_projectiles.c: Slash
+    // effects/projectiles.c: Slash
     [BATTLE_EFFECT_SLASH - 1]       = btEffectRunSlash,
-    // battle_effect_vortices.c: Whirlwind
+    // effects/vortices.c: Whirlwind
     [BATTLE_EFFECT_WHIRLWIND - 1]   = btEffectRunWhirlwind,
-    // battle_effect_healing.c: Cure
+    // effects/healing.c: Cure
     [BATTLE_EFFECT_CURE - 1]        = btEffectRunCure,
-    // battle_effect_healing.c: Ply
+    // effects/healing.c: Ply
     [BATTLE_EFFECT_PLY - 1]         = btEffectRunPly,
-    // battle_effect_healing.c: Wish
+    // effects/healing.c: Wish
     [BATTLE_EFFECT_WISH - 1]        = btEffectRunWish,
-    // battle_effect_healing.c: Cure Poison
+    // effects/healing.c: Cure Poison
     [BATTLE_EFFECT_CURE_POISON - 1] = btEffectRunCurePoison,
-    // battle_effect_djinn_beams.c: Revive
+    // effects/djinn_beams.c: Revive
     [BATTLE_EFFECT_REVIVE - 1]      = btEffectRunRevive,
-    // battle_effect_stat_change.c: Impact
+    // effects/stat_change.c: Impact
     [BATTLE_EFFECT_IMPACT - 1]      = btEffectRunImpact,
-    // battle_effect_stat_change.c: Dull
+    // effects/stat_change.c: Dull
     [BATTLE_EFFECT_DULL - 1]        = btEffectRunDull,
-    // battle_effect_stat_change.c: Guard
+    // effects/stat_change.c: Guard
     [BATTLE_EFFECT_GUARD - 1]       = btEffectRunGuard,
-    // battle_effect_stat_change.c: Impair
+    // effects/stat_change.c: Impair
     [BATTLE_EFFECT_IMPAIR - 1]      = btEffectRunImpair,
-    // battle_effect_stat_change.c: Ward
+    // effects/stat_change.c: Ward
     [BATTLE_EFFECT_WARD - 1]        = btEffectRunWard,
-    // battle_effect_stat_change.c: Weaken
+    // effects/stat_change.c: Weaken
     [BATTLE_EFFECT_WEAKEN - 1]      = btEffectRunWeaken,
-    // battle_effect_target_motes.c: Taint
+    // effects/target_motes.c: Taint
     [BATTLE_EFFECT_TAINT - 1]       = btEffectRunTaint,
-    // battle_effect_target_motes.c: Delude
+    // effects/target_motes.c: Delude
     [BATTLE_EFFECT_DELUDE - 1]      = btEffectRunDelude,
-    // battle_effect_haunt.c
+    // effects/haunt.c
     [BATTLE_EFFECT_UNUSED_ORBITING_SPIRALS - 1] =
         btEffectRunUnusedOrbitingSpirals,
-    // battle_effect_target_motes.c: Heartrender
+    // effects/target_motes.c: Heartrender
     [BATTLE_EFFECT_UNUSED_HEARTRENDER - 1] = btEffectRunHeartrender,
-    // battle_effect_target_motes.c: Paralyze
+    // effects/target_motes.c: Paralyze
     [BATTLE_EFFECT_PARALYZE - 1]           = btEffectRunParalyze,
-    // battle_effect_target_motes.c: Sleep
+    // effects/target_motes.c: Sleep
     [BATTLE_EFFECT_SLEEP - 1]              = btEffectRunSleep,
-    // battle_effect_bind.c: Bind
+    // effects/bind.c: Bind
     [BATTLE_EFFECT_BIND - 1]               = btEffectRunBind,
-    // battle_effect_haunt.c: Haunt
+    // effects/haunt.c: Haunt
     [BATTLE_EFFECT_HAUNT - 1]              = btEffectRunHaunt,
-    // battle_effect_condemn.c: Condemn
+    // effects/condemn.c: Condemn
     [BATTLE_EFFECT_CONDEMN - 1]            = btEffectRunCondemn,
-    // battle_effect_target_motes.c: Curse
+    // effects/target_motes.c: Curse
     [BATTLE_EFFECT_CURSE - 1]              = btEffectRunCurse,
-    // battle_effect_drain.c: Drain
+    // effects/drain.c: Drain
     [BATTLE_EFFECT_DRAIN - 1]              = btEffectRunDrain,
-    // battle_effect_drain.c: Break
+    // effects/drain.c: Break
     [BATTLE_EFFECT_BREAK - 1]              = btEffectRunBreak,
-    // battle_effect_healing.c: Wish
+    // effects/healing.c: Wish
     [BATTLE_EFFECT_REGENERATE - 1]         = btEffectRunWish,
-    // battle_effect_healing.c: Wish
+    // effects/healing.c: Wish
     [BATTLE_EFFECT_REFLECT - 1]            = btEffectRunWish,
-    // battle_effect_stat_change.c: Impact
+    // effects/stat_change.c: Impact
     [BATTLE_EFFECT_UNUSED_IMPACT - 1]      = btEffectRunImpact,
-    // battle_effect_stat_change.c: Impair
+    // effects/stat_change.c: Impair
     [BATTLE_EFFECT_UNUSED_IMPAIR - 1]      = btEffectRunImpair,
-    // battle_effect_dragon_cloud.c: Dragon Cloud
+    // effects/dragon_cloud.c: Dragon Cloud
     [BATTLE_EFFECT_DRAGON_CLOUD - 1]       = btEffectRunDragonCloud,
-    // battle_effect_gathering_lights.c: Demon Night
+    // effects/gathering_lights.c: Demon Night
     [BATTLE_EFFECT_DEMON_NIGHT - 1]        = btEffectRunDemonNight,
-    // battle_effect_helm_splitter.c: Helm Splitter
+    // effects/helm_splitter.c: Helm Splitter
     [BATTLE_EFFECT_HELM_SPLITTER - 1]      = btEffectRunHelmSplitter,
-    // battle_effect_thrash.c: Quick Strike
+    // effects/thrash.c: Quick Strike
     [BATTLE_EFFECT_QUICK_STRIKE - 1]       = btEffectRunQuickStrike,
-    // battle_effect_death_plunge.c: Death Plunge
+    // effects/death_plunge.c: Death Plunge
     [BATTLE_EFFECT_DEATH_PLUNGE - 1]       = btEffectRunDeathPlunge,
-    // battle_effect_projectiles.c: Shuriken
+    // effects/projectiles.c: Shuriken
     [BATTLE_EFFECT_SHURIKEN - 1]           = btEffectRunShuriken,
-    // battle_effect_annihilation.c: Annihilation
+    // effects/annihilation.c: Annihilation
     [BATTLE_EFFECT_ANNIHILATION - 1]       = btEffectRunAnnihilation,
-    // battle_effect_growth.c: Punji
+    // effects/growth.c: Punji
     [BATTLE_EFFECT_PUNJI - 1]              = btEffectRunPunji,
-    // battle_effect_projectiles.c: Cutting Edge
+    // effects/projectiles.c: Cutting Edge
     [BATTLE_EFFECT_CUTTING_EDGE - 1]       = btEffectRunCuttingEdge,
-    // battle_effect_ragnarok.c: Ragnarok
+    // effects/ragnarok.c: Ragnarok
     [BATTLE_EFFECT_RAGNAROK - 1]           = btEffectRunRagnarok,
-    // battle_effect_projectiles.c: Heat Wave
+    // effects/projectiles.c: Heat Wave
     [BATTLE_EFFECT_HEAT_WAVE - 1]          = btEffectRunHeatWave,
-    // battle_effect_planet_diver.c: Planet Diver
+    // effects/planet_diver.c: Planet Diver
     [BATTLE_EFFECT_PLANET_DIVER - 1]       = btEffectRunPlanetDiver,
-    // battle_effect_titan_blade.c: Titan Blade
+    // effects/titan_blade.c: Titan Blade
     [BATTLE_EFFECT_TITAN_BLADE - 1]        = btEffectRunTitanBlade,
-    // battle_effect_stars.c: Shining Star
+    // effects/stars.c: Shining Star
     [BATTLE_EFFECT_SHINING_STAR - 1]       = btEffectRunShiningStar,
-    // battle_effect_projectiles.c: Blizzard
+    // effects/projectiles.c: Blizzard
     [BATTLE_EFFECT_BLIZZARD - 1]           = btEffectRunBlizzard,
-    // battle_effect_target_motes.c: Demon Fire
+    // effects/target_motes.c: Demon Fire
     [BATTLE_EFFECT_DEMON_FIRE - 1]         = btEffectRunDemonFire,
-    // battle_effect_thrash.c: Vorpal Slash
+    // effects/thrash.c: Vorpal Slash
     [BATTLE_EFFECT_VORPAL_SLASH - 1]       = btEffectRunVorpalSlash,
-    // battle_effect_target_motes.c: Drown
+    // effects/target_motes.c: Drown
     [BATTLE_EFFECT_DROWN - 1]              = btEffectRunDrown,
-    // battle_effect_bind.c
+    // effects/bind.c
     [BATTLE_EFFECT_UNUSED_TRIANGLE_STRIKE - 1] =
         btEffectRunUnusedTriangleStrike,
-    // battle_effect_stars.c: Astral Blast
+    // effects/stars.c: Astral Blast
     [BATTLE_EFFECT_ASTRAL_BLAST - 1]   = btEffectRunAstralBlast,
-    // battle_effect_stat_change.c: Granite
+    // effects/stat_change.c: Granite
     [BATTLE_EFFECT_GRANITE - 1]        = btEffectRunGranite,
-    // battle_effect_djinn_beams.c: Revive
+    // effects/djinn_beams.c: Revive
     [BATTLE_EFFECT_QUARTZ - 1]         = btEffectRunRevive,
-    // battle_effect_growth.c: Vine
+    // effects/growth.c: Vine
     [BATTLE_EFFECT_VINE - 1]           = btEffectRunVine,
-    // battle_effect_hail.c: Ground
+    // effects/hail.c: Ground
     [BATTLE_EFFECT_GROUND - 1]         = btEffectRunGround,
-    // battle_effect_healing.c: Ply
+    // effects/healing.c: Ply
     [BATTLE_EFFECT_FIZZ - 1]           = btEffectRunPly,
-    // battle_effect_projectiles.c: Sleet
+    // effects/projectiles.c: Sleet
     [BATTLE_EFFECT_SLEET - 1]          = btEffectRunSleet,
-    // battle_effect_healing.c: Wish
+    // effects/healing.c: Wish
     [BATTLE_EFFECT_SPRITZ - 1]         = btEffectRunWish,
-    // battle_effect_hail.c: Hail
+    // effects/hail.c: Hail
     [BATTLE_EFFECT_HAIL - 1]           = btEffectRunHail,
-    // battle_effect_healing.c: Tonic
+    // effects/healing.c: Tonic
     [BATTLE_EFFECT_TONIC - 1]          = btEffectRunTonic,
-    // battle_effect_djinn_beams.c: Dew
+    // effects/djinn_beams.c: Dew
     [BATTLE_EFFECT_DEW - 1]            = btEffectRunDew,
-    // battle_effect_stat_change.c: Impact
+    // effects/stat_change.c: Impact
     [BATTLE_EFFECT_FORGE - 1]          = btEffectRunImpact,
-    // battle_effect_stat_change.c: Guard
+    // effects/stat_change.c: Guard
     [BATTLE_EFFECT_CORONA - 1]         = btEffectRunGuard,
-    // battle_effect_healing.c: Psy Crystal
+    // effects/healing.c: Psy Crystal
     [BATTLE_EFFECT_PSY_CRYSTAL - 1]    = btEffectRunPsyCrystal,
-    // battle_effect_stat_change.c: Flash
+    // effects/stat_change.c: Flash
     [BATTLE_EFFECT_FLASH - 1]          = btEffectRunFlash,
-    // battle_effect_torch.c: Torch
+    // effects/torch.c: Torch
     [BATTLE_EFFECT_TORCH - 1]          = btEffectRunTorch,
-    // battle_effect_stat_change.c: Ward
+    // effects/stat_change.c: Ward
     [BATTLE_EFFECT_BREEZE - 1]         = btEffectRunWard,
-    // battle_effect_stat_change.c: Zephyr
+    // effects/stat_change.c: Zephyr
     [BATTLE_EFFECT_ZEPHYR - 1]         = btEffectRunZephyr,
-    // battle_effect_torch.c: Kite
+    // effects/torch.c: Kite
     [BATTLE_EFFECT_KITE - 1]           = btEffectRunKite,
-    // battle_effect_bind.c: Bind
+    // effects/bind.c: Bind
     [BATTLE_EFFECT_LUFF - 1]           = btEffectRunBind,
-    // battle_effect_flurry.c: Gust
+    // effects/flurry.c: Gust
     [BATTLE_EFFECT_GUST - 1]           = btEffectRunGust,
-    // battle_effect_djinn_attacks.c: Venus
+    // effects/djinn_attacks.c: Venus
     [BATTLE_EFFECT_VENUS - 1]          = btEffectRunVenus,
-    // battle_effect_djinn_attacks.c: Mercury
+    // effects/djinn_attacks.c: Mercury
     [BATTLE_EFFECT_MERCURY - 1]        = btEffectRunMercury,
-    // battle_effect_djinn_attacks.c: Mars
+    // effects/djinn_attacks.c: Mars
     [BATTLE_EFFECT_MARS - 1]           = btEffectRunMars,
-    // battle_effect_djinn_attacks.c: Jupiter
+    // effects/djinn_attacks.c: Jupiter
     [BATTLE_EFFECT_JUPITER - 1]        = btEffectRunJupiter,
-    // battle_effect_streaks.c: Sonic Wave
+    // effects/streaks.c: Sonic Wave
     [BATTLE_EFFECT_SONIC_WAVE - 1]     = btEffectRunSonicWave,
-    // battle_effect_streaks.c: Shriek
+    // effects/streaks.c: Shriek
     [BATTLE_EFFECT_SHRIEK - 1]         = btEffectRunShriek,
-    // battle_effect_streaks.c: Banshee Howl
+    // effects/streaks.c: Banshee Howl
     [BATTLE_EFFECT_BANSHEE_HOWL - 1]   = btEffectRunBansheeHowl,
-    // battle_effect_projectiles.c: Crazy Voice
+    // effects/projectiles.c: Crazy Voice
     [BATTLE_EFFECT_CRAZY_VOICE - 1]    = btEffectRunCrazyVoice,
-    // battle_effect_streaks.c: War Cry
+    // effects/streaks.c: War Cry
     [BATTLE_EFFECT_WAR_CRY - 1]        = btEffectRunWarCry,
-    // battle_effect_streaks.c: Wicked Howl
+    // effects/streaks.c: Wicked Howl
     [BATTLE_EFFECT_WICKED_HOWL - 1]    = btEffectRunWickedHowl,
-    // battle_effect_projectiles.c: Wing Beat
+    // effects/projectiles.c: Wing Beat
     [BATTLE_EFFECT_WING_BEAT - 1]      = btEffectRunWingBeat,
-    // battle_effect_projectiles.c: Wing Flutter
+    // effects/projectiles.c: Wing Flutter
     [BATTLE_EFFECT_WING_FLUTTER - 1]   = btEffectRunWingFlutter,
-    // battle_effect_gathering_lights.c: Rumble
+    // effects/gathering_lights.c: Rumble
     [BATTLE_EFFECT_RUMBLE - 1]         = btEffectRunRumble,
-    // battle_effect_lobbed_shells.c: Bone Chiller
+    // effects/lobbed_shells.c: Bone Chiller
     [BATTLE_EFFECT_BONE_CHILLER - 1]   = btEffectRunBoneChiller,
-    // battle_effect_flurry.c: Gust
+    // effects/flurry.c: Gust
     [BATTLE_EFFECT_RAPID_SMASH - 1]    = btEffectRunGust,
-    // battle_effect_rushing_strike.c: Bone Charge
+    // effects/rushing_strike.c: Bone Charge
     [BATTLE_EFFECT_BONE_CHARGE - 1]    = btEffectRunBoneCharge,
-    // battle_effect_target_motes.c: Mystic Flame
+    // effects/target_motes.c: Mystic Flame
     [BATTLE_EFFECT_MYSTIC_FLAME - 1]   = btEffectRunMysticFlame,
-    // battle_effect_target_strike.c: Numbing Sting
+    // effects/target_strike.c: Numbing Sting
     [BATTLE_EFFECT_NUMBING_STING - 1]  = btEffectRunNumbingSting,
-    // battle_effect_rushing_strike.c: Brute Force
+    // effects/rushing_strike.c: Brute Force
     [BATTLE_EFFECT_BRUTE_FORCE - 1]    = btEffectRunBruteForce,
-    // battle_effect_lobbed_shells.c: Sticky Goo
+    // effects/lobbed_shells.c: Sticky Goo
     [BATTLE_EFFECT_STICKY_GOO - 1]     = btEffectRunStickyGoo,
-    // battle_effect_target_strike.c: Cannibal Fang
+    // effects/target_strike.c: Cannibal Fang
     [BATTLE_EFFECT_CANNIBAL_FANG - 1]  = btEffectRunCannibalFang,
-    // battle_effect_flurry.c: Bear Claw
+    // effects/flurry.c: Bear Claw
     [BATTLE_EFFECT_BEAR_CLAW - 1]      = btEffectRunBearClaw,
-    // battle_effect_target_strike.c: Poisonous Bite
+    // effects/target_strike.c: Poisonous Bite
     [BATTLE_EFFECT_POISONOUS_BITE - 1] = btEffectRunPoisonousBite,
-    // battle_effect_flurry.c: Flying Attack
+    // effects/flurry.c: Flying Attack
     [BATTLE_EFFECT_FLYING_ATTACK - 1]  = btEffectRunFlyingAttack,
-    // battle_effect_undead_sword.c: Undead Sword
+    // effects/undead_sword.c: Undead Sword
     [BATTLE_EFFECT_UNDEAD_SWORD - 1]   = btEffectRunUndeadSword,
-    // battle_effect_flurry.c: Ransack
+    // effects/flurry.c: Ransack
     [BATTLE_EFFECT_RANSACK - 1]        = btEffectRunRansack,
-    // battle_effect_lobbed_shells.c: Sticky Poison
+    // effects/lobbed_shells.c: Sticky Poison
     [BATTLE_EFFECT_STICKY_POISON - 1]  = btEffectRunStickyPoison,
-    // battle_effect_target_strike.c: Poisonous Bite
+    // effects/target_strike.c: Poisonous Bite
     [BATTLE_EFFECT_POISON_FANG - 1]    = btEffectRunPoisonousBite,
-    // battle_effect_target_strike.c: Electric Bite
+    // effects/target_strike.c: Electric Bite
     [BATTLE_EFFECT_ELECTRIC_BITE - 1]  = btEffectRunElectricBite,
-    // battle_effect_target_strike.c: Poison Tail
+    // effects/target_strike.c: Poison Tail
     [BATTLE_EFFECT_POISON_TAIL - 1]    = btEffectRunPoisonTail,
-    // battle_effect_rushing_strike.c: Onslaught
+    // effects/rushing_strike.c: Onslaught
     [BATTLE_EFFECT_ONSLAUGHT - 1]      = btEffectRunOnslaught,
-    // battle_effect_target_strike.c: Vampiric Fang
+    // effects/target_strike.c: Vampiric Fang
     [BATTLE_EFFECT_VAMPIRIC_FANG - 1]  = btEffectRunVampiricFang,
-    // battle_effect_flurry.c: Bacteria Rush
+    // effects/flurry.c: Bacteria Rush
     [BATTLE_EFFECT_BACTERIA_RUSH - 1]  = btEffectRunBacteriaRush,
-    // battle_effect_flurry.c: Flying Attack
+    // effects/flurry.c: Flying Attack
     [BATTLE_EFFECT_SWIFT_STRIKE - 1]   = btEffectRunFlyingAttack,
-    // battle_effect_lobbed_shells.c: Rotten Blood
+    // effects/lobbed_shells.c: Rotten Blood
     [BATTLE_EFFECT_ROTTEN_BLOOD - 1]   = btEffectRunRottenBlood,
-    // battle_effect_target_strike.c: Double Fang
+    // effects/target_strike.c: Double Fang
     [BATTLE_EFFECT_DOUBLE_FANG - 1]    = btEffectRunDoubleFang,
-    // battle_effect_target_strike.c: Mortal Blow
+    // effects/target_strike.c: Mortal Blow
     [BATTLE_EFFECT_MORTAL_BLOW - 1]    = btEffectRunMortalBlow,
-    // battle_effect_flurry.c: Freebite Rush
+    // effects/flurry.c: Freebite Rush
     [BATTLE_EFFECT_FREEBITE_RUSH - 1]  = btEffectRunFreebiteRush,
-    // battle_effect_target_strike.c: Twin Beaks
+    // effects/target_strike.c: Twin Beaks
     [BATTLE_EFFECT_TWIN_BEAKS - 1]     = btEffectRunTwinBeaks,
-    // battle_effect_target_strike.c: Rabid Fang
+    // effects/target_strike.c: Rabid Fang
     [BATTLE_EFFECT_RABID_FANG - 1]     = btEffectRunRabidFang,
-    // battle_effect_target_strike.c: Acid Bite
+    // effects/target_strike.c: Acid Bite
     [BATTLE_EFFECT_ACID_BITE - 1]      = btEffectRunAcidBite,
-    // battle_effect_plasma.c: Dynamite
+    // effects/plasma.c: Dynamite
     [BATTLE_EFFECT_DYNAMITE - 1]       = btEffectRunDynamite,
-    // battle_effect_rushing_strike.c: Headbutt
+    // effects/rushing_strike.c: Headbutt
     [BATTLE_EFFECT_HEADBUTT - 1]       = btEffectRunHeadbutt,
-    // battle_effect_lobbed_shells.c: Poison Ink
+    // effects/lobbed_shells.c: Poison Ink
     [BATTLE_EFFECT_POISON_INK - 1]     = btEffectRunPoisonInk,
-    // battle_effect_flurry.c: Bear Claw
+    // effects/flurry.c: Bear Claw
     [BATTLE_EFFECT_COUNTERSTRIKE - 1]  = btEffectRunBearClaw,
-    // battle_effect_flurry.c: Ransack
+    // effects/flurry.c: Ransack
     [BATTLE_EFFECT_MAD_DASH - 1]       = btEffectRunRansack,
-    // battle_effect_streaks.c: Soothing Star
+    // effects/streaks.c: Soothing Star
     [BATTLE_EFFECT_SOOTHING_STAR - 1]  = btEffectRunSoothingStar,
-    // battle_effect_spider_web.c: Spider Web
+    // effects/spider_web.c: Spider Web
     [BATTLE_EFFECT_SPIDER_WEB - 1]     = btEffectRunSpiderWeb,
-    // battle_effect_target_motes.c: Heartrender
+    // effects/target_motes.c: Heartrender
     [BATTLE_EFFECT_HEARTRENDER - 1]    = btEffectRunHeartrender,
-    // battle_effect_lobbed_shells.c: Mad Spatter
+    // effects/lobbed_shells.c: Mad Spatter
     [BATTLE_EFFECT_MAD_SPATTER - 1]    = btEffectRunMadSpatter,
-    // battle_effect_mirrored_wall.c: Spasm
+    // effects/mirrored_wall.c: Spasm
     [BATTLE_EFFECT_SPASM - 1]          = btEffectRunSpasm,
-    // battle_effect_streaks.c: Sleep Star
+    // effects/streaks.c: Sleep Star
     [BATTLE_EFFECT_SLEEP_STAR - 1]     = btEffectRunSleepStar,
-    // battle_effect_lobbed_shells.c: Decompose
+    // effects/lobbed_shells.c: Decompose
     [BATTLE_EFFECT_DECOMPOSE - 1]      = btEffectRunDecompose,
-    // battle_effect_gathering_lights.c: Haunting
+    // effects/gathering_lights.c: Haunting
     [BATTLE_EFFECT_HAUNTING - 1]       = btEffectRunHaunting,
-    // battle_effect_healing.c: Cure
+    // effects/healing.c: Cure
     [BATTLE_EFFECT_WORMS - 1]          = btEffectRunCure,
-    // battle_effect_mirrored_wall.c: Berserk
+    // effects/mirrored_wall.c: Berserk
     [BATTLE_EFFECT_BERSERK - 1]        = btEffectRunBerserk,
-    // battle_effect_target_motes.c: Curse
+    // effects/target_motes.c: Curse
     [BATTLE_EFFECT_LUCID_PROPHECY - 1] = btEffectRunCurse,
-    // battle_effect_eruption.c: Smoke Bomb
+    // effects/eruption.c: Smoke Bomb
     [BATTLE_EFFECT_SMOKE_BOMB - 1]     = btEffectRunSmokeBomb,
-    // battle_effect_projectiles.c: Wing Stroke
+    // effects/projectiles.c: Wing Stroke
     [BATTLE_EFFECT_WING_STROKE - 1]    = btEffectRunWingStroke,
-    // battle_effect_spider_web.c: Poison Beat
+    // effects/spider_web.c: Poison Beat
     [BATTLE_EFFECT_POISON_BEAT - 1]    = btEffectRunPoisonBeat,
-    // battle_effect_spider_web.c: Spinning Beat
+    // effects/spider_web.c: Spinning Beat
     [BATTLE_EFFECT_SPINNING_BEAT - 1]  = btEffectRunSpinningBeat,
-    // battle_effect_starfield_fall.c: Outer Space
+    // effects/starfield_fall.c: Outer Space
     [BATTLE_EFFECT_OUTER_SPACE - 1]    = btEffectRunOuterSpace,
-    // battle_effect_tiamat.c: Dragon Driver
+    // effects/tiamat.c: Dragon Driver
     [BATTLE_EFFECT_DRAGON_DRIVER - 1]  = btEffectRunDragonDriver,
-    // battle_effect_target_strike.c: Drain Fang
+    // effects/target_strike.c: Drain Fang
     [BATTLE_EFFECT_DRAIN_FANG - 1]     = btEffectRunDrainFang,
-    // battle_effect_thrash.c
+    // effects/thrash.c
     [BATTLE_EFFECT_UNUSED_SEVERE_BLOW_LEAP - 1] =
         btEffectRunUnusedSevereBlowLeap,
-    // battle_effect_thrash.c: Thrash
+    // effects/thrash.c: Thrash
     [BATTLE_EFFECT_THRASH - 1]         = btEffectRunThrash,
-    // battle_effect_mirrored_wall.c: Recovery
+    // effects/mirrored_wall.c: Recovery
     [BATTLE_EFFECT_RECOVERY - 1]       = btEffectRunRecovery,
-    // battle_effect_burst_shower.c: Fire Blessing
+    // effects/burst_shower.c: Fire Blessing
     [BATTLE_EFFECT_FIRE_BLESSING - 1]  = btEffectRunFireBlessing,
-    // battle_effect_burst_shower.c: Water Blessing
+    // effects/burst_shower.c: Water Blessing
     [BATTLE_EFFECT_WATER_BLESSING - 1] = btEffectRunWaterBlessing,
-    // battle_effect_projectiles.c: Ice Blessing
+    // effects/projectiles.c: Ice Blessing
     [BATTLE_EFFECT_ICE_BLESSING - 1]   = btEffectRunIceBlessing,
-    // battle_effect_burst_shower.c: Dark Blessing
+    // effects/burst_shower.c: Dark Blessing
     [BATTLE_EFFECT_DARK_BLESSING - 1]  = btEffectRunDarkBlessing,
-    // battle_effect_burst_shower.c: Acid Blessing
+    // effects/burst_shower.c: Acid Blessing
     [BATTLE_EFFECT_ACID_BLESSING - 1]  = btEffectRunAcidBlessing,
-    // battle_effect_burst_shower.c: Storm Blessing
+    // effects/burst_shower.c: Storm Blessing
     [BATTLE_EFFECT_STORM_BLESSING - 1] = btEffectRunStormBlessing,
-    // battle_effect_burst_shower.c: Evil Blessing
+    // effects/burst_shower.c: Evil Blessing
     [BATTLE_EFFECT_EVIL_BLESSING - 1]  = btEffectRunEvilBlessing,
-    // battle_effect_burst_shower.c: Deadly Gas
+    // effects/burst_shower.c: Deadly Gas
     [BATTLE_EFFECT_DEADLY_GAS - 1]     = btEffectRunDeadlyGas,
 };
 
-// battle_effect_boreas.c, battle_effect_cybele.c and battle_effect_drain.c:
+// effects/boreas.c, effects/cybele.c and effects/drain.c:
 // Rock and ice effect geometry.
 
 // The poses of the two halves of Cybele's face, three pairs, by
@@ -858,7 +858,7 @@ Uint16 BoreasFallPictures[]          = {0, 1152, 2064};
 Sint32 DrainGravities[]              = {
     toFIXED(1) / 4, toFIXED(1) / 8, toFIXED(1) / 4, toFIXED(1) / 2};
 
-// battle_effect_stat_change.c: Stat-reduction shard geometry.
+// effects/stat_change.c: Stat-reduction shard geometry.
 
 // The twelve shard pictures, three ticks for each of four shapes.
 Uint16 StatChangeShardPictures[] = {
@@ -866,7 +866,7 @@ Uint16 StatChangeShardPictures[] = {
 Uint8 StatChangeShardWidths[]  = {10, 5, 6, 5, 6, 7, 9, 8, 4, 6, 6, 7};
 Uint8 StatChangeShardHeights[] = {12, 12, 13, 8, 9, 8, 7, 12, 10, 4, 5, 5};
 
-// battle_effect_quake.c
+// effects/quake.c
 
 // Rock wall timing, by variant: ticks in the effect, ticks each pillar stands,
 // and how far the screen shakes.
@@ -876,9 +876,9 @@ Uint8 QuakeTimings[][3]        = {
     {144, 96, 8}
 };
 
-// battle_effect_fire.c: Homing ember counts and flare geometry.
+// effects/fire.c: Homing ember counts and flare geometry.
 
-// Embers by variant, at most FIRE_EMBERS (battle_effect_fire.c).
+// Embers by variant, at most FIRE_EMBERS (effects/fire.c).
 Uint8  FireCounts[]         = {16, 32, 64};
 // The six impact flare pictures: sizes, y offsets and where each begins.
 Uint8  FireFlareWidths[]    = FLAME_PUFF_PICTURE_WIDTHS;
@@ -886,7 +886,7 @@ Uint8  FireFlareHeights[]   = FLAME_PUFF_PICTURE_HEIGHTS;
 Uint8  FireFlareBiasY[]     = FLAME_PUFF_PICTURE_BIAS_Y;
 Uint16 FireFlarePictures[]  = FLAME_PUFF_PICTURES;
 
-// battle_effect_frost.c: Frost's motes, ice mounds and chips.
+// effects/frost.c: Frost's motes, ice mounds and chips.
 
 // Where each ice mound stands: x, then the y of its foot.
 Uint8  FrostMoundSpots[][2] = {
@@ -928,7 +928,7 @@ Uint8  FrostChipWidths[]    = {12, 10, 7, 10, 8, 8, 8, 8};
 Uint8  FrostChipHeights[]   = {9, 16, 14, 15, 8, 8, 8, 8};
 Uint16 FrostChipPictures[]  = {1792, 1900, 2060, 2158, 2308, 2372, 2436, 2500};
 
-// battle_effect_ray.c: Closing bolt sparks by variant.
+// effects/ray.c: Closing bolt sparks by variant.
 
 // Sparks by variant; [1] is how many each bolt throws a tick.
 Uint8  RaySparks[][2]       = {
@@ -937,7 +937,7 @@ Uint8  RaySparks[][2]       = {
     {4, 8}
 };
 
-// battle_effect_eruption.c: Eruption counts and puff layouts.
+// effects/eruption.c: Eruption counts and puff layouts.
 
 // Motes, puffs of smoke and ticks, for each variant.
 Uint8 EruptionCounts[][3] = {
@@ -958,12 +958,12 @@ Uint16 UnusedSheetPictures[]      = {
 Uint8     UnusedSheetWidths[]    = {6, 8, 10, 12, 14, 16, 18, 20, 19, 20};
 Uint8     UnusedSheetHeights[]   = {6, 8, 10, 12, 14, 16, 18, 20, 20, 20};
 
-// battle_effect_atalanta.c
+// effects/atalanta.c
 
 // The scale Atalanta's formation sprites keep throughout, one to one.
 SPR_SCALE AtalantaUnitScale      = {{{toFIXED(1), toFIXED(1)}}};
 
-// battle_effect_growth.c: Growing vine and pillar geometry.
+// effects/growth.c: Growing vine and pillar geometry.
 
 // The three column shapes: vine and pillar widths, pictures and height caps.
 Uint8     GrowthVineWidths[]     = {21, 28, 19};
@@ -1000,7 +1000,7 @@ Sint8  ThornPuffWidths[]   = {5, 7, 11, 17, 32, 32, 19};
 Uint8  ThornPuffHeights[]  = {10, 14, 21, 34, 59, 60, 38};
 Uint16 ThornPuffPictures[] = {5888, 5938, 6036, 6267, 6845, 8733, 10653};
 
-// battle_effect_bolt.c: Lightning bolt counts and glint palettes.
+// effects/bolt.c: Lightning bolt counts and glint palettes.
 
 // Bolt, by variant: sparks each bolt throws, glints a tick around each target,
 // how far the glints spread, and bolts drawn over each other.
@@ -1016,12 +1016,12 @@ Uint8 BoltGlintFlips[] = GLINT_FLIPS;
 Uint8 BoltGlintModes[] = {
     COMPOSITE_LIGHTEN, COMPOSITE_LIGHTEN, COMPOSITE_ADDITIVE};
 
-// battle_effect_projectiles.c: Projectile volley modes and pictures.
+// effects/projectiles.c: Projectile volley modes and pictures.
 
 // Comet picture heights, by comet (PROJECTILE_VOLLEY_COMET).
 Uint8 ProjectileVolleyCometHeights[] = {24, 36, 48};
 // Each projectile volley mode, by the PROJECTILE_VOLLEY_ columns
-// (battle_effect_projectiles.c).
+// (effects/projectiles.c).
 Uint8 ProjectileVolleyModes[][5]     = {
     // PROJECTILE_VOLLEY_SHOTS, _STEPS, _STAGGER, _DELAY, _SPARKS
     [PROJECTILE_VOLLEY_SLASH]         = {6,  10, 3, 32, 4 },
@@ -1047,12 +1047,12 @@ Uint16 ProjectileVolleyFlashPictures[] = {
 // Ice chip pictures, by shot index & 3.
 Uint16 ProjectileVolleyPelletPictures[] = {2308, 2372, 2436, 2500};
 
-// battle_effect_djinn_attacks.c: Mercury Djinni flame launch ticks.
+// effects/djinn_attacks.c: Mercury Djinni flame launch ticks.
 
 // The ticks on which the Djinni fires each of its five flames.
 Uint8  DjinnAttacksLaunchTicks[]        = {4, 7, 10, 21, 34};
 
-// battle_effect_hail.c: Hail's ice chips; Ground's portal and crackles.
+// effects/hail.c: Hail's ice chips; Ground's portal and crackles.
 
 // The four ice chip pictures.
 Uint8  HailPictureWidths[]              = {8, 8, 8, 8};
@@ -1074,7 +1074,7 @@ Uint16 GroundPortalPictures[]           = {
 Uint8 GroundPortalX[]          = {0, 9, 9, 11, 10, 0, 3, 13, 7};
 Uint8 GroundPortalY[]          = {0, 18, 18, 0, 24, 20, 5, 22, 26};
 
-// battle_effect_spire.c and battle_effect_thor.c: Storm effect colours and
+// effects/spire.c and effects/thor.c: Storm effect colours and
 // shattering rocks.
 
 // The colours a target flashes when a bolt strikes it, chosen at random.
@@ -1137,11 +1137,11 @@ Uint16 SpireShardPictures[] = {0,
                                2413,
                                2623};
 
-// battle_effect_gaia.c and battle_effect_flurry.c: flurry rows and rising wall
+// effects/gaia.c and effects/flurry.c: flurry rows and rising wall
 // geometry.
 
 // Each flurry mode (FLURRY_MODE), by the FLURRY_ columns
-// (battle_effect_flurry.c).
+// (effects/flurry.c).
 // clang-format off
 Uint8 FlurryStyles[][7] = {
     // FLURRY_ARC_SHEET, _PALETTE, _STRIKES, _MOTES, _INTERVAL, _TICKS, _FLASH
@@ -1182,7 +1182,7 @@ Sint8  GaiaBg2Shifts[][3]   = {
 // The columns rock particles[16] to particles[21] take.
 Uint8  GaiaLateRockColumns[]          = {136, 40, 120, 56, 104, 72};
 
-// battle_effect_beams.c: Beam pictures and reach.
+// effects/beams.c: Beam pictures and reach.
 
 // The six pictures of the growing beam, and how far each reaches short of the
 // user. The Lost Age reads the same tables.
@@ -1191,7 +1191,7 @@ Uint8  BeamPictureHeights[]           = SLASH_PICTURE_HEIGHTS;
 Uint16 BeamPictures[]                 = {0, 266, 752, 1533, 2495, 3496};
 Uint8  BeamPictureReaches[]           = SLASH_PICTURE_REACH;
 
-// battle_effect_casting_impact.c: Casting impact glints and orbit pictures.
+// effects/casting_impact.c: Casting impact glints and orbit pictures.
 
 // The flips a glint may take, picked at random.
 Uint8  CastingImpactGlintDrawFlags[]  = GLINT_FLIPS;
@@ -1200,7 +1200,7 @@ Uint8  ReaperPictureY[]               = REAPER_PICTURE_Y;
 // The four ice chip pictures, 8x8.
 Uint16 CastingImpactIceChipPictures[] = {2308, 2372, 2436, 2500, 0};
 
-// battle_effect_helm_splitter.c: Fire swirl pictures.
+// effects/helm_splitter.c: Fire swirl pictures.
 
 // The seven pictures of the fire swirl, and where each sits from the user.
 Uint8  HelmSplitterPictureWidths[]    = {26, 46, 63, 77, 60, 39, 32};
@@ -1209,7 +1209,7 @@ Uint16 HelmSplitterPictures[]     = {0, 286, 1206, 3537, 8542, 12442, 14548};
 Sint8  HelmSplitterPictureBiasX[] = {53, 36, 16, 2, 2, 2, 2};
 Sint8  HelmSplitterPictureBiasY[] = {2, 3, 3, 3, 4, 14, 29};
 
-// battle_effect_starfield_fall.c: Sprite formation coordinates and impact burst
+// effects/starfield_fall.c: Sprite formation coordinates and impact burst
 // pictures.
 
 // The offsets of btEffectPlaceFormationSprites' formations in pixels, one axis
@@ -1230,7 +1230,7 @@ Uint8  ImpactBurstPictureHeights[] = {96, 96, 90, 74, 74, 62, 52, 12};
 Uint16 ImpactBurstPictures[]       = {
     0, 4608, 9216, 13356, 16020, 18684, 20668, 22020};
 
-// battle_effect_starfield_fall.c and battle_effect_ramses.c: The fall's
+// effects/starfield_fall.c and effects/ramses.c: The fall's
 // orbiting sparks, fireballs and flashes; Ramses' statue and puffs.
 
 // The seven sparks that orbit the falling sprite.
@@ -1264,7 +1264,7 @@ Uint8  RamsesStatueRows[]           = {0, 0, 32, 32, 64, 64, 64, 32, 32};
 Uint16 RamsesPuffPictures[]         = BLAST_PICTURES;
 Uint16 RamsesPuffSizes[]            = BLAST_PICTURE_SIZES;
 
-// battle_effect_ragnarok.c: Flame blade strike columns and flash pictures.
+// effects/ragnarok.c: Flame blade strike columns and flash pictures.
 
 // The canvas x of each strike column, three for each side.
 Uint8  RagnarokStrikeColumns[][3]   = {
@@ -1274,7 +1274,7 @@ Uint8  RagnarokStrikeColumns[][3]   = {
 // The flash picture for each three ticks at the end of a flash's life.
 Uint8  RagnarokFlashPictures[]   = FLASH_FADE_PICTURES;
 
-// battle_effect_judgment.c and battle_effect_titan_blade.c: Titan Blade's
+// effects/judgment.c and effects/titan_blade.c: Titan Blade's
 // flashes and dust; Judgment's burst and its shards.
 
 // The flash picture for each three ticks at the end of a flash's life.
@@ -1291,13 +1291,13 @@ Uint16 JudgmentShardPictures[] = {2396, 2985, 3698, 4411, 4810, 5146};
 Uint8  JudgmentShardWidths[]   = {19, 23, 23, 19, 16, 17};
 Uint8  JudgmentShardHeights[]  = {31, 31, 31, 21, 21, 24};
 
-// battle_effect_kirin.c: Kirin's sprites.
+// effects/kirin.c: Kirin's sprites.
 
 // Where Kirin's nine sprites stand, in pixels from its corner.
 Uint8  KirinColumns[]          = {8, 40, 72, 104, 8, 40, 72, 104, 0};
 Uint8  KirinRows[]             = {0, 0, 0, 24, 32, 32, 32, 56, 64};
 
-// battle_effect_neptune.c: Neptune's sprites and its spray's gravity.
+// effects/neptune.c: Neptune's sprites and its spray's gravity.
 
 // Neptune's eight sprites: pixel offsets, scaled by 1.5 as placed.
 Uint8  NeptuneObjectX[]        = {0, 32, 64, 0, 32, 64, 96, 96};
@@ -1306,7 +1306,7 @@ Uint8  NeptuneObjectY[]        = {0, 0, 0, 32, 32, 32, 0, 32};
 Sint32 NeptuneGravity[]        = {
     toFIXED(1) / 2, toFIXED(1) / 4, toFIXED(1) / 4, toFIXED(1) / 8};
 
-// battle_effect_undead_sword.c: Rising burst puff pictures.
+// effects/undead_sword.c: Rising burst puff pictures.
 
 // The seven square puff pictures, from UNDEAD_SWORD_PUFF_SHEET.
 Uint16 UndeadSwordPuffPictures[] = BLAST_PICTURES;

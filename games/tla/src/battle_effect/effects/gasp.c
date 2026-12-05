@@ -228,7 +228,7 @@
 #define GASP_DEMON_EYE_FLASH_TICK        8
 
 // The shared body of sixteen abilities' effects, named for the first; the
-// wrappers in battle_effect_rime.c pick a GASP_MODE: Gasp, Reflux, Djinn
+// wrappers in effects/rime.c pick a GASP_MODE: Gasp, Reflux, Djinn
 // Counter, Mold and Meld, Shine, Lull, Counter-rush, Demon Eye, Emu and its
 // kind's four other abilities, Call Dullahan and Formina Sage, Beat Dance,
 // Element Swap, Cage, Clarion Cry and Psy Boost. GASP_MODE_UNUSED has no

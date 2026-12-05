@@ -153,7 +153,7 @@ extern Uint8  DjinnBeamsHeadWidths[];
 extern Uint8  DjinnBeamsHeadHeights[];
 
 // Each lobbed shells mode's style (LOBBED_SHELLS_MODE,
-// battle_effect_lobbed_shells.c).
+// effects/lobbed_shells.c).
 enum
 {
     LOBBED_SHELLS_STYLE_SHATTER, // nonzero: the shells burst into shards, not
@@ -212,7 +212,7 @@ extern Sint32 NereidGravity[];
 // Each Froth variant: its bubbles and ticks.
 enum
 {
-    FROTH_BUBBLE_COUNT, // bubbles, at most 30 (battle_effect_vortices.c)
+    FROTH_BUBBLE_COUNT, // bubbles, at most 30 (effects/vortices.c)
     FROTH_TICKS         // the effect's ticks; the damage shows 16 before
 };
 

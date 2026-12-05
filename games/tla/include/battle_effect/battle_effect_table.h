@@ -67,7 +67,7 @@ typedef enum FUME_LEVEL_COLUMN
 // Each Froth variant: its motes and ticks.
 enum
 {
-    FROTH_BUBBLE_COUNT, // bubbles, at most 30 (battle_effect_vortices.c)
+    FROTH_BUBBLE_COUNT, // bubbles, at most 30 (effects/vortices.c)
     FROTH_TICKS         // the effect's ticks; the damage shows 16 before
 };
 

@@ -109,11 +109,11 @@ void btEffectAdvanceScrollOnInterval(void);
 void btEffectAdvanceBg2OnInterval(void);
 void btEffectArmWin0HBlankDMA(void);
 
-// battle_effect_falling.c
+// effects/falling.c
 void btEffectRunIce(BATTLE_EFFECT_PARM *args);
 void btEffectRunDouse(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_streaks.c
+// effects/streaks.c
 void btEffectRunSonicWave(BATTLE_EFFECT_PARM *args);
 void btEffectRunShriek(BATTLE_EFFECT_PARM *args);
 void btEffectRunBansheeHowl(BATTLE_EFFECT_PARM *args);
@@ -125,7 +125,7 @@ void btEffectRunSleepStar(BATTLE_EFFECT_PARM *args);
 void btEffectRunSoothingStar(BATTLE_EFFECT_PARM *args);
 void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_target_strike.c
+// effects/target_strike.c
 void btEffectRunNumbingSting(BATTLE_EFFECT_PARM *args);
 void btEffectRunCannibalFang(BATTLE_EFFECT_PARM *args);
 void btEffectRunPoisonousBite(BATTLE_EFFECT_PARM *args);
@@ -140,14 +140,14 @@ void btEffectRunAcidBite(BATTLE_EFFECT_PARM *args);
 void btEffectRunDrainFang(BATTLE_EFFECT_PARM *args);
 void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_death_plunge.c
+// effects/death_plunge.c
 void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_element_pillar.c
+// effects/element_pillar.c
 void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args);
 void btEffectDrawStreaks(void);
 
-// battle_effect_spider_web.c
+// effects/spider_web.c
 void btEffectRunPoisonBeat(BATTLE_EFFECT_PARM *args);
 void btEffectRunSpinningBeat(BATTLE_EFFECT_PARM *args);
 void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode);
@@ -171,32 +171,32 @@ void btEffectSetupCanvasTileMap(void);
 void btEffectDrawClippedCanvasLine(
     Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color);
 
-// battle_effect_planet_diver.c
+// effects/planet_diver.c
 void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_haunt.c
+// effects/haunt.c
 void btEffectRunHaunt(BATTLE_EFFECT_PARM *args);
 void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_gathering_lights.c
+// effects/gathering_lights.c
 void btEffectRunDemonNight(BATTLE_EFFECT_PARM *args);
 void btEffectRunRumble(BATTLE_EFFECT_PARM *args);
 void btEffectRunHaunting(BATTLE_EFFECT_PARM *args);
 void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_mirrored_wall.c
+// effects/mirrored_wall.c
 void btEffectBuildCanvasBlitters(Sint32 flip, BLITTER_PAIR out);
 void btEffectRunBerserk(BATTLE_EFFECT_PARM *args);
 void btEffectRunSpasm(BATTLE_EFFECT_PARM *args);
 void btEffectRunRecovery(BATTLE_EFFECT_PARM *args);
 void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_djinn_beams.c
+// effects/djinn_beams.c
 void btEffectRunRevive(BATTLE_EFFECT_PARM *args);
 void btEffectRunDew(BATTLE_EFFECT_PARM *args);
 void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element);
 
-// battle_effect_lobbed_shells.c
+// effects/lobbed_shells.c
 void btEffectRunMadSpatter(BATTLE_EFFECT_PARM *args);
 void btEffectRunDecompose(BATTLE_EFFECT_PARM *args);
 void btEffectRunBoneChiller(BATTLE_EFFECT_PARM *args);
@@ -206,50 +206,50 @@ void btEffectRunStickyPoison(BATTLE_EFFECT_PARM *args);
 void btEffectRunRottenBlood(BATTLE_EFFECT_PARM *args);
 void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_condemn.c
+// effects/condemn.c
 void btEffectRunCondemn(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_bind.c
+// effects/bind.c
 void btEffectConvertBackgroundToBlueRamp(void);
 void btEffectRunBind(BATTLE_EFFECT_PARM *args);
 void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_stars.c
+// effects/stars.c
 void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args);
 void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_procne.c
+// effects/procne.c
 void btEffectRunProcne(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_tiamat.c
+// effects/tiamat.c
 void btEffectRunDragonDriver(BATTLE_EFFECT_PARM *args);
 void btEffectRunTiamat(BATTLE_EFFECT_PARM *args);
 void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_nereid.c
+// effects/nereid.c
 void btEffectRunNereid(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_vortices.c
+// effects/vortices.c
 void btEffectRunFroth(BATTLE_EFFECT_PARM *args);
 void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_prism.c
+// effects/prism.c
 void btEffectRunPrism(BATTLE_EFFECT_PARM *args);
 void btEffectUpdatePhasePalette(Sint32 frame,
                                 Sint32 redPhase,
                                 Sint32 greenPhase,
                                 Sint32 bluePhase);
 
-// battle_effect_plasma.c
+// effects/plasma.c
 void btEffectRunPlasma(BATTLE_EFFECT_PARM *args);
 void btEffectRunNova(BATTLE_EFFECT_PARM *args);
 void btEffectRunDynamite(BATTLE_EFFECT_PARM *args);
 void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_volcano.c
+// effects/volcano.c
 void btEffectRunVolcano(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_target_motes.c
+// effects/target_motes.c
 void btEffectRunTaint(BATTLE_EFFECT_PARM *args);
 void btEffectRunUnusedPinkSmoke(BATTLE_EFFECT_PARM *args);
 void btEffectRunDelude(BATTLE_EFFECT_PARM *args);
@@ -262,7 +262,7 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode);
 void btEffectRunSleep(BATTLE_EFFECT_PARM *args);
 void btEffectRunCurse(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_djinn_heal.c
+// effects/djinn_heal.c
 void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args);
 void btCameraApplyPhasedDelta(void);
 
@@ -281,17 +281,17 @@ void   btEffectTintBattler(Sint32 actorId,
                            Sint32 timerTicks);
 void   btEffectOpenAndCloseTiledCanvas(void);
 
-// battle_effect_cybele.c
+// effects/cybele.c
 void   btEffectRunCybele(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_boreas.c
+// effects/boreas.c
 void   btEffectRunBoreas(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_drain.c
+// effects/drain.c
 void   btEffectRunBreak(BATTLE_EFFECT_PARM *args);
 void   btEffectRunDrain(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_healing.c
+// effects/healing.c
 void   btEffectRunPly(BATTLE_EFFECT_PARM *args);
 void   btEffectRunWish(BATTLE_EFFECT_PARM *args);
 void   btEffectRunCure(BATTLE_EFFECT_PARM *args);
@@ -301,7 +301,7 @@ void   btEffectRunTonic(BATTLE_EFFECT_PARM *args);
 void   btEffectRunPsyCrystal(BATTLE_EFFECT_PARM *args);
 void   btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode);
 
-// battle_effect_stat_change.c
+// effects/stat_change.c
 void   btEffectRunImpact(BATTLE_EFFECT_PARM *args);
 void   btEffectRunGuard(BATTLE_EFFECT_PARM *args);
 void   btEffectRunWard(BATTLE_EFFECT_PARM *args);
@@ -315,31 +315,31 @@ void   btEffectRunWeaken(BATTLE_EFFECT_PARM *args);
 void   btEffectRunUnusedStatReduction(BATTLE_EFFECT_PARM *args);
 void   btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_flare.c
+// effects/flare.c
 void   btEffectRunFlare(BATTLE_EFFECT_PARM *args);
 Sint32 btEffectBuildCenteredIndexList(BATTLE_EFFECT_INDEX_WINDOW *window,
                                       Sint16                     *output);
 
-// battle_effect_quake.c
+// effects/quake.c
 void   btEffectRunQuake(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_fire.c
+// effects/fire.c
 void   btEffectRunFire(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_frost.c
+// effects/frost.c
 void   btEffectRunFrost(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_ray.c
+// effects/ray.c
 void   btEffectRunRay(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_eruption.c
+// effects/eruption.c
 void   btEffectRunSmokeBomb(BATTLE_EFFECT_PARM *args);
 void   btEffectRunBlast(BATTLE_EFFECT_PARM *args);
 void   btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode);
 void   btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority);
 void   btEffectNoOperation(void);
 
-// battle_effect_burst_shower.c
+// effects/burst_shower.c
 void   btEffectArmBg2AffineHBlankDMA(void);
 void   btEffectRunFireBlessing(BATTLE_EFFECT_PARM *args);
 void   btEffectRunWaterBlessing(BATTLE_EFFECT_PARM *args);
@@ -350,25 +350,25 @@ void   btEffectRunEvilBlessing(BATTLE_EFFECT_PARM *args);
 void   btEffectRunDeadlyGas(BATTLE_EFFECT_PARM *args);
 void   btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_orbiting.c
+// effects/orbiting.c
 void   btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args);
 void   btEffectRunOrbitingSkulls(void);
 void   btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_atalanta.c
+// effects/atalanta.c
 void   btEffectRunAtalanta(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_growth.c
+// effects/growth.c
 void   btEffectRunGrowth(BATTLE_EFFECT_PARM *args);
 void   btEffectRunPunji(BATTLE_EFFECT_PARM *args);
 void   btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode);
 void   btEffectRunVine(BATTLE_EFFECT_PARM *args);
 void   btEffectRunThorn(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_bolt.c
+// effects/bolt.c
 void   btEffectRunBolt(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_projectiles.c
+// effects/projectiles.c
 void   btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
                                  Sint32              element,
                                  Sint32              side,
@@ -390,7 +390,7 @@ void   btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode);
 void   btEffectHopBackToSpot(Sint32 id);
 void   btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks);
 
-// battle_effect_rushing_strike.c
+// effects/rushing_strike.c
 void   btEffectPackYellowOrbs(Uint8 *src,
                               Uint8 *dest,
                               Sint32 stride,
@@ -401,7 +401,7 @@ void   btEffectRunOnslaught(BATTLE_EFFECT_PARM *args);
 void   btEffectRunHeadbutt(BATTLE_EFFECT_PARM *args);
 void   btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_djinn_attacks.c
+// effects/djinn_attacks.c
 void   btEffectTransposeCopy(const Uint8 *src,
                              Uint8       *dest,
                              Sint32       width,
@@ -415,18 +415,18 @@ void   btResourceLoadAndDecompress(Sint32 id,
 void   btEffectRunVenus(BATTLE_EFFECT_PARM *args);
 void   btEffectRunMars(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_hail.c
+// effects/hail.c
 void   btEffectRunHail(BATTLE_EFFECT_PARM *args);
 void   btEffectRunGround(BATTLE_EFFECT_PARM *args);
 void   btCameraShake(Sint32 rangeX, Uint32 rangeY);
 
-// battle_effect_thor.c
+// effects/thor.c
 void   btEffectRunThor(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_spire.c
+// effects/spire.c
 void   btEffectRunSpire(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_flurry.c
+// effects/flurry.c
 void   btEffectRunGust(BATTLE_EFFECT_PARM *args);
 void   btEffectRunBearClaw(BATTLE_EFFECT_PARM *args);
 void   btEffectRunRansack(BATTLE_EFFECT_PARM *args);
@@ -435,7 +435,7 @@ void   btEffectRunFreebiteRush(BATTLE_EFFECT_PARM *args);
 void   btEffectRunFlyingAttack(BATTLE_EFFECT_PARM *args);
 void   btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_gaia.c
+// effects/gaia.c
 void   btEffectRunGaia(BATTLE_EFFECT_PARM *args);
 
 // battle_effect_positions.c
@@ -452,22 +452,22 @@ void   btProjectionUnit(Sint32 id, SCREEN_POINT *pos);
 Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen);
 void   btEffectReadKeysForEnemyTarget(void);
 
-// battle_effect_beams.c
+// effects/beams.c
 void   btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args);
 void   btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_casting_impact.c
+// effects/casting_impact.c
 void   btEffectStepPaletteToResource(Sint32 resourceId);
 void   btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_torch.c
+// effects/torch.c
 void   btEffectRunTorch(BATTLE_EFFECT_PARM *args);
 void   btEffectRunKite(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_helm_splitter.c
+// effects/helm_splitter.c
 void   btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_starfield_fall.c
+// effects/starfield_fall.c
 void   btEffectPlaceFormationSprites(Sint32 formation, FIXED x, FIXED z);
 void   btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y);
 
@@ -479,40 +479,40 @@ void   btEffectRunMeteor(BATTLE_EFFECT_PARM *args);
 void   btEffectRunOuterSpace(BATTLE_EFFECT_PARM *args);
 void   btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_ramses.c
+// effects/ramses.c
 void   btEffectRunRamses(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_dragon_cloud.c
+// effects/dragon_cloud.c
 void   btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_annihilation.c
+// effects/annihilation.c
 void   btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_ragnarok.c
+// effects/ragnarok.c
 void   btEffectRunRagnarok(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_titan_blade.c
+// effects/titan_blade.c
 void   btEffectRunTitanBlade(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_judgment.c
+// effects/judgment.c
 void   btEffectRunJudgment(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_kirin.c
+// effects/kirin.c
 void   btEffectRunKirin(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_neptune.c
+// effects/neptune.c
 void   btEffectResetBg2Pa(void);
 void   btEffectSetBg2AffineScaleHalf(void);
 void   btEffectRunNeptune(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_thrash.c
+// effects/thrash.c
 void   btEffectRunThrash(BATTLE_EFFECT_PARM *args);
 void   btEffectRunUnusedSevereBlowLeap(BATTLE_EFFECT_PARM *args);
 void   btEffectRunQuickStrike(BATTLE_EFFECT_PARM *args);
 void   btEffectRunVorpalSlash(BATTLE_EFFECT_PARM *args);
 void   btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
-// battle_effect_undead_sword.c
+// effects/undead_sword.c
 void   btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args);
 
 // The template btEffectBuildBlitter walks word by word to write a blitter

@@ -1635,7 +1635,7 @@ void mnSelectionMenuFreeLargeIcon(void)
     }
 }
 
-// The field menu's row of commands (screens_icon_menu.c), which returns the one
+// The field menu's row of commands (screens/icon_menu.c), which returns the one
 // chosen.
 Sint32 mnFieldMenuSelectCommand(Sint32);
 

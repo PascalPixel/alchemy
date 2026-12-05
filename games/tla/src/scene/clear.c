@@ -1062,7 +1062,7 @@ extern Uint8       ClearFourthPasswordRow[];
 
 Uint16             scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
 // The password screen calls these without the VRAM cache entry their
-// definitions take (window/screens_name_entry.c).
+// definitions take (window/screens/name_entry.c).
 void               mnPointingHandLoadIntoSlot(void);
 void               mnNameCaretLoadIntoSlot(void);
 

@@ -20,9 +20,9 @@ engine, the battle engine, and the sound driver:
 
 - **Scene selector (`Start + B` on the field):** Lists all 201 scenes by
   internal code (`SPWV00`, `PLOGV00`, `WORLD`, `TITLE`, `GET_ITEM`, `MENU`) and
-  entrance ID (`mnDebugSceneSelectRun` in `window/screens_debug.c`).
+  entrance ID (`mnDebugSceneSelectRun` in `window/screens/debug.c`).
 - **4,096-flag editor (`Select + B` on the field):** Inspects and toggles every
-  bit in `GameFlags` (`mnDebugFlagEditorRun` in `window/screens_debug.c`).
+  bit in `GameFlags` (`mnDebugFlagEditorRun` in `window/screens/debug.c`).
 - **Live palette editor (`Start + L` on the field):** Edits GBA hardware
   palettes directly (`fdPaletteEditorRun` in
   `field/field_engine_palette_editor.c`).

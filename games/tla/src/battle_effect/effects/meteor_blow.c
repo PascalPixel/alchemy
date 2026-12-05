@@ -4,7 +4,7 @@
 #include "../battle_effect_internal.h"
 
 // Meteor Blow's horizontal-blank callback, the same function as
-// battle_effect_starfield_fall.c's btEffectArmPaletteHBlankDMA: stops DMA 0,
+// effects/starfield_fall.c's btEffectArmPaletteHBlankDMA: stops DMA 0,
 // then arms it to copy one BG palette word per scanline from the line table in
 // the effect state, so the backdrop's colour changes down the screen.
 void btEffectArmMeteorBlowPaletteDMA(void)

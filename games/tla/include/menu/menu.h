@@ -57,7 +57,7 @@ extern Uint8       MenuPlusSignString;
 // command.
 extern Sint8       MenuTopEntryCommandByPosition[];
 extern Sint8       MenuTopEntryPositionByCommand[];
-// `L`, before a level in the file list (screens_save.c).
+// `L`, before a level in the file list (screens/save.c).
 extern const Uint8 StatusMenuLevelLetterString[];
 // Moves the 32 entry icons off screen before a screen lays them out again.
 void               mnHideEntryIcons(void);

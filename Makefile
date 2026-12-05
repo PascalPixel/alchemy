@@ -93,7 +93,7 @@ endif
 
 clean:
 	rm -rf out
-	rm -f $(LISTS) $(MAPS)
+	rm -f $(LISTS) $(TABLES) $(MAPS)
 	find games -type f \( $(foreach suffix,$(ASSET_SUFFIXES),-name '*.$(suffix)' -o -name '*.$(suffix).d' -o) -false \) -delete
 
 # --- Tools ---------------------------------------------------------------
@@ -262,7 +262,7 @@ ARM_C   := games/common/engine/rom_start.c games/tbs/src/window/glyph_arm.c game
            games/tla/src/system/sl_mul_arm.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
-EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(DEBUG_FLAG) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
+EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(DEBUG_FLAG) $(if $(MODERN),--defsym MODERN=1) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))
 
 OVERLAY_STREAM := games/$(GAME)/src/system/overlay/overlays.list
 # The linker script: games/$(GAME)/ld_script.ld, run through the C
@@ -644,7 +644,7 @@ test: tools format-check
 	@test "$$($(MARKDOWN_OUTSIDE_DOCS))" = 'CONTRIBUTING.md README.md ' || { printf 'Markdown outside docs/ and games/ is README.md and CONTRIBUTING.md alone: %s\n' "$$($(MARKDOWN_OUTSIDE_DOCS))"; exit 1; }
 
 # make test-linking: the tree links itself. A scene's, a resource's, an
-# overlay's or a map's number is its row in games/<game>/src/field/scenes.s,
+# overlay's or a map's number is its row in games/<game>/src/field/scenes.tsv,
 # src/system/resource_directory.s or the map list, and everything that refers
 # to one names it, so the linker fills the number in. The test builds
 # LINKING_EDITION again into out/linking/ with one row more in the middle of

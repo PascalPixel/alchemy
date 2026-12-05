@@ -1030,18 +1030,18 @@ void btEffectBuildCanvasTilemap(void);
      - OBJ_64X64_8BPP_BYTES)
 void btEffectProcessPendingStampTransfer(void);
 
-// battle_effect_djinn_beams.c
+// effects/djinn_beams.c
 
 // Fetches the max and additive blitters, flipped or not.
 void btEffectBuildCanvasBlitters(Sint32 flip, DRAW_RECTANGLE *out);
 
-// battle_effect_prism.c
+// effects/prism.c
 void btEffectUpdatePhasePalette(Sint32 frame,
                                 Sint32 redPhase,
                                 Sint32 greenPhase,
                                 Sint32 bluePhase);
 
-// battle_effect_djinn_heal.c
+// effects/djinn_heal.c
 
 // state->cameraPhase, which btCameraApplyPhasedDelta and the effects that turn
 // the camera through it (Fire, Froth) pass between them.
@@ -1065,12 +1065,12 @@ void btEffectTintBattler(
     Sint32 unitId, Sint32 palette, Sint32 pose, Sint32 timerSlot, Sint32 ticks);
 void btEffectSetupBlendedDisplay(void);
 
-// battle_effect_stat_change.c
+// effects/stat_change.c
 void btEffectRunImpair(BATTLE_EFFECT_PARM *args);
 void btEffectRunDull(BATTLE_EFFECT_PARM *args);
 void btEffectRunWeaken(BATTLE_EFFECT_PARM *args);
 
-// battle_effect_eruption.c
+// effects/eruption.c
 void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority);
 
 // advance_with_gravity.s
@@ -1081,7 +1081,7 @@ void btParticleAdvanceWithGravity2D(PARTICLE *step,
                                     Sint32    damping,
                                     Sint32    gravity);
 
-// battle_effect_projectiles.c
+// effects/projectiles.c
 void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *effect,
                                Uint32              packed,
                                Sint32             *screen,
@@ -1091,22 +1091,22 @@ void btEffectSetApproachMotion(Sint32 id,
                                Sint32 ticks,
                                Sint32 rate);
 
-// battle_effect_djinn_attacks.c
+// effects/djinn_attacks.c
 void btResourceLoadAndDecompress(Sint32 id,
                                  void  *dest,
                                  Sint32 skipPalette,
                                  Sint32 copyPalette);
 
-// battle_effect_hail.c
+// effects/hail.c
 
 // Shakes the camera while state->shakeFrame lasts.
 void btCameraShake(Sint32 rangeX, Uint32 rangeY);
 void btCameraApplyVerticalShake(Sint32 range);
 
-// battle_effect_gaia.c
+// effects/gaia.c
 SPR_ANIMATION *btAnimationObjectAllocateEmpty(void);
 
-// battle_effect_beams.c
+// effects/beams.c
 void           btEffectStartActorMotion(Sint32 id,
                                         Sint32 force,
                                         Sint32 acceleration,
@@ -1116,17 +1116,17 @@ void           btEffectStartActorMotion(Sint32 id,
 void           btEffectRunCriticalHit(BATTLE_EFFECT_PARM *effect);
 void           btEffectRunAttackSlash(BATTLE_EFFECT_PARM *effect);
 
-// battle_effect_charon.c
+// effects/charon.c
 void           btRenderBuildQuadStrip(void  *quad,
                                       Sint32 width,
                                       Sint32 height,
                                       Sint32 count);
 
-// battle_effect_ulysses.c
+// effects/ulysses.c
 void           btPaletteMirrorBgColors(void);
 void           btGraphicsLoadGreyRamp(void);
 
-// battle_effect_spider_web.c
+// effects/spider_web.c
 void           btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
 // battle_effect_positions.c
@@ -1135,7 +1135,7 @@ void           btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos);
 void           btEffectGetTargetsMidpoint(SCREEN_POINT *pos);
 void           btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos);
 
-// battle_effect_meteor_blow.c
+// effects/meteor_blow.c
 void           btMeshBuildGrid(void  *triangles,
                                Sint32 columns,
                                Sint32 rows,
@@ -1143,7 +1143,7 @@ void           btMeshBuildGrid(void  *triangles,
                                Sint32 cellHeight);
 void           btEffectArmMeteorBlowPaletteDMA(void);
 
-// battle_effect_casting_impact.c
+// effects/casting_impact.c
 void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind);
 // Steps the background colours one shade toward a resource's palette.
 void btEffectStepPaletteToResource(Sint32 resource);
@@ -1151,18 +1151,18 @@ void btEffectStepPaletteToResource(Sint32 resource);
 // battle_effect_canvas_wipe.c
 void btEffectWipeCanvas(Sint32 direction, Sint32 fill);
 
-// battle_effect_starfield_fall.c
+// effects/starfield_fall.c
 void btEffectPlaceFormationSprites(Sint32 formation, Sint32 x, Sint32 z);
 void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y);
 void btEffectArmPaletteHBlankDMA(void);
 
-// battle_effect_titan_blade.c
+// effects/titan_blade.c
 void btEffectRunFallingSword(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_thrash.c
+// effects/thrash.c
 void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *effect, Sint32 variant);
 
-// battle_effect_undead_sword.c
+// effects/undead_sword.c
 void btPictureMirrorIntoQuadrants(Uint8 *src,
                                   Uint8 *dest,
                                   Sint32 width,
@@ -1170,59 +1170,59 @@ void btPictureMirrorIntoQuadrants(Uint8 *src,
 void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_heavy_divide.c
+// effects/heavy_divide.c
 void btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_thunder_mine.c
+// effects/thunder_mine.c
 void btEffectRunBallLightning(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_whorl.c
+// effects/whorl.c
 void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *effect, Uint32 mode);
 
-// battle_effect_djinni_charge.c
+// effects/djinni_charge.c
 void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_rime.c
+// effects/rime.c
 void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_gasp.c
+// effects/gasp.c
 void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_raging_heat.c
+// effects/raging_heat.c
 void btEffectFillWhiteBand(void);
 
-// battle_effect_star_mine.c
+// effects/star_mine.c
 void btEffectBuildRepeatingTilemap(void);
 
-// battle_effect_rushing_strike.c
+// effects/rushing_strike.c
 void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_mirrored_wall.c
+// effects/mirrored_wall.c
 void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_vengeance.c
+// effects/vengeance.c
 void btEffectRunGeyser(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *effect);
 
-// battle_effect_legend.c
+// effects/legend.c
 void btEffectRunElementCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_cards.c
+// effects/cards.c
 void btEffectRunCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_breaths.c
+// effects/breaths.c
 void btCanvasBlitMirroredQuarters(void *src, Sint32 x, Sint32 y, Sint32 size);
 void btEffectRunBreaths(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_planet_diver.c
+// effects/planet_diver.c
 void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// battle_effect_liquifier.c
+// effects/liquifier.c
 void btEffectRunBallAttack(BATTLE_EFFECT_PARM *effect);
 
-// battle_effect_odyssey.c
+// effects/odyssey.c
 void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void));
 void btIrisRestoreBattle(void);
 void btEffectBuildSteepShadeRampWave(Uint8 *table,
@@ -1236,7 +1236,7 @@ void          btRenderTransformVertices(const void *corners,
                                         void       *vertices,
                                         Sint32      count);
 
-// battle_effect_target_motes.c
+// effects/target_motes.c
 
 // Glowing orbs spiral in on each target.
 //
@@ -2017,10 +2017,10 @@ extern const Uint16       IrisConeMesh[];
 // loaded during a battle. Most of the parts draw into it.
 extern Uint8              MapGridMetatileBuffer[];
 
-// battle_effect_thor.c
+// effects/thor.c
 extern const Sint16       ThorPoints[6][2]; // the three lines' end points
 
-// battle_effect_flurry.c, which calls it before its definition
+// effects/flurry.c, which calls it before its definition
 void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
 // btEffectRunFlurry's modes, by the abilities that play them: the rows of
@@ -2068,28 +2068,28 @@ typedef enum FLURRY_EXTRA_KIND
     FLURRY_EXTRA_RIPPLE  // BG2 swings on a sine wave and smoke rises
 } FLURRY_EXTRA_KIND;
 
-// battle_effect_gaia.c
+// effects/gaia.c
 
 // The scale each of Gaia's rocks starts from before it grows.
 extern const SCALE     GaiaUnitScale;
 
-// battle_effect_ulysses.c
+// effects/ulysses.c
 
 // A scale of one in 16.16 on both axes.
 extern const SPR_SCALE UlyssesParticleScale;
 
-// battle_effect_neptune.c
+// effects/neptune.c
 extern const SCALE     NeptuneUnitScale; // the serpent's scale
 
-// battle_effect_thunder_mine.c
+// effects/thunder_mine.c
 extern const Sint8     VoidBeamCorners[][2]; // the hexagon's corners (z, y)
 
-// battle_effect_flora.c
+// effects/flora.c
 
 // Flora's scale, one to one.
 extern const SCALE     FloraUnitScale;
 
-// battle_effect_daedalus.c
+// effects/daedalus.c
 
 // The scales of the forest canopy Daedalus flies over, of his machine's pieces
 // and of his missiles.
@@ -2097,20 +2097,20 @@ extern const SCALE     DaedalusCanopyScale;
 extern const SCALE     DaedalusMachineScale;
 extern const SCALE     DaedalusMissileScale;
 
-// battle_effect_vengeance.c: Coatlicue's figure's scale.
+// effects/vengeance.c: Coatlicue's figure's scale.
 extern const SCALE     CoatlicueUnitScale;
 
-// battle_effect_catastrophe.c: Catastrophe's figure's scale.
+// effects/catastrophe.c: Catastrophe's figure's scale.
 extern const SCALE     CatastropheUnitScale;
 
-// battle_effect_haures.c
+// effects/haures.c
 
 // Haures's scales as he charges, as he circles and as he opens.
 extern const SCALE     HauresChargeScale;
 extern const SCALE     HauresOrbitScale;
 extern const SCALE     HauresOpeningScale;
 
-// battle_effect_moloch.c
+// effects/moloch.c
 
 // Moloch's motes' sizes, by a mote's number's low three bits.
 extern const Uint8     MolochMoteSizes[];

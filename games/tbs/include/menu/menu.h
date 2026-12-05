@@ -83,7 +83,7 @@ extern Uint8        ItemMenuEquipmentKeyString[];
 // of the window background (TEXT_CANVAS_BACKGROUND_WORD) in turn every four
 // ticks.
 extern const Uint8  MenuChangeArrowTile[];
-// The colon the debug menus' scene and flag rows draw (window/screens_debug.c):
+// The colon the debug menus' scene and flag rows draw (window/screens/debug.c):
 // `:`.
 extern const Uint8  MenuColonString[];
 // The selection screen's left arrow, 8 by 16 at 256 colours

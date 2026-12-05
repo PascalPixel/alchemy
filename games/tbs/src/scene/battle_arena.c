@@ -1081,7 +1081,7 @@ static Sint32 scBattleArenaEnterBattle(void)
         // Publish EXEC only after the battle and return destinations are ready.
         // It fills the payload's first four halfwords, where the link battle's
         // command entry looks for it in the opponent's
-        // (screens_battle_party_commands.c).
+        // (screens/battle_party_commands.c).
         SET_BATTLE_TYPE(BATTLE_TYPE_LINK);
         // Zone 1's slot 1 stands in for a formation: btRun replaces its enemies
         // with the opponent's party, left in ActorSpriteSlots.

@@ -403,7 +403,7 @@ enum
     WINDOW_TILE_BATTLE_BORDER_BOTTOM_RIGHT = WINDOW_TILE(130),
     WINDOW_TILE_COMMAND_PANEL =
         WINDOW_TILE(127), // In battle, the tile the command row fills its empty
-                          // panels with (screens_battle_command_row.c), and
+                          // panels with (screens/battle_command_row.c), and
                           // mnWindowEraseBorderRect below row 16.
     // The HP and PP labels before a number (mnTextDrawPrefixedNumberAtOffset)
     // or a Psynergy's cost: each label's first tile, and the second tile the HP

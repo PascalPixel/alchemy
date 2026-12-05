@@ -290,7 +290,7 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
     }
 
     // LEFTOVER(template): size holds 2, as btEffectRunAstralBlast
-    // * (battle_effect_stars.c) sizes the same edge motes by tick; as 2 at the
+    // * (effects/stars.c) sizes the same edge motes by tick; as 2 at the
     // * draw.
     size    = 2;
     corners = PARTICLES;

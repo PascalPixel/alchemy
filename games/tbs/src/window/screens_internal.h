@@ -295,7 +295,7 @@ STATIC_ASSERT(offsetof(FILE_LIST_STATE, figureY) == 572);
 
 // One icon of the command row (BATTLE_COMMAND_ROW_STATE): its sprite, where it
 // stands and the command it stands for. screens_menu_titles.c loads it,
-// screens_battle_command_row.c runs the row.
+// screens/battle_command_row.c runs the row.
 typedef struct BATTLE_COMMAND_ROW_ICON
 {
     MENU_SPR sprite;           // The icon as a 32x32 sprite, drawn only while

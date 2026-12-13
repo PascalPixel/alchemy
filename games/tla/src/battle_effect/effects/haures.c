@@ -1179,12 +1179,11 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             velocity.x = -toFIXED(12);
             velocity.y = toFIXED(6);
             {
-                Sint32 *variant = &EXTRA_PARTICLES->variant;
+                Uint8 *variant = PARTICLE_VARIANTS(EXTRA_PARTICLES);
 
-                for (i = 0; i != HAURES_SPARK_COUNT;
-                     i++, variant += sizeof(PARTICLE) / sizeof(Sint32))
+                for (i = 0; i != HAURES_SPARK_COUNT; i++)
                 {
-                    *variant = -1;
+                    WRITE_NEXT_PARTICLE_VARIANT(variant, -1);
                 }
             }
         }

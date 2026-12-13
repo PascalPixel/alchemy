@@ -53,6 +53,25 @@ void mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile)
 // How much of a refusal is copied: more in German, Spanish, French and Italian.
 #define REFUSAL_TEXT_LENGTH WHEN(LONG_BATTLE_ITEM_REFUSAL, 52, 32)
 
+static inline void
+DrawPageNumber(WINDOW *window, Sint32 count, Sint32 iconTile, Sint32 page)
+{
+    mnWindowSetTilemapEntry(
+        window,
+        iconTile,
+        window->width - (count + BATTLE_LIST_ROWS - 1) / BATTLE_LIST_ROWS + page
+            - 2,
+        -1,
+        0);
+}
+
+// Inventory entries include the broken flag and other item data.
+static inline Uint16
+SelectedEntry(const Uint16 *entries, Sint32 firstEntry, Sint32 row)
+{
+    return entries[firstEntry + row];
+}
+
 // The battle item list for unit `member`: `count` inventory entries (ended by
 // 0), five to a page, each with its icon and name: plain when usable,
 // TEXT_COLOR_YELLOW when mnItemCheckBattleUse refuses it, TEXT_COLOR_RED when
@@ -118,10 +137,6 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     // One icon slot a visible row; paging reloads these same slots.
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
-        // FAKEMATCH(dead): iconCount is 0 here, so the branch leaves no
-        // instruction; keeps &sprites[0] in its earlier spill slot.
-        if (iconCount < 0)
-            iconSprite = &sprites[0];
         iconSlots[i] = slVRAMCacheAllocateEntry(128);
         sprites[i].oam.f.tile =
             slVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
@@ -152,8 +167,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             mnTextFillCanvasBackground();
             if (count != 0)
             {
-                if (mnItemCheckBattleUse(member,
-                                         entries[firstEntry + selectedRow])
+                if (mnItemCheckBattleUse(
+                        member, SelectedEntry(entries, firstEntry, selectedRow))
                     == ITEM_BATTLE_USE_NOT_IN_BATTLE)
                     BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleItemUnavailable,
                                              msgText,
@@ -210,14 +225,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                     iconTile = i + PAGE_NUMBER_TILE;
                     if (i == firstEntry / BATTLE_LIST_ROWS)
                         iconTile = i + PAGE_NUMBER_LIT_TILE;
-                    mnWindowSetTilemapEntry(window,
-                                            iconTile,
-                                            window->width
-                                                - (count + BATTLE_LIST_ROWS - 1)
-                                                      / BATTLE_LIST_ROWS
-                                                + i - 2,
-                                            -1,
-                                            0);
+                    DrawPageNumber(window, count, iconTile, i);
                 }
             }
             mnWindowHighlightRect(window->x + 1,
@@ -242,14 +250,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                     if (i == firstEntry / BATTLE_LIST_ROWS)
                         iconTile = i + PAGE_NUMBER_LIT_TILE;
                 }
-                mnWindowSetTilemapEntry(window,
-                                        iconTile,
-                                        window->width
-                                            - (count + BATTLE_LIST_ROWS - 1)
-                                                  / BATTLE_LIST_ROWS
-                                            + i - 2,
-                                        -1,
-                                        0);
+                DrawPageNumber(window, count, iconTile, i);
             }
             mnWindowSetTilemapEntry(
                 window,
@@ -287,8 +288,9 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                 unusableReason = ITEM_BATTLE_USE_OK;
                 if ((entries[result] & INVENTORY_BROKEN) == 0)
                 {
-                    unusableReason =
-                        mnItemCheckBattleUse(member, entries[result]);
+                    unusableReason = mnItemCheckBattleUse(
+                        member,
+                        SelectedEntry(entries, firstEntry, selectedRow));
                     if (unusableReason == ITEM_BATTLE_USE_OK)
                         break;
                 }

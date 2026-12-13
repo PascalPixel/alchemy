@@ -237,18 +237,19 @@ Uint8  DjinnBeamsHeadHeights[]      = EARTH_WALL_PICTURE_HEIGHTS;
 
 // effects/lobbed_shells.c: Shell explosion rows and shards.
 
-// Each lobbed shell style (LOBBED_SHELLS_MODE, effects/lobbed_shells.c):
-// the LOBBED_SHELLS_STYLE_ columns.
-Sint8  LobbedShellsStyles[][2]      = {
-    // shatter, unused
-    {0, 0}, // LOBBED_SHELLS_BONE_CHILLER
-    {0, 0}, // LOBBED_SHELLS_STICKY_GOO
-    {0, 0}, // LOBBED_SHELLS_STICKY_POISON
-    {1, 0}, // LOBBED_SHELLS_ROTTEN_BLOOD
-    {1, 0}, // LOBBED_SHELLS_MAD_SPATTER
-    {0, 0}, // LOBBED_SHELLS_DECOMPOSE
-    {0, 0}, // LOBBED_SHELLS_POISON_INK
+// Each mode's shatter flag is followed by an unused zero byte.
+#define LOBBED_SHELLS_STYLE(shatter) (shatter), 0
+Sint8 LobbedShellsStyles[] = {
+    LOBBED_SHELLS_STYLE(0), // LOBBED_SHELLS_BONE_CHILLER
+    LOBBED_SHELLS_STYLE(0), // LOBBED_SHELLS_STICKY_GOO
+    LOBBED_SHELLS_STYLE(0), // LOBBED_SHELLS_STICKY_POISON
+    LOBBED_SHELLS_STYLE(1), // LOBBED_SHELLS_ROTTEN_BLOOD
+    LOBBED_SHELLS_STYLE(1), // LOBBED_SHELLS_MAD_SPATTER
+    LOBBED_SHELLS_STYLE(0), // LOBBED_SHELLS_DECOMPOSE
+    LOBBED_SHELLS_STYLE(0), // LOBBED_SHELLS_POISON_INK
 };
+#undef LOBBED_SHELLS_STYLE
+
 // Lobbed shells: nine tumbling images in two sets, the second (pictures 9 to
 // 17) smaller.
 Uint8 LobbedShellsShardWidths[] = {

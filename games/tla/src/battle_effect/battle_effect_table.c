@@ -2813,44 +2813,66 @@ const Uint16 CatastropheCanvasFlashTicks[] = {246,
                                               292};
 
 // Each step's x, in pixels, a row of twelve for each strike.
-const Uint8  CatastropheStrikeX[]          = {
-    71, 71, 71, 70, 70, 70, 70, 70, 70, 69, 69, 0,  67, 67, 67, 70, 67, 68,
-    70, 69, 70, 69, 67, 0,  69, 69, 69, 68, 67, 68, 70, 69, 69, 69, 0,  0};
+const Uint8  CatastropheStrikeX[CATASTROPHE_STRIKES][CATASTROPHE_STRIKE_STEPS] =
+    {
+        {71, 71, 71, 70, 70, 70, 70, 70, 70, 69, 69, 0},
+        {67, 67, 67, 70, 67, 68, 70, 69, 70, 69, 67, 0},
+        {69, 69, 69, 68, 67, 68, 70, 69, 69, 69, 0,  0},
+};
 
 // Each step's y, in pixels, a row of twelve for each strike.
-const Uint8 CatastropheStrikeY[] = {92,  92,  92,  120, 120, 120, 154, 154, 154,
-                                    220, 200, 0,   100, 100, 100, 120, 120, 154,
-                                    154, 154, 154, 220, 240, 0,   120, 100, 100,
-                                    140, 120, 154, 154, 154, 184, 220, 0,   0};
+const Uint8 CatastropheStrikeY[CATASTROPHE_STRIKES][CATASTROPHE_STRIKE_STEPS] =
+    {
+        {92,  92,  92,  120, 120, 120, 154, 154, 154, 220, 200, 0},
+        {100, 100, 100, 120, 120, 154, 154, 154, 154, 220, 240, 0},
+        {120, 100, 100, 140, 120, 154, 154, 154, 184, 220, 0,   0},
+};
 
 // The strike ticks, a row of steps for each of the three strikes; 65535 ends a
 // row, a tick that never comes.
-const Uint16 CatastropheStrikeTicks[] = {
-    492, 506, 526, 528, 542, 562, 572, 578, 598, 600, 608, 65535, 0,
-    504, 518, 526, 546, 548, 554, 562, 564, 570, 590, 594, 596,   65535,
-    510, 524, 544, 546, 548, 558, 560, 580, 582, 596, 616, 65535, 0};
+const Uint16
+    CatastropheStrikeTicks[CATASTROPHE_STRIKES][CATASTROPHE_STRIKE_STEPS + 1] =
+        {
+            {492, 506, 526, 528, 542, 562, 572, 578, 598, 600, 608, 65535, 0    },
+            {504, 518, 526, 546, 548, 554, 562, 564, 570, 590, 594, 596,   65535},
+            {510, 524, 544, 546, 548, 558, 560, 580, 582, 596, 616, 65535, 0    },
+};
 
 // How fast each step's bolt falls, in quarters of a pixel a tick.
-const Uint8 CatastropheStrikeSpeedsY[] = {
-    6,  4,  0, 8,  8, 0, 10, 20, 0, 20, 0, 0,  6, 4, 0,  8,  8, 0,
-    10, 20, 8, 20, 0, 0, 6,  4,  0, 8,  8, 20, 0, 0, 20, 20, 0, 0};
+const Uint8 CatastropheStrikeSpeedsY[CATASTROPHE_STRIKES]
+                                    [CATASTROPHE_STRIKE_STEPS] = {
+                                        {6, 4, 0, 8, 8, 0,  10, 20, 0,  20, 0, 0},
+                                        {6, 4, 0, 8, 8, 0,  10, 20, 8,  20, 0, 0},
+                                        {6, 4, 0, 8, 8, 20, 0,  0,  20, 20, 0, 0},
+};
 
 // Each step's roll, in 256ths of a turn (the code shifts it into 65,536ths); 0
 // leaves the bolt where the step before put it.
-const Sint16 CatastropheStrikeRolls[] = {
-    144, 0,  0, 128, 0,   0, 180, 0, 0, 150, 0, 0,   112, 0, 0,   0, 112, 48,
-    0,   86, 0, 0,   112, 0, 96,  0, 0, 96,  0, 112, 128, 0, 104, 0, 0,   0};
+const CATASTROPHE_STRIKE_TABLE CatastropheStrikeRolls = {
+    .step = {
+             {144, 0, 0, 128, 0, 0, 180, 0, 0, 150, 0, 0},
+             {112, 0, 0, 0, 112, 48, 0, 86, 0, 0, 112, 0},
+             {96, 0, 0, 96, 0, 112, 128, 0, 104, 0, 0, 0},
+             }
+};
 
 // How fast each step's bolt turns, in 32,768ths of a turn a tick.
-const Sint16 CatastropheStrikeTurns[] = {
-    256,  64,   0,    712, 500, 0,   0,   0, 0,    356,  0, 0,
-    -356, -124, -256, 712, -64, 256, 0,   0, -228, 356,  0, 0,
-    406,  64,   -256, 0,   -64, 0,   128, 0, 328,  -356, 0, 0};
+const CATASTROPHE_STRIKE_TABLE CatastropheStrikeTurns = {
+    .step = {
+             {256, 64, 0, 712, 500, 0, 0, 0, 0, 356, 0, 0},
+             {-356, -124, -256, 712, -64, 256, 0, 0, -228, 356, 0, 0},
+             {406, 64, -256, 0, -64, 0, 128, 0, 328, -356, 0, 0},
+             }
+};
 
 // Which of the three jagged streak pictures each step draws; -1 draws none.
-const Sint16 CatastropheStrikePictures[] = {
-    0,  1, -1, 0,  1, -1, 0, 1, -1, 0, -1, 0, 2, 1,  0, -1, 2,  2,
-    -1, 0, 1,  -1, 2, -1, 0, 1, -1, 0, -1, 0, 1, -1, 0, 1,  -1, 0};
+const CATASTROPHE_STRIKE_TABLE CatastropheStrikePictures = {
+    .step = {
+             {0, 1, -1, 0, 1, -1, 0, 1, -1, 0, -1, 0},
+             {2, 1, 0, -1, 2, 2, -1, 0, 1, -1, 2, -1},
+             {0, 1, -1, 0, -1, 0, 1, -1, 0, 1, -1, 0},
+             }
+};
 
 // The flips a glint may be drawn with, one picked at random.
 const Uint8  CatastropheGlintFlips[]    = {0, 4, 8, 12};

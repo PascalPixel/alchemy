@@ -373,17 +373,17 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         {
             SPR *figure = btObjectGetStub(member)->actor->sprite;
 
-            MENU_SPR_INIT(figureSprite,
-                          OBJ_SIZE_64X64 | OBJ_256_COLORS
-                              | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+            MENU_SPR_INIT_MODE(figureSprite,
+                               OBJ_SIZE_64X64 | OBJ_256_COLORS,
+                               OBJ_MODE_SEMI_TRANSPARENT);
             figureSprite.oam.f.tile = figure->image.tile;
             figureSprite.oam.f.x    = 172;
             figureSprite.oam.f.y    = 56;
             slOAMAddSpriteAtDepth(&figureSprite, OAM_DEPTH_WINDOW);
         }
 
-        MENU_SPR_INIT(cursorSprite,
-                      OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+        MENU_SPR_INIT_MODE(
+            cursorSprite, OBJ_SIZE_16X16, OBJ_MODE_SEMI_TRANSPARENT);
         cursorSprite.oam.f.tile =
             slVRAMCacheReload(cursorSlot, (Sint32)PointingHandTiles);
         cursorSprite.oam.f.x =
@@ -898,9 +898,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                  i < OWNER_STATUS_ICON_PLACES;
                  i++)
             {
-                MENU_SPR_INIT(*statusSprite,
-                              OBJ_SIZE_16X16
-                                  | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                MENU_SPR_INIT_MODE(
+                    *statusSprite, OBJ_SIZE_16X16, OBJ_MODE_SEMI_TRANSPARENT);
                 statusSprite->oam.f.tile = entry[*statusSlot++].offset >> 5;
                 statusSprite->oam.f.x    = iconX;
                 statusSprite->oam.f.y    = (Uint8)(statusWindow->y * 8 + 8);

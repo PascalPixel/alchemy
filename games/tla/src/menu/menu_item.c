@@ -2,6 +2,7 @@
 // its command loop, Use, the first screen's setup and the item icons.
 
 #include "menu_internal.h"
+#include "window/menu_selection.h"
 #include "field/field_engine.h"
 #include "shop/shop.h"
 
@@ -254,9 +255,8 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
                     // DEAD: selection and command cleared though the menu ends
                     // before reading either; the ROM keeps the 0 and its store
                     // to selection.
-                    selection = command = 0;
-                    menuResult          = -1;
-                    done                = 1;
+                    selection = 0;
+                    MENU_CANCEL_SELECTION(command, menuResult, done);
                 }
                 mnWindowSpriteRedrawSavedRectStub((WINDOW *)menu->infoWindow);
                 mnItemMenuHideAllIcons();

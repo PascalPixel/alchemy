@@ -30,6 +30,15 @@ static __inline__ void slDMAWait(DMA_REGISTERS volatile *channel)
 // SceneLocalState: slBupLoadExtraSummary reads part BUP_PART_EXTRA's there.
 #define BUP_BROKEN_SEAL_SECOND_PLAY_TIME_OFFSET (BUP_HEADER_BYTES + 256)
 
+// Copies the buffered sector header and returns the copy once DMA finishes.
+static inline BUP_SECTOR_HEADER *
+slBupCopySectorHeader(BUP_SECTOR_HEADER *dest, const BUP_WORKSPACE *state)
+{
+    BUP_START_DMA(state->slot, dest, DMA_COPY_WORDS(BUP_HEADER_BYTES / 4));
+    WAIT_DMA();
+    return dest;
+}
+
 // Allocates the save workspace (heap slot HEAP_SLOT_BUP), installs the
 // BUP_FLASH_TIMER handler of the SDK's flash library, identifies the flash chip
 // (BUP_FLASH_IDENTIFY_ATTEMPTS tries, a tick apart) and reads each part's
@@ -68,11 +77,7 @@ Bool slBupInitState(void)
         state->partId[index]   = BUP_PART_NONE;
         state->count[index]    = 0;
         status                 = slBupReadSector(index);
-        BUP_START_DMA(
-            state->slot, &header, DMA_COPY_WORDS(BUP_HEADER_BYTES / 4));
-        WAIT_DMA();
-        // FAKEMATCH(temporary): slot holds &header; as header. at its uses.
-        slot = &header;
+        slot                   = slBupCopySectorHeader(&header, state);
 
         if (slBupCompareBytes(
                 slot->signature, (Uint8 *)"CAMELOT", sizeof(slot->signature))
@@ -186,8 +191,7 @@ Sint32 slBupReadSector(Sint32 index)
     ReadFlash(index, 0, state->slot, BUP_SECTOR_SIZE);
     ReadFlash(index + 1, 0, state->slot + BUP_SECTOR_SIZE, BUP_SECTOR_SIZE);
     ReadFlash(index + 2, 0, state->slot + 2 * BUP_SECTOR_SIZE, BUP_SECTOR_SIZE);
-    BUP_START_DMA(state->slot, &header, DMA_COPY_WORDS(BUP_HEADER_BYTES / 4));
-    WAIT_DMA();
+    slBupCopySectorHeader(&header, state);
     return (Uint16)slBupChecksumSector() - header.checksum;
 }
 

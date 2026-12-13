@@ -68,8 +68,7 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
     Sint32               i;
     Sint32               j;
 
-    heap   = RamHeapSlots;
-    state  = (BATTLE_EFFECT_STATE *)heap->battleEffect;
+    state  = btEffectGetState(&heap);
     canvas = heap->battleCanvas;
     sheet  = heap->battleSheet;
     btEffectStartCanvasLayer(0);
@@ -403,8 +402,7 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
     Sint32               start;
     Sint32               angle;
 
-    heap   = RamHeapSlots;
-    state  = (BATTLE_EFFECT_STATE *)heap->battleEffect;
+    state  = btEffectGetState(&heap);
     canvas = heap->battleCanvas;
     sheet  = heap->battleSheet;
     btEffectStartCanvasLayer(0);

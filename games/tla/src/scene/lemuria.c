@@ -21,6 +21,7 @@
 #include "field/field_engine_script.h"
 #include "field/actor_script.h"
 #include "scene/scene.h"
+#include "scene/water_ripple.h"
 #include "text/msg_ids.h"
 #include "field/field_engine.h"
 
@@ -831,32 +832,24 @@ void scLemuriaStartRippleDMA(void)
                (volatile Uint32 *)dma);
 }
 
-// The ripple's sway: a sine shifted down to at most 2 pixels either way.
-enum
-{
-    RIPPLE_SWAY_SHIFT = 15
-};
-
 // An event: fills the back buffer of line scrolls with the water's ripple, a
 // sine of the line and the tick, and swaps the buffers.
 void scLemuriaFillRippleLines(void)
 {
-    MAP_LAYER *layer = fdMapGridGetLayer(1);
-    Sint16    *lines = LemuriaRippleLines[LemuriaRippleBuffer ^ 1];
-    // FAKEMATCH(temporary): count, a pointer standing in for the line counter's
-    // own address, the second word of a pair whose first takes each sine; as a
-    // plain Sint32 line counter.
-    FIXED      v[2];
-    Sint32    *count = &v[1];
-    FIXED      sine;
+    MAP_LAYER   *layer = fdMapGridGetLayer(1);
+    Sint16      *lines = LemuriaRippleLines[LemuriaRippleBuffer ^ 1];
+    WATER_RIPPLE wave;
+    Sint32      *line = &wave.line;
+    Sint32       scroll;
 
-    for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
+    *line = 0;
+    do
     {
-        sine = slSin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
-        v[0] = sine;
-        *lines++ =
-            FIXEDtoINT(layer->x) + (sine >> RIPPLE_SWAY_SHIFT) + *count % 3 - 1;
-    }
+        wave.sine =
+            slSin((*line + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        scroll =
+            FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(wave.sine) + *line % 3 - 1;
+    } while (scWriteRippleLine(&lines, line, scroll) != DISPLAY_HEIGHT);
     LemuriaRippleBuffer ^= 1;
 }
 

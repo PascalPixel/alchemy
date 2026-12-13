@@ -5,6 +5,7 @@
 // actor's tick.
 
 #include "field_internal.h"
+#include "engine/wander.h"
 #include "sounds.h"
 
 // The actor script commands' limits, angles and distances.
@@ -1004,18 +1005,8 @@ Bool fdActorWander(ACTOR *actor)
                                    &probePos);
             if (fdMapGridCheckCollision(actor, &probePos) != 0)
                 continue;
-            // FAKEMATCH(dead): the offsets in both arms of a test of actor; as
-            // * the two lines alone.
-            if (actor != 0)
-            {
-                dx = candidatePos.x / toFIXED(1) - actor->homeX;
-                dz = candidatePos.z / toFIXED(1) - actor->homeZ;
-            }
-            else
-            {
-                dx = candidatePos.x / toFIXED(1) - actor->homeX;
-                dz = candidatePos.z / toFIXED(1) - actor->homeZ;
-            }
+            WANDER_HOME_OFFSET(dx, candidatePos.x, actor->homeX);
+            WANDER_HOME_OFFSET(dz, candidatePos.z, actor->homeZ);
             if (dx * dx + dz * dz > homeRadiusSquared)
                 continue;
         }

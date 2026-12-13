@@ -614,25 +614,26 @@ void gmMainRoutineStateInitDefaults(void)
     Sint32          i;
     Sint32          j;
 
-    // Clear the state up to the characters, the scene state with its snapshots,
-    // and the flags.
 #if !NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
-    // FAKEMATCH(dead): empty test comparing GameFlagBytes and CharacterUnits to
-    // take two
-    // * constant-pool labels before the fills; as no test, 10 of 320
-    //   instructions differ in tla-ja.
-    if ((void *)GameFlagBytes == (void *)CharacterUnits)
-    {
-    }
+    Uint8 *const flags      = GameFlagBytes;
+    UNIT *const  characters = CharacterUnits;
 #endif
+
+    // Clear the main and scene state before resetting flags and characters.
     DMA_FILL32_CELL(
         zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
     gmWaitDMA(DMA3);
-    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
-    // A new game holds no saved actors.
-    SceneLocalState[SCENE_STATE_SNAPSHOT_SLOTS] = ACTOR_SNAPSHOT_EMPTY;
-    DMA_FILL32_CELL(zero, 0, CharacterUnits, (PIERS + 1) * sizeof(UNIT));
+    {
+#if NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
+        Uint8 *const flags      = GameFlagBytes;
+        UNIT *const  characters = CharacterUnits;
+#endif
+        DMA_FILL32_CELL(zero, 0, flags, GAME_FLAG_COUNT / 8);
+        // A new game holds no saved actors.
+        SceneLocalState[SCENE_STATE_SNAPSHOT_SLOTS] = ACTOR_SNAPSHOT_EMPTY;
+        DMA_FILL32_CELL(zero, 0, characters, sizeof(CharacterUnits));
+    }
     gmPartyInitCharacters();
     MainRoutineStateWork.aKeys              = KEY_A;
     MainRoutineStateWork.bKeys              = KEY_B;

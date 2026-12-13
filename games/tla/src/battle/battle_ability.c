@@ -2,6 +2,7 @@
 // changes, Djinn and special effects.
 
 #include "battle_internal.h"
+#include "battle/recovery.h"
 
 // Zephyr's Agility stage, beyond the usual highest: twice the Agility.
 #define AGILITY_STAGE_DOUBLED 8
@@ -215,7 +216,6 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     Sint32              guard;
     Sint16              enemyList[8];
     Sint32              enemyIndex;
-    Sint32              restored;
     Sint32              unitSize;
 
     // 1. The target as it was, its distance and the element.
@@ -1205,9 +1205,6 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 {
                     limit  = (Uint16)target->hpMax;
                     heal  += (Sint16)limit / 2;
-                    // FAKEMATCH(dead): updates of limit that cancel out.
-                    limit++;
-                    limit--;
                 }
                 else
                 {
@@ -1224,20 +1221,14 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     else
                         heal += maximum * 30 / 100;
                 }
-                if (heal > (Sint16)limit)
-                    heal = (Sint16)limit;
-                restored = heal - (Sint16)before;
-                if (restored == 0 && kind != ABILITY_FORMULA_HEAL_HP)
-                    break;
-                if (heal == (Sint16)limit)
-                    PUSH_MESSAGE(MsgHpFull);
-                else
-                {
-                    btPlaybackPush(PLAYBACK_NUMBER, restored);
-                    PUSH_MESSAGE(MsgHpRecover);
-                }
-                target->hp = heal;
-                gmUnitRecalculateGaugesStub(targetId);
+                APPLY_STAT_RECOVERY(targetId,
+                                    target->hp,
+                                    before,
+                                    limit,
+                                    heal,
+                                    kind == ABILITY_FORMULA_HEAL_HP,
+                                    MsgHpFull,
+                                    MsgHpRecover);
                 break;
             }
 
@@ -1295,20 +1286,14 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
 #endif
                     heal += maximum * 7 / 100;
                 }
-                if (heal > (Sint16)limit)
-                    heal = (Sint16)limit;
-                restored = heal - (Sint16)before;
-                if (restored == 0 && kind != ABILITY_FORMULA_HEAL_PP)
-                    break;
-                if (heal == (Sint16)limit)
-                    PUSH_MESSAGE(MsgPpFull);
-                else
-                {
-                    btPlaybackPush(PLAYBACK_NUMBER, restored);
-                    PUSH_MESSAGE(MsgPpRecover);
-                }
-                target->pp = heal;
-                gmUnitRecalculateGaugesStub(targetId);
+                APPLY_STAT_RECOVERY(targetId,
+                                    target->pp,
+                                    before,
+                                    limit,
+                                    heal,
+                                    kind == ABILITY_FORMULA_HEAL_PP,
+                                    MsgPpFull,
+                                    MsgPpRecover);
                 break;
             }
 

@@ -114,6 +114,19 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
+// Set up the battle view and take the actor's position as the orbit centre.
+static inline FIXED *
+SkullOrbitPoint(const ACTOR *actor, FIXED *point, BATTLE_CAMERA *camera)
+{
+    FIXED *vector = camera->eye;
+
+    slInitMatrix();
+    slLookAtLoad(vector, camera->focus);
+    vector = point;
+    SET_VECTOR(vector, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    return vector;
+}
+
 // Orbiting skulls: three skulls circle each target in turn.
 UNUSED void btEffectRunOrbitingSkulls(void)
 {
@@ -150,11 +163,7 @@ UNUSED void btEffectRunOrbitingSkulls(void)
         xOffset = 0;
     else
         xOffset = -NARROW_CANVAS_PARTY_X;
-    // FAKEMATCH(dead): the scroll's store in a once-only block.
-    do
-    {
-        REG_BG2X = xOffset << 8;
-    } while (0);
+    EFFECT_SET_CANVAS_X(xOffset);
     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
     {
         PARTICLE *skull  = &state->particles[i];
@@ -177,21 +186,10 @@ UNUSED void btEffectRunOrbitingSkulls(void)
             screen.x    += xOffset;
             if (memberFrame < 64)
             {
-                // Default: NULL until it is pointed at the point below.
-                // FAKEMATCH(temporary): record, a pointer standing in for
-                // * &point.
-                Sint32 *record = NULL;
-
-                EFFECT_VIEW_FROM_CAMERA(camera);
-                record = point;
-                SET_VECTOR(
-                    record, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                btProjectionPoint(record, &center);
-                center.x += xOffset;
-                // FAKEMATCH(dead): an empty once-only loop.
-                do
-                {
-                } while (0);
+                // DEAD: the ROM projects the actor's centre, but the skulls
+                // circle the scaled unit position in screen instead.
+                EFFECT_PROJECT_TO_CANVAS(
+                    SkullOrbitPoint(actor, point, camera), center, 0, xOffset);
                 for (i = 0; i != 3; i++)
                 {
                     // A skull's velocityX is its angle round the target.

@@ -1,6 +1,8 @@
 // Choosing a battle target.
 
 #include "../screens_internal.h"
+#include "window/target_track.h"
+#include "window/target_conditions.h"
 
 // Widths in tiles that fit each language's text: the "Set Djinni" window
 // (MsgSetDjinni) and the list of conditions an action cures; and the Mystery
@@ -95,12 +97,6 @@
 #define TARGET_VIEW_OFFSET_ENEMIES 16
 #define TARGET_VIEW_OFFSET_PARTY   (-2)
 
-// TARGET_TRACK.flags: easing halfway to its unit each tick, in the current
-// spread, and one tick of staying put (bits 7 to 2 count those ticks).
-#define CURSOR_EASING              (1 << 0)
-#define CURSOR_IN_SPREAD           (1 << 1)
-#define CURSOR_HOLD_TICK           (1 << 2)
-
 // What the selection redraws: the spread's targets and their markers, and at
 // the start every part.
 #define TARGET_REDRAW_SPREAD       1
@@ -115,6 +111,75 @@
             bob += toFIXED(1) / 2 - 1;                                         \
         (y) += bob >> 15;                                                      \
     }
+
+static inline void DrawHpLabel(WINDOW *window, const Uint8 *label)
+{
+    mnTextDrawStringAtOffset(label, window, 0, 0);
+}
+
+static inline void DrawNoEffect(WINDOW *window)
+{
+    mnTextSetColor(TEXT_COLOR_RED);
+    mnTextDrawMessageAsTiles((Sint32)MsgEffectNone, window, 0, 0);
+    mnTextSetColor(TEXT_COLOR_WHITE);
+}
+
+// Move the main cursor toward the selected unit and return whether the
+// other markers in the spread should be shown.
+static inline Sint32 UpdateMainCursor(SELECTION_SPR           *sprite,
+                                      TARGET_TRACK            *track,
+                                      Sint32                   cursorSlot,
+                                      TARGET_POINT            *pos,
+                                      const TARGET_CANDIDATES *candidates,
+                                      Sint32                   targetIndex)
+{
+    Sint32 cursorX;
+    Sint32 cursorY;
+    Sint32 y;
+    Sint32 showMarkers = 0;
+
+    btMotionProjectCursorPointStub(candidates->ids[targetIndex], pos);
+    ((Uint32 *)sprite)[1] = OBJ_SIZE_16X16 | OBJ_256_COLORS;
+    IO_WRITE32(0, &((Uint32 *)sprite)[2]);
+    // The cursor: 32 ticks (256 bytes each), a tick every four ticks,
+    // bobbing 2 pixels each way every 16 ticks.
+    sprite->tile = slVRAMCacheReload(
+        cursorSlot, ((TickCount >> 2) & 31) * 256 + MenuAnimatedCursorTiles);
+    TARGET_BOB(pos->y);
+    y = pos->y;
+    // Ease halfway each tick; the other markers show once the cursor is
+    // within 7 pixels horizontally of its target.
+    if (track->flags & CURSOR_EASING)
+    {
+        cursorX = (pos->x + track->x) / 2;
+        cursorY = (y + track->y) / 2;
+        if ((pos->x - cursorX < 0 ? -(pos->x - cursorX) : pos->x - cursorX)
+            <= 7)
+            showMarkers = 1;
+        pos->x   = cursorX;
+        track->x = cursorX;
+        pos->y   = cursorY;
+        track->y = cursorY;
+    }
+    else if (track->flags < CURSOR_HOLD_TICK)
+    {
+        track->x     = pos->x;
+        pos->y       = y;
+        track->y     = y;
+        track->flags = CURSOR_EASING;
+    }
+    else
+    {
+        pos->x        = track->x;
+        pos->y        = track->y;
+        track->flags -= CURSOR_HOLD_TICK;
+        if (track->flags < CURSOR_HOLD_TICK)
+            track->flags = CURSOR_EASING;
+    }
+    sprite->x = pos->x - 8;
+    sprite->y = pos->y - 16;
+    return showMarkers;
+}
 
 // Lets the player choose the target of an action of unit `selection`, with a
 // cursor over the aimed unit and smaller markers on the others its range
@@ -134,46 +199,39 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                   Uint32 spread,
                                   Uint32 kind)
 {
-    Uint16           candidateIds[8];
-    SELECTION_SPR    cursorSprites[6];
-    TARGET_TRACK     cursorTracks[6];
-    TARGET_POINT     actorPos;
-    Uint16           spreadActorIds[UNIT_MAX];
-    Uint8            spreadTrackIndices[8];
-    TARGET_POINT     selectedPos;
-    Uint16           targetName[UNIT_NAME_SIZE];
-    TARGET_POINT     namePos;
-    TARGET_POINT     markerPos;
-    AFFINE_TRANSFORM effect;
-    UNIT            *unit;
-    BATTLE_STATE    *battle;
-    WINDOW          *window;
-    WINDOW          *conditionWindow;
-    Sint32           targetIndex;
-    Sint32           targetCount;
-    Sint32           candidateCount;
-    Sint32           redraw;
-    Sint32           cursorSlot;
-    Sint32           drawCursors;
-    Sint32           matrix;
-    Sint32           found;
-    Sint32           helpColumn;
-    Sint32           helpRow;
-    Sint32           count;
-    Sint32           i;
-    Sint32           j;
-    Sint32           n;
-    Sint32           cursorX;
-    Sint32           cursorY;
-    Sint32           pressed;
-    Sint32           y;
-    Sint32           width;
-    Sint32           repeated;
-    Sint32           result;
-    TARGET_TRACK    *track;
-    SELECTION_SPR   *marker;
-    SELECTION_SPR   *firstSprite;
-    UNIT            *target;
+    TARGET_CANDIDATES candidates;
+    SELECTION_SPR     cursorSprites[TARGET_MARKERS];
+    TARGET_TRACK      cursorTracks[TARGET_MARKERS];
+    TARGET_POINT      actorPos;
+    Uint16            spreadActorIds[UNIT_MAX];
+    Uint8             spreadTrackIndices[8];
+    TARGET_POINT      selectedPos;
+    Uint16            targetName[UNIT_NAME_SIZE];
+    TARGET_POINT      namePos;
+    TARGET_POINT      markerPos;
+    AFFINE_TRANSFORM  effect;
+    UNIT             *unit;
+    BATTLE_STATE     *battle;
+    WINDOW           *window;
+    WINDOW           *conditionWindow;
+    Sint32            targetIndex;
+    Sint32            targetCount;
+    Sint32            candidateCount;
+    Sint32            redraw;
+    Sint32            cursorSlot;
+    Sint32            found;
+    Sint32            helpColumn;
+    Sint32            helpRow;
+    Sint32            i;
+    Sint32            j;
+    Sint32            n;
+    Sint32            pressed;
+    Sint32            width;
+    Sint32            repeated;
+    Sint32            result;
+    TARGET_TRACK     *track;
+    SELECTION_SPR    *marker;
+    UNIT             *target;
 
     battle          = RamHeapSlots->battleState;
     targetCount     = 0;
@@ -186,7 +244,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         BattleMenuStateWork->targetViewOffset = TARGET_VIEW_OFFSET_PARTY;
     else
         BattleMenuStateWork->targetViewOffset = TARGET_VIEW_OFFSET_ENEMIES;
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < TARGET_MARKERS; i++)
         cursorTracks[i].flags = 0;
     // The candidates: the party, the acting unit alone, or the enemies.
     targetIndex = -1;
@@ -195,26 +253,25 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         for (i = 0; i <= 5 && battle->partyUnits[i] != BATTLE_UNIT_LIST_END;
              i++)
         {
-            candidateIds[targetCount] = battle->partyUnits[i];
-            targetCount++;
+            targetCount = AppendCandidate(
+                &candidates, targetCount, battle->partyUnits[i]);
         }
     }
     else if (mode == ABILITY_TARGET_SELF)
     {
-        candidateIds[0] = selection;
-        targetCount     = 1;
+        targetCount = AppendCandidate(&candidates, targetCount, selection);
     }
     else
     {
         for (i = 0; i <= 5 && battle->enemyIds[i] != BATTLE_UNIT_LIST_END; i++)
         {
-            candidateIds[targetCount] = battle->enemyIds[i];
-            targetCount++;
+            targetCount =
+                AppendCandidate(&candidates, targetCount, battle->enemyIds[i]);
         }
     }
     // Keep the candidate list separate from the markers drawn for a spread.
-    candidateIds[targetCount] = BATTLE_UNIT_LIST_END;
-    candidateCount            = targetCount;
+    candidates.ids[targetCount] = BATTLE_UNIT_LIST_END;
+    candidateCount              = targetCount;
     // Restorative actions prefer an ally who benefits from their effect, and
     // TARGET_HINT_LAST_TARGET the unit last aimed at. Otherwise the cursor
     // starts on the acting unit when it is a candidate.
@@ -227,15 +284,15 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
             {
                 UNIT *candidate;
 
-                if (candidateIds[j] == BATTLE_UNIT_REMOVED)
+                if (candidates.ids[j] == BATTLE_UNIT_REMOVED)
                     continue;
-                candidate = gmUnitGet(candidateIds[j]);
+                candidate = gmUnitGet(candidates.ids[j]);
                 switch (kind)
                 {
                     case TARGET_HINT_REVIVE:
                         if (candidate->hp == 0)
                         {
-                            selection = candidateIds[j];
+                            selection = candidates.ids[j];
                             found     = 1;
                         }
                         break;
@@ -257,20 +314,21 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                             found = 1;
                         break;
                     case TARGET_HINT_LAST_TARGET:
-                        if (BattleMenuStateWork->lastTarget == candidateIds[j])
+                        if (BattleMenuStateWork->lastTarget
+                            == candidates.ids[j])
                             found = 1;
                         break;
                 }
                 if (found != 0)
                 {
-                    selection = candidateIds[j];
+                    selection = candidates.ids[j];
                     break;
                 }
             }
         }
         for (j = 0; j < targetCount; j++)
         {
-            if (candidateIds[j] == selection)
+            if (candidates.ids[j] == selection)
                 break;
         }
         if (j != targetCount)
@@ -280,9 +338,9 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
     // battle, past downed enemies.
     if (targetIndex < 0)
         targetIndex = (targetCount - 1) / 2;
-    while (candidateIds[targetIndex] == BATTLE_UNIT_REMOVED
+    while (candidates.ids[targetIndex] == BATTLE_UNIT_REMOVED
            || (slGameFlagGet(FLAG_LINK_BATTLE) && mode == ABILITY_TARGET_FOES
-               && gmUnitGet(candidateIds[targetIndex])->hp == 0))
+               && gmUnitGet(candidates.ids[targetIndex])->hp == 0))
     {
         targetIndex  = targetIndex + targetCount - 1;
         targetIndex %= targetCount;
@@ -305,52 +363,16 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
 
     for (;;)
     {
-        // FAKEMATCH(temporary): firstSprite holds &cursorSprites[0].
-        firstSprite = cursorSprites;
-        drawCursors = 0;
-        btMotionProjectCursorPointStub(candidateIds[targetIndex], &selectedPos);
-        ((Uint32 *)firstSprite)[1] = OBJ_SIZE_16X16 | OBJ_256_COLORS;
-        IO_WRITE32(0, &((Uint32 *)firstSprite)[2]);
-        // The cursor: 32 ticks (256 bytes each), a tick every four ticks,
-        // bobbing 2 pixels each way every 16 ticks.
-        firstSprite->tile = slVRAMCacheReload(cursorSlot,
-                                              ((TickCount >> 2) & 31) * 256
-                                                  + MenuAnimatedCursorTiles);
-        TARGET_BOB(selectedPos.y);
-        y = selectedPos.y;
-        // Ease halfway each tick; the other markers show once the cursor is
-        // within 7 pixels of its target.
-        if (cursorTracks[0].flags & CURSOR_EASING)
-        {
-            cursorX = (selectedPos.x + cursorTracks[0].x) / 2;
-            cursorY = (y + cursorTracks[0].y) / 2;
-            if ((selectedPos.x - cursorX < 0 ? -(selectedPos.x - cursorX)
-                                             : selectedPos.x - cursorX)
-                <= 7)
-                drawCursors = 1;
-            selectedPos.x     = cursorX;
-            cursorTracks[0].x = cursorX;
-            selectedPos.y     = cursorY;
-            cursorTracks[0].y = cursorY;
-        }
-        else if (cursorTracks[0].flags < CURSOR_HOLD_TICK)
-        {
-            cursorTracks[0].x     = selectedPos.x;
-            selectedPos.y         = y;
-            cursorTracks[0].y     = y;
-            cursorTracks[0].flags = CURSOR_EASING;
-        }
-        else
-        {
-            selectedPos.x          = cursorTracks[0].x;
-            selectedPos.y          = cursorTracks[0].y;
-            cursorTracks[0].flags -= CURSOR_HOLD_TICK;
-            if (cursorTracks[0].flags < CURSOR_HOLD_TICK)
-                cursorTracks[0].flags = CURSOR_EASING;
-        }
-        firstSprite->x = selectedPos.x - 8;
-        firstSprite->y = selectedPos.y - 16;
-        slOAMAddSpriteAtDepth(firstSprite, OAM_DEPTH_WINDOW);
+        Sint32 showMarkers = UpdateMainCursor(cursorSprites,
+                                              cursorTracks,
+                                              cursorSlot,
+                                              &selectedPos,
+                                              &candidates,
+                                              targetIndex);
+        Sint32 matrix;
+
+        slOAMAddSpriteAtDepth(cursorSprites, OAM_DEPTH_WINDOW);
+
         // The other markers' scale: 11/16 beside an aimed one, full size when
         // the action takes every unit.
         if (spread == ABILITY_RANGE_ALL)
@@ -371,42 +393,33 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         if (redraw & TARGET_REDRAW_SPREAD)
         {
             targetCount = 0;
-            for (i = 0; i < 6; i++)
+            for (i = 0; i < TARGET_MARKERS; i++)
                 cursorTracks[i].flags &= ~CURSOR_IN_SPREAD;
             for (i = 0; i < spread; i++)
             {
                 n = targetIndex + i;
                 if (n < candidateCount
-                    && candidateIds[n] != BATTLE_UNIT_REMOVED)
+                    && candidates.ids[n] != BATTLE_UNIT_REMOVED)
                 {
-                    spreadActorIds[targetCount]  = candidateIds[n];
-                    cursorTracks[i].flags       |= CURSOR_IN_SPREAD;
-                    if (cursorTracks[i].index != i)
-                    {
-                        cursorTracks[i].flags &= ~CURSOR_EASING;
-                        cursorTracks[i].index  = i;
-                    }
+                    spreadActorIds[targetCount] = candidates.ids[n];
+                    SetTargetTrack(cursorTracks, i, i, CURSOR_IN_SPREAD);
                     spreadTrackIndices[targetCount] = i;
                     targetCount++;
                 }
                 if (i != 0 && (n = targetIndex - i) >= 0
-                    && candidateIds[n] != BATTLE_UNIT_REMOVED)
+                    && candidates.ids[n] != BATTLE_UNIT_REMOVED)
                 {
-                    spreadActorIds[targetCount]  = candidateIds[n];
-                    cursorTracks[6 - i].flags   |= CURSOR_IN_SPREAD;
-                    if (cursorTracks[6 - i].index != -i)
-                    {
-                        cursorTracks[6 - i].flags &= ~CURSOR_EASING;
-                        cursorTracks[6 - i].index  = -i;
-                    }
-                    spreadTrackIndices[targetCount] = 6 - i;
+                    spreadActorIds[targetCount] = candidates.ids[n];
+                    SetTargetTrack(
+                        cursorTracks, TARGET_MARKERS - i, -i, CURSOR_IN_SPREAD);
+                    spreadTrackIndices[targetCount] = TARGET_MARKERS - i;
                     targetCount++;
                 }
             }
-            for (i = 0; i < 6; i++)
+            for (i = 0; i < TARGET_MARKERS; i++)
             {
                 if ((cursorTracks[i].flags & CURSOR_IN_SPREAD) == 0)
-                    cursorTracks[i].index = 6;
+                    cursorTracks[i].index = TARGET_MARKERS;
             }
             spreadActorIds[targetCount] = BATTLE_UNIT_LIST_END;
             btHighlightSetModesStub(spreadActorIds, HIGHLIGHT_SELECTED);
@@ -414,13 +427,13 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
             // party member's tile column and kept on screen. The aimed unit is
             // remembered for TARGET_HINT_LAST_TARGET.
             if ((Uint32)(BattleMenuStateWork->lastTarget =
-                             candidateIds[targetIndex])
+                             candidates.ids[targetIndex])
                 <= ALLY_MAX)
             {
                 if (spread != ABILITY_RANGE_ALL && kind != TARGET_HINT_NONE)
                 {
-                    unit = gmUnitGet(candidateIds[targetIndex]);
-                    btMotionProjectCursorPointStub(candidateIds[targetIndex],
+                    unit = gmUnitGet(candidates.ids[targetIndex]);
+                    btMotionProjectCursorPointStub(candidates.ids[targetIndex],
                                                    &selectedPos);
                     if (conditionWindow != NULL)
                         mnWindowClose(conditionWindow, 1);
@@ -508,31 +521,24 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                             switch (slGetLanguage())
                             {
                                 case CARTRIDGE_LANGUAGE_GERMAN:
-                                    mnTextDrawStringAtOffset(
-                                        OwnerStatusKpString,
-                                        conditionWindow,
-                                        0,
-                                        0);
+                                    DrawHpLabel(conditionWindow,
+                                                OwnerStatusKpString);
                                     break;
                                 case CARTRIDGE_LANGUAGE_FRENCH:
+                                    DrawHpLabel(conditionWindow,
+                                                OwnerStatusPvString);
+                                    break;
                                 case CARTRIDGE_LANGUAGE_SPANISH:
-                                    mnTextDrawStringAtOffset(
-                                        OwnerStatusPvString,
-                                        conditionWindow,
-                                        0,
-                                        0);
+                                    DrawHpLabel(conditionWindow,
+                                                OwnerStatusPvString);
                                     break;
                                 case CARTRIDGE_LANGUAGE_ITALIAN:
-                                    mnTextDrawStringAtOffset(
-                                        OwnerStatusHpString,
-                                        conditionWindow,
-                                        0,
-                                        0);
+                                    DrawHpLabel(conditionWindow,
+                                                OwnerStatusHpString);
                                     break;
                             }
 #else
-                            mnTextDrawStringAtOffset(
-                                OwnerStatusHpString, conditionWindow, 0, 0);
+                            DrawHpLabel(conditionWindow, OwnerStatusHpString);
 #endif
                             mnTextDrawNumberInWindow(
                                 unit->hp, 4, conditionWindow, 16, 0);
@@ -567,7 +573,10 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                 3,
                                 WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
                             if (unit->hp != 0)
-                                goto no_condition;
+                            {
+                                DrawNoEffect(conditionWindow);
+                                break;
+                            }
                             mnTextDrawMessageAsTiles(
                                 (Sint32)MsgEffectDowned, conditionWindow, 0, 0);
                             break;
@@ -580,7 +589,10 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                 3,
                                 WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
                             if (unit->poison == 0)
-                                goto no_condition;
+                            {
+                                DrawNoEffect(conditionWindow);
+                                break;
+                            }
                             mnTextDrawMessageAsTiles(
                                 (Sint32)MsgEffectCurePoison,
                                 conditionWindow,
@@ -589,7 +601,8 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                             break;
                         case TARGET_HINT_RESTORE:
                         {
-                            count = 0;
+                            Sint32 count = 0;
+
                             if (unit->delusion != 0)
                                 count = 1;
                             if (unit->stun != 0)
@@ -602,89 +615,52 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                 count++;
                             if (count == 0)
                                 count = 1;
-                            // The list ends on row 10, as the one-line windows
-                            // do, and starts no higher than row 4.
                             helpRow = 9 - count;
                             if (helpRow <= 3)
                                 helpRow = 4;
                             TARGET_CONDITION_LIST_WINDOW();
                             count = 0;
                             if (unit->delusion != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
-                                    (Sint32)MsgRemoveDelusion,
-                                    conditionWindow,
-                                    0,
-                                    0);
-                                count = 1;
-                            }
+                                count =
+                                    DrawCureCondition(conditionWindow,
+                                                      (Sint32)MsgRemoveDelusion,
+                                                      count);
                             if (unit->stun != 0)
-                            {
-                                mnTextDrawMessageAsTiles((Sint32)MsgRemoveStun,
-                                                         conditionWindow,
-                                                         0,
-                                                         count * 8);
-                                count++;
-                            }
+                                count = DrawCureCondition(conditionWindow,
+                                                          (Sint32)MsgRemoveStun,
+                                                          count);
                             if (unit->sleep != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
-                                    (Sint32)MsgWakeFromSleep,
-                                    conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                count =
+                                    DrawCureCondition(conditionWindow,
+                                                      (Sint32)MsgWakeFromSleep,
+                                                      count);
                             if (unit->psySeal != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
+                                count = DrawCureCondition(
+                                    conditionWindow,
                                     (Sint32)MsgBreakPsynergySeal,
-                                    conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                    count);
                             if (unit->grimReaper != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
-                                    (Sint32)MsgDispelGrimReaper,
+                                count = DrawCureCondition(
                                     conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                    (Sint32)MsgDispelGrimReaper,
+                                    count);
                             if (count == 0)
-                            {
-                                mnTextSetColor(TEXT_COLOR_RED);
-                                mnTextDrawMessageAsTiles((Sint32)MsgEffectNone,
-                                                         conditionWindow,
-                                                         0,
-                                                         0);
-                                mnTextSetColor(TEXT_COLOR_WHITE);
-                            }
+                                DrawNoEffect(conditionWindow);
                             break;
                         }
                         default: break;
                         case TARGET_HINT_CURE_ALL:
                         {
-                            count = 0;
-                            if (unit->poison != 0)
-                                count = 1;
-                            if (unit->delusion != 0)
-                                count++;
-                            if (unit->stun != 0)
-                                count++;
-                            if (unit->sleep != 0)
-                                count++;
-                            if (unit->psySeal != 0)
-                                count++;
-                            if (unit->grimReaper != 0)
-                                count++;
-                            if (unit->haunt != 0)
-                                count++;
-                            // FAKEMATCH(dead): count read back through its own
-                            // * address.
-                            if (*&count == 0)
+                            Sint32 count = 0;
+
+                            CountCondition(unit->poison, &count);
+                            CountCondition(unit->delusion, &count);
+                            CountCondition(unit->stun, &count);
+                            CountCondition(unit->sleep, &count);
+                            CountCondition(unit->psySeal, &count);
+                            CountCondition(unit->grimReaper, &count);
+                            CountCondition(unit->haunt, &count);
+                            if (count == 0)
                                 count = 1;
                             helpRow = 9 - count;
                             if (helpRow <= 3)
@@ -692,76 +668,43 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                             TARGET_CONDITION_LIST_WINDOW();
                             count = 0;
                             if (unit->poison != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
+                                count = DrawCureCondition(
+                                    conditionWindow,
                                     (Sint32)MsgEffectCurePoison,
-                                    conditionWindow,
-                                    0,
-                                    0);
-                                count = 1;
-                            }
+                                    count);
                             if (unit->delusion != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
-                                    (Sint32)MsgRemoveDelusion,
-                                    conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                count =
+                                    DrawCureCondition(conditionWindow,
+                                                      (Sint32)MsgRemoveDelusion,
+                                                      count);
                             if (unit->stun != 0)
-                            {
-                                mnTextDrawMessageAsTiles((Sint32)MsgRemoveStun,
-                                                         conditionWindow,
-                                                         0,
-                                                         count * 8);
-                                count++;
-                            }
+                                count = DrawCureCondition(conditionWindow,
+                                                          (Sint32)MsgRemoveStun,
+                                                          count);
                             if (unit->sleep != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
-                                    (Sint32)MsgWakeFromSleep,
-                                    conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                count =
+                                    DrawCureCondition(conditionWindow,
+                                                      (Sint32)MsgWakeFromSleep,
+                                                      count);
                             if (unit->psySeal != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
+                                count = DrawCureCondition(
+                                    conditionWindow,
                                     (Sint32)MsgBreakPsynergySeal,
-                                    conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                    count);
                             if (unit->grimReaper != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
+                                count = DrawCureCondition(
+                                    conditionWindow,
                                     (Sint32)MsgDispelGrimReaper,
-                                    conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
+                                    count);
                             if (unit->haunt != 0)
-                            {
-                                mnTextDrawMessageAsTiles(
-                                    (Sint32)MsgDispelEvilSpirit,
+                                count = DrawCureCondition(
                                     conditionWindow,
-                                    0,
-                                    count * 8);
-                                count++;
-                            }
-                            if (count != 0)
-                                break;
-                        }
-                        no_condition:
-                            mnTextSetColor(TEXT_COLOR_RED);
-                            mnTextDrawMessageAsTiles(
-                                (Sint32)MsgEffectNone, conditionWindow, 0, 0);
-                            mnTextSetColor(TEXT_COLOR_WHITE);
+                                    (Sint32)MsgDispelEvilSpirit,
+                                    count);
+                            if (count == 0)
+                                DrawNoEffect(conditionWindow);
                             break;
+                        }
                     }
                 }
             }
@@ -770,8 +713,8 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                 // An enemy: its name, centred under it and kept within the
                 // window; ENEMY_MYSTERY_MAN and ENEMY_MYSTERY_WOMAN are named
                 // "Mystery Man" and "Mystery Woman".
-                target = gmUnitGet(candidateIds[targetIndex]);
-                btMotionProjectCursorPointStub(candidateIds[targetIndex],
+                target = gmUnitGet(candidates.ids[targetIndex]);
+                btMotionProjectCursorPointStub(candidates.ids[targetIndex],
                                                &namePos);
                 TARGET_BOB(namePos.y);
                 if (target->enemyId == ENEMY_MYSTERY_WOMAN
@@ -806,15 +749,15 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
             redraw &= ~TARGET_REDRAW_SPREAD;
         }
 
-        if (drawCursors != 0)
+        if (showMarkers != 0)
         {
             for (i = 1; i < targetCount; i++)
             {
-                marker = &firstSprite[i];
+                marker = &cursorSprites[i];
                 track  = &cursorTracks[spreadTrackIndices[i]];
                 btMotionProjectCursorPointStub(spreadActorIds[i], &markerPos);
                 TARGET_BOB(markerPos.y);
-                *marker = *firstSprite;
+                *marker = cursorSprites[0];
                 if (track->flags & CURSOR_EASING)
                 {
                     Sint32 x    = (markerPos.x + track->x) / 2;
@@ -868,7 +811,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         // A: the aimed unit's side and place; the loop ends after this tick.
         if (pressed & KEY_A)
         {
-            Sint32 id = candidateIds[targetIndex];
+            Sint32 id = candidates.ids[targetIndex];
             Sint32 k;
 
             redraw = 0;
@@ -906,7 +849,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                 {
                     targetIndex++;
                     targetIndex %= candidateCount;
-                } while (candidateIds[targetIndex] == BATTLE_UNIT_REMOVED);
+                } while (candidates.ids[targetIndex] == BATTLE_UNIT_REMOVED);
                 redraw |= TARGET_REDRAW_SPREAD;
             }
             if (repeated & (KEY_LEFT | KEY_UP))
@@ -916,7 +859,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                 {
                     targetIndex  = targetIndex + candidateCount - 1;
                     targetIndex %= candidateCount;
-                } while (candidateIds[targetIndex] == BATTLE_UNIT_REMOVED);
+                } while (candidates.ids[targetIndex] == BATTLE_UNIT_REMOVED);
                 redraw |= TARGET_REDRAW_SPREAD;
             }
         }
@@ -927,9 +870,6 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
             break;
         }
         slSynch(1);
-        // FAKEMATCH(dead): cancelling updates of conditionWindow.
-        conditionWindow++;
-        conditionWindow--;
         if (redraw == 0)
             break;
     }
@@ -938,7 +878,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
     if (conditionWindow != NULL)
         mnWindowClose(conditionWindow, 1);
     mnWindowClose(window, 1);
-    btHighlightSetModesStub(candidateIds, HIGHLIGHT_OFF);
+    btHighlightSetModesStub(candidates.ids, HIGHLIGHT_OFF);
     BattleMenuStateWork->targetViewOffset = 0;
     slSynch(1);
     return targetIndex;
@@ -962,8 +902,5 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
 #undef TARGET_NAME_INTERIOR_WIDTH
 #undef TARGET_VIEW_OFFSET_ENEMIES
 #undef TARGET_VIEW_OFFSET_PARTY
-#undef CURSOR_EASING
-#undef CURSOR_IN_SPREAD
-#undef CURSOR_HOLD_TICK
 #undef TARGET_REDRAW_SPREAD
 #undef TARGET_REDRAW_ALL

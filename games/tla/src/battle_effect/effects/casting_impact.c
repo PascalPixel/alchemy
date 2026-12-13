@@ -357,7 +357,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
     MODEL_TEXTURE        armorCrushTexture;
     Sint32               i;
     Sint32               grey;
-    UNUSED Sint32       *vector;
+    FIXED               *vector;
 
     pictures        = RamMapMetatileBuffer;
     impactParticles = CASTING_IMPACT_PARTICLES;
@@ -794,12 +794,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         }
         // Stop the caster and place the Djinni overhead.
         fdActorSetAnimationSpeedStub(caster, 0);
-        // FAKEMATCH(dead): vector set to djinnPos, a store nothing reads,
-        // * before djinnPos is filled.
         vector                         = djinnPos;
-        djinnPos[0]                    = caster->x;
-        djinnPos[1]                    = caster->y + toFIXED(80);
-        djinnPos[2]                    = caster->z;
+        vector[0]                      = caster->x;
+        vector[1]                      = caster->y + toFIXED(80);
+        vector[2]                      = caster->z;
         savedVelocityX                 = caster->velocityX;
         savedVelocityY                 = caster->velocityY;
         savedVelocityZ                 = caster->velocityZ;
@@ -867,8 +865,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             if (kind < CASTING_IMPACT_DJINN_KINDS
                 && count < CASTING_IMPACT_SPARKS)
             {
+                vector = camera->eye;
                 slInitMatrix();
-                slLookAtLoad(camera->eye, camera->focus);
+                slLookAtLoad(vector, camera->focus);
                 btEffectPosProjectPoint(djinnPos, &sparkScreen);
                 sparkScreen.x = sparkScreen.x / 2;
                 blitters[0](canvas,

@@ -73,17 +73,24 @@ typedef struct CURSOR_SPR
     Uint16             unused;
 } CURSOR_SPR;
 
-// Gives a menu sprite its shape and clears the rest of its attributes, its tile
+// Sets a menu sprite's shape and mode and clears its other attributes, its tile
 // and place still to come. The battle lists, the status screen and the command
 // row start their sprites so. A memory barrier ends it, so the two words are
 // written before the sprite's tile and place: the game matches only with it,
 // as The Lost Age does.
-#define MENU_SPR_INIT(sprite, shape)                                           \
+#define MENU_SPR_INIT_MODE(sprite, shape, mode)                                \
     {                                                                          \
-        (sprite).oam.word.attr01 = (shape);                                    \
+        (sprite).oam.word.attr01 = (shape) | OBJ_MODE(mode);                   \
         (sprite).oam.word.attr23 = 0;                                          \
         __asm__ volatile("" ::: "memory");                                     \
     }
+
+// The list icons and the command row use normal sprites.
+#define MENU_SPR_INIT(sprite, shape)                                           \
+    do                                                                         \
+    {                                                                          \
+        MENU_SPR_INIT_MODE(sprite, shape, OBJ_MODE_NORMAL);                    \
+    } while (0)
 
 // The party status window's layout: its window, its place and size, and what it
 // shows (PARTY_STATUS_ flags).

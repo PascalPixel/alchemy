@@ -16,9 +16,7 @@ typedef struct SPARK
 #define STAR_FIELD_SPARKS      16
 #define STAR_FIELD_RINGS       3
 #define STAR_FIELD_SPAWN_TICKS 25
-// The canvas's width and height in pixels.
-#define STAR_FIELD_SIZE        128
-#define STAR_FIELD_CENTER      (STAR_FIELD_SIZE / 2)
+#define STAR_FIELD_CENTER      (CANVAS_SIZE / 2)
 #define STAR_FIELD_RING_SIZE   32
 // The ticks a cast's glow lasts.
 #define STAR_FIELD_TICKS       45
@@ -236,13 +234,8 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     UNUSED SPARK unused;
 
     BattleBackgroundStateWork->mode = BATTLE_BACKGROUND_FIXED;
-    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS,
-                       STAR_FIELD_SIZE * STAR_FIELD_SIZE);
-    // FAKEMATCH(dead): an empty once-only loop.
-    do
-    {
-    } while (0);
+    EFFECT_ALLOCATE_WORK(state = slHeapSlotAllocateEWRAM(
+                             HEAP_SLOT_BATTLE_EFFECT, sizeof *state));
     // Each spark at a random angle and height, swirling inward; it lives a tick
     // for every four pixels it starts out from the centre, and one more.
     for (i = 0; i < STAR_FIELD_SPARKS; i++)
@@ -280,8 +273,7 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     state->ticks               = 0;
     state->ready               = 0;
     state->canvasOrigin.queued = 0;
-    slWordsClear(HeapSlots[HEAP_SLOT_BATTLE_CANVAS],
-                 STAR_FIELD_SIZE * STAR_FIELD_SIZE);
+    slWordsClear(HeapSlots[HEAP_SLOT_BATTLE_CANVAS], CANVAS_BYTES);
     // The sprite sheet's colours, then its pictures; then the element's own
     // colours over them.
     graphics = slResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);

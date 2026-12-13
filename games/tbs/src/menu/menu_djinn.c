@@ -2,6 +2,7 @@
 // set, put on standby, give or trade.
 
 #include "menu_internal.h"
+#include "window/djinn_counts.h"
 
 // The highlight over a Djinni's name in the Djinn list, in tiles: wider outside
 // Japanese, for the longer names.
@@ -2185,22 +2186,15 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
             column = x;
             if (originalUnit->classId != unit->classId)
                 column += 5;
-            // Each element's icon and its count of set Djinn: WINDOW_TILE('0')
-            // + n is the window font's digit n in WINDOW_PALETTE.
-            for (i = 0; i < DJINN_ELEMENTS; i++)
-            {
-                mnWindowSetTilemapEntryStub(window,
-                                            DJINN_ELEMENT_TILE + i,
-                                            column + i * 2,
-                                            y + 5,
-                                            TILEMAP_ENTRY_PLAIN);
-                mnWindowSetTilemapEntryStub(window,
-                                            unit->djinnSetCounts[i]
-                                                + WINDOW_TILE('0'),
-                                            column + i * 2 + 1,
-                                            y + 5,
-                                            TILEMAP_ENTRY_PLAIN);
-            }
+            DRAW_DJINN_COUNTS(window,
+                              column,
+                              y + 5,
+                              i,
+                              ELEMENT_VENUS,
+                              DJINN_ELEMENT_TILE,
+                              mnWindowSetTilemapEntryStub,
+                              mnWindowSetTilemapEntryStub,
+                              unit->djinnSetCounts[i] + WINDOW_TILE('0'));
 #if LANGUAGE != LANGUAGE_JAPANESE
             iconX = x * 8 + 70;
 #endif

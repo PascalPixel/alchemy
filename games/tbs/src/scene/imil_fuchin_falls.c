@@ -2262,25 +2262,24 @@ static void scImilFuchinFallsPlaceDragonsEye(void)
     ACTOR         *actor;
     SPR           *sprite;
     ICON_TRANSFER *glyph;
-    // FAKEMATCH(temporary): clear, the 0 held for the three byte fields it
-    // empties; as 0 at each store.
-    Uint8          clear = 0;
+    Uint32         slot = 0;
 
-    actor                = scFieldActorCreate(
+    actor               = scFieldActorCreate(
         SPRITE_BLANK, toFIXED(248), toFIXED(8), toFIXED(152));
     if (actor != NULL)
     {
         sprite                   = actor->sprite;
-        sprite->flags            = clear;
-        sprite->count            = clear;
+        sprite->flags            = 0;
+        sprite->count            = 0;
         sprite->image.fullColor  = 0;
-        sprite->image.palette    = 0;
-        actor->motionFlags       = clear;
+        sprite->image.palette    = slot;
+        actor->motionFlags       = 0;
         actor->retainSpriteCache = 1;
-        glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
+        slot                     = HEAP_SLOT_ICON_TRANSFER;
+        glyph                    = slHeapSlotAllocate(slot, sizeof(*glyph));
         mnIconDrawItem(ITEM_DRAGONS_EYE);
         slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(slot);
         ImilFuchinFallsDragonsEye = actor;
     }
 }

@@ -215,15 +215,15 @@ Sint32 gmUnitLearnPsynergy(Sint32 unitId, Sint32 abilityId)
     {
         Sint32 masked =
             unit->psynergy[index].encodedAction & PSYNERGY_ABILITY_MASK;
+        Bool differentAbility = masked != ability;
 
-        // FAKEMATCH(dead): the test written as an XOR; as masked == ability,
-        // * which stores ability in place of masked.
-        if ((masked ^ ability) == 0)
-        {
-            unit->psynergy[index].encodedAction = masked;
-            found                               = index;
-            break;
-        }
+        if (differentAbility)
+            continue;
+
+        // Clear the class and item marks so the ability stays learned.
+        unit->psynergy[index].encodedAction = masked;
+        found                               = index;
+        break;
     }
 
     if (found < 0)

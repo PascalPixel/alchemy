@@ -16,6 +16,7 @@
 
 #include "flags.h"
 #include "battle/battle.h"
+#include "battle/arena_link.h"
 #include "battle/battle_side.h"
 #include "debug/debug.h"
 #include "field/script_inline.h"
@@ -70,9 +71,6 @@ extern CUE            BattleArenaCues[];
 // The attendant has explained the Battle Arena once. Talking to her again
 // offers to apply.
 #define FLAG_BATTLE_ARENA_ATTENDANT_EXPLAINED FLAG_AREA_TEMP(0x00)
-// This console is the link's child (multiplayer id 1), which receives the
-// parties first.
-#define FLAG_BATTLE_ARENA_LINK_CHILD          FLAG_AREA_TEMP(0x02)
 // The link is up. Both consoles were heard (BATTLE_ARENA_LINK_READY_MASK).
 #define FLAG_BATTLE_ARENA_LINK_UP             FLAG_AREA_TEMP(0x03)
 // A linked battle has ended since the leader last walked south of z 224, so the
@@ -347,11 +345,12 @@ static Bool scBattleArenaPeerSlotMatches(Sint32 slot)
         else
             gmFlagClear(FLAG_BATTLE_ARENA_LINK_CHILD);
         {
-            LINK_PEER_PAYLOAD *peer =
-                (LINK_PEER_PAYLOAD *)
-                    SerialPeerPayloads[gmFlagGet(FLAG_BATTLE_ARENA_LINK_CHILD)
-                                       ^ 1]
-                        .payload;
+            Sint32             playerId;
+            LINK_PEER_PAYLOAD *peer;
+
+            ARENA_READ_PLAYER_ID(playerId);
+            peer =
+                (LINK_PEER_PAYLOAD *)SerialPeerPayloads[playerId ^ 1].payload;
 
             if (peer->values[BattleArenaSlotColumns[slot]] == *expected)
                 return TRUE;
@@ -875,19 +874,13 @@ done:
 // FLAG_BATTLE_ARENA_LINK_CHILD) receives first.
 static Sint32 scBattleArenaExchangePartyRecords(void)
 {
-    Sint32 result;
+    Sint32 result = 0;
     Sint32 receivedMemberCount;
-    Sint32 receiveFirst;
+    Sint32 playerId;
 
-    result = 0;
-    // FAKEMATCH(dead): an empty once-only loop after result's zero loads it
-    // ahead of the call.
-    do
-    {
-    } while (0);
-    receiveFirst      = gmFlagGet(FLAG_BATTLE_ARENA_LINK_CHILD);
+    ARENA_READ_PLAYER_ID(playerId);
     LinkExchangeState = result;
-    if (!receiveFirst)
+    if (!playerId)
     {
         slSynch(5);
         result = scBattleArenaSendPartyRecords();

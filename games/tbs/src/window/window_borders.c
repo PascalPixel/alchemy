@@ -60,14 +60,7 @@ loop:
                                     window->prevHeight);
             mnWindowDrawZoomBorder(window, 1);
             window->zoomStage++;
-            // FAKEMATCH(dead): a once-only block that places allBands, the
-            // * dirty bit that uploads every band, at its store; as
-            // * windowState->dirty = 1.
-            {
-                Uint8 allBands     = 1;
-
-                windowState->dirty = allBands;
-            }
+            mnWindowSetDirtyBands(windowState, WINDOW_UPLOAD_ALL_BANDS);
         }
         else
         {

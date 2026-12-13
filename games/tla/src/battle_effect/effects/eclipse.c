@@ -126,6 +126,7 @@
 // Abilities: Eclipse.
 void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
 {
+    Sint32                   copyBytes;
     Uint8                   *canvas;
     BATTLE_EFFECT_STATE     *state;
     // LEFTOVER(frame): blit[1], the pair's idle second blitter, which the ROM's
@@ -239,10 +240,11 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     velocityY = 0;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
-    blit[0] = RamHeapSlots->ramCode;
+    blit[0]   = RamHeapSlots->ramCode;
+    copyBytes = SHEET_PALETTE_BYTES;
     slWordsCopy((void *)BG_PLTT,
                 slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
-                SHEET_PALETTE_BYTES);
+                copyBytes);
     {
         const Uint8 *texturePixels = (const Uint8 *)FLASHES;
 
@@ -272,12 +274,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 {
                     void *tiles = (void *)OBJ_TILES(
                         (SPR *)state->sprites[EclipseTileObjects[i]]);
-                    // FAKEMATCH(dead): size zeroed before its value.
-                    Sint32 size = 0;
 
-                    size        = OBJ_32X32_8BPP_BYTES;
-                    slWordsCopyEntry(
-                        tiles, &dest[i * OBJ_32X32_8BPP_BYTES], size);
+                    copyBytes = OBJ_32X32_8BPP_BYTES;
+                    slWordsCopyEntry(tiles, &dest[i * copyBytes], copyBytes);
                 }
             }
             if (frame == ECLIPSE_RAYS_START)
@@ -756,13 +755,12 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
         RESOURCE_GLOW_BAND_TEXTURE_B, state->sheet + ECLIPSE_GLOW_BAND_B, 0, 0);
     // Every mote starts free.
     {
-        Sint32 *v = &EXTRA_PARTICLES[0].variant;
-        Sint32  c = -1;
+        Uint8 *life = PARTICLE_VARIANTS(EXTRA_PARTICLES);
+        Sint32 c    = -1;
 
         for (i = 0; i != ECLIPSE_MOTE_COUNT; i++)
         {
-            *v  = c;
-            v  += sizeof(PARTICLE) / sizeof(*v);
+            WRITE_NEXT_PARTICLE_VARIANT(life, c);
         }
     }
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);

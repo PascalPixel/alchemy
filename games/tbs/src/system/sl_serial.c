@@ -1,6 +1,7 @@
 // The link cable: payload exchange, block transfers and the link test.
 
 #include "sl_local.h"
+#include "engine/serial_block.h"
 
 enum
 {
@@ -461,15 +462,17 @@ Sint32 slSerialStartSend(void *src, Sint32 size)
 {
     SERIAL_TRANSFER_STATE *state = &SerialTransfer;
     Uint32                 savedInterruptMaster;
+    SERIAL_BLOCK_CONTROL   start;
 
     if (SerialSendSource != 0)
         return -1;
     IRQ_LOCK(savedInterruptMaster);
-    state->status     = SERIAL_STATUS_RUNNING;
+    start.bits        = SERIAL_BLOCK_BITS(1, SERIAL_STATUS_RUNNING);
+    state->status     = start.bytes.status;
     SerialSendSource  = (Sint32)src;
     SerialSendSize    = size;
     SerialBlockNumber = 0;
-    state->active     = 1;
+    state->active     = start.bytes.active;
     IRQ_UNLOCK(savedInterruptMaster);
     return 0;
 }
@@ -480,14 +483,16 @@ Sint32 slSerialStartReceive(void *dest)
 {
     SERIAL_TRANSFER_STATE *state = &SerialTransfer;
     Uint32                 savedInterruptMaster;
+    SERIAL_BLOCK_CONTROL   start;
 
     if (SerialReceiveDestination != 0)
         return -1;
     IRQ_LOCK(savedInterruptMaster);
-    state->status            = SERIAL_STATUS_RUNNING | 1;
+    start.bits               = SERIAL_BLOCK_BITS(1, SERIAL_STATUS_RUNNING | 1);
+    state->status            = start.bytes.status;
     SerialReceiveDestination = (Sint32)dest;
     SerialReceivedSize       = 0;
-    state->active            = 1;
+    state->active            = start.bytes.active;
     SerialBlockNumber        = 0;
     IRQ_UNLOCK(savedInterruptMaster);
     return 0;
@@ -555,13 +560,6 @@ void slLinkBattleResetTransferState(void)
     slSerialResetTransferState();
 }
 
-// A halfword in a record of its own, only to hold slSerialStepBlockTransfer's 1
-// (its FAKEMATCH).
-typedef struct SERIAL_HALFWORD
-{
-    Uint16 v;
-} SERIAL_HALFWORD;
-
 // Runs each VBlank after the exchange, called by slVBlankHandler: moves the
 // bulk transfer on by one 20-byte block each way.
 void slSerialStepBlockTransfer(void)
@@ -570,14 +568,13 @@ void slSerialStepBlockTransfer(void)
     Uint32                 id;
     SERIAL_TRANSFER_STATE *own;
     Uint32                 gap;
-    // FAKEMATCH(temporary): the 1 kept in a halfword record.
-    SERIAL_HALFWORD        one;
+    SERIAL_BLOCK_CONTROL   ack;
 
     // The partner's payload: of multiplayer ids 0 and 1, the one not ours
-    id    = ~(SIO_ID_OF(REG_SIOCNT)) & 1;
-    one.v = 1;
-    own   = &SerialTransfer;
-    peer  = &SerialPeerPayloads[id];
+    id       = ~(SIO_ID_OF(REG_SIOCNT)) & 1;
+    ack.bits = SERIAL_BLOCK_BITS(1, 0);
+    own      = &SerialTransfer;
+    peer     = &SerialPeerPayloads[id];
     // Both consoles must have been heard from this tick
     if ((LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
         return;
@@ -613,8 +610,8 @@ void slSerialStepBlockTransfer(void)
                                    REG_DMA3);
                         SerialReceivedSize += SERIAL_BLOCK_BYTES;
                         own->flags          = SERIAL_RECEIVE_DONE;
-                        own->status         = 0;
-                        own->active         = one.v;
+                        own->status         = ack.bytes.status;
+                        own->active         = ack.bytes.active;
                         break;
                 }
                 SerialBlockNumber =
@@ -626,9 +623,9 @@ void slSerialStepBlockTransfer(void)
                 // to rewind to the block number in its low bits
                 if (own->active & SERIAL_BLOCK_REWIND)
                 {
-                    own->active = one.v;
+                    own->active = ack.bytes.active;
                 }
-                else if (own->active == 1)
+                else if (own->active == ack.bytes.active)
                 {
                     own->active        = 0;
                     SerialBlockNumber &= SERIAL_BLOCK_NUMBER_MASK;

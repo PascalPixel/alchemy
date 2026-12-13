@@ -531,23 +531,20 @@ void fdPaletteFadeSetBackdrop(Uint32 color)
 void fdPaletteFadePackTarget(void)
 {
     PALETTE_FADE *state    = RamHeapSlots->paletteFade;
+    const Uint16 *target   = state->target;
     Uint16       *packed   = state->palette;
     Sint32        blueMask = BLUE_BITS;
-    Uint16       *current;
-    Sint32        i;
+    Sint32        remaining;
 
-    i       = FADE_COLORS;
-    current = state->target;
-    for (; i != 0; i--)
+    for (remaining = FADE_COLORS; remaining != 0; remaining--)
     {
+        const Uint16 *channels = &target[3 * (FADE_COLORS - remaining)];
+
         *packed++ =
-            (current[0] & blueMask)
-            | ((current[1] >> (RGB_BLUE_SHIFT - RGB_GREEN_SHIFT)) & GREEN_BITS)
-            | ((current[2] >> RGB_BLUE_SHIFT) & RED_BITS);
-        current += 3;
+            (channels[0] & blueMask)
+            | ((channels[1] >> (RGB_BLUE_SHIFT - RGB_GREEN_SHIFT)) & GREEN_BITS)
+            | ((channels[2] >> RGB_BLUE_SHIFT) & RED_BITS);
     }
-    // FAKEMATCH(dead): a decrement of state, which nothing reads after it.
-    state--;
 }
 
 // Starts the fade from the shown colours to the target colours, over ticks

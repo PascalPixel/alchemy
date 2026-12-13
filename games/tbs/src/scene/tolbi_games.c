@@ -1142,20 +1142,16 @@ prompt:
             // The prize ring limits the weighted pool of medal rewards.
             totalWeight = 0;
             prizeIndex  = 0;
-            if (prizeIndex < result * SPRING_MEDAL_PRIZES_PER_RING
-                                 + SPRING_MEDAL_PRIZES_PER_RING)
+            if (prizeIndex < (result + 1) * SPRING_MEDAL_PRIZES_PER_RING)
             {
+                const Sint8 *weights = routine->holdings.prizeWeights;
+
                 do
                 {
-                    // FAKEMATCH(temporary): weight, the prize's weight held for
-                    // * the one sum; as the weight added directly.
-                    Sint8 weight =
-                        *(routine->holdings.prizeWeights + prizeIndex);
-
-                    totalWeight += weight;
+                    totalWeight += weights[prizeIndex];
                     prizeIndex++;
-                } while (prizeIndex < result * SPRING_MEDAL_PRIZES_PER_RING
-                                          + SPRING_MEDAL_PRIZES_PER_RING);
+                } while (prizeIndex
+                         < (result + 1) * SPRING_MEDAL_PRIZES_PER_RING);
             }
             prizeRoll = slRandomBelow(totalWeight);
             for (prizeIndex = 0; prizeIndex < SPRING_MEDAL_PRIZES; prizeIndex++)

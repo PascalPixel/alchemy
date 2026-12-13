@@ -66,7 +66,7 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
 
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     if (state->args->side == EFFECT_SIDE_PARTY)
-        REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
+        EFFECT_SET_CANVAS_X(-NARROW_CANVAS_PARTY_X);
 
     for (frame = 0;
          frame != FrostTimings[state->args->variant][FROST_TICK] + 75;

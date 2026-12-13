@@ -88,4 +88,15 @@ enum
     SPARK_GROUPS_MIGHTY_PRESS     // 200 sparks in one burst: Mighty Press
 };
 
+// Catastrophe's three bolts each follow a row of steps. The tick table has
+// room for a final 65535 after the last step of each strike.
+#define CATASTROPHE_STRIKES      3
+#define CATASTROPHE_STRIKE_STEPS 12
+
+// The signed tables hold rolls, turn rates and picture numbers.
+typedef struct CATASTROPHE_STRIKE_TABLE
+{
+    Sint16 step[CATASTROPHE_STRIKES][CATASTROPHE_STRIKE_STEPS];
+} __attribute__((packed, aligned(2))) CATASTROPHE_STRIKE_TABLE;
+
 #endif

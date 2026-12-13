@@ -830,6 +830,13 @@ void scJupiterLighthouseUpdateSparkRing(void)
     }
 }
 
+// Wrap the next spark slot back to the start of the ring.
+static inline void scJupiterLighthouseSetNextSpark(SPARK_RING_STATE *state,
+                                                   Sint32            index)
+{
+    state->next = index % ACTIVATION_SPARKS;
+}
+
 // Sends count new sparks along the ring, each swinging up to 64 pixels out to a
 // random side (never straight down) and taking 16 to 31 ticks to arrive.
 void scJupiterLighthouseAddSparks(Sint32 count)
@@ -855,7 +862,7 @@ void scJupiterLighthouseAddSparks(Sint32 count)
             spark->duration = duration;
             spark->age      = 0;
             state->next++;
-            state->next %= ACTIVATION_SPARKS;
+            scJupiterLighthouseSetNextSpark(state, state->next);
         } while (--i != 0);
     }
 }
@@ -898,13 +905,7 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
         sprite->depth         = fdActorGetSpriteDepth(leader) - 1;
         spark->age            = -1;
     }
-    {
-        // FAKEMATCH(temporary): firstSlot, a local holding the first spark's 0
-        // in a block of its own; as state->next = 0.
-        Sint32 firstSlot = 0;
-
-        state->next      = firstSlot;
-    }
+    scJupiterLighthouseSetNextSpark(state, 0);
     slSetTickEvent(scJupiterLighthouseUpdateSparkRing, EVENT_PASS_TICK);
 }
 

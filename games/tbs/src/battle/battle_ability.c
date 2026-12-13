@@ -2,6 +2,7 @@
 // its added effect.
 
 #include "battle_internal.h"
+#include "battle/recovery.h"
 
 // Returns 1 for an effect that still applies when the damage has just knocked
 // the target out: the drains.
@@ -835,7 +836,6 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                 Sint32 maxHpBits;
                 Sint32 hpMax;
                 Sint32 newHp;
-                Sint32 restored;
 #if !FIX_POINTER_OUTSIDE_OBJECT
                 Uint16 *stat;
 #endif
@@ -860,49 +860,35 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     newHp += hpMax * 60 / 100;
                 else
                     newHp += hpMax * 30 / 100;
-                if (newHp > (Sint16)maxHpBits)
-                    newHp = (Sint16)maxHpBits;
-                restored = newHp - (Sint16)oldHp;
-                // Nothing to show if no HP came back, unless the ability heals.
-                if (restored == 0 && kind != ABILITY_FORMULA_HEAL_HP)
-                    break;
-                if (newHp == (Sint16)maxHpBits)
-                    PUSH_MESSAGE(MsgHpFull);
-                else
-                {
-                    btPlaybackPush(PLAYBACK_NUMBER, restored);
-                    PUSH_MESSAGE(MsgHpRecover);
-                }
-                target->hp = newHp;
-                gmUnitRecalculateGaugesStub(targetId);
+                APPLY_STAT_RECOVERY(targetId,
+                                    target->hp,
+                                    oldHp,
+                                    maxHpBits,
+                                    newHp,
+                                    kind == ABILITY_FORMULA_HEAL_HP,
+                                    MsgHpFull,
+                                    MsgHpRecover);
                 break;
             }
 
             case ABILITY_EFFECT_EMBER:
             {
                 Sint32 oldPp;
-                Sint32 ppMax;
+                Sint32 maxPpBits;
                 Sint32 newPp;
-                Sint32 restored;
 
-                newPp  = target->pp;
-                ppMax  = target->ppMax;
-                oldPp  = newPp;
-                newPp += ppMax * 7 / 100;
-                if (newPp > ppMax)
-                    newPp = ppMax;
-                restored = newPp - oldPp;
-                if (restored == 0 && kind != ABILITY_FORMULA_HEAL_PP)
-                    break;
-                if (newPp == ppMax)
-                    PUSH_MESSAGE(MsgPpFull);
-                else
-                {
-                    btPlaybackPush(PLAYBACK_NUMBER, restored);
-                    PUSH_MESSAGE(MsgPpRecover);
-                }
-                target->pp = newPp;
-                gmUnitRecalculateGaugesStub(targetId);
+                newPp      = target->pp;
+                maxPpBits  = (Uint16)target->ppMax;
+                oldPp      = newPp;
+                newPp     += (Sint16)maxPpBits * 7 / 100;
+                APPLY_STAT_RECOVERY(targetId,
+                                    target->pp,
+                                    oldPp,
+                                    maxPpBits,
+                                    newPp,
+                                    kind == ABILITY_FORMULA_HEAL_PP,
+                                    MsgPpFull,
+                                    MsgPpRecover);
                 break;
             }
 

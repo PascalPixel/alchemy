@@ -100,22 +100,11 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
         // The effect's centre, beside or above the dragon.
         btEffectPosProjectBattler(args->user, &center);
         if (kind == FORMATION_DOOM_DRAGON_A)
-        {
-            center.x += 40;
-            center.y -= 24;
-        }
+            btEffectOffsetPoint(&center, 40, -24);
         else if (kind == FORMATION_DOOM_DRAGON_B)
-        {
-            center.x -= 16;
-            center.y -= 24;
-        }
+            btEffectOffsetPoint(&center, -16, -24);
         else
-        {
-            // FAKEMATCH(dead): the third arm steps x by nothing, as the two
-            // * arms above step x and y.
-            center.x += 0;
-            center.y -= 48;
-        }
+            btEffectOffsetPoint(&center, 0, -48);
 
         if (frame == 0)
         {

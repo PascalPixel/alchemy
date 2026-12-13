@@ -565,14 +565,15 @@ void slInputHandleKeyInterrupt(void);
 // Rock's slate and Anemos Inner Sanctum's symbol their blend levels.
 #define slIORead16(reg, variable) (*(variable) = *(reg))
 
-// The irq_lock group. Turning interrupts off around a change the interrupt
-// handlers also make, and back on as they were. Saves IME through `ime`, a
-// pointer to REG_IME, into `saved`.
-#define IME_SAVE(ime, saved)                                                   \
+// Save a 16-bit register in a local for later restoration.
+#define IO_SAVE16(reg, saved)                                                  \
     do                                                                         \
     {                                                                          \
-        (saved) = *(ime);                                                      \
+        (saved) = *(reg);                                                      \
     } while (0)
+
+// The irq_lock group. Turning interrupts off around a change the interrupt
+// handlers also make, and back on as they were.
 
 // Disables interrupts by writing the pointer's own low halfword through it:
 // REG_IME's address ends in 0x208, whose bit 0 is clear.
@@ -594,7 +595,7 @@ void slInputHandleKeyInterrupt(void);
     do                                                                         \
     {                                                                          \
         volatile Uint16 *ime_;                                                 \
-        IME_SAVE((ime_ = &REG_IME), saved);                                    \
+        IO_SAVE16((ime_ = &REG_IME), saved);                                   \
         IME_DISABLE(ime_);                                                     \
     } while (0)
 
@@ -611,7 +612,7 @@ static inline void slIRQLock(volatile Uint32 *saved)
 {
     Uint16 *ime;
 
-    IME_SAVE((ime = (Uint16 *)&REG_IME), *saved);
+    IO_SAVE16((ime = (Uint16 *)&REG_IME), *saved);
     IME_DISABLE(ime);
 }
 
@@ -657,7 +658,7 @@ void slIOWriteQueueFlushPending(void);
         Uint32          saved;                                                 \
         Sint32          count;                                                 \
         q = &IoWriteQueueWork;                                                 \
-        IME_SAVE(ime, saved);                                                  \
+        IO_SAVE16(ime, saved);                                                 \
         IME_DISABLE(ime);                                                      \
         count = *&q->count;                                                    \
         if (count < IO_WRITE_QUEUE_SIZE)                                       \

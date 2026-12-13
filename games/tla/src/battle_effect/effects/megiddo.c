@@ -96,10 +96,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE     *state;
     Uint8                   *canvas;
     Sint32                   frame;
-    UNUSED Sint32            doubled;
     Sint32                   k;
-    // FAKEMATCH(temporary): 0 held in a local for the stores below; as 0.
-    Sint32                   zero;
     MODEL_VERTEX            *coronaCorners;
     DRAW_RECTANGLE           blit[2];
     Uint8                   *sprites;
@@ -128,15 +125,14 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     FIXED                    place[4];
     Sint32                   screen[3];
     MODEL_TEXTURE            scratchTexture;
-    Sint32                   twice;
+    Uint8                    flameScrollV = 0;
 
-    state         = RamHeapSlots->battleEffect;
-    canvas        = RamHeapSlots->battleCanvas;
-    sprites       = RamHeapSlots->battleSheet;
-    background    = RamHeapSlots->battleBg;
-    camera        = RamHeapSlots->cameraState;
-    savedYaw      = 0;
-    zero          = 0;
+    state                                 = RamHeapSlots->battleEffect;
+    canvas                                = RamHeapSlots->battleCanvas;
+    sprites                               = RamHeapSlots->battleSheet;
+    background                            = RamHeapSlots->battleBg;
+    camera                                = RamHeapSlots->cameraState;
+    savedYaw                              = 0;
     coronaCorners = (MODEL_VERTEX *)MapGridMetatileBuffer;
     transformed   = MEGIDDO_TRANSFORMED;
     coronaMesh    = MEGIDDO_CORONA_MESH;
@@ -186,6 +182,10 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
 
     for (frame = 0; frame != MEGIDDO_TICKS; frame++)
     {
+        Sint32         shade;
+        Sint32         offset;
+        MODEL_TEXTURE *activeTexture;
+
         if (frame == 4)
         {
             slSoundPlayStub(SE_POWER_UP);
@@ -326,8 +326,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             }
             else if ((Uint32)(frame - 64) <= 7)
             {
-                twice = frame * 2;
-                d     = twice - 2 * MEGIDDO_HAZE_REST_TICK;
+                offset = frame * 2;
+                d      = offset - 2 * MEGIDDO_HAZE_REST_TICK;
             }
             else if ((Uint32)(frame - MEGIDDO_HAZE_REST_TICK) <= 11)
             {
@@ -396,8 +396,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             btActorSpawnObjectsForListStub(targetList, 0);
             ProjectionWork.centerY = 556;
             target                 = btObjectGetStub(args->targets[0])->object;
-            target->x              = zero;
-            target->z              = zero;
+            target->x              = 0;
+            target->z              = 0;
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
             LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
         }
@@ -462,7 +462,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             }
             request[1]      = scale * 2;
             request[0]      = scale * 2;
-            place[3]        = zero;
+            place[3]        = 0;
             place[1]        = toFIXED(255);
             place[0]        = x;
             place[2]        = z;
@@ -474,34 +474,26 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 fdRenderApplyProjectedPlacementStub(object, place, request, 0);
             }
         }
-        // FAKEMATCH(dead): a product nothing reads, between the two blocks that
-        // * test tick > 1.
-        doubled = frame * 2;
         if (frame > 1)
         {
-            MODEL_TEXTURE  texture;
-            // FAKEMATCH(temporary): t, a pointer standing in for the texture's
-            // * own address; as texture.
-            MODEL_TEXTURE *t;
-            // FAKEMATCH(temporary): coronaShade holds zero before model->kind
-            // so its load schedules ahead of the first store.
-            Sint32         coronaShade;
+            Sint32        count = MEGIDDO_FIRE_STRIPES_PICTURES;
+            MODEL_TEXTURE sunTexture;
 
-            model           = btRenderAllocateModelList(1);
-            t               = &texture;
-            coronaShade     = 0;
+            model                    = btRenderAllocateModelList(1);
+            activeTexture            = &sunTexture;
+            model->texture           = activeTexture;
+            shade                    = 0;
             // The corona: a 64x16 picture of the fire stripes, its sizes as
             // powers of two.
-            model->kind     = MODEL_SHADED_MAX;
-            t->logWidth     = 6;
-            model->vertices = (Sint16 *)transformed;
-            t->logHeight    = 4;
-            model->texture  = t;
-            model->shade    = coronaShade;
-            model->scrollV  = coronaShade;
-            t->pixels       = state->sheet + MEGIDDO_FIRE_STRIPES
-                      + ((frame / 2) % MEGIDDO_FIRE_STRIPES_PICTURES)
-                            * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
+            model->kind              = MODEL_SHADED_MAX;
+            activeTexture->logWidth  = 6;
+            model->vertices          = (Sint16 *)transformed;
+            activeTexture->logHeight = 4;
+            model->shade             = shade;
+            model->scrollV           = 0;
+            activeTexture->pixels =
+                state->sheet + MEGIDDO_FIRE_STRIPES
+                + ((frame / 2) % count) * PICTURE_BYTES(MEGIDDO_FIRE_STRIPES);
             model->mesh = (const Uint16 *)coronaMesh;
             {
                 FIXED widthScale = toFIXED(1) / 2;
@@ -512,67 +504,45 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             slTranslate(x - toFIXED(126), z - toFIXED(76), 0);
             slMatrixScaleUniform(MEGIDDO_CORONA_SCALE);
             slMatrixScaleUniform(scale);
-            btRenderTransformVertices(
-                coronaCorners, transformed, MEGIDDO_CORONA_VERTICES);
+            count = MEGIDDO_CORONA_VERTICES;
+            btRenderTransformVertices(coronaCorners, transformed, count);
             btRenderDrawModelList(model);
 
             // The flames that wrap the sun as it falls.
-            // FAKEMATCH(temporary): flameSize keeps the 5 separate from
-            // MEGIDDO_FIRE_STRIPES_PICTURES above.
-            {
-                Sint32 flameSize = 5;
-
-                // FAKEMATCH(dead): updates of flameSize that cancel out.
-                if (state)
-                {
-                    flameSize++;
-                    flameSize--;
-                }
-                t->logWidth  = flameSize;
-                t->logHeight = flameSize;
-            }
-            t->pixels   = state->sheet + MEGIDDO_DUST_BLOB;
-            model->kind = MODEL_SHADED_ADDITIVE;
-            model->mesh = (const Uint16 *)flameMesh;
-            {
-                Sint32 shade = -24;
-
-                model->flags = MODEL_ONE_SIDED | MODEL_CLOCKWISE;
-                model->shade = shade;
-            }
-            model->scrollV = zero;
+            activeTexture->logWidth  = 5;
+            activeTexture->logHeight = 5;
+            activeTexture->pixels    = state->sheet + MEGIDDO_DUST_BLOB;
+            model->kind              = MODEL_SHADED_ADDITIVE;
+            model->mesh              = (const Uint16 *)flameMesh;
+            shade                    = -24;
+            model->flags             = MODEL_ONE_SIDED | MODEL_CLOCKWISE;
+            model->shade             = shade;
+            model->scrollV           = flameScrollV;
             if (frame > 142)
             {
                 Sint32 n = frame - 143;
-                Sint32 scroll;
                 Sint32 angle;
                 Sint32 tilt;
 
-                // FAKEMATCH(dead): a once-only store to doubled, keeping frame
-                // spilled without splitting the model setup above.
-                do
-                {
-                    doubled = frame;
-                } while (0);
                 if (n > MEGIDDO_FALL_TILT_TICKS)
                 {
                     n = MEGIDDO_FALL_TILT_TICKS;
                 }
                 i      = 0;
-                // FAKEMATCH(temporary): twice, tick * 2 kept apart.
-                twice  = frame * 2;
+                offset = frame * 3;
                 angle  = -DEGtoANG(90);
                 tilt   = n * (MEGIDDO_FALL_TILT / MEGIDDO_FALL_TILT_TICKS);
-                scroll = twice + frame;
                 for (; i != MEGIDDO_FLAMES; i++)
                 {
-                    model->scrollU = ~scroll & MEGIDDO_FLAME_SCROLL_MASK;
+                    Sint32 u       = offset + i * MEGIDDO_FLAME_SCROLL_STEP;
+
+                    model->scrollU = MEGIDDO_FLAME_SCROLL_MASK
+                                   - (u & MEGIDDO_FLAME_SCROLL_MASK);
                     slInitMatrix();
                     slTranslate(-toFIXED(2), -toFIXED(32), 0);
                     slScale(toFIXED(1.25123), toFIXED(3.32044), toFIXED(1));
                     slMatrixScaleUniform(scale);
                     slRotZ(DEGtoANG(180));
-                    scroll += MEGIDDO_FLAME_SCROLL_STEP;
                     slRotX(tilt - MEGIDDO_FALL_TILT);
                     slRotY(angle);
                     btRenderTransformVertices(
@@ -671,29 +641,28 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         model                    = btRenderAllocateModelList(1);
         scratchTexture.logWidth  = 7;
         scratchTexture.logHeight = 7;
-        scratchTexture.pixels    = fireRing;
+        activeTexture            = &scratchTexture;
+        activeTexture->pixels    = fireRing;
         model->kind              = MODEL_SHADED_ADDITIVE;
         model->mesh              = BattleEffectLargeSquareMesh;
-        model->texture           = &scratchTexture;
+        model->texture           = activeTexture;
         model->vertices          = verts;
         for (i = 0; i != MEGIDDO_FLASHES; i++)
         {
-            Sint32 start = MegiddoFlashStarts[i];
+            offset = MegiddoFlashStarts[i];
 
-            if (frame >= start && frame < start + 20)
+            if (frame >= offset && frame < offset + 20)
             {
-                Sint32 t     = frame - start;
-                Sint32 shade = MEGIDDO_FLASH_SHINE_TICKS * 8 - t * 8;
+                Sint32 t = frame - offset;
+                Sint32 brightness;
                 Sint32 s;
 
-                if (shade > 0)
-                {
-                    shade = 0;
-                }
-                if (shade > MODEL_SHADE_INVISIBLE)
+                shade      = MEGIDDO_FLASH_SHINE_TICKS * 8 - t * 8;
+                brightness = shade > 0 ? 0 : shade;
+                if (brightness > MODEL_SHADE_INVISIBLE)
                 {
                     s            = t * (toFIXED(1) / 4) + toFIXED(1) / 4;
-                    model->shade = shade;
+                    model->shade = brightness;
                     slInitMatrix();
                     if (i <= 1)
                     {
@@ -727,13 +696,13 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             if (frame >= start
                 && frame < i * 2 + MEGIDDO_RAYS_START + MEGIDDO_RAY_TICKS)
             {
-                Sint32 t     = frame - start;
-                Sint32 shade = MODEL_SHADE_INVISIBLE + t * 8;
-                Sint32 s     = t * (toFIXED(1) / 32);
+                Sint32 t        = frame - start;
+                Sint32 rayShade = MODEL_SHADE_INVISIBLE + t * 8;
+                Sint32 s        = t * (toFIXED(1) / 32);
 
-                if (shade > 0)
+                if (rayShade > 0)
                 {
-                    shade = 0;
+                    rayShade = 0;
                 }
                 if (s > toFIXED(1))
                 {
@@ -744,7 +713,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                     s = s - t * (toFIXED(1) / MEGIDDO_RAY_SHRINK_TICKS)
                       + toFIXED(3);
                 }
-                model->shade = shade;
+                model->shade = rayShade;
                 slInitMatrix();
                 if (args->side == EFFECT_SIDE_ENEMIES)
                 {

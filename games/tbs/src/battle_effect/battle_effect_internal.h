@@ -93,6 +93,16 @@ static inline void btDMAStop(volatile Uint16 *channel)
 #define EFFECT_VIEW_FROM_CAMERA(camera)                                        \
     (slInitMatrix(), slLookAtLoad((camera)->eye, (camera)->focus))
 
+// Project a point into canvas pixels. The wide canvas covers two screen
+// pixels per column (shift 1). The narrow canvas uses screen pixels (shift 0)
+// and a horizontal offset for the side of the battle it covers.
+#define EFFECT_PROJECT_TO_CANVAS(point, pos, shift, offset)                    \
+    do                                                                         \
+    {                                                                          \
+        btProjectionPoint((point), &(pos));                                    \
+        (pos).x = ((pos).x >> (shift)) + (offset);                             \
+    } while (0)
+
 // Strikes target `i`: it flashes white in its damage pose and is knocked back
 // by `motion`.
 #define EFFECT_STRIKE_TARGET(effect, i, ticks, motion)                         \
@@ -106,10 +116,6 @@ static inline void btDMAStop(volatile Uint16 *channel)
 // the targets react; a second use changes nothing.
 #define EFFECT_SHOW_DAMAGE(hitSound) btPlaybackStartStub(hitSound)
 
-// The canvas: 128x128 pixels, one byte each, in its heap slot and in VRAM at
-// BG_CHAR_BLOCK(1).
-#define CANVAS_SIZE                  128
-#define CANVAS_BYTES                 (CANVAS_SIZE * CANVAS_SIZE)
 // The canvas's rows and columns of 8x8 tiles.
 #define CANVAS_TILES                 (CANVAS_SIZE / 8)
 // The byte of canvas pixel (x, y): the canvas is laid out in 8x8 tiles, row by
@@ -461,6 +467,14 @@ typedef enum RED_CRESCENT_PICTURE
      REG_BG2PB = 0,                                                            \
      REG_BG2PC = 0,                                                            \
      REG_BG2PD = Q_8_8(1))
+
+// Set BG2's horizontal origin in whole canvas pixels. BG2X uses 256ths
+// of a pixel, including for negative offsets on the party side.
+#define EFFECT_SET_CANVAS_X(x)                                                 \
+    do                                                                         \
+    {                                                                          \
+        REG_BG2X = (x) * 256;                                                  \
+    } while (0)
 
 // A line's sideways sway as its BG2X value in state->bg2xLines, which the wave
 // HBlank DMA writes line by line. BG2X counts 256ths of a canvas pixel, so a

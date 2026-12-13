@@ -273,6 +273,54 @@ typedef struct SPR_ATTR
 #define DAEDALUS_RING_MOTION        30
 #define DAEDALUS_MISSILE_MOTIONS    32
 
+// Place one canopy sprite for the opening scroll and select its picture.
+static inline void
+btDaedalusPlaceOpeningCanopySprite(SPR_PLACEMENT       *pos,
+                                   Sint32               column,
+                                   Sint32               rowIndex,
+                                   FIXED                canopyX,
+                                   BATTLE_EFFECT_STATE *state,
+                                   Sint32               canopyPhase)
+{
+    SPR_ATTR *object;
+    Sint32    rowStart;
+    Sint32    tile;
+    Sint32    k;
+    Sint32    y;
+
+    k      = toFIXED(column * CANOPY_PICTURE_SIZE) + canopyX;
+    y      = rowIndex * CANOPY_PICTURE_SIZE + CANOPY_Y - DAEDALUS_CLIMB;
+    pos->x = k;
+    pos->y = toFIXED(y);
+
+    if (column == CANOPY_PICTURES)
+    {
+        object =
+            state->sprites[rowIndex * DAEDALUS_CANOPY_ROW + CANOPY_PICTURES];
+        tile =
+            state
+                ->particles[rowIndex * DAEDALUS_CANOPY_ROW
+                            + (canopyPhase + CANOPY_WRAP + CANOPY_PICTURES - 1)
+                                  % CANOPY_PICTURES]
+                .variant;
+    }
+    else
+    {
+        rowStart = rowIndex * DAEDALUS_CANOPY_ROW;
+        k        = rowStart + column;
+        object   = state->sprites[k];
+        tile     = state
+                   ->particles[rowStart
+                               + (canopyPhase + CANOPY_WRAP + column)
+                                     % CANOPY_PICTURES]
+                   .variant;
+    }
+    object->tile = tile & OBJ_TILE_MASK;
+    // The ninth sprite wraps round to the left of the first.
+    if (pos->x > toFIXED(CANOPY_PICTURES * CANOPY_PICTURE_SIZE) - 1)
+        pos->x -= toFIXED(DAEDALUS_CANOPY_ROW * CANOPY_PICTURE_SIZE);
+}
+
 // Daedalus: the battle flashes away to a cloudy blue sky over a forest. In the
 // sky scene the bronze machine climbs into view among birds, throws off the
 // cover of its missiles and its blade as the sixteen missiles fly, sheds its
@@ -453,6 +501,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             slWordsCopy((void *)OBJ_PLTT, src, DAEDALUS_MACHINE_COLORS * 2);
             src += DAEDALUS_MACHINE_COLORS * 2;
             slDecompressTaggedLZ(src, DECODE_BUFFER);
+            src = DECODE_BUFFER;
             for (i = 0; i != DAEDALUS_MACHINE_PIECES; i++)
             {
                 object = btEffectSpriteCreateWithTiles(
@@ -461,7 +510,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 state->sprites[DAEDALUS_MACHINE + i] = object;
                 slWordsCopy(
                     (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
-                    DECODE_BUFFER + i * OBJ_32X32_8BPP_BYTES,
+                    src + i * OBJ_32X32_8BPP_BYTES,
                     OBJ_32X32_8BPP_BYTES);
             }
             object = btEffectSpriteCreateWithTiles(
@@ -472,13 +521,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             {
                 state->sprites[DAEDALUS_MACHINE + i] = object;
             } while (0);
-            object->image.priority  = 3;
-            // FAKEMATCH(dead): updates of i that cancel out.
-            i                      ^= tick;
-            i                      ^= tick;
+            object->image.priority = 3;
             slWordsCopy(
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
-                DECODE_BUFFER + i * OBJ_32X32_8BPP_BYTES,
+                src + i * OBJ_32X32_8BPP_BYTES,
                 DAEDALUS_ROCKET_BYTES);
             src =
                 (const Uint8 *)slResourceGetTableEntry(RESOURCE_MISSILE_TILES);
@@ -542,11 +588,6 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         // whole picture, every sprite takes the picture before its own.
         if (tick > SUMMON_OPENING_LOAD_TICK)
         {
-            // FAKEMATCH(temporary): canopyPlaceReference, a pointer standing
-            // * for canopyPlace.
-            SPR_PLACEMENT *canopyPlaceReference;
-            Sint32         row;
-
             canopyScale               = DaedalusCanopyScale;
             canopyPlace.groundHeight  = 0;
             canopyPlace.height        = toFIXED(255);
@@ -563,47 +604,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             {
                 for (i = 0; i != DAEDALUS_CANOPY_ROW; i++)
                 {
-                    SPR_ATTR *object;
-                    Sint32    v;
-
-                    canopyPlaceReference = &canopyPlace;
-                    {
-                        Sint32 h;
-
-                        k = toFIXED(i * CANOPY_PICTURE_SIZE) + canopyX;
-                        h = j * CANOPY_PICTURE_SIZE + CANOPY_Y - DAEDALUS_CLIMB;
-                        canopyPlaceReference->x = k;
-                        canopyPlaceReference->y = toFIXED(h);
-                    }
-                    if (i == CANOPY_PICTURES)
-                    {
-                        object = state->sprites[j * DAEDALUS_CANOPY_ROW
-                                                + CANOPY_PICTURES];
-                        v      = state
-                                ->particles[j * DAEDALUS_CANOPY_ROW
-                                            + (canopyPhase + CANOPY_WRAP
-                                               + CANOPY_PICTURES - 1)
-                                                  % CANOPY_PICTURES]
-                                .variant;
-                    }
-                    else
-                    {
-                        row     = j * DAEDALUS_CANOPY_ROW;
-                        k       = row;
-                        k      += i;
-                        object  = state->sprites[k];
-                        v       = state
-                                ->particles[row
-                                            + (canopyPhase + CANOPY_WRAP + i)
-                                                  % CANOPY_PICTURES]
-                                .variant;
-                    }
-                    object->tile = v & OBJ_TILE_MASK;
-                    // The ninth sprite wraps round to the left of the first.
-                    if (canopyPlace.x
-                        > toFIXED(CANOPY_PICTURES * CANOPY_PICTURE_SIZE) - 1)
-                        canopyPlace.x -=
-                            toFIXED(DAEDALUS_CANOPY_ROW * CANOPY_PICTURE_SIZE);
+                    btDaedalusPlaceOpeningCanopySprite(
+                        &canopyPlace, i, j, canopyX, state, canopyPhase);
                     fdRenderApplyProjectedPlacementStub(
                         state->sprites[j * DAEDALUS_CANOPY_ROW + i],
                         &canopyPlace,
@@ -1898,14 +1900,11 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
 
             if (tick == DAEDALUS_STRIKE_SPARK_TICK)
             {
-                // UB: the lives are cleared through one Sint32 pointer stepped
-                // a whole step at a time, past the step's scalar members.
-                Sint32 *life = &EXTRA_PARTICLES[0].variant;
+                Uint8 *life = PARTICLE_VARIANTS(EXTRA_PARTICLES);
 
                 for (i = 0; i != DAEDALUS_STRIKE_SPARKS; i++)
                 {
-                    *life  = -1;
-                    life  += sizeof(PARTICLE) / sizeof(Sint32);
+                    WRITE_NEXT_PARTICLE_VARIANT(life, -1);
                 }
                 state->shakeFrame = 8;
                 slWordsFillEntry(canvas,

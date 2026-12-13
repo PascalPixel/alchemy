@@ -114,12 +114,8 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
                 orb->velocityX += dx;
                 orb->velocityY += dy;
                 orb->velocityZ += dz;
-                ux              = user->x;
-                if (ux < 0)
-                    ux = -ux;
-                ox = orb->x;
-                if (ox < 0)
-                    ox = -ox;
+                EFFECT_DISTANCE_FROM_CENTER(ux, user->x);
+                EFFECT_DISTANCE_FROM_CENTER(ox, orb->x);
                 // Gone once it has passed the user.
                 if (ux < ox)
                     orb->variant = -1;
@@ -524,7 +520,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 size = (i & 1) + 9;
                     Sint32 userX;
-                    Sint32 sameSide;
+                    Bool   sameSide;
                     Sint32 moteX;
 
                     btEffectPosProjectPoint(&mote->x, &screen);
@@ -544,25 +540,25 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
                         mote->velocityX += dx;
                         mote->velocityY += dy;
                         mote->velocityZ += dz;
-                        moteX            = mote->x;
-                        if (moteX < 0)
-                            moteX = -moteX;
-                        // FAKEMATCH(dead): the read of user->x in a once-only
-                        // * block; as the plain read.
-                        do
+                        moteX            = ABS(mote->x);
+                        EFFECT_DISTANCE_FROM_CENTER(userX, user->x);
+                        // Remove the mote once it passes the user on
+                        // the same side of x = 0.
+                        if (moteX < userX)
+                            continue;
+                        if (user->x < 0)
                         {
-                            userX = user->x;
-                        } while (0);
-                        if (userX < 0)
-                            userX = -userX;
-                        // Gone once it has passed the user on the user's side
-                        // of x = 0. FAKEMATCH(dead): each arm stores its test
-                        // in
-                        // * sameSide, never read; as the bare tests.
-                        if (moteX >= userX
-                            && (user->x < 0 ? (sameSide = mote->x < 0)
-                                            : (sameSide = mote->x >= 0)))
-                            mote->variant = -1;
+                            sameSide = mote->x < 0;
+                            if (!sameSide)
+                                continue;
+                        }
+                        else
+                        {
+                            sameSide = mote->x >= 0;
+                            if (!sameSide)
+                                continue;
+                        }
+                        mote->variant = -1;
                     }
                 }
             }

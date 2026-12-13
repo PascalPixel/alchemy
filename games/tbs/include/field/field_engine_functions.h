@@ -174,9 +174,10 @@ void   scLineScrollInitWave(Sint32 mode,
                             Sint32 stepY,
                             FIXED  ampY);
 void   fdLineScrollStop(void);
-Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId);
-void   fdItemDisplayShowPicture(void *object, Sint32 flags);
-void   fdItemDisplayShowItem(Sint32 item, Sint32 flags);
+struct ACTOR      *
+fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId);
+void fdItemDisplayShowPicture(void *object, Sint32 flags);
+void fdItemDisplayShowItem(Sint32 item, Sint32 flags);
 struct ACTOR *fdTreasureSpotGetActor(Sint32 id);
 void          fdTreasureSpotOpenChest(Sint32 id);
 void          fdTreasureSpotCloseChest(Sint32 id);

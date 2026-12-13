@@ -280,8 +280,7 @@ static void scHammetPalaceLeaveThroughDoor(void)
 // Sets up Hammet Palace as the party enters.
 Sint32 scInit(void)
 {
-    FieldStateWork->transition =
-        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    SET_LEADER_WINDOW_TRANSITION(FieldStateWork);
     if (MainRoutineStateWork.next == SCENE_HAMMET_PALACE)
     {
         scHammetPalaceSetUpEntrance();
@@ -960,8 +959,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorRunScriptAndWait(ACTOR_MIA, partyScript);
     state                  = FieldStateWork;
     state->transitionFrame = MAP_TRANSITION_TICKS;
-    state->transition =
-        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    SET_LEADER_WINDOW_TRANSITION(state);
     gmFlagClear(FLAG_SHOW_AREA_NAME);
     gmFlagSet(FLAG_IVAN_REPORTED_TO_LAYANA);
     fdScriptEnd();
@@ -1205,8 +1203,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     fdActorRunScriptAndWait(ACTOR_MIA, partyScript);
     state                  = FieldStateWork;
     state->transitionFrame = MAP_TRANSITION_TICKS;
-    state->transition =
-        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    SET_LEADER_WINDOW_TRANSITION(state);
     gmFlagClear(FLAG_SHOW_AREA_NAME);
     gmFlagSet(FLAG_HAMMET_BACK_HOME_SEEN);
     fdScriptEnd();

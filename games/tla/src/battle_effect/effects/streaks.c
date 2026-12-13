@@ -110,10 +110,7 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint32               streaks = STREAK_MAX;
     Sint32               lift    = toFIXED(20);
 
-    // FAKEMATCH(dead): heap set through its own address; as heap =
-    // * RamHeapSlots.
-    *&heap                       = RamHeapSlots;
-    state                        = (BATTLE_EFFECT_STATE *)heap->battleEffect;
+    state                        = btEffectGetState(&heap);
     canvas                       = heap->battleCanvas;
     camera                       = heap->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));

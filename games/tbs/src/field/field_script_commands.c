@@ -5,6 +5,7 @@
 // protocol is in this folder's README).
 
 #include "field_internal.h"
+#include "engine/wander.h"
 
 // The script commands' limits, distances and turns.
 enum
@@ -637,17 +638,8 @@ retry:
                                (FIXED *)&probePos);
         if (fdMapGridCheckCollision(actor, &probePos) != COLLISION_NONE)
             goto retry;
-        // FAKEMATCH(dead): the offsets in both arms of a test of actor.
-        if (actor != 0)
-        {
-            dx = candidatePos.x / toFIXED(1) - actor->homeX;
-            dz = candidatePos.z / toFIXED(1) - actor->homeZ;
-        }
-        else
-        {
-            dx = candidatePos.x / toFIXED(1) - actor->homeX;
-            dz = candidatePos.z / toFIXED(1) - actor->homeZ;
-        }
+        WANDER_HOME_OFFSET(dx, candidatePos.x, actor->homeX);
+        WANDER_HOME_OFFSET(dz, candidatePos.z, actor->homeZ);
         if (dx * dx + dz * dz > homeRadiusSquared)
             goto retry;
     }

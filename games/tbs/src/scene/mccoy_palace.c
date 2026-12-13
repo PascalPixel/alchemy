@@ -602,11 +602,11 @@ static void scMcCoyPalaceSearchWaterOfLifeChest(void)
 static void
 scMcCoyPalaceClaimReward(Sint32 chestActorId, Sint32 itemId, Sint32 chestFlag)
 {
-    Sint32 emitterHandle;
+    ACTOR *emitter;
 
     fdScriptStart();
 
-    emitterHandle = fdChestOpenAndShowItem(0, chestActorId, itemId);
+    emitter = fdChestOpenAndShowItem(0, chestActorId, itemId);
 
     if (gmPartyGiveItem(itemId, 0) != -1)
     {
@@ -622,7 +622,7 @@ scMcCoyPalaceClaimReward(Sint32 chestActorId, Sint32 itemId, Sint32 chestFlag)
         fdActorSetAnimation(chestActorId, CHEST_ANIMATION_PEEK_AND_SHUT);
     }
 
-    fdActorRelease((ACTOR *)emitterHandle);
+    fdActorRelease(emitter);
     fdScriptEnd();
 }
 

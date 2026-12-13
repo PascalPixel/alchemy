@@ -395,19 +395,20 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
             count += 3;
         slDMAXCopy(runCopy, dest.words, DMA_COPY_WORDS(count >> 2), REG_DMA3);
         dest.words += (Uint32)runSize / 4;
-        // FAKEMATCH(dead): count set to 0, a store nothing reads.
-        count       = 0;
+        PATCH(skip);
+
+        // The remaining template fragments are counted in words.
+        count = 3;
+        COPY(count);
+
+        PUT_BRANCH(row);
+        PATCH(noRows);
+        PATCH(noColumns);
+
+        // Block 5, the exit, where both skips of block 3 land.
+        count = 2;
+        COPY(count);
     }
-    PATCH(skip);
-
-    COPY(3);
-
-    PUT_BRANCH(row);
-    PATCH(noRows);
-    PATCH(noColumns);
-
-    // Block 5, the exit, where both skips of block 3 land.
-    COPY(2);
     if (src == (const Uint32 *)BlitterImmediatePowers)
         return TRUE;
     return FALSE;

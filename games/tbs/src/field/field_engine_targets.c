@@ -224,10 +224,10 @@ Sint32 fdFindNearbyPsynergyTarget(Sint32 id, Sint32 kind)
 // Opens the chest that is actor target (SE_CHEST_OPEN, the lid lifting on
 // treasure) and, 12 ticks later, shows itemId in front of actor actorId with
 // sparkles; returns the actor that shows the item, or 0 when there is no chest.
-Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
+ACTOR *fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
 {
-    void  *targetActor;
-    Sint32 itemActor;
+    ACTOR *targetActor;
+    ACTOR *itemActor;
 
     targetActor = fdActorGetById(target);
     itemActor   = 0;
@@ -237,7 +237,7 @@ Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
         fdActorSelectAnimationStub(targetActor,
                                    CHEST_ANIMATION_OPEN_ON_TREASURE);
         slSynch(12);
-        itemActor = (Sint32)fdItemDisplayShowItemInFront(actorId, itemId);
+        itemActor = fdItemDisplayShowItemInFront(actorId, itemId);
     }
     return itemActor;
 }

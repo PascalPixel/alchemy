@@ -53,6 +53,7 @@ void btEffectRunThornyGrave(BATTLE_EFFECT_PARM *args)
 // GATHERING_SPIRITS_HIT_TICK.
 #define GATHERING_SPIRITS_TARGET_TICKS   20
 #define GATHERING_SPIRITS_HIT_TICK       70
+#define GATHERING_SPIRITS_DAMAGE_TICK    80
 // The background's widest sway, in pixels, at the effect's midpoint.
 #define GATHERING_SPIRITS_SWAY           16
 // A layer's BGnHOFS and BGnVOFS as one word, as an HBlank DMA writes them.
@@ -131,7 +132,7 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32  sway;
         Sint32  scrollX;
 
-        if (frame == 80)
+        if (frame == GATHERING_SPIRITS_DAMAGE_TICK)
         {
             if (mode == GATHERING_SPIRITS_DEMON_NIGHT)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -209,7 +210,8 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             Sint32 dy = (target->y + half - spirit->y) >> 9;
                             Sint32 dz = (target->z - spirit->z) >> 8;
                             Sint32 targetDistance;
-                            Sint32 spiritDistance;
+                            Sint32 distance; // From the middle, then from the
+                                             // damage tick.
                             Sint32 crossed;
 
                             spirit->velocityX += dx;
@@ -220,13 +222,13 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             // target's side.
                             targetDistance =
                                 target->x < 0 ? -target->x : target->x;
-                            spiritDistance = x;
-                            if (spiritDistance < 0)
-                                spiritDistance = -spiritDistance;
+                            distance = x;
+                            if (distance < 0)
+                                distance = -distance;
                             // DEAD: each arm stores its sign test in crossed,
                             // which is never read; the ROM keeps the 0/1 value
                             // each store makes.
-                            if (targetDistance <= spiritDistance
+                            if (targetDistance <= distance
                                 && ((x < 0 && (crossed = target->x < 0))
                                     || (x >= 0 && (crossed = target->x >= 0))))
                             {
@@ -239,11 +241,16 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                              toFIXED(2),
                                                              toFIXED(2),
                                                              i * 8 + 100);
-                                    // FAKEMATCH(dead): spiritDistance set to 0,
-                                    // * never read again.
-                                    spiritDistance = 0;
-                                    if ((i & 1) && frame != 80)
-                                        slSoundPlayStub(SE_HEAVY_IMPACT);
+                                    // Odd spirits sound on impact unless the
+                                    // damage display already plays the sound.
+                                    if (i & 1)
+                                    {
+                                        distance =
+                                            frame
+                                            - GATHERING_SPIRITS_DAMAGE_TICK;
+                                        if (distance != 0)
+                                            slSoundPlayStub(SE_HEAVY_IMPACT);
+                                    }
                                 }
                             }
                         }
@@ -263,6 +270,7 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
 #undef GATHERING_SPIRITS_SLOTS
 #undef GATHERING_SPIRITS_TARGET_TICKS
 #undef GATHERING_SPIRITS_HIT_TICK
+#undef GATHERING_SPIRITS_DAMAGE_TICK
 #undef GATHERING_SPIRITS_SWAY
 #undef BG_OFFSETS
 #undef SPIRIT_WIDTH

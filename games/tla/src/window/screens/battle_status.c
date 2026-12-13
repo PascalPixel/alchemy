@@ -705,7 +705,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                              itemText,
                                              SUMMARY_HELP_CAPACITY);
                 }
-                mnWindowSpriteRedrawSavedRect(statusWindow);
+                BATTLE_CLEAR_PAGE(statusWindow);
                 mnWindowMapTextCanvasTiles(helpWindow->x,
                                            helpWindow->y,
                                            helpWindow->width,
@@ -735,12 +735,18 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         iconSprites[j].oam.f.tile =
                             mnItemIconLoadIntoSlot(item, iconSlots[j]);
                     }
-                    // FAKEMATCH(dead): a store nothing reads, which keeps the
-                    // list loop's exit on the fill loop's test.
-                    item = 0;
-                    for (; j <= 3; j++)
-                        iconSprites[j].oam.f.tile =
-                            slVRAMCacheReload(iconSlots[j], VRAM_CACHE_CLEAR);
+                    {
+                        // Default: tile 0 until each empty row reloads its own
+                        // slot.
+                        Sint32 blankTile = 0;
+
+                        for (; j <= 3; j++)
+                        {
+                            blankTile = slVRAMCacheReload(iconSlots[j],
+                                                          VRAM_CACHE_CLEAR);
+                            iconSprites[j].oam.f.tile = blankTile;
+                        }
+                    }
                 }
                 if (count > 4)
                     SUMMARY_DRAW_PAGE_MARKS(statusWindow, count, rowBase);
@@ -791,7 +797,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         BATTLE_MENU_MESSAGE_COPY((Sint32)MsgBattleNoPsynergy,
                                                  psynergyText,
                                                  BATTLE_MENU_MESSAGE_CAPACITY);
-                    mnWindowSpriteRedrawSavedRect(statusWindow);
+                    BATTLE_CLEAR_PAGE(statusWindow);
                     mnWindowMapTextCanvasTiles(helpWindow->x,
                                                helpWindow->y,
                                                helpWindow->width,
@@ -857,12 +863,18 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                             mnRangeIconDraw(
                                 statusWindow, 16, j * 2 + 8, range, 0);
                         }
-                        // FAKEMATCH(dead): a store nothing reads, which keeps
-                        // the list loop's exit on the fill loop's test.
-                        id = 0;
-                        for (; j <= 3; j++)
-                            iconSprites[j].oam.f.tile = slVRAMCacheReload(
-                                iconSlots[j], VRAM_CACHE_CLEAR);
+                        {
+                            // Default: tile 0 until each empty row reloads its
+                            // own slot.
+                            Sint32 blankTile = 0;
+
+                            for (; j <= 3; j++)
+                            {
+                                blankTile = slVRAMCacheReload(iconSlots[j],
+                                                              VRAM_CACHE_CLEAR);
+                                iconSprites[j].oam.f.tile = blankTile;
+                            }
+                        }
                     }
                     if (count > 4)
                         SUMMARY_DRAW_PAGE_MARKS(statusWindow, count, rowBase);
@@ -941,10 +953,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     {
                         if (entry & BATTLE_DJINN_TURNS)
                         {
-                            mnMessageArgumentPush(
-                                (entry & BATTLE_DJINN_TURNS)
-                                    >> BATTLE_DJINN_TURNS_SHIFT,
-                                MESSAGE_ARGUMENT_NUMBER);
+                            MESSAGE_PUSH_NUMBER((entry & BATTLE_DJINN_TURNS)
+                                                >> BATTLE_DJINN_TURNS_SHIFT);
                             BATTLE_MENU_MESSAGE_COPY(
                                 BATTLE_DJINNI(entry) + (Sint32)MsgDjinnEffect,
                                 psynergyText,
@@ -1032,7 +1042,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             {
                 if (page == STATUS_PAGE_STATS)
                 {
-                    mnWindowSpriteRedrawSavedRect(statusWindow);
+                    BATTLE_CLEAR_PAGE(statusWindow);
                     mnWindowMapTextCanvasTiles(helpWindow->x,
                                                helpWindow->y,
                                                helpWindow->width,
@@ -1411,12 +1421,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                 helpValue = -helpValue;
                             break;
                     }
-                    mnMessageArgumentPush(helpValue, MESSAGE_ARGUMENT_NUMBER);
-                    // FAKEMATCH(dead): an empty once-only block between the two
-                    // calls.
-                    do
-                    {
-                    } while (0);
+                    MESSAGE_PUSH_NUMBER(helpValue);
                     mnMessageCopyExpanded(statusKind + (Sint32)MsgNormalStatus,
                                           helpText,
                                           SUMMARY_HELP_TEXT_LENGTH);

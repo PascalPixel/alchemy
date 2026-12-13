@@ -82,9 +82,10 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
     Sint32     shift       = 0;
     Uint32     lastColumn  = window->width - 1;
     Sint32     i;
-    Uint8      state = windowState->battleMode;
-    Uint32     rows  = window->height;
-    Uint32     column;
+    // The window mode until the bottom edge needs a column counter.
+    Uint32     column = windowState->battleMode;
+    Uint32     rows   = window->height;
+    Uint32     divider;
     Uint32     row;
     Uint16    *cell;
 
@@ -100,13 +101,13 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
     {
         for (; WindowPartyColumnOffsets[i] >= 0; i++)
         {
-            column = WindowPartyColumnOffsets[i] + shift;
-            if (column < lastColumn)
+            divider = WindowPartyColumnOffsets[i] + shift;
+            if (divider < lastColumn)
             {
                 for (row = 0; row != rows; row++)
                 {
                     cell = windowState->tilemap[window->y + row]
-                         + (window->x + column);
+                         + (window->x + divider);
                     if (row == 0)
                         *cell = WINDOW_TILE_BORDER_TOP_TEE;
                     else if (row == rows - 1)
@@ -116,26 +117,21 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
                 }
             }
         }
-        state = windowState->battleMode;
+        column = windowState->battleMode;
     }
     {
-        // FAKEMATCH(temporary): shown, a copy of state for the bottom edge's
-        // * tests; as state.
-        Uint32 shown = state;
+        Uint32 mode = column;
 
-        // FAKEMATCH(dead): state cleared after its copy, where nothing reads
-        // * it.
-        state        = 0;
-        if (shown)
+        column      = 0;
+        if (mode != WINDOW_FIELD)
         {
-            // FAKEMATCH(dead): a test of shown that is never true, around a
-            // * store to column, which the next lines set again.
-            if (shown > 255)
-                column = 0;
+            // FAKEMATCH(dead): the byte-sized mode cannot exceed 255.
+            if (mode > 255)
+                divider = 0;
             cell = windowState->tilemap[window->y + window->height - 1]
                  + window->x;
             *cell++ = WINDOW_TILE_BATTLE_BORDER_BOTTOM_LEFT;
-            for (column = 1; column < lastColumn; column++)
+            while (++column < lastColumn)
                 *cell++ = WINDOW_TILE_BATTLE_BORDER_BOTTOM;
             *cell = WINDOW_TILE_BATTLE_BORDER_BOTTOM_RIGHT;
         }
@@ -381,35 +377,50 @@ void mnPartyStatusDraw(Sint32 flags)
 
     if (state->battleMode != WINDOW_FIELD && (flags & PARTY_STATUS_SHOW_DJINN))
     {
-        Sint32 row = y;
-
-        // FAKEMATCH(dead): i set to a 0 never read.
-        i          = 0;
+        Sint32 row    = y;
+        Sint32 column = 0;
         if (flags & PARTY_STATUS_SHOW_PP)
             row++;
         btDjinnCountStandbyStub(0, standbyDjinn);
         mnWindowSetTilemapEntry(
-            window, ELEMENT_ICON_TILE + ELEMENT_VENUS, 0, row, 0);
+            window, ELEMENT_ICON_TILE + ELEMENT_VENUS, column, row, 0);
         mnWindowSetTilemapEntry(
-            window, ELEMENT_ICON_TILE + ELEMENT_MERCURY, 2, row, 0);
+            window, ELEMENT_ICON_TILE + ELEMENT_MERCURY, column + 2, row, 0);
         mnWindowSetTilemapEntry(
-            window, ELEMENT_ICON_TILE + ELEMENT_MARS, 0, row + 1, 0);
-        mnWindowSetTilemapEntry(
-            window, ELEMENT_ICON_TILE + ELEMENT_JUPITER, 2, row + 1, 0);
-        if (standbyDjinn[0] > 9 || standbyDjinn[1] > 9 || standbyDjinn[2] > 9
-            || standbyDjinn[3] > 9)
+            window, ELEMENT_ICON_TILE + ELEMENT_MARS, column, row + 1, 0);
+        mnWindowSetTilemapEntry(window,
+                                ELEMENT_ICON_TILE + ELEMENT_JUPITER,
+                                column + 2,
+                                row + 1,
+                                0);
+        column++;
+        if (standbyDjinn[ELEMENT_VENUS] > 9 || standbyDjinn[ELEMENT_MERCURY] > 9
+            || standbyDjinn[ELEMENT_MARS] > 9
+            || standbyDjinn[ELEMENT_JUPITER] > 9)
             slDMAXCopy(PartyStatusDigitTiles,
                        DJINN_COUNT_TENS_VRAM,
                        DMA_COPY_WORDS(9 * TILE_SIZE_4BPP / 4),
                        REG_DMA3);
-        mnWindowSetTilemapEntry(
-            window, DJINN_COUNT_TILE(standbyDjinn[0]), 1, row, 0);
-        mnWindowSetTilemapEntry(
-            window, DJINN_COUNT_TILE(standbyDjinn[1]), 3, row, 0);
-        mnWindowSetTilemapEntry(
-            window, DJINN_COUNT_TILE(standbyDjinn[2]), 1, row + 1, 0);
-        mnWindowSetTilemapEntry(
-            window, DJINN_COUNT_TILE(standbyDjinn[3]), 3, row + 1, 0);
+        mnWindowSetTilemapEntry(window,
+                                DJINN_COUNT_TILE(standbyDjinn[ELEMENT_VENUS]),
+                                column,
+                                row,
+                                0);
+        mnWindowSetTilemapEntry(window,
+                                DJINN_COUNT_TILE(standbyDjinn[ELEMENT_MERCURY]),
+                                column + 2,
+                                row,
+                                0);
+        mnWindowSetTilemapEntry(window,
+                                DJINN_COUNT_TILE(standbyDjinn[ELEMENT_MARS]),
+                                column,
+                                row + 1,
+                                0);
+        mnWindowSetTilemapEntry(window,
+                                DJINN_COUNT_TILE(standbyDjinn[ELEMENT_JUPITER]),
+                                column + 2,
+                                row + 1,
+                                0);
     }
     state->holdTilemapUpload = 0;
 }

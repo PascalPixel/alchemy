@@ -458,10 +458,8 @@ static inline void scLemurianShipDeckRunToFelix(Sint32 id)
 // It runs from entrance 20; the waves scroll and the deck bobs throughout.
 void scLemurianShipDeckHoldOnToTiller(void)
 {
-#if !BOB_DECK_DEAD_CALL_DROPPED
-    // FAKEMATCH(dead): a call that never runs.
-    if (0)
-        slSetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
+#if !BOB_DECK_DIRECT_CALLBACK
+    const EVENT_FUNC bobDeck = scLemurianShipDeckBobDeck;
 #endif
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -483,7 +481,11 @@ void scLemurianShipDeckHoldOnToTiller(void)
     LemurianShipDeckWaveScroll = 0;
     slSetTickEvent(scLemurianShipDeckScrollWaves, EVENT_PASS_TICK);
     LemurianShipDeckBobPhase = 0;
+#if BOB_DECK_DIRECT_CALLBACK
     slSetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
+#else
+    slSetTickEvent(bobDeck, EVENT_PASS_TICK);
+#endif
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTH);
     scFieldScriptWait(10);

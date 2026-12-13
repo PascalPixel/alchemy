@@ -139,8 +139,7 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame > 7)
                 btEffectStepPaletteToResource(RESOURCE_STAR_CROSS_SHEET);
             if (frame == 32)
-                btEffectTintBattler(
-                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 24);
+                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 24);
         }
 
         // The Djinni rises a pixel a tick, swaying, until it leaves the top.

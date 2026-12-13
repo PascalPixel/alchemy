@@ -865,7 +865,6 @@ Sint32 mnPauseMenuChoose(void)
     WINDOW_SPR          *title;
     Sint32               first;
     Sint32               i;
-    Sint32               j;
     Sint32               rows;
     Sint32               settingsOnly;
     Bool                 dimmed;
@@ -875,7 +874,6 @@ Sint32 mnPauseMenuChoose(void)
     Sint32               slot;
     Sint32               x;
     Sint32               top;
-    const Sint8         *pauseIcons;
     WINDOW_SPR          *icon;
     SETTINGS_MENU_STATE *state;
 
@@ -920,8 +918,6 @@ Sint32 mnPauseMenuChoose(void)
             i             = 0;
             if (i < rows)
             {
-                j          = first;
-                pauseIcons = PauseMenuIcons;
                 do
                 {
                     icon        = state->icon[i];
@@ -933,12 +929,8 @@ Sint32 mnPauseMenuChoose(void)
                     {
                         dimmed = TRUE;
                     }
-                    // FAKEMATCH(temporary): the entry's icon read at an address
-                    // summed as a number; as pauseIcons[j].
-                    mnCommandIconLoad(
-                        *(Sint8 *)(j + (Sint32)pauseIcons), slot, dimmed);
+                    mnCommandIconLoad(PauseMenuIcons[first + i], slot, dimmed);
                     i++;
-                    j++;
                 } while (i < rows);
             }
             top = window->y;

@@ -1,6 +1,7 @@
 // The Djinn menu: its backdrop screen, the Djinn list and the screen's loop.
 
 #include "menu_internal.h"
+#include "window/djinn_counts.h"
 
 // The party's Djinn columns, one a member, 7 tiles wide, and the x of a
 // column's figure.
@@ -2315,26 +2316,15 @@ Sint32 mnDjinnMenuDrawStatPreview(void  *window,
             column = x;
             if (originalUnit->classId != unit->classId)
                 column += 5;
-            for (i = firstElement; i < ELEMENT_COUNT; i++)
-            {
-                Sint32 tileColumn;
-                Sint32 tile = ELEMENT_ICON_TILE + i;
-
-                tileColumn  = column + i * 2;
-                mnWindowSetTilemapEntryStub(window, tile, tileColumn, y + 5, 0);
-                tileColumn++;
-                mnWindowSetTilemapEntryStub(window,
-                                            unit->djinnSetCounts[i]
-                                                + WINDOW_TILE('0'),
-                                            tileColumn,
-                                            y + 5,
-                                            0);
-            }
-            // FAKEMATCH(dead): an empty once-only block after the tile loop; as
-            // * no block.
-            do
-            {
-            } while (0);
+            DRAW_DJINN_COUNTS(window,
+                              column,
+                              y + 5,
+                              i,
+                              firstElement,
+                              ELEMENT_ICON_TILE,
+                              mnWindowSetTilemapEntryStub,
+                              mnWindowSetTilemapEntryStub,
+                              unit->djinnSetCounts[i] + WINDOW_TILE('0'));
             DJINN_PREVIEW_STAT_CHANGE(
                 hp, 4, DJINN_PREVIEW_VALUE_X(x), DJINN_PREVIEW_POOL_ARROW_X, 0);
             DJINN_PREVIEW_STAT_CHANGE(

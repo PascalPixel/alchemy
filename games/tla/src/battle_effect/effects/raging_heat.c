@@ -27,13 +27,19 @@
 #define RUNE_CIRCLE_RIGHTED_TICK         48
 
 // RagingHeatStyles[variant]: four bytes for each strength.
-enum
+typedef enum RAGING_HEAT_FIELD
 {
     RAGING_HEAT_BURSTS,    // bursts of fire drawn where the pillar lands
     RAGING_HEAT_SPREAD,    // how far apart they fly
     RAGING_HEAT_RING_SIZE, // the rings' size, in 64ths of their textures'
     RAGING_HEAT_EMBERS     // embers that fly from the landing
-};
+} RAGING_HEAT_FIELD;
+
+static inline Uint8 RagingHeatStyle(const BATTLE_EFFECT_PARM *args,
+                                    RAGING_HEAT_FIELD         field)
+{
+    return RagingHeatStyles[args->variant][field];
+}
 
 // A circle of runes spins over the targets' middle and swells; from tick 56 a
 // pillar of flame (two mirrored halves) falls from it onto them and bursts into
@@ -168,35 +174,28 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                 draw[0](canvas, buf, centerX / 2 - 24, y, 24, 64);
                 draw[1](canvas, buf, centerX / 2, y, 24, 64);
             }
-            i = 0;
-            // FAKEMATCH(dead): the test repeats the loop's own.
-            if (i != RagingHeatStyles[args->variant][RAGING_HEAT_BURSTS])
+            for (i = 0; i != RagingHeatStyle(args, RAGING_HEAT_BURSTS); i++)
             {
-                for (particle = state->particles;
-                     i != RagingHeatStyles[args->variant][RAGING_HEAT_BURSTS];
-                     i++, particle++)
+                PARTICLE *flash = &state->particles[i];
+
+                if ((Uint32)flash->variant < RAGING_HEAT_BURST_TICKS)
                 {
-                    if ((Uint32)particle->variant < RAGING_HEAT_BURST_TICKS)
+                    if (flash->variant > 1)
                     {
-                        if (particle->variant > 1)
-                        {
-                            draw[0](canvas,
-                                    state->sheet
-                                        + RAGING_HEAT_FLASH_BURST_PICTURES
-                                        + (particle->variant / 4)
-                                              * PICTURE_BYTES(FLASH_BURST),
-                                    FIXED_INTEGER_PART(particle->x)
-                                        - FLASH_BURST_WIDTH / 2,
-                                    FIXED_INTEGER_PART(particle->y)
-                                        - FLASH_BURST_HEIGHT / 2,
-                                    FLASH_BURST_WIDTH,
-                                    FLASH_BURST_HEIGHT);
-                        }
-                        btParticleAdvanceWithGravity2D(
-                            particle, 60, -toFIXED(1) / 16);
+                        draw[0](canvas,
+                                state->sheet + RAGING_HEAT_FLASH_BURST_PICTURES
+                                    + (flash->variant / 4)
+                                          * PICTURE_BYTES(FLASH_BURST),
+                                FIXED_INTEGER_PART(flash->x)
+                                    - FLASH_BURST_WIDTH / 2,
+                                FIXED_INTEGER_PART(flash->y)
+                                    - FLASH_BURST_HEIGHT / 2,
+                                FLASH_BURST_WIDTH,
+                                FLASH_BURST_HEIGHT);
                     }
-                    particle->variant++;
+                    btParticleAdvanceWithGravity2D(flash, 60, -toFIXED(1) / 16);
                 }
+                flash->variant++;
             }
             i = 0;
             if (i != RagingHeatStyles[args->variant][RAGING_HEAT_EMBERS])
@@ -245,8 +244,7 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
             // spreading from the fall as it fades.
             for (i = 0; i != 2; i++)
             {
-                Sint32 size =
-                    RagingHeatStyles[args->variant][RAGING_HEAT_RING_SIZE];
+                Sint32 size    = RagingHeatStyle(args, RAGING_HEAT_RING_SIZE);
                 Sint32 largest = size * (toFIXED(1) / 64);
                 Sint32 step    = size << 5;
                 Sint32 scale;
@@ -387,12 +385,11 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     lift = 0;
     // Every spark starts burnt out.
     {
-        Sint32 *life = &((PARTICLE *)RamMapMetatileBuffer)->variant;
+        Uint8 *life = PARTICLE_VARIANTS(PARTICLES);
 
         for (i = 0; i != JUGGLE_SPARK_COUNT; i++)
         {
-            *life  = -1;
-            life  += sizeof(PARTICLE) / sizeof(Sint32);
+            WRITE_NEXT_PARTICLE_VARIANT(life, -1);
         }
     }
 

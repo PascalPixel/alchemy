@@ -1,6 +1,15 @@
 // The Mars Lighthouse flame throwers' puffs, which four of its rooms keep a
 // copy of.
 
+// The high nibble selects the sender. Each sender takes the reach decoded
+// from the low nibble as its second parameter.
+#define SEND_FLAME(send)                                                       \
+    do                                                                         \
+    {                                                                          \
+        parameter = entry->reach;                                              \
+        send((void *)&entry->actor->x, parameter, offScreen);                  \
+    } while (0)
+
 // The flame throwers' tick event: every ninth tick each flame thrower in view
 // puffs its flame (forward, back, east or west) or its spark, as its flags say.
 // They pause while a menu is open, and while a Psynergy is used unless
@@ -32,8 +41,9 @@ void scFlameThrowersPuff(void)
     {
         ACTOR *actor;
         Sint32 paused, x, y, offScreen, next;
-        FIXED  dx, dz;
+        FIXED  dx, dy, dz;
         Uint8 *pausedMark;
+        Sint32 rowOrTimer;
 
         if (entry->active == 0)
             continue;
@@ -47,13 +57,13 @@ void scFlameThrowersPuff(void)
         *pausedMark = paused;
         if (state->runsDuringPsynergy != 0)
             *pausedMark = slGameFlagGet(FLAG_MENU_OPEN);
-        dx        = actor->x.fixed - cameraX;
-        y         = actor->y.fixed - height;
-        dz        = actor->z.fixed - cameraZ - height;
-        y         = dz - y;
-        offScreen = entry->offScreen;
-        x         = FIXEDtoINT(dx);
-        y         = FIXEDtoINT(y) - 8;
+        dx         = actor->x.fixed - cameraX;
+        dy         = actor->y.fixed - height;
+        dz         = actor->z.fixed - cameraZ - height;
+        rowOrTimer = dz - dy;
+        offScreen  = entry->offScreen;
+        x          = FIXEDtoINT(dx);
+        y          = FIXEDtoINT(rowOrTimer) - 8;
         // Unless it puffs off screen, only one in view: x from -7 to 327, y
         // from -47 to 239.
         if (offScreen == 0)
@@ -65,41 +75,31 @@ void scFlameThrowersPuff(void)
             if (y > 239)
                 continue;
         }
-        // FAKEMATCH(temporary): y, the flame's screen row, reused for the timer
-        // and the direction.
-        y = (Uint16)entry->timer;
+        rowOrTimer = (Uint16)entry->timer;
         if (entry->timer <= 0)
         {
-            y = entry->flags & FLAME_THROWER_FLAG_BITS;
-            switch (y)
+            Sint32 parameter = entry->flags & FLAME_THROWER_FLAG_BITS;
+
+            switch (parameter)
             {
-                case FLAME_SPARK:
-                    scFlameThrowerSendSpark(
-                        (void *)&entry->actor->x, entry->reach, offScreen);
-                    break;
+                case FLAME_SPARK: SEND_FLAME(scFlameThrowerSendSpark); break;
                 case FLAME_BACKWARD:
-                    scFlameThrowerSendBackward(
-                        (void *)&entry->actor->x, entry->reach, offScreen);
+                    SEND_FLAME(scFlameThrowerSendBackward);
                     break;
-                case FLAME_WEST:
-                    scFlameThrowerSendWest(
-                        (void *)&entry->actor->x, entry->reach, offScreen);
-                    break;
-                case FLAME_EAST:
-                    scFlameThrowerSendEast(
-                        (void *)&entry->actor->x, entry->reach, offScreen);
-                    break;
+                case FLAME_WEST: SEND_FLAME(scFlameThrowerSendWest); break;
+                case FLAME_EAST: SEND_FLAME(scFlameThrowerSendEast); break;
                 case FLAME_FORWARD:
-                    scFlameThrowerSendForward(
-                        (void *)&entry->actor->x, entry->reach, offScreen);
+                    SEND_FLAME(scFlameThrowerSendForward);
                     break;
             }
             next = 8; // the next in nine ticks
         }
         else
         {
-            next = y - 1;
+            next = rowOrTimer - 1;
         }
         entry->timer = next;
     }
 }
+
+#undef SEND_FLAME

@@ -22,6 +22,13 @@
 // with itself gives whole pixels squared.
 #define ROPE_STEP_REACH              32
 
+// A puff stays due at zero until the leader can leave it behind.
+static inline void fdStepSandPuffTimer(Uint8 *timer)
+{
+    if (*timer != 0)
+        (*timer)--;
+}
+
 // Sets probe to the place 8 pixels toward angle from an actor climbing a wall,
 // the step's depth turned into height.
 #define SET_CLIMB_STEP(probe, actor, angle)                                    \
@@ -143,6 +150,13 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
     return 1;
 }
 
+// A resting tightrope walker takes only the height from the rope node.
+static inline void
+fdCopyRopePosition(POS *pos, const FIXED *x, const FIXED *y, const FIXED *z)
+{
+    SET_POSITION(pos, *x, *y, *z);
+}
+
 // SC_ROPE (LEADER_MOVEMENT_ROPE), the leader crossing a tied rope hand over
 // hand: the pad moves him from node to node along it, a half metatile a step,
 // and sets the rope swinging.
@@ -253,7 +267,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
             if (slot->amplitude > toFIXED(2))
                 slot->amplitude = toFIXED(2);
             actor->watchedActor = (union FIELD_OBJECT *)best;
-            SET_POSITION(&pos, best->x, best->y, best->z);
+            fdCopyRopePosition(&pos, &best->x, &best->y, &best->z);
             sprite->rotation = best->angle + turn;
         }
     }
@@ -314,12 +328,13 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
     {
         collisionFlags = PLAYER_STEP_STOPPED;
         best           = (TIGHTROPE_NODE *)actor->watchedActor;
-        SET_POSITION(&pos, actor->x.fixed, best->y, actor->z.fixed);
+        fdCopyRopePosition(&pos, &actor->x.fixed, &best->y, &actor->z.fixed);
         state = RamHeapSlots->fieldState;
     }
     else
     {
-        SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        fdCopyRopePosition(
+            &pos, &actor->x.fixed, &actor->y.fixed, &actor->z.fixed);
         slVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         // The tightrope, in its heap slot.
         tightrope    = HEAP_SLOT_AT(RamHeapSlots, HEAP_SLOT_TIGHTROPE);
@@ -371,10 +386,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
                         slot->amplitude = toFIXED(2);
                     actor->watchedActor = (union FIELD_OBJECT *)best;
                 }
-                // FAKEMATCH(dead): position.x copied onto itself before the
-                // * copies.
-                pos.x = pos.x;
-                SET_POSITION(&pos, best->x, best->y, best->z);
+                fdCopyRopePosition(&pos, &best->x, &best->y, &best->z);
             }
             state = RamHeapSlots->fieldState;
         }
@@ -760,13 +772,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityZ = 0;
             slVectorAddPolarOffset(
                 speed, (Uint16)heading, (POS *)&actor->velocityX);
-            if (actor->sandPuffTimer != 0)
-                actor->sandPuffTimer--;
-            // FAKEMATCH(dead): an empty once-only block after the decrement; as
-            // the decrement alone.
-            do
-            {
-            } while (0);
+            fdStepSandPuffTimer(&actor->sandPuffTimer);
         }
         // While the leader moves, a puff of sand is left behind every fifth
         // tick.
@@ -947,8 +953,7 @@ record_step:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         slVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
-        if (actor->sandPuffTimer != 0)
-            actor->sandPuffTimer--;
+        fdStepSandPuffTimer(&actor->sandPuffTimer);
     }
 
     camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;

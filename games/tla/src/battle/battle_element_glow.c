@@ -199,17 +199,14 @@ void                btElementGlowUpdateStarField(void)
         if (phase >= 0)
         {
             ring->age++;
-            // FAKEMATCH(dead): an empty once-only block after the age's store;
-            // as the store alone.
-            do
-            {
-            } while (0);
-            draw(dest,
-                 (Uint8 *)state + ElementGlowRingPictures[phase],
-                 ringX + STAR_FIELD_CENTER - STAR_FIELD_RING_SIZE / 2,
-                 ringY + STAR_FIELD_CENTER - STAR_FIELD_RING_SIZE / 2,
-                 STAR_FIELD_RING_SIZE,
-                 STAR_FIELD_RING_SIZE);
+            DRAW_CENTERED_RECTANGLE(draw,
+                                    dest,
+                                    (Uint8 *)state
+                                        + ElementGlowRingPictures[phase],
+                                    ringX + STAR_FIELD_CENTER,
+                                    ringY + STAR_FIELD_CENTER,
+                                    STAR_FIELD_RING_SIZE,
+                                    STAR_FIELD_RING_SIZE);
         }
     }
     state->ticks++;

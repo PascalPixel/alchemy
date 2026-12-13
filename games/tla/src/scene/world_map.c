@@ -2771,12 +2771,13 @@ void scWorldMapLoadTidalWave(Sint32 unused)
     fdScriptPlaySound(SE_SCATTER);
     slSynch(120);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    // FAKEMATCH(dead): scrollY cleared, never read again.
-    scrollY                    = 0;
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(1);
     scQueueIOWrite16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(0, BLEND_WEIGHT_MAX));
     slSynch(1);
+
+    // Reset the scroll when the field windows return after the fade.
+    scrollX = scrollY = 0;
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(60);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
@@ -2789,8 +2790,8 @@ void scWorldMapLoadTidalWave(Sint32 unused)
     slPrintClear();
     scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                             MainRoutineStateWork.windowBrightness);
-    BgScrollWork[0].x = 0;
-    BgScrollWork[0].y = 0;
+    BgScrollWork[0].x = scrollX;
+    BgScrollWork[0].y = scrollY;
 }
 
 // Unused: the actor flashes white, with a pair of golden rings every sixteenth

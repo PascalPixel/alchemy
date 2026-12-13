@@ -1091,6 +1091,7 @@ void scTrialRoadClearJumpUnderTorchStagePillar(Sint32 unused, Sint32 id)
 // stops.
 void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
 {
+    ACTOR *actor;
     Sint32 x;
 
     if ((Uint32)(id - ACTOR_PILLAR_A) <= ACTOR_PILLAR_B - ACTOR_PILLAR_A)
@@ -1098,10 +1099,10 @@ void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
         scTrialRoadSetJumpMetatileUnder(id);
         return;
     }
-    // FAKEMATCH(temporary): x holds the torch's actor before its column.
-    x  = (Sint32)fdActorGetById(id);
-    x  = FIELD_METATILE(((ACTOR *)x)->x.fixed);
-    id = 0;
+
+    actor = fdActorGetById(id);
+    x     = FIELD_METATILE(actor->x.fixed);
+    id    = 0;
     if (x == 13)
         id = ACTOR_PILLAR_C;
     if (x == 15)
@@ -1116,8 +1117,7 @@ void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
 
         if (fdScriptGetFlag(flag) == 0)
         {
-            ACTOR *actor  = fdActorGetById(id);
-
+            actor         = fdActorGetById(id);
             actor->update = NULL;
             fdActorSetSpriteColorMode(actor, 0);
             fdActorSetAnimation(id, 6);

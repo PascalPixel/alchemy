@@ -9,6 +9,7 @@
 #include "field/field_engine.h"
 #include "field/actor_script.h"
 #include "scene/dust.h"
+#include "engine/wander.h"
 
 #include "graphics/palette_buffers.h"
 
@@ -305,8 +306,6 @@ Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
     UNUSED VECTOR3 unused;
-    Sint32         x;
-    FIXED          coordinate;
     Sint32         tries              = 0;
     Sint32         maxDistanceSquared = 16 * 16;
     FIXED          distance;
@@ -325,34 +324,18 @@ again:
         b        = slRandom();
         slVectorAddPolarOffset(
             distance, actor->facing + (a >> 2) - (b >> 2), &spot);
-        // The spot's distance from home in whole pixels, rounded toward zero.
-        // FAKEMATCH(temporary): x, a copy of spot.x on which the division by
-        // toFIXED(1) is written out by hand; as spot.x / toFIXED(1).
-        x = spot.x;
-        if (x < 0)
-            x += toFIXED(1) - 1;
-        dx         = FIXEDtoINT(x) - actor->homeX;
-        // FAKEMATCH(temporary): coordinate, a copy of spot.z on which the
-        // division by toFIXED(1) is written out by hand; as spot.z /
-        // toFIXED(1).
-        coordinate = spot.z;
-        if (coordinate < 0)
-            coordinate += toFIXED(1) - 1;
-        dz = FIXEDtoINT(coordinate) - actor->homeZ;
+        // Round both coordinates toward zero before measuring from home.
+        dx = spot.x / toFIXED(1) - actor->homeX;
+        WANDER_HOME_OFFSET(dz, spot.z, actor->homeZ);
         if (dx * dx + dz * dz > maxDistanceSquared)
             goto again;
         goto found;
     }
     actor->facing += DEGtoANG(180);
     actor->wait    = 1;
-    goto end;
+    return 0;
 found:
     fdActorSetMoveTarget(actor, spot.x, spot.y, spot.z);
-end:
-    // FAKEMATCH(dead): x set to 0, a store nothing reads.
-    x          = 0;
-    // FAKEMATCH(dead): coordinate set to 0, a store nothing reads.
-    coordinate = 0;
     return 0;
 }
 

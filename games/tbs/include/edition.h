@@ -219,7 +219,6 @@
 #    define BATTLE_STATUS_FREES_UNSHOWN_TEXT_TILES_ON_REDRAW   1
 #    define BOARD_SHIP_REMINDER_ENDS_EVENT                     1
 #    define BOARD_SHIP_REMINDER_ONLY_FROM_NORTH                1
-#    define CARTRIDGE_LANGUAGE_AT_RUN_TIME                     1
 #    define CLOAK_FADE_RAISES_SPOTTED_TRIGGER                  1
 #    define CREDITS_REVISED_FOR_LOCALIZATION                   1
 #    define CROSSBONE_ISLE_PILLAR_DROPS_ONCE                   1
@@ -460,7 +459,6 @@
 #    define BATTLE_STATUS_FREES_UNSHOWN_TEXT_TILES_ON_REDRAW   1
 #    define BOARD_SHIP_REMINDER_ENDS_EVENT                     1
 #    define BOARD_SHIP_REMINDER_ONLY_FROM_NORTH                1
-#    define CARTRIDGE_LANGUAGE_AT_RUN_TIME                     1
 #    define CLOAK_FADE_RAISES_SPOTTED_TRIGGER                  1
 #    define CREDITS_REVISED_FOR_LOCALIZATION                   1
 #    define CROSSBONE_ISLE_PILLAR_DROPS_ONCE                   1
@@ -697,15 +695,6 @@
 // means north and south, where the handler says nothing.
 #ifndef BOARD_SHIP_REMINDER_ONLY_FROM_NORTH
 #    define BOARD_SHIP_REMINDER_ONLY_FROM_NORTH 0
-#endif
-
-// Where the es and it battle-target code sizes windows by the cartridge's
-// language at run time, mnBattleTargetRunSelection's stack frame comes out
-// differently. The eighteen dead effect.angle = 0 stores, a FAKEMATCH that
-// restores the other editions' spill slots, are left out. Nothing visible
-// changes.
-#ifndef CARTRIDGE_LANGUAGE_AT_RUN_TIME
-#    define CARTRIDGE_LANGUAGE_AT_RUN_TIME 0
 #endif
 
 // At the Lunpa Fortress Gates, when Cloak fades with Isaac still in the yard

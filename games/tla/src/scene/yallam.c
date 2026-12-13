@@ -1442,16 +1442,19 @@ void scYallamForceLogDown(void)
     }
     scFieldActorWaitForMove(actor);
     scFieldScriptWait(2);
-    fdScriptPlaySound(SE_LOG_FALL);
-    // The log stands upright and still where it fell. FAKEMATCH(temporary): the
-    // loop counter i carries the zero these stores write.
-    i                = 0;
-    sprite->rotation = i;
-    actor->x.fixed   = toFIXED(168);
-    actor->z.fixed   = toFIXED(192);
-    actor->y.fixed   = i;
-    actor->velocityY = i;
-    actor->velocityX = i;
+
+    // The log stands upright and still where it fell.
+    {
+        Sint32 zero = 0;
+
+        fdScriptPlaySound(SE_LOG_FALL);
+        sprite->rotation = zero;
+        actor->x.fixed   = toFIXED(168);
+        actor->z.fixed   = toFIXED(192);
+        actor->y.fixed   = zero;
+        actor->velocityY = zero;
+        actor->velocityX = zero;
+    }
     fdMapGridCopyMetatileAttributes(8, 12, 1, 1, 10, 12);
 }
 

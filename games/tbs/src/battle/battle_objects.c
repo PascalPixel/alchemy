@@ -490,21 +490,23 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
 
     if (refreshPoses)
     {
-        // FAKEMATCH(temporary): the unit ids held in spriteId; as unitId.
+        Sint32 poseUnitId;
+
         unitIndex = 0;
-        if ((spriteId = unitIds[0]) != BATTLE_UNIT_LIST_END)
+        if ((poseUnitId = unitIds[0]) != BATTLE_UNIT_LIST_END)
         {
             for (;;)
             {
                 // DEAD: actor = battleObject->actor in the test, never read
                 // after it; the ROM keeps the store.
                 if (unitIds[unitIndex] != BATTLE_UNIT_REMOVED
-                    && (battleObject = btObjectGet(spriteId)) != 0
+                    && (battleObject = btObjectGet(poseUnitId)) != 0
                     && (actor = (BATTLE_ACTOR *)battleObject->actor) != 0)
-                    btObjectUpdatePose(spriteId);
+                    btObjectUpdatePose(poseUnitId);
                 unitIndex++;
                 if (unitIndex >= UNIT_MAX
-                    || (spriteId = unitIds[unitIndex]) == BATTLE_UNIT_LIST_END)
+                    || (poseUnitId = unitIds[unitIndex])
+                           == BATTLE_UNIT_LIST_END)
                     break;
             }
         }

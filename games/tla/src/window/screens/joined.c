@@ -335,7 +335,7 @@ void mnSummonShowLearnedMessage(Sint32 summon)
         }
         // MsgSummonVenus is the first of four Djinn counts (Venus, Mercury,
         // Mars, Jupiter); the message four past it ends their line.
-        mnMessageArgumentPush(most, MESSAGE_ARGUMENT_NUMBER);
+        MESSAGE_PUSH_NUMBER(most);
         mnMessageDecodeAppend((Sint32)MsgSummonVenus + best);
         counts[best] = 0;
     }

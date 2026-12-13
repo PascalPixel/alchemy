@@ -34,6 +34,15 @@ enum
 #define BUP_SECOND_PLAY_TIME_OFFSET                                            \
     (sizeof(BUP_SECTOR_HEADER) + SECOND_PART_PLAY_TIME_WORD * sizeof(Uint32))
 
+// Copies the buffered sector header and returns the copy once DMA finishes.
+static inline BUP_SECTOR_HEADER *slBupCopySectorHeader(BUP_SECTOR_HEADER *dest,
+                                                       const BUP_STATE   *state)
+{
+    START_DMA(&state->slot, dest, DMA_COPY_WORDS(sizeof(*dest) / 4));
+    WAIT_DMA();
+    return dest;
+}
+
 // Allocates the save state (heap slot HEAP_SLOT_BUP), installs the SDK's flash
 // library's BUP_FLASH_TIMER handler, identifies the flash chip (up to eight
 // tries, a tick apart) and scans all 16 sectors into the save state's occupied,
@@ -70,10 +79,7 @@ Bool slBupInitState(void)
         state->partId[index]   = BUP_PART_NONE;
         state->count[index]    = 0;
         status                 = slBupReadSector(index);
-        START_DMA(&state->slot, &header, DMA_COPY_WORDS(4));
-        WAIT_DMA();
-        // FAKEMATCH(temporary): slot holds &header; as header. at its uses.
-        slot = &header;
+        slot                   = slBupCopySectorHeader(&header, state);
 
         // Not a save sector, or one for no part, or a damaged one: it stays
         // free.
@@ -171,8 +177,7 @@ Sint32 slBupReadSector(Sint32 index)
 
     state = BupStateWork;
     ReadFlash(index, 0, state->slot.bytes, sizeof(state->slot));
-    slDMAXCopy(&state->slot, &header, DMA_COPY_WORDS(4), REG_DMA3);
-    WAIT_DMA();
+    slBupCopySectorHeader(&header, state);
     checksum = slBupChecksumSector();
     return (Uint16)checksum - header.checksum;
 }

@@ -273,6 +273,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Sint32          originalLength = 0;
     Sint32          letterCount    = 0;
     Uint8           text[NAME_MAX_BYTES + 2];
+    Uint8          *unitByte;
+    Uint8          *editByte;
     Uint8          *editedName   = text + 1;
     Uint8          *originalName = gmUnitGetStub(member)->name;
     WIN_STATE      *state        = WINDOW_STATE;
@@ -298,25 +300,23 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnTextDrawStringInWindow(NameEntryEndKeyLabel, keyboardWindow, 144, 40);
 #    endif
     mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 7);
-    state->dirty = 1;
+    mnWindowSetDirtyBands(state, WINDOW_UPLOAD_ALL_BANDS);
     // A zero byte before editedName, as in the Japanese entry, where it is the
     // letter before the first; nothing here reads it.
-    text[0]      = 0;
+    text[0]  = 0;
+    editByte = editedName;
+    unitByte = originalName;
+    do
     {
-        Sint32 i;
+        Uint32 c    = *unitByte++;
 
-        for (i = 0; i < NAME_MAX_BYTES; i++)
+        *editByte++ = c;
+        if (c != 0)
         {
-            Uint32 c      = originalName[i];
-
-            editedName[i] = c;
-            if (c != 0)
-            {
-                originalLength++;
-                letterCount++;
-            }
+            originalLength++;
+            letterCount++;
         }
-    }
+    } while ((Sint32)editByte <= (Sint32)&text[NAME_MAX_BYTES]);
     editedName[NAME_MAX_BYTES] = 0;
     mnNameEntryDrawName(nameWindow, originalName);
     vramSlot  = slVRAMCacheFindFreeEntry();
@@ -508,22 +508,14 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 }
                 else
                 {
-                    Uint8 *dest     = originalName;
-                    Uint8 *src      = editedName;
-                    Sint32 i        = 0;
-                    Uint8 *destSave = dest;
-                    Uint8 *srcSave  = src;
+                    Sint32 i;
 
-                    // FAKEMATCH(dead): no-op saves.
-                    if (originalName)
-                        src = srcSave;
-                    if (originalName)
-                        dest = NULL;
-                    if (originalName)
-                        dest = destSave;
-                    while (i < NAME_MAX_BYTES + 1)
+                    unitByte = originalName;
+                    editByte = editedName;
+                    i        = 0;
+                    while (i <= NAME_MAX_BYTES)
                     {
-                        *dest++ = *src++;
+                        *unitByte++ = *editByte++;
                         i++;
                     }
                 }
@@ -577,6 +569,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Sint32          bytes       = 0;
     Sint32          letterCount = 0;
     Uint8           text[NAME_MAX_BYTES + 2];
+    Uint8          *writeByte;
+    Uint8          *readByte;
     Uint8          *editedName   = text + 1;
     Uint8          *originalName = gmUnitGetStub(member)->name;
     WIN_STATE      *state        = WINDOW_STATE;
@@ -598,27 +592,25 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnPortraitOpenWindow(mnPortraitGetForSpeaker(member), 0, 3, 1);
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
     mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 12);
-    state->dirty = 1;
+    mnWindowSetDirtyBands(state, WINDOW_UPLOAD_ALL_BANDS);
     // A zero byte before editedName: the letter before the first, which
     // mnNameEntryAcceptsMark reads when a voicing mark is entered first.
-    text[0]      = 0;
+    text[0]   = 0;
+    writeByte = editedName;
+    readByte  = originalName;
+    do
     {
-        Sint32 i;
+        letter       = *readByte++;
 
-        for (i = 0; i < NAME_MAX_BYTES; i++)
+        *writeByte++ = letter;
+        if (letter != 0)
         {
-            letter        = originalName[i];
-
-            editedName[i] = letter;
-            if (letter != 0)
-            {
-                bytes++;
-                letterCount++;
-                if ((Uint8)(letter - TEXT_MARK_VOICED) <= 1)
-                    letterCount--;
-            }
+            bytes++;
+            letterCount++;
+            if ((Uint8)(letter - TEXT_MARK_VOICED) <= 1)
+                letterCount--;
         }
-    }
+    } while ((Sint32)writeByte <= (Sint32)&text[NAME_MAX_BYTES]);
     editedName[NAME_MAX_BYTES] = 0;
     mnTextDrawString(originalName, nameWindow, 0, 0);
     keyColumn = NAME_COMMAND_COLUMN;
@@ -852,29 +844,14 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 }
                 else
                 {
-                    Uint8 *dest;
-                    Uint8 *src;
                     Sint32 i;
-                    Uint8 *destSave;
-                    Uint8 *srcSave;
 
-                    dest     = originalName;
-                    src      = editedName;
-                    i        = 0;
-                    // FAKEMATCH(dead): no-op saves.
-                    destSave = dest;
-                    srcSave  = src;
-                    if (keyboardWindow->height)
-                        dest = NULL;
-                    if (keyboardWindow->height)
-                        dest = destSave;
-                    if (keyboardWindow->height)
-                        src = NULL;
-                    if (keyboardWindow->height)
-                        src = srcSave;
-                    while (i < NAME_MAX_BYTES + 1)
+                    writeByte = originalName;
+                    readByte  = editedName;
+                    i         = 0;
+                    while (i <= NAME_MAX_BYTES)
                     {
-                        *dest++ = *src++;
+                        *writeByte++ = *readByte++;
                         i++;
                     }
                 }

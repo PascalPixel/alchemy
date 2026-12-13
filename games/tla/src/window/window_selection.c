@@ -79,32 +79,30 @@ void mnSelectionMenuCreate(void)
     SELECTION_SPR        *visual;
     const Uint8          *table;
     Sint32                i;
-    // FAKEMATCH(temporary): the 0 the list's fields are cleared with, held in a
-    // halfword local.
-    Uint16                clear = 0;
+    Uint16                emptyKind = ICON_KIND_NONE;
 
     screen                 = slHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
                                      sizeof(SELECTION_MENU_STATE));
-    screen->head           = (SELECTION_NODE *)(Uint32)clear;
-    screen->path           = (SELECTION_NODE *)(Uint32)clear;
-    screen->window         = (WINDOW *)(Uint32)clear;
-    screen->unread         = clear;
-    screen->top            = clear;
+    screen->head           = NULL;
+    screen->path           = NULL;
+    screen->window         = NULL;
+    screen->unread         = 0;
+    screen->top            = 0;
     // The first list starts from its first entry.
     screen->cursorIndex    = SELECTION_CURSOR_RESET;
     screen->verticalScroll = SELECTION_ROW_HIDDEN;
-    screen->count          = clear;
+    screen->count          = 0;
     screen->locked         = SELECTION_YES_NO_AT_BOTTOM;
     i                      = 0;
     do
     {
-        screen->records[i + SELECTION_RECORD_ROW].kind    = ICON_KIND_NONE;
-        screen->records[i + SELECTION_RECORD_CHOSEN].kind = ICON_KIND_NONE;
+        screen->records[i + SELECTION_RECORD_ROW].kind    = emptyKind;
+        screen->records[i + SELECTION_RECORD_CHOSEN].kind = emptyKind;
         i++;
     } while (i != SELECTION_CHOSEN_ICONS);
     // The row has two icons more than the chosen ones.
-    screen->records[i + SELECTION_RECORD_ROW].kind     = ICON_KIND_NONE;
-    screen->records[i + SELECTION_RECORD_ROW + 1].kind = ICON_KIND_NONE;
+    screen->records[i + SELECTION_RECORD_ROW].kind     = emptyKind;
+    screen->records[i + SELECTION_RECORD_ROW + 1].kind = emptyKind;
     screen->records[SELECTION_ARROW_LEFT].kind         = SELECTION_ARROW_HIDDEN;
     screen->records[SELECTION_ARROW_RIGHT].kind        = SELECTION_ARROW_HIDDEN;
     screen->records[SELECTION_ARROW_LEFT].y            = 0;
@@ -113,9 +111,9 @@ void mnSelectionMenuCreate(void)
     screen->records[SELECTION_RECORD_HAND].slot = slVRAMCacheFindFreeEntry();
     screen->records[SELECTION_RECORD_HAND].tile = slVRAMCacheLoad(
         screen->records[SELECTION_RECORD_HAND].slot, HAND_PICTURE_BYTES, table);
-    screen->records[SELECTION_RECORD_HAND].kind       = ICON_KIND_NONE;
+    screen->records[SELECTION_RECORD_HAND].kind       = emptyKind;
     screen->records[SELECTION_RECORD_HAND].scale      = 0;
-    screen->records[SELECTION_RECORD_LARGE_ICON].kind = ICON_KIND_NONE;
+    screen->records[SELECTION_RECORD_LARGE_ICON].kind = emptyKind;
     visual           = &screen->records[SELECTION_RECORD_HAND].sprite;
     visual->mode     = OBJ_MODE_NORMAL;
     visual->mosaic   = 0;
@@ -1033,7 +1031,6 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
 {
     SELECTION_NODE *node;
     Sint32          i;
-    Sint32          kind;
 
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
@@ -1053,10 +1050,11 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
         }
         else
         {
-            node = state->head;
-            i    = SELECTION_LAST_PLACE * SELECTION_ICON_SPACING;
-            kind = 0;
+            Uint32 kind                                = ICON_KIND_NONE;
+
+            node                                       = state->head;
             state->records[SELECTION_ARROW_RIGHT].kind = kind;
+            i = SELECTION_LAST_PLACE * SELECTION_ICON_SPACING;
             while (node->next != NULL)
             {
                 node->targetX  = node->x + i;
@@ -1077,8 +1075,8 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
             state->cursorIndex = SELECTION_LAST_PLACE;
             while (node != NULL)
             {
-                mnSelectionMenuSetupIcon(
-                    state->kinds[i], state->bases[i], node, 1);
+                kind = state->kinds[i];
+                mnSelectionMenuSetupIcon(kind, state->bases[i], node, 1);
                 node = node->next;
                 i++;
             }
@@ -1105,8 +1103,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
     state->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(state, state->cursorIndex);
     slSynch(1);
-    kind = state->head->kind;
-    mnSelectionMenuOpenNameWindow(kind, 0);
+    mnSelectionMenuOpenNameWindow(state->head->kind, 0);
     slSynch(1);
 }
 

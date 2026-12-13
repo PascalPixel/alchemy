@@ -621,6 +621,11 @@ typedef enum PROJECTILE_VOLLEY_COMET
 #define SHURIKEN_WIDTH                32
 #define SHURIKEN_HEIGHT               24
 
+static inline Uint8 VolleyCount(Sint32 mode, VOLLEY_FIELD field)
+{
+    return ProjectileVolleyModes[mode][field];
+}
+
 // Shots fly from the user to each target and burst into a flash and sparks when
 // they pass it. The hit sound plays at most once every 8 ticks.
 void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
@@ -647,6 +652,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The smoke puffs placed, and later the sparks' speed shift.
     Sint32               trailsOrShift;
     Sint32               x;
+    // The random height and starting y of a shot, then the streak index.
+    Sint32               n;
 
     state         = RamHeapSlots->battleEffect;
     canvas        = RamHeapSlots->battleCanvas;
@@ -848,8 +855,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // Where each shot starts and how fast it flies.
     user  = btObjectGetStub(args->user)->object;
-    shots = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_SHOTS];
-    steps = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_STEPS];
+    shots = VolleyCount(mode, PROJECTILE_VOLLEY_SHOTS);
+    steps = VolleyCount(mode, PROJECTILE_VOLLEY_STEPS);
     {
         Sint32 stagger = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_STAGGER];
         Sint32 delay   = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_DELAY];
@@ -886,15 +893,24 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     shot->y =
                         user->y + height / 2 + toFIXED(slRandom() % 80 - 16);
                 else if (mode == PROJECTILE_VOLLEY_BLIZZARD)
-                    shot->y =
-                        user->y + height / 2 + toFIXED(16 - (slRandom() & 31));
+                {
+                    n       = slRandom() & 31;
+                    n       = user->y + height / 2 + toFIXED(16 - n);
+                    shot->y = n;
+                }
                 else if (mode == PROJECTILE_VOLLEY_WING_FLUTTER
                          || mode == PROJECTILE_VOLLEY_WING_BEAT)
-                    shot->y =
-                        user->y + height / 2 + toFIXED(16 - (slRandom() & 31));
+                {
+                    n       = slRandom() & 31;
+                    n       = user->y + height / 2 + toFIXED(16 - n);
+                    shot->y = n;
+                }
                 else if (mode == PROJECTILE_VOLLEY_WING_STROKE)
-                    shot->y =
-                        user->y + height / 2 + toFIXED(32 - (slRandom() & 63));
+                {
+                    n       = slRandom() & 63;
+                    n       = user->y + height / 2 + toFIXED(32 - n);
+                    shot->y = n;
+                }
                 else if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
                     shot->y = user->y + height / 2;
                 else if (mode >= PROJECTILE_VOLLEY_BEAST_NEEDLE
@@ -1227,24 +1243,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 || mode == PROJECTILE_VOLLEY_STUN_STING)
                             {
                                 // The streak lets its particle loose.
-                                Sint32 n;
-                                // FAKEMATCH(temporary): held stands for the 0
-                                // * stored.
-                                Sint32 held;
-
                                 // DEAD: a loop that runs once, for the one
                                 // streak; the ROM keeps its counter, its test
                                 // against 1 and its branch back.
-                                for (n = 0, held = 0; n != 1; n++)
-                                {
-                                    // FAKEMATCH(dead): updates of held that
-                                    // * cancel out.
-                                    held ^= n;
-                                    held ^= n;
+                                for (n = 0; n != 1; n++)
                                     PARTICLES[PROJECTILE_VOLLEY_FIRST_STREAK + j
                                               + n]
-                                        .variant = held;
-                                }
+                                        .variant = 0;
                             }
                             else if (mode != PROJECTILE_VOLLEY_BEAST_NEEDLE)
                             {
@@ -1272,9 +1277,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         p->variant = (slRandom() & 7) + 16;
                                         spawned++;
                                         if (spawned
-                                            == ProjectileVolleyModes
-                                                [mode]
-                                                [PROJECTILE_VOLLEY_SPARKS])
+                                            == VolleyCount(
+                                                mode, PROJECTILE_VOLLEY_SPARKS))
                                             break;
                                     }
                                 }

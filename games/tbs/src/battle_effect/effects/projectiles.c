@@ -762,11 +762,10 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         PARTICLE *shot = &state->particles[i * shots + j];
 
-                        btProjectionPoint(shot, &pos);
-                        pos.x   >>= 1;
-                        shot->x  += shot->velocityX;
-                        shot->y  += shot->velocityY;
-                        shot->z  += shot->velocityZ;
+                        EFFECT_PROJECT_TO_CANVAS(shot, pos, 1, 0);
+                        shot->x += shot->velocityX;
+                        shot->y += shot->velocityY;
+                        shot->z += shot->velocityZ;
                         if (mode == PROJECTILE_VOLLEY_HEAT_WAVE)
                         {
                             // A fireball leaves a trail of embers.

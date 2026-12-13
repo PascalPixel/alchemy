@@ -181,16 +181,8 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
             star->velocityY += dy;
             star->velocityZ += dz;
             // Until it has passed its target, farther from the field's middle.
-            starX            = star->x;
-            if (starX < 0)
-            {
-                starX = -starX;
-            }
-            targetX = target->x.fixed;
-            if (targetX < 0)
-            {
-                targetX = -targetX;
-            }
+            EFFECT_DISTANCE_FROM_CENTER(starX, star->x);
+            EFFECT_DISTANCE_FROM_CENTER(targetX, target->x.fixed);
             if (starX <= targetX)
             {
                 continue;
@@ -386,10 +378,6 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
     Sint32               savedZ;
     SCREEN_POINT         src;
     SCREEN_POINT         target;
-    MODEL_TEXTURE        texture;
-    RENDER_MODEL        *model;
-    // FAKEMATCH(temporary): zero, 0 held in a local; as 0 at its uses.
-    Sint32               zero;
     Sint32               burstFrame;
     PARTICLE            *spawned;
     PARTICLE            *particle;
@@ -669,53 +657,59 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                         (cells[j].corners + i)->y = j * 2 - 64;
                     }
                 }
-                zero              = 0;
-                model             = btRenderAllocateModelList(1);
-                model->kind       = MODEL_SHADED_MAX;
-                model->shade      = zero;
-                model->scrollV    = zero;
-                model->vertices   = (Sint16 *)vertices;
-                model->texture    = &texture;
-                texture.logWidth  = 6;
-                texture.logHeight = 5;
-                texture.pixels    = state->sheet;
-                model->mesh       = (const Uint16 *)strip;
-                model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 2);
-                slInitMatrix();
-                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                slPushMatrix();
-                slTranslate(INTtoFIXED(src.x - 128), toFIXED(height), 0);
-                if (args->side == EFFECT_SIDE_PARTY)
                 {
-                    slRotY(DEGtoANG(180));
-                }
-                slMatrixScaleUniform(RISING_DRAGON_ENEMY_BODY_SCALE);
-                btRenderTransformVertices(
-                    cells, vertices, RISING_DRAGON_ENEMY_SEGMENTS * 2);
-                btRenderDrawModelList(model);
-                slPopMatrix();
-                // The dragon's head, its jaws about the target, until tick 16
-                // and again from tick 60 until the burst.
-                if (frame <= 133 && (Uint32)(frame - 17) > 42)
-                {
-                    texture.logWidth  = 6;
-                    texture.logHeight = 6;
-                    model->mesh       = BattleEffectSquareMesh;
-                    model->scrollU    = zero;
-                    texture.pixels =
-                        state->sheet
-                        + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES;
-                    slTranslate(INTtoFIXED(target.x - 124),
-                                INTtoFIXED(height - 144),
-                                0);
-                    slRotZ(DEGtoANG(90));
-                    // Drawn one and a third to one and a half times its size.
-                    slScale(toFIXED(1) + 40000, toFIXED(1) + 20000, toFIXED(1));
+                    Uint8         noScroll = 0;
+                    MODEL_TEXTURE texture;
+                    RENDER_MODEL *model = btRenderAllocateModelList(1);
+
+                    model->kind         = MODEL_SHADED_MAX;
+                    model->shade        = 0;
+                    model->scrollV      = noScroll;
+                    model->vertices     = (Sint16 *)vertices;
+                    model->texture      = &texture;
+                    texture.logWidth    = 6;
+                    texture.logHeight   = 5;
+                    texture.pixels      = state->sheet;
+                    model->mesh         = (const Uint16 *)strip;
+                    model->scrollU      = TEXTURE_SCROLL_MASK & ~(frame << 2);
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slPushMatrix();
+                    slTranslate(INTtoFIXED(src.x - 128), toFIXED(height), 0);
+                    if (args->side == EFFECT_SIDE_PARTY)
+                    {
+                        slRotY(DEGtoANG(180));
+                    }
+                    slMatrixScaleUniform(RISING_DRAGON_ENEMY_BODY_SCALE);
                     btRenderTransformVertices(
-                        BattleEffectSquareCorners, vertices, 4);
+                        cells, vertices, RISING_DRAGON_ENEMY_SEGMENTS * 2);
                     btRenderDrawModelList(model);
+                    slPopMatrix();
+                    // The dragon's head, its jaws about the target, until tick
+                    // 16 and again from tick 60 until the burst.
+                    if (frame <= 133 && (Uint32)(frame - 17) > 42)
+                    {
+                        texture.logWidth  = 6;
+                        texture.logHeight = 6;
+                        model->mesh       = BattleEffectSquareMesh;
+                        model->scrollU    = noScroll;
+                        texture.pixels =
+                            state->sheet
+                            + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES;
+                        slTranslate(INTtoFIXED(target.x - 124),
+                                    INTtoFIXED(height - 144),
+                                    0);
+                        slRotZ(DEGtoANG(90));
+                        // Drawn one and a third to one and a half times its
+                        // size.
+                        slScale(
+                            toFIXED(1) + 40000, toFIXED(1) + 20000, toFIXED(1));
+                        btRenderTransformVertices(
+                            BattleEffectSquareCorners, vertices, 4);
+                        btRenderDrawModelList(model);
+                    }
+                    slHeapRelease(model);
                 }
-                slHeapRelease(model);
 
                 if (frame == 134)
                 {

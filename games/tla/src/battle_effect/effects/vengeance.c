@@ -1819,8 +1819,6 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     Sint32               shade;
     Sint32               rise;
     Sint32               spin;
-    // FAKEMATCH(temporary): zero, 0 held in a local; as 0 at its uses.
-    Sint32               zero;
     Uint8               *coilMesh = COATLICUE_COIL_MESH;
     Sint16               units[UNIT_MAX];
     FIXED                placement[4];
@@ -1847,7 +1845,6 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         REG_BG2X  = bandX << 8;
         EFFECT_PRESENT_CANVAS(state);
     }
-    zero = 0;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     blit[0] = RamHeapSlots->ramCode;
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
@@ -1916,8 +1913,10 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     for (tick = 0; tick != COATLICUE_TICKS; tick++)
     {
+        Sint32 zero = 0;
+
         // A 128th of a turn a tick.
-        spin = ((tick - 1) << 9) + TRIG_TURN / 128;
+        spin        = ((tick - 1) << 9) + TRIG_TURN / 128;
         if ((PerWork.repeat & (KEY_A | KEY_B))
             && tick <= COATLICUE_LAST_SKIP_TICK && skip == 0)
         {
@@ -3014,8 +3013,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             {
                 if (i == 0)
                 {
-                    btEffectTintBattler(
-                        args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
+                    btEffectTintPalette(
+                        args->targets[0], SPRITE_COLOR_WHITE, 16);
                     EFFECT_SHOW_DAMAGE(SE_RECOVERY);
                     slSoundPlayStub(SE_RECOVERY);
                 }

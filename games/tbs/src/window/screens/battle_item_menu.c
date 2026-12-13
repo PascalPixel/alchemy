@@ -71,7 +71,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     Sint32             result;
     Sint32             i;
     MENU_SPR           cursorStorage;
-    MENU_SPR          *iconSprite;
+    MENU_SPR          *sprite;
     Uint16             msgText[64];
     Sint32             iconSlots[BATTLE_LIST_ROWS];
     MENU_SPR           sprites[BATTLE_LIST_ROWS];
@@ -93,12 +93,12 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
 
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
-        Sint32 y   = i * 2;
+        Sint32 y = i * 2;
 
-        iconSprite = &sprites[i];
+        sprite   = &sprites[i];
         MENU_SPR_INIT(sprites[i], OBJ_SIZE_16X16);
-        iconSprite->oam.f.x = window->x * 8 + 8;
-        iconSprite->oam.f.y = (y + window->y) * 8 + 4;
+        sprite->oam.f.x = window->x * 8 + 8;
+        sprite->oam.f.y = (y + window->y) * 8 + 4;
     }
 
     // Reserve one glyph slot per visible row; paging reloads these same slots.
@@ -120,9 +120,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
 
     for (;;)
     {
-        // FAKEMATCH(temporary): sprite holds &cursorStorage; as &cursorStorage
-        // * at each use.
-        MENU_SPR *sprite = &cursorStorage;
+        sprite = &cursorStorage;
 
         if (firstEntry != drawnFirstEntry || selectedRow != drawnRow)
         {
@@ -265,8 +263,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
 
         for (i = 0; i < iconCount; i++)
         {
-            iconSprite = &sprites[i];
-            slOAMAddSpriteAtDepth(iconSprite, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepth(&sprites[i], OAM_DEPTH_WINDOW);
         }
 
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, sprite);

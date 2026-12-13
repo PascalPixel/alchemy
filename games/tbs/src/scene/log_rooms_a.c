@@ -1150,14 +1150,28 @@ static void scLogRoomsAReadInnGirlsMind(void)
     fdScriptEnd();
 }
 
+// Walk a party member back into the leader, then hide the separate figure.
+static inline void scLogRoomsAReturnToLeader(Sint32 member)
+{
+    ACTOR *leader;
+
+    fdActorSetAnimation(member, ANIM_WALK);
+    leader = fdActorGet(ACTOR_PARTY_LEADER);
+    if (leader != NULL)
+    {
+        fdActorSetDestination(
+            member, leader->x.part[0].integer, leader->z.part[0].integer);
+    }
+    fdActorWaitForMoveById(member);
+    fdActorSetPos(member, 0, 0);
+}
+
 // Talking to Ivan at the mayor's house in Vault: the first time, he reads
 // Isaac's mind, admits his strange powers, learns they are called Psynergy, and
 // asks for help getting Master Hammet's rod back. Later he only asks again. A
 // Yes has him join the party.
 static void scLogRoomsAMeetIvan(void)
 {
-    ACTOR *actor;
-
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorSetSpeed(ACTOR_GARET, 0.8);
@@ -1237,30 +1251,14 @@ static void scLogRoomsAMeetIvan(void)
     {
         scLogRoomsAIvanJoinsRodSearch();
         gmFlagSet(FLAG_VAULT_IVAN_JOINED_ROD_SEARCH);
-        fdActorSetAnimation(ACTOR_IVAN, ANIM_WALK);
-        actor = fdActorGet(ACTOR_PARTY_LEADER);
-        if (actor != NULL)
-        {
-            fdActorSetDestination(
-                ACTOR_IVAN, actor->x.part[0].integer, actor->z.part[0].integer);
-        }
-        fdActorWaitForMoveById(ACTOR_IVAN);
-        fdActorSetPos(ACTOR_IVAN, 0, 0);
+        scLogRoomsAReturnToLeader(ACTOR_IVAN);
     }
     else
     {
         fdScriptShowMessage(ACTOR_IVAN, 0);
     }
     // Garet walks back into the leader and the earlier music returns.
-    fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(
-            ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorWaitForMoveById(ACTOR_GARET);
-    fdActorSetPos(ACTOR_GARET, 0, 0);
+    scLogRoomsAReturnToLeader(ACTOR_GARET);
     gmPlayMusic();
     fdScriptEnd();
 }
@@ -2950,9 +2948,6 @@ static void scLogRoomsADefeatThieves(void)
 // Dodonpa of Lunpa, and Ivan takes the rod and leaves the party to rescue him.
 static void scLogRoomsAReturnStolenGoods(void)
 {
-    // FAKEMATCH(temporary): one local for the strongman and then the rod; as
-    // two locals.
-    ACTOR       *strongmanThenRod;
     ACTOR       *actor;
     // The first of the lines of the jailing and the goods found, and the line
     // saying Ivan got the Shaman's Rod, which his farewell follows.
@@ -2965,11 +2960,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     // With the screen still closed, the chests go back along the wall and the
     // thieves stand tied before the mayor.
     fdScriptStart();
-    {
-        ACTOR *actor         = fdActorGet(ACTOR_SECOND_THIEF);
-
-        actor->priorityFlags = ACTOR_PRIORITY_AUTOMATIC | actor->priorityFlags;
-    }
+    fdActorGet(ACTOR_SECOND_THIEF)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorMoveToAndWait(ACTOR_FIRST_CHEST, 872, 425);
     fdActorMoveToAndWait(ACTOR_SECOND_CHEST, 872, 409);
     fdActorMoveToAndWait(ACTOR_THIRD_CHEST, 872, 377);
@@ -3290,16 +3281,11 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorWaitForScriptEndById(ACTOR_LOFT_MAYOR);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
     // The mayor turns back with a start, and the strongman stops where he is.
-    strongmanThenRod = fdActorGet(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
-    {
-        Uint8 *pauseFlag = &strongmanThenRod->paused;
-        Uint8  paused    = 1;
-
-        *pauseFlag       = paused;
-    }
-    strongmanThenRod->targetX = ACTOR_NO_TARGET;
-    strongmanThenRod->targetY = ACTOR_NO_TARGET;
-    strongmanThenRod->targetZ = ACTOR_NO_TARGET;
+    actor          = fdActorGet(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
+    actor->paused  = 1;
+    actor->targetX = ACTOR_NO_TARGET;
+    actor->targetY = ACTOR_NO_TARGET;
+    actor->targetZ = ACTOR_NO_TARGET;
     fdActorShowEmote(ACTOR_LOFT_MAYOR, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorSetAnimation(ACTOR_STRONGMAN_OPENING_THE_CHESTS, ANIM_STAND);
     fdScriptWait(50);
@@ -3399,13 +3385,13 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_EAST, 0);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
-    strongmanThenRod = (ACTOR *)fdChestOpenAndShowItem(
-        ACTOR_IVAN, ACTOR_THIRD_CHEST, ITEM_SHAMANS_ROD);
+    actor =
+        fdChestOpenAndShowItem(ACTOR_IVAN, ACTOR_THIRD_CHEST, ITEM_SHAMANS_ROD);
     fdScriptWait(60);
     gotRodMsg = MsgVaultIvanGotShamansRod;
     // "Ivan got the Shaman's Rod."
     mnFieldMessageShow(gotRodMsg, 1);
-    fdActorRelease(strongmanThenRod);
+    fdActorRelease(actor);
     fdActorSetAnimation(ACTOR_THIRD_CHEST, CHEST_ANIMATION_OPEN_EMPTY);
     fdScriptWait(20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 20);
@@ -3451,15 +3437,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     // "Well, I guess we'd better get moving, too."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 20);
-    fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
-    actor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (actor != NULL)
-    {
-        fdActorSetDestination(
-            ACTOR_GARET, actor->x.part[0].integer, actor->z.part[0].integer);
-    }
-    fdActorWaitForMoveById(ACTOR_GARET);
-    fdActorSetPos(ACTOR_GARET, 0, 0);
+    scLogRoomsAReturnToLeader(ACTOR_GARET);
     fdScriptWait(30);
     fdActorSetPos(ACTOR_TIED_UP_VILLAGER, 0, 0);
     fdActorSetPos(ACTOR_LOFT_MAYOR, 0, 0);

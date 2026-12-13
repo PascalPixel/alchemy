@@ -1177,17 +1177,15 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base,
     Sint32               width   = FIELD_METATILE(map->maxX - map->minX);
     Sint32               height  = FIELD_METATILE(map->maxZ - map->minZ);
     METATILE_MARKER     *entry   = &markers->markers[markers->count];
-    // FAKEMATCH(temporary): slot, a pointer standing in for the marked shape's
-    // entry; as the entry written through its cast address.
-    Sint32 *slot = (Sint32 *)(MapGridShapes + MAP_SHAPE_MARKED * 4);
-    Sint32  origin =
+    Uint8               *terrain = MapGridShapes + MAP_SHAPE_MARKED * 4;
+    Sint32               origin =
         (FIELD_METATILE(map->minZ) << 7) + FIELD_METATILE(map->minX);
     MAP_METATILE *metatile;
     Uint16        x, z;
     Uint32        value;
 
-    *slot      = level << 8;
-    metatiles += origin;
+    *(Sint32 *)terrain  = MAP_SHAPE(0, level, 0, 0);
+    metatiles          += origin;
     for (z = 0; z < height; z++)
     {
         metatile = metatiles + (z << 7);
@@ -1205,11 +1203,8 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base,
                 entry->state = METATILE_MARKER_SHOWN;
                 entry++;
                 markers->count++;
-                {
-                    Uint8 *terrain        = map->layers[0].terrainIds + origin;
-
-                    terrain[x + (z << 7)] = MAP_SHAPE_MARKED;
-                }
+                terrain  = map->layers[0].terrainIds + origin + (x + (z << 7));
+                *terrain = MAP_SHAPE_MARKED;
             }
             metatile++;
         }

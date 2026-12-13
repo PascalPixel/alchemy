@@ -307,8 +307,7 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
             if (frame >= star->variant)
             {
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                btProjectionPoint(star, &screenPos);
-                screenPos.x >>= 1;
+                EFFECT_PROJECT_TO_CANVAS(star, screenPos, 1, 0);
                 if (screenPos.x >= -8 && screenPos.x <= CANVAS_SIZE - 1
                     && screenPos.y <= CANVAS_SIZE - 1 && screenPos.y >= -8)
                 {

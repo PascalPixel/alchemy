@@ -390,27 +390,29 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame >= start && frame < start + 2)
             {
                 if (args->side == EFFECT_SIDE_PARTY)
-                    draw[0](canvas,
-                            state->sheet,
-                            originX
-                                - SparkGroupsShapes[args->variant]
-                                                   [SPARK_GROUPS_OFFSET + i]
-                                + SPARK_GROUPS_CENTRE_SHIFT
-                                - FLASH_BURST_WIDTH / 2,
-                            originY - FLASH_BURST_HEIGHT / 2,
-                            FLASH_BURST_WIDTH,
-                            FLASH_BURST_HEIGHT);
+                    DRAW_CENTERED_RECTANGLE(
+                        draw[0],
+                        canvas,
+                        state->sheet,
+                        originX
+                            - SparkGroupsShapes[args->variant]
+                                               [SPARK_GROUPS_OFFSET + i]
+                            + SPARK_GROUPS_CENTRE_SHIFT,
+                        originY,
+                        FLASH_BURST_WIDTH,
+                        FLASH_BURST_HEIGHT);
                 else
-                    draw[0](canvas,
-                            state->sheet,
-                            originX
-                                + SparkGroupsShapes[args->variant]
-                                                   [SPARK_GROUPS_OFFSET + i]
-                                - SPARK_GROUPS_CENTRE_SHIFT
-                                - FLASH_BURST_WIDTH / 2,
-                            originY - FLASH_BURST_HEIGHT / 2,
-                            FLASH_BURST_WIDTH,
-                            FLASH_BURST_HEIGHT);
+                    DRAW_CENTERED_RECTANGLE(
+                        draw[0],
+                        canvas,
+                        state->sheet,
+                        originX
+                            + SparkGroupsShapes[args->variant]
+                                               [SPARK_GROUPS_OFFSET + i]
+                            - SPARK_GROUPS_CENTRE_SHIFT,
+                        originY,
+                        FLASH_BURST_WIDTH,
+                        FLASH_BURST_HEIGHT);
             }
 
             if (frame >= start)
@@ -435,14 +437,16 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                           - SPARK_GROUPS_CENTRE_SHIFT;
                     if (point->variant >= 0
                         && point->variant < SPARK_GROUPS_FLASH_DRAWN)
-                        draw[0](canvas,
-                                state->sheet
-                                    + PlasmaFlashPictures[point->variant / 3]
-                                          * PICTURE_BYTES(FLASH_BURST),
-                                x - FLASH_BURST_WIDTH / 2,
-                                y - FLASH_BURST_HEIGHT / 2,
-                                FLASH_BURST_WIDTH,
-                                FLASH_BURST_HEIGHT);
+                        DRAW_CENTERED_RECTANGLE(
+                            draw[0],
+                            canvas,
+                            state->sheet
+                                + PlasmaFlashPictures[point->variant / 3]
+                                      * PICTURE_BYTES(FLASH_BURST),
+                            x,
+                            y,
+                            FLASH_BURST_WIDTH,
+                            FLASH_BURST_HEIGHT);
                     if (point->variant > 0)
                         point->variant--;
                     else

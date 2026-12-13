@@ -129,6 +129,15 @@
 // silhouettes take.
 #define CRUEL_RUIN_SPRITE_COLORS         (14 * PALETTE_COLORS)
 
+// The two canopy rows each include a final sprite that wraps the first.
+static inline Sint32 btCruelRuinCanopySlot(Sint32 row, Sint32 column)
+{
+    Sint32 slot  = row * CRUEL_RUIN_CANOPY_COLUMNS;
+
+    slot        += column;
+    return slot;
+}
+
 // Cruel Ruin: light swells at the caster's feet as the caster rises out of
 // sight; under a sky of sunbeams a glow gathers into an orb amid a turning
 // circle of runes, rings of fire fly out from it, rays burst and a ball of
@@ -700,11 +709,9 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
         btRenderBuildQuadStrip(strip, 8, 16, CRUEL_RUIN_RIBBON_QUADS);
         for (k = 0; k != 2; k++)
         {
-            Sint32 point;
-
             // Each point's two corners, the ribbon widening by 2 pixels a point
             // along its second half.
-            for (point = 0; point != CRUEL_RUIN_RIBBON_POINTS; point++)
+            for (j = 0; j != CRUEL_RUIN_RIBBON_POINTS; j++)
             {
                 Sint32 width = CruelRuinRibbonWidths[k];
                 Sint8 *corner;
@@ -712,24 +719,24 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 Sint32 height;
                 Sint32 half;
 
-                if (point > CRUEL_RUIN_RIBBON_QUADS / 2 - 1)
+                if (j > CRUEL_RUIN_RIBBON_QUADS / 2 - 1)
                 {
-                    width = width + (point - CRUEL_RUIN_RIBBON_QUADS / 2) * 2;
+                    width = width + (j - CRUEL_RUIN_RIBBON_QUADS / 2) * 2;
                 }
                 across = 0;
                 {
                     Sint8 *cells = (Sint8 *)MapGridMetatileBuffer;
-                    Sint32 cell  = k * CRUEL_RUIN_RIBBON_QUADS + k + point;
+                    Sint32 cell  = k * CRUEL_RUIN_RIBBON_QUADS + k + j;
 
                     corner       = cells + cell * CRUEL_RUIN_RIBBON_POINT_BYTES;
                 }
-                height = 126 - point * 7;
+                height = 126 - j * 7;
                 half   = width / 2;
                 for (i = 0; i != 2; i++, across += width, corner += 4)
                 {
                     corner[0] = height;
                     corner[1] =
-                        (FIXEDtoINT(slSin(point * CRUEL_RUIN_RIBBON_SWAY_STEP)
+                        (FIXEDtoINT(slSin(j * CRUEL_RUIN_RIBBON_SWAY_STEP)
                                     * CruelRuinRibbonSways[k]))
                         + across - half;
                     corner[2] = 0;
@@ -780,8 +787,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                         CRUEL_RUIN_CANOPY_SIZE,
                         OBJ_SIZE_32X32,
                         OBJ_PALETTE(CRUEL_RUIN_CANOPY_PALETTE));
-                    state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS + i] =
-                        object;
+                    state->sprites[btCruelRuinCanopySlot(row, i)] = object;
                     // The sprite takes priority 1, in bits 2 and 3 of the high
                     // byte of its OAM attribute 2.
                     {
@@ -802,7 +808,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS
                                + CRUEL_RUIN_CANOPY_COLUMNS - 1] = object;
                 slWordsCopy(object,
-                            state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS],
+                            state->sprites[btCruelRuinCanopySlot(row, 0)],
                             offsetof(SPR, lastNo));
                 // Each picture's first tile, which the sprites take in turn as
                 // the forest rushes by.
@@ -1128,76 +1134,40 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             BgScrollWork[1].x -= 8;
             for (j = 0; j != 2; j++)
             {
-                Sint32 row = j * CRUEL_RUIN_CANOPY_COLUMNS;
-                void **last =
-                    &state->sprites[row + CRUEL_RUIN_CANOPY_COLUMNS - 1];
+                Sint32 row  = j * CRUEL_RUIN_CANOPY_COLUMNS;
+                void **last = &state->sprites[btCruelRuinCanopySlot(
+                    j, CRUEL_RUIN_CANOPY_COLUMNS - 1)];
 
                 for (i = 0; i != CRUEL_RUIN_CANOPY_COLUMNS; i++)
                 {
-                    Sint32 mask   = ~OBJ_TILE_MASK;
-                    Sint32 offset = CRUEL_RUIN_CANOPY_CYCLE_BIAS;
-                    Sint32 tile   = i + offset + phase;
-                    Sint32 picture;
-                    Sint32 attributes;
+                    Sint32       mask  = ~OBJ_TILE_MASK;
+                    const Sint32 count = CRUEL_RUIN_CANOPY_PICTURE_COUNT;
+                    const Sint32 bias  = CRUEL_RUIN_CANOPY_CYCLE_BIAS;
+                    Sint32       picture;
+                    Sint32       attributes;
 
                     place[0] = toFIXED(i * CRUEL_RUIN_CANOPY_SIZE) + scrollX;
                     place[2] =
                         toFIXED(121) + toFIXED(j * CRUEL_RUIN_CANOPY_SIZE);
-                    // FAKEMATCH(dead): a store both arms below overwrite.
-                    if (i == 300 && row == j && last == 0)
-                        step = 0;
-                    // The sprite's picture: tile %
-                    // CRUEL_RUIN_CANOPY_PICTURE_COUNT, the last sprite taking
-                    // the one before the first's.
+                    // The last sprite shows the picture that precedes
+                    // the first sprite's picture in the cycle.
                     if (i == CRUEL_RUIN_CANOPY_COLUMNS - 1)
                     {
-                        object = *last;
-                        // FAKEMATCH(temporary): cycle and cycleStart, the
-                        // * modulo by CRUEL_RUIN_CANOPY_PICTURE_COUNT written
-                        // * out.
-                        {
-                            Sint32 cycle =
-                                phase
-                                + (CRUEL_RUIN_CANOPY_CYCLE_BIAS
-                                   + CRUEL_RUIN_CANOPY_PICTURE_COUNT - 1);
-                            Sint32 cycleStart = cycle;
-                            if (cycle < 0)
-                                cycleStart =
-                                    cycle
-                                    + (CRUEL_RUIN_CANOPY_PICTURE_COUNT - 1);
-                            cycleStart >>= 3;
-                            cycleStart <<= 3;
-                            step         = cycle - cycleStart;
-                        }
+                        Sint32 cycle = phase + bias + count - 1;
+
+                        object       = *last;
+                        picture = state->particles[row + cycle % count].variant;
                     }
                     else
                     {
-                        // FAKEMATCH(temporary): j * CRUEL_RUIN_CANOPY_COLUMNS
-                        // * written again for the row.
-                        {
-                            Sint32 slot  = j * CRUEL_RUIN_CANOPY_COLUMNS;
-                            slot        += i;
-                            object       = state->sprites[slot];
-                        }
-                        // FAKEMATCH(temporary): phase + i, held for the
-                        // * negative case.
-                        {
-                            Sint32 next       = phase + i;
-                            Sint32 cycleStart = tile;
-                            if (tile < 0)
-                                cycleStart =
-                                    next
-                                    + (CRUEL_RUIN_CANOPY_CYCLE_BIAS
-                                       + CRUEL_RUIN_CANOPY_PICTURE_COUNT - 1);
-                            cycleStart >>= 3;
-                            cycleStart <<= 3;
-                            step         = tile - cycleStart;
-                        }
+                        object = state->sprites[btCruelRuinCanopySlot(j, i)];
+                        picture =
+                            state->particles[row + (phase + i + bias) % count]
+                                .variant;
                     }
-                    picture =
-                        state->particles[row + step].variant & OBJ_TILE_MASK;
-                    attributes            = object->attribute.all & mask;
-                    object->attribute.all = attributes | picture;
+                    picture               &= OBJ_TILE_MASK;
+                    attributes             = object->attribute.all & mask;
+                    object->attribute.all  = attributes | picture;
                     if (place[0] > toFIXED(256) - 1)
                     {
                         place[0] -= toFIXED(288);

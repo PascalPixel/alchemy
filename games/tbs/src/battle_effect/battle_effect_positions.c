@@ -107,8 +107,8 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
     Sint32 kind;
 
     slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SHEET, GLOW_SHEET_ROOM);
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    EFFECT_ALLOCATE_WORK(slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT,
+                                            sizeof(BATTLE_EFFECT_STATE)));
     kind = args->kind;
     if (kind >= EFFECT_RANGE_CASTING_IMPACT && kind < EFFECT_RANGE_BEAM)
     {

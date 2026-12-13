@@ -455,6 +455,22 @@ typedef struct SAVE_LINK_GREETING
     Uint8  reserved[16]; // the rest of the 24 bytes; not read
 } SAVE_LINK_GREETING;
 
+// Rows are 16 pixels apart. The second group of five starts ten pixels
+// farther right than the regular 12-pixel spacing would put it.
+static inline void scFileScreenDrawPasswordGlyph(WINDOW      *pageWindow,
+                                                 const Uint8 *glyph,
+                                                 Sint32       pageGlyphIndex,
+                                                 Sint32       margin)
+{
+    Sint32 glyphColumn;
+    Sint32 row;
+
+    glyphColumn = pageGlyphIndex % PASSWORD_SYMBOLS_PER_ROW;
+    row         = pageGlyphIndex / PASSWORD_SYMBOLS_PER_ROW;
+    mnTextDrawString(
+        glyph, pageWindow, glyphColumn * 12 + margin, (row << 4) + 2);
+}
+
 // Runs the File Screen. Come from the credits, it offers to save the cleared
 // game and goes on to the world map; otherwise it shows the start menu and
 // carries out the choice: a new game in Isaac's bedroom, a file continued,
@@ -464,9 +480,7 @@ Sint32 scInit(void)
     Sint32  pageCount;
     Sint32  encodedSize;
     WINDOW *pageWindow;
-    Sint32  glyphColumn;
     WINDOW *linkWindow;
-    Sint32  passwordColumn;
     Sint32  tileValue;
     // index, limit and result serve each step in turn: the yes/no answer, the
     // name being entered, the link's greeting, the page to redraw.
@@ -1016,9 +1030,7 @@ menu_top:;
                         mnWindowMarkTilemapRow((WIN_STATE *)WindowStateWork[0],
                                                pageWindow->y);
                     }
-                    // The page's symbols, each row split into two groups of
-                    // five: rows 16 pixels apart, the second five of a row 10
-                    // pixels further right.
+                    // Draw up to one page of symbols.
                     result = pageIndex * PASSWORD_SYMBOLS_PER_PAGE
                            + PASSWORD_SYMBOLS_PER_PAGE;
                     if (result > encodedSize)
@@ -1030,38 +1042,17 @@ menu_top:;
                          index != result;
                          index++, pageGlyphIndex++)
                     {
-                        // FAKEMATCH(dead): a once-only block round the draw
-                        // call.
-                        do
-                        {
-                            scFileScreenGetPasswordCharacter(
-                                password[index] & PASSWORD_SYMBOL_MASK, glyph);
-                        } while (0);
+                        Sint32 passwordColumn;
+
+                        scFileScreenGetPasswordCharacter(
+                            password[index] & PASSWORD_SYMBOL_MASK, glyph);
                         passwordColumn = index % PASSWORD_SYMBOLS_PER_ROW;
-                        if (passwordColumn > PASSWORD_SYMBOLS_PER_ROW / 2 - 1)
-                        {
-                            Sint32 row;
-
-                            glyphColumn =
-                                pageGlyphIndex % PASSWORD_SYMBOLS_PER_ROW;
-                            row = pageGlyphIndex / PASSWORD_SYMBOLS_PER_ROW;
-                            mnTextDrawString(glyph,
-                                             pageWindow,
-                                             glyphColumn * 12 + 18,
-                                             (row << 4) + 2);
-                        }
+                        if (passwordColumn >= PASSWORD_SYMBOLS_PER_ROW / 2)
+                            scFileScreenDrawPasswordGlyph(
+                                pageWindow, glyph, pageGlyphIndex, 18);
                         else
-                        {
-                            Sint32 row;
-
-                            glyphColumn =
-                                pageGlyphIndex % PASSWORD_SYMBOLS_PER_ROW;
-                            row = pageGlyphIndex / PASSWORD_SYMBOLS_PER_ROW;
-                            mnTextDrawString(glyph,
-                                             pageWindow,
-                                             glyphColumn * 12 + 8,
-                                             (row << 4) + 2);
-                        }
+                            scFileScreenDrawPasswordGlyph(
+                                pageWindow, glyph, pageGlyphIndex, 8);
                     }
                     index = 0;
                 }

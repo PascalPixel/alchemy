@@ -38,4 +38,17 @@ typedef Sint32 (*DRAW_RECTANGLE)(void       *destination,
                                  Sint32      y,
                                  Sint32      width,
                                  Sint32      height);
+
+// Draw a picture centered on (x, y). The dimensions are in pixels.
+#define DRAW_CENTERED_RECTANGLE(draw, dest, src, x, y, width, height)          \
+    do                                                                         \
+    {                                                                          \
+        (draw)((dest),                                                         \
+               (src),                                                          \
+               (x) - (width) / 2,                                              \
+               (y) - (height) / 2,                                             \
+               (width),                                                        \
+               (height));                                                      \
+    } while (0)
+
 #endif

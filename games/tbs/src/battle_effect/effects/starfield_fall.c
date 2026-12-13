@@ -999,8 +999,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             if (i / 3 < elapsed && flash->y >= 0)
             {
-                btProjectionPoint(&flash->x, &screen);
-                screen.x >>= 1;
+                EFFECT_PROJECT_TO_CANVAS(&flash->x, screen, 1, 0);
                 if (flash->variant >= 0
                     && flash->variant < 2 * STARFIELD_FALL_FLASH_PICTURES)
                 {

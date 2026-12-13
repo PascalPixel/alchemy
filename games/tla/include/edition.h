@@ -171,7 +171,7 @@
 #    define BEACON_PARTICLE_SPARE_WORD                      1
 #    define BLAZE_TABLET_TOUCH_LINE_FIXED                   1
 #    define BOARDING_SHIP_CLEARS_STEP_TRIGGER               1
-#    define BOB_DECK_DEAD_CALL_DROPPED                      1
+#    define BOB_DECK_DIRECT_CALLBACK                        1
 #    define CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER           1
 #    define CRAWL_PAUSE_WITHOUT_SLIDE                       1
 #    define CREDITS_REVISED_FOR_LOCALIZATION                1
@@ -290,7 +290,7 @@
 #    define BEACON_PARTICLE_SPARE_WORD                      1
 #    define BLAZE_TABLET_TOUCH_LINE_FIXED                   1
 #    define BOARDING_SHIP_CLEARS_STEP_TRIGGER               1
-#    define BOB_DECK_DEAD_CALL_DROPPED                      1
+#    define BOB_DECK_DIRECT_CALLBACK                        1
 #    define CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER           1
 #    define CRAWL_PAUSE_WITHOUT_SLIDE                       1
 #    define CREDITS_REVISED_FOR_LOCALIZATION                1
@@ -411,7 +411,7 @@
 #    define BEACON_PARTICLE_SPARE_WORD                      1
 #    define BLAZE_TABLET_TOUCH_LINE_FIXED                   1
 #    define BOARDING_SHIP_CLEARS_STEP_TRIGGER               1
-#    define BOB_DECK_DEAD_CALL_DROPPED                      1
+#    define BOB_DECK_DIRECT_CALLBACK                        1
 #    define CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER           1
 #    define CRAWL_PAUSE_WITHOUT_SLIDE                       1
 #    define CREDITS_REVISED_FOR_LOCALIZATION                1
@@ -533,7 +533,7 @@
 #    define BEACON_PARTICLE_SPARE_WORD                      1
 #    define BLAZE_TABLET_TOUCH_LINE_FIXED                   1
 #    define BOARDING_SHIP_CLEARS_STEP_TRIGGER               1
-#    define BOB_DECK_DEAD_CALL_DROPPED                      1
+#    define BOB_DECK_DIRECT_CALLBACK                        1
 #    define CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER           1
 #    define CRAWL_PAUSE_WITHOUT_SLIDE                       1
 #    define CREDITS_REVISED_FOR_LOCALIZATION                1
@@ -811,12 +811,11 @@
 #    define BOARDING_SHIP_CLEARS_STEP_TRIGGER 0
 #endif
 
-// The dead if(0) call that would start the deck bob task, at the top of the
-// whirlpool scene at the tiller (scLemurianShipDeckHoldOnToTiller, entrance
-// 20), is gone. It never ran, so only the compiled code differs. The deck still
-// bobs, started later in the same function in every edition.
-#ifndef BOB_DECK_DEAD_CALL_DROPPED
-#    define BOB_DECK_DEAD_CALL_DROPPED 0
+// The whirlpool scene passes the deck bob callback directly instead of
+// naming it at the start of the scene. The event starts after the transition
+// in every edition. Only the code for Jenna's position differs in the ROM.
+#ifndef BOB_DECK_DIRECT_CALLBACK
+#    define BOB_DECK_DIRECT_CALLBACK 0
 #endif
 
 // A child playing a walking game, the game of chase in Prox after the ending or
@@ -1431,10 +1430,9 @@
 // Only the compiled code differs; the behaviour is the same in every edition.
 // When a new game starts, the DMA wait after the first two clears
 // (MainRoutineStateWork and the scene state) builds the DMA3 address again. The
-// Japanese ROM reuses the copy still left in r3. In the source, the later
-// editions write the two fills out directly; in Japanese,
-// gmMainRoutineStateInitDefaults first runs a FAKEMATCH empty test that takes
-// the two addresses.
+// Japanese ROM reuses the copy still left in r3. The Japanese source takes
+// the flag and character destinations before the clears, later editions
+// take them after the wait.
 #ifndef NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS
 #    define NEW_GAME_DMA_WAIT_REBUILDS_ADDRESS 0
 #endif

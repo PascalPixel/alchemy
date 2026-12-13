@@ -28,6 +28,7 @@
 #include "edition.h"
 #include "graphics/palette_cycles.h"
 #include "scene/scene.h"
+#include "scene/water_ripple.h"
 #include "scene/pushed_actor.h"
 #include "field/actor_script.h"
 #include "scene/mars_lighthouse_entrance.h"
@@ -1344,7 +1345,9 @@ void scIsletsGiveTurtle(void)
         }
         else
         {
-            ACTOR *turtle, *splash;
+            // Default: no turtle until Felix lets it into the water.
+            ACTOR *turtle = 0;
+            ACTOR *splash;
 
             fdScriptSetMessageId(MsgIMSoVery);
             // "I'm so very sad and lonely. I wish I had a friend to call my
@@ -1355,9 +1358,6 @@ void scIsletsGiveTurtle(void)
                                  20);
             fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
             leader->update = scActorEmitWadingSplashes;
-            // FAKEMATCH(dead): turtle cleared, never read: SPAWN sets it before
-            // its use; as nothing.
-            turtle         = 0;
             fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 318, 424);
             leader->update = 0;
             fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
@@ -1645,19 +1645,20 @@ void                      scIsletsStartWaveDMA(void)
 // way.
 void scIsletsFillWaveLines(void)
 {
-    MAP_LAYER *layer = fdMapGridGetLayer(2);
-    Sint16    *lines = IsletsWaveLines[IsletsWaveTableIndex ^ 1];
-    FIXED      sineAndLine[2];
-    Sint32    *count = &sineAndLine[1];
-    FIXED      sine;
+    MAP_LAYER   *layer = fdMapGridGetLayer(2);
+    Sint16      *lines = IsletsWaveLines[IsletsWaveTableIndex ^ 1];
+    WATER_RIPPLE wave;
+    Sint32      *line = &wave.line;
+    Sint32       scroll;
 
-    for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
+    *line = 0;
+    do
     {
-        sine = slSin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
-        sineAndLine[0] = sine;
-        *lines++ =
-            FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(sine) + *count % 3 - 1;
-    }
+        wave.sine =
+            slSin((*line + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        scroll =
+            FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(wave.sine) + *line % 3 - 1;
+    } while (scWriteRippleLine(&lines, line, scroll) != DISPLAY_HEIGHT);
     IsletsWaveTableIndex ^= 1;
 }
 

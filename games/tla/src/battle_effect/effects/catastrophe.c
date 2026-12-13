@@ -145,12 +145,9 @@
 // The level the canvas flashes to: on those ticks, every other tick from 537 to
 // 592, and at 630 and 634.
 #define CATASTROPHE_FLASH_LEVEL          31
-// Act one's three strikes, each of up to CATASTROPHE_STRIKE_STEPS steps (their
-// ticks' rows one longer, for the 65535 that ends them), and the sparks each
-// step throws. The rows count ticks at twice the act's pace from the first
-// strike's first step, CATASTROPHE_STRIKE_TABLE_START.
-#define CATASTROPHE_STRIKES              3
-#define CATASTROPHE_STRIKE_STEPS         12
+// The sparks each step throws. The strike tables count ticks at twice the
+// act's pace from the first strike's first step,
+// CATASTROPHE_STRIKE_TABLE_START.
 #define CATASTROPHE_STRIKE_SPARKS        10
 #define CATASTROPHE_STRIKE_TABLE_START   492
 // The forks of lightning that flash in act one's sky.
@@ -251,6 +248,12 @@
 // CATASTROPHE_PAN_SPEED pixels a tick, slowing to a stop from tick 62.
 #define CATASTROPHE_PAN               1088
 #define CATASTROPHE_PAN_SPEED         16
+
+static inline Sint16
+StrikeStep(const CATASTROPHE_STRIKE_TABLE *table, Sint32 strike, Sint32 index)
+{
+    return table->step[strike][index];
+}
 
 // Catastrophe: over a red sky the chained demon with its golden shield spreads
 // its wings and drives down a sword of light; the blade's orb falls on the land
@@ -1013,28 +1016,19 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             shade = 0;
             for (i = 0; i != CATASTROPHE_STRIKES; i++)
             {
-                Sint32 firstStep;
                 Sint32 index;
 
-                particle  = &state->particles[i];
-                firstStep = i * CATASTROPHE_STRIKE_STEPS;
-                index     = particle->variant;
+                particle = &state->particles[i];
+                index    = particle->variant;
 
                 if (tick
-                    == (CatastropheStrikeTicks
-                            [i * (CATASTROPHE_STRIKE_STEPS + 1) + index]
+                    == (CatastropheStrikeTicks[i][index]
                         - CATASTROPHE_STRIKE_TABLE_START)
                                / 2
                            + CATASTROPHE_STRIKE_TICK)
                 {
-                    Sint32        count      = 0;
-                    const Sint16 *rolls      = CatastropheStrikeRolls;
-                    Sint32        step       = firstStep + index;
-                    // FAKEMATCH(temporary): rollOffset, the step's place in its
-                    // table in bytes.
-                    Sint32        rollOffset = step * 2;
-                    Sint32        roll =
-                        *(const Sint16 *)((const Uint8 *)rolls + rollOffset);
+                    Sint32 count = 0;
+                    Sint32 roll = StrikeStep(&CatastropheStrikeRolls, i, index);
                     Uint8 *src;
                     Sint32 shift;
                     Sint32 height;
@@ -1047,17 +1041,16 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     if (roll != 0)
                     {
                         SET_POSITION(particle,
-                                     CatastropheStrikeX[step] << 3,
-                                     CatastropheStrikeY[step] << 3,
+                                     CatastropheStrikeX[i][index] << 3,
+                                     CatastropheStrikeY[i][index] << 3,
                                      roll << 8);
                     }
                     particle->velocityY =
-                        CatastropheStrikeSpeedsY[particle->variant + firstStep];
-                    particle->velocityZ =
-                        CatastropheStrikeTurns[particle->variant + firstStep];
-                    particle->velocityX =
-                        CatastropheStrikePictures[particle->variant
-                                                  + firstStep];
+                        CatastropheStrikeSpeedsY[i][particle->variant];
+                    particle->velocityZ = StrikeStep(
+                        &CatastropheStrikeTurns, i, particle->variant);
+                    particle->velocityX = StrikeStep(
+                        &CatastropheStrikePictures, i, particle->variant);
                     particle->variant++;
                     if (particle->velocityX == -1)
                     {
@@ -2015,21 +2008,13 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                                         POSE_DAMAGE,
                                         i,
                                         16);
-                    {
-                        Sint32 target = args->targets[i];
-                        // FAKEMATCH(temporary): stride, each target's run of
-                        // debris in bytes.
-                        Sint32 stride =
-                            CATASTROPHE_TARGET_DEBRIS * sizeof(PARTICLE);
-                        btEffectPosProjectBattler(target, &pos);
-                        j        = 0;
-                        fragment = (PARTICLE *)((Uint8 *)debris + i * stride);
-                    }
-                    for (; j != CATASTROPHE_TARGET_DEBRIS; j++, fragment++)
+                    btEffectPosProjectBattler(args->targets[i], &pos);
+                    for (j = 0; j != CATASTROPHE_TARGET_DEBRIS; j++)
                     {
                         Sint32 angle;
                         Sint32 speed;
 
+                        fragment = &debris[i * CATASTROPHE_TARGET_DEBRIS + j];
                         fragment->x = toFIXED(pos.x / 2);
                         fragment->y = toFIXED(80);
                         angle       = (slRandom() & 0x7fff) + DEGtoANG(90);

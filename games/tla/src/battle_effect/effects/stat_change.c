@@ -196,9 +196,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     Sint32               drawFlags;
     Sint32               start;
     Sint32               additive = BLITTER_ADDITIVE;
-    // FAKEMATCH(temporary): 0 held in a local for the center's coordinates; as
-    // * 0.
-    Sint32               zero     = 0;
+    Sint32               noOffset = 0;
     Sint32               flipX    = COMPOSITE_FLIP_X;
     Sint32               frame;
     Sint32               i;
@@ -361,7 +359,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
         if (args->side == EFFECT_SIDE_PARTY)
             canvasShiftX = -STAT_BOOST_PARTY_CANVAS_X;
         else
-            canvasShiftX = 0;
+            canvasShiftX = noOffset;
     }
     REG_BG2X             = canvasShiftX << 8;
     state->transferMode  = CANVAS_COPY_AND_FADE;
@@ -465,15 +463,12 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     EFFECT_LOAD_BLITTER(
                         HEAP_SLOT_RAM_CODE, drawFlags, BLITTER_MAX);
                     draw[0] = RamHeapSlots->ramCode;
-                    EFFECT_LOAD_BLITTER(
-                        HEAP_SLOT_RAM_CODE_PAIRED, drawFlags, additive);
                     {
-                        // FAKEMATCH(dead): slot set to NULL first, never
-                        // * read.
-                        DRAW_RECTANGLE *slot = NULL;
+                        HEAP_SLOTS *heap = RamHeapSlots;
 
-                        slot                 = &RamHeapSlots->ramCodePaired;
-                        draw[1]              = *slot;
+                        EFFECT_LOAD_BLITTER(
+                            HEAP_SLOT_RAM_CODE_PAIRED, drawFlags, additive);
+                        draw[1] = heap->ramCodePaired;
                     }
                     if (mode == STAT_BOOST_IMPACT)
                     {
@@ -534,7 +529,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 }
             }
 
-            SET_VECTOR(center, zero, zero, zero);
+            SET_VECTOR(center, noOffset, noOffset, noOffset);
             btEffectPosProjectPoint(center, &screen);
             screen.x = screen.x * 4 / 5 + canvasShiftX;
 

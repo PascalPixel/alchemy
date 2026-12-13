@@ -119,7 +119,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         else
             offsetX = 0;
     }
-    REG_BG2X = offsetX << 8;
+    EFFECT_SET_CANVAS_X(offsetX);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
     for (tick = 0;

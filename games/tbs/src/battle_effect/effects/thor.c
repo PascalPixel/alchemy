@@ -422,19 +422,21 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
         // The beam, and the light fan falling down it.
         if (frame >= THOR_BEAM_TICK && frame <= THOR_BEAM_LAST_TICK)
         {
+            Sint32 width      = THOR_BEAM_WIDTH / 2;
             Sint32 inset      = 0;
             Sint32 beamHeight = (frame - THOR_BEAM_TICK) * THOR_BEAM_SPEED + 44;
+
             if (frame > THOR_BEAM_TICK)
             {
                 inset = frame - THOR_BEAM_TICK - 1;
             }
-            if (inset > THOR_BEAM_WIDTH / 2 - 1)
+            if (inset > width - 1)
             {
-                inset = THOR_BEAM_WIDTH / 2 - 1;
+                inset = width - 1;
             }
             for (i = 1; i != THOR_BEAM_TIP_ROWS + 1; i++)
             {
-                if (inset + i <= THOR_BEAM_WIDTH / 2 - 1)
+                if (inset + i <= width - 1)
                 {
                     blit[0](canvas,
                             &ramp[inset + i],
@@ -446,16 +448,12 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != beamHeight; i++)
             {
-                // FAKEMATCH(dead): the width set to 0 and at once to
-                // * THOR_BEAM_WIDTH.
-                Sint32 fullWidth = 0;
-
-                fullWidth        = THOR_BEAM_WIDTH;
+                width = THOR_BEAM_WIDTH;
                 blit[0](canvas,
                         ramp + inset,
                         inset + THOR_BEAM_X,
                         i + THOR_BEAM_TOP,
-                        fullWidth - inset * 2,
+                        width - inset * 2,
                         1);
             }
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,

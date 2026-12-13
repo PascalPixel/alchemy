@@ -3,6 +3,7 @@
 // btPlaybackRunAll.
 
 #include "battle_internal.h"
+#include "battle/message_prompt.h"
 
 // Clears every status and stat change of a unit that goes down and works out
 // its stats again.
@@ -44,54 +45,51 @@ UNREAD_RESULT btUnitClearStatuses(Sint32 unitId)
     btUnitBuildStatusFlags(unitId, btObjectGet(unitId));
 }
 
+// Nudge the pointing hand up and right every four ticks.
+#define DRAW_BATTLE_HAND(prompt, tileSlot)                                     \
+    {                                                                          \
+        BATTLE_PROMPT_LAYERS();                                                \
+        (prompt)->oam.word.attr01 = OBJ_SIZE_16X16;                            \
+        (prompt)->oam.word.attr23 = 0;                                         \
+        (prompt)->oam.f.tile      = slVRAMCacheReload(tileSlot, cursorTiles);  \
+        (prompt)->oam.f.x         = pos.x + ((TickCount & 4) >> 1) - 4;        \
+        (prompt)->oam.f.y         = pos.y - ((TickCount & 4) >> 2) - 8;        \
+    }
+
+// The arrow cycles through eight pictures, four ticks apiece, and bobs
+// beside the message as the window moves.
+#define DRAW_BATTLE_ARROW(prompt, tileSlot)                                    \
+    {                                                                          \
+        pictureTiles = ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES    \
+                     + (Sint32)BattleMessageAdvanceArrowTiles;                 \
+        window = BattleMessageStateWork->window;                               \
+        offset = BattleMessageStateWork->offset;                               \
+        BATTLE_PROMPT_LAYERS();                                                \
+        (prompt)->oam.word.attr01 = OBJ_SIZE_8X16 | OBJ_256_COLORS             \
+                                  | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);       \
+        (prompt)->oam.word.attr23 = 0;                                         \
+        (prompt)->oam.f.tile      = slVRAMCacheReload(tileSlot, pictureTiles); \
+        (prompt)->oam.f.x         = window->x * 8 + (offset->x >> 8) + 4;      \
+        (prompt)->oam.f.y =                                                    \
+            CURSOR_BOB_Y() + window->y * 8 + (offset->y >> 8) + 6;             \
+    }
+
 // Shows the bobbing arrow at the message window and waits for the player to go
 // on.
 UNREAD_RESULT btMessageWaitForAdvance(void)
 {
-    MENU_SPR              *prompt;
     MENU_SPR               promptStorage;
-    Sint32                 tick;
-    Sint32                 tileSlot;
     Sint32                 pictureTiles;
     WINDOW                *window;
     BATTLE_MESSAGE_OFFSET *offset;
 
     while (!mnMessageAllTypedStub())
         slSynch(1);
-    // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's
-    // members at its uses.
-    prompt   = &promptStorage;
-    tileSlot = slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
-    for (tick = 0;; tick++)
-    {
-        // Cycle the eight pictures, one every four ticks.
-        pictureTiles = ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES
-                     + (Sint32)BattleMessageAdvanceArrowTiles;
-        window = BattleMessageStateWork->window;
-        offset = BattleMessageStateWork->offset;
-        // Outside the windows, sprites show and BG2 does not.
-        slIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
-        slIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
-        IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
-        // Both attribute words are set whole, as PLAY_ADVANCE sets them: an 8
-        // by 16 arrow of 256 colours, blended with what is behind it.
-        prompt->oam.word.attr01 = OBJ_SIZE_8X16 | OBJ_256_COLORS
-                                | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
-        prompt->oam.word.attr23 = 0;
-        prompt->oam.f.tile      = slVRAMCacheReload(tileSlot, pictureTiles);
-        prompt->oam.f.x         = window->x * 8 + (offset->x >> 8) + 4;
-        prompt->oam.f.y = CURSOR_BOB_Y() + window->y * 8 + (offset->y >> 8) + 6;
-        slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
-        // A held advance key counts only after 16 ticks, so one still held from
-        // the previous message does not skip this one; B held goes on at once.
-        if ((PerData & KEY_B) || (PerPush & KEY_ADVANCE)
-            || (tick > 15 && (PerData & KEY_ADVANCE)))
-            break;
-        slSynch(1);
-    }
-    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-    slVRAMCacheFreeEntry(tileSlot);
-    slSynch(1);
+    BATTLE_WAIT_PROMPT(&promptStorage,
+                       BATTLE_PROMPT_ARROW,
+                       DRAW_BATTLE_ARROW,
+                       PerData,
+                       PerPush);
 }
 
 // Shows the cursor bobbing at (x, y) and waits for the player to go on.
@@ -100,38 +98,18 @@ UNREAD_RESULT btMessageWaitForAdvanceAt(Sint32 x, Sint32 y)
     MENU_POINT pos;
     Sint32     cursorTiles;
     MENU_SPR   promptStorage;
-    MENU_SPR  *prompt;
-    Sint32     tileSlot;
 
     cursorTiles = mnWindowSpriteGetPointerTilesStub(0);
     pos.x       = x;
     pos.y       = y;
     while (!mnMessageAllTypedStub())
         slSynch(1);
-    // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's
-    // members at its uses.
-    prompt   = &promptStorage;
-    tileSlot = slVRAMCacheAllocateEntry(16 * 16 / 2); // the 16 by 16 cursor, 16
-                                                      // colours
-    while (1)
-    {
-        slIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
-        slIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
-        IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
-        prompt->oam.word.attr01 = OBJ_SIZE_16X16;
-        prompt->oam.word.attr23 = 0;
-        prompt->oam.f.tile      = slVRAMCacheReload(tileSlot, cursorTiles);
-        // Nudge it up and right every four ticks.
-        prompt->oam.f.x         = pos.x + ((TickCount & 4) >> 1) - 4;
-        prompt->oam.f.y         = pos.y - ((TickCount & 4) >> 2) - 8;
-        slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
-        if (PerPush & KEY_ADVANCE)
-            break;
-        slSynch(1);
-    }
-    slVRAMCacheFreeEntry(tileSlot);
-    slSynch(1);
+    BATTLE_WAIT_PROMPT(
+        &promptStorage, BATTLE_PROMPT_HAND, DRAW_BATTLE_HAND, PerData, PerPush);
 }
+
+#undef DRAW_BATTLE_ARROW
+#undef DRAW_BATTLE_HAND
 
 // Marks the next message, as PLAYBACK_MARK does.
 void btPlaybackMarkMessage(void)

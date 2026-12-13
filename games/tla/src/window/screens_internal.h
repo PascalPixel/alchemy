@@ -135,16 +135,6 @@ typedef struct TARGET_POINT
     Sint32 z;
 } TARGET_POINT;
 
-// One of the target cursor's markers: where it stands, whether it shows and
-// which listed unit it marks.
-typedef struct TARGET_TRACK
-{
-    Uint8 x;
-    Uint8 y;
-    Uint8 flags;
-    Sint8 index;
-} TARGET_TRACK;
-
 // One line's horizontal window edges, each a WIN_RANGE value.
 typedef struct WINDOW_LINE
 {
@@ -159,6 +149,20 @@ typedef struct WINDOW_BUFFER
     Uint8       windowInOut[4]; // WININ and WINOUT, not touched here
     WINDOW_LINE lines[160];
 } WINDOW_BUFFER;
+
+// Supply a number for the next message to expand.
+#define MESSAGE_PUSH_NUMBER(number)                                            \
+    do                                                                         \
+    {                                                                          \
+        mnMessageArgumentPush((number), MESSAGE_ARGUMENT_NUMBER);              \
+    } while (0)
+
+// Clear the page's tiles for a redraw, keeping the window sprites.
+#define BATTLE_CLEAR_PAGE(window)                                              \
+    do                                                                         \
+    {                                                                          \
+        mnWindowSpriteRedrawSavedRect(window);                                 \
+    } while (0)
 
 // The battle menus' message buffers, in halfwords, and the copier that fills
 // them: the Japanese edition decodes the message (mnMessageDecodeRaw), the

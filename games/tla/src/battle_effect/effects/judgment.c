@@ -207,7 +207,6 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     FIXED                    depth;
     Sint32                   zoom;
     Sint32                   addR, addG, addB;
-    Sint32                   step;
     Sint32 ringX, ringY, lowerScale, upperScale, ring, rings, blastX;
     Sint32 i;
     Uint8 *cells;
@@ -478,6 +477,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         // Judgment's colours brighten toward a pale blue as the glow swells,
         // turn white at the crash and come back over the next 8 ticks.
         {
+            Sint32 r, g, b;
             Sint32 recolor = 0;
 
             if (tick >= JUDGMENT_BRIGHTEN_TICK
@@ -497,13 +497,8 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
             if (tick >= JUDGMENT_BEAM_TICK && tick <= JUDGMENT_BEAM_TICK + 8)
             {
-                // FAKEMATCH(dead): step assigned to itself as it is set.
-#if FIX_UNSEQUENCED_SIDE_EFFECT
-                step = 304 - tick * 2;
-#else
-                step = step = 304 - tick * 2;
-#endif
-                addB = addR = addG = step;
+                g    = (JUDGMENT_BEAM_TICK + 8) * 2 - tick * 2;
+                addB = addR = addG = g;
                 recolor            = 1;
             }
             if (recolor == 1)
@@ -514,9 +509,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
 
                 for (i = 0; i != OBJ_PLTT_COLORS; i++, src++, dest++)
                 {
-                    Sint32 r = RGB_RED(*src) + addR;
-                    Sint32 g = RGB_GREEN(*src) + addG;
-                    Sint32 b = RGB_BLUE(*src) + addB;
+                    r = RGB_RED(*src) + addR;
+                    g = RGB_GREEN(*src) + addG;
+                    b = RGB_BLUE(*src) + addB;
 
                     if (r > RGB_LEVEL_MAX)
                         r = RGB_LEVEL_MAX;

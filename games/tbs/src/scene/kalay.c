@@ -690,10 +690,6 @@ static void scKalayEnterPalace(void)
 // comes out too late and hurries after it. Once.
 static void scKalayWatchTourGroupDeparture(void)
 {
-    // FAKEMATCH(temporary): msg, the fair-haired and brown-haired tourists'
-    // messages counted on from the head guide's (+ 6, then + 5), and Ouranos's
-    // from the swordsman's (+ 3); as each message by its own name.
-    Sint32       msg;
     ACTOR       *closing;
     ACTOR       *last;
     FIELD_STATE *state;
@@ -891,8 +887,7 @@ static void scKalayWatchTourGroupDeparture(void)
             ACTOR_HEAD_GUIDE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(60);
         fdActorSetAnimationAndWait(ACTOR_HEAD_GUIDE, ANIM_SHAKE_HEAD);
-        msg = MsgKalayShortOnePerson;
-        fdScriptSetMessageId(msg);
+        fdScriptSetMessageId(MsgKalayShortOnePerson);
         // "Uh-oh... We're short one person... Now where could he be?"
         fdScriptShowMessageThenWait(ACTOR_HEAD_GUIDE, 0, 40);
         // The guides pace while the tourists complain one by one.
@@ -932,7 +927,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorFaceDirection(
             ACTOR_FAIR_HAIRED_TOURIST, FACING_NORTH_NORTHWEST, 10);
         fdActorRunRepeatedMotion(ACTOR_FAIR_HAIRED_TOURIST, 1);
-        fdScriptSetMessageId(msg + 6);
+        fdScriptSetMessageId(MsgKalayShortOnePerson + 6);
         // "Come on! Why aren't we leaving yet?"
         fdScriptShowMessageThenWait(ACTOR_FAIR_HAIRED_TOURIST, 0, 10);
         slCloseEvent(scKalayUpdatePacingGuides);
@@ -949,9 +944,8 @@ static void scKalayWatchTourGroupDeparture(void)
         slSynch(1);
         fdActorFaceDirection(
             ACTOR_BROWN_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
-        msg += 5;
         fdActorRunRepeatedMotion(ACTOR_BROWN_HAIRED_TOURIST, 2);
-        fdScriptSetMessageId(msg);
+        fdScriptSetMessageId(MsgKalayShortOnePerson + 5);
         // "I hear there was a landslide on the road to Tolbi. We paid..."
         fdScriptShowMessageThenWait(ACTOR_BROWN_HAIRED_TOURIST, 0, 20);
         scKalayStartTouristWaiting(ACTOR_BROWN_HAIRED_TOURIST);
@@ -969,8 +963,7 @@ static void scKalayWatchTourGroupDeparture(void)
             ACTOR_TOURIST_WITH_SWORD, FACING_SOUTH_SOUTHWEST, 10);
         fdActorRunRepeatedMotion(ACTOR_TOURIST_WITH_SWORD, 1);
         fdActorSetAnimationAndWait(ACTOR_TOURIST_WITH_SWORD, ANIM_SHAKE_HEAD);
-        msg = MsgKalayDecideEnteringColosso;
-        fdScriptSetMessageId(msg);
+        fdScriptSetMessageId(MsgKalayDecideEnteringColosso);
         // "We have to decide if we're entering Colosso once we reach Tolbi."
         fdScriptShowMessageThenWait(ACTOR_TOURIST_WITH_SWORD, 0, 10);
         scKalayStartTouristWaiting(ACTOR_TOURIST_WITH_SWORD);
@@ -983,9 +976,8 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorFaceDirection(ACTOR_OURANOS, FACING_NORTH_NORTHWEST, 10);
         fdActorFaceDirection(
             ACTOR_BLUE_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
-        msg += 3;
         fdActorSetAnimationAndWait(ACTOR_OURANOS, ANIM_SHAKE_HEAD);
-        fdScriptSetMessageId(msg);
+        fdScriptSetMessageId(MsgKalayDecideEnteringColosso + 3);
         // "Right when we're leaving, they tell us we have to ride a boat?..."
         fdScriptShowMessageThenWait(ACTOR_OURANOS, 0, 10);
         fdActorRunRepeatedMotion(ACTOR_BLUE_HAIRED_TOURIST, 1);

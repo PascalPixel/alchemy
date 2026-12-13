@@ -120,8 +120,7 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     circles = (Sint16 *)(state->sheet + TRIDENT_DISC_TABLE);
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, state->sheet, 1, 0);
-    // FAKEMATCH(dead): offset set to the cell buffer's address, which the disc
-    // * loop below sets again before any read.
+    // The cell buffer's base address, then each disc's offset within it.
     offset = (Sint32)MapGridMetatileBuffer;
     btResourceLoadAndDecompress(RESOURCE_JAGGED_STREAK_SHEET,
                                 state->sheet + TRIDENT_JAGGED_STREAKS,
@@ -135,11 +134,11 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
         // FAKEMATCH(dead): i set to four below the effect palette's id, which
         // * the loop below sets to 0 before any read.
         i       = RESOURCE_VIOLET_PALETTE_F - 4;
-        cells   = MapGridMetatileBuffer;
+        cells   = (Uint8 *)offset;
         palette = RESOURCE_VIOLET_PALETTE_F;
     }
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
-                                MapGridMetatileBuffer + TRIDENT_FLASH_BURST,
+                                (Uint8 *)offset + TRIDENT_FLASH_BURST,
                                 1,
                                 0);
     offset = TRIDENT_DISC_PICTURES;

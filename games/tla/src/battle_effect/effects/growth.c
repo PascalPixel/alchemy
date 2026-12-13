@@ -51,6 +51,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
     BLITTER_PAIR         rectangle;
+    Sint32               sideMask = ARRAY_COUNT(rectangle) - 1;
     Sint32               frame;
     Sint32               start;
     DUAL_COLUMN         *setup;
@@ -163,14 +164,9 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         Uint8 *src;
                         Uint32 width;
 
-                        // FAKEMATCH(temporary): side holds 1 before it is
-                        // * masked with i, here and for the pillars; as side =
-                        //   1
-                        // * & i.
-                        side   = 1;
-                        side  &= i;
-                        src    = state->sheet + GrowthVinePictures[shape];
-                        width  = GrowthVineWidths[shape];
+                        side  = sideMask & i;
+                        src   = state->sheet + GrowthVinePictures[shape];
+                        width = GrowthVineWidths[shape];
                         rectangle[side](canvas,
                                         src,
                                         column->x - (width >> 1),
@@ -188,10 +184,9 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         {
                             length = pillarHeight;
                         }
-                        side   = 1;
-                        side  &= i;
-                        src    = state->sheet + GrowthPillarPictures[shape];
-                        width  = GrowthPillarWidths[shape];
+                        side  = sideMask & i;
+                        src   = state->sheet + GrowthPillarPictures[shape];
+                        width = GrowthPillarWidths[shape];
                         rectangle[side](canvas,
                                         src,
                                         column->x - (width >> 1),
@@ -320,8 +315,7 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
     Sint32               middle;
     PARTICLE            *column;
 
-    heap   = RamHeapSlots;
-    state  = (BATTLE_EFFECT_STATE *)heap->battleEffect;
+    state  = btEffectGetState(&heap);
     canvas = heap->battleCanvas;
     btEffectStartCanvasLayer(0);
     btEffectRunDjinniEntrance(
@@ -432,10 +426,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
     Sint32               age;
     Sint32               start;
 
-    // FAKEMATCH(dead): heap set through its own address; as heap =
-    // * RamHeapSlots.
-    *&heap = RamHeapSlots;
-    state  = RamHeapSlots->battleEffect;
+    state  = btEffectGetState(&heap);
     canvas = RamHeapSlots->battleCanvas;
     EFFECT_START_NARROW_CANVAS(BGCNT_PRIORITY(1));
     REG_BLDCNT   = 0;

@@ -200,7 +200,7 @@ void mnWindowSystemUploadTilemap(void)
             dest = WINDOW_TILEMAP_VRAM;
             src  = (Uint8 *)state->tilemap;
             // Bit 0 asks for all five bands; after the shift bit n is band n.
-            if (bands & 1)
+            if (bands & WINDOW_UPLOAD_ALL_BANDS)
                 bands = TILEMAP_DIRTY_ALL;
             bands  &= TILEMAP_DIRTY_ALL;
             bands >>= 1;
@@ -215,7 +215,7 @@ void mnWindowSystemUploadTilemap(void)
                 src    += TILEMAP_BAND_SIZE;
                 dest   += TILEMAP_BAND_SIZE;
             } while (bands);
-            state->dirty = bands;
+            mnWindowSetDirtyBands(state, bands);
         }
     }
 }

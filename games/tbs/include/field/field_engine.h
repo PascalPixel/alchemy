@@ -53,6 +53,14 @@ typedef enum WINDOW_TRANSITION_MODE
     WINDOW_TRANSITION_LEADER_LOW      = 77
 } WINDOW_TRANSITION_MODE;
 
+// Use the window around the party leader without changing the fade duration.
+#define SET_LEADER_WINDOW_TRANSITION(field)                                    \
+    do                                                                         \
+    {                                                                          \
+        (field)->transition =                                                  \
+            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);     \
+    } while (0)
+
 // The encounter table's zones (encounter_zones.c's entries) that code names:
 // the World Map's, two to a region (its open ground, then its forest), and the
 // rows no step on a map rolls.

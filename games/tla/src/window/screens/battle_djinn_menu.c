@@ -203,10 +203,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                 {
                     if (selectedDjinn & BATTLE_DJINN_TURNS)
                     {
-                        mnMessageArgumentPush(
-                            (selectedDjinn & BATTLE_DJINN_TURNS)
-                                >> BATTLE_DJINN_TURNS_SHIFT,
-                            MESSAGE_ARGUMENT_NUMBER);
+                        MESSAGE_PUSH_NUMBER((selectedDjinn & BATTLE_DJINN_TURNS)
+                                            >> BATTLE_DJINN_TURNS_SHIFT);
                         BATTLE_MENU_MESSAGE_COPY(
                             BATTLE_DJINN_ELEMENT_OF(selectedDjinn)
                                     * DJINN_PER_ELEMENT

@@ -300,12 +300,11 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         // pixel.
                         for (j = 0; j != CARD_WIDTH; j++)
                         {
-                            // FAKEMATCH(dead): first cleared inside the test,
-                            // * or'd into the particle; as first = 0 at the top
-                            //   of
-                            // * the outer body.
-                            if (steps[(i & 7) * CARD_WIDTH + j]
-                                == ((frame - CARD_FLIGHT_TICKS) | (first = 0)))
+                            Sint32 dissolveAt = steps[(i & 7) * CARD_WIDTH + j];
+                            Sint32 elapsed    = frame - CARD_FLIGHT_TICKS;
+
+                            first             = 0;
+                            if (dissolveAt == elapsed)
                                 card[i * CARD_WIDTH + j] = first;
                         }
                     }
@@ -476,8 +475,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-                btEffectTintBattler(
-                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
+                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 16);
                 for (i = 0; i != SWORD_CARD_PARTICLES; i++)
                 {
                     Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;

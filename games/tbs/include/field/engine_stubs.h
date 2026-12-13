@@ -140,7 +140,8 @@ void   scLineScrollInitWaveStub(Sint32 mode,
                                 Sint32 stepY,
                                 Sint32 ampY);
 void   fdLineScrollStopStub(void);
-Sint32 fdChestOpenAndShowItemStub(Sint32 actorId, Sint32 target, Sint32 itemId);
+struct ACTOR        *
+fdChestOpenAndShowItemStub(Sint32 actorId, Sint32 target, Sint32 itemId);
 void   fdItemDisplayShowPictureStub(void *object, Sint32 flags);
 void   fdItemDisplayShowItemStub(Sint32 item, Sint32 flags);
 void   fdTreasureSpotSetActorPosStub(Sint32 id, Sint32 x, Sint32 z);

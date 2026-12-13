@@ -1072,8 +1072,7 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_ICE_ROOMS)
     {
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+        SET_LEADER_WINDOW_TRANSITION(FieldStateWork);
         entrance = MainRoutineStateWork.entrance;
         if (entrance == ICE_ROOMS_HOUSE_SOUTHWEST)
         {
@@ -1393,8 +1392,7 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorRunScriptAndWait(ACTOR_IVAN, table);
     fdScriptWait(20);
     state = FieldStateWork;
-    state->transition =
-        SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
+    SET_LEADER_WINDOW_TRANSITION(state);
     state->transitionFrame = 24;
     slImportGameFlagSet(FLAG_IMIL_MET_MIA);
     fdScriptEnd();
@@ -1831,13 +1829,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
     fdActorWalkToAndWait(ACTOR_MEGAN, 644, 166);
     fdScriptWait(1);
     fdActorGet(ACTOR_MEGAN)->steeringFlags |= ACTOR_FACES_MOTION;
-    // FAKEMATCH(dead): the transition's store alone in a once-only block; as
-    // the plain store.
-    do
-    {
-        FieldStateWork->transition =
-            SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    } while (0);
+    SET_LEADER_WINDOW_TRANSITION(FieldStateWork);
     slImportGameFlagSet(FLAG_IMIL_MIA_SAID_FAREWELL);
     gmFlagClear(FLAG_IMIL_JUSTIN_OFFERED_HEALING);
     fdScriptEnd();

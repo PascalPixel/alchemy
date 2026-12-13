@@ -174,34 +174,35 @@ done:
 void mnWindowPutGlyph(
     WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode)
 {
-    void       *state = WindowStateWork[0];
-    WIN_STATE  *base  = state;
-    WINDOW_SPR *out;
-    Sint32      index;
-    Uint16     *slot;
-    QUEUED_SPR *sprite;
-    Uint32      pos;
-    Uint16      row;
+    WIN_STATE *state = WINDOW_STATE;
 
+    // A glyph goes to a tilemap cell or, for the page arrow, a sprite.
+    union
+    {
+        Uint16     *cell;
+        WINDOW_SPR *arrow;
+    } dest;
+
+    dest.cell = state->tilemap;
     if (y > (window->height - 2))
         return;
     if (x > (window->width - 2))
         return;
     if (mode == GLYPH_DRAW_PAGE_ARROW)
     {
-        Sint32 column = (Uint16)-2;
-        // FAKEMATCH(temporary): state, done with the window state, holds the
-        // * acquired sprite until out takes it; as one WIN_STATE *state and out
-        // * set by the call, which drops the window state's copy to a second
-        // * register (one adds).
-        state         = mnWindowSpriteAcquireFree();
-        if (state == NULL)
+        Sint32      index;
+        Uint16     *slot;
+        QUEUED_SPR *sprite;
+        Uint16      row;
+        Sint32      column = (Uint16)-2;
+
+        dest.arrow         = mnWindowSpriteAcquireFree();
+        if (dest.arrow == NULL)
             return;
-        out         = state;
-        index       = (out - base->sprites) * 4;
-        out->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
-        sprite      = &out->sprite;
-        slot        = &base->glyphResource;
+        index              = (dest.arrow - state->sprites) * 4;
+        dest.arrow->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
+        sprite             = &dest.arrow->sprite;
+        slot               = &state->glyphResource;
         if (*slot == NO_GLYPH_RESOURCE)
             *slot = slVRAMCacheFindFreeEntry();
         // 0xfffe and 254 are -2: the arrow sits on the interior's last tile, 4
@@ -214,23 +215,28 @@ void mnWindowPutGlyph(
 #    else
         row = (Uint8)window->y + (row = (Uint8)window->height + 254);
 #    endif
-        sprite->oam.y = row * 8 - 1;
-        out->x        = sprite->oam.x;
-        out->y        = sprite->oam.y;
-        out->next     = NULL;
-        out->index    = index;
-        if (out->motion == 0)
-            out->motion = mode;
-        mnWindowSpriteAppendToList(&window->sprites, out);
+        sprite->oam.y     = row * 8 - 1;
+        dest.arrow->x     = sprite->oam.x;
+        dest.arrow->y     = sprite->oam.y;
+        dest.arrow->next  = NULL;
+        dest.arrow->index = index;
+        if (dest.arrow->motion == 0)
+            dest.arrow->motion = mode;
+        mnWindowSpriteAppendToList(&window->sprites, dest.arrow);
     }
     else if (tile <= TEXT_LAST_FONT_CODE)
     {
+        Uint32 pos;
+
         // Past the border's top-left tile, and only inside the tilemap.
         x++;
         y++;
         pos = (window->y + y) * BG_SCREEN_WIDTH + (window->x + x);
         if (pos < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
-            ((WIN_STATE *)state)->tilemap[pos] = WINDOW_TILE(tile);
+        {
+            dest.cell  += pos;
+            *dest.cell  = WINDOW_TILE(tile);
+        }
     }
 }
 

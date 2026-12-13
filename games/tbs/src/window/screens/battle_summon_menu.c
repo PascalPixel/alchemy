@@ -1,6 +1,8 @@
 // The battle summon menu.
 
 #include "../screens_internal.h"
+#include "window/djinn_counts.h"
+#include "window/summon_order.h"
 
 // The tile column of a summon's first Djinn cost in the list: its element icon,
 // the count after it, two tiles for each element it needs.
@@ -36,7 +38,6 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     const SUMMON_DEFINITION *summon;
     BATTLE_MENU_STATE       *navigation;
     MENU_SPR                *sprite;
-    MENU_SPR                *current;
     Sint32                   orderedCount;
     Sint32                   id, tile, affordable;
     Sint32                   pressed, repeated, result;
@@ -82,48 +83,23 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     // Move usable summons to the front in reverse traversal; keep others in
     // order.
     count = gmSummonListLearnedStub(learnedSummons);
-    // FAKEMATCH(dead): the first scan in a once-only block.
-    do
-    {
-        Sint32 i;
-
-        orderedCount = 0;
-        for (i = count - 1; i >= 0; i--)
-        {
-            const SUMMON_DEFINITION *definition;
-            Sint32                   n, k;
-
-            k          = learnedSummons[i];
-            definition = gmSummonDefinitionGetNearStub(k);
-            for (n = 0; n < ELEMENT_COUNT; n++)
-            {
-                if (definition->djinnRequired[n] > standby[n])
-                    break;
-            }
-            if (n == ELEMENT_COUNT)
-            {
-                orderedSummons[orderedCount++] = k;
-                learnedSummons[i]              = SUMMON_END;
-            }
-        }
-    } while (0);
-    {
-        Sint32 i, k;
-
-        for (i = 0; i < count; i++)
-        {
-            k = learnedSummons[i];
-            if (k != SUMMON_END)
-                orderedSummons[orderedCount++] = k;
-        }
-    }
+    SUMMON_ORDER_PASS(SUMMON_AFFORDABLE,
+                      learnedSummons,
+                      count,
+                      standby,
+                      orderedSummons,
+                      orderedCount);
+    SUMMON_ORDER_PASS(SUMMON_REMAINING,
+                      learnedSummons,
+                      count,
+                      standby,
+                      orderedSummons,
+                      orderedCount);
     orderedSummons[orderedCount] = SUMMON_END;
 
     for (;;)
     {
-        // FAKEMATCH(temporary): current holds &cursorStorage beside sprite,
-        // * which names the cursor below; as &cursorStorage at each use.
-        current = &cursorStorage;
+        sprite = &cursorStorage;
 
         // Redraw when the page or row changes.
         if (firstEntry != drawnFirstEntry || selectedRow != drawnRow)
@@ -165,20 +141,15 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
                 {
                     Sint32 element;
 
-                    for (element = 0; element < ELEMENT_COUNT; element++)
-                    {
-                        mnWindowSetTilemapEntry(counts,
-                                                element
-                                                    + LIST_TILE_SUMMON_ELEMENT,
-                                                element * 2,
-                                                0,
-                                                0);
-                        mnWindowPutGlyph(counts,
-                                         standby[element] + '0',
-                                         element * 2 + 1,
-                                         0,
-                                         GLYPH_DRAW_CHARACTER);
-                    }
+                    DRAW_DJINN_COUNTS(counts,
+                                      0,
+                                      0,
+                                      element,
+                                      ELEMENT_VENUS,
+                                      LIST_TILE_SUMMON_ELEMENT,
+                                      mnWindowSetTilemapEntry,
+                                      mnWindowPutGlyph,
+                                      standby[element] + '0');
                 }
                 {
                     Sint32 element, column, y;
@@ -283,13 +254,11 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
 
         // The cursor wobbles every four ticks.
-        MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, current);
-        current->oam.f.tile =
+        MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, sprite);
+        sprite->oam.f.tile =
             slVRAMCacheReload((Uint16)cursorHandle, (Sint32)PointingHandTiles);
-        current->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
-        current->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
-        // sprite, done with the row icons, now names the cursor.
-        sprite           = &cursorStorage;
+        sprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
+        sprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
 
         // The standby counts of the elements the summon under the cursor needs

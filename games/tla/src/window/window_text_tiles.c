@@ -154,6 +154,7 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
     Sint32        index;
     Sint32        column;
     Uint32        bits;
+    Uint32        tile;
 
     state       = WINDOW_STATE;
     canvas      = slHeapAllocate(TILE_TEXT_CANVAS_SIZE);
@@ -287,10 +288,9 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
         }
     }
 
+    // tile holds a packed row here and the tile number during upload.
     // Pack each row of eight pixels back into a word of a 4bpp tile: the left
     // four pixels' bytes and the right four's are each folded into nibbles.
-    // FAKEMATCH(temporary): glyphCode, done with the glyphs, holding the left
-    // four pixels; as a local of its own.
     tileCount = (Uint32)(x + 7) >> 3;
     src       = (Uint32 *)canvas;
     dest      = canvas;
@@ -298,16 +298,19 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
     {
         for (column = 0; column < tileCount; column++)
         {
-            glyphCode        = src[0];
-            bits             = src[1];
-            glyphCode       |= glyphCode << 4;
-            bits            |= bits >> 4;
-            glyphCode       &= 0x0FF00FF0;
-            bits            &= 0x00FF00FF;
-            glyphCode       |= glyphCode << 8;
-            bits            |= bits >> 8;
+            Uint32 right;
+
+            tile             = src[0];
+            right            = src[1];
+            tile            |= tile << 4;
+            right           |= right >> 4;
+            tile            &= 0x0FF00FF0;
+            right           &= 0x00FF00FF;
+            tile            |= tile << 8;
+            right           |= right >> 8;
+            tile             = (tile << 4) >> 16 | right << 16;
             src             += 2;
-            *(Uint32 *)dest  = (glyphCode << 4) >> 16 | bits << 16;
+            *(Uint32 *)dest  = tile;
             dest            += 4;
         }
         dest = dest - tileCount * 4 + TILE_TEXT_CANVAS_WIDTH;
@@ -320,7 +323,6 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
     for (index = 0; index < tileCount; index++)
     {
         Uint32  mask = TEXT_TILES - 1;
-        Uint32  tile;
         Uint32 *vramTile;
 
         if (state->extraTextTiles != 0)

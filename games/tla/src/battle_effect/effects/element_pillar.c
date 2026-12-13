@@ -99,8 +99,7 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         if (frame > 49)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(112 - frame * 2);
         if (frame == 16)
-            btEffectTintBattler(
-                args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 20);
+            btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 20);
 
         // The pillar: the left half at x 47, then the right half mirrored at x
         // 64, each with its glow.
@@ -784,8 +783,7 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
         if (frame == 26)
         {
             slSoundPlayStub(SE_POWER_UP);
-            btEffectTintBattler(
-                args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 20);
+            btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 20);
         }
 
         // The burst, a picture every three ticks.
@@ -933,12 +931,10 @@ void btEffectDrawStreaks(void)
             slRotY(streak->yaw);
             point.x = streak->head;
             btEffectPosProjectPoint((Sint32 *)&point, &head);
-            head.x  += 64;
-            head.y  += 80;
-            point.x  = streak->tail;
+            btEffectOffsetPoint(&head, 64, 80);
+            point.x = streak->tail;
             btEffectPosProjectPoint((Sint32 *)&point, &tail);
-            tail.x       += 64;
-            tail.y       += 80;
+            btEffectOffsetPoint(&tail, 64, 80);
             streak->tail -= 4;
             streak->head -= 4;
             if (streak->tail < 0)

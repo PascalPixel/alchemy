@@ -1,6 +1,8 @@
 // The battle summon menu.
 
 #include "../screens_internal.h"
+#include "window/djinn_counts.h"
+#include "window/summon_order.h"
 
 // Where the Japanese layout differs: the summon list's window and its Djinn
 // costs, in tiles.
@@ -91,45 +93,18 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     }
 
     count = gmSummonListLearnedStub(learnedSummons);
-    // FAKEMATCH(dead): the first scan in a once-only block; as a plain
-    // * block.
-    do
-    {
-        Sint32 i;
-
-        orderedCount = 0;
-        for (i = count - 1; i >= 0; i--)
-        {
-            const SUMMON_DEFINITION *definition;
-            Sint32                   element;
-            Sint32                   k;
-
-            k          = learnedSummons[i];
-            definition = gmSummonDefinitionGetNearStub(k);
-            for (element = 0; element <= 3; element++)
-            {
-                if (definition->djinnRequired[element] > standby[element])
-                    break;
-            }
-            if (element == 4)
-            {
-                orderedSummons[orderedCount] = k;
-                learnedSummons[i]            = SUMMON_END;
-                orderedCount++;
-            }
-        }
-    } while (0);
-    {
-        Sint32 i;
-        Sint32 k;
-
-        for (i = 0; i < count; i++)
-        {
-            k = learnedSummons[i];
-            if (k != SUMMON_END)
-                orderedSummons[orderedCount++] = k;
-        }
-    }
+    SUMMON_ORDER_PASS(SUMMON_AFFORDABLE,
+                      learnedSummons,
+                      count,
+                      standby,
+                      orderedSummons,
+                      orderedCount);
+    SUMMON_ORDER_PASS(SUMMON_REMAINING,
+                      learnedSummons,
+                      count,
+                      standby,
+                      orderedSummons,
+                      orderedCount);
     orderedSummons[orderedCount] = SUMMON_END;
 
     for (;;)
@@ -167,28 +142,19 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
 
             if (firstEntry != drawnFirstEntry)
             {
-                // FAKEMATCH(dead): the redraw in a once-only block.
-                do
-                {
-                    mnWindowSpriteRedrawSavedRect(window);
-                } while (0);
+                BATTLE_CLEAR_PAGE(window);
                 {
                     Sint32 element;
 
-                    for (element = 0; element <= 3; element++)
-                    {
-                        mnWindowSetTilemapEntry(counts,
-                                                element + ELEMENT_ICON_TILE,
-                                                element * 2,
-                                                0,
-                                                0);
-                        tile = DJINN_COUNT_TILE(standby[element]);
-                        mnWindowSetTilemapEntry(counts,
-                                                tile,
-                                                element * 2 + 1,
-                                                0,
-                                                GLYPH_DRAW_CHARACTER);
-                    }
+                    DRAW_DJINN_COUNTS(counts,
+                                      0,
+                                      0,
+                                      element,
+                                      ELEMENT_VENUS,
+                                      ELEMENT_ICON_TILE,
+                                      mnWindowSetTilemapEntry,
+                                      mnWindowSetTilemapEntry,
+                                      DJINN_COUNT_TILE(standby[element]));
                 }
                 {
                     Sint32 element;

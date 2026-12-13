@@ -2,6 +2,7 @@
 // Psynergy lists, targets, and the L and R shortcuts.
 
 #include "menu_internal.h"
+#include "window/menu_selection.h"
 
 // The bits of a listed Psynergy the info window's description is found by:
 // nine, where the list's other reads take PSYNERGY_ABILITY_MASK's fourteen.
@@ -176,16 +177,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
                 chosen = mnPsynergyMenuSelectPartySlot(0);
                 if (chosen == -1)
                 {
-                    // FAKEMATCH(dead): chosen cleared though the menu ends
-                    // before
-                    // * reading it, as the Item menu's member step clears its
-                    //   own
-                    // * (there the ROM keeps the store; here it leaves none);
-                    //   as the
-                    // * arm without it.
-                    chosen    = 0;
-                    useResult = -1;
-                    done      = 1;
+                    MENU_CANCEL_SELECTION(chosen, useResult, done);
                 }
                 mnWindowSpriteRedrawSavedRectStub(menu->infoWindow);
                 step = PSYNERGY_STEP_LIST;

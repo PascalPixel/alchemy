@@ -216,6 +216,15 @@ STATIC_ASSERT(offsetof(WIN_STATE, sprites) == JAPANESE_OR(1832, 1688));
 STATIC_ASSERT(offsetof(WIN_STATE, textBuf) == JAPANESE_OR(3904, 3760));
 STATIC_ASSERT(sizeof(WIN_STATE) == JAPANESE_OR(4492, 4860));
 
+// Replace the pending tilemap upload. Bit 0 requests every band, while
+// mnWindowMarkTilemapRow adds individual bands in bits 1 through 5.
+#define WINDOW_UPLOAD_ALL_BANDS 1
+
+static inline void mnWindowSetDirtyBands(WIN_STATE *state, Uint8 bands)
+{
+    state->dirty = bands;
+}
+
 // mnMessageSetDecodeFlags' flags, which set WIN_STATE.haltingSpeech and
 // voicedSpeech for the messages decoded next.
 typedef enum MESSAGE_DECODE_FLAG

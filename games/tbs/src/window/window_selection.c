@@ -1015,7 +1015,6 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
 {
     SELECTION_NODE *node;
     Sint32          i;
-    Sint32          kind;
 
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
@@ -1044,12 +1043,11 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
         }
         else
         {
-            node = state->head;
-            i    = SELECTION_LAST_PLACE * SELECTION_ICON_SPACING;
-            // FAKEMATCH(temporary): the right arrow cleared through kind,
-            // holding 0; as state->records[SELECTION_ARROW_RIGHT].kind = FALSE.
-            kind = 0;
+            Uint32 kind                                = ICON_KIND_NONE;
+
+            node                                       = state->head;
             state->records[SELECTION_ARROW_RIGHT].kind = kind;
+            i = SELECTION_LAST_PLACE * SELECTION_ICON_SPACING;
             while (node->next != NULL)
             {
                 node->targetX  = node->x + i;
@@ -1070,8 +1068,8 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
             state->cursorIndex = SELECTION_LAST_PLACE;
             while (node != NULL)
             {
-                mnSelectionMenuSetupIcon(
-                    state->kinds[i], state->bases[i], node, 1);
+                kind = state->kinds[i];
+                mnSelectionMenuSetupIcon(kind, state->bases[i], node, 1);
                 node = node->next;
                 i++;
             }
@@ -1098,8 +1096,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
     state->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(state, state->cursorIndex);
     slSynch(1);
-    kind = state->head->kind;
-    mnSelectionMenuOpenNameWindow(kind, 0);
+    mnSelectionMenuOpenNameWindow(state->head->kind, 0);
     slSynch(1);
 }
 

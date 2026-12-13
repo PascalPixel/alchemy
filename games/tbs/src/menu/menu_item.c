@@ -2,6 +2,7 @@
 // member and item lists, and Use, Equip, Give, Drop, Remove and Details.
 
 #include "menu_internal.h"
+#include "window/menu_selection.h"
 #include "shop/shop.h"
 
 // Where the edition's text goes. The international editions have longer words,
@@ -202,9 +203,8 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                     // DEAD: selection and command cleared though the menu ends
                     // before reading either; the ROM keeps the 0 and its store
                     // to selection.
-                    selection = command = 0;
-                    menuResult          = -1;
-                    done                = 1;
+                    selection = 0;
+                    MENU_CANCEL_SELECTION(command, menuResult, done);
                 }
 #else
                 mnDrawCoins(menu->descriptionWindow);
@@ -214,9 +214,8 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                     // DEAD: chosen, selection and member cleared though the
                     // menu ends before reading them; the ROM keeps the 0 and
                     // its three stores.
-                    chosen = selection = member = 0;
-                    menuResult                  = -1;
-                    done                        = 1;
+                    selection = member = 0;
+                    MENU_CANCEL_SELECTION(chosen, menuResult, done);
                 }
 #endif
                 mnWindowSpriteRedrawSavedRectStub(menu->descriptionWindow);

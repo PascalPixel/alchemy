@@ -162,7 +162,7 @@ Sint32 mnSaveWritePartMasked(Sint32 partId, void *buf)
     Sint32          result;
 
     IRQ_LOCK(ime);
-    ie = REG_IE;
+    IO_SAVE16(&REG_IE, ie);
     IO_WRITE16(0, &REG_IE);
     DMA_STOP(0);
     DMA_STOP(1);
@@ -189,7 +189,7 @@ Sint32 mnSaveDeletePartMasked(Sint32 partId)
     Sint32          result;
 
     IRQ_LOCK(ime);
-    ie = REG_IE;
+    IO_SAVE16(&REG_IE, ie);
     IO_WRITE16(0, &REG_IE);
     DMA_STOP(0);
     DMA_STOP(1);

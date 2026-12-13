@@ -730,7 +730,7 @@ void btEffectDrawDiagonalCanvasLine(Sint32 x,
 #define IRIS_GODDESS_SPRITE_BYTES (IRIS_GODDESS_TILE * IRIS_GODDESS_TILE)
 // Whether tick is one of first to last, both included.
 #define IRIS_DURING(tick, first, last)                                         \
-    ((Uint32)((tick) - (first)) <= (last) - (first))
+    ((Uint32)((tick) - (first)) <= IrisTickSpan(first, last))
 // The summon's milestones. The opening's circle of light and streaks run to
 // IRIS_APPEAR_TICK, when she appears; A or B skips the opening to it.
 #define IRIS_APPEAR_TICK                 176
@@ -958,6 +958,30 @@ extern const FOUR_SPANS   IrisRightStripSpans;
 // BG palette 6, where the fade's colours are written.
 #define FADE_PLTT ((Uint16 *)&BG_PLTT_COLOR(6, 0))
 
+static inline Uint32 IrisTickSpan(Sint32 first, Sint32 last)
+{
+    return last - first;
+}
+
+static inline Sint32 IrisCenteredOrigin(Sint32 x, Sint32 width)
+{
+    return x - width / 2;
+}
+
+static inline FIXED IrisSpawnOrigin(Sint32 center, Sint32 width)
+{
+    return toFIXED(center - width / 2);
+}
+
+// The petals and first motes start in squares centred on their launch points.
+#define IRIS_SPAWN_COORD(center, width)                                        \
+    (INTtoFIXED(slRandom() % (width)) + IrisSpawnOrigin(center, width))
+
+static inline Uint16 IrisMoteOffset(Sint32 size)
+{
+    return BattleEffectMotePictures[size - 1];
+}
+
 // A splash where a drop lands: rings spread from (x, y) for twice the splash's
 // duration, then a smaller pair of rings and a column of spray rises while the
 // screen shakes; the drop itself is drawn last.
@@ -965,152 +989,137 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
     Uint8               *canvas = RamHeapSlots->battleCanvas;
-    DRAW_RECTANGLE       drawAlternate;
-    DRAW_RECTANGLE       draw;
+    BLITTER_PAIR         draw;
     Uint8               *sprites;
-    Sint32               r;
     Sint32               fade;
     Sint32               dotPicture;
     Sint32               moteFade;
     Sint32               point;
     Sint32               segment;
-    UNUSED Sint32        column;
-    UNUSED Sint32        dead;
 
-    sprites       = RamHeapSlots->battleSheet;
-    draw          = RamHeapSlots->ramCode;
-    drawAlternate = RamHeapSlots->ramCodePaired;
+    sprites = RamHeapSlots->battleSheet;
+    draw[0] = RamHeapSlots->ramCode;
+    draw[1] = RamHeapSlots->ramCodePaired;
     if (t < *(IrisSplashRadii + small) * 2)
     {
-        r          = *(IrisSplashRadii + small) * 2 - t;
-        fade       = r / 6;
-        dotPicture = fade * PICTURE_BYTES(IRIS_DOT);
-        moteFade   = fade * MOTE_SET_BYTES;
+        Sint32 radius = *(IrisSplashRadii + small) * 2 - t;
+
+        fade          = radius / 6;
+        dotPicture    = fade * PICTURE_BYTES(IRIS_DOT);
+        moteFade      = fade * MOTE_SET_BYTES;
         for (point = 0; point != IRIS_SPLASH_POINTS; point++)
         {
             Sint32 px;
             Sint32 a;
             Sint32 py;
             a  = IRIS_TURN_64THS(point);
-            px = (FIXEDtoINT(r * slSin(a) / 2)) + x;
-            py = (FIXEDtoINT(r * slCos(a))) + y;
-            draw(canvas,
-                 sprites + dotPicture + IRIS_DOTS,
-                 px,
-                 py - 2,
-                 IRIS_DOT_WIDTH,
-                 IRIS_DOT_HEIGHT);
+            px = (FIXEDtoINT(radius * slSin(a) / 2)) + x;
+            py = (FIXEDtoINT(radius * slCos(a))) + y;
+            draw[0](canvas,
+                    sprites + dotPicture + IRIS_DOTS,
+                    px,
+                    IrisCenteredOrigin(py, IRIS_DOT_HEIGHT),
+                    IRIS_DOT_WIDTH,
+                    IRIS_DOT_HEIGHT);
         }
         if (small == 0)
         {
-            Sint32         offset = 0;
-            Uint8         *ring;
-            DRAW_RECTANGLE blit;
-            Sint32         spoke;
+            Sint32 offset = 0;
+            Sint32 spoke;
 
             if (t < IRIS_RING_FADE_TICKS)
                 offset = IRIS_LARGE_RINGS + 2 * PICTURE_BYTES(IRIS_LARGE_RING);
             else if (t < 2 * IRIS_RING_FADE_TICKS)
                 offset = IRIS_LARGE_RINGS + PICTURE_BYTES(IRIS_LARGE_RING);
-            // FAKEMATCH(dead): t * 4 / 3 into dead.
-            dead  = t * 4;
-            dead /= 3;
-            ring  = sprites + offset;
-            // FAKEMATCH(temporary): draw copied into blit for the ring's
-            // * draws.
-            blit  = draw;
+
             for (spoke = 0; spoke != IRIS_SPLASH_SPOKES; spoke++)
             {
                 Sint32 px;
                 Sint32 a;
                 Sint32 py;
                 a  = spoke * (TRIG_TURN / IRIS_SPLASH_SPOKES) + (t * 5 << 9);
-                px = (FIXEDtoINT(r * slSin(a))) + x;
-                py = (FIXEDtoINT(r * slCos(a) * 2)) + y;
-                blit(canvas,
-                     ring,
-                     px - 3,
-                     py - 7,
-                     IRIS_LARGE_RING_WIDTH,
-                     IRIS_LARGE_RING_HEIGHT);
+                px = (FIXEDtoINT(radius * slSin(a))) + x;
+                py = (FIXEDtoINT(radius * slCos(a) * 2)) + y;
+                draw[0](canvas,
+                        sprites + offset,
+                        IrisCenteredOrigin(px, IRIS_LARGE_RING_WIDTH),
+                        IrisCenteredOrigin(py, IRIS_LARGE_RING_HEIGHT),
+                        IRIS_LARGE_RING_WIDTH,
+                        IRIS_LARGE_RING_HEIGHT);
                 a += a >> 1;
                 px =
-                    (FIXEDtoINT(slMulFX(toFIXED(5) / 2, r * slSin(a) / 2))) + x;
-                py = (FIXEDtoINT(slMulFX(toFIXED(5), r * slCos(a) / 2))) + y;
-                blit(canvas,
-                     ring,
-                     px - 3,
-                     py - 7,
-                     IRIS_LARGE_RING_WIDTH,
-                     IRIS_LARGE_RING_HEIGHT);
+                    (FIXEDtoINT(slMulFX(toFIXED(5) / 2, radius * slSin(a) / 2)))
+                    + x;
+                py = (FIXEDtoINT(slMulFX(toFIXED(5), radius * slCos(a) / 2)))
+                   + y;
+                draw[0](canvas,
+                        sprites + offset,
+                        IrisCenteredOrigin(px, IRIS_LARGE_RING_WIDTH),
+                        IrisCenteredOrigin(py, IRIS_LARGE_RING_HEIGHT),
+                        IRIS_LARGE_RING_WIDTH,
+                        IRIS_LARGE_RING_HEIGHT);
             }
-            draw(canvas,
-                 state->sheet + (BattleEffectMotePictures[8] + moteFade),
-                 x - 4,
-                 y - 9,
-                 9,
-                 18);
+            draw[0](canvas,
+                    state->sheet + (IrisMoteOffset(9) + moteFade),
+                    IrisCenteredOrigin(x, 9),
+                    IrisCenteredOrigin(y, 18),
+                    9,
+                    18);
         }
         else
         {
-            Sint32         offset = IRIS_SMALL_RINGS;
-            Uint8         *ring;
-            DRAW_RECTANGLE blit;
-            Sint32         spoke;
+            Sint32 offset = IRIS_SMALL_RINGS;
+            Sint32 spoke;
 
             if (t < IRIS_RING_FADE_TICKS)
                 offset = IRIS_SMALL_RINGS + 2 * PICTURE_BYTES(IRIS_SMALL_RING);
             else if (t < 2 * IRIS_RING_FADE_TICKS)
                 offset = IRIS_SMALL_RINGS + PICTURE_BYTES(IRIS_SMALL_RING);
-            // FAKEMATCH(dead): t * 4 / 3 into dead, as in the large splash's
-            // * arm.
-            dead  = t * 4;
-            dead /= 3;
-            ring  = sprites + offset;
-            // FAKEMATCH(temporary): draw copied into blit for the ring's
-            // * draws.
-            blit  = draw;
+
             for (spoke = 0; spoke != IRIS_SPLASH_SPOKES; spoke++)
             {
                 Sint32 px;
                 Sint32 a;
                 Sint32 py;
                 a  = spoke * (TRIG_TURN / IRIS_SPLASH_SPOKES) + (t * 5 << 9);
-                px = (FIXEDtoINT(r * slSin(a))) + x;
-                py = (FIXEDtoINT(r * slCos(a) * 2)) + y;
-                blit(canvas,
-                     ring,
-                     px - 2,
-                     py - 5,
-                     IRIS_SMALL_RING_WIDTH,
-                     IRIS_SMALL_RING_HEIGHT);
+                px = (FIXEDtoINT(radius * slSin(a))) + x;
+                py = (FIXEDtoINT(radius * slCos(a) * 2)) + y;
+                draw[0](canvas,
+                        sprites + offset,
+                        IrisCenteredOrigin(px, IRIS_SMALL_RING_WIDTH),
+                        IrisCenteredOrigin(py, IRIS_SMALL_RING_HEIGHT),
+                        IRIS_SMALL_RING_WIDTH,
+                        IRIS_SMALL_RING_HEIGHT);
                 a += a >> 1;
                 px =
-                    (FIXEDtoINT(slMulFX(toFIXED(5) / 2, r * slSin(a) / 2))) + x;
-                py = (FIXEDtoINT(slMulFX(toFIXED(5), r * slCos(a) / 2))) + y;
-                blit(canvas,
-                     ring,
-                     px - 2,
-                     py - 5,
-                     IRIS_SMALL_RING_WIDTH,
-                     IRIS_SMALL_RING_HEIGHT);
+                    (FIXEDtoINT(slMulFX(toFIXED(5) / 2, radius * slSin(a) / 2)))
+                    + x;
+                py = (FIXEDtoINT(slMulFX(toFIXED(5), radius * slCos(a) / 2)))
+                   + y;
+                draw[0](canvas,
+                        sprites + offset,
+                        IrisCenteredOrigin(px, IRIS_SMALL_RING_WIDTH),
+                        IrisCenteredOrigin(py, IRIS_SMALL_RING_HEIGHT),
+                        IRIS_SMALL_RING_WIDTH,
+                        IRIS_SMALL_RING_HEIGHT);
             }
-            draw(canvas,
-                 state->sheet + (BattleEffectMotePictures[6] + moteFade),
-                 x - 3,
-                 y - 7,
-                 7,
-                 14);
+            draw[0](canvas,
+                    state->sheet + (IrisMoteOffset(7) + moteFade),
+                    IrisCenteredOrigin(x, 7),
+                    IrisCenteredOrigin(y, 14),
+                    7,
+                    14);
         }
     }
     else
     {
         if (t < *(IrisSplashRadii + small) * 2 + *(IrisSplashRadii + small))
         {
+            Sint32 radius;
             Sint32 dots;
 
-            r    = t - *(IrisSplashRadii + small) * 2;
-            dots = r / 3 * PICTURE_BYTES(IRIS_DOT);
+            radius = t - *(IrisSplashRadii + small) * 2;
+            dots   = radius / 3 * PICTURE_BYTES(IRIS_DOT);
             if (dots == IRIS_DOT_FADES * PICTURE_BYTES(IRIS_DOT))
                 dots = (IRIS_DOT_FADES - 1) * PICTURE_BYTES(IRIS_DOT);
             dots += IRIS_DOTS;
@@ -1120,14 +1129,14 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 Sint32 a;
                 Sint32 py;
                 a  = IRIS_TURN_64THS(point);
-                px = (FIXEDtoINT(r * slSin(a))) + x;
-                py = (FIXEDtoINT(r * slCos(a) * 2)) + y;
-                draw(canvas,
-                     sprites + dots,
-                     px - 1,
-                     py - 2,
-                     IRIS_DOT_WIDTH,
-                     IRIS_DOT_HEIGHT);
+                px = (FIXEDtoINT(radius * slSin(a))) + x;
+                py = (FIXEDtoINT(radius * slCos(a) * 2)) + y;
+                draw[0](canvas,
+                        sprites + dots,
+                        IrisCenteredOrigin(px, IRIS_DOT_WIDTH),
+                        IrisCenteredOrigin(py, IRIS_DOT_HEIGHT),
+                        IRIS_DOT_WIDTH,
+                        IRIS_DOT_HEIGHT);
             }
             for (point = 0; point != IRIS_SPLASH_POINTS; point++)
             {
@@ -1135,26 +1144,26 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 Sint32 a;
                 Sint32 py;
                 a  = IRIS_TURN_64THS(point);
-                px = (FIXEDtoINT(r * slSin(a) * 2)) + x;
-                py = (FIXEDtoINT(r * slCos(a))) + y
+                px = (FIXEDtoINT(radius * slSin(a) * 2)) + x;
+                py = (FIXEDtoINT(radius * slCos(a))) + y
                    + IrisSplashOffsetsY[small] * 2;
-                draw(canvas,
-                     sprites + dots,
-                     px - 1,
-                     py - 2,
-                     IRIS_DOT_WIDTH,
-                     IRIS_DOT_HEIGHT);
+                draw[0](canvas,
+                        sprites + dots,
+                        IrisCenteredOrigin(px, IRIS_DOT_WIDTH),
+                        IrisCenteredOrigin(py, IRIS_DOT_HEIGHT),
+                        IRIS_DOT_WIDTH,
+                        IRIS_DOT_HEIGHT);
             }
         }
         for (segment = 0; segment < t - *(IrisSplashRadii + small) * 2
                           && y + segment * IRIS_SPRAY_HEIGHT <= 112;
              segment++)
-            draw(canvas,
-                 sprites + IRIS_SPRAY,
-                 x - IRIS_SPRAY_WIDTH / 2,
-                 y + segment * IRIS_SPRAY_HEIGHT,
-                 IRIS_SPRAY_WIDTH,
-                 IRIS_SPRAY_HEIGHT);
+            draw[0](canvas,
+                    sprites + IRIS_SPRAY,
+                    x - IRIS_SPRAY_WIDTH / 2,
+                    y + segment * IRIS_SPRAY_HEIGHT,
+                    IRIS_SPRAY_WIDTH,
+                    IRIS_SPRAY_HEIGHT);
         if (t < *(IrisSplashRadii + small) * 2 + 8)
         {
             Sint32 shake = (*(IrisSplashRadii + small) * 2 - t + 8) >> 1;
@@ -1169,19 +1178,19 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 scroll[1].y = base - shake;
         }
         if (small == 0)
-            drawAlternate(canvas,
-                          state->sheet + IRIS_DROPS,
-                          x - IRIS_DROP_WIDTH / 2,
-                          y - IRIS_DROP_HEIGHT / 2,
-                          IRIS_DROP_WIDTH,
-                          IRIS_DROP_HEIGHT);
+            draw[1](canvas,
+                    state->sheet + IRIS_DROPS,
+                    x - IRIS_DROP_WIDTH / 2,
+                    y - IRIS_DROP_HEIGHT / 2,
+                    IRIS_DROP_WIDTH,
+                    IRIS_DROP_HEIGHT);
         else
-            drawAlternate(canvas,
-                          state->sheet + IRIS_SMALL_DROPS,
-                          x - IRIS_SMALL_DROP_WIDTH / 2,
-                          y - IRIS_SMALL_DROP_HEIGHT / 2,
-                          IRIS_SMALL_DROP_WIDTH,
-                          IRIS_SMALL_DROP_HEIGHT);
+            draw[1](canvas,
+                    state->sheet + IRIS_SMALL_DROPS,
+                    x - IRIS_SMALL_DROP_WIDTH / 2,
+                    y - IRIS_SMALL_DROP_HEIGHT / 2,
+                    IRIS_SMALL_DROP_WIDTH,
+                    IRIS_SMALL_DROP_HEIGHT);
     }
 }
 
@@ -1395,30 +1404,6 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     Sint32        offset;
     Uint8        *dest;
     Uint8        *tiles;
-    // FAKEMATCH(dead): 274 locals nothing uses (any count from 264 to 283
-    // * does).
-    UNUSED Sint32 z0, z1, z2, z3, z4, z5, z6, z7, z8, z9, z10, z11, z12, z13,
-        z14, z15, z16, z17, z18, z19, z20, z21, z22, z23, z24, z25, z26, z27,
-        z28, z29, z30, z31, z32, z33, z34, z35, z36, z37, z38, z39, z40, z41,
-        z42, z43, z44, z45, z46, z47, z48, z49, z50, z51, z52, z53, z54, z55,
-        z56, z57, z58, z59, z60, z61, z62, z63, z64, z65, z66, z67, z68, z69,
-        z70, z71, z72, z73, z74, z75, z76, z77, z78, z79, z80, z81, z82, z83,
-        z84, z85, z86, z87, z88, z89, z90, z91, z92, z93, z94, z95, z96, z97,
-        z98, z99, z100, z101, z102, z103, z104, z105, z106, z107, z108, z109,
-        z110, z111, z112, z113, z114, z115, z116, z117, z118, z119, z120, z121,
-        z122, z123, z124, z125, z126, z127, z128, z129, z130, z131, z132, z133,
-        z134, z135, z136, z137, z138, z139, z140, z141, z142, z143, z144, z145,
-        z146, z147, z148, z149, z150, z151, z152, z153, z154, z155, z156, z157,
-        z158, z159, z160, z161, z162, z163, z164, z165, z166, z167, z168, z169,
-        z170, z171, z172, z173, z174, z175, z176, z177, z178, z179, z180, z181,
-        z182, z183, z184, z185, z186, z187, z188, z189, z190, z191, z192, z193,
-        z194, z195, z196, z197, z198, z199, z200, z201, z202, z203, z204, z205,
-        z206, z207, z208, z209, z210, z211, z212, z213, z214, z215, z216, z217,
-        z218, z219, z220, z221, z222, z223, z224, z225, z226, z227, z228, z229,
-        z230, z231, z232, z233, z234, z235, z236, z237, z238, z239, z240, z241,
-        z242, z243, z244, z245, z246, z247, z248, z249, z250, z251, z252, z253,
-        z254, z255, z256, z257, z258, z259, z260, z261, z262, z263, z264, z265,
-        z266, z267, z268, z269, z270, z271, z272, z273;
 
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_WRAP);
@@ -1764,15 +1749,15 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != IRIS_PETALS / 2; i++)
             {
-                petals->x[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(57);
-                petals->y[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(79);
+                petals->x[i]  = IRIS_SPAWN_COORD(64, 15);
+                petals->y[i]  = IRIS_SPAWN_COORD(86, 15);
                 petals->vx[i] = ((slRandom() & 63) - 32) << 12;
                 petals->vy[i] = ((slRandom() & 63) - 32) << 12;
             }
             for (; i != IRIS_PETALS; i++)
             {
-                petals->x[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(169);
-                petals->y[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(79);
+                petals->x[i]  = IRIS_SPAWN_COORD(176, 15);
+                petals->y[i]  = IRIS_SPAWN_COORD(86, 15);
                 petals->vx[i] = ((slRandom() & 63) - 32) << 12;
                 petals->vy[i] = ((slRandom() & 63) - 32) << 12;
             }
@@ -1780,18 +1765,14 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 RESOURCE_YELLOW_GLOW_SHEET, state->sheet, 0, 0);
             for (i = 0; i != IRIS_FIRST_MOTES / 2; i++)
             {
-                state->particles[i].x =
-                    INTtoFIXED(slRandom() % 15) + toFIXED(33);
-                state->particles[i].y =
-                    INTtoFIXED(slRandom() % 15) + toFIXED(57);
+                state->particles[i].x         = IRIS_SPAWN_COORD(40, 15);
+                state->particles[i].y         = IRIS_SPAWN_COORD(64, 15);
                 state->particles[i].velocityX = -(slRandom() & motesMask) << 12;
             }
             for (; i != IRIS_FIRST_MOTES; i++)
             {
-                state->particles[i].x =
-                    INTtoFIXED(slRandom() % 15) + toFIXED(81);
-                state->particles[i].y =
-                    INTtoFIXED(slRandom() % 15) + toFIXED(57);
+                state->particles[i].x         = IRIS_SPAWN_COORD(88, 15);
+                state->particles[i].y         = IRIS_SPAWN_COORD(64, 15);
                 state->particles[i].velocityX = (slRandom() & motesMask) << 12;
             }
             EFFECT_SET_TRANSFER(
@@ -2194,28 +2175,23 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         if (IRIS_DURING(
                 tick, IRIS_PILLARS_END_TICK + 1, IRIS_PILLARS_END_TICK + 20))
         {
-            Sint32        step = tick - IRIS_PILLARS_END_TICK;
-            Sint32        first;
-            UNUSED Sint32 dead;
-            Sint32        top;
-            Sint32        offset;
-            Sint32        k;
-            Sint32        m;
-            Uint8         v;
+            Sint32 step   = tick - IRIS_PILLARS_END_TICK;
+            Sint32 top    = CANVAS_SIZE - 8;
+            Sint32 first  = top - step * 8;
+            // Default: the start of the canvas until the first visible row.
+            Sint32 offset = 0;
+            Sint32 k;
+            Sint32 m;
 
-            top    = CANVAS_SIZE - 8;
-            first  = top - step * 8;
-            // FAKEMATCH(dead): offset set to 0.
-            offset = 0;
-            top    = first;
-            for (i = first; i != top + IRIS_BAND_HEIGHT
-                            && (v = (i - top) * 2, i <= CANVAS_SIZE - 1);
-                 i++)
+            top = first;
+            for (i = first; i != top + IRIS_BAND_HEIGHT; i++)
             {
+                Uint8 v = i * 2u - top * 2;
+
+                if (i >= CANVAS_SIZE)
+                    break;
                 if (i >= 0)
                 {
-                    // FAKEMATCH(dead): i / 3 into dead.
-                    dead = i / 3;
                     if (v > CANVAS_LEVEL_BRIGHTEST)
                         v = CANVAS_LEVEL_BRIGHTEST;
                     offset = CANVAS_ROW_OFFSET(i);
@@ -2599,10 +2575,9 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 if (IRIS_HEAL_TICK - 1 + j < tick
                     && tick < IRIS_HEAL_TICK + IRIS_HEAL_RING_TICKS + j)
                 {
-                    Sint32 t  = tick - j - (IRIS_HEAL_TICK - 1);
-                    Sint32 ry = t >> 1;
-                    Sint32 tile =
-                        BattleEffectMotePictures[0] + t / 4 * MOTE_SET_BYTES;
+                    Sint32 t    = tick - j - (IRIS_HEAL_TICK - 1);
+                    Sint32 ry   = t >> 1;
+                    Sint32 tile = IrisMoteOffset(1) + t / 4 * MOTE_SET_BYTES;
 
                     for (i = 0; i != IRIS_HEAL_RING_POINTS; i++)
                     {
@@ -2687,8 +2662,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             Sint32 sinT = slSin(TRIG_TURN * 11 / 32);
             Sint32 cosT = slCos(TRIG_TURN * 11 / 32);
             Sint32 t    = tick - (IRIS_CONE_TICK - 1);
-            Sint32 tile = BattleEffectMotePictures[IRIS_SWEEP_MOTE - 1]
-                        + t / 4 * MOTE_SET_BYTES;
+            Sint32 tile =
+                IrisMoteOffset(IRIS_SWEEP_MOTE) + t / 4 * MOTE_SET_BYTES;
 
             for (i = 0; i != IRIS_WIDE_ARC_MOTES; i++)
             {
@@ -2712,8 +2687,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             FIXED  sinT = slSin(TRIG_TURN * 29 / 32);
             FIXED  cosT = slCos(TRIG_TURN * 7 / 8);
             Sint32 t    = tick - (IRIS_TALL_RING_TICK - 1);
-            Sint32 tile = BattleEffectMotePictures[IRIS_SWEEP_MOTE - 1]
-                        + t / 6 * MOTE_SET_BYTES;
+            Sint32 tile =
+                IrisMoteOffset(IRIS_SWEEP_MOTE) + t / 6 * MOTE_SET_BYTES;
 
             for (i = 0; i != IRIS_TALL_RING_MOTES; i++)
             {
@@ -2906,6 +2881,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 #undef IRIS_DOT_HEIGHT
 #undef IRIS_SPRAY_WIDTH
 #undef IRIS_SPRAY_HEIGHT
+#undef IRIS_SPAWN_COORD
 #undef IRIS_PETALS
 #undef IRIS_PETAL_PICTURES
 #undef IRIS_MOTES

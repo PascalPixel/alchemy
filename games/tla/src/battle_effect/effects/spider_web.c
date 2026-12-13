@@ -43,8 +43,7 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // The canvas at its own width, and a transparent blitter, mirrored when the
     // targets are the party.
-    heap   = RamHeapSlots;
-    state  = (BATTLE_EFFECT_STATE *)heap->battleEffect;
+    state  = btEffectGetState(&heap);
     canvas = heap->battleCanvas;
     EFFECT_START_NARROW_CANVAS(0);
     if (args->side == EFFECT_SIDE_PARTY)

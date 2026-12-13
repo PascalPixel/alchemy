@@ -265,6 +265,21 @@ Sint32 fdPartyCheckItemLimit(Sint32 item)
     return 0;
 }
 
+// Count the stack to drop and return the quantity to check against the
+// gift's stack limit. English skips that check by treating the count as zero.
+static inline Sint32 fdItemGiftCheckStacks(const Sint32 *member,
+                                           Sint32        slot,
+                                           Sint32        item,
+                                           Sint32       *discardQuantity)
+{
+    *discardQuantity = gmInventoryGetQuantityStub(*member, slot);
+#if !GIFT_DROP_SKIPS_FULL_STACK_CHECK
+    return gmInventoryCountItemStub(*member, item);
+#else
+    return 0;
+#endif
+}
+
 // Gives item to the first party member with room for it and says so; when every
 // bag is full the player picks something to drop. Returns who got it, or -1.
 Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
@@ -322,17 +337,12 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         {
             // A carried item was picked: drop it (the whole stack) and take the
             // new one.
-            {
-                UNIT         *unit       = gmUnitGetStub(member);
-                // FAKEMATCH(dead): unit and the picked item read through it.
-                UNUSED Sint32 pickedItem = unit->inventory[slot];
-
-                discardQuantity = gmInventoryGetQuantityStub(member, slot);
-            }
+            // DEAD: the ROM looks up the unit without using the result.
+            gmUnitGetStub(member);
             // A party member who already carries INVENTORY_STACK_MAX of the new
             // item cannot take it: say so and ask again.
-#if !GIFT_DROP_SKIPS_FULL_STACK_CHECK
-            if (gmInventoryCountItemStub(member, item) >= INVENTORY_STACK_MAX)
+            if (fdItemGiftCheckStacks(&member, slot, item, &discardQuantity)
+                >= INVENTORY_STACK_MAX)
             {
                 mnMessageArgumentPushStub(member, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
@@ -340,7 +350,6 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
                                        FIELD_MESSAGE_ZOOM);
                 goto retry;
             }
-#endif
             for (discardIndex = 0; discardIndex < discardQuantity;
                  discardIndex++)
                 gmInventoryDiscardStub(member, slot);

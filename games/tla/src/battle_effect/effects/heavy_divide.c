@@ -351,7 +351,7 @@ void btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL);
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    slCloseEvent(btEffectTransferCanvas);
+    EFFECT_STOP_TRANSFER();
     btEffectEndCanvasLayer();
 }
 
@@ -554,7 +554,7 @@ void btEffectRunCool(BATTLE_EFFECT_PARM *args)
             EFFECT_END_TICK(state);
         } while (++frame != stagger + COOL_TICKS);
     }
-    slCloseEvent(btEffectTransferCanvas);
+    EFFECT_STOP_TRANSFER();
     btEffectEndCanvasLayer();
 }
 
@@ -871,7 +871,7 @@ void btEffectRunWyrdCurse(BATTLE_EFFECT_PARM *args)
     }
     fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL);
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    slCloseEvent(btEffectTransferCanvas);
+    EFFECT_STOP_TRANSFER();
     btEffectEndCanvasLayer();
 }
 
@@ -1267,16 +1267,12 @@ void btEffectRunHurricane(BATTLE_EFFECT_PARM *args)
     }
 
     // The canvas and its characters are cleared for Dull's effect.
-    slCloseEvent(btEffectTransferCanvas);
-    // FAKEMATCH(dead): an empty once-only loop before the release.
-    do
-    {
-    } while (0);
+    EFFECT_STOP_TRANSFER();
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     slWordsClearEntry((void *)BG_CHAR_BLOCK(1), size);
     slWordsClearEntry(canvas, size);
     slCloseEvent(btEffectDarkenBackgroundStep);
-    slCloseEvent(btEffectTransferCanvas);
+    EFFECT_STOP_TRANSFER();
     btEffectRunDull(args);
 }
 

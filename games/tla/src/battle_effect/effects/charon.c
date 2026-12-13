@@ -410,10 +410,11 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     for (tick = 0; tick != CHARON_TICKS && !(PerWork.repeat & (KEY_A | KEY_B));
          tick++)
     {
-        Uint8 *order = REVEAL_SOURCE + (tick - CHARON_ORB_TICK) * 2;
+        Uint8 *indices;
+        Sint32 revealOffset = (tick - CHARON_ORB_TICK) * 2;
 
         // The backdrop's red drains away and its blue comes back.
-        drainTick    = tick - CHARON_DRAIN_TICK;
+        drainTick           = tick - CHARON_DRAIN_TICK;
         if (drainTick >= 0 && drainTick < 22)
         {
             btPaletteBrightenSavedBattleBg(
@@ -478,42 +479,30 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             // A list of sprites off the screen's corner, each showing the shard
             // picture of a particle's tumble; the particles hold nothing yet.
             {
-                Uint32 hidden;
+                Uint32           hidden;
+                EFFECT_OBJ_ATTR2 palette;
+                Uint32          *attributes;
+                Uint32          *placement;
 
-                // FAKEMATCH(temporary): the mask held in a halfword struct set
-                // * in the for clause.
-                struct
-                {
-                    Uint16 value;
-                } mask;
-
-                // FAKEMATCH(temporary): tumble, a pointer to each particle's
-                // * variant stepped a particle at a time; as a particle pointer
-                // * walked.
-                Sint32 *tumble;
-                Uint32 *attributes;
-                Uint32 *placement;
-
-                for (i         = 0,
-                    hidden     = OBJ_X(DISPLAY_WIDTH) + DISPLAY_HEIGHT,
-                    mask.value = OBJ_PALETTE(CHARON_SHARD_PALETTE),
-                    tumble     = &CHARON_PARTICLES[0].variant,
-                    attributes = (Uint32 *)(REVEAL_SOURCE + 4),
-                    placement  = HIDDEN_SPRITE_LIST;
-                     i != CHARON_HIDDEN_SPRITES;
-                     i++)
+                i           = 0;
+                hidden      = OBJ_X(DISPLAY_WIDTH) + DISPLAY_HEIGHT;
+                palette.all = OBJ_PALETTE(CHARON_SHARD_PALETTE);
+                indices     = PARTICLE_VARIANTS(CHARON_PARTICLES);
+                attributes  = (Uint32 *)(REVEAL_SOURCE + 4);
+                placement   = HIDDEN_SPRITE_LIST;
+                while (i != CHARON_HIDDEN_SPRITES)
                 {
                     Sint32 turn;
 
-                    *placement  = hidden;
-                    turn        = *tumble;
-                    tumble     += sizeof(PARTICLE) / sizeof(*tumble);
+                    *placement = hidden;
+                    turn       = btReadNextParticleVariant(&indices);
                     *attributes =
                         tiles[turn
                               / (CHARON_SHARD_TURN / CHARON_SHARD_PICTURES)]
-                        | mask.value;
+                        | palette.all;
                     attributes += 2;
                     placement  += 2;
+                    i++;
                 }
             }
         }
@@ -840,11 +829,12 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             if (tick == CHARON_ORB_TICK - 1)
             {
+                Sint32 bytes = CHARON_ORB_COLORS * 2;
+
                 src = (Uint8 *)slResourceGetTableEntry(RESOURCE_RED_ORB_TILES);
-                slWordsFill((Uint16 *)&OBJ_PLTT_COLOR(CHARON_ORB_PALETTE, 0),
-                            CHARON_ORB_COLORS * 2,
-                            0);
-                src += CHARON_ORB_COLORS * 2;
+                slWordsFill(
+                    (Uint16 *)&OBJ_PLTT_COLOR(CHARON_ORB_PALETTE, 0), bytes, 0);
+                src += bytes;
                 slDecompressTaggedLZ(src, ORB_PICTURE);
                 for (i = 0; i != OBJ_64X64_8BPP_BYTES; i++)
                 {
@@ -861,28 +851,22 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
                 {
                     Uint8 *slot;
-                    Sint32 orderOffset = OBJ_64X64_8BPP_BYTES;
 
                     for (i = 0, slot = REVEAL_SOURCE + OBJ_64X64_8BPP_BYTES;
                          i != CHARON_DISSOLVE_PAIRS;)
                     {
                         Uint8 *other;
-                        Sint32 swap;
-                        Sint32 value;
-                        Sint32 mask  = CHARON_DISSOLVE_PAIRS - 1;
+                        Uint8  swap;
+                        Uint8  value;
+                        Uint8  mask  = CHARON_DISSOLVE_PAIRS - 1;
+                        Uint8  pick  = slRandom();
 
-                        // FAKEMATCH(temporary): orderOffset, the constant set
-                        // * again in the loop; as other +=
-                        // * OBJ_64X64_8BPP_BYTES.
-                        orderOffset  = OBJ_64X64_8BPP_BYTES;
-                        other        = (slRandom() & mask) + ORB_PICTURE;
-                        other       += orderOffset;
+                        pick        &= mask;
+                        bytes        = OBJ_64X64_8BPP_BYTES;
+                        other        = pick + ORB_PICTURE;
+                        other       += bytes;
                         swap         = *slot;
                         value        = *other;
-                        // FAKEMATCH(dead): swap and value cast to the bytes
-                        // * they already are.
-                        swap         = (Uint8)swap;
-                        value        = (Uint8)value;
                         i++;
                         *slot  = value;
                         *other = swap;
@@ -1028,16 +1012,13 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
 
                 if (tick < CHARON_ORB_TICK + CHARON_DISSOLVE_PAIRS / 2)
                 {
-                    Uint8 *low       = REVEAL_SOURCE;
-                    Uint8 *high      = REVEAL_SOURCE + 1;
-                    // FAKEMATCH(temporary): orderCopy, a copy of order set
-                    // * again in the loop.
-                    Uint8 *orderCopy = order;
+                    Uint8 *low  = REVEAL_SOURCE;
+                    Uint8 *high = REVEAL_SOURCE + 1;
 
+                    indices     = REVEAL_SOURCE + revealOffset;
                     for (i = 0; i != CHARON_REVEAL_TILES; i++)
                     {
-                        Sint32 pair =
-                            (orderCopy = order)[OBJ_64X64_8BPP_BYTES] * 2;
+                        Sint32 pair      = indices[OBJ_64X64_8BPP_BYTES] * 2;
                         Sint32 tile      = i * TILE_SIZE_8BPP;
                         Sint32 pixel     = tile + pair;
                         Uint8 *lowByte   = low + pixel;
@@ -1051,7 +1032,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                                           [SUMMON_SPRITES[CHARON_REVEAL]->slot]
                                               .offset)
                                  + pair) = texel;
-                        pair     = orderCopy[OBJ_64X64_8BPP_BYTES + 1] * 2;
+                        pair     = indices[OBJ_64X64_8BPP_BYTES + 1] * 2;
                         pixel    = tile + pair;
                         lowByte  = low + pixel;
                         highByte = high + pixel;

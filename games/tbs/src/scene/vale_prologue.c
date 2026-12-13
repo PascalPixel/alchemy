@@ -3099,12 +3099,21 @@ static void scValePrologueFightFourthMonster(void)
     fdScriptEnd();
 }
 
+// Both elder effects send up rings less often as the Boulder slips.
+// Read the clock after computing the interval for this step.
+static inline void
+scValePrologueTimeRings(ACTOR *actor, const volatile Uint32 *ticks, Sint32 step)
+{
+    Sint32 spawnInterval = step * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
+
+    if (slMathRemainderUnsigned(*ticks, spawnInterval) == 0)
+        scSpawnPsynergyRings(actor);
+}
+
 // An elder calling up Psynergy, for ELDERS_FLASH_TICKS once the camera reaches
 // the Boulder: white two ticks in four, sending up rings.
 static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
 {
-    Sint32 spawnInterval;
-
     if ((TickCount & 2) != 0)
     {
         fdActorSetColorMode(actor, SPRITE_COLOR_WHITE);
@@ -3113,16 +3122,7 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
     {
         fdActorSetColorMode(actor, SPRITE_COLOR_NORMAL);
     }
-    {
-        // FAKEMATCH(temporary): the tick count read through a pointer to it.
-        Uint32 *tick  = (Uint32 *)&TickCount;
-
-        spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
-        if (slMathRemainderUnsigned(*tick, spawnInterval) == 0)
-        {
-            scSpawnPsynergyRings(actor);
-        }
-    }
+    scValePrologueTimeRings(actor, &TickCount, BoulderLurch);
 }
 
 // An elder holding the Boulder. The sprite cycles through the
@@ -3131,7 +3131,6 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
 static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
 {
     Sint32 colorStep;
-    Sint32 spawnInterval;
 
     if ((TickCount & 1) != 0)
     {
@@ -3139,11 +3138,7 @@ static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
         fdActorSetColorMode(
             actor, slMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
-    spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
-    if (slMathRemainderUnsigned(TickCount, spawnInterval) == 0)
-    {
-        scSpawnPsynergyRings(actor);
-    }
+    scValePrologueTimeRings(actor, &TickCount, BoulderLurch);
 }
 
 // Cycles the sprite through the SWAPPED_COLOR_MODES, a step every second tick.

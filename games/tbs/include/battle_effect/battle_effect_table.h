@@ -139,29 +139,21 @@ typedef enum GATHERING_LIGHTS_MODE
     GATHERING_LIGHTS_HAUNTING     // Mercury Djinn colours
 } GATHERING_LIGHTS_MODE;
 
-extern Uint8  GatheringLightsCounts[][2];
+extern Uint8   GatheringLightsCounts[][2];
 
 // The earth wall's three pictures, as the mirrored wall reads them.
-extern Uint16 MirroredWallPictures[];
-extern Uint8  MirroredWallPictureWidths[];
-extern Uint8  MirroredWallPictureHeights[];
+extern Uint16  MirroredWallPictures[];
+extern Uint8   MirroredWallPictureWidths[];
+extern Uint8   MirroredWallPictureHeights[];
 // Revive's beams: the mote picture of each step of its eight-step cycle, and
 // the three pictures of the glow at a target's feet.
-extern Uint8  DjinnBeamsMotePictures[];
-extern Uint16 DjinnBeamsHeadPictures[];
-extern Uint8  DjinnBeamsHeadWidths[];
-extern Uint8  DjinnBeamsHeadHeights[];
+extern Uint8   DjinnBeamsMotePictures[];
+extern Uint16  DjinnBeamsHeadPictures[];
+extern Uint8   DjinnBeamsHeadWidths[];
+extern Uint8   DjinnBeamsHeadHeights[];
 
-// Each lobbed shells mode's style (LOBBED_SHELLS_MODE,
-// effects/lobbed_shells.c).
-enum
-{
-    LOBBED_SHELLS_STYLE_SHATTER, // nonzero: the shells burst into shards, not
-                                 // smoke
-    LOBBED_SHELLS_STYLE_UNUSED   // 0 in every row; nothing reads it
-};
-
-extern Sint8   LobbedShellsStyles[][2];
+// Two bytes per lobbed shell mode, the shatter flag and an unused byte.
+extern Sint8   LobbedShellsStyles[];
 // The eighteen pictures of the lobbed shells' tumbling shards, a large set of
 // nine and a small one.
 extern Uint8   LobbedShellsShardWidths[];

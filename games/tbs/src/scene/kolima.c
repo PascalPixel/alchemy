@@ -602,24 +602,11 @@ static void scKolimaFlickerPsynergyFields(void)
 
 #include "shared/mind_read.c"
 
-// In Kolima, on the first entry from the World Map (KOLIMA_WORLD_MAP), the
-// party sees the curse fall. This plays until FLAG_KOLIMA_CURSE_WITNESSED.
-static void scKolimaWitnessForestCurse(void)
+// Record whether Mia has joined and bring the party into the village.
+static inline void scKolimaWalkIn(Sint32 *withMia)
 {
-    ACTOR        *actor;
-    Sint32       *withMia;
-    const Sint32 *squashActions;
-    const Sint32 *restoreScaleActions;
-    // FAKEMATCH(temporary): withMia and miaInParty, two pointers to the one
-    // KolimaMiaInParty, each taken afresh before the reads it serves; as
-    // KolimaMiaInParty read directly.
-    Sint32       *miaInParty;
-    const Sint32 *growFieldActions;
-    const Sint32 *shrinkFieldActions;
+    ACTOR *actor;
 
-    // Enter the deserted village and let Ivan inspect one of its trees.
-    fdScriptStart();
-    withMia  = &KolimaMiaInParty;
     *withMia = gmFlagGet(FLAG_IN_PARTY(MIA));
     fdActorSetSpriteFlags(fdActorGet(ACTOR_LEADER_PSYNERGY_FIELD), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_IVAN_PSYNERGY_FIELD), 0);
@@ -657,26 +644,61 @@ static void scKolimaWitnessForestCurse(void)
         }
         fdActorSetScript(ACTOR_MIA, KolimaMiaWalksIn);
     }
+}
+
+// Isaac's and Ivan's fields have already stopped. At the end of the scene
+// Mia's field stops even if she is absent. Only party members run the
+// shrinking animation.
+static inline void scKolimaShrinkFields(const Sint32 *withMia,
+                                        Bool          stopAbsentMia)
+{
+    const Sint32 *shrinkFieldActions;
+
+    if (stopAbsentMia || *withMia)
+        fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
+    fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
+    slSynch(1);
+    shrinkFieldActions = KolimaPsynergyFieldShrinkActions;
+    fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldActions);
+    fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldActions);
+    if (*withMia != 0)
+    {
+        fdActorSetScript(ACTOR_MIA_PSYNERGY_FIELD, shrinkFieldActions);
+    }
+    fdActorRunScriptAndWait(ACTOR_GARET_PSYNERGY_FIELD, shrinkFieldActions);
+}
+
+// In Kolima, on the first entry from the World Map (KOLIMA_WORLD_MAP), the
+// party sees the curse fall. This plays until FLAG_KOLIMA_CURSE_WITNESSED.
+static void scKolimaWitnessForestCurse(void)
+{
+    ACTOR        *actor;
+    const Sint32 *squashActions;
+    const Sint32 *restoreScaleActions;
+    const Sint32 *growFieldActions;
+
+    // Enter the deserted village and let Ivan inspect one of its trees.
+    fdScriptStart();
+    scKolimaWalkIn(&KolimaMiaInParty);
     fdActorWaitForScriptEndById(ACTOR_IVAN);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHEAST, 20);
-    withMia = &KolimaMiaInParty;
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 0);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 60);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorFaceDirection(ACTOR_MIA, FACING_NORTHEAST, 0);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
     fdActorFaceActor(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorFaceActor(ACTOR_MIA, ACTOR_PARTY_LEADER, 0);
     }
@@ -696,13 +718,13 @@ static void scKolimaWitnessForestCurse(void)
     fdScriptWait(20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_IVAN, 0);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorFaceActor(ACTOR_MIA, ACTOR_IVAN, 0);
     }
     fdScriptWait(30);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     }
@@ -728,12 +750,12 @@ static void scKolimaWitnessForestCurse(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "This tree...was a person."
     scKolimaShowMessageAndWait(ACTOR_IVAN, 20);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorFaceActor(ACTOR_MIA, ACTOR_PARTY_LEADER, 0);
     }
     fdActorFaceEachOther(ACTOR_IVAN, ACTOR_GARET, 60);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     }
@@ -748,7 +770,7 @@ static void scKolimaWitnessForestCurse(void)
     fdScriptWait(1);
     fdActorGet(ACTOR_IVAN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetScript(ACTOR_IVAN, KolimaIvanWalksIn);
-    if (*withMia != 0)
+    if (KolimaMiaInParty != 0)
     {
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdScriptWait(60);
@@ -996,20 +1018,7 @@ static void scKolimaWitnessForestCurse(void)
     slSynch(60);
     fdActorStop(ACTOR_LEADER_PSYNERGY_FIELD);
     fdActorStop(ACTOR_IVAN_PSYNERGY_FIELD);
-    if (KolimaMiaInParty != 0)
-    {
-        fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
-    }
-    fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
-    slSynch(1);
-    shrinkFieldActions = KolimaPsynergyFieldShrinkActions;
-    fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldActions);
-    fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldActions);
-    if (KolimaMiaInParty != 0)
-    {
-        fdActorSetScript(ACTOR_MIA_PSYNERGY_FIELD, shrinkFieldActions);
-    }
-    fdActorRunScriptAndWait(ACTOR_GARET_PSYNERGY_FIELD, shrinkFieldActions);
+    scKolimaShrinkFields(&KolimaMiaInParty, FALSE);
     fdScriptWait(80);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptWait(40);
@@ -1407,18 +1416,7 @@ static void scKolimaWitnessForestCurse(void)
     slSynch(80);
     fdActorStop(ACTOR_LEADER_PSYNERGY_FIELD);
     fdActorStop(ACTOR_IVAN_PSYNERGY_FIELD);
-    miaInParty = &KolimaMiaInParty;
-    fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
-    fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
-    slSynch(1);
-    shrinkFieldActions = KolimaPsynergyFieldShrinkActions;
-    fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldActions);
-    fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldActions);
-    if (*miaInParty != 0)
-    {
-        fdActorSetScript(ACTOR_MIA_PSYNERGY_FIELD, shrinkFieldActions);
-    }
-    fdActorRunScriptAndWait(ACTOR_GARET_PSYNERGY_FIELD, shrinkFieldActions);
+    scKolimaShrinkFields(&KolimaMiaInParty, TRUE);
     fdScriptWait(20);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     fdActorSetSpritePriority(ACTOR_GARET, 2);

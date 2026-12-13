@@ -422,9 +422,7 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
     // touches.
     UNUSED Uint8     frameSlot[4];
-    void            *sheet;
     Sint32 i, frame, column, entry, sparkEntry, tiles, flying, sparkTiles;
-    Sint32 size;
 
     state  = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ICE_WALL_STATE));
     flying = 0;
@@ -454,17 +452,19 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
         shard->age       = 0;
         shard++;
     }
-    // FAKEMATCH(temporary): size, the sprite sheet's size held in a local
-    // before the sparks are allocated; as SHEET_BUFFER_SIZE at the allocation.
-    size = SHEET_BUFFER_SIZE;
-    sparks =
-        slHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT * sizeof(EXPLOSION_SPARK));
-    sheet = slHeapAllocate(size);
-    slDecompressTaggedLZ(
-        slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), sheet);
-    sparkEntry = slVRAMCacheFindFreeEntry();
-    sparkTiles = slVRAMCacheLoad(sparkEntry, 1024, sheet);
-    slHeapRelease(sheet);
+    {
+        void  *sheet;
+        Sint32 sheetSize = SHEET_BUFFER_SIZE;
+
+        sparks           = slHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT
+                                     * sizeof(EXPLOSION_SPARK));
+        sheet            = slHeapAllocate(sheetSize);
+        slDecompressTaggedLZ(
+            slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), sheet);
+        sparkEntry = slVRAMCacheFindFreeEntry();
+        sparkTiles = slVRAMCacheLoad(sparkEntry, 1024, sheet);
+        slHeapRelease(sheet);
+    }
     for (i = 0; i < EXPLOSION_SPARK_COUNT; i++)
         sparks[i].age = -(slRandom() << 5 >> 16);
     slDMAXCopy(FieldExplosionPalette,

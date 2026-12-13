@@ -2505,28 +2505,22 @@ void scGaiaRockInsideDrawSunbeams(void)
 // room, the vine, the stone heads, the face and the fallen cobweb.
 Sint32 scInit(void)
 {
-    MAIN_ROUTINE_STATE *state;
-    // FAKEMATCH(temporary): room, a second pointer to MainRoutineStateWork
-    // taken again before the lair's arrivals; as state.
-    MAIN_ROUTINE_STATE *room;
-
-    state = &MainRoutineStateWork;
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    if (state->next == SCENE_GAIA_ROCK_INSIDE_MAZE)
+    if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_MAZE)
     {
-        if (state->entrance >= ENTRANCE_LAIR)
+        if (MainRoutineStateWork.entrance >= ENTRANCE_LAIR)
         {
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_SERPENT), 0);
             scGaiaRockInsideDrawSunbeams();
         }
-        if (state->entrance
+        if (MainRoutineStateWork.entrance
             == GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_A)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-            fdActorSetPos(state->leaderActorId, 0, 0);
+            fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
             fdActorSetPos(ACTOR_CASK, 0, 0);
             fdActorSetPos(ACTOR_SUSA, 0, 0);
             fdActorStop(ACTOR_CASK);
@@ -2592,8 +2586,7 @@ Sint32 scInit(void)
                 && !fdScriptGetFlag(FLAG_LEARNED_SAND))
                 fdActorSetPos(ACTOR_SAND_TABLET, 464, 328);
         }
-        room = &MainRoutineStateWork;
-        if (room->entrance == ENTRANCE_LAIR)
+        if (MainRoutineStateWork.entrance == ENTRANCE_LAIR)
         {
             Sint32 found;
 
@@ -2841,7 +2834,7 @@ Sint32 scInit(void)
                 }
             }
         }
-        else if (room->entrance == ENTRANCE_SERPENT_BEATEN)
+        else if (MainRoutineStateWork.entrance == ENTRANCE_SERPENT_BEATEN)
         {
             Sint32          flag;
             ACTOR          *susa;
@@ -2867,7 +2860,7 @@ Sint32 scInit(void)
                 susa             = fdActorGetById(ACTOR_SUSA);
                 susa->speedLimit = slow;
                 fdActorSetPos(ACTOR_KRADEN, 440, 312);
-                owner = &room->leaderActorId;
+                owner = &MainRoutineStateWork.leaderActorId;
                 fdActorSetPos(*owner, 456, 328);
                 fdActorSetPos(ACTOR_SUSA, 488, 424);
                 fdActorFaceDirectionById(*owner, FACING_EAST, 0);
@@ -3042,14 +3035,14 @@ Sint32 scInit(void)
                 fdScriptEnd();
             }
         }
-        else if (room->entrance == ENTRANCE_BEATEN_BY_SERPENT)
+        else if (MainRoutineStateWork.entrance == ENTRANCE_BEATEN_BY_SERPENT)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdActorSetPos(ACTOR_CASK, 0, 0);
             fdActorSetPos(ACTOR_SUSA, 448, 344);
             {
-                Sint32 *lead = &room->leaderActorId;
+                Sint32 *lead = &MainRoutineStateWork.leaderActorId;
 
                 fdActorFaceActorById(ACTOR_SUSA, *lead, 0);
                 scFieldActorSetAnimation(*lead, ANIM_COLLAPSE);
@@ -3062,21 +3055,24 @@ Sint32 scInit(void)
             fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
             fdScriptFinishScreenTransition();
             fdScriptWaitTransitionTicks();
-            fdScriptSetDestination((Sint16)room->restartScene,
-                                   (Sint16)room->restartEntrance);
+            fdScriptSetDestination(
+                (Sint16)MainRoutineStateWork.restartScene,
+                (Sint16)MainRoutineStateWork.restartEntrance);
 #if DEFEAT_SCENE_RESTART_MOVES_SHIP
-            fdWorldMapSetReturnLeavingScene(room->next, room->entrance);
+            fdWorldMapSetReturnLeavingScene(MainRoutineStateWork.next,
+                                            MainRoutineStateWork.entrance);
 #endif
             fdScriptEnd();
         }
-        else if (room->entrance == ENTRANCE_BEATEN_HOLDING_IDOL)
+        else if (MainRoutineStateWork.entrance == ENTRANCE_BEATEN_HOLDING_IDOL)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
             fdActorSetPos(ACTOR_CASK, 0, 0);
             fdActorSetPos(ACTOR_SUSA, 430, 320);
             fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
-            fdActorSetAnimationById(room->leaderActorId, ANIM_COLLAPSE);
+            fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
+                                    ANIM_COLLAPSE);
             fdScriptStartScreenTransition();
             fdScriptWaitTransitionTicks();
             fdScriptWait(30);
@@ -3088,15 +3084,17 @@ Sint32 scInit(void)
             fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
             fdScriptFinishScreenTransition();
             fdScriptWaitTransitionTicks();
-            fdScriptSetDestination((Sint16)room->restartScene,
-                                   (Sint16)room->restartEntrance);
+            fdScriptSetDestination(
+                (Sint16)MainRoutineStateWork.restartScene,
+                (Sint16)MainRoutineStateWork.restartEntrance);
 #if DEFEAT_SCENE_RESTART_MOVES_SHIP
-            fdWorldMapSetReturnLeavingScene(room->next, room->entrance);
+            fdWorldMapSetReturnLeavingScene(MainRoutineStateWork.next,
+                                            MainRoutineStateWork.entrance);
 #endif
             fdScriptEnd();
         }
     }
-    else if (state->next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
     {
         Sint32 mask = ACTOR_PRIORITY_IGNORES_RISES;
         Sint32 low;
@@ -3139,12 +3137,12 @@ Sint32 scInit(void)
                 FIELD_HALF_METATILE_ORIGIN(
                     GaiaRockInsideStumpSpots[(Sint8)high][1]));
     }
-    else if (state->next == SCENE_GAIA_ROCK_INSIDE_PLATFORMS)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_PLATFORMS)
     {
         if (fdScriptGetFlag(FLAG_PLATFORMS_SWAYING))
             scGaiaRockInsideStartPlatforms(1);
     }
-    else if (state->next == SCENE_GAIA_ROCK_INSIDE_TWIN_ALTARS)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_TWIN_ALTARS)
     {
         ACTOR *actor;
         ACTOR *other;
@@ -3184,7 +3182,7 @@ Sint32 scInit(void)
             fdMapGridCopyMetatilesLayered(61, 0, 3, 3, 37, 26);
             fdMapGridCopyMetatileAttributes(36, 23, 1, 1, 38, 25);
         }
-        if (state->entrance
+        if (MainRoutineStateWork.entrance
             == GAIA_ROCK_INSIDE_TWIN_ALTARS_FROM_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_B)
         {
             Sint32 ticks = 60;
@@ -3193,7 +3191,7 @@ Sint32 scInit(void)
             fdScriptEndLastingPsynergy(0);
             fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
             fdActorSetPos(ACTOR_EAST_ALTAR, 0, 0);
-            fdActorSetPos(state->leaderActorId, 0, 0);
+            fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
             fdScriptStartScreenTransition();
             fdScriptWait(15);
             fdActorSetPos(ACTOR_EAST_ALTAR, 672, 384);
@@ -3234,13 +3232,16 @@ Sint32 scInit(void)
             scGaiaRockInsideRaiseDust();
 #endif
     }
-    else if (state->next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
+    else if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_COBWEB)
     {
         fdHangingVinePlace(ACTOR_HANGING_VINE, 1);
         scGaiaRockInsideTurnFaceToAltar(ACTOR_COBWEB_FACE, ACTOR_COBWEB_ALTAR);
-        if (state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST
-            || state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST
-            || state->entrance == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB)
+        if (MainRoutineStateWork.entrance
+                == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST
+            || MainRoutineStateWork.entrance
+                   == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST
+            || MainRoutineStateWork.entrance
+                   == GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB)
             scGaiaRockInsideStartWallCues();
         if (fdScriptGetFlag(FLAG_WEST_STONE_HEAD_RISEN))
             scStoneHeadPlace(

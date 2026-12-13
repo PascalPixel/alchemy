@@ -1196,11 +1196,11 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
         startX = (lineWidth - textAdvance) / 2;
 
     // Rasterize each glyph and its one-pixel shadow at the aligned start.
-    // FAKEMATCH(dead): srcBytes = text, overwritten before it is read; this
-    // * pass walks text itself; as no store.
     srcBytes    = text;
     textAdvance = 0;
-    while ((srcValue = *text++) != 0)
+    srcValue    = *srcBytes++;
+    // Keep the next character in text while srcBytes reads the glyph rows.
+    for (text = srcBytes; srcValue != 0; srcValue = *text++)
     {
         if (srcValue >= ' ')
         {

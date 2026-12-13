@@ -18,8 +18,8 @@ void btEffectCallNoOperation(Sint32 count)
 void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
 {
     slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    EFFECT_ALLOCATE_WORK(slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT,
+                                            sizeof(BATTLE_EFFECT_STATE)));
 
     if (args->kind == SUMMON_EFFECT_NONE)
     {
@@ -57,8 +57,8 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE *state;
 
     slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    EFFECT_ALLOCATE_WORK(slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT,
+                                            sizeof(BATTLE_EFFECT_STATE)));
 
     state       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
     state->args = args;

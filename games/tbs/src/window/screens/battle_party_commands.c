@@ -430,9 +430,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     commandWindow =
                         mnWindowCreate(8, 17, 18, 3, MENU_WINDOW_FLAGS);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 40;
-                    MENU_SPR_INIT(*iconSprite,
-                                  OBJ_SIZE_16X16
-                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                    MENU_SPR_INIT_MODE(
+                        *iconSprite, OBJ_SIZE_16X16, OBJ_MODE_SEMI_TRANSPARENT);
                     iconSprite->oam.f.x = commandWindow->x * 8 + 8;
                     iconSprite->oam.f.y = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile =
@@ -536,9 +535,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     }
                     ok = (j == ELEMENT_COUNT);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 56;
-                    MENU_SPR_INIT(*iconSprite,
-                                  OBJ_SIZE_16X16
-                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                    MENU_SPR_INIT_MODE(
+                        *iconSprite, OBJ_SIZE_16X16, OBJ_MODE_SEMI_TRANSPARENT);
                     iconSprite->oam.f.x    = commandWindow->x * 8 + 8;
                     iconSprite->oam.f.y    = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile = mnAbilityIconLoadIntoSlot(
@@ -783,9 +781,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     commandWindow = mnWindowCreate(
                         9, 17, BATTLE_ITEM_WINDOW_WIDTH, 3, MENU_WINDOW_FLAGS);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 48;
-                    MENU_SPR_INIT(*iconSprite,
-                                  OBJ_SIZE_16X16
-                                      | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
+                    MENU_SPR_INIT_MODE(
+                        *iconSprite, OBJ_SIZE_16X16, OBJ_MODE_SEMI_TRANSPARENT);
                     iconSprite->oam.f.x    = commandWindow->x * 8 + 8;
                     iconSprite->oam.f.y    = commandWindow->y * 8 + 4;
                     iconSprite->oam.f.tile = mnItemIconLoadIntoSlot(

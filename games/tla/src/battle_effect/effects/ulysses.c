@@ -1098,14 +1098,16 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
     REG_BG1CNT = BGCNT_PRIORITY(3) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK);
     slSynch(1);
-    // FAKEMATCH(dead): a once-only block.
+    // Clear the canvas and both background character blocks.
     {
         void *dest = RamHeapSlots->battleCanvas;
 
         IWRAM_FILL_WORDS(dest, CANVAS_BYTES, 0);
+        dest = (void *)BG_CHAR_BLOCK(1);
+        IWRAM_FILL_WORDS(dest, CANVAS_VIEW_BYTES, 0);
+        dest = (void *)BG_CHAR_BLOCK(2);
+        slWordsFill(dest, BATTLE_BACKGROUND_BYTES, 0);
     }
-    IWRAM_FILL_WORDS((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES, 0);
-    slWordsFill((void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES, 0);
     slSynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND

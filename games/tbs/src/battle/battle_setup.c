@@ -312,37 +312,33 @@ DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
     Uint8  totals[ELEMENT_COUNT];
     Uint16 partyMembers[10];
     Sint32 partySize;
-    Sint32 element;
+    Sint32 i; // an element, then a summon
     Uint32 availableMask;
 
     partySize     = btPartyPrepareMembers(partyMembers);
     availableMask = 0;
 
     // The party's Djinn of each element.
-    for (element = 0; element < ELEMENT_COUNT; element++)
+    for (i = 0; i < ELEMENT_COUNT; i++)
     {
-        totals[element] = 0;
+        Sint32 partySlot;
+
+        totals[i] = 0;
+
+        for (partySlot = 0; partySlot < partySize; partySlot++)
         {
-            Sint32 partySlot;
+            UNIT *member  = gmUnitGetStub(partyMembers[partySlot]);
 
-            for (partySlot = 0; partySlot < partySize; partySlot++)
-            {
-                UNIT *member     = gmUnitGetStub(partyMembers[partySlot]);
-
-                totals[element] += member->djinnHeldCounts[element];
-            }
+            totals[i]    += member->djinnHeldCounts[i];
         }
     }
 
     // Each summon the party holds enough Djinn of every element for; the inner
     // loop stops at the first element whose requirement is not met.
-    // FAKEMATCH(temporary): the summon id held in element; as a summonId of its
-    // own.
-    for (element = 0; element < SUMMON_MASK_BITS; element++)
+    for (i = 0; i < SUMMON_MASK_BITS; i++)
     {
-        const SUMMON_DEFINITION *summon =
-            gmSummonDefinitionGetNearStub(element);
-        Sint32 elementsMet;
+        const SUMMON_DEFINITION *summon = gmSummonDefinitionGetNearStub(i);
+        Sint32                   elementsMet;
 
         if (summon != 0)
         {
@@ -363,7 +359,7 @@ DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
             }
 
             if (elementsMet == ELEMENT_COUNT)
-                availableMask |= 1u << element;
+                availableMask |= 1u << i;
         }
     }
 

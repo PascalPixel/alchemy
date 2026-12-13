@@ -362,20 +362,23 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
 
     if (refreshPoses)
     {
+        Sint32 poseUnitId;
+
         unitIndex = 0;
-        if ((spriteId = unitIds[0]) != BATTLE_UNIT_LIST_END)
+        if ((poseUnitId = unitIds[0]) != BATTLE_UNIT_LIST_END)
         {
             for (;;)
             {
                 // DEAD: object = battleObject->object in the test, never read
                 // after it; the ROM keeps the store.
                 if (unitIds[unitIndex] != BATTLE_UNIT_REMOVED
-                    && (battleObject = btObjectGet(spriteId)) != 0
+                    && (battleObject = btObjectGet(poseUnitId)) != 0
                     && (object = battleObject->object) != 0)
-                    btObjectUpdatePose(spriteId);
+                    btObjectUpdatePose(poseUnitId);
                 unitIndex++;
                 if (unitIndex >= UNIT_MAX
-                    || (spriteId = unitIds[unitIndex]) == BATTLE_UNIT_LIST_END)
+                    || (poseUnitId = unitIds[unitIndex])
+                           == BATTLE_UNIT_LIST_END)
                     break;
             }
         }

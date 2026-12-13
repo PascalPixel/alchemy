@@ -54,8 +54,7 @@ Sint32 mnShopSelectBuy(void)
     Sint32                  unitId;
     Sint32                  capacitySlot;
     Sint32                  removedCount;
-    // FAKEMATCH(dead): both A-button tests also store into key.
-    Sint32                  key;
+    Bool                    confirmPressed;
 
     shop->itemWindow  = 0;
     shop->moneyWindow = mnWindowCreateStub(30 - SHOP_COIN_WINDOW_WIDTH,
@@ -97,14 +96,15 @@ next_page:
                                 SHOP_PRICE_KIND_BUY);
             redraw = 0;
         }
-        if ((key = PerWork.push & KEY_A))
+        confirmPressed = (PerWork.push & KEY_A) != 0;
+        if (confirmPressed)
         {
             selected = selectionIndex;
             slSoundPlayStub(SE_MENU_CONFIRM);
             selectionResult = 0;
             break;
         }
-        if (PerWork.push & KEY_B)
+        else if (PerWork.push & KEY_B)
         {
             slSoundPlayStub(SE_MENU_CANCEL);
             selectionResult = -1;
@@ -207,7 +207,8 @@ next_page:
                 mnShopDrawEquipComparison(
                     itemWindow, unitId, shop->selectedItem);
         }
-        if ((key = PerWork.push & KEY_A))
+        confirmPressed = (PerWork.push & KEY_A) != 0;
+        if (confirmPressed)
         {
             redraw = MENU_GRID_CHANGED_PAGE;
             mnWindowSpritePrepareForRedrawStub(partyWindow);
@@ -254,7 +255,7 @@ next_page:
             purchaseResult = 0;
             break;
         }
-        if (PerWork.push & KEY_B)
+        else if (PerWork.push & KEY_B)
         {
             slSoundPlayStub(SE_MENU_CANCEL);
             purchaseResult = -1;

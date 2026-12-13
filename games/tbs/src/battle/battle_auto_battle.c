@@ -87,14 +87,23 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 // Unused: turns the camera while L or R is held.
 DEFINE_ADJUST_CAMERA(btCameraAdjustByShoulderKeys)
 
+// Begin a 60-tick turn toward the acting side. IDs above Felix's count as
+// enemies here, including Jenna's. Enemy casters use a view from behind.
+static inline void btAutoBattleTurnCamera(const BATTLE_ACTION *action,
+                                          Sint32               enemyYaw)
+{
+    BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
+
+    view->targetYaw = action->unitId > FELIX ? enemyYaw : YAW_PARTY_ACTION;
+    view->ticks     = 60;
+}
+
 // Plays one action, a defeated target replaced by a living unit of its side.
 // Returns 1 when the party got away, -1 when the unit is down.
 Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
 {
-    BATTLE_BACKGROUND_STATE *view;
-    Sint32                   unitId;
-    Sint32                   yaw;
-    UNIT                    *actor;
+    Sint32 unitId;
+    UNIT  *actor;
 
     unitId = action->unitId;
     actor  = gmUnitGetStub(unitId);
@@ -102,14 +111,7 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
         return -1;
 
     action->target = btAbilityReplaceDefeated(action);
-    view           = BattleBackgroundStateWork;
-    // Here any unit id above Felix's counts as an enemy, Jenna's included.
-    if (action->unitId > FELIX)
-        yaw = YAW_ENEMY_ACTION;
-    else
-        yaw = YAW_PARTY_ACTION;
-    view->targetYaw = yaw;
-    view->ticks     = 60;
+    btAutoBattleTurnCamera(action, YAW_ENEMY_ACTION);
     mnMessageArgumentClearAllStub();
 
     switch (action->command)
@@ -130,9 +132,8 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
         case COMMAND_ATTACK:
         default:
         {
-            // FAKEMATCH(temporary): a second view, read again for this case; as
-            // the routine's own view.
             BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
+
             view->keepRange               = 0;
             btAutoBattleRunAttackOrItem(action);
             view->keepRange = 0;
@@ -233,14 +234,7 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
         return -1;
     }
 
-    {
-        BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
-        // An enemy caster turns the camera to YAW_BEHIND_ENEMIES, not
-        // YAW_ENEMY_ACTION.
-        view->targetYaw =
-            action->unitId > FELIX ? YAW_BEHIND_ENEMIES : YAW_PARTY_ACTION;
-        view->ticks = 60;
-    }
+    btAutoBattleTurnCamera(action, YAW_BEHIND_ENEMIES);
     slSynch(10);
     // A roll nothing uses, which still advances the random number generator.
     slRandom();

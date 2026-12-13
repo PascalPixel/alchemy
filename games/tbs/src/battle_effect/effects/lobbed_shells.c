@@ -96,22 +96,21 @@ void btEffectRunRottenBlood(BATTLE_EFFECT_PARM *args)
 #define LOBBED_SHELLS_SHARD_PICTURES                                           \
     (LOBBED_SHELL_PICTURES * PICTURE_BYTES(LOBBED_SHELL))
 // The pieces a shell bursts into: puffs of smoke, or shards.
-#define LOBBED_SHELLS_SMOKE_PUFFS      4
-#define LOBBED_SHELLS_SHARDS           16
+#define LOBBED_SHELLS_SMOKE_PUFFS           4
+#define LOBBED_SHELLS_SHARDS                16
 // The ticks a burst's piece is drawn for.
-#define LOBBED_SHELLS_BURST_TICKS      45
+#define LOBBED_SHELLS_BURST_TICKS           45
 // Each target's shell is lobbed this many ticks after the last one's, and lands
 // LOBBED_SHELL_FLIGHT_TICKS later, as its target flashes.
-#define LOBBED_SHELLS_TARGET_TICKS     8
-#define LOBBED_SHELL_FLIGHT_TICKS      17
+#define LOBBED_SHELLS_TARGET_TICKS          8
+#define LOBBED_SHELL_FLIGHT_TICKS           17
 // The ticks the effect runs on after the last shell is lobbed: smoke drifts
 // longer than shards fall.
-#define LOBBED_SHELLS_SMOKE_END_TICKS  72
-#define LOBBED_SHELLS_SHARDS_END_TICKS 56
+#define LOBBED_SHELLS_SMOKE_END_TICKS       72
+#define LOBBED_SHELLS_SHARDS_END_TICKS      56
 
 // Nonzero when the style's shells burst into shards instead of smoke.
-#define LOBBED_SHELLS_SHATTER(mode)                                            \
-    LobbedShellsStyles[(mode)][LOBBED_SHELLS_STYLE_SHATTER]
+#define LOBBED_SHELLS_SHATTER(styles, mode) ((styles)[(mode) << 1])
 
 // Lobs a shell from the user at each target in turn; when it lands the target
 // flashes and the shell bursts into smoke that drifts up or shards that fly up
@@ -189,7 +188,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_LOAD_BLITTER(
             HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
         draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-        if (LOBBED_SHELLS_SHATTER(mode) == 0)
+        if (LOBBED_SHELLS_SHATTER(LobbedShellsStyles, mode) == 0)
         {
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS,
@@ -210,7 +209,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                             COMPOSITE_LIGHTEN);
         draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-        if (LOBBED_SHELLS_SHATTER(mode) == 0)
+        if (LOBBED_SHELLS_SHATTER(LobbedShellsStyles, mode) == 0)
         {
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS,
@@ -227,7 +226,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    if (LOBBED_SHELLS_SHATTER(mode) == 0)
+    if (LOBBED_SHELLS_SHATTER(LobbedShellsStyles, mode) == 0)
         total = state->args->targetCount * LOBBED_SHELLS_TARGET_TICKS
               + LOBBED_SHELLS_SMOKE_END_TICKS;
     else
@@ -247,11 +246,10 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame >= k * LOBBED_SHELLS_TARGET_TICKS)
                 {
-                    PARTICLE *shot = &PARTICLES[k * LOBBED_SHELLS_SLOTS];
+                    Sint32    launch = k * LOBBED_SHELLS_TARGET_TICKS;
+                    PARTICLE *shot   = &PARTICLES[k * LOBBED_SHELLS_SLOTS];
 
-                    if (frame
-                        == k * LOBBED_SHELLS_TARGET_TICKS
-                               + LOBBED_SHELL_FLIGHT_TICKS)
+                    if (frame == launch + LOBBED_SHELL_FLIGHT_TICKS)
                     {
                         btEffectTintBattler(state->args->targets[k],
                                             SPRITE_COLOR_WHITE,
@@ -264,16 +262,11 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         Sint32 step;
 
-                        // FAKEMATCH(dead): an empty once-only loop.
-                        do
-                        {
-                        } while (0);
                         // The shell tumbles as it flies.
-                        step = (frame - k * LOBBED_SHELLS_TARGET_TICKS) / 3;
+                        step = (frame - launch) / 3;
                         if (step > LOBBED_SHELL_PICTURES - 1)
                             step = LOBBED_SHELL_PICTURES - 1;
-                        btProjectionPoint(shot, &pos);
-                        pos.x >>= 1;
+                        EFFECT_PROJECT_TO_CANVAS(shot, pos, 1, 0);
                         if (step >= LOBBED_SHELL_UPRIGHT_PICTURES)
                             draw[0](canvas,
                                     state->sheet
@@ -296,16 +289,13 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         // On the ground the shell stops and bursts.
                         if (shot->y < 0)
                         {
-                            Sint32 count;
-                            // FAKEMATCH(temporary): records, a pointer to
-                            // * LobbedShellsStyles for the one read; as
-                            // * LOBBED_SHELLS_SHATTER(mode).
-                            Sint8 *records    = LobbedShellsStyles[0];
-                            Sint32 groupSlots = 8;
+                            Sint32       count;
+                            const Sint8 *styles     = LobbedShellsStyles;
+                            Sint32       groupSlots = 8;
 
-                            shot->y           = 0;
-                            shot->variant     = 1;
-                            if (records[mode << 1] == 0)
+                            shot->y                 = 0;
+                            shot->variant           = 1;
+                            if (LOBBED_SHELLS_SHATTER(styles, mode) == 0)
                                 count = LOBBED_SHELLS_SMOKE_PUFFS;
                             else
                                 count = LOBBED_SHELLS_SHARDS;
@@ -320,7 +310,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                           + i];
 
                                 SET_POSITION(burst, shot->x, shot->y, shot->z);
-                                if (LOBBED_SHELLS_SHATTER(mode) == 0)
+                                if (LOBBED_SHELLS_SHATTER(styles, mode) == 0)
                                 {
                                     SET_VELOCITY(burst,
                                                  ((slRandom() & 63) - 32) << 11,
@@ -353,7 +343,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 btProjectionPoint(burst, &pos);
                 pos.x >>= 1;
-                if (LOBBED_SHELLS_SHATTER(mode) == 0)
+                if (LOBBED_SHELLS_SHATTER(LobbedShellsStyles, mode) == 0)
                 {
                     draw[1](canvas,
                             state->sheet
@@ -384,7 +374,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         LobbedShellsShardHeights[picture]);
                 }
                 // Smoke rises; shards fall.
-                if (LOBBED_SHELLS_SHATTER(mode) == 0)
+                if (LOBBED_SHELLS_SHATTER(LobbedShellsStyles, mode) == 0)
                     btParticleAdvanceWithGravity3D(burst, 62, toFIXED(1) / 32);
                 else
                     btParticleAdvanceWithGravity3D(burst, 62, -toFIXED(1) / 2);

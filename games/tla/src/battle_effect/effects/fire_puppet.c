@@ -310,8 +310,7 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
     Uint8               *motes;
     Sint32               i;
 
-    heap   = RamHeapSlots;
-    state  = (BATTLE_EFFECT_STATE *)heap->battleEffect;
+    state  = btEffectGetState(&heap);
     canvas = heap->battleCanvas;
     motes  = heap->battleSheet;
 

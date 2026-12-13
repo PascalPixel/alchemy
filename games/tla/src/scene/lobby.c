@@ -11,6 +11,7 @@
 // developer's helper who loads debug parameters.
 
 #include "battle/battle.h"
+#include "battle/arena_link.h"
 #include "window/window.h"
 #include "field/field_state.h"
 #include "sound/sound_driver_symbols.h"
@@ -198,9 +199,6 @@ typedef enum LOBBY_RAISED_CUE
 // The attendant has explained the Battle Arena once. Talking to her again
 // offers to apply.
 #define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP(0x00)
-// This console is the link's child (multiplayer id 1), which receives the
-// parties first.
-#define FLAG_LINK_LOBBY_LINK_CHILD           FLAG_AREA_TEMP(0x02)
 // The link is up. Both consoles were heard (LINK_STATUS_HEARD_BOTH).
 #define FLAG_LINK_LOBBY_LINK_UP              FLAG_AREA_TEMP(0x03)
 // A linked battle has ended since the leader last walked south of z 224, so the
@@ -262,13 +260,15 @@ Bool scLinkLobbyPeerSlotMatches(Sint32 slot)
         const Sint32 *expected = &LinkLobbySlotValues[slot];
 
         if (id != 0)
-            fdScriptSetFlag(FLAG_LINK_LOBBY_LINK_CHILD);
+            fdScriptSetFlag(FLAG_BATTLE_ARENA_LINK_CHILD);
         else
-            fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_CHILD);
+            fdScriptClearFlag(FLAG_BATTLE_ARENA_LINK_CHILD);
         {
-            LINK_PEER *row = (LINK_PEER *)
-                LinkPeerSignatures[fdScriptGetFlag(FLAG_LINK_LOBBY_LINK_CHILD)
-                                   ^ 1];
+            Sint32     playerId;
+            LINK_PEER *row;
+
+            ARENA_READ_PLAYER_ID(playerId);
+            row = (LINK_PEER *)LinkPeerSignatures[playerId ^ 1];
 
             if (row->values[LinkLobbySlotColumns[slot]] == *expected)
                 return TRUE;
@@ -750,38 +750,33 @@ static __inline__ void scLobbyResetTransferState(void)
 }
 
 // Exchanges the two parties. The parent sends first, and the child
-// (FLAG_LINK_LOBBY_LINK_CHILD) receives first.
+// (FLAG_BATTLE_ARENA_LINK_CHILD) receives first.
 //
 // On success stores the partner's party member count in FLAG_LINK_PARTY_COUNT
 // and returns it. On failure resets the transfer state and returns a negative
 // result.
 Sint32 scLinkLobbyExchangePartyRecords(void)
 {
-    Sint32 result;
-    Sint32 first;
-    Sint32 flag;
+    Sint32 result = 0;
+    Sint32 receivedMemberCount;
+    Sint32 playerId;
 
-    // FAKEMATCH(dead): the result's zero in a once-only block.
-    do
-    {
-        result = 0;
-    } while (0);
-    flag              = fdScriptGetFlag(FLAG_LINK_LOBBY_LINK_CHILD);
+    ARENA_READ_PLAYER_ID(playerId);
     LinkExchangeState = result;
-    if (!flag)
+    if (!playerId)
     {
         slSynch(5);
         result = scLinkLobbySendPartyRecords();
         if (result < 0)
             goto fail;
         slSynch(5);
-        first = result = scLinkLobbyReceivePartyRecords();
+        receivedMemberCount = result = scLinkLobbyReceivePartyRecords();
         if (result < 0)
             goto check;
     }
     else
     {
-        first = result = scLinkLobbyReceivePartyRecords();
+        receivedMemberCount = result = scLinkLobbyReceivePartyRecords();
         if (result < 0)
             goto fail;
         slSynch(10);
@@ -789,10 +784,10 @@ Sint32 scLinkLobbyExchangePartyRecords(void)
         if (result < 0)
             goto fail;
     }
-    scFieldGameFlagSetByte(FLAG_LINK_PARTY_COUNT, first);
-    result = first;
+    scFieldGameFlagSetByte(FLAG_LINK_PARTY_COUNT, receivedMemberCount);
+    result = receivedMemberCount;
 check:
-    if (first < 0)
+    if (receivedMemberCount < 0)
     {
     fail:
         scLobbyResetTransferState();

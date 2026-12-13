@@ -30,6 +30,23 @@
 // Where GlowBandTextureA is decoded in the effect's pictures.
 #define LIQUIFIER_GLOW_BAND            4096
 
+// Each step draws the spark at its current position before moving it.
+static inline void btLiquifierStepSpark(DRAW_RECTANGLE *draw,
+                                        void           *canvas,
+                                        Uint8          *graphics,
+                                        PARTICLE       *spark,
+                                        Sint32          size,
+                                        Uint8           blend)
+{
+    EFFECT_DRAW_MOTE(draw[blend],
+                     canvas,
+                     graphics,
+                     FIXED_INTEGER_PART(spark->x),
+                     FIXED_INTEGER_PART(spark->y),
+                     size);
+    btParticleAdvanceWithGravity2D(spark, PARTICLE_DAMPING_NONE, 0);
+}
+
 // Sparks fall into the user as two rings of fire swell about it (ticks 0 to
 // 15); then the sparks burst from it and eight flames fan out above it and sink
 // back. From tick 54 sixteen beams of light stab down about the target, one
@@ -43,6 +60,7 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
     SCREEN_POINT         from;
     SCREEN_POINT         to;
     DRAW_RECTANGLE       draw[2];
+    Sint32               blendMask = ARRAY_COUNT(draw) - 1;
     MODEL_TEXTURE        texture;
     void                *canvas;
     BATTLE_EFFECT_STATE *state;
@@ -137,38 +155,17 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             // Two steps a tick, the n-th spark from tick n / 4.
             for (i = 0; i != LIQUIFIER_SPARKS; i++)
             {
-                // FAKEMATCH(temporary): one, 1 held in a local; as 1 at its
-                // uses.
-                Sint32    one   = 1;
                 PARTICLE *spark = &state->particles[i];
 
                 if (spark->variant >= 0 && frame >= i / 4)
                 {
-                    Sint32 odd  = i & one;
-                    Sint32 size = odd + 5;
-                    Sint32 blend;
-                    Sint32 twice;
-                    Sint32 half;
+                    Sint32 blend = i & blendMask;
+                    Sint32 size  = blend + 5;
                     Sint32 j;
 
-                    j     = 0;
-                    // FAKEMATCH(temporary): blend, odd * 4 held as a byte
-                    // offset into draw; as draw[odd].
-                    blend = odd * 4;
-                    twice = size * 2;
-                    half  = size / 2;
-                    for (; j != 2; j++)
-                    {
-                        (*(DRAW_RECTANGLE *)((Uint8 *)draw + blend))(
-                            canvas,
-                            graphics + BattleEffectMotePictures[size - 1],
-                            FIXED_INTEGER_PART(spark->x) - half,
-                            FIXED_INTEGER_PART(spark->y) - size,
-                            size,
-                            twice);
-                        btParticleAdvanceWithGravity2D(
-                            spark, PARTICLE_DAMPING_NONE, 0);
-                    }
+                    for (j = 0; j != 2; j++)
+                        btLiquifierStepSpark(
+                            draw, canvas, graphics, spark, size, blend);
                     spark->variant++;
                 }
             }
@@ -207,20 +204,13 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             {
                 if (spark->variant >= 0)
                 {
-                    Sint32 size = (i & 1) + 2;
+                    Sint32 blend = i & blendMask;
+                    Sint32 size  = blend + 2;
                     Sint32 j;
 
                     for (j = 0; j != 4; j++)
-                    {
-                        EFFECT_DRAW_MOTE(draw[i & 1],
-                                         canvas,
-                                         graphics,
-                                         FIXED_INTEGER_PART(spark->x),
-                                         FIXED_INTEGER_PART(spark->y),
-                                         size);
-                        btParticleAdvanceWithGravity2D(
-                            spark, PARTICLE_DAMPING_NONE, 0);
-                    }
+                        btLiquifierStepSpark(
+                            draw, canvas, graphics, spark, size, blend);
                     spark->variant++;
                 }
             }

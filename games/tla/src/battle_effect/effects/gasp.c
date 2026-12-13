@@ -1169,8 +1169,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (tick == GASP_MOLD_TINT_TICK)
             {
-                btEffectTintBattler(
-                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 12);
+                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 12);
             }
         }
         else if (mode == GASP_MODE_EMU)
@@ -1180,6 +1179,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // variants.
             SCREEN_POINT from;
             PARTICLE    *puff;
+            PARTICLE    *puffs = state->particles;
 
             btEffectPosProjectBattler(args->user, &from);
             if (tick == 0)
@@ -1191,7 +1191,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 btEffectPosProjectScaledBattler(args->targets[0], &to);
                 ball->x = to.x;
                 ball->y = to.y;
-                EFFECT_FREE_PARTICLES(i, state->particles, GASP_EMU_PUFFS);
+                EFFECT_FREE_PARTICLES(i, puffs, GASP_EMU_PUFFS);
                 for (i = 0, mote = EXTRA_PARTICLES; i != GASP_EMU_MOTES;
                      i++, mote++)
                 {
@@ -1221,26 +1221,22 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick < GASP_EMU_BLOW_TICK)
             {
                 Sint32 speed;
-                Sint32 mask     = 255;
+                Sint32 mask            = 255;
 
-                i               = 0;
-                twice           = tick * 2;
-                // FAKEMATCH(temporary): the puff's address summed by hand; as
-                // &state->particles[twice].
-                puff            = (void *)(twice * sizeof(PARTICLE)
-                                + (Sint32)state->particles);
-                puff->x         = toFIXED(from.x / 2);
-                puff->y         = INTtoFIXED(from.y + 8);
-                speed           = ((slRandom() & mask) + 256) << 8;
-                puff->velocityX = speed;
+                i                      = 0;
+                twice                  = tick * 2;
+                puffs[twice].x         = toFIXED(from.x / 2);
+                puffs[twice].y         = INTtoFIXED(from.y + 8);
+                speed                  = ((slRandom() & mask) + 256) << 8;
+                puffs[twice].velocityX = speed;
                 if (args->side == EFFECT_SIDE_PARTY)
-                    puff->velocityX = -speed;
-                puff->velocityY = -((slRandom() & mask) + 256) << 4;
-                puff->variant   = i;
+                    puffs[twice].velocityX = -speed;
+                puffs[twice].velocityY = -((slRandom() & mask) + 256) << 4;
+                puffs[twice].variant   = i;
             }
             for (i = 0; i != GASP_EMU_PUFFS; i++)
             {
-                puff = &state->particles[i];
+                puff = &puffs[i];
 
                 if ((Uint32)puff->variant < SMOKE_PUFF_TICKS)
                 {
@@ -1344,8 +1340,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 slSoundPlayStub(SE_POWER_UP);
                 state->shakeFrame = 16;
-                btEffectTintBattler(
-                    args->targets[0], SPRITE_COLOR_RED_TINT, TINT_KEEP, 0, 32);
+                btEffectTintPalette(
+                    args->targets[0], SPRITE_COLOR_RED_TINT, 32);
             }
             texture.logWidth  = 5;
             texture.logHeight = 5;
@@ -1799,8 +1795,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick == GASP_GLOW_TINT_TICK)
             {
                 slSoundPlayStub(SE_POWER_UP);
-                btEffectTintBattler(
-                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 30);
+                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 30);
             }
             if (tick == GASP_GLOW_DAMAGE_TICK)
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
@@ -1858,8 +1853,7 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick == GASP_GLOW_TINT_TICK)
             {
                 slSoundPlayStub(SE_POWER_UP);
-                btEffectTintBattler(
-                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 30);
+                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 30);
             }
             if (tick == GASP_GLOW_DAMAGE_TICK)
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);

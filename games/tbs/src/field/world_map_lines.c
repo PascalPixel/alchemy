@@ -52,11 +52,13 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
     originZ = slMulFXArm(target->z, toFIXED(1) / 2);
     if (angle != ScanlineAngle)
     {
+        const Sint32 *projectionCenterX = &ProjectionWork.centerX;
+
         // The camera turned: recompute every scanline's rotation terms.
-        ScanlineAngle  = angle;
-        sinYaw         = StubsSystem.sin.target(angle);
-        cosYaw         = StubsSystem.cos.target(angle);
-        negativeSinYaw = -sinYaw;
+        ScanlineAngle                   = angle;
+        sinYaw                          = StubsSystem.sin.target(angle);
+        cosYaw                          = StubsSystem.cos.target(angle);
+        negativeSinYaw                  = -sinYaw;
         for (scanline = 0; scanline < DISPLAY_HEIGHT; scanline++)
         {
             FIXED  widthScale = line->scale;
@@ -74,9 +76,7 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             affinePc         = FIXEDtoQ_8_8(slMulFXArm(widthScale, sinYaw));
             line->pc         = affinePc;
             affine->pc       = affinePc;
-            // FAKEMATCH(dead): the projection's centre read through its taken
-            // address.
-            centerX          = *&ProjectionWork.centerX;
+            centerX          = *projectionCenterX;
             // UB: affine coefficients can be negative, and shifting a negative
             // value left is undefined; UBFIX multiplies.
 #if FIX_UNDEFINED_SHIFT
@@ -113,9 +113,9 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
                 sampleOffset = ((originX + line->offsetX) >> 8) + line->pc / 4
                              + line->pa / 2;
                 affine->x    = sampleOffset;
-                // FAKEMATCH(dead): sampleOffset set to line->pa, never read.
+
                 sampleOffset = line->pa;
-                affine->y    = ((originZ + line->offsetY) >> 8) + line->pa / 4
+                affine->y = ((originZ + line->offsetY) >> 8) + sampleOffset / 4
                           + line->pc / 2;
             }
             else

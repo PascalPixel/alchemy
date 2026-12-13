@@ -500,7 +500,7 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
         current->variant   = slRandom() & 255;
     }
     if (state->args->side == EFFECT_SIDE_PARTY)
-        REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
+        EFFECT_SET_CANVAS_X(-NARROW_CANVAS_PARTY_X);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     slSoundPlayStub(SE_SWIRL);
     for (tick = 0; tick != SLEEP_TICKS; tick++)
@@ -615,7 +615,7 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
         RESOURCE_FLAME_COLUMN_SHEET, state->sheet, 1, 1);
     if (state->args->side == EFFECT_SIDE_PARTY)
     {
-        REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
+        EFFECT_SET_CANVAS_X(-NARROW_CANVAS_PARTY_X);
     }
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);

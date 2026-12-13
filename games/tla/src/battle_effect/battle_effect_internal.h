@@ -86,25 +86,28 @@ typedef struct ELEMENT_STREAKS_STATE
     Sint32 fadeStep;     // the fade's steps so far, BACKGROUND_LEVEL_STEP each
 } ELEMENT_STREAKS_STATE;
 
-// An EFFECT_SPR as Cruel Ruin reads its OAM attribute 2: its tile, priority and
-// palette, as fields or as one halfword.
+// OAM attribute 2. Charon combines a palette with each shard tile.
+// Cruel Ruin also updates the priority in the high byte.
+typedef union EFFECT_OBJ_ATTR2
+{
+    struct
+    {
+        Uint16 tile     : 10;
+        Uint16 priority : 2;
+        Uint16 palette  : 4;
+    } __attribute__((packed)) bits;
+
+    Uint16                    all;
+    Uint8                     bytes[2];
+} __attribute__((packed, aligned(2))) EFFECT_OBJ_ATTR2;
+
+STATIC_ASSERT(sizeof(EFFECT_OBJ_ATTR2) == 2);
+
+// An EFFECT_SPR as Cruel Ruin reads it.
 typedef struct RUIN_OBJECT
 {
-    Uint8 unusedBeforeAttribute[8]; // the sprite's next and OAM attributes 0
-                                    // and 1
-
-    union
-    {
-        struct
-        {
-            Uint16 tile     : 10;
-            Uint16 priority : 2;
-            Uint16 palette  : 4;
-        } bits;
-
-        Uint16 all;
-        Uint8  bytes[2];
-    } attribute;
+    Uint8 unusedBeforeAttribute[8]; // next and OAM attributes 0 and 1
+    EFFECT_OBJ_ATTR2 attribute;
 } RUIN_OBJECT;
 
 // The map cell buffer holds WIN0's line table and then the droplets Douse's
@@ -142,6 +145,13 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 #    define FIXED_INTEGER_PART(v) (((Sint16 *)&(v))[1])
 #endif
 
+// Get the current effect and the heap slots holding its canvas and blitters.
+static inline BATTLE_EFFECT_STATE *btEffectGetState(HEAP_SLOTS **heap)
+{
+    *heap = RamHeapSlots;
+    return RamHeapSlots->battleEffect;
+}
+
 // The canvas added to the battle under it: both blend weights whole.
 #define EFFECT_BLEND_ADD           BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX)
 // The canvas at `level` sixteenths over the whole battle under it.
@@ -171,6 +181,39 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 // that throw more sparks, motes or trails than the state's 64 particles keep
 // them.
 #define EXTRA_PARTICLES            ((PARTICLE *)(RamMapMetatileBuffer + 16384))
+
+// In the map cell buffer some effects walk just the variant words, one per
+// particle. Keep the cursor in bytes so each step stays in the buffer.
+// UB: the word accesses alias the byte buffer. UBFIX copies the words.
+#define PARTICLE_VARIANTS(pool)    ((Uint8 *)(pool) + offsetof(PARTICLE, variant))
+
+static inline Sint32 btReadNextParticleVariant(Uint8 **cursor)
+{
+#if FIX_TYPE_PUNNING
+    Sint32 value;
+
+    memcpy(&value, *cursor, sizeof(value));
+#else
+    Sint32 value = *(Sint32 *)*cursor;
+#endif
+
+    *cursor += sizeof(PARTICLE);
+    return value;
+}
+
+#if FIX_TYPE_PUNNING
+static inline void btWriteNextParticleVariant(Uint8 **cursor, Sint32 value)
+{
+    memcpy(*cursor, &value, sizeof(value));
+    *cursor += sizeof(PARTICLE);
+}
+
+#    define WRITE_NEXT_PARTICLE_VARIANT(cursor, value)                         \
+        btWriteNextParticleVariant(&(cursor), (value))
+#else
+#    define WRITE_NEXT_PARTICLE_VARIANT(cursor, value)                         \
+        (*(Sint32 *)(cursor) = (value), (cursor) += sizeof(PARTICLE))
+#endif
 
 // The VRAM address of a sprite's tiles, from its VRAM cache entry.
 #define OBJ_TILES(sprite)                                                      \
@@ -753,6 +796,13 @@ typedef enum TARGET_STRIKE_STYLE
     (EFFECT_SET_TRANSFER(state, mode, value),                                  \
      slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK))
 
+// Stop the VBlank transfer while leaving the canvas layer in place.
+#define EFFECT_STOP_TRANSFER()                                                 \
+    do                                                                         \
+    {                                                                          \
+        slCloseEvent(btEffectTransferCanvas);                                  \
+    } while (0)
+
 // Presents the canvas and waits for the next tick.
 #define EFFECT_PRESENT_CANVAS(state) ((state)->transferPending = 1, slSynch(1))
 
@@ -796,6 +846,18 @@ typedef enum TARGET_STRIKE_STYLE
            (y) - (size),                                                       \
            size,                                                               \
            (size) * 2)
+
+// Horizontal distance from the middle of the battlefield. Read the signed
+// coordinate once, keeping the original position for checks of which side
+// the particle is on.
+#define EFFECT_DISTANCE_FROM_CENTER(distance, worldX)                          \
+    do                                                                         \
+    {                                                                          \
+        FIXED x_ = (worldX);                                                   \
+        if (x_ < 0)                                                            \
+            x_ = -x_;                                                          \
+        (distance) = x_;                                                       \
+    } while (0)
 
 // Marks particles[0] to particles[count - 1] free: a particle whose variant is
 // -1 is not drawn or moved until an effect gives it a life.
@@ -1063,6 +1125,14 @@ void btEffectBuildWindowEdgeTable(void);
 // slot `timerSlot`; TINT_KEEP leaves any of them as it is.
 void btEffectTintBattler(
     Sint32 unitId, Sint32 palette, Sint32 pose, Sint32 timerSlot, Sint32 ticks);
+
+// Change only the battler's palette, using the first tint timer.
+static inline void
+btEffectTintPalette(Sint32 unitId, Sint32 palette, Sint32 ticks)
+{
+    btEffectTintBattler(unitId, palette, TINT_KEEP, 0, ticks);
+}
+
 void btEffectSetupBlendedDisplay(void);
 
 // effects/stat_change.c
@@ -1135,13 +1205,21 @@ void           btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos);
 void           btEffectGetTargetsMidpoint(SCREEN_POINT *pos);
 void           btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos);
 
+// Offset a projected point in screen pixels.
+static inline void
+btEffectOffsetPoint(SCREEN_POINT *point, Sint32 dx, Sint32 dy)
+{
+    point->x += dx;
+    point->y += dy;
+}
+
 // effects/meteor_blow.c
-void           btMeshBuildGrid(void  *triangles,
-                               Sint32 columns,
-                               Sint32 rows,
-                               Sint32 cellWidth,
-                               Sint32 cellHeight);
-void           btEffectArmMeteorBlowPaletteDMA(void);
+void btMeshBuildGrid(void  *triangles,
+                     Sint32 columns,
+                     Sint32 rows,
+                     Sint32 cellWidth,
+                     Sint32 cellHeight);
+void btEffectArmMeteorBlowPaletteDMA(void);
 
 // effects/casting_impact.c
 void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind);
@@ -1880,7 +1958,7 @@ extern Uint16             CoatlicueCoilRolls[];
 extern Uint16             CoatlicueCoilGrowth[];
 extern Uint16             CoatlicueCoilMaxScales[];
 // Catastrophe: the flashes, the demon's, armour's and mirrored demon's sprites,
-// the bursts of lightning, the strikes and the glints.
+// the bursts of lightning and the glints.
 extern const Uint16       CatastropheFlashTicks[];
 extern const Uint16       CatastropheFlashLengths[];
 extern const Uint8        CatastropheDemonX[];
@@ -1894,13 +1972,6 @@ extern const Uint8        CatastropheForkX[];
 extern const Uint8        CatastropheForkY[];
 extern const Uint8        CatastropheForkPictures[];
 extern const Uint16       CatastropheCanvasFlashTicks[];
-extern const Uint8        CatastropheStrikeX[];
-extern const Uint8        CatastropheStrikeY[];
-extern const Uint16       CatastropheStrikeTicks[];
-extern const Uint8        CatastropheStrikeSpeedsY[];
-extern const Sint16       CatastropheStrikeRolls[];
-extern const Sint16       CatastropheStrikeTurns[];
-extern const Sint16       CatastropheStrikePictures[];
 extern const Uint8        CatastropheGlintFlips[];
 extern const Sint16       CatastropheBoltRolls[];
 // Haures: the particles, his scale, the wings' shapes and morphs, the parts and
@@ -2010,18 +2081,31 @@ extern const Uint16       IrisStripMesh[];
 extern const MODEL_VERTEX IrisConeCorners[];
 extern const Uint16       IrisConeMesh[];
 
+// Catastrophe's lightning strikes, by bolt and step.
+extern const Uint8        CatastropheStrikeX[CATASTROPHE_STRIKES]
+                                     [CATASTROPHE_STRIKE_STEPS];
+extern const Uint8 CatastropheStrikeY[CATASTROPHE_STRIKES]
+                                     [CATASTROPHE_STRIKE_STEPS];
+extern const Uint16 CatastropheStrikeTicks[CATASTROPHE_STRIKES]
+                                          [CATASTROPHE_STRIKE_STEPS + 1];
+extern const Uint8 CatastropheStrikeSpeedsY[CATASTROPHE_STRIKES]
+                                           [CATASTROPHE_STRIKE_STEPS];
+extern const CATASTROPHE_STRIKE_TABLE CatastropheStrikeRolls;
+extern const CATASTROPHE_STRIKE_TABLE CatastropheStrikeTurns;
+extern const CATASTROPHE_STRIKE_TABLE CatastropheStrikePictures;
+
 // The buffers and tables the parts read from elsewhere, most of them from
 // battle_effect_constants.c, by the part that reads them.
 
 // The map cell buffer at its own address, which the effects borrow: no map is
 // loaded during a battle. Most of the parts draw into it.
-extern Uint8              MapGridMetatileBuffer[];
+extern Uint8                          MapGridMetatileBuffer[];
 
 // effects/thor.c
-extern const Sint16       ThorPoints[6][2]; // the three lines' end points
+extern const Sint16 ThorPoints[6][2]; // the three lines' end points
 
 // effects/flurry.c, which calls it before its definition
-void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
+void                btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
 
 // btEffectRunFlurry's modes, by the abilities that play them: the rows of
 // FlurryStyles. Gust and Flying Attack take one, two or three strikes as a

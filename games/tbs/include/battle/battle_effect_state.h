@@ -23,6 +23,21 @@ typedef struct BATTLE_BG2_ORIGIN
 STATIC_ASSERT(sizeof(BATTLE_BG2_ORIGIN) == 12);
 STATIC_ASSERT(offsetof(BATTLE_BG2_ORIGIN, y) == 4);
 
+// The canvas: 128x128 pixels, one byte each, in its heap slot and in VRAM at
+// BG_CHAR_BLOCK(1).
+#define CANVAS_SIZE  128
+#define CANVAS_BYTES (CANVAS_SIZE * CANVAS_SIZE)
+
+// Reserve the effect state and its canvas together. The star field keeps
+// the result of its EWRAM allocation. Other effects fetch their state from
+// the heap slot when they start.
+#define EFFECT_ALLOCATE_WORK(allocateState)                                    \
+    do                                                                         \
+    {                                                                          \
+        (allocateState);                                                       \
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);             \
+    } while (0)
+
 // How btEffectTransferCanvas moves the effect's 128x128 canvas into VRAM once a
 // tick (state->transferMode); the canvas pixels are indices into a palette
 // ramp, so scaling them fades a trail. For the clear, darken and brighten modes

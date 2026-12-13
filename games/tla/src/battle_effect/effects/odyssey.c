@@ -443,17 +443,9 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             if (tick == i * 8 + 68)
                 slSoundPlayStub(SE_POWER_UP);
             if (tick == i * 8 + 72)
-            {
-                // FAKEMATCH(temporary): none, 0 held in a local; as 0 at its
-                // * uses.
-                Sint32 none = 0;
-
-                btEffectTintBattler(
-                    args->user, SPRITE_COLOR_WHITE, TINT_KEEP, 0, none);
-            }
+                btEffectTintPalette(args->user, SPRITE_COLOR_WHITE, 0);
             else if (tick == i * 8 + 76)
-                btEffectTintBattler(
-                    args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, 0, 0);
+                btEffectTintPalette(args->user, SPRITE_COLOR_NORMAL, 0);
             if (tick >= start && tick < start + ODYSSEY_GATHER_RING_TICKS)
             {
                 Sint32 scale = toFIXED(3) - (tick - start) * (toFIXED(1) / 4);

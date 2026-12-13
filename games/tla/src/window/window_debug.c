@@ -219,6 +219,18 @@ WINDOW *mnDebugMenuOpen(void)
     return window;
 }
 
+// Each direction repeats independently, including its cursor sound.
+static inline void
+mnDebugMoveCursor(Uint32 key, Sint32 step, Sint32 *position, Sint32 *moved)
+{
+    if (PerWork.repeat & key)
+    {
+        *position += step;
+        *moved     = 1;
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+    }
+}
+
 // Unused: shows the debug menu with the cursor on row index, lets Up and Down
 // move it (wrapping), and returns the row A chooses, or -1 for B.
 UNUSED Sint32 mnDebugMenuRun(Sint32 index)
@@ -261,18 +273,8 @@ UNUSED Sint32 mnDebugMenuRun(Sint32 index)
             slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
-        if (PerWork.repeat & KEY_UP)
-        {
-            index--;
-            moved = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
-        if (PerWork.repeat & KEY_DOWN)
-        {
-            index++;
-            moved = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
+        mnDebugMoveCursor(KEY_UP, -1, &index, &moved);
+        mnDebugMoveCursor(KEY_DOWN, 1, &index, &moved);
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugMenuRelease();
@@ -456,9 +458,6 @@ UNUSED Sint32 mnDebugWarpRun(Sint32 index)
     SETTINGS_MENU_STATE *state;
     WINDOW              *window;
     Sint32               moved;
-    // FAKEMATCH(temporary): KEY_DOWN held in a local; as PerWork.repeat &
-    // KEY_DOWN.
-    Uint32               down;
 
     mnDebugWarpInit();
     state = RamHeapSlots->settingsMenu;
@@ -494,19 +493,8 @@ UNUSED Sint32 mnDebugWarpRun(Sint32 index)
             slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
-        if (PerWork.repeat & KEY_UP)
-        {
-            index--;
-            moved = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
-        down = KEY_DOWN;
-        if (PerWork.repeat & down)
-        {
-            index++;
-            moved = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
+        mnDebugMoveCursor(KEY_UP, -1, &index, &moved);
+        mnDebugMoveCursor(KEY_DOWN, 1, &index, &moved);
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugWarpRelease();
@@ -673,30 +661,10 @@ UNUSED Sint32 mnDebugShortcutRun(void)
             result = DEBUG_SHORTCUT_R;
             break;
         }
-        if (PerWork.repeat & KEY_LEFT)
-        {
-            column--;
-            result = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
-        if (PerWork.repeat & KEY_RIGHT)
-        {
-            column++;
-            result = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
-        if (PerWork.repeat & KEY_UP)
-        {
-            row--;
-            result = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
-        if (PerWork.repeat & KEY_DOWN)
-        {
-            row++;
-            result = 1;
-            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-        }
+        mnDebugMoveCursor(KEY_LEFT, -1, &column, &result);
+        mnDebugMoveCursor(KEY_RIGHT, 1, &column, &result);
+        mnDebugMoveCursor(KEY_UP, -1, &row, &result);
+        mnDebugMoveCursor(KEY_DOWN, 1, &row, &result);
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugShortcutRelease();

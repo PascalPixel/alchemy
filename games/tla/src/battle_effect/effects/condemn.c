@@ -38,6 +38,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
     Sint32               drawReaper;
     Sint32               pictureColumn;
     Sint32               pictureRow;
+    Uint16               firstRow = 0;
     Uint8               *cells; // the cell buffer, held across the reveal
                                 // sheet's load
     Sint32               frame;
@@ -155,29 +156,26 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         // fading, each picture shown for two ticks.
         if (drawReaper != 0)
         {
-            // FAKEMATCH(temporary): side, the side copied into a local for the
-            // * test.
-            Sint32 side = args->side;
-
-            if (side == EFFECT_SIDE_ENEMIES)
+            i = args->side;
+            if (i == EFFECT_SIDE_ENEMIES)
             {
                 pictureColumn = 0;
-                pictureRow    = 0;
+                pictureRow    = firstRow;
             }
             else
             {
                 pictureColumn = 1;
-                // FAKEMATCH(dead): i is 160 here.
-                pictureRow    = i >> 31;
-                // FAKEMATCH(dead): side set again, never read.
-                side          = EFFECT_SIDE_ENEMIES;
+                pictureRow    = firstRow;
             }
+
+            // The two reaper poses precede the crescent pictures.
+            i = 0;
             if (frame < CONDEMN_SWING_TICK)
             {
                 draw[args->side](canvas,
                                  state->sheet,
-                                 CONDEMN_PICTURE_X(pictureColumn, 0),
-                                 CONDEMN_PICTURE_Y(pictureRow, 0) + screenY,
+                                 CONDEMN_PICTURE_X(pictureColumn, i),
+                                 CONDEMN_PICTURE_Y(pictureRow, i) + screenY,
                                  REAPER_SHEET_RAISED_WIDTH,
                                  REAPER_SHEET_RAISED_HEIGHT);
             }
@@ -186,16 +184,17 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
                 if (frame <= CONDEMN_SWING_TICK + 3)
                     draw[args->side](canvas,
                                      state->sheet,
-                                     CONDEMN_PICTURE_X(pictureColumn, 0),
-                                     CONDEMN_PICTURE_Y(pictureRow, 0) + screenY,
+                                     CONDEMN_PICTURE_X(pictureColumn, i),
+                                     CONDEMN_PICTURE_Y(pictureRow, i) + screenY,
                                      REAPER_SHEET_RAISED_WIDTH,
                                      REAPER_SHEET_RAISED_HEIGHT);
+                i++;
                 EFFECT_DRAW_PICTURE(draw[args->side],
                                     canvas,
                                     state->sheet,
                                     REAPER_SHEET_SWUNG,
-                                    CONDEMN_PICTURE_X(pictureColumn, 1),
-                                    CONDEMN_PICTURE_Y(pictureRow, 1) + screenY);
+                                    CONDEMN_PICTURE_X(pictureColumn, i),
+                                    CONDEMN_PICTURE_Y(pictureRow, i) + screenY);
                 if (frame >= CONDEMN_SWING_TICK
                     && frame <= CONDEMN_SWING_TICK + 1)
                     slWordsFillEntry(canvas,

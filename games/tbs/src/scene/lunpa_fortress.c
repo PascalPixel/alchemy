@@ -1039,7 +1039,7 @@ static void UNUSED scLunpaFortressUnusedTakeShamshir(void)
 static Sint32 scLunpaFortressTryTakeChestItem(Sint32 actorId, Sint32 itemId)
 {
     Bool   itemGiven = FALSE;
-    Sint32 itemEffect;
+    ACTOR *itemEffect;
 
     fdScriptStart();
     itemEffect = fdChestOpenAndShowItem(0, actorId, itemId);
@@ -1053,7 +1053,7 @@ static Sint32 scLunpaFortressTryTakeChestItem(Sint32 actorId, Sint32 itemId)
         slSoundPlay(SE_CHEST_CLOSE);
         fdActorSetAnimation(actorId, CHEST_ANIMATION_PEEK_AND_SHUT);
     }
-    fdActorRelease((ACTOR *)itemEffect);
+    fdActorRelease(itemEffect);
     fdScriptEnd();
     return itemGiven;
 }

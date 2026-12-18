@@ -779,6 +779,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         Sint32         savedAcceleration;
         Sint32         savedVerticalStrength;
         MOTION_OBJECT *targetObject;
+        const FIXED   *step;
 
         state->fadeFrame = BACKGROUND_DARKEN_TICKS;
         state->fadeStep  = 0;
@@ -865,10 +866,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             if (kind < CASTING_IMPACT_DJINN_KINDS
                 && count < CASTING_IMPACT_SPARKS)
             {
-                vector = camera->eye;
-                slInitMatrix();
-                slLookAtLoad(vector, camera->focus);
-                btEffectPosProjectPoint(djinnPos, &sparkScreen);
+                EFFECT_VIEW_FROM_CAMERA(camera);
+                btEffectPosProjectPoint(vector, &sparkScreen);
                 sparkScreen.x = sparkScreen.x / 2;
                 blitters[0](canvas,
                             pictures + CASTING_IMPACT_DJINNI_PICTURE,
@@ -876,9 +875,6 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             sparkScreen.y - 4,
                             CASTING_IMPACT_DJINNI_WIDTH,
                             CASTING_IMPACT_DJINNI_HEIGHT);
-                // FAKEMATCH(dead): vector set to djinnPos again, a store
-                // * nothing reads.
-                vector = djinnPos;
             }
             EFFECT_PRESENT_CANVAS(state);
         }
@@ -1009,9 +1005,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         }
         // The Djinni flies to the target in six steps.
         targetObject = btObjectGetStub(action->targets[0])->object;
-        djinnStep[0] = (targetObject->x - djinnPos[0]) / 6;
-        djinnStep[1] = (targetObject->y - djinnPos[1] + toFIXED(30)) / 6;
-        djinnStep[2] = (targetObject->z - djinnPos[2]) / 6;
+        step = vector = djinnStep;
+        vector[0]     = (targetObject->x - djinnPos[0]) / 6;
+        vector[1]     = (targetObject->y - djinnPos[1] + toFIXED(30)) / 6;
+        vector[2]     = (targetObject->z - djinnPos[2]) / 6;
         for (i = 0; i != CASTING_IMPACT_SPARKS; i++)
             state->particles[i].variant = 0;
         // Sparks scatter from the target.
@@ -1255,6 +1252,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 
         // --- Phase 3: per-tick impact loop (duration ticks) ---
         // Phase 3: the impact, for duration ticks.
+        vector = djinnPos;
         for (frame = 0; frame != duration; frame++)
         {
             PARTICLE *p;
@@ -2107,6 +2105,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     y = 16;
                 // FAKEMATCH(dead): a store the next line overwrites, under a
                 // * test never true.
+                // * Plain drop (or ternary/for-init) is d=12 (+0): frame loads
+                // * into r3 instead of r5 and zero moves to r5; no h is -2.
                 if (y == 300)
                     h = 0;
                 h = SARCOPHAGUS_COFFIN_HEIGHT;
@@ -2128,6 +2128,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             Sint32 threshold;
                             // FAKEMATCH(dead): threshold set through its own
                             // * address; as threshold = level.
+                            // * Plain, the copy folds into level (d=30, op=16,
+                            // * +0); ROM emits mov ip, lr inside the row check
+                            // * while stepping both fp (i) and lr (level) by 1.
                             for (k = 0, *&threshold = level;
                                  k != SARCOPHAGUS_COFFIN_WIDTH;
                                  k++)
@@ -3415,7 +3418,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             model->shade = fade;
                             slInitMatrix();
                             slTranslate(
-                                INTtoFIXED(targetPos.x / 2 - 60),
+                                INTtoFIXED(btEffectCenteredViewX(targetPos.x)),
                                 toFIXED(CastingImpactStunJipBandHeights[i]),
                                 0);
                             slScale(scale * 2, scale * 4, scale / 4);
@@ -3474,9 +3477,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                                   + toFIXED(1) / 4;
                             model->shade = fade;
                             slInitMatrix();
-                            slTranslate(INTtoFIXED(targetPos.x / 2 - 60),
-                                        toFIXED(40),
-                                        0);
+                            slTranslate(
+                                INTtoFIXED(btEffectCenteredViewX(targetPos.x)),
+                                toFIXED(40),
+                                0);
                             slScale(scale,
                                     CastingImpactArmorCrushWaveStretch[i]
                                         * scale * 2,
@@ -3774,7 +3778,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             {
                 Sint32 half;
 
-                btEffectPosProjectPoint(djinnPos, &projected);
+                btEffectPosProjectPoint(vector, &projected);
                 projected.x = projected.x / 2;
                 blitters[1](canvas,
                             pictures + CASTING_IMPACT_DJINNI_PICTURE,
@@ -3786,7 +3790,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     (btObjectGetStub(action->user)->object)->velocityY =
                         toFIXED(3);
                 if (frame > 19)
-                    djinnPos[1] += toFIXED(4);
+                    vector[1] += toFIXED(4);
                 if (frame == 23)
                 {
                     PARTICLE *p;
@@ -3845,7 +3849,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             // A Djinni kind's Djinni flies to the target in six ticks.
             if (kind < CASTING_IMPACT_DJINN_KINDS && frame <= 5)
             {
-                btEffectPosProjectPoint(djinnPos, &projected);
+                btEffectPosProjectPoint(vector, &projected);
                 projected.x = projected.x / 2;
                 blitters[1](canvas,
                             pictures + CASTING_IMPACT_DJINNI_PICTURE,
@@ -3853,9 +3857,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             projected.y - 4,
                             CASTING_IMPACT_DJINNI_WIDTH,
                             CASTING_IMPACT_DJINNI_HEIGHT);
-                djinnPos[0] += djinnStep[0];
-                djinnPos[1] += djinnStep[1];
-                djinnPos[2] += djinnStep[2];
+                vector[0] += step[0];
+                vector[1] += step[1];
+                vector[2] += step[2];
             }
             // The blow lands at tick 3, but for Echo's: the damage shows and an
             // impact sounds; at tick 6 most impacts knock the target back and

@@ -175,25 +175,32 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
         PREVIEW_SPR *entry;
         if (sprite)
         {
+            Sint16 field;
+
             sprite->motion = WINDOW_SPRITE_MOTION_STILL;
-            sprite->kind   = WINDOW_SPRITE_ICON;
+            field          = WINDOW_SPRITE_ICON;
+            sprite->kind   = field;
             sprite->index  = slVRAMCacheAllocateEntry(2 * 2 * TILE_SIZE_4BPP);
             entry          = (PREVIEW_SPR *)&sprite->sprite;
             sprite->depth  = OAM_DEPTH_WINDOW;
-            sprite->x      = 120;
-            sprite->y      = 120;
+            field          = 120;
+            sprite->x      = field;
+            sprite->y      = field;
             *(Uint32 *)&entry->attributes =
                 OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
             IO_WRITE32(0, &entry->tile.value);
-            // FAKEMATCH(dead): advancing and restoring the captured window.
-            window++;
-            window--;
+
             entry->attributes.bits.x = window->x * 8 + x;
             entry->attributes.bits.y = window->y * 8 + y;
-            entry->tile.bits.index =
-                slVRAMCacheReload(sprite->index,
-                                  (Sint32)(rising ? DjinnMenuArrowUpTiles
-                                                  : DjinnMenuArrowDownTiles));
+
+            // Replace the tile index, keeping the priority and palette.
+            field =
+                OBJ_TILE_MASK
+                & slVRAMCacheReload(sprite->index,
+                                    (Sint32)(rising ? DjinnMenuArrowUpTiles
+                                                    : DjinnMenuArrowDownTiles));
+            entry->tile.half.low =
+                ((Sint16)entry->tile.half.low & ~OBJ_TILE_MASK) | field;
             mnWindowSpriteAppendToList(&window->sprites, sprite);
         }
     }

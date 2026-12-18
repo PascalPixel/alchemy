@@ -126,6 +126,13 @@ void mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags)
         if (mode != WINDOW_FIELD)
         {
             // FAKEMATCH(dead): the byte-sized mode cannot exceed 255.
+            // * As mode's second use, it keeps the copy of column past combine.
+            // * for (column = 1; ...) or switch drops adds r3, r4 (-2);
+            // * Uint8/Uint16 mode hits d=2, op=2 (+0, lsls #24/#16); plain
+            // * TBS-style if (windowState->battleMode != WINDOW_FIELD) is -6.
+            // * ROM's BB-0 and loop-exit ldrb + adds r3, r4 match 07.gcse PRE
+            // * on QImode battleMode (needing a pre-loop battleMode load); a
+            // * Uint32 mode top+after triggers PRE (d=20, -2) but folds copy.
             if (mode > 255)
                 divider = 0;
             cell = windowState->tilemap[window->y + window->height - 1]

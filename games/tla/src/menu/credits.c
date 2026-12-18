@@ -1015,14 +1015,6 @@ void mnEndingImageCopyMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
     }
 }
 
-// Read the destination row and the current scroll in the same 16.16 units.
-static inline FIXED
-ReadScroll(const volatile FIXED *position, const Sint16 *row, FIXED *target)
-{
-    *target = toFIXED(*row);
-    return *position;
-}
-
 // The ending image's VBlank event: fades the new image in over 64 frames, moves
 // the row toward EndingImageTargetRow by at most EndingImageSpeed, eases the
 // 16.16 scroll after it, and copies the map strip that scrolls into view.
@@ -1067,12 +1059,13 @@ void mnEndingImageScroll(void)
         EndingImageRow += d;
     }
     {
-        FIXED target;
+        const volatile FIXED *liveScroll = &EndingImageScroll;
+        FIXED                 target     = toFIXED(EndingImageRow);
+        FIXED                 sample     = *liveScroll;
 
-        scroll = ReadScroll(&EndingImageScroll, &EndingImageRow, &target);
-        if (scroll != target)
+        if (sample != target)
         {
-            d = target - scroll;
+            d = target - sample;
             if (ABS(d) > toFIXED(EndingImageSpeed) / 4)
                 d /= 8;
             if (ABS(d) > toFIXED(EndingImageSpeed))
@@ -1082,7 +1075,8 @@ void mnEndingImageScroll(void)
                 else
                     d = -toFIXED(EndingImageSpeed);
             }
-            EndingImageScroll    += d;
+            // Read the live position again when applying the step.
+            EndingImageScroll     = *liveScroll + d;
             EndingImageMapScroll += d;
         }
     }
@@ -1266,11 +1260,8 @@ void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
 void mnEndingImageWaitForScroll(void)
 {
     Sint32 ticks = 0;
-    FIXED  target;
-    FIXED  scroll;
 
-    scroll = ReadScroll(&EndingImageScroll, &EndingImageRow, &target);
-    if (scroll != target)
+    if (EndingImageScroll != toFIXED(EndingImageRow))
     {
         do
         {
@@ -1278,8 +1269,7 @@ void mnEndingImageWaitForScroll(void)
             ticks++;
             if (ticks >= ENDING_IMAGE_SCROLL_TIMEOUT)
                 break;
-            scroll = ReadScroll(&EndingImageScroll, &EndingImageRow, &target);
-        } while (scroll != target);
+        } while (EndingImageScroll != toFIXED(EndingImageRow));
     }
 }
 

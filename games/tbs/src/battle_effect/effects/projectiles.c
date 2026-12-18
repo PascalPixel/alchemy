@@ -797,27 +797,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             x = shot->x;
                             if (target->x.fixed < 0)
                             {
-                                hit = x < 0;
-                                // FAKEMATCH(dead): two updates that cancel,
-                                // * under a test that does nothing.
-                                if (target)
-                                {
-                                    hit ^= x;
-                                    hit ^= x;
-                                }
+                                hit = FIXEDtoINT(x) < 0;
                                 if (!hit)
                                     goto drawShot;
                             }
                             else
                             {
-                                hit = x >= 0;
-                                // FAKEMATCH(dead): the same pair for the other
-                                // * side.
-                                if (target)
-                                {
-                                    hit ^= x;
-                                    hit ^= x;
-                                }
+                                hit = FIXEDtoINT(x) >= 0;
                                 if (!hit)
                                     goto drawShot;
                             }

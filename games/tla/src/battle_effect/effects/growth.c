@@ -315,8 +315,7 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
     Sint32               middle;
     PARTICLE            *column;
 
-    state  = btEffectGetState(&heap);
-    canvas = heap->battleCanvas;
+    canvas = btEffectGetCanvas(&heap, &state);
     btEffectStartCanvasLayer(0);
     btEffectRunDjinniEntrance(
         args,
@@ -426,8 +425,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
     Sint32               age;
     Sint32               start;
 
-    state  = btEffectGetState(&heap);
-    canvas = RamHeapSlots->battleCanvas;
+    canvas = btEffectGetCanvas(&heap, &state);
     EFFECT_START_NARROW_CANVAS(BGCNT_PRIORITY(1));
     REG_BLDCNT   = 0;
     REG_BLDALPHA = EFFECT_BLEND_ADD;

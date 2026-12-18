@@ -193,9 +193,10 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     Sint32              critical;     // BATTLE_CRITICAL
     Sint32              skipDamage;   // no damage step: instant death replaces
                                       // it
-    Sint32              kind;         // the ability kind: ABILITY_FORMULA
-    Sint32              affinity;     // -1 a resisted element, 1 a weakness,
-                                      // else 0
+    ABILITY_FORMULA     kind;
+    Sint32              operand; // switch value, then the PP available to drain
+    Sint32              affinity; // -1 a resisted element, 1 a weakness,
+                                  // else 0
     // A copy of the target as it was, to measure each stat's change; a heap
     // block freed at the end.
     UNIT               *savedTarget;
@@ -547,7 +548,9 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
         Sint32 pp;
         Sint32 newHp;
 
-        switch (kind)
+        // The damage switch includes a signed -1 case.
+        operand = kind;
+        switch (operand)
         {
             // An attack: the user's Attack against the target's Defense. Meld
             // and Mold strike with the Attack of the two units that join in
@@ -581,7 +584,7 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     if (pass == 0)
                         elementBonus = 0;
                     power = ability->power;
-                    if (kind == ABILITY_FORMULA_ATTACK_MULTIPLIED)
+                    if (operand == ABILITY_FORMULA_ATTACK_MULTIPLIED)
                         amount = gmBattleCalculateAttackDamageStub(
                                      actor->attack, defense, 0, elementBonus)
                                * power / 10;
@@ -820,13 +823,14 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                             elementPower - target->element[element].resistance;
                     if (pass == 0)
                         elementBonus = 0;
-                    power = ability->power;
+                    power   = ability->power;
                     // A summon, and Meteor Blow, Star Mine and Cruel Ruin, add
                     // a share of the target's max HP, counted up to
                     // SUMMON_BONUS_HP_MAX.
-                    if (abilityId == ABILITY_METEOR_BLOW
-                        || abilityId == ABILITY_STAR_MINE
-                        || abilityId == ABILITY_CRUEL_RUIN
+                    operand = abilityId;
+                    if (operand == ABILITY_METEOR_BLOW
+                        || operand == ABILITY_STAR_MINE
+                        || operand == ABILITY_CRUEL_RUIN
                         || plan->command == COMMAND_SUMMON
                         || plan->command == COMMAND_DAEDALUS)
                     {
@@ -836,7 +840,7 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                         // The Lost Age's new summons keep arms of their own
                         // beside The Broken Seal's groups of four, also where
                         // they share a group's percentage.
-                        switch (abilityId)
+                        switch (operand)
                         {
                             default:
                             case ABILITY_COATLICUE      : break;
@@ -880,9 +884,10 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     }
                     amount = gmBattleCalculatePsynergyPowerStub(
                         power, elementBonus, FULL_RATE);
-                    amount *= multiplier;
-                    // FAKEMATCH(dead): the ability kind masked again.
-                    switch (kind & ABILITY_FORMULA_MASK)
+                    amount  *= multiplier;
+                    // The fall-off by distance depends on the formula.
+                    operand  = kind;
+                    switch (operand)
                     {
                         case ABILITY_FORMULA_DAMAGE:
                             amount = RangeFalloffPsynergyDamage[distance]
@@ -1059,7 +1064,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             || btAbilityEffectAppliesToDowned(ability->effect) != 0)
         && hit != 0)
     {
-        switch (ability->effect)
+        operand = ability->effect;
+        switch (operand)
         {
 
             // Tonic cures every ailment.
@@ -1637,9 +1643,10 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             // Psy Leech: a tenth of the damage as PP, as far as the target has
             // it and the user has room.
             case ABILITY_EFFECT_PSY_LEECH:
-                amount = damageDealt / 10;
-                if (target->pp < amount)
-                    amount = target->pp;
+                amount  = damageDealt / 10;
+                operand = target->pp;
+                if (operand < amount)
+                    amount = operand;
                 if (actor->pp + amount > actor->ppMax)
                     amount = actor->ppMax - actor->pp;
                 if (amount == 0)
@@ -1652,9 +1659,10 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
             // Catastrophe also takes a tenth of the target's max PP, as far as
             // it has it.
             case ABILITY_EFFECT_CATASTROPHE:
-                amount = (Sint16)(target->ppMax / 10);
-                if (target->pp < amount)
-                    amount = target->pp;
+                amount  = (Sint16)(target->ppMax / 10);
+                operand = target->pp;
+                if (operand < amount)
+                    amount = operand;
                 if (amount == 0)
                     break;
                 btPlaybackPush(PLAYBACK_NUMBER, amount);

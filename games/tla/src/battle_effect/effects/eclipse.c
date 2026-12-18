@@ -195,8 +195,10 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             state->scrollStepY    = 0;
             slSetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_TICK);
             background->busy = 1;
-            pictures = slResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_TILES);
-            slWordsCopy((void *)OBJ_PLTT, pictures, ECLIPSE_DRAGON_COLORS * 2);
+            LOAD_OBJ_PALETTE(pictures,
+                             RESOURCE_GOLDEN_DRAGON_TILES,
+                             ECLIPSE_DRAGON_COLORS * 2,
+                             slWordsCopy);
             pictures += ECLIPSE_DRAGON_COLORS * 2;
             slDecompressTaggedLZ(pictures, MapGridMetatileBuffer);
             tiles = MapGridMetatileBuffer;
@@ -212,9 +214,10 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             }
             // The head's first picture; the rest stay decoded for its open
             // jaws.
-            pictures =
-                slResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_HEAD_TILES);
-            slWordsCopy((void *)OBJ_PLTT, pictures, ECLIPSE_DRAGON_COLORS * 2);
+            LOAD_OBJ_PALETTE(pictures,
+                             RESOURCE_GOLDEN_DRAGON_HEAD_TILES,
+                             ECLIPSE_DRAGON_COLORS * 2,
+                             slWordsCopy);
             pictures += ECLIPSE_DRAGON_COLORS * 2;
             slDecompressTaggedLZ(pictures, MapGridMetatileBuffer);
             object = btEffectSpriteCreateWithTiles(
@@ -756,12 +759,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     // Every mote starts free.
     {
         Uint8 *life = PARTICLE_VARIANTS(EXTRA_PARTICLES);
-        Sint32 c    = -1;
 
-        for (i = 0; i != ECLIPSE_MOTE_COUNT; i++)
-        {
-            WRITE_NEXT_PARTICLE_VARIANT(life, c);
-        }
+        for (i = 0; i != ECLIPSE_MOTE_COUNT; i++, life += sizeof(PARTICLE))
+            btWriteParticleVariant(life, -1);
     }
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;

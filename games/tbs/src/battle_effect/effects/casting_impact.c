@@ -193,26 +193,6 @@ typedef enum ASURA_CRESCENT_FADE_PICTURE
 #define CASTING_IMPACT_PICTURE_X(side, picture)                                \
     ReaperPictureX[(side)][(picture)]
 
-// Project the Djinni onto the half-width canvas, first above the caster
-// and then on its flight towards the target.
-static inline void btCastingImpactDrawDjinni(const POS    *pos,
-                                             SCREEN_POINT *screen,
-                                             void         *canvas,
-                                             Uint8        *pictures,
-                                             BLITTER_PAIR  blitters,
-                                             Sint32        index)
-{
-    btProjectionPoint(pos, screen);
-    screen->x /= 2;
-
-    blitters[index](canvas,
-                    pictures + CASTING_IMPACT_DJINNI_PICTURE,
-                    screen->x - CASTING_IMPACT_DJINNI_WIDTH / 2,
-                    screen->y - 4,
-                    CASTING_IMPACT_DJINNI_WIDTH,
-                    CASTING_IMPACT_DJINNI_HEIGHT);
-}
-
 // Gathers sparks around the caster, launches the Djinni and draws the impact on
 // the first target.
 //
@@ -234,7 +214,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint32               pictureOffset;
     SCREEN_POINT         casterPos;
     SCREEN_POINT         targetPos;
-    POS                  djinniStorage;
+    POS                  djinniPos;
     Sint32               phase;
     Sint32               i;
     Sint32              *scanline;
@@ -248,7 +228,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     FIXED                scrollPos;
     Sint32               scrollSpeed;
     Sint32               duration;
-    POS                 *djinni;
+    POS                 *vector;
     ACTOR               *casterActor;
     PARTICLE            *particle;
     Sint32               pairX;
@@ -438,8 +418,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     // Stop the caster and place the Djinni overhead.
     fdActorSetAnimationSpeedStub(casterActor, 0);
-    djinni = &djinniStorage;
-    SET_POSITION(djinni,
+    vector = &djinniPos;
+    SET_POSITION(vector,
                  casterActor->x.fixed,
                  casterActor->y.fixed + toFIXED(80),
                  casterActor->z.fixed);
@@ -512,14 +492,18 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (gathering < CASTING_IMPACT_SPARKS)
                 {
                     EFFECT_VIEW_FROM_CAMERA(camera);
-                    btCastingImpactDrawDjinni(
-                        djinni, &sparkScreen, canvas, pictures, blitters, 0);
+                    btProjectionPoint(vector, &sparkScreen);
+                    sparkScreen.x /= 2;
+                    blitters[0](canvas,
+                                pictures + CASTING_IMPACT_DJINNI_PICTURE,
+                                sparkScreen.x - CASTING_IMPACT_DJINNI_WIDTH / 2,
+                                sparkScreen.y - 4,
+                                CASTING_IMPACT_DJINNI_WIDTH,
+                                CASTING_IMPACT_DJINNI_HEIGHT);
                 }
             }
             EFFECT_PRESENT_CANVAS(state);
         }
-        // FAKEMATCH(dead): djinni set to the same address again.
-        djinni = &djinniStorage;
 
         // --- Phase 2: target placement, handoff kinds, and duration ---
         // Phase 2: place BG2 so the impact stands over the target.
@@ -621,11 +605,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     {
         ACTOR *targetActor = btObjectGetStub(state->args->targets[0])->actor;
+        const POS *step;
 
-        SET_POSITION(&velocity,
-                     (targetActor->x.fixed - djinni->x) / 6,
-                     (targetActor->y.fixed - djinni->y + toFIXED(30)) / 6,
-                     (targetActor->z.fixed - djinni->z) / 6);
+        // The Djinni travels from above the caster to the target in six ticks.
+        step = vector = &velocity;
+        SET_POSITION(vector,
+                     (targetActor->x.fixed - djinniPos.x) / 6,
+                     (targetActor->y.fixed - djinniPos.y + toFIXED(30)) / 6,
+                     (targetActor->z.fixed - djinniPos.z) / 6);
         for (i = 0; i != CASTING_IMPACT_SPARKS; i++)
         {
             particle          = &state->particles[i];
@@ -773,6 +760,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         // --- Phase 3: per-tick impact loop (duration ticks) ---
         // Phase 3, the impact, for duration ticks.
+        vector = &djinniPos;
         for (tick = 0; tick != duration; tick++)
         {
             if (mode != CASTING_IMPACT_MORTAL_DANGER)
@@ -1685,16 +1673,22 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
             }
-            // From Bane to Sap the Djinni flies to the target in six ticks.
+            // From Bane to Sap, draw the Djinni before advancing it.
             if (mode <= CASTING_IMPACT_SAP)
             {
                 if (tick <= 5)
                 {
-                    btCastingImpactDrawDjinni(
-                        djinni, &projected, canvas, pictures, blitters, 1);
-                    djinni->x += velocity.x;
-                    djinni->y += velocity.y;
-                    djinni->z += velocity.z;
+                    btProjectionPoint(vector, &projected);
+                    projected.x /= 2;
+                    blitters[1](canvas,
+                                pictures + CASTING_IMPACT_DJINNI_PICTURE,
+                                projected.x - CASTING_IMPACT_DJINNI_WIDTH / 2,
+                                projected.y - 4,
+                                CASTING_IMPACT_DJINNI_WIDTH,
+                                CASTING_IMPACT_DJINNI_HEIGHT);
+                    vector->x += step->x;
+                    vector->y += step->y;
+                    vector->z += step->z;
                 }
             }
             // The sounds. The damage shows with no hit sound of its own: the

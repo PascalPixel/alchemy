@@ -475,7 +475,8 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 16);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
                 for (i = 0; i != SWORD_CARD_PARTICLES; i++)
                 {
                     Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;

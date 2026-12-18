@@ -95,7 +95,8 @@ UNIT *gmUnitGet(Uint32 unitId)
 
     states              = CharacterUnits;
     // FAKEMATCH(dead): the party return repeated under a test of the return
-    // address.
+    // * address; as the one below alone.
+    // * The returns merge only after reload, so lr's copy outlives the test.
     if (caller == NULL)
     {
         if (unitId <= PIERS)

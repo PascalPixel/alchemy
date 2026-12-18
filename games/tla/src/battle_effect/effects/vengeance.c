@@ -1152,7 +1152,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 column->scrollU   = (tick << 2) & 31;
                 column->scrollV   = (tick << 1) & 31;
                 slInitMatrix();
-                slTranslate(INTtoFIXED(midpoint.x / 2 - CANVAS_SIZE / 2),
+                slTranslate(INTtoFIXED(btEffectCenteredCanvasX(midpoint.x)),
                             -toFIXED(16),
                             0);
                 slRotX(GEYSER_TILT);
@@ -3013,8 +3013,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             {
                 if (i == 0)
                 {
-                    btEffectTintPalette(
-                        args->targets[0], SPRITE_COLOR_WHITE, 16);
+                    btEffectTintBattler(
+                        args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
                     EFFECT_SHOW_DAMAGE(SE_RECOVERY);
                     slSoundPlayStub(SE_RECOVERY);
                 }

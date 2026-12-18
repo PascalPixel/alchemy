@@ -640,7 +640,35 @@ typedef struct ROPE_WORK
 // the post, it moves the x and z Lash throws the rope to.
 typedef void (*TARGET_HOOK)(ACTOR *post, Sint32 *x, Sint32 *z);
 
-#define ROPE_STATE ((ROPE_WORK *)RamHeapSlots->rope)
+#define ROPE_STATE      ((ROPE_WORK *)RamHeapSlots->rope)
+
+// A step along a rope or a hop onto one reaches 32 pixels.
+#define ROPE_NODE_REACH 32
+
+// Scan a pool of ROPE_NODE or TIGHTROPE_NODE from its first node. Keep the
+// first node at the shortest distance within reach. The differences are
+// 8.8 fixed point so slMulFX gives whole pixels squared.
+#define FIND_ROPE_NODE(cursor, nearest, bestSquared, px, py, pz)               \
+    {                                                                          \
+        Sint32 index_;                                                         \
+        for (index_ = 0; index_ < ROPE_NODE_COUNT; index_++, (cursor)++)       \
+        {                                                                      \
+            if ((cursor)->kind == ROPE_NODE_CROSSABLE)                         \
+            {                                                                  \
+                Sint32 dx = ((px) - (cursor)->x) >> 8;                         \
+                Sint32 dy = ((py) - (cursor)->y) >> 8;                         \
+                Sint32 dz = ((pz) - (cursor)->z) >> 8;                         \
+                Sint32 distance =                                              \
+                    slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);       \
+                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH              \
+                    && (bestSquared) > distance)                               \
+                {                                                              \
+                    (bestSquared) = distance;                                  \
+                    (nearest)     = (cursor);                                  \
+                }                                                              \
+            }                                                                  \
+        }                                                                      \
+    }
 
 // The ropes' and tightropes' pictures, and the headings the +Control Pad steps
 // off them toward. The rope's tiles, tagged LZ (rope_vine_pictures.list.tsv).

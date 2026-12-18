@@ -110,15 +110,16 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint32               streaks = STREAK_MAX;
     Sint32               lift    = toFIXED(20);
 
-    state                        = btEffectGetState(&heap);
-    canvas                       = heap->battleCanvas;
-    camera                       = heap->cameraState;
+    state                        = RamHeapSlots->battleEffect;
+    canvas                       = RamHeapSlots->battleCanvas;
+    camera                       = RamHeapSlots->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
 
     // The upper half draws mirrored top to bottom; the far side mirrors left to
     // right as well.
     if (args->side == EFFECT_SIDE_ENEMIES)
     {
+        heap = RamHeapSlots;
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                             BLITTER_MAX);
@@ -129,6 +130,7 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else
     {
+        heap = RamHeapSlots;
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
                             BLITTER_MAX);

@@ -207,10 +207,13 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     FIXED                    depth;
     Sint32                   zoom;
     Sint32                   addR, addG, addB;
-    Sint32 ringX, ringY, lowerScale, upperScale, ring, rings, blastX;
-    Sint32 i;
-    Uint8 *cells;
-    Uint8 *palette;
+    Sint32                   ringX, ringY, lowerScale, ring, rings, blastX;
+    Sint32                   upperScale = 8;
+    Sint32                   rightScale = 8;
+    Sint32                   leftScale  = 8;
+    Sint32                   i;
+    Uint8                   *cells;
+    Uint8                   *palette;
 
     canvas = RamHeapSlots->battleCanvas;
     state  = RamHeapSlots->battleEffect;
@@ -659,15 +662,14 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
     // The wave's rings spread from (ringX, ringY), `rings` more each tick,
-    // their width and upper half scaled by upperScale eighths and their lower
-    // half by lowerScale; blastX is where the blast and its debris sweep
-    // across.
+    // their upper, right and left halves scaled in eighths by upperScale,
+    // rightScale and leftScale, and their lower half by lowerScale; blastX is
+    // where the blast and its debris sweep across.
     ringX      = JUDGMENT_FLARE_X;
     ringY      = JUDGMENT_AERIAL_RINGS_Y;
     lowerScale = 6;
     ring       = 0;
     blastX     = 0;
-    upperScale = 8;
     rings      = 2;
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -1076,19 +1078,11 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
 
                     while (radius >= slope)
                     {
-                        Sint32 half, halfSlope, top, bottom, left, right, dx;
+                        Sint32 half, halfSlope, top, bottom, left, right;
 
-                        half = radius / 2;
-                        dx   = (half * upperScale) / 8;
-                        // FAKEMATCH(dead): a store top's own line overwrites.
-                        if (dx > 1000)
-                            top = 0;
-                        right = ringX + dx;
-                        // FAKEMATCH(dead): a branch whose store the next line
-                        // overwrites.
-                        if (dx > ringX)
-                            left = 0;
-                        left   = ringX - dx;
+                        half   = radius / 2;
+                        right  = ringX + (half * rightScale) / 8;
+                        left   = ringX - (half * leftScale) / 8;
                         bottom = ringY + (slope * lowerScale) / 8;
                         top    = ringY - (slope * upperScale) / 8;
                         if (top < 0)
@@ -1109,19 +1103,10 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         JUDGMENT_PLOT_RING_POINTS(left, right, top, bottom);
 
                         halfSlope = slope / 2;
-                        dx        = (halfSlope * upperScale) / 8;
-                        // FAKEMATCH(dead): as above, the pick before ringX's
-                        // reload in the second half.
-                        if (dx > 1000)
-                            top = 0;
-                        right = ringX + dx;
-                        // FAKEMATCH(dead): a branch whose store the next line
-                        // overwrites.
-                        if (dx > ringX)
-                            left = 0;
-                        left   = ringX - dx;
-                        bottom = ringY + (radius * lowerScale) / 8;
-                        top    = ringY - (radius * upperScale) / 8;
+                        right     = ringX + (halfSlope * rightScale) / 8;
+                        left      = ringX - (halfSlope * leftScale) / 8;
+                        bottom    = ringY + (radius * lowerScale) / 8;
+                        top       = ringY - (radius * upperScale) / 8;
                         if (left < 0)
                             left = 0;
                         if (right > JUDGMENT_WAVE_SIZE - 1)

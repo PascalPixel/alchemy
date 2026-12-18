@@ -30,13 +30,12 @@ static __inline__ void slDMAWait(DMA_REGISTERS volatile *channel)
 // SceneLocalState: slBupLoadExtraSummary reads part BUP_PART_EXTRA's there.
 #define BUP_BROKEN_SEAL_SECOND_PLAY_TIME_OFFSET (BUP_HEADER_BYTES + 256)
 
-// Copies the buffered sector header and returns the copy once DMA finishes.
-static inline BUP_SECTOR_HEADER *
-slBupCopySectorHeader(BUP_SECTOR_HEADER *dest, const BUP_WORKSPACE *state)
+// Copies the buffered sector header and waits for DMA to finish.
+static inline void slBupCopySectorHeader(BUP_SECTOR_HEADER   *dest,
+                                         const BUP_WORKSPACE *state)
 {
     BUP_START_DMA(state->slot, dest, DMA_COPY_WORDS(BUP_HEADER_BYTES / 4));
     WAIT_DMA();
-    return dest;
 }
 
 // Allocates the save workspace (heap slot HEAP_SLOT_BUP), installs the
@@ -77,7 +76,9 @@ Bool slBupInitState(void)
         state->partId[index]   = BUP_PART_NONE;
         state->count[index]    = 0;
         status                 = slBupReadSector(index);
-        slot                   = slBupCopySectorHeader(&header, state);
+        slBupCopySectorHeader(&header, state);
+        // Held across the signature check and the header reads below.
+        slot = &header;
 
         if (slBupCompareBytes(
                 slot->signature, (Uint8 *)"CAMELOT", sizeof(slot->signature))

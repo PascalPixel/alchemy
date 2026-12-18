@@ -251,19 +251,17 @@ void mnWindowPutGlyph(
 void mnWindowPutGlyph(
     WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode)
 {
-    Uint8      *state = WindowStateWork[0];
-    // FAKEMATCH(dead): two XORs with tile that cancel.
-    Uint8      *base  = (Uint8 *)((unsigned long)state ^ tile);
+    WIN_STATE  *state = WINDOW_STATE;
+    // The row count for the bounds check, then the page arrow's row.
+    Uint16      row   = window->height;
+    Uint16     *cell  = state->tilemap;
     WINDOW_SPR *out;
     Sint32      index;
     Uint16     *slot;
     QUEUED_SPR *sprite;
     Uint32      pos;
-    Uint16      row;
 
-    base = (Uint8 *)((unsigned long)base ^ tile);
-
-    if (y > (window->height - 2))
+    if (y > (row - 2))
         return;
     if (x > (window->width - 2))
         return;
@@ -273,10 +271,10 @@ void mnWindowPutGlyph(
         out           = mnWindowSpriteAcquireFree();
         if (out == NULL)
             return;
-        index       = (out - ((WIN_STATE *)base)->sprites) * 4;
+        index       = (out - state->sprites) * 4;
         out->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
         sprite      = &out->sprite;
-        slot        = &((WIN_STATE *)base)->glyphResource;
+        slot        = &state->glyphResource;
         if (*slot == NO_GLYPH_RESOURCE)
             *slot = slVRAMCacheFindFreeEntry();
         sprite->oam.x = (window->x << 3) + ((column + window->width) << 3) + 4;
@@ -310,7 +308,7 @@ void mnWindowPutGlyph(
             Uint32 line;
 
             line = (window->y + y) * BG_SCREEN_WIDTH;
-            switch (*(((WIN_STATE *)base)->tilemap + (line + (window->x + x))))
+            switch (cell[line + (window->x + x)])
             {
                 case WINDOW_TILE_BORDER_TOP:
                     tile -= TEXT_MARK_VOICED - VOICED_MARK_OVER_BORDER_TILE;
@@ -327,7 +325,10 @@ void mnWindowPutGlyph(
         }
         pos = (window->y + y) * BG_SCREEN_WIDTH + (window->x + x);
         if (pos < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
-            ((WIN_STATE *)state)->tilemap[pos] = WINDOW_TILE(tile);
+        {
+            cell  += pos;
+            *cell  = WINDOW_TILE(tile);
+        }
     }
 }
 

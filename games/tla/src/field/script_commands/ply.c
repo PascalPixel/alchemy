@@ -151,7 +151,13 @@ void fdPsynergyPly(void)
     // The one in the centre.
     target = fdActorSpawn(SPRITE_WINGED_FIGURE, 0, 0, 0);
     // FAKEMATCH(temporary): actor, a copy of target, the figure read by both
-    // * names.
+    // * names; as target alone.
+    // * Likely real: identical in both TBS and TLA: adds r6, r0, #0; adds r5,
+    // * r6, #0 right after fdActorSpawn, pushing r9, testing r6 before the
+    // * flash loop, passing r5 to fdActorSetSpriteColorModeStub inside and
+    // * after it, and mixing cmp r5, #0 with str r3, [r6, #108] before testing
+    // * r6 again. No GCC 2.96 pass invents a second callee-saved pointer copy
+    // * across seven calls and four branches; one pointer drops r9 (-6..-8).
     actor  = target;
     if (target != 0)
     {
@@ -173,6 +179,9 @@ void fdPsynergyPly(void)
         {
             // FAKEMATCH(dead): target set again to actor at each step; as the
             // * loop without it.
+            // * Without it copy propagation folds actor into target's register.
+            // * Moving actor = target inside if (target != 0) stops 07.gcse
+            // * cprop (d=2, op=2, +0), moving adds r5, r6, #0 past beq.
             target = actor;
             if (i & 3)
                 fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_BLUE_TINT);

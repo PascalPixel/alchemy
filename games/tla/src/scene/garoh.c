@@ -298,6 +298,8 @@ void scGarohWavePathLayer(void)
         // FAKEMATCH(dead): an always-false branch on tick and cancelling
         // updates of line, keeping the loop's first test of i and line's
         // register allocation.
+        // * Overlay (-Os): dropping 298 alone is d=75 (+0, drops fp push);
+        // * plain for loops (ptr/line[i]/global[i]) are +4/+2/-2 insns.
         if (tick & 256)
             i = 1;
         line  += i;
@@ -313,6 +315,7 @@ void scGarohWavePathLayer(void)
 
         // FAKEMATCH(dead): cancelling updates of line that weight it for a low
         // register.
+        // * Dropping even one of the three blocks swaps low registers (d=4).
         if (line)
         {
             line++;
@@ -336,6 +339,7 @@ void scGarohWavePathLayer(void)
             i++;
             // FAKEMATCH(dead): a store to z, which nothing reads again, and
             // cancelling updates of line and i.
+            // * Overlay (-Os): dropping 338 alone is +4 insns (d=89).
             if (i == 300 || x == 300)
                 z = 0;
             line    += i & 1;

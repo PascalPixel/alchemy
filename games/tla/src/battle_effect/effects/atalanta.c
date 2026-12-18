@@ -154,8 +154,8 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
 
     // Atalanta's eleven sprites, with her palette and tiles.
     RamHeapSlots->battleState->keepBackdropPalette = 1;
-    picture = slResourceGetTableEntry(RESOURCE_LEAF_WARRIOR_TILES);
-    slWordsCopy(OBJ_PLTT, picture, OBJ_PLTT_SIZE);
+    LOAD_OBJ_PALETTE(
+        picture, RESOURCE_LEAF_WARRIOR_TILES, OBJ_PLTT_SIZE, slWordsCopy);
     picture += OBJ_PLTT_SIZE;
     slDecompressTaggedLZ(picture, tiles);
     for (i = 0; i != ATALANTA_PIECES; i++)

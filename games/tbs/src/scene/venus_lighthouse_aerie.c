@@ -60,6 +60,7 @@
 #include "field/field_psynergy_state.h"
 #include "field/map_grid.h"
 #include "graphics/graphics.h"
+#include "scene/psynergy_rings.h"
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
 #include "scene/field_effect_spawn.h"
@@ -152,7 +153,6 @@ static void scVenusLighthouseAerieFloatPlatforms(void);
 static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void);
 static void scVenusLighthouseAerieShowPartyMember(Sint32 actorId, Sint32 shown);
 static void scVenusLighthouseAerieFlashActorPalette(ACTOR *actor);
-static void scSpawnPsynergyRings(ACTOR *parent);
 static void scVenusLighthouseAerieUpdateShebaPalette(void);
 static void scVenusLighthouseAerieCombineSaturosAndMenardi(void);
 static void scVenusLighthouseAerieFlashScreen(void);
@@ -1396,37 +1396,14 @@ enum
     PSYNERGY_RINGS_INTERVAL = 15
 };
 
-// Flashes the actor white two ticks in four, with Psynergy rings every
-// PSYNERGY_RINGS_INTERVAL ticks.
-static void scVenusLighthouseAerieFlashActorPalette(ACTOR *actor)
-{
-    if (TickCount & 2)
-    {
-        fdActorSetColorMode(actor, SPRITE_COLOR_WHITE);
-    }
-    else
-    {
-        fdActorSetColorMode(actor, SPRITE_COLOR_NORMAL);
-    }
-    if (slMathRemainderUnsigned(TickCount, PSYNERGY_RINGS_INTERVAL) == 0)
-    {
-        scSpawnPsynergyRings(actor);
-    }
-}
+static void scSpawnPsynergyRings(ACTOR *parent);
 
-// Cycles the actor through palettes 0 to 5, with Psynergy rings every
-// PSYNERGY_RINGS_INTERVAL ticks.
-static void scVenusLighthouseAerieCycleActorPalette(ACTOR *actor)
-{
-    if (TickCount & 1)
-    {
-        fdActorSetColorMode(actor, slMathRemainderUnsigned(TickCount >> 1, 6));
-    }
-    if (slMathRemainderUnsigned(TickCount, PSYNERGY_RINGS_INTERVAL) == 0)
-    {
-        scSpawnPsynergyRings(actor);
-    }
-}
+DEFINE_PSYNERGY_RING_UPDATE(scVenusLighthouseAerieFlashActorPalette,
+                            RINGS_FLASH,
+                            PSYNERGY_RINGS_INTERVAL)
+DEFINE_PSYNERGY_RING_UPDATE(scVenusLighthouseAerieCycleActorPalette,
+                            RINGS_CYCLE,
+                            PSYNERGY_RINGS_INTERVAL)
 
 // The sound the rings of light play here (psynergy_rings.c).
 #define PSYNERGY_RINGS_SOUND SE_PSYNERGY_SPARKLE

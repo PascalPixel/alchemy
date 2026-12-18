@@ -60,7 +60,11 @@ loop:
                                     window->prevHeight);
             mnWindowDrawZoomBorder(window, 1);
             window->zoomStage++;
-            mnWindowSetDirtyBands(windowState, WINDOW_UPLOAD_ALL_BANDS);
+            {
+                Uint8 dirty        = WINDOW_UPLOAD_ALL_BANDS;
+
+                windowState->dirty = dirty;
+            }
         }
         else
         {

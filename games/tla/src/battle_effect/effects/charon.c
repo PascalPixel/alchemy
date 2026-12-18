@@ -495,7 +495,12 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     Sint32 turn;
 
                     *placement = hidden;
-                    turn       = btReadNextParticleVariant(&indices);
+#if FIX_TYPE_PUNNING
+                    memcpy(&turn, indices, sizeof(turn));
+#else
+                    turn = *(Sint32 *)indices;
+#endif
+                    btAdvanceParticleVariant(&indices);
                     *attributes =
                         tiles[turn
                               / (CHARON_SHARD_TURN / CHARON_SHARD_PICTURES)]
@@ -1624,6 +1629,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 btRenderDrawModelList(model);
                 // FAKEMATCH(dead): twice raised to tick though nothing reads
                 // * it again.
+                // * Plain drop (or using twice in ringShade/shade) is d=564
+                // * (+2): 12.life drops twice = tick, while if (tick > twice)
+                // * survives to 19.flow2 and rotates reload1 last_spill_reg by
+                // * 2 (r2 -> r4) through the end of the function.
                 if (tick > twice)
                 {
                     twice = tick;
@@ -2097,8 +2106,13 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                                         i,
                                         32);
                 }
-                // FAKEMATCH(dead): caught set to 2 though nothing reads it
-                // * again.
+                // FAKEMATCH(dead): nothing reads caught again. 12.life drops
+                // the store, but the test survives register allocation.
+                // Removing it drops actor from 33 weighted uses across 97
+                // instructions to 30 across 96. Below 32 uses, the allocator's
+                // floor_log2 factor falls from 5 to 4, putting actor behind
+                // i and swapping r9 and sl. Giving the other loops separate
+                // counters also shortens i's live range, leaving i ahead.
                 if (actor == 0)
                 {
                     caught = 2;

@@ -93,6 +93,21 @@ static inline void btDMAStop(volatile Uint16 *channel)
 #define EFFECT_VIEW_FROM_CAMERA(camera)                                        \
     (slInitMatrix(), slLookAtLoad((camera)->eye, (camera)->focus))
 
+// Set the view from the battle camera and fill point with the actor's world
+// position for projection. The caller supplies the three coordinates' storage.
+static inline FIXED *btEffectActorViewPoint(BATTLE_CAMERA *camera,
+                                            const ACTOR   *actor,
+                                            FIXED          point[3])
+{
+    FIXED *vector = camera->eye;
+
+    slInitMatrix();
+    slLookAtLoad(vector, camera->focus);
+    vector = point;
+    SET_VECTOR(vector, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    return vector;
+}
+
 // Project a point into canvas pixels. The wide canvas covers two screen
 // pixels per column (shift 1). The narrow canvas uses screen pixels (shift 0)
 // and a horizontal offset for the side of the battle it covers.

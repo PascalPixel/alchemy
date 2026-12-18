@@ -109,6 +109,14 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
     slSynch(1);
 }
 
+// Once the target has been projected, its three coordinates give way to the
+// screen position and depth of each corner of the triangle in turn.
+typedef union BIND_POINT
+{
+    FIXED        target[3];
+    SCREEN_POINT corner;
+} BIND_POINT;
+
 // A triangle of light spins and shrinks onto the first target, changing colour
 // and leaving a fading trail, then a rune stands on the target. The triangle's
 // corners are projected onto the canvas and each edge is stamped with flares.
@@ -117,8 +125,7 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
 void btEffectRunBind(BATTLE_EFFECT_PARM *args)
 {
     SCREEN_POINT         anchor;
-    // The target's position, then each corner projected around it.
-    SCREEN_POINT         corner;
+    BIND_POINT           position;
     SCREEN_POINT         screen;
     VECTOR3              scale;
     Sint32               originX;
@@ -224,12 +231,9 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
             actor       = btObjectGetStub(state->args->targets[member])->actor;
             if (memberFrame >= 0 && memberFrame < 96)
             {
-                EFFECT_VIEW_FROM_CAMERA(camera);
-                SET_VECTOR(fdScreenPointCoordinates(&corner),
-                           actor->x.fixed,
-                           actor->y.fixed,
-                           actor->z.fixed);
-                btProjectionPoint(&corner, &screen);
+                btProjectionPoint(
+                    btEffectActorViewPoint(camera, actor, position.target),
+                    &screen);
                 screen.x  = anchor.x + shift;
                 screen.y -= 24;
                 // The triangle.
@@ -250,9 +254,9 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
                             slRotY((BIND_RUNE_TICK - memberFrame) << 9);
                         }
                         slRotZ(j * (DEGtoANG(120)));
-                        btProjectionPoint(BindVertex, &corner);
-                        point->velocityX = corner.x + screen.x;
-                        point->velocityY = corner.y + screen.y + 16;
+                        btProjectionPoint(BindVertex, &position.corner);
+                        point->velocityX = position.corner.x + screen.x;
+                        point->velocityY = position.corner.y + screen.y + 16;
                     }
                     for (j = 0; j != 3; j++)
                     {
@@ -316,8 +320,7 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
 void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
 {
     SCREEN_POINT         anchor;
-    // The target's position, then each corner projected around it.
-    SCREEN_POINT         corner;
+    BIND_POINT           position;
     SCREEN_POINT         screen;
     VECTOR3              scale;
     BATTLE_EFFECT_STATE *state;
@@ -387,12 +390,9 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
             actor       = btObjectGetStub(state->args->targets[member])->actor;
             if (memberFrame >= 0 && memberFrame < 96)
             {
-                EFFECT_VIEW_FROM_CAMERA(camera);
-                SET_VECTOR(fdScreenPointCoordinates(&corner),
-                           actor->x.fixed,
-                           actor->y.fixed,
-                           actor->z.fixed);
-                btProjectionPoint(&corner, &screen);
+                btProjectionPoint(
+                    btEffectActorViewPoint(camera, actor, position.target),
+                    &screen);
                 screen.x  = anchor.x + shift;
                 screen.y -= 24;
                 if (memberFrame <= 67)
@@ -412,9 +412,10 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
                             slRotY((BIND_RUNE_TICK - memberFrame) << 9);
                         }
                         slRotZ(j * (DEGtoANG(120)));
-                        btProjectionPoint(BindTriangleStrikeVertex, &corner);
-                        point->velocityX = corner.x + screen.x;
-                        point->velocityY = corner.y + screen.y + 16;
+                        btProjectionPoint(BindTriangleStrikeVertex,
+                                          &position.corner);
+                        point->velocityX = position.corner.x + screen.x;
+                        point->velocityY = position.corner.y + screen.y + 16;
                     }
                     for (j = 0; j != 3; j++)
                     {

@@ -82,6 +82,7 @@
 #include "field/map_grid.h"
 #include "graphics/graphics.h"
 #include "scene/vault_item_icon.h"
+#include "scene/walk_into_leader.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
 
@@ -1150,22 +1151,6 @@ static void scLogRoomsAReadInnGirlsMind(void)
     fdScriptEnd();
 }
 
-// Walk a party member back into the leader, then hide the separate figure.
-static inline void scLogRoomsAReturnToLeader(Sint32 member)
-{
-    ACTOR *leader;
-
-    fdActorSetAnimation(member, ANIM_WALK);
-    leader = fdActorGet(ACTOR_PARTY_LEADER);
-    if (leader != NULL)
-    {
-        fdActorSetDestination(
-            member, leader->x.part[0].integer, leader->z.part[0].integer);
-    }
-    fdActorWaitForMoveById(member);
-    fdActorSetPos(member, 0, 0);
-}
-
 // Talking to Ivan at the mayor's house in Vault: the first time, he reads
 // Isaac's mind, admits his strange powers, learns they are called Psynergy, and
 // asks for help getting Master Hammet's rod back. Later he only asks again. A
@@ -1251,14 +1236,14 @@ static void scLogRoomsAMeetIvan(void)
     {
         scLogRoomsAIvanJoinsRodSearch();
         gmFlagSet(FLAG_VAULT_IVAN_JOINED_ROD_SEARCH);
-        scLogRoomsAReturnToLeader(ACTOR_IVAN);
+        scWalkIntoLeader(ACTOR_IVAN);
     }
     else
     {
         fdScriptShowMessage(ACTOR_IVAN, 0);
     }
     // Garet walks back into the leader and the earlier music returns.
-    scLogRoomsAReturnToLeader(ACTOR_GARET);
+    scWalkIntoLeader(ACTOR_GARET);
     gmPlayMusic();
     fdScriptEnd();
 }
@@ -3437,7 +3422,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     // "Well, I guess we'd better get moving, too."
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 20);
-    scLogRoomsAReturnToLeader(ACTOR_GARET);
+    scWalkIntoLeader(ACTOR_GARET);
     fdScriptWait(30);
     fdActorSetPos(ACTOR_TIED_UP_VILLAGER, 0, 0);
     fdActorSetPos(ACTOR_LOFT_MAYOR, 0, 0);
@@ -3553,8 +3538,11 @@ scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *stop,
             && angleDifference < nearestDifference)
         {
             nearestDifference = angleDifference;
-            // FAKEMATCH(dead): updates of chosenFacing that cancel out, under a
-            // * test of it against the difference.
+            // FAKEMATCH(dead): the updates of chosenFacing cancel out.
+            // The block keeps the second load of connection->stopIndex.
+            // Advancing connection on both paths keeps both loads but
+            // reverses the increments. Advancing connectionIndex on both
+            // paths instead swaps r1 and r5.
             if (chosenFacing != angleDifference)
             {
                 chosenFacing++;
@@ -3661,6 +3649,7 @@ static void scLogRoomsAUpdateCorneringChase(void)
     LOG_ROOMS_A_STOP *nextStop;
     Sint32            dx;
     Sint32            dz;
+    Sint32            dxSquared;
     Sint32            blocked;
     Uint16            angle;
     Sint16            facing;
@@ -3682,24 +3671,25 @@ static void scLogRoomsAUpdateCorneringChase(void)
         angle  = slAtan(dz, dx);
         dx     = FIXEDtoINT(dx);
         dz     = FIXEDtoINT(dz);
-        if (state->blockedSteps > 0 && dx * dx + dz * dz <= 20 * 20
-            && (facingDifference = facing - angle) > -FACING_STEP
-            && facingDifference < FACING_STEP)
+        if (state->blockedSteps > 0)
         {
             // Pushed toward from close by, he takes the leader's way.
-            // FAKEMATCH(dead): a dead store.
-            facingDifference = 0;
+            dxSquared = dx * dx;
+            if (dxSquared + dz * dz <= 20 * 20
+                && (facingDifference = facing - angle) > -FACING_STEP
+                && facingDifference < FACING_STEP)
+                goto ivanHeading;
+        }
 #if VAULT_CHASE_IVAN_TAKES_LEADER_HEADING_UP_CLOSE
-        }
-        else if (dx * dx + dz * dz > 8 * 8)
-        {
-#else
-        }
         else
         {
+            dxSquared = dx * dx;
+        }
+        if (dxSquared + dz * dz > 8 * 8)
 #endif
             facing = actor->facing;
-        }
+
+    ivanHeading:
         nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
         if (scLogRoomsACheckStopBlocked(nextStop) == 0)
         {

@@ -310,8 +310,7 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
     Uint8               *motes;
     Sint32               i;
 
-    state  = btEffectGetState(&heap);
-    canvas = heap->battleCanvas;
+    canvas = btEffectGetCanvas(&heap, &state);
     motes  = heap->battleSheet;
 
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));

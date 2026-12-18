@@ -265,21 +265,6 @@ Sint32 fdPartyCheckItemLimit(Sint32 item)
     return 0;
 }
 
-// Count the stack to drop and return the quantity to check against the
-// gift's stack limit. English skips that check by treating the count as zero.
-static inline Sint32 fdItemGiftCheckStacks(const Sint32 *member,
-                                           Sint32        slot,
-                                           Sint32        item,
-                                           Sint32       *discardQuantity)
-{
-    *discardQuantity = gmInventoryGetQuantityStub(*member, slot);
-#if !GIFT_DROP_SKIPS_FULL_STACK_CHECK
-    return gmInventoryCountItemStub(*member, item);
-#else
-    return 0;
-#endif
-}
-
 // Gives item to the first party member with room for it and says so; when every
 // bag is full the player picks something to drop. Returns who got it, or -1.
 Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
@@ -339,10 +324,20 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
             // new one.
             // DEAD: the ROM looks up the unit without using the result.
             gmUnitGetStub(member);
+            // FAKEMATCH(dead): slot incremented and decremented before the
+            // call; as gmInventoryGetQuantityStub(member, slot).
+            // Only en needs it: the five others match the plain call.
+            // * On ja/de/es/fr/it, gmInventoryCountItemStub's mov r1 adds an
+            // * anti-dep on r1 so 23.sched2 loads r1 first; en skips it (tied).
+            // * en ROM loads r0 first at gmInventoryDiscardStub; local s = slot
+            // * exact-matches en (temporary); discardSlot in loop is d=40.
+            slot++;
+            slot--;
+            discardQuantity = gmInventoryGetQuantityStub(member, slot);
+#if !GIFT_DROP_SKIPS_FULL_STACK_CHECK
             // A party member who already carries INVENTORY_STACK_MAX of the new
             // item cannot take it: say so and ask again.
-            if (fdItemGiftCheckStacks(&member, slot, item, &discardQuantity)
-                >= INVENTORY_STACK_MAX)
+            if (gmInventoryCountItemStub(member, item) >= INVENTORY_STACK_MAX)
             {
                 mnMessageArgumentPushStub(member, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
@@ -350,6 +345,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
                                        FIELD_MESSAGE_ZOOM);
                 goto retry;
             }
+#endif
             for (discardIndex = 0; discardIndex < discardQuantity;
                  discardIndex++)
                 gmInventoryDiscardStub(member, slot);

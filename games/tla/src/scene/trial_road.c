@@ -1581,11 +1581,15 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
         fdScriptWait(30);
         fdActorSelectAnimation(actor, 8);
         fdActorWaitForMove(actor);
-        // FAKEMATCH(dead): the flags stored through their taken address; as
-        // * actor->priorityFlags.
-        // FAKEMATCH(temporary): mode reused to hold ACTOR_PRIORITY_UNDERFOOT
-        // * for the store; as the constant stored.
-        *&actor->priorityFlags = mode = ACTOR_PRIORITY_UNDERFOOT;
+        // FAKEMATCH(dead): the flags stored through their taken address with a
+        // dead store to mode in the same expression; as actor->priorityFlags =
+        // ACTOR_PRIORITY_UNDERFOOT.
+        // * Plain drop swaps r2/r3 on &actor->priorityFlags and 2 (d=4, op=0);
+        // * mode = 1/3/8 before anim calls folds in 03.cse (d=8, op=0);
+        // * mode = 2 or block-local constant fixes r2/r3 but moves movs r2
+        // * (d=2); else-top constant matches order but uses r5 (d=4, op=0).
+        *&actor->priorityFlags =
+            (mode = ACTOR_PRIORITY_UNDERFOOT, ACTOR_PRIORITY_UNDERFOOT);
         slSoundPlay(SE_STOP_EXIT_SE);
         slSoundPlay(SE_LOG_FALL);
         slGameFlagSet(id + FLAG_LOG_IN_WATER_BASE);

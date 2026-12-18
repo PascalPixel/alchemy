@@ -59,6 +59,17 @@ UNUSED Sint32 mnItemUseReturnTrue(void)
     return 1;
 }
 
+// One byte holds the current ability code. The range selects the targets,
+// then the formula and effect select the action and its sound.
+typedef union MENU_ABILITY_CODE
+{
+    Uint8 range;
+    Uint8 formula;
+    Uint8 effect;
+} __attribute__((packed)) MENU_ABILITY_CODE;
+
+STATIC_ASSERT(sizeof(MENU_ABILITY_CODE) == 1);
+
 // Applies the healing, curing, revival or lasting stat rise of ability
 // abilityId, used by party member casterId, to targetId, or to every party
 // member when its range is ABILITY_RANGE_ALL. An item heals by the ability's
@@ -77,6 +88,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
     Sint32              partyResultShown;
     Sint32              changed;
     Uint8               targetIndex;
+    MENU_ABILITY_CODE   code;
     Sint16              elementPower;
     Sint32              randomAdjust;
     Sint32              amount;
@@ -93,16 +105,13 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
     else
         target = gmUnitGetStub(ISAAC);
 
-    // FAKEMATCH(dead): a test that is never true (partyResultShown is still 0).
-    if (ability->range == ABILITY_RANGE_ALL && partyResultShown != 0)
-        msgOffset = ITEM_USE_RESULT_PARTY_HP_RECOVERED;
-
     // An ability for the whole party visits each member in turn; once one of
     // them recovers, the message is the party's ("Everyone recovered HP!", or
     // PP) whatever the others' results.
+    code.range = ability->range;
     for (targetIndex = 0; targetIndex < menu->partyCount; targetIndex++)
     {
-        if (ability->range == ABILITY_RANGE_ALL)
+        if (code.range == ABILITY_RANGE_ALL)
         {
             targetId = menu->memberIds[targetIndex];
             target   = gmUnitGetStub(targetId);
@@ -110,8 +119,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
 
         // First what the ability's formula does: heal HP or PP, or a stat
         // item's rise.
-        amount = ability->power;
-        switch (ability->flags & ABILITY_FORMULA_MASK)
+        amount       = ability->power;
+        code.formula = ability->flags & ABILITY_FORMULA_MASK;
+        switch (code.formula)
         {
             case ABILITY_FORMULA_HEAL_HP:
                 if (fixedPower == 0)
@@ -154,8 +164,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                             msgOffset = ITEM_USE_RESULT_HP_RECOVERED;
                         }
                         gmUnitRecalculateGaugesStub(targetId);
-                        changed = 1;
-                        if (ability->range == ABILITY_RANGE_ALL)
+                        changed    = 1;
+                        code.range = ability->range;
+                        if (code.range == ABILITY_RANGE_ALL)
                         {
                             partyResultShown = 1;
                             msgOffset = ITEM_USE_RESULT_PARTY_HP_RECOVERED;
@@ -236,8 +247,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                         msgOffset = ITEM_USE_RESULT_PP_RECOVERED;
                     }
                     gmUnitRecalculateGaugesStub(targetId);
-                    changed = 1;
-                    if (ability->range == ABILITY_RANGE_ALL)
+                    changed    = 1;
+                    code.range = ability->range;
+                    if (code.range == ABILITY_RANGE_ALL)
                     {
                         partyResultShown = 1;
                         msgOffset        = ITEM_USE_RESULT_PARTY_PP_RECOVERED;
@@ -256,7 +268,8 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
         }
 
         // Then its effect: a restore, a revival or a cure of poison.
-        switch (ability->effect)
+        code.effect = ability->effect;
+        switch (code.effect)
         {
             case ABILITY_EFFECT_RESTORE_HP:
                 if (target->hp <= 0 || target->hp == target->hpMax)
@@ -368,7 +381,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                 break;
         }
 
-        if (ability->range != ABILITY_RANGE_ALL)
+        if ((code.range = ability->range) != ABILITY_RANGE_ALL)
             break;
     }
 
@@ -395,13 +408,12 @@ void mnItemPlayUseSound(Uint32 item)
 // animation is drawn and nothing waits.
 void mnAbilityPlayUseSound(Sint32 abilityId)
 {
-    Sint32              formula;
-    Uint32              effect;
+    MENU_ABILITY_CODE   code;
     ABILITY_DEFINITION *ability;
 
-    ability = gmAbilityGetDefinitionStub(abilityId);
-    formula = ABILITY_FORMULA_MASK & ability->flags;
-    switch (formula)
+    ability      = gmAbilityGetDefinitionStub(abilityId);
+    code.formula = ABILITY_FORMULA_MASK & ability->flags;
+    switch (code.formula)
     {
         case ABILITY_FORMULA_HEAL_HP:
             // With no break the recovery sound is started twice, both times on
@@ -412,8 +424,8 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
             // Fall through.
         case ABILITY_FORMULA_HEAL_PP: mnUseSoundPlay(SE_RECOVERY); return;
         default:
-            effect = ability->effect;
-            switch (effect)
+            code.effect = ability->effect;
+            switch (code.effect)
             {
                 case ABILITY_EFFECT_REVIVE:
                     mnUseSoundPlay(MUS_RECOVERING_AFTER_COMBAT);

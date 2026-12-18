@@ -87,20 +87,6 @@ typedef enum THORN_VINE_SHEET_PICTURE
         CYBELE_VINE_STEM + CYBELE_VINE_WIDTH * CYBELE_VINE_STEM_HEIGHT
 } THORN_VINE_SHEET_PICTURE;
 
-// The landing ring uses one blitter for each half, the second mirrored.
-static inline DRAW_RECTANGLE btCybeleLoadLandingBlitter(Bool flipX)
-{
-    if (flipX)
-    {
-        EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                            EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
-                            BLITTER_MAX);
-        return ALT_BLITTER;
-    }
-    EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
-    return RamHeapSlots->ramCode;
-}
-
 // Cybele drops in at the right and thorns fly from her mouth; flowering vines
 // grow out of the ground, lifting the targets while sparks flash around them;
 // then the canvas greys and dissolves pixel by pixel, the targets drop, each
@@ -564,8 +550,14 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                                         state->sheet + CYBELE_BLAST_PICTURES,
                                         1,
                                         1);
-            draw[0]    = btCybeleLoadLandingBlitter(FALSE);
-            draw[1]    = btCybeleLoadLandingBlitter(TRUE);
+            EFFECT_LOAD_BLITTER(
+                HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
+            draw[0] = RamHeapSlots->ramCode;
+            EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
+                                EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
+                                BLITTER_MAX);
+            draw[1]    = (DRAW_RECTANGLE)HEAP_SLOT_AT(RamHeapSlots,
+                                                   HEAP_SLOT_RAM_CODE_PAIRED);
             REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
                        | BLDCNT_TGT2_ALL;
             REG_BG2PA = Q_8_8(0.5);

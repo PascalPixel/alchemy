@@ -44,6 +44,17 @@ Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId)
 Sint32
 gmBattleCalculateRecoveryStub(Sint32 value, Sint32 selector, Sint32 multiplier);
 
+// One byte holds the current ability code. The range selects the targets,
+// then the formula and effect select the action and its sound.
+typedef union MENU_ABILITY_CODE
+{
+    Uint8 range;
+    Uint8 formula;
+    Uint8 effect;
+} __attribute__((packed)) MENU_ABILITY_CODE;
+
+STATIC_ASSERT(sizeof(MENU_ABILITY_CODE) == 1);
+
 // Applies the healing, curing, revival or lasting stat rise of ability
 // abilityId, used by party member userId, to targetId, or to the whole party
 // when its range is ABILITY_RANGE_ALL. HP healing is scaled by the user's power
@@ -62,6 +73,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
     Sint32              partyMsgChosen;
     Sint32              changed;
     Uint8               targetIndex;
+    MENU_ABILITY_CODE   code;
     Sint16              elementPower;
     Sint32              randomAdjust;
     Sint32              amount;
@@ -78,21 +90,18 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
     else
         target = gmUnitGet(targetId);
 
-    // FAKEMATCH(dead): the dead test loads ability->range ahead of the count
-    // * guard.
-    if (ability->range == ABILITY_RANGE_ALL && partyMsgChosen != 0)
-        result = ITEM_USE_RESULT_PARTY_HP_RECOVERED;
-
+    code.range = ability->range;
     for (targetIndex = 0; targetIndex < menu->partyCount; targetIndex++)
     {
-        if (ability->range == ABILITY_RANGE_ALL)
+        if (code.range == ABILITY_RANGE_ALL)
         {
             targetId = (Uint16)menu->memberIds[targetIndex];
             target   = gmUnitGet(targetId);
         }
 
-        amount = ability->power;
-        switch (ability->flags & ABILITY_FORMULA_MASK)
+        amount       = ability->power;
+        code.formula = ability->flags & ABILITY_FORMULA_MASK;
+        switch (code.formula)
         {
             case ABILITY_FORMULA_HEAL_HP:
                 if (plainPower == 0)
@@ -138,8 +147,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                             result = ITEM_USE_RESULT_HP_RECOVERED;
                         }
                         gmUnitRecalculateGaugesStub(targetId);
-                        changed = 1;
-                        if (ability->range == ABILITY_RANGE_ALL)
+                        changed    = 1;
+                        code.range = ability->range;
+                        if (code.range == ABILITY_RANGE_ALL)
                         {
                             partyMsgChosen = 1;
                             result         = ITEM_USE_RESULT_PARTY_HP_RECOVERED;
@@ -226,8 +236,9 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                         result = ITEM_USE_RESULT_PP_RECOVERED;
                     }
                     gmUnitRecalculateGaugesStub(targetId);
-                    changed = 1;
-                    if (ability->range == ABILITY_RANGE_ALL)
+                    changed    = 1;
+                    code.range = ability->range;
+                    if (code.range == ABILITY_RANGE_ALL)
                     {
                         partyMsgChosen = 1;
                         result         = ITEM_USE_RESULT_PARTY_PP_RECOVERED;
@@ -245,7 +256,8 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
             case ABILITY_FORMULA_PP_DAMAGE        : break;
         }
 
-        switch (ability->effect)
+        code.effect = ability->effect;
+        switch (code.effect)
         {
             case ABILITY_EFFECT_RESTORE_HP:
                 if (target->hp <= 0 || target->hp == target->hpMax)
@@ -355,7 +367,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
                 break;
         }
 
-        if (ability->range != ABILITY_RANGE_ALL)
+        if ((code.range = ability->range) != ABILITY_RANGE_ALL)
             break;
     }
 
@@ -385,13 +397,12 @@ void mnItemPlayUseSound(Sint32 item)
 // other effect MUS_LUCKY.
 void mnAbilityPlayUseSound(Sint32 abilityId)
 {
-    Sint32              formula;
-    Uint32              effect;
+    MENU_ABILITY_CODE   code;
     ABILITY_DEFINITION *ability;
 
-    ability = gmAbilityGetDefinitionStub(abilityId);
-    formula = ABILITY_FORMULA_MASK & ability->flags;
-    switch (formula)
+    ability      = gmAbilityGetDefinitionStub(abilityId);
+    code.formula = ABILITY_FORMULA_MASK & ability->flags;
+    switch (code.formula)
     {
         case ABILITY_FORMULA_HEAL_HP:
             // Started twice on the same music player, the second start restarts
@@ -400,8 +411,8 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
             // Fall through.
         case ABILITY_FORMULA_HEAL_PP: mnUseSoundPlay(SE_RECOVERY); return;
         default:
-            effect = ability->effect;
-            switch (effect)
+            code.effect = ability->effect;
+            switch (code.effect)
             {
                 case ABILITY_EFFECT_REVIVE:
                     mnUseSoundPlay(MUS_RECOVERING_AFTER_COMBAT);

@@ -1601,8 +1601,7 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
     }
 
     pressed = FALSE;

@@ -145,13 +145,6 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 #    define FIXED_INTEGER_PART(v) (((Sint16 *)&(v))[1])
 #endif
 
-// Get the current effect and the heap slots holding its canvas and blitters.
-static inline BATTLE_EFFECT_STATE *btEffectGetState(HEAP_SLOTS **heap)
-{
-    *heap = RamHeapSlots;
-    return RamHeapSlots->battleEffect;
-}
-
 // The canvas added to the battle under it: both blend weights whole.
 #define EFFECT_BLEND_ADD           BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX)
 // The canvas at `level` sixteenths over the whole battle under it.
@@ -187,33 +180,19 @@ static inline BATTLE_EFFECT_STATE *btEffectGetState(HEAP_SLOTS **heap)
 // UB: the word accesses alias the byte buffer. UBFIX copies the words.
 #define PARTICLE_VARIANTS(pool)    ((Uint8 *)(pool) + offsetof(PARTICLE, variant))
 
-static inline Sint32 btReadNextParticleVariant(Uint8 **cursor)
+static inline void btAdvanceParticleVariant(Uint8 **cursor)
 {
-#if FIX_TYPE_PUNNING
-    Sint32 value;
-
-    memcpy(&value, *cursor, sizeof(value));
-#else
-    Sint32 value = *(Sint32 *)*cursor;
-#endif
-
-    *cursor += sizeof(PARTICLE);
-    return value;
-}
-
-#if FIX_TYPE_PUNNING
-static inline void btWriteNextParticleVariant(Uint8 **cursor, Sint32 value)
-{
-    memcpy(*cursor, &value, sizeof(value));
     *cursor += sizeof(PARTICLE);
 }
 
-#    define WRITE_NEXT_PARTICLE_VARIANT(cursor, value)                         \
-        btWriteNextParticleVariant(&(cursor), (value))
+static inline void btWriteParticleVariant(Uint8 *cursor, Sint32 value)
+{
+#if FIX_TYPE_PUNNING
+    memcpy(cursor, &value, sizeof(value));
 #else
-#    define WRITE_NEXT_PARTICLE_VARIANT(cursor, value)                         \
-        (*(Sint32 *)(cursor) = (value), (cursor) += sizeof(PARTICLE))
+    *(Sint32 *)cursor = value;
 #endif
+}
 
 // The VRAM address of a sprite's tiles, from its VRAM cache entry.
 #define OBJ_TILES(sprite)                                                      \
@@ -324,6 +303,16 @@ static inline void btWriteNextParticleVariant(Uint8 **cursor, Sint32 value)
         void *palette = slResourceGetTableEntry(resource);                     \
         slWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);            \
     }
+
+// Load a summon sprite sheet's leading colours into the object palette.
+// The caller steps past them to decompress the tiles. Daedalus calls
+// slWordsCopy through the linked IWRAM code, the others at its fixed address.
+#define LOAD_OBJ_PALETTE(sheet, resource, bytes, copy)                         \
+    do                                                                         \
+    {                                                                          \
+        (sheet) = slResourceGetTableEntry(resource);                           \
+        copy((void *)OBJ_PLTT, (sheet), (bytes));                              \
+    } while (0)
 
 // The damping that keeps a particle's whole speed.
 #define PARTICLE_DAMPING_NONE DAMPING_SCALE
@@ -760,6 +749,16 @@ typedef enum TARGET_STRIKE_STYLE
 // Outside the battle view: BG0 and blending only.
 #define EFFECT_WINOUT (WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL)
 
+// Get the running effect's canvas and state. Keep the heap table for the
+// sheet and the drawing functions the effect loads into RAM.
+static inline void *btEffectGetCanvas(HEAP_SLOTS          **heap,
+                                      BATTLE_EFFECT_STATE **state)
+{
+    *heap  = RamHeapSlots;
+    *state = (*heap)->battleEffect;
+    return (*heap)->battleCanvas;
+}
+
 // Opens the canvas layer at its own width: BG2 shows it one pixel a pixel.
 #define EFFECT_START_NARROW_CANVAS(bgControl)                                  \
     (btEffectStartCanvasLayer(bgControl), REG_BG2PA = Q_8_8(1))
@@ -864,6 +863,33 @@ typedef enum TARGET_STRIKE_STYLE
 #define EFFECT_FREE_PARTICLES(i, particles, count)                             \
     for ((i) = 0; (i) != (count); (i)++)                                       \
     (particles)[i].variant = -1
+
+// Bias a signed local before an arithmetic right shift by bits so the
+// quotient rounds towards zero, including for negative velocities and delays.
+#define EFFECT_BIAS_FOR_SHIFT(value, bits)                                     \
+    do                                                                         \
+    {                                                                          \
+        if ((value) < 0)                                                       \
+            (value) += (1 << (bits)) - 1;                                      \
+    } while (0)
+
+// The visible part of the stretched canvas is DISPLAY_WIDTH / 2 pixels wide.
+// Measure x from its centre, using the sign bit to round the shift toward zero.
+static inline Sint32 btEffectCenteredViewX(Sint32 screenX)
+{
+    Sint32 bias = (screenX & 0x80000000u) >> 31;
+
+    return ((screenX + bias) >> 1) - DISPLAY_WIDTH / 4;
+}
+
+// A screen x in pixels from the centre of the double-width canvas. Bias
+// negative positions before the shift so odd positions round towards zero.
+static inline Sint32 btEffectCenteredCanvasX(Sint32 screenX)
+{
+    Sint32 bias = screenX < 0;
+
+    return ((screenX + bias) >> 1) - CANVAS_SIZE / 2;
+}
 
 // Shows the canvas stretched to twice its width, `top` sixteenths of its colour
 // added over what lies under it.
@@ -1126,13 +1152,6 @@ void btEffectBuildWindowEdgeTable(void);
 void btEffectTintBattler(
     Sint32 unitId, Sint32 palette, Sint32 pose, Sint32 timerSlot, Sint32 ticks);
 
-// Change only the battler's palette, using the first tint timer.
-static inline void
-btEffectTintPalette(Sint32 unitId, Sint32 palette, Sint32 ticks)
-{
-    btEffectTintBattler(unitId, palette, TINT_KEEP, 0, ticks);
-}
-
 void btEffectSetupBlendedDisplay(void);
 
 // effects/stat_change.c
@@ -1205,21 +1224,13 @@ void           btEffectPosProjectBattler(Sint32 id, SCREEN_POINT *pos);
 void           btEffectGetTargetsMidpoint(SCREEN_POINT *pos);
 void           btEffectPosProjectSprite(Sint32 id, SCREEN_POINT *pos);
 
-// Offset a projected point in screen pixels.
-static inline void
-btEffectOffsetPoint(SCREEN_POINT *point, Sint32 dx, Sint32 dy)
-{
-    point->x += dx;
-    point->y += dy;
-}
-
 // effects/meteor_blow.c
-void btMeshBuildGrid(void  *triangles,
-                     Sint32 columns,
-                     Sint32 rows,
-                     Sint32 cellWidth,
-                     Sint32 cellHeight);
-void btEffectArmMeteorBlowPaletteDMA(void);
+void           btMeshBuildGrid(void  *triangles,
+                               Sint32 columns,
+                               Sint32 rows,
+                               Sint32 cellWidth,
+                               Sint32 cellHeight);
+void           btEffectArmMeteorBlowPaletteDMA(void);
 
 // effects/casting_impact.c
 void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind);

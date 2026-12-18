@@ -16,6 +16,7 @@
 #include "scene/title.h"
 #include "sound/sound_driver_symbols.h"
 #include "game/system_call.h"
+#include "window/grid.h"
 #include "window/text_font.h"
 #include "text/msg_ids.h"
 
@@ -454,22 +455,6 @@ typedef struct SAVE_LINK_GREETING
                          // waits.
     Uint8  reserved[16]; // the rest of the 24 bytes; not read
 } SAVE_LINK_GREETING;
-
-// Rows are 16 pixels apart. The second group of five starts ten pixels
-// farther right than the regular 12-pixel spacing would put it.
-static inline void scFileScreenDrawPasswordGlyph(WINDOW      *pageWindow,
-                                                 const Uint8 *glyph,
-                                                 Sint32       pageGlyphIndex,
-                                                 Sint32       margin)
-{
-    Sint32 glyphColumn;
-    Sint32 row;
-
-    glyphColumn = pageGlyphIndex % PASSWORD_SYMBOLS_PER_ROW;
-    row         = pageGlyphIndex / PASSWORD_SYMBOLS_PER_ROW;
-    mnTextDrawString(
-        glyph, pageWindow, glyphColumn * 12 + margin, (row << 4) + 2);
-}
 
 // Runs the File Screen. Come from the credits, it offers to save the cleared
 // game and goes on to the world map; otherwise it shows the start menu and
@@ -1047,12 +1032,37 @@ menu_top:;
                         scFileScreenGetPasswordCharacter(
                             password[index] & PASSWORD_SYMBOL_MASK, glyph);
                         passwordColumn = index % PASSWORD_SYMBOLS_PER_ROW;
+                        // Rows are 16 pixels apart. The second group of five
+                        // starts ten pixels farther right than the regular
+                        // 12-pixel spacing would put it.
                         if (passwordColumn >= PASSWORD_SYMBOLS_PER_ROW / 2)
-                            scFileScreenDrawPasswordGlyph(
-                                pageWindow, glyph, pageGlyphIndex, 18);
+                        {
+                            Sint32 x;
+                            Sint32 y;
+
+                            WINDOW_GRID_OFFSET(
+                                x,
+                                y,
+                                pageGlyphIndex % PASSWORD_SYMBOLS_PER_ROW,
+                                pageGlyphIndex / PASSWORD_SYMBOLS_PER_ROW,
+                                12,
+                                16);
+                            mnTextDrawString(glyph, pageWindow, x + 18, y + 2);
+                        }
                         else
-                            scFileScreenDrawPasswordGlyph(
-                                pageWindow, glyph, pageGlyphIndex, 8);
+                        {
+                            Sint32 x;
+                            Sint32 y;
+
+                            WINDOW_GRID_OFFSET(
+                                x,
+                                y,
+                                pageGlyphIndex % PASSWORD_SYMBOLS_PER_ROW,
+                                pageGlyphIndex / PASSWORD_SYMBOLS_PER_ROW,
+                                12,
+                                16);
+                            mnTextDrawString(glyph, pageWindow, x + 8, y + 2);
+                        }
                     }
                     index = 0;
                 }
@@ -1356,7 +1366,7 @@ scFileScreenPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 
             for (m = 0; m != PASSWORD_STACK_ITEMS; m++)
             {
-                UNUSED Uint16 quantity;
+                Uint32 quantity;
 
                 j = 0;
                 for (n = 0; n != INVENTORY_SLOTS; n++)
@@ -1368,16 +1378,17 @@ scFileScreenPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
                          >> INVENTORY_QUANTITY_SHIFT;
                     }
                 }
-                // FAKEMATCH(dead): a halfword copy of the quantity nothing
-                // reads.
-                quantity = j;
+                // DEAD: the ROM shifts the count into the high halfword before
+                // testing the offset and back down on either path. All five
+                // bits survive both shifts.
+                quantity = (Uint32)j << 16;
                 if (bitOffset < 0)
                 {
-                    out[outputIndex] += (Uint16)j >> -bitOffset;
+                    out[outputIndex] += (Sint32)(quantity >> 16) >> -bitOffset;
                     outputIndex++;
                     bitOffset += 8;
                 }
-                out[outputIndex] += (Uint16)j << bitOffset;
+                out[outputIndex] += (quantity >> 16) << bitOffset;
                 bitOffset        -= 5;
                 if (bitOffset == -5)
                 {

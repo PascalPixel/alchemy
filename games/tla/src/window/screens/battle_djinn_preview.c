@@ -193,24 +193,30 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
 
         if (output)
         {
+            Sint16 field;
+
             output->motion = WINDOW_SPRITE_MOTION_STILL;
-            output->kind   = WINDOW_SPRITE_ICON;
+            field          = WINDOW_SPRITE_ICON;
+            output->kind   = field;
             output->index  = slVRAMCacheAllocateEntry(128);
             entry          = (PREVIEW_SPR *)&output->sprite;
             output->depth  = OAM_DEPTH_WINDOW;
-            output->x      = 120;
-            output->y      = 120;
+            field          = 120;
+            output->x      = field;
+            output->y      = field;
             entry->attributes.word =
                 OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
             entry->tile.value        = 0;
             entry->attributes.bits.x = window->x * 8 + x;
             entry->attributes.bits.y = window->y * 8 + y;
-            // FAKEMATCH(dead): advancing and restoring the captured pointer.
-            window++;
-            window--;
-            entry->tile.bits.index = slVRAMCacheReload(
-                (Uint8)output->index,
-                up ? DjinnMenuArrowUpTiles : DjinnMenuArrowDownTiles);
+
+            // Replace the tile index, keeping the priority and palette.
+            field                    = OBJ_TILE_MASK
+                  & slVRAMCacheReload((Uint8)output->index,
+                                      up ? DjinnMenuArrowUpTiles
+                                         : DjinnMenuArrowDownTiles);
+            entry->tile.half.low =
+                ((Sint16)entry->tile.half.low & ~OBJ_TILE_MASK) | field;
             mnWindowSpriteAppendToList(&window->sprites, output);
         }
     }

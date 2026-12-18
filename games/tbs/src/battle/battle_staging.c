@@ -462,6 +462,8 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
 
         // FAKEMATCH(dead): plan cleared and restored under tests that do
         // nothing.
+        // * Plain drop is d=24, op=26 (+0): reload keeps plan in r0 instead of
+        // * reloading [sp, #12]; TLA's actorId = plan->unitId shrinks -4.
         if (view)
             plan = NULL;
         if (view)

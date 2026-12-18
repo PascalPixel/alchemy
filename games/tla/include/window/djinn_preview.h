@@ -34,6 +34,12 @@ typedef struct PREVIEW_SPR
             unsigned index : 10; // the tile in object VRAM
             unsigned high  : 6;  // priority and palette, 0 here
         } bits;
+
+        struct
+        {
+            Uint16 low;  // attribute 2
+            Uint16 high; // the following affine parameter
+        } half;
     } tile;
 } PREVIEW_SPR;
 

@@ -788,13 +788,6 @@ void fdMapScreenUpdateScroll(void)
     SCROLL_Y = y;
 }
 
-// The map choice records the place number, or -1 on cancellation.
-static inline void fdMapScreenSetChosenPlace(WORLD_MAP_CHOICE *choice,
-                                             Sint16            place)
-{
-    choice->flags = place;
-}
-
 // The map screen, over the map-metatile buffer, until A or B closes it, to look
 // or to choose where to Teleport (MAP_SCREEN_MODE). While Start is held the
 // cursor glides to the party, and back when it is let go; R and L step it
@@ -1019,7 +1012,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
                 place                   = fdWorldMapPlacesGetTable();
                 place                  += state->shown;
                 routine->teleportScene  = SCENE_WORLD_MAP;
-                fdMapScreenSetChosenPlace(choice, place->place);
+                choice->flags           = place->place;
                 fdWorldMapSetReturnForScene(place->scene, place->entrance);
                 goto done;
             }
@@ -1028,7 +1021,11 @@ Sint32 fdMapScreenShow(Sint32 mode)
                 if (mode != MAP_SCREEN_LOOK)
                 {
                     routine->teleportScene = -1;
-                    fdMapScreenSetChosenPlace(choice, -1);
+                    {
+                        Sint32 none   = -1;
+
+                        choice->flags = none;
+                    }
                 }
                 goto done;
             }

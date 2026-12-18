@@ -300,12 +300,12 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnTextDrawStringInWindow(NameEntryEndKeyLabel, keyboardWindow, 144, 40);
 #    endif
     mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 7);
-    mnWindowSetDirtyBands(state, WINDOW_UPLOAD_ALL_BANDS);
+    state->dirty = WINDOW_UPLOAD_ALL_BANDS;
     // A zero byte before editedName, as in the Japanese entry, where it is the
     // letter before the first; nothing here reads it.
-    text[0]  = 0;
-    editByte = editedName;
-    unitByte = originalName;
+    text[0]      = 0;
+    editByte     = editedName;
+    unitByte     = originalName;
     do
     {
         Uint32 c    = *unitByte++;
@@ -592,12 +592,12 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnPortraitOpenWindow(mnPortraitGetForSpeaker(member), 0, 3, 1);
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
     mnWindowDrawDividerLine(keyboardWindow, 18, 0, 18, 12);
-    mnWindowSetDirtyBands(state, WINDOW_UPLOAD_ALL_BANDS);
+    state->dirty = WINDOW_UPLOAD_ALL_BANDS;
     // A zero byte before editedName: the letter before the first, which
     // mnNameEntryAcceptsMark reads when a voicing mark is entered first.
-    text[0]   = 0;
-    writeByte = editedName;
-    readByte  = originalName;
+    text[0]      = 0;
+    writeByte    = editedName;
+    readByte     = originalName;
     do
     {
         letter       = *readByte++;

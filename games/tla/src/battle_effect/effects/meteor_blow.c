@@ -713,29 +713,14 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         }
         if (tick == METEOR_BLOW_BURST_TICK)
         {
-            PARTICLE *p;
-            Sint32    count = METEOR_BLOW_SPARKS;
-
-            p               = (PARTICLE *)MapGridMetatileBuffer;
-            i               = 0;
-            canvasX         = toFIXED(meteorX / 2);
-            // FAKEMATCH(dead): updates of meteorX that cancel out, after it is
-            // * halved for the sparks' start.
-            meteorX++;
-            meteorX--;
-            for (; i != count; i++, p++)
+            for (i = 0; i != METEOR_BLOW_SPARKS; i++)
             {
-                Sint32 r;
-                Sint32 a;
+                PARTICLE *p = &PARTICLES[i];
+                Sint32    r = (slRandom() & 511) + 256;
+                Sint32    a = (slRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
 
-                // FAKEMATCH(dead): updates of count.
-                count++;
-                count--;
-                r    = (slRandom() & 511) + count;
-                a    = (slRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
-
-                p->x = canvasX;
-                p->y = toFIXED(114);
+                p->x        = toFIXED(meteorX / 2);
+                p->y        = toFIXED(114);
                 p->velocityX = (slSin(a) * r) >> 6;
                 p->velocityY = (slCos(a) * r * 2) >> 6;
                 p->variant   = (slRandom() & 7) + 24;
@@ -761,7 +746,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         landingTexture.pixels    = state->sheet + METEOR_BLOW_BILLOW;
         model->kind              = MODEL_SHADED_ADDITIVE;
         model->mesh              = BattleEffectRingMesh;
-        billowX                  = meteorX / 2 - 60;
+        billowX                  = btEffectCenteredViewX(meteorX);
         step                     = tick * (TRIG_TURN / 32);
         i                        = 0;
         back                     = -step;
@@ -809,12 +794,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         landingTexture.pixels    = state->sheet + METEOR_BLOW_FLAME_BAND;
         landingTexture.logWidth  = 7;
         landingTexture.logHeight = 7;
-        // FAKEMATCH(dead): meteorX halved by hand, the division's own
-        // * instructions written out so the halving is not shared with
-        //   billowX's;
-        // * as meteorX / 2 - CANVAS_SIZE / 2.
-        canvasX = ((meteorX + (Sint32)((Uint32)meteorX >> 31)) >> 1)
-                - CANVAS_SIZE / 2;
+        canvasX                  = btEffectCenteredCanvasX(meteorX);
         for (i = 0; i != 3; i++)
         {
             Sint32 start = MeteorBlowRingStarts[i] + 8;

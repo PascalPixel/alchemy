@@ -444,8 +444,7 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
     Sint32               x;
     Sint32               y;
 
-    state  = btEffectGetState(&heap);
-    canvas = heap->battleCanvas;
+    canvas = btEffectGetCanvas(&heap, &state);
     parts  = RamMapMetatileBuffer;
     btEffectStartTiledCanvas(BGCNT_WRAP | BGCNT_PRIORITY(1));
     REG_BG2PA = Q_8_8(1);

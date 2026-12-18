@@ -156,8 +156,10 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     Sint32                   cx;
     Sint32                   cy;
     Sint32                   squash;
-    Sint32                   stretch = 8; // the rings' width and upper half, in
-                                          // eighths
+    // The rings' upper, right and left halves, in eighths.
+    Sint32                   stretch    = 8;
+    Sint32                   rightScale = 8;
+    Sint32                   leftScale  = 8;
     Sint32                   ring;
     Sint32                   rings;
     Sint32                   shift;
@@ -1001,16 +1003,10 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         Sint32 right;
                         Sint32 top;
                         Sint32 bottom;
-                        Sint32 dx;
 
-                        half  = radius / 2;
-                        dx    = (half * stretch) / 8;
-                        right = cx + dx;
-                        // FAKEMATCH(dead): a branch whose store the next line
-                        // * overwrites.
-                        if (dx > cx)
-                            left = 0;
-                        left   = cx - dx;
+                        half   = radius / 2;
+                        right  = cx + (half * rightScale) / 8;
+                        left   = cx - (half * leftScale) / 8;
                         bottom = cy + (slope * squash) / 8;
                         top    = cy - (slope * stretch) / 8;
                         if (top < 0)
@@ -1031,15 +1027,10 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         JUDGMENT_PLOT_RING_POINTS(left, right, top, bottom);
 
                         halfSlope = slope / 2;
-                        dx        = (halfSlope * stretch) / 8;
-                        right     = cx + dx;
-                        // FAKEMATCH(dead): a branch whose store the next line
-                        // * overwrites.
-                        if (dx > cx)
-                            left = 0;
-                        left   = cx - dx;
-                        bottom = cy + (radius * squash) / 8;
-                        top    = cy - (radius * stretch) / 8;
+                        right     = cx + (halfSlope * rightScale) / 8;
+                        left      = cx - (halfSlope * leftScale) / 8;
+                        bottom    = cy + (radius * squash) / 8;
+                        top       = cy - (radius * stretch) / 8;
                         if (left < 0)
                             left = 0;
                         if (right > JUDGMENT_WAVE_SIZE - 1)

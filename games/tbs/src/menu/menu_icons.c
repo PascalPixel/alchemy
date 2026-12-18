@@ -103,6 +103,10 @@ mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
     if (object == 0)
     {
         // FAKEMATCH(dead): a test whose two arms both return -1.
+        // * Without it, variant is local to BB 0 so 17.lreg assigns variant->r3
+        // * and MenuState->r2, pushing y to r4 and window to r5; keeping
+        // * variant live past BB 0 into 18.greg reserves r5 for it, leaves r2
+        // * for y, and only collapses in 19.jump2.
         if (variant || x)
             return -1;
         else
@@ -142,6 +146,10 @@ mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant)
     if (object == 0)
     {
         // FAKEMATCH(dead): a test whose two arms both return -1.
+        // * Without it, variant is local to BB 0 so 17.lreg assigns variant->r3
+        // * and MenuState->r2, pushing y to r4 and window to r5; keeping
+        // * variant live past BB 0 into 18.greg reserves r5 for it, leaves r2
+        // * for y, and only collapses in 19.jump2.
         if (variant || x)
             return -1;
         else

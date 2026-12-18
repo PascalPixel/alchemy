@@ -114,19 +114,6 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
-// Set up the battle view and take the actor's position as the orbit centre.
-static inline FIXED *
-SkullOrbitPoint(const ACTOR *actor, FIXED *point, BATTLE_CAMERA *camera)
-{
-    FIXED *vector = camera->eye;
-
-    slInitMatrix();
-    slLookAtLoad(vector, camera->focus);
-    vector = point;
-    SET_VECTOR(vector, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    return vector;
-}
-
 // Orbiting skulls: three skulls circle each target in turn.
 UNUSED void btEffectRunOrbitingSkulls(void)
 {
@@ -189,7 +176,10 @@ UNUSED void btEffectRunOrbitingSkulls(void)
                 // DEAD: the ROM projects the actor's centre, but the skulls
                 // circle the scaled unit position in screen instead.
                 EFFECT_PROJECT_TO_CANVAS(
-                    SkullOrbitPoint(actor, point, camera), center, 0, xOffset);
+                    btEffectActorViewPoint(camera, actor, point),
+                    center,
+                    0,
+                    xOffset);
                 for (i = 0; i != 3; i++)
                 {
                     // A skull's velocityX is its angle round the target.

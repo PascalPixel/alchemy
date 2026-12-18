@@ -309,6 +309,9 @@ void slSynch(Sint32 ticks)
         {
             // FAKEMATCH(dead): updates of base that cancel out, under a test of
             // * base against size, keep the old base live up to the read.
+            // * Giving slStackPointerGet "+r" and "memory" matches insns 0-427
+            // * without both dead blocks (d=32, op=2, -2), confirming they
+            // * replace a barrier on mov %0, sp (disallowed).
             if (base != (Uint8 *)size)
             {
                 base++;

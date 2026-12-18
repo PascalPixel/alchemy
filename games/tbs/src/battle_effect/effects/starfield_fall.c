@@ -647,7 +647,6 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             Sint32  growth = frame << 8;
             Sint32  value  = state->frame;
-            Sint32  dividend;
             Sint32  glow;
             Uint16 *line;
             Sint32  size;
@@ -657,28 +656,33 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             Sint32  secondHold;
             Sint32  thirdHold;
 
-            // FAKEMATCH(temporary): the division written out on a copy of
-            // * value.
-            dividend = value;
             // FAKEMATCH(dead): updates of value and three dead locals that
-            // cancel out, reserving registers across the rumble call and
-            // keeping glow out of the callee-saved registers.
+            // cancel out, reserving registers across the rumble call, keeping
+            // glow out of the callee-saved registers, and separating the
+            // state->frame read so state->frame / 4 keeps its 2-op add.
+            // Removing both blocks shrinks the stack frame from 284 to 280
+            // bytes. Reusing glow for the flash picture restores the frame
+            // size, but the sign check for value / 4 still uses r2 where
+            // the ROM tests the copy in r3.
             if (state)
             {
                 value++;
                 value--;
             }
             thirdHold = value + 4;
-            if (dividend < 0)
-                dividend += 3;
-            glow = dividend >> 2;
-            if (thirdHold)
+            if (state->frame)
             {
                 thirdHold++;
                 thirdHold--;
             }
             firstHold  = value + 1;
             secondHold = value + 2;
+            glow       = state->frame / 4;
+            if (thirdHold)
+            {
+                thirdHold++;
+                thirdHold--;
+            }
             line = (Uint16 *)(state->sheet + STARFIELD_FALL_BACKDROP_LINES);
             if (mode == STARFIELD_FALL_OUTER_SPACE)
             {
@@ -693,7 +697,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame == 0)
                 slSoundPlayStub(SE_RUMBLE);
             // FAKEMATCH(dead): updates of firstHold and secondHold that cancel
-            // out.
+            // * out (keeps both live across slSoundPlayStub(SE_RUMBLE) above).
             if (firstHold)
             {
                 firstHold++;

@@ -220,11 +220,6 @@ STATIC_ASSERT(sizeof(WIN_STATE) == JAPANESE_OR(4492, 4860));
 // mnWindowMarkTilemapRow adds individual bands in bits 1 through 5.
 #define WINDOW_UPLOAD_ALL_BANDS 1
 
-static inline void mnWindowSetDirtyBands(WIN_STATE *state, Uint8 bands)
-{
-    state->dirty = bands;
-}
-
 // mnMessageSetDecodeFlags' flags, which set WIN_STATE.haltingSpeech and
 // voicedSpeech for the messages decoded next.
 typedef enum MESSAGE_DECODE_FLAG

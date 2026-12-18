@@ -1695,12 +1695,21 @@ enum
     LUCKY_DICE_LARGE_WIN       = 20000
 };
 
+// The attendant's two replies use the starting balance when the party
+// plays and the field's message cursor when it declines.
+typedef union DICE_REPLY
+{
+    Uint32       coins;
+    FIELD_STATE *field;
+} DICE_REPLY;
+
 // Talking to the young man running the Lucky Dice tent offers a game, at 10
 // coins for each level of the party's average level: "Hey, buddy, wanna try yer
 // luck at the dice?"
 void scContigoOfferLuckyDice(void)
 {
-    Uint32 price = gmPartyGetAverageLevel() * LUCKY_DICE_COINS_PER_LEVEL;
+    DICE_REPLY reply;
+    Uint32     price = gmPartyGetAverageLevel() * LUCKY_DICE_COINS_PER_LEVEL;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1720,14 +1729,10 @@ void scContigoOfferLuckyDice(void)
                                            0)
         == YES)
     {
-        *(Sint32 *)SceneStateWork = MainRoutineStateWork.coins;
-        // FAKEMATCH(dead): tests of the coins, never above COIN_MAX, around a
-        // * store to price, which nothing reads again.
-        if (MainRoutineStateWork.coins > COIN_MAX)
-        {
-            if (MainRoutineStateWork.coins != 0)
-                price = 0;
-        }
+        Uint32 *startingCoins = (Uint32 *)SceneStateWork;
+
+        reply.coins           = MainRoutineStateWork.coins;
+        *startingCoins        = reply.coins;
         fdActorTableSnapshot();
         // "OK! Then take the dice."
         fdScriptShowMessageAndWait(ACTOR_LUCKY_DICE_ATTENDANT, 0);
@@ -1740,7 +1745,8 @@ void scContigoOfferLuckyDice(void)
     }
     else
     {
-        FieldStateWork->msg++;
+        reply.field = FieldStateWork;
+        reply.field->msg++;
         // "No? Oh, well. Who's next?"
         fdScriptShowMessageAndWait(ACTOR_LUCKY_DICE_ATTENDANT, 0);
     }
@@ -1752,7 +1758,8 @@ void scContigoOfferLuckyDice(void)
 // welcome, step right up! Care for a round of Super Lucky Dice?"
 void scContigoOfferSuperLuckyDice(void)
 {
-    Uint32 price = gmPartyGetAverageLevel() * LUCKY_DICE_COINS_PER_LEVEL;
+    DICE_REPLY reply;
+    Uint32     price = gmPartyGetAverageLevel() * LUCKY_DICE_COINS_PER_LEVEL;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1774,14 +1781,10 @@ void scContigoOfferSuperLuckyDice(void)
                                            0)
         == YES)
     {
-        *(Sint32 *)SceneStateWork = MainRoutineStateWork.coins;
-        // FAKEMATCH(dead): tests of the coins, never above COIN_MAX, around a
-        // * store to price, which nothing reads again.
-        if (MainRoutineStateWork.coins > COIN_MAX)
-        {
-            if (MainRoutineStateWork.coins != 0)
-                price = 0;
-        }
+        Uint32 *startingCoins = (Uint32 *)SceneStateWork;
+
+        reply.coins           = MainRoutineStateWork.coins;
+        *startingCoins        = reply.coins;
         fdActorTableSnapshot();
         // "OK, then let 'em roll!"
         fdScriptShowMessageAndWait(ACTOR_SUPER_LUCKY_DICE_ATTENDANT, 0);
@@ -1794,7 +1797,8 @@ void scContigoOfferSuperLuckyDice(void)
     }
     else
     {
-        FieldStateWork->msg++;
+        reply.field = FieldStateWork;
+        reply.field->msg++;
         // "Oh really? That's a shame!"
         fdScriptShowMessageAndWait(ACTOR_SUPER_LUCKY_DICE_ATTENDANT, 0);
     }
@@ -2980,7 +2984,7 @@ static inline void scContigoReportCoinChange(void)
 {
     Sint32 coinChange;
 
-    coinChange = MainRoutineStateWork.coins - *(Sint32 *)SceneStateWork;
+    coinChange = MainRoutineStateWork.coins - *(Uint32 *)SceneStateWork;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();

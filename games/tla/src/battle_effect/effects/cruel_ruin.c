@@ -129,15 +129,6 @@
 // silhouettes take.
 #define CRUEL_RUIN_SPRITE_COLORS         (14 * PALETTE_COLORS)
 
-// The two canopy rows each include a final sprite that wraps the first.
-static inline Sint32 btCruelRuinCanopySlot(Sint32 row, Sint32 column)
-{
-    Sint32 slot  = row * CRUEL_RUIN_CANOPY_COLUMNS;
-
-    slot        += column;
-    return slot;
-}
-
 // Cruel Ruin: light swells at the caster's feet as the caster rises out of
 // sight; under a sky of sunbeams a glow gathers into an orb amid a turning
 // circle of runes, rings of fire fly out from it, rays burst and a ball of
@@ -787,7 +778,8 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                         CRUEL_RUIN_CANOPY_SIZE,
                         OBJ_SIZE_32X32,
                         OBJ_PALETTE(CRUEL_RUIN_CANOPY_PALETTE));
-                    state->sprites[btCruelRuinCanopySlot(row, i)] = object;
+                    state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS + i] =
+                        object;
                     // The sprite takes priority 1, in bits 2 and 3 of the high
                     // byte of its OAM attribute 2.
                     {
@@ -808,7 +800,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                 state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS
                                + CRUEL_RUIN_CANOPY_COLUMNS - 1] = object;
                 slWordsCopy(object,
-                            state->sprites[btCruelRuinCanopySlot(row, 0)],
+                            state->sprites[row * CRUEL_RUIN_CANOPY_COLUMNS],
                             offsetof(SPR, lastNo));
                 // Each picture's first tile, which the sprites take in turn as
                 // the forest rushes by.
@@ -1134,9 +1126,9 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
             BgScrollWork[1].x -= 8;
             for (j = 0; j != 2; j++)
             {
-                Sint32 row  = j * CRUEL_RUIN_CANOPY_COLUMNS;
-                void **last = &state->sprites[btCruelRuinCanopySlot(
-                    j, CRUEL_RUIN_CANOPY_COLUMNS - 1)];
+                Sint32 row = j * CRUEL_RUIN_CANOPY_COLUMNS;
+                void **last =
+                    &state->sprites[row + CRUEL_RUIN_CANOPY_COLUMNS - 1];
 
                 for (i = 0; i != CRUEL_RUIN_CANOPY_COLUMNS; i++)
                 {
@@ -1160,10 +1152,12 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        object = state->sprites[btCruelRuinCanopySlot(j, i)];
-                        picture =
-                            state->particles[row + (phase + i + bias) % count]
-                                .variant;
+                        object =
+                            state->sprites[j * CRUEL_RUIN_CANOPY_COLUMNS + i];
+                        picture = state
+                                      ->particles[j * CRUEL_RUIN_CANOPY_COLUMNS
+                                                  + (phase + i + bias) % count]
+                                      .variant;
                     }
                     picture               &= OBJ_TILE_MASK;
                     attributes             = object->attribute.all & mask;

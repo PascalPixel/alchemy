@@ -110,9 +110,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             fdActorStartIdleStub(user);
             fdActorSetMoveTargetStub(user, 0, 0, user->z.fixed);
         }
-        EFFECT_VIEW_FROM_CAMERA(camera);
-        SET_VECTOR(point, user->x.fixed, user->y.fixed, user->z.fixed);
-        btProjectionPoint(point, &screen);
+        btProjectionPoint(btEffectActorViewPoint(camera, user, point), &screen);
         screen.x >>= 1;
 
         // One big flash on the user.

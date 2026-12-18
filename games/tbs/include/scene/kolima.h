@@ -22,7 +22,7 @@ extern Uint32 KolimaCurseDustState; // the dust's phase, 0 to 3
 extern Sint32 KolimaPsynergyFieldHit;
 // Whether Mia was in the party as the curse struck, which decides her part in
 // the script; read from FLAG_IN_PARTY(MIA) as it begins.
-extern Sint32 KolimaMiaInParty;
+extern Uint32 KolimaMiaInParty;
 // Nonzero while the curse's sparkles fall: each new one plays SE_SPARKLE_FALL.
 extern Sint32 KolimaSparkleSoundOn;
 

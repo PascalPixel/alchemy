@@ -35,12 +35,6 @@ typedef enum RAGING_HEAT_FIELD
     RAGING_HEAT_EMBERS     // embers that fly from the landing
 } RAGING_HEAT_FIELD;
 
-static inline Uint8 RagingHeatStyle(const BATTLE_EFFECT_PARM *args,
-                                    RAGING_HEAT_FIELD         field)
-{
-    return RagingHeatStyles[args->variant][field];
-}
-
 // A circle of runes spins over the targets' middle and swells; from tick 56 a
 // pillar of flame (two mirrored halves) falls from it onto them and bursts into
 // fire and embers where it lands, under a ring of fire that spreads and fades.
@@ -59,7 +53,6 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
     Sint32               centerX;
     Sint32               baseY;
     RENDER_MODEL        *model;
-    PARTICLE            *burst;
     PARTICLE            *particle;
     Sint32               i;
 
@@ -124,22 +117,23 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
 
             if ((Uint32)(y - 52) <= 7)
             {
-                for (i = 0, burst = state->particles;
-                     i != RAGING_HEAT_BURSTS_SET_OUT;
-                     i++, burst++)
+                for (i = 0; i != RAGING_HEAT_BURSTS_SET_OUT; i++)
                 {
                     Uint32 random;
-                    Uint32 spread;
 
-                    burst->variant = -i / 4 + 2;
-                    burst->x       = toFIXED(centerX / 2);
-                    burst->y       = INTtoFIXED((slRandom() & 15) + y + 16);
-                    random         = slRandom();
-                    spread =
-                        RagingHeatStyles[args->variant][RAGING_HEAT_SPREAD];
-                    burst->velocityX = ((random % spread) - (spread >> 1))
-                                    << 12;
-                    burst->velocityY = (192 - (slRandom() & 255)) << 10;
+                    state->particles[i].variant = -i / 4 + 2;
+                    state->particles[i].x       = toFIXED(centerX / 2);
+                    state->particles[i].y =
+                        INTtoFIXED((slRandom() & 15) + y + 16);
+                    random = slRandom();
+                    state->particles[i].velocityX =
+                        ((random
+                          % RagingHeatStyles[args->variant][RAGING_HEAT_SPREAD])
+                         - (RagingHeatStyles[args->variant][RAGING_HEAT_SPREAD]
+                            >> 1))
+                        << 12;
+                    state->particles[i].velocityY = (192 - (slRandom() & 255))
+                                                 << 10;
                 }
                 for (i = 0;
                      i != RagingHeatStyles[args->variant][RAGING_HEAT_EMBERS];
@@ -174,7 +168,9 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                 draw[0](canvas, buf, centerX / 2 - 24, y, 24, 64);
                 draw[1](canvas, buf, centerX / 2, y, 24, 64);
             }
-            for (i = 0; i != RagingHeatStyle(args, RAGING_HEAT_BURSTS); i++)
+            for (i = 0;
+                 i != RagingHeatStyles[args->variant][RAGING_HEAT_BURSTS];
+                 i++)
             {
                 PARTICLE *flash = &state->particles[i];
 
@@ -244,7 +240,8 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
             // spreading from the fall as it fades.
             for (i = 0; i != 2; i++)
             {
-                Sint32 size    = RagingHeatStyle(args, RAGING_HEAT_RING_SIZE);
+                Sint32 size =
+                    RagingHeatStyles[args->variant][RAGING_HEAT_RING_SIZE];
                 Sint32 largest = size * (toFIXED(1) / 64);
                 Sint32 step    = size << 5;
                 Sint32 scale;
@@ -387,10 +384,8 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     {
         Uint8 *life = PARTICLE_VARIANTS(PARTICLES);
 
-        for (i = 0; i != JUGGLE_SPARK_COUNT; i++)
-        {
-            WRITE_NEXT_PARTICLE_VARIANT(life, -1);
-        }
+        for (i = 0; i != JUGGLE_SPARK_COUNT; i++, life += sizeof(PARTICLE))
+            btWriteParticleVariant(life, -1);
     }
 
     for (frame = 0; frame != JUGGLE_TICKS; frame++)

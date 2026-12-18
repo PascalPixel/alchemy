@@ -587,54 +587,56 @@ struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
             break;
         }
     }
-    if (freeSprite == NULL)
-        return NULL;
-    if (slot == VRAM_CACHE_ENTRY_COUNT)
-        return NULL;
-    // Claim the cache entry with no VRAM yet (size 0): the first
-    // fdSpriteComposePicture that draws the sprite gives it width * height
-    // bytes.
-    tile = slVRAMCacheLoad(slot, 0, 0);
-    if (tile == 0)
-        return NULL;
-    freeSprite->rotation = 0;
-    freeSprite->flags    = SPRITE_FLAG_SHADOW;
-    freeSprite->slot     = slot;
-
-    // The OAM shape and size bits (attributes 0 and 1) for the image's width
-    // and height in pixels.
-    switch ((Uint32)SPRITE_SIZE_KEY(metadata->width, metadata->height))
+    if (freeSprite != NULL)
     {
-        case SPRITE_SIZE_KEY(8, 8)  : shape = OBJ_SIZE_8X8; break;
-        case SPRITE_SIZE_KEY(8, 16) : shape = OBJ_SIZE_8X16; break;
-        case SPRITE_SIZE_KEY(16, 8) : shape = OBJ_SIZE_16X8; break;
-        case SPRITE_SIZE_KEY(16, 16): shape = OBJ_SIZE_16X16; break;
-        case SPRITE_SIZE_KEY(16, 32): shape = OBJ_SIZE_16X32; break;
-        case SPRITE_SIZE_KEY(32, 16): shape = OBJ_SIZE_32X16; break;
-        case SPRITE_SIZE_KEY(32, 32): shape = OBJ_SIZE_32X32; break;
-        case SPRITE_SIZE_KEY(32, 64): shape = OBJ_SIZE_32X64; break;
-        case SPRITE_SIZE_KEY(64, 32): shape = OBJ_SIZE_64X32; break;
-        case SPRITE_SIZE_KEY(64, 64): shape = OBJ_SIZE_64X64; break;
-        default                     : shape = 0; break;
-    }
+        if (slot == VRAM_CACHE_ENTRY_COUNT)
+            return NULL;
+        // Claim the cache entry with no VRAM yet (size 0): the first
+        // fdSpriteComposePicture that draws the sprite gives it width * height
+        // bytes.
+        tile = slVRAMCacheLoad(slot, 0, 0);
+        if (tile == 0)
+            return NULL;
+        freeSprite->rotation = 0;
+        freeSprite->flags    = SPRITE_FLAG_SHADOW;
+        freeSprite->slot     = slot;
 
-    // Part 0 is the image; part 1 is its shadow, from the shared shadow tiles.
-    attribute    = (Uint32 *)&freeSprite->image;
-    *attribute++ = 0;
-    *attribute++ = shape | OBJ_256_COLORS;
-    *attribute   = tile | ANIM_OAM_FIELD_PRIORITY;
-    attribute    = (Uint32 *)&freeSprite->shadow;
-    *attribute++ = 0;
-    *attribute++ = OBJ_SIZE_16X8 | OBJ_256_COLORS;
-    *attribute   = (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
-               | ANIM_OAM_FIELD_PRIORITY;
-    // DEAD: a test of the call's result for -1 that does nothing either way;
-    // the ROM keeps the -1 it builds after the call.
-    if (fdSpriteAddAnimation(sprite, id) == -1)
-    {
-        // FAKEMATCH(dead): a store of the byte it reloads.
-        freeSprite->dirty = freeSprite->dirty;
+        // The OAM shape and size bits (attributes 0 and 1) for the image's
+        // width and height in pixels.
+        switch ((Uint32)SPRITE_SIZE_KEY(metadata->width, metadata->height))
+        {
+            case SPRITE_SIZE_KEY(8, 8)  : shape = OBJ_SIZE_8X8; break;
+            case SPRITE_SIZE_KEY(8, 16) : shape = OBJ_SIZE_8X16; break;
+            case SPRITE_SIZE_KEY(16, 8) : shape = OBJ_SIZE_16X8; break;
+            case SPRITE_SIZE_KEY(16, 16): shape = OBJ_SIZE_16X16; break;
+            case SPRITE_SIZE_KEY(16, 32): shape = OBJ_SIZE_16X32; break;
+            case SPRITE_SIZE_KEY(32, 16): shape = OBJ_SIZE_32X16; break;
+            case SPRITE_SIZE_KEY(32, 32): shape = OBJ_SIZE_32X32; break;
+            case SPRITE_SIZE_KEY(32, 64): shape = OBJ_SIZE_32X64; break;
+            case SPRITE_SIZE_KEY(64, 32): shape = OBJ_SIZE_64X32; break;
+            case SPRITE_SIZE_KEY(64, 64): shape = OBJ_SIZE_64X64; break;
+            default                     : shape = 0; break;
+        }
+
+        // Part 0 is the image; part 1 is its shadow, from the shared shadow
+        // tiles.
+        attribute    = (Uint32 *)&freeSprite->image;
+        *attribute++ = 0;
+        *attribute++ = shape | OBJ_256_COLORS;
+        *attribute   = tile | ANIM_OAM_FIELD_PRIORITY;
+        attribute    = (Uint32 *)&freeSprite->shadow;
+        *attribute++ = 0;
+        *attribute++ = OBJ_SIZE_16X8 | OBJ_256_COLORS;
+        *attribute =
+            (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
+            | ANIM_OAM_FIELD_PRIORITY;
+        // DEAD: The ROM builds -1 after the call. Even with all four
+        // animation slots taken, the sprite is returned.
+        if (fdSpriteAddAnimation(sprite, id) == -1)
+            return (struct RESOURCE_OBJECT *)freeSprite;
     }
+    else
+        return NULL;
     return (struct RESOURCE_OBJECT *)freeSprite;
 }
 

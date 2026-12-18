@@ -84,6 +84,13 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
     Sint16              *entry;
     // FAKEMATCH(temporary): out, a second pointer holding &screen, taken from
     // pos in one arm and as &screen in the other.
+    // * Plain &screen (dropping out, pos, and both dead preheader lines)
+    // * already makes 07.gcse PRE emit the exact bolt loop (r7 in both arms,
+    // * r5..fp identical), showing out was a PRE pseudo; with pos = &screen in
+    // * bb 2, &screen is already available at the bolt loop so PRE skips r7
+    // * and 08.loop hoists r9 (-4..-8 insns). Swapping the two arms also
+    // * matches (cprop runs before PRE); dead-offset PRE expressions either
+    // * fail 1-pass PRE (len +0, d=126) or hoist (+2).
     SCREEN_POINT        *out;
     Sint32               growth;
     Uint32               scale;
@@ -147,11 +154,20 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
 
     frame    = 0;
     // FAKEMATCH(dead): pos first takes the camera's look-at point.
+    // * A focus pointer local instead changes only the stack slots' order.
     pos      = (SCREEN_POINT *)camera->focus;
     // FAKEMATCH(dead): the texture's address, computed as center's address less
     // 8.
+    // * Without it, 08.loop hoists &texture after pos = &screen (r1/r2 swap).
     vertices = (PROJECTED_VERTEX *)((Sint32)&center - 8);
     // FAKEMATCH(temporary): pos holds &screen.
+    // * Spill slots follow strict ascending pseudo-regno order (no reload
+    // * re-spills): [sp, #28] sits between y ([sp, #32]) and shade ([sp,
+    // * #24]), above &center ([sp, #20]) and PRE slots ([sp, #16..#8]). Plain
+    // * &screen splits into disc [sp, #28] and bolt [sp, #24] below shade
+    // * [sp, #32] (sub sp, #120, +6 insns; reload picks r2 and reloads twice);
+    // * pos inside the loop gets PRE-hoisted to [sp, #16] below shade (len +0,
+    // * d=19).
     pos      = &screen;
     for (; frame != LIGHT_SURGE_TICKS; frame++)
     {
@@ -397,6 +413,9 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
                              * slCos(camera->yaw));
 
                 // FAKEMATCH(dead): a store both arms below overwrite.
+                // * Its reload of i advances 18.greg's round-robin cursor past
+                // * r4, moving frame's reload from r4 to r1 (d=5, +0); ternary,
+                // * local growth, and trig order all leave the same d=5.
                 if (i == 300)
                     growth = 0;
                 if (frame < SURGE_RINGS_GROWN)
@@ -437,6 +456,10 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
         slHeapRelease(model);
         slHeapRelease(vertices);
         // FAKEMATCH(dead): a read of shade that does nothing.
+        // * Plain drop is -2 insns; else-if chain spills shade at [sp, #24]
+        // * (+5, d=128). ROM stores shade to [sp, #24] in all 3 arms and
+        // * reloads it right before slInitMatrix (sub sp, #116 vs #112 plain),
+        // * proving a live use of shade past the ring loop.
         btCameraShake(4 + ((shade & 255) >> 8), 4);
         EFFECT_END_TICK(state);
     }

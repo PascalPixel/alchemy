@@ -457,10 +457,6 @@ failure:
     return -1;
 }
 
-// How near a rope or tightrope node must be for the leader to hop onto it, in
-// pixels.
-#define ROPE_NODE_REACH 32
-
 // Returns the nearest crossable rope node within reach of position, or NULL.
 ROPE_NODE *fdRopeFindNodeNear(Sint32 *position)
 {
@@ -469,7 +465,6 @@ ROPE_NODE *fdRopeFindNodeNear(Sint32 *position)
     ROPE_WORK *state;
     ROPE_NODE *node;
     Sint32     best;
-    Sint32     i;
 
     found = NULL;
     state = ROPE_STATE;
@@ -481,25 +476,9 @@ ROPE_NODE *fdRopeFindNodeNear(Sint32 *position)
     {
         node = state->nodes;
         best = ROPE_NODE_DISTANCE_NONE;
-        for (i = 0; i < ROPE_NODE_COUNT; i++, node++)
-        {
-            if (node->kind == ROPE_NODE_CROSSABLE)
-            {
-                // In pixels, squared.
-                Sint32 dx = (position[0] - node->x) >> 8;
-                Sint32 dy = (position[1] - node->y) >> 8;
-                Sint32 dz = (position[2] - node->z) >> 8;
-                Sint32 distance =
-                    slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);
+        FIND_ROPE_NODE(
+            node, found, best, position[0], position[1], position[2]);
 
-                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH
-                    && best > distance)
-                {
-                    best  = distance;
-                    found = node;
-                }
-            }
-        }
         result = found;
     }
     return result;
@@ -586,7 +565,6 @@ TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position)
     TIGHTROPE_WORK *state;
     TIGHTROPE_NODE *node;
     Sint32          best;
-    Sint32          i;
 
     found = NULL;
     state = TIGHTROPE_STATE;
@@ -598,25 +576,9 @@ TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position)
     {
         node = state->nodes;
         best = ROPE_NODE_DISTANCE_NONE;
-        for (i = 0; i < ROPE_NODE_COUNT; i++, node++)
-        {
-            if (node->kind == ROPE_NODE_CROSSABLE)
-            {
-                // In pixels, squared.
-                Sint32 dx = (position[0] - node->x) >> 8;
-                Sint32 dy = (position[1] - node->y) >> 8;
-                Sint32 dz = (position[2] - node->z) >> 8;
-                Sint32 distance =
-                    slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);
+        FIND_ROPE_NODE(
+            node, found, best, position[0], position[1], position[2]);
 
-                if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH
-                    && best > distance)
-                {
-                    best  = distance;
-                    found = node;
-                }
-            }
-        }
         result = found;
     }
     return result;

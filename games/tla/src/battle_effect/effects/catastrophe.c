@@ -249,12 +249,6 @@
 #define CATASTROPHE_PAN               1088
 #define CATASTROPHE_PAN_SPEED         16
 
-static inline Sint16
-StrikeStep(const CATASTROPHE_STRIKE_TABLE *table, Sint32 strike, Sint32 index)
-{
-    return table->step[strike][index];
-}
-
 // Catastrophe: over a red sky the chained demon with its golden shield spreads
 // its wings and drives down a sword of light; the blade's orb falls on the land
 // far below and bursts in a ring and a white flash; then violet lightning and
@@ -373,8 +367,10 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
     {
         Uint8 *cells;
 
-        resource = slResourceGetTableEntry(RESOURCE_CHAINED_DEMON_TILES);
-        slWordsCopy((void *)OBJ_PLTT, resource, CATASTROPHE_DEMON_COLORS * 2);
+        LOAD_OBJ_PALETTE(resource,
+                         RESOURCE_CHAINED_DEMON_TILES,
+                         CATASTROPHE_DEMON_COLORS * 2,
+                         slWordsCopy);
         resource += CATASTROPHE_DEMON_COLORS * 2;
         slDecompressTaggedLZ(resource, cellBuffer);
         cells = RamMapMetatileBuffer;
@@ -1013,6 +1009,13 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         // throws sparks.
         if ((Uint32)(tick - CATASTROPHE_STRIKE_TICK) <= 130)
         {
+            const CATASTROPHE_STRIKE_TABLE *const startRolls =
+                &CatastropheStrikeRolls;
+            const CATASTROPHE_STRIKE_TABLE *const turnRates =
+                &CatastropheStrikeTurns;
+            const CATASTROPHE_STRIKE_TABLE *const pictures =
+                &CatastropheStrikePictures;
+
             shade = 0;
             for (i = 0; i != CATASTROPHE_STRIKES; i++)
             {
@@ -1028,7 +1031,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                            + CATASTROPHE_STRIKE_TICK)
                 {
                     Sint32 count = 0;
-                    Sint32 roll = StrikeStep(&CatastropheStrikeRolls, i, index);
+                    Sint32 roll  = startRolls->step[i][index];
                     Uint8 *src;
                     Sint32 shift;
                     Sint32 height;
@@ -1047,10 +1050,8 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     }
                     particle->velocityY =
                         CatastropheStrikeSpeedsY[i][particle->variant];
-                    particle->velocityZ = StrikeStep(
-                        &CatastropheStrikeTurns, i, particle->variant);
-                    particle->velocityX = StrikeStep(
-                        &CatastropheStrikePictures, i, particle->variant);
+                    particle->velocityZ = turnRates->step[i][particle->variant];
+                    particle->velocityX = pictures->step[i][particle->variant];
                     particle->variant++;
                     if (particle->velocityX == -1)
                     {

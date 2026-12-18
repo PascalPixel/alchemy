@@ -30,6 +30,7 @@
 Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
 {
     MENU_SPR             cursorStorage;
+    MENU_SPR            *sprite;
     Uint16               msgText[64];
     WIN_STATE           *state;
     WINDOW              *previewWindow;
@@ -140,9 +141,11 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
 
     for (;;)
     {
-        // FAKEMATCH(temporary): sprite holds &cursorStorage; as &cursorStorage
-        // * at each use.
-        MENU_SPR *sprite = &cursorStorage;
+        // LEFTOVER(template): sprite holds &cursorStorage from the top of the
+        // * loop, as both games' mnBattleItemMenuRun (battle_item_menu.c) turn
+        // * the pointer that set up their icons to their cursor; as
+        // * &cursorStorage at each use.
+        sprite = &cursorStorage;
 
         // Rebuild descriptions only when the selection or preview page changes:
         // the message ("Cannot use the same Djinni twice.", "Ready to summon."

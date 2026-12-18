@@ -529,7 +529,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
     RENDER_MODEL        *model;
     PARTICLE            *puff;
     Sint32               height;
-    Sint32               phase;
+    Sint32               uOffset;
     Sint32               row;
     Sint32               column;
     Uint8               *mesh;
@@ -582,49 +582,43 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
         LOAD_BG_PALETTE(RESOURCE_CRYSTAL_SHEET);
     }
 
-    // The water's grid: 16 by 8 vertices, and a quad (two triangles) for each
-    // cell but the last row and column. A row's first vertex index is also the
-    // texture's v at its top, a row being as many texels down as it has
-    // vertices.
+    // The water has a 16 by 8 grid of vertices. Each cell has two triangles
+    // sharing the diagonal from the top right (b) to the bottom left (c).
+    // The column centres run from -60 to +60 around the texture wrap at 64.
     for (row = 0; row != WATER_ROWS; row++)
     {
-        Sint32 v = row * WATER_COLUMNS;
-        // FAKEMATCH(dead): the row's first vertex index with the row added and
-        // * taken away again.
-        Sint32 q = v + row - row;
+        const Sint32 halfQuad = WATER_QUAD_TEXELS_ACROSS / 2;
 
         for (column = 0; column != WATER_COLUMNS; column++)
         {
-            Sint32        a = row * WATER_COLUMNS + column;
-            // FAKEMATCH(dead): the vertex's index with q added and v, its
-            // * equal, taken away.
-            WATER_VERTEX *vertex =
-                (WATER_VERTEX *)((Sint8 *)MapGridMetatileBuffer
-                                 + (a + q - v) * 4);
-            Sint32 u = column * WATER_QUAD_TEXELS_ACROSS;
+            Sint32        a      = row * WATER_COLUMNS + column;
+            WATER_VERTEX *vertex = (WATER_VERTEX *)MapGridMetatileBuffer + a;
+            Sint32        v      = row * WATER_QUAD_TEXELS_DOWN;
 
+            uOffset = (2 * column - (WATER_COLUMNS - 1)) * halfQuad;
             SET_POSITION(vertex, column * 11 - 82, 60, row * 24 - 84);
             if (row < WATER_ROWS - 1 && column < WATER_COLUMNS - 1)
             {
                 WATER_TRIANGLE *quad = (WATER_TRIANGLE *)mesh
                                      + (row * (WATER_COLUMNS - 1) + column) * 2;
-                Sint32 b        = q + column + 1;
-                Sint32 d        = q + column + WATER_COLUMNS + 1;
-                Sint32 c        = q + column + WATER_COLUMNS;
+                Sint32 b        = a + 1;
+                Sint32 d        = b + WATER_COLUMNS;
+                Sint32 c        = a + WATER_COLUMNS;
+                Sint32 centerU  = uOffset + WATER_COLUMNS * halfQuad;
+                Sint32 leftU    = centerU - halfQuad;
+                Sint32 rightU   = centerU + halfQuad - 1;
 
-                // FAKEMATCH(dead): a store the tick count below overwrites.
-                ticks           = (column * 8 - 60) & 1;
-                quad[0].u0      = u + WATER_QUAD_TEXELS_ACROSS - 1;
-                quad[0].v0      = q;
-                quad[0].u1      = u + WATER_QUAD_TEXELS_ACROSS - 1;
+                quad[0].u0      = rightU;
+                quad[0].v0      = v;
+                quad[0].u1      = rightU;
                 quad[0].v1      = v + WATER_QUAD_TEXELS_DOWN - 1;
-                quad[0].u2      = u;
+                quad[0].u2      = leftU;
                 quad[0].v2      = v + WATER_QUAD_TEXELS_DOWN - 1;
-                quad[1].u0      = u;
-                quad[1].v0      = q;
-                quad[1].u1      = u + WATER_QUAD_TEXELS_ACROSS - 1;
-                quad[1].v1      = q;
-                quad[1].u2      = u;
+                quad[1].u0      = leftU;
+                quad[1].v0      = v;
+                quad[1].u1      = rightU;
+                quad[1].v1      = v;
+                quad[1].u2      = leftU;
                 quad[1].v2      = v + WATER_QUAD_TEXELS_DOWN - 1;
                 quad[0].vertexA = b;
                 quad[0].vertexB = d;
@@ -768,9 +762,9 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 height = 0;
             }
         }
-        phase = frame * 2;
-        row   = 1;
-        angle = frame * (TRIG_TURN / 32);
+        uOffset = frame * 2;
+        row     = 1;
+        angle   = frame * (TRIG_TURN / 32);
         for (; row != WATER_ROWS - 1; row++)
         {
             for (column = 0; column != WATER_COLUMNS; column++)
@@ -832,7 +826,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
         model->mesh     = (const Uint16 *)mesh;
         model->vertices = vertices;
         model->shade    = shade;
-        model->scrollU  = (frame + phase) & TEXTURE_SCROLL_MASK;
+        model->scrollU  = (frame + uOffset) & TEXTURE_SCROLL_MASK;
         model->scrollV  = TEXTURE_SCROLL_MASK & ~frame;
         btRenderTransformVertices(
             MapGridMetatileBuffer, vertices, WATER_ROWS * WATER_COLUMNS);
@@ -1091,8 +1085,9 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
             Sint32        radius;
 
             yaw = 0;
-            // FAKEMATCH(temporary): radius, WIND_FUNNEL_RADIUS held in a local
-            // * set in both arms; as the constant at its use.
+            // LEFTOVER(template): radius holds WIND_FUNNEL_RADIUS in both arms,
+            // as btEffectRunWindFunnel pairs Waft and Aroma parameter blocks
+            // throughout; as WIND_FUNNEL_RADIUS at its use.
             if (mode == WIND_FUNNEL_WAFT)
             {
                 x      = WAFT_FUNNEL_HEIGHT;

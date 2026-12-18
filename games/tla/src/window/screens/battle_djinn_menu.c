@@ -21,6 +21,7 @@
 Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
 {
     MENU_SPR   cursorSprite;
+    MENU_SPR  *sprite;
     Uint16     msgText[64];
     WIN_STATE *state;
     WINDOW    *previewWindow;
@@ -141,9 +142,12 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
 
     for (;;)
     {
-        // FAKEMATCH(temporary): sprite holds &cursorSprite; as &cursorSprite at
-        // * each use.
-        MENU_SPR *sprite = &cursorSprite;
+        // LEFTOVER(template): sprite holds &cursorSprite from the top of the
+        // * loop, as mnBattleItemMenuRun and mnBattlePsynergyMenuRun
+        // * (battle_item_menu.c, battle_psynergy_menu.c) turn the pointer
+        // * that set up their icons to their cursor; as &cursorSprite at each
+        // * use.
+        sprite = &cursorSprite;
 
         if (firstEntry != drawnFirstEntry || selectedRow != drawnRow
             || redraw != 0)

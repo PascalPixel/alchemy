@@ -68,8 +68,7 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
     Sint32               i;
     Sint32               j;
 
-    state  = btEffectGetState(&heap);
-    canvas = heap->battleCanvas;
+    canvas = btEffectGetCanvas(&heap, &state);
     sheet  = heap->battleSheet;
     btEffectStartCanvasLayer(0);
     btEffectBuildCanvasBlitters(0, blit);
@@ -402,8 +401,7 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
     Sint32               start;
     Sint32               angle;
 
-    state  = btEffectGetState(&heap);
-    canvas = heap->battleCanvas;
+    canvas = btEffectGetCanvas(&heap, &state);
     sheet  = heap->battleSheet;
     btEffectStartCanvasLayer(0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;

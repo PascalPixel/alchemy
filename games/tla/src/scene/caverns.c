@@ -336,13 +336,8 @@ void scCavernsFinishMovingAngaraBlock(void)
     FIELD_EFFECT_STATE *current;
     ACTOR              *actor;
     ACTOR              *other;
-    Sint32              kind;
     Sint32              height;
     Sint32              value;
-    Sint32              angle;
-    Uint32              i;
-    ACTOR              *spawned;
-    Sint32              sum;
 
     state   = RamHeapSlots->fieldState;
     current = RamHeapSlots->fieldEffectState;
@@ -359,24 +354,28 @@ void scCavernsFinishMovingAngaraBlock(void)
     if (fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)
         != actor->y.fixed)
     {
-        actor->layer       = 2;
-        actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        actor->bounce      = 0;
+        Sint32 kind;
+        // Default: no offset until the landing tile gives the block one.
+        Sint32 zOffsetMetatiles = 0;
+
+        actor->layer            = 2;
+        actor->motionFlags      = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+        actor->bounce           = 0;
         slSynch(1);
         kind =
             fdMapGridGetMetatileBehaviorAt(2, actor->x.fixed, actor->z.fixed);
         if (kind != 0)
         {
+            ACTOR *spawned;
+
+            zOffsetMetatiles      = kind + 2;
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             REG_BLDALPHA          = BLEND_ALPHA(0, 16);
             REG_BLDCNT            = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-            // FAKEMATCH(temporary): sum holds kind + 2 for the one call; as
-            // * kind + 2 at its use.
-            sum                   = kind + 2;
             spawned               = scPlaceTranslucentBlackActorFX(
                 actor->x.fixed,
                 0,
-                actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
+                actor->z.fixed + FIELD_METATILE_ORIGIN(zOffsetMetatiles),
                 SPRITE_YELLOW_BLOCK);
             slSoundPlay(SE_DUST_PUFF);
             scActorWaitUntilLanded(actor);
@@ -388,6 +387,9 @@ void scCavernsFinishMovingAngaraBlock(void)
         }
         else
         {
+            Sint32 angle;
+            Uint32 i;
+
             scActorWaitUntilLanded(actor);
             scActorWaitUntilLanded(actor);
             slSoundPlay(SE_THUMP);
@@ -407,18 +409,16 @@ void scCavernsFinishMovingAngaraBlock(void)
                 velocity[0] += (Uint16)(slRandom() * 3 >> 2) - (toFIXED(3) / 8);
                 velocity[2] +=
                     (Uint16)(slRandom() * 3 >> 3) - (toFIXED(3) / 16);
-                // FAKEMATCH(dead): sum, never read again, assigned the flags
-                // * inside the call's arguments.
-                scFieldEffectSpawn(
-                    actor->x.fixed,
-                    actor->y.fixed,
-                    actor->z.fixed,
-                    velocity[0],
-                    velocity[1],
-                    velocity[2],
-                    sum = EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
-                        | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                    &options);
+                scFieldEffectSpawn(actor->x.fixed,
+                                   actor->y.fixed,
+                                   actor->z.fixed,
+                                   velocity[0],
+                                   velocity[1],
+                                   velocity[2],
+                                   EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE
+                                       | EFFECT_USE_PRIORITY
+                                       | EFFECT_USE_PALETTE,
+                                   &options);
                 i++;
             } while (i <= DUST_RING_PUFFS);
         }

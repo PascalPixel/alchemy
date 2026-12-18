@@ -267,6 +267,8 @@ extern const SCALE UlyssesMageScale;
 // The rune circles: the first grows to three quarters of its size, holds and
 // spreads out from ULYSSES_RUNE_CIRCLE_HOLD_TICKS; the second rises from lying
 // flat over ULYSSES_RUNE_CIRCLE_TILT_TICKS, then shrinks.
+// After the hold the first circle grows by 3/64 of its size each tick.
+#define ULYSSES_RUNE_CIRCLE_GROWTH     3
 #define ULYSSES_RUNE_CIRCLE_HOLD_TICKS 40
 #define ULYSSES_RUNE_CIRCLE_TILT_TICKS 24
 #define ULYSSES_RUNE_CIRCLE_TILT_X(t)                                          \
@@ -870,14 +872,19 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     }
                     for (; j != ULYSSES_STRIKE_SPARKS; j++, spark++)
                     {
-                        Sint32 angle     = slRandom() & TRIG_ANGLE_MASK;
-                        Sint32 speed     = (slRandom() & 15) + 8;
+                        Sint32 angle = slRandom() & TRIG_ANGLE_MASK;
+                        Sint32 speed = (slRandom() & 15) + 8;
+                        Sint32 component;
 
-                        spark->variant   = (slRandom() & 7) + 8;
-                        spark->x         = particle->x;
-                        spark->y         = particle->y;
-                        spark->velocityX = (slSin(angle) * speed) / 4;
-                        spark->velocityY = (slCos(angle) * speed) / 4;
+                        spark->variant = (slRandom() & 7) + 8;
+                        spark->x       = particle->x;
+                        spark->y       = particle->y;
+                        component      = slSin(angle) * speed;
+                        EFFECT_BIAS_FOR_SHIFT(component, 2);
+                        spark->velocityX = component >> 2;
+                        component        = slCos(angle) * speed;
+                        EFFECT_BIAS_FOR_SHIFT(component, 2);
+                        spark->velocityY = component >> 2;
                     }
                     for (j = 0; j != args->targetCount; j++)
                     {
@@ -943,13 +950,13 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             void         *verts;
             RENDER_MODEL *model;
             Sint32        j;
+            Sint32        growth  = frame;
 
-            verts        = slHeapAllocateEWRAM(32);
-            model        = btRenderAllocateModelList(1);
-            // FAKEMATCH(dead): j takes tick * 3 + 1 here and 0 below before
-            // * any read.
-            j            = frame * 3 + 1;
-            model->shade = 0;
+            verts                 = slHeapAllocateEWRAM(32);
+            model                 = btRenderAllocateModelList(1);
+
+            growth               *= ULYSSES_RUNE_CIRCLE_GROWTH;
+            model->shade          = 0;
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
             quadTexture.logWidth  = 7;
             quadTexture.logHeight = 7;
@@ -961,8 +968,9 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             j                     = 0;
             for (; j != 2; j++)
             {
-                Sint32 circleTick = frame - ULYSSES_RUNE_CIRCLES_TICK
-                                  - j * ULYSSES_RUNE_CIRCLE_INTERVAL;
+                Sint32 startTick = ULYSSES_RUNE_CIRCLES_TICK
+                                 + j * ULYSSES_RUNE_CIRCLE_INTERVAL;
+                Sint32 circleTick = frame - startTick;
 
                 if (circleTick >= 0)
                 {
@@ -973,7 +981,10 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
                     slRotX(DEGtoANG(90));
                     if (j == 0)
                     {
-                        scale = circleTick * (toFIXED(3) / 64) - toFIXED(9) / 8;
+                        scale =
+                            (growth - startTick * ULYSSES_RUNE_CIRCLE_GROWTH)
+                                * (toFIXED(1) / 64)
+                            - toFIXED(9) / 8;
                         if (circleTick < ULYSSES_RUNE_CIRCLE_HOLD_TICKS)
                         {
                             scale = circleTick * (toFIXED(1) / 32);
@@ -1234,6 +1245,7 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
 #undef ULYSSES_GLOW_END
 #undef ULYSSES_GLOW_RED
 #undef ULYSSES_GLOW_BLUE
+#undef ULYSSES_RUNE_CIRCLE_GROWTH
 #undef ULYSSES_RUNE_CIRCLE_HOLD_TICKS
 #undef ULYSSES_RUNE_CIRCLE_TILT_TICKS
 #undef ULYSSES_RUNE_CIRCLE_TILT_X

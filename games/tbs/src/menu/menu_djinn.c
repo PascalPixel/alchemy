@@ -3,6 +3,7 @@
 
 #include "menu_internal.h"
 #include "window/djinn_counts.h"
+#include "window/grid.h"
 
 // The highlight over a Djinni's name in the Djinn list, in tiles: wider outside
 // Japanese, for the longer names.
@@ -714,7 +715,7 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
 {
     DJINN_MENU_STATE *menu;
     Sint32            listIndex;
-    Sint32            row;
+    Sint32            memberColumn;
     Sint32            element;
     WIN_STATE        *state;
     Sint32            lineIndex;
@@ -738,13 +739,14 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
     }
     mnWindowSpriteRedrawSavedRectStub(menu->listWindow);
     mnTextDrawMessageAsTilesStub(MsgUnleashEffect, menu->listWindow, 0, 80);
-    for (row = 0; row < menu->memberCount; row++)
+    for (memberColumn = 0; memberColumn < menu->memberCount; memberColumn++)
     {
-        entries   = table->ids[row];
+        entries   = table->ids[memberColumn];
         lineIndex = 0;
         for (element = 0; element < DJINN_ELEMENTS; element++)
         {
-            for (listIndex = 0; listIndex < table->counts[row]; listIndex++)
+            for (listIndex = 0; listIndex < table->counts[memberColumn];
+                 listIndex++)
             {
                 if (element != DJINN_ELEMENT(entries[listIndex]))
                     continue;
@@ -758,19 +760,27 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
                     canChangeState = 1;
                 if (!canChangeState)
                     mnTextSetColorStub(TEXT_COLOR_YELLOW);
-                mnWindowSetTilemapEntryStub(menu->listWindow,
-                                            DJINN_ELEMENT(entries[listIndex])
-                                                + DJINN_ELEMENT_TILE,
-                                            row * DJINN_COLUMN_TILES + 1,
-                                            lineIndex + 2,
-                                            TILEMAP_ENTRY_PLAIN);
-                mnTextDrawMessageAsTilesStub(
-                    MsgDjinnName
-                        + DJINN_ELEMENT(entries[listIndex]) * DJINN_PER_ELEMENT
-                        + DJINN_NUMBER(entries[listIndex]),
+                mnWindowSetTilemapEntryStub(
                     menu->listWindow,
-                    row * DJINN_COLUMN_WIDTH + 16,
-                    lineIndex * 8 + 16);
+                    DJINN_ELEMENT(entries[listIndex]) + DJINN_ELEMENT_TILE,
+                    memberColumn * DJINN_COLUMN_TILES + 1,
+                    lineIndex + 2,
+                    TILEMAP_ENTRY_PLAIN);
+                {
+                    Sint32 x;
+                    Sint32 y;
+
+                    WINDOW_GRID_OFFSET(
+                        x, y, memberColumn, lineIndex, DJINN_COLUMN_WIDTH, 8);
+                    mnTextDrawMessageAsTilesStub(
+                        MsgDjinnName
+                            + DJINN_ELEMENT(entries[listIndex])
+                                  * DJINN_PER_ELEMENT
+                            + DJINN_NUMBER(entries[listIndex]),
+                        menu->listWindow,
+                        x + 16,
+                        y + 16);
+                }
                 lineIndex++;
                 mnTextSetColorStub(TEXT_COLOR_NORMAL);
             }
@@ -1438,8 +1448,14 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         if (columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER)
             mnCursorPos(memberColumn * DJINN_COLUMN_WIDTH - 8, 52);
         else
-            mnCursorPos(memberColumn * DJINN_COLUMN_WIDTH - 8,
-                        djinnRow * 8 + 60);
+        {
+            Sint32 x;
+            Sint32 y;
+
+            WINDOW_GRID_OFFSET(
+                x, y, memberColumn, djinnRow, DJINN_COLUMN_WIDTH, 8);
+            mnCursorPos(x - 8, y + 60);
+        }
         slSynch(1);
         // Holding R after R on a Djinni keeps the group commands up; they end
         // when R is let go or pressed again (the latch is cleared when they

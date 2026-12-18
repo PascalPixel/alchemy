@@ -105,9 +105,10 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     Sint32              critical;     // BATTLE_CRITICAL
     Sint32              skipDamage;   // no damage step: instant death replaces
                                       // it
-    Sint32              kind;         // the ability kind: ABILITY_FORMULA
-    Sint32              affinity;     // -1 a resisted element, 1 a weakness,
-                                      // else 0
+    ABILITY_FORMULA     kind;
+    Sint32              operand; // switch value, then the PP available to drain
+    Sint32              affinity; // -1 a resisted element, 1 a weakness,
+                                  // else 0
     // A copy of the target as it was, to measure each stat's change; a heap
     // block freed at the end.
     UNIT               *savedTarget;
@@ -354,7 +355,9 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         Sint32 newHp;
         Sint32 power;
 
-        switch (kind)
+        // The damage switch includes a signed -1 case.
+        operand = kind;
+        switch (operand)
         {
             // An attack: the user's Attack against the target's Defense.
             case ABILITY_FORMULA_ATTACK:
@@ -380,7 +383,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     if (pass == 0)
                         elementBonus = 0;
                     power = ability->power;
-                    if (kind == ABILITY_FORMULA_ATTACK_MULTIPLIED)
+                    if (operand == ABILITY_FORMULA_ATTACK_MULTIPLIED)
                         amount = gmBattleCalculateAttackDamageStub(
                                      actor->attack, defense, 0, elementBonus)
                                * power / 10;
@@ -584,7 +587,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     {
                         Sint32 maxHpPercent;
 
-                        switch (abilityId)
+                        operand = abilityId;
+                        switch (operand)
                         {
                             case ABILITY_VENUS:
                             case ABILITY_MERCURY:
@@ -615,10 +619,10 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
                     }
                     amount = gmBattleCalculatePsynergyPowerStub(
                         power, elementBonus, FULL_RATE);
-                    amount *= multiplier;
-                    // The fall-off by distance. FAKEMATCH(dead): the ability
-                    // kind masked again.
-                    switch (kind & ABILITY_FORMULA_MASK)
+                    amount  *= multiplier;
+                    // The fall-off by distance depends on the formula.
+                    operand  = kind;
+                    switch (operand)
                     {
                         case ABILITY_FORMULA_DAMAGE:
                             amount = amount
@@ -752,7 +756,8 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
          || btAbilityEffectAppliesToDowned(ability->effect) != 0)
         && hit != 0)
     {
-        switch (ability->effect)
+        operand = ability->effect;
+        switch (operand)
         {
             // Tonic leaves confusion and charm, and ends sleep without a
             // message.
@@ -1207,9 +1212,10 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
             // Psy Leech: a tenth of the damage as PP, as far as the target has
             // it and the user has room.
             case ABILITY_EFFECT_PSY_LEECH:
-                amount = damageDealt / 10;
-                if (target->pp < amount)
-                    amount = target->pp;
+                amount  = damageDealt / 10;
+                operand = target->pp;
+                if (operand < amount)
+                    amount = operand;
                 if (actor->pp + amount > actor->ppMax)
                     amount = actor->ppMax - actor->pp;
                 if (amount == 0)

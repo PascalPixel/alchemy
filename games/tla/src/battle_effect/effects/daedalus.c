@@ -273,54 +273,6 @@ typedef struct SPR_ATTR
 #define DAEDALUS_RING_MOTION        30
 #define DAEDALUS_MISSILE_MOTIONS    32
 
-// Place one canopy sprite for the opening scroll and select its picture.
-static inline void
-btDaedalusPlaceOpeningCanopySprite(SPR_PLACEMENT       *pos,
-                                   Sint32               column,
-                                   Sint32               rowIndex,
-                                   FIXED                canopyX,
-                                   BATTLE_EFFECT_STATE *state,
-                                   Sint32               canopyPhase)
-{
-    SPR_ATTR *object;
-    Sint32    rowStart;
-    Sint32    tile;
-    Sint32    k;
-    Sint32    y;
-
-    k      = toFIXED(column * CANOPY_PICTURE_SIZE) + canopyX;
-    y      = rowIndex * CANOPY_PICTURE_SIZE + CANOPY_Y - DAEDALUS_CLIMB;
-    pos->x = k;
-    pos->y = toFIXED(y);
-
-    if (column == CANOPY_PICTURES)
-    {
-        object =
-            state->sprites[rowIndex * DAEDALUS_CANOPY_ROW + CANOPY_PICTURES];
-        tile =
-            state
-                ->particles[rowIndex * DAEDALUS_CANOPY_ROW
-                            + (canopyPhase + CANOPY_WRAP + CANOPY_PICTURES - 1)
-                                  % CANOPY_PICTURES]
-                .variant;
-    }
-    else
-    {
-        rowStart = rowIndex * DAEDALUS_CANOPY_ROW;
-        k        = rowStart + column;
-        object   = state->sprites[k];
-        tile     = state
-                   ->particles[rowStart
-                               + (canopyPhase + CANOPY_WRAP + column)
-                                     % CANOPY_PICTURES]
-                   .variant;
-    }
-    object->tile = tile & OBJ_TILE_MASK;
-    // The ninth sprite wraps round to the left of the first.
-    if (pos->x > toFIXED(CANOPY_PICTURES * CANOPY_PICTURE_SIZE) - 1)
-        pos->x -= toFIXED(DAEDALUS_CANOPY_ROW * CANOPY_PICTURE_SIZE);
-}
-
 // Daedalus: the battle flashes away to a cloudy blue sky over a forest. In the
 // sky scene the bronze machine climbs into view among birds, throws off the
 // cover of its missiles and its blade as the sixteen missiles fly, sheds its
@@ -361,7 +313,6 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
     Sint32                   j;
     // The mote copies' spacing, in halfwords.
     Sint32                   step = DAEDALUS_MOTE_BYTES / 2;
-    // Reused: the sky scene's ring radius, and the 0 the fall stores.
     Sint32                   radius;
 
     canvas   = RamHeapSlots->battleCanvas;
@@ -465,9 +416,9 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             }
             src = (const Uint8 *)slResourceGetTableEntry(
                 RESOURCE_FOREST_CANOPY_TILES);
-            slWordsCopy((void *)&OBJ_PLTT_COLOR(CANOPY_PALETTE, 0),
-                        src,
-                        PALETTE_BANK_BYTES);
+            slWordsCopyLinked((void *)&OBJ_PLTT_COLOR(CANOPY_PALETTE, 0),
+                              src,
+                              PALETTE_BANK_BYTES);
             src += PALETTE_BANK_BYTES;
             slDecompressTaggedLZ(src, state->sheet);
             for (j = 0; j != CANOPY_ROWS; j++)
@@ -478,27 +429,29 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         32, 32, OBJ_SIZE_32X32, OBJ_PALETTE(CANOPY_PALETTE));
                     state->sprites[j * DAEDALUS_CANOPY_ROW + i] = object;
                     object->image.priority                      = 1;
-                    slWordsCopy((void *)(VramCacheEntries[object->slot].offset
-                                         + OBJ_VRAM0),
-                                &state->sheet[j * CANOPY_ROW_BYTES
-                                              + i * OBJ_32X32_4BPP_BYTES],
-                                OBJ_32X32_4BPP_BYTES);
+                    slWordsCopyLinked(
+                        (void *)(VramCacheEntries[object->slot].offset
+                                 + OBJ_VRAM0),
+                        &state->sheet[j * CANOPY_ROW_BYTES
+                                      + i * OBJ_32X32_4BPP_BYTES],
+                        OBJ_32X32_4BPP_BYTES);
                 }
                 object = btEffectSpriteAcquire(
                     32, 32, OBJ_SIZE_32X32, OBJ_PALETTE(CANOPY_PALETTE));
                 state->sprites[j * DAEDALUS_CANOPY_ROW + CANOPY_PICTURES] =
                     object;
-                slWordsCopy(object,
-                            state->sprites[j * DAEDALUS_CANOPY_ROW],
-                            offsetof(SPR, lastNo));
+                slWordsCopyLinked(object,
+                                  state->sprites[j * DAEDALUS_CANOPY_ROW],
+                                  offsetof(SPR, lastNo));
                 for (i = 0; i != CANOPY_PICTURES; i++)
                     state->particles[j * DAEDALUS_CANOPY_ROW + i].variant =
                         DAEDALUS_SPRITE(j * DAEDALUS_CANOPY_ROW + i)
                             ->image.tile;
             }
-            src = (const Uint8 *)slResourceGetTableEntry(
-                RESOURCE_BRONZE_AUTOMATON_TILES);
-            slWordsCopy((void *)OBJ_PLTT, src, DAEDALUS_MACHINE_COLORS * 2);
+            LOAD_OBJ_PALETTE(src,
+                             RESOURCE_BRONZE_AUTOMATON_TILES,
+                             DAEDALUS_MACHINE_COLORS * 2,
+                             slWordsCopyLinked);
             src += DAEDALUS_MACHINE_COLORS * 2;
             slDecompressTaggedLZ(src, DECODE_BUFFER);
             src = DECODE_BUFFER;
@@ -508,80 +461,53 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
                 object->image.priority               = 3;
                 state->sprites[DAEDALUS_MACHINE + i] = object;
-                slWordsCopy(
+                slWordsCopyLinked(
                     (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                     src + i * OBJ_32X32_8BPP_BYTES,
                     OBJ_32X32_8BPP_BYTES);
             }
             object = btEffectSpriteCreateWithTiles(
                 32, 64, OBJ_SIZE_32X64 | OBJ_256_COLORS, 0);
-            // FAKEMATCH(dead): the slot's store alone in a once-only block; as
-            // * the plain store.
-            do
-            {
-                state->sprites[DAEDALUS_MACHINE + i] = object;
-            } while (0);
-            object->image.priority = 3;
-            slWordsCopy(
+            state->sprites[DAEDALUS_MACHINE + i] = object;
+            object->image.priority               = 3;
+            slWordsCopyLinked(
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                 src + i * OBJ_32X32_8BPP_BYTES,
                 DAEDALUS_ROCKET_BYTES);
             src =
                 (const Uint8 *)slResourceGetTableEntry(RESOURCE_MISSILE_TILES);
-            slWordsCopy((void *)&OBJ_PLTT_COLOR(DAEDALUS_MISSILE_PALETTE, 0),
-                        src,
-                        PALETTE_BANK_BYTES);
+            slWordsCopyLinked(
+                (void *)&OBJ_PLTT_COLOR(DAEDALUS_MISSILE_PALETTE, 0),
+                src,
+                PALETTE_BANK_BYTES);
             src += PALETTE_BANK_BYTES;
             slDecompressTaggedLZ(src, DECODE_BUFFER);
             object = btEffectSpriteCreateWithTiles(
                 16, 8, OBJ_SIZE_16X8, OBJ_PALETTE(DAEDALUS_MISSILE_PALETTE));
             object->image.priority           = 1;
             state->sprites[DAEDALUS_MISSILE] = object;
-            slWordsCopy(
+            slWordsCopyLinked(
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                 DECODE_BUFFER,
                 MISSILE_TILES_BYTES);
             // The copies show the missile's tiles in its palette:
             // btEffectSpriteAcquire leaves the shape and the palette passed to
             // it (the canopy's) unused, and the copy of the missile's first
-            // bytes sets them. FAKEMATCH(temporary): offset built from its top
-            // and low bytes after an empty once-only block, so nothing in the
-            // loop is scheduled ahead of the tile copy.
-            do
+            // bytes sets them.
+            for (i = 0; i != DAEDALUS_MISSILE_COPIES; i++)
             {
-            } while (0);
-            {
-                Uint32 offset = (offsetof(BATTLE_EFFECT_STATE,
-                                          sprites[DAEDALUS_MISSILE + 1])
-                                 & ~255)
-                             >> 7;
-
-                // FAKEMATCH(dead): updates of offset that cancel out.
-                if (state)
-                {
-                    offset++;
-                    offset--;
-                }
-                i        = 0;
-                offset <<= 7;
-                offset +=
-                    offsetof(BATTLE_EFFECT_STATE, sprites[DAEDALUS_MISSILE + 1])
-                    & 255;
-                for (; i != DAEDALUS_MISSILE_COPIES;
-                     i++, offset += sizeof(state->sprites[0]))
-                {
-                    *(void **)(offset + (Uint32)state) = btEffectSpriteAcquire(
+                state->sprites[DAEDALUS_MISSILE + 1 + i] =
+                    btEffectSpriteAcquire(
                         16, 8, OBJ_SIZE_16X8, OBJ_PALETTE(15));
-                    slWordsCopy(*(void **)(offset + (Uint32)state),
-                                state->sprites[DAEDALUS_MISSILE],
-                                offsetof(SPR, lastNo));
-                    ((SPR *)(*(void **)(offset + (Uint32)state)))->image.tile =
-                        DAEDALUS_SPRITE(DAEDALUS_MISSILE)->image.tile;
-                    // Missiles 8 to 15, the back row, behind the machine.
-                    if (i > 6)
-                        ((SPR *)(*(void **)(offset + (Uint32)state)))
-                            ->image.priority = 2;
-                }
+                slWordsCopyLinked(state->sprites[DAEDALUS_MISSILE + 1 + i],
+                                  state->sprites[DAEDALUS_MISSILE],
+                                  offsetof(SPR, lastNo));
+                DAEDALUS_SPRITE(DAEDALUS_MISSILE + 1 + i)->image.tile =
+                    DAEDALUS_SPRITE(DAEDALUS_MISSILE)->image.tile;
+                // Missiles 8 to 15, the back row, behind the machine.
+                if (i > 6)
+                    DAEDALUS_SPRITE(DAEDALUS_MISSILE + 1 + i)->image.priority =
+                        2;
             }
         }
         // The canopy scrolls by half a pixel a tick; each time it has moved a
@@ -604,11 +530,45 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             {
                 for (i = 0; i != DAEDALUS_CANOPY_ROW; i++)
                 {
-                    btDaedalusPlaceOpeningCanopySprite(
-                        &canopyPlace, i, j, canopyX, state, canopyPhase);
+                    SPR_ATTR      *object;
+                    Sint32         tile;
+                    Sint32         y;
+                    SPR_PLACEMENT *place = &canopyPlace;
+
+                    k = toFIXED(i * CANOPY_PICTURE_SIZE) + canopyX;
+                    y = j * CANOPY_PICTURE_SIZE + CANOPY_Y - DAEDALUS_CLIMB;
+                    place->x = k;
+                    place->y = toFIXED(y);
+                    if (i == CANOPY_PICTURES)
+                    {
+                        object = state->sprites[j * DAEDALUS_CANOPY_ROW
+                                                + CANOPY_PICTURES];
+                        tile   = state
+                                   ->particles[j * DAEDALUS_CANOPY_ROW
+                                               + (canopyPhase + CANOPY_WRAP
+                                                  + CANOPY_PICTURES - 1)
+                                                     % CANOPY_PICTURES]
+                                   .variant;
+                    }
+                    else
+                    {
+                        k      = j * DAEDALUS_CANOPY_ROW + i;
+                        object = state->sprites[k];
+                        tile   = state
+                                   ->particles[j * DAEDALUS_CANOPY_ROW
+                                               + (canopyPhase + CANOPY_WRAP + i)
+                                                     % CANOPY_PICTURES]
+                                   .variant;
+                    }
+                    object->tile = tile & OBJ_TILE_MASK;
+                    // The ninth sprite wraps round to the left of the first.
+                    if (place->x
+                        > toFIXED(CANOPY_PICTURES * CANOPY_PICTURE_SIZE) - 1)
+                        place->x -=
+                            toFIXED(DAEDALUS_CANOPY_ROW * CANOPY_PICTURE_SIZE);
                     fdRenderApplyProjectedPlacementStub(
                         state->sprites[j * DAEDALUS_CANOPY_ROW + i],
-                        &canopyPlace,
+                        place,
                         &canopyScale,
                         0);
                 }
@@ -656,9 +616,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                                     0);
         pixels = DECODE_BUFFER;
         btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, pixels, 0, 0);
-        slWordsCopy((void *)BG_PLTT,
-                    (const void *)slResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
-                    SHEET_PALETTE_BYTES);
+        slWordsCopyLinked(
+            (void *)BG_PLTT,
+            (const void *)slResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
+            SHEET_PALETTE_BYTES);
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         REG_BLDALPHA = EFFECT_BLEND_ADD;
         REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -766,7 +727,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             // The cover flies off, and the missiles follow it two at a time.
             if (tick == DAEDALUS_COVER_OFF)
             {
-                slWordsCopy(
+                slWordsCopyLinked(
                     (void *)BG_PLTT,
                     (const void *)slResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
                     SHEET_PALETTE_BYTES);
@@ -1618,22 +1579,24 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             // where it reaches its point in 24 ticks.
             if (tick == 0)
             {
-                Sint32    z;
-                PARTICLE *p;
+                const Sint32 turnRate = 0;
 
-                i      = 0;
-                radius = 0;
-                for (; i != DAEDALUS_MISSILE_COUNT; i++)
+                for (i = 0; i != DAEDALUS_MISSILE_COUNT; i++)
                 {
-                    p          = &state->particles[i];
-                    z          = i * -(TRIG_TURN / 256);
-                    p->variant = radius;
-                    slRandom();
-                    p->velocityZ = radius;
-                    // FAKEMATCH(dead): k = 0 under a test that is never true, a
-                    // * store nothing reads.
-                    if (state == NULL || p == NULL)
-                        k = 0;
+                    PARTICLE *p = &state->particles[i];
+                    Uint32    roll;
+                    Sint32    z  = i * -(TRIG_TURN / 256);
+
+                    p->variant   = 0;
+                    // LEFTOVER(template): Ball Lightning (thunder_mine.c) and
+                    // Stun Bolt (casting_impact.c) randomly reverse velocityZ
+                    // before applying it to the angle. At zero turn rate the
+                    // draw, store and reload survive, but the sign test is
+                    // inferred. Either half of the turn gives the same dive.
+                    roll         = slRandom();
+                    p->velocityZ = turnRate;
+                    if ((roll & TRIG_ANGLE_MASK) >= TRIG_TURN / 2)
+                        p->velocityZ = -p->velocityZ;
                     p->z =
                         z - (p->velocityZ * FALL_DIVE_SPREAD) - TRIG_TURN / 32;
                     p->velocityX = -slCos(p->z) * 8;
@@ -1642,7 +1605,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     p->y =
                         INTtoFIXED((slRandom() & 7) + 96) - p->velocityY * 24;
                     DAEDALUS_SPRITE(i)->rotation = p->z;
-                    DAEDALUS_SPRITE(i)->offsetX  = radius;
+                    DAEDALUS_SPRITE(i)->offsetX  = 0;
                     DAEDALUS_SPRITE(i)->offsetY  = 8;
                 }
                 for (i = 0; i != DAEDALUS_PARTICLE_COUNT; i++)
@@ -1904,7 +1867,8 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
 
                 for (i = 0; i != DAEDALUS_STRIKE_SPARKS; i++)
                 {
-                    WRITE_NEXT_PARTICLE_VARIANT(life, -1);
+                    btWriteParticleVariant(life, -1);
+                    btAdvanceParticleVariant(&life);
                 }
                 state->shakeFrame = 8;
                 slWordsFillEntry(canvas,

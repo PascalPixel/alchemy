@@ -87,23 +87,13 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 // Unused: turns the camera while L or R is held.
 DEFINE_ADJUST_CAMERA(btCameraAdjustByShoulderKeys)
 
-// Begin a 60-tick turn toward the acting side. IDs above Felix's count as
-// enemies here, including Jenna's. Enemy casters use a view from behind.
-static inline void btAutoBattleTurnCamera(const BATTLE_ACTION *action,
-                                          Sint32               enemyYaw)
-{
-    BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
-
-    view->targetYaw = action->unitId > FELIX ? enemyYaw : YAW_PARTY_ACTION;
-    view->ticks     = 60;
-}
-
 // Plays one action, a defeated target replaced by a living unit of its side.
 // Returns 1 when the party got away, -1 when the unit is down.
 Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
 {
-    Sint32 unitId;
-    UNIT  *actor;
+    BATTLE_BACKGROUND_STATE *background;
+    Sint32                   unitId;
+    UNIT                    *actor;
 
     unitId = action->unitId;
     actor  = gmUnitGetStub(unitId);
@@ -111,7 +101,11 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
         return -1;
 
     action->target = btAbilityReplaceDefeated(action);
-    btAutoBattleTurnCamera(action, YAW_ENEMY_ACTION);
+    background     = BattleBackgroundStateWork;
+    // Here any unit id above Felix's counts as an enemy, Jenna's included.
+    background->targetYaw =
+        action->unitId > FELIX ? YAW_ENEMY_ACTION : YAW_PARTY_ACTION;
+    background->ticks = 60;
     mnMessageArgumentClearAllStub();
 
     switch (action->command)
@@ -234,7 +228,14 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
         return -1;
     }
 
-    btAutoBattleTurnCamera(action, YAW_BEHIND_ENEMIES);
+    {
+        BATTLE_BACKGROUND_STATE *background = BattleBackgroundStateWork;
+        // An enemy caster turns the camera to YAW_BEHIND_ENEMIES, not
+        // YAW_ENEMY_ACTION.
+        background->targetYaw =
+            action->unitId > FELIX ? YAW_BEHIND_ENEMIES : YAW_PARTY_ACTION;
+        background->ticks = 60;
+    }
     slSynch(10);
     // A roll nothing uses, which still advances the random number generator.
     slRandom();

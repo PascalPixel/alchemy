@@ -1649,16 +1649,14 @@ void scIsletsFillWaveLines(void)
     Sint16      *lines = IsletsWaveLines[IsletsWaveTableIndex ^ 1];
     WATER_RIPPLE wave;
     Sint32      *line = &wave.line;
-    Sint32       scroll;
 
-    *line = 0;
-    do
+    for (*line = 0; *line != DISPLAY_HEIGHT; (*line)++)
     {
         wave.sine =
             slSin((*line + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
-        scroll =
+        *lines++ =
             FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(wave.sine) + *line % 3 - 1;
-    } while (scWriteRippleLine(&lines, line, scroll) != DISPLAY_HEIGHT);
+    }
     IsletsWaveTableIndex ^= 1;
 }
 

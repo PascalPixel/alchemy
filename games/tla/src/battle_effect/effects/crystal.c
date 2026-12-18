@@ -239,7 +239,7 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                     }
                     model->shade = 0;
                     slRotX(-CRYSTAL_COG_TILT);
-                    slTranslate(INTtoFIXED(center[0] / 2 - CANVAS_SIZE / 2),
+                    slTranslate(INTtoFIXED(btEffectCenteredCanvasX(center[0])),
                                 toFIXED(40),
                                 0);
                     slMatrixScaleUniform(scale >> 1);

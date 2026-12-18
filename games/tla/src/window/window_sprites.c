@@ -292,7 +292,9 @@ mnGlyphAddBlankSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
     windowSprite->y      = mnWindowSpriteGetSprite(windowSprite)->oam.y;
     windowSprite->index  = firstTile;
     windowSprite->next   = NULL;
-    // FAKEMATCH(dead): motion stored a second time with the 1 it already holds.
+    // DEAD: motion stored a second time with the 1 it already holds; reload
+    // drops the store yet leaves its mov ip, r3; mov r2, ip copy of 1 in the
+    // ROM.
     windowSprite->motion = WINDOW_SPRITE_MOTION_STILL;
     mnWindowSpriteAppendToList(&window->sprites, windowSprite);
     return vram;

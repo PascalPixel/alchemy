@@ -285,8 +285,7 @@ record_step:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
     }
     fdCheckConfiguredKeys();
     actor->scriptCursor++;
@@ -727,8 +726,7 @@ record_step:
         actor->velocityZ = collision;
         slVectorAddPolarOffset(
             speed, (Uint16)heading, (POS *)&actor->velocityX);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
     }
 
     // On a map with water to wade, the leader's bottom 4 rows are shaded and

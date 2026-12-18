@@ -621,11 +621,6 @@ typedef enum PROJECTILE_VOLLEY_COMET
 #define SHURIKEN_WIDTH                32
 #define SHURIKEN_HEIGHT               24
 
-static inline Uint8 VolleyCount(Sint32 mode, VOLLEY_FIELD field)
-{
-    return ProjectileVolleyModes[mode][field];
-}
-
 // Shots fly from the user to each target and burst into a flash and sparks when
 // they pass it. The hit sound plays at most once every 8 ticks.
 void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
@@ -855,8 +850,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     // Where each shot starts and how fast it flies.
     user  = btObjectGetStub(args->user)->object;
-    shots = VolleyCount(mode, PROJECTILE_VOLLEY_SHOTS);
-    steps = VolleyCount(mode, PROJECTILE_VOLLEY_STEPS);
+    shots = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_SHOTS];
+    steps = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_STEPS];
     {
         Sint32 stagger = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_STAGGER];
         Sint32 delay   = ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_DELAY];
@@ -1161,26 +1156,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         x = shot->x;
                         if (target->x < 0)
                         {
-                            hit = x < 0;
-                            // FAKEMATCH(dead): the twin's cancelling updates
-                            // * under a test that does nothing.
-                            if (target)
-                            {
-                                hit ^= x;
-                                hit ^= x;
-                            }
+                            hit = FIXEDtoINT(x) < 0;
                             if (!hit)
                                 goto draw_shot;
                         }
                         else
                         {
-                            hit = x >= 0;
-                            // FAKEMATCH(dead): the same for the other side.
-                            if (target)
-                            {
-                                hit ^= x;
-                                hit ^= x;
-                            }
+                            hit = FIXEDtoINT(x) >= 0;
                             if (!hit)
                                 goto draw_shot;
                         }
@@ -1277,8 +1259,9 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         p->variant = (slRandom() & 7) + 16;
                                         spawned++;
                                         if (spawned
-                                            == VolleyCount(
-                                                mode, PROJECTILE_VOLLEY_SPARKS))
+                                            == ProjectileVolleyModes
+                                                [mode]
+                                                [PROJECTILE_VOLLEY_SPARKS])
                                             break;
                                     }
                                 }

@@ -1168,6 +1168,11 @@ prompt:
             }
             scTolbiSpringRevealPrize(TolbiSpringPrizeItems[prizeIndex]);
             // FAKEMATCH(dead): stepping routine away and back.
+            // Removing these steps and the slot test lets 07.gcse share
+            // routine + 1 in r5 across the reveal. The ROM rebuilds it in r0
+            // and adds prizeIndex + 284.
+            // A pointer to routine->holdings restores the instruction count
+            // but splits the offset into 13 + 272 instead of 1 + 284.
             routine++;
             routine--;
             {
@@ -1179,6 +1184,9 @@ prompt:
                 {
                     // FAKEMATCH(dead): the halving in both arms of a test of
                     // * slot.
+                    // * Single-arm forms (>= 2, w / 2, >> 1, local weight)
+                    // * swap r0/r1 on fp+1 and r6+284 (d=10, op=0); reusing
+                    // * result/text/medals moves r6+284 to r1 but fp+1 to r2.
                     if (slot)
                         routine->holdings.prizeWeights[prizeIndex] /= 2;
                     else

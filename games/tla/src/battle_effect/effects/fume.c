@@ -267,7 +267,7 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                     model->mesh       = (const Uint16 *)mesh;
                     model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 3);
                     slInitMatrix();
-                    slTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),
+                    slTranslate(INTtoFIXED(btEffectCenteredCanvasX(caster.x)),
                                 toFIXED(caster.y) - toFIXED(64),
                                 0);
                     slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);

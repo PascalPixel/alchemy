@@ -215,7 +215,7 @@ void mnWindowSystemUploadTilemap(void)
                 src    += TILEMAP_BAND_SIZE;
                 dest   += TILEMAP_BAND_SIZE;
             } while (bands);
-            mnWindowSetDirtyBands(state, bands);
+            state->dirty = bands;
         }
     }
 }

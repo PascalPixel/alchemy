@@ -89,15 +89,7 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     Sint32               offset;
     Sint32               x;
     Sint32               grow; // also each bolt's first tick
-#if FIX_UNINITIALIZED_READ
-    Sint32 palette = RESOURCE_VIOLET_PALETTE_F;
-#else
-    Sint32 palette;
-#endif
-    Uint8         *cells;
-    Sint32         orange;
-    Sint32         orangeBase;
-    DRAW_RECTANGLE draw;
+    Uint8               *cells;
 
     state   = RamHeapSlots->battleEffect;
     canvas  = RamHeapSlots->battleCanvas;
@@ -112,35 +104,23 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     REG_WIN0V  = WIN_RANGE(TRIDENT_WINDOW_TOP, TRIDENT_WINDOW_BOTTOM);
     REG_WIN1V  = WIN_RANGE(BATTLE_VIEW_TOP, BATTLE_VIEW_BOTTOM);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
-    draw = RamHeapSlots->ramCode;
-    EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    blit[0]    = draw;
-    // FAKEMATCH(temporary): the orange palette's id in a local.
-    orangeBase = RESOURCE_ORANGE_PALETTE_B - 4;
-    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    blit[0] = RamHeapSlots->ramCode;
+    EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     circles = (Sint16 *)(state->sheet + TRIDENT_DISC_TABLE);
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, state->sheet, 1, 0);
-    // The cell buffer's base address, then each disc's offset within it.
-    offset = (Sint32)MapGridMetatileBuffer;
     btResourceLoadAndDecompress(RESOURCE_JAGGED_STREAK_SHEET,
                                 state->sheet + TRIDENT_JAGGED_STREAKS,
                                 0,
                                 0);
-    orange = orangeBase + 4;
-    size   = 2;
-    // FAKEMATCH(dead): a test on the blitter.
-    if (draw)
-    {
-        // FAKEMATCH(dead): i set to four below the effect palette's id, which
-        // * the loop below sets to 0 before any read.
-        i       = RESOURCE_VIOLET_PALETTE_F - 4;
-        cells   = (Uint8 *)offset;
-        palette = RESOURCE_VIOLET_PALETTE_F;
-    }
+
+    // The cell buffer's base address, then each disc's offset within it.
+    offset = (Sint32)RamMapMetatileBuffer;
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
                                 (Uint8 *)offset + TRIDENT_FLASH_BURST,
                                 1,
                                 0);
+    cells  = (Uint8 *)offset;
+    size   = 2;
     offset = TRIDENT_DISC_PICTURES;
     for (i = 0; i != TRIDENT_DISC_SIZES; i++)
     {
@@ -182,24 +162,24 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
         if (frame == 0)
         {
             slWordsCopyEntry((void *)BG_PLTT,
-                             slResourceGetTableEntry(palette),
+                             slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
                              SHEET_PALETTE_BYTES);
         }
         if (frame > 76)
         {
-            btEffectStepPaletteToResource(palette);
+            btEffectStepPaletteToResource(RESOURCE_VIOLET_PALETTE_F);
         }
         else if (frame > 64)
         {
-            btEffectStepPaletteToResource(orange);
+            btEffectStepPaletteToResource(RESOURCE_ORANGE_PALETTE_B);
         }
         else if (frame > 23)
         {
-            btEffectStepPaletteToResource(palette);
+            btEffectStepPaletteToResource(RESOURCE_VIOLET_PALETTE_F);
         }
         else if (frame > 8)
         {
-            btEffectStepPaletteToResource(orange);
+            btEffectStepPaletteToResource(RESOURCE_ORANGE_PALETTE_B);
         }
         if (frame == 8)
         {
@@ -449,6 +429,11 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     }
                     x = (spinner->variant / 8) % 3;
                     // FAKEMATCH(dead): a test on x with both arms alike.
+                    // The ROM saves the remainder in r8 and copies it to r1
+                    // for the shift by 12. Without the block boundary, the
+                    // shift uses r0 directly and the save to r8 moves past
+                    // the store to texture.pixels. A block-local x also
+                    // loses two instructions.
                     if (x)
                     {
                         model->shade = TRIDENT_BOLT_SHADE;
@@ -494,21 +479,26 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     Sint32 angle = slRandom();
                     Sint32 speed = (slRandom() & 511) + 512;
                     Sint32 velocityY;
+                    Sint32 age;
 
                     p->velocityX = (slSin(angle) * speed) >> 8;
                     velocityY    = (slCos(angle) * speed) >> 7;
                     p->velocityY = velocityY;
                     if (i >= TRIDENT_PARTICLES / 2)
                     {
-                        p->x       = (p->velocityX << 2) + x;
-                        p->y       = (velocityY << 2) + toFIXED(100);
-                        p->variant = (TRIDENT_PARTICLES / 2 - i) / 4;
+                        p->x = (p->velocityX << 2) + x;
+                        p->y = (velocityY << 2) + toFIXED(100);
+                        age  = TRIDENT_PARTICLES / 2 - i;
+                        EFFECT_BIAS_FOR_SHIFT(age, 2);
+                        p->variant = age >> 2;
                     }
                     else
                     {
-                        p->x       = x;
-                        p->y       = toFIXED(slRandom() % 104);
-                        p->variant = -i / 4;
+                        p->x = x;
+                        p->y = toFIXED(slRandom() % 104);
+                        age  = -i;
+                        EFFECT_BIAS_FOR_SHIFT(age, 2);
+                        p->variant = age >> 2;
                     }
                 }
                 for (i = 0, p = TRIDENT_SPARKS; i != TRIDENT_SPARK_COUNT;

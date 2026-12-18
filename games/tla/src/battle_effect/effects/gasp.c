@@ -929,11 +929,11 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     slInitMatrix();
                     skull->y += skull->velocityY;
                     skull->x += skull->velocityX;
-                    slTranslate(
-                        slSin(skull->x) * 16
-                            + INTtoFIXED(djinniScreen[0] / 2 - CANVAS_SIZE / 2),
-                        skull->y,
-                        0);
+                    slTranslate(slSin(skull->x) * 16
+                                    + INTtoFIXED(btEffectCenteredCanvasX(
+                                        djinniScreen[0])),
+                                skull->y,
+                                0);
                     slScale(size >> 1, size, size >> 1);
                     slRotX(-DEGtoANG(90));
                     btRenderTransformVertices(
@@ -1169,7 +1169,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (tick == GASP_MOLD_TINT_TICK)
             {
-                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 12);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 12);
             }
         }
         else if (mode == GASP_MODE_EMU)
@@ -1340,8 +1341,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 slSoundPlayStub(SE_POWER_UP);
                 state->shakeFrame = 16;
-                btEffectTintPalette(
-                    args->targets[0], SPRITE_COLOR_RED_TINT, 32);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_RED_TINT, TINT_KEEP, 0, 32);
             }
             texture.logWidth  = 5;
             texture.logHeight = 5;
@@ -1685,7 +1686,9 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     model->scrollU = ((tick + i * 5) & 7) << 4;
                     slInitMatrix();
-                    slTranslate(INTtoFIXED(pos.x / 2 - 60), toFIXED(8), 0);
+                    slTranslate(INTtoFIXED(btEffectCenteredViewX(pos.x)),
+                                toFIXED(8),
+                                0);
                     slScale(scale >> 1, scale, toFIXED(1));
                     slRotX(i * DEGtoANG(45) + GASP_CAGE_TILT);
                     slRotY(tick * (TRIG_TURN / 128));
@@ -1795,7 +1798,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick == GASP_GLOW_TINT_TICK)
             {
                 slSoundPlayStub(SE_POWER_UP);
-                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 30);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 30);
             }
             if (tick == GASP_GLOW_DAMAGE_TICK)
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
@@ -1853,7 +1857,8 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick == GASP_GLOW_TINT_TICK)
             {
                 slSoundPlayStub(SE_POWER_UP);
-                btEffectTintPalette(args->targets[0], SPRITE_COLOR_WHITE, 30);
+                btEffectTintBattler(
+                    args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 30);
             }
             if (tick == GASP_GLOW_DAMAGE_TICK)
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);

@@ -13,13 +13,6 @@ typedef struct TARGET_CANDIDATES
     Uint16 ids[8];
 } TARGET_CANDIDATES;
 
-static inline Sint32
-AppendCandidate(TARGET_CANDIDATES *candidates, Sint32 count, Uint16 id)
-{
-    candidates->ids[count] = id;
-    return count + 1;
-}
-
 // One of the target cursor's markers: where it stands, its state flags and
 // which listed unit it marks.
 typedef struct TARGET_TRACK

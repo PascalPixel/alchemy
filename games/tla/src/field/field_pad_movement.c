@@ -169,8 +169,7 @@ record_step:
         actor->velocityX = collision;
         actor->velocityZ = collision;
         slVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
     }
 
     camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -524,8 +523,7 @@ record_step:
         actor->velocityZ = collision;
         slVectorAddPolarOffset(
             speed, (Uint16)heading, (POS *)&actor->velocityX);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         difference            = (Sint16)((Uint16)angle - actor->facing);
         if (difference > FIELD_BLOCKED_TURN_MAX)
@@ -691,8 +689,7 @@ record_step:
         actor->velocityZ = collision;
         direction        = angle;
         slVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         difference            = (Sint16)(direction - actor->facing);
         if (difference > FIELD_BLOCKED_TURN_MAX)
@@ -904,8 +901,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         actor->velocityZ = collision;
         direction        = angle;
         slVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
-        if (actor->footprintTicks != 0)
-            actor->footprintTicks--;
+        FIELD_STEP_TRAIL_TIMER(actor, footprintTicks);
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         difference            = (Sint16)(direction - actor->facing);
         if (difference > FIELD_BLOCKED_TURN_MAX)

@@ -28,10 +28,10 @@
 // Abilities: Condemn.
 void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
 {
-    void               **slots;
-    void               **cursor;
-    BATTLE_EFFECT_STATE *state;
-    void                *canvas;
+    void               **slots  = &HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
+    void               **cursor = slots;
+    BATTLE_EFFECT_STATE *state  = *cursor++;
+    void                *canvas = *cursor;
     Uint8               *sheet;
     void                *cells;
     BLITTER_PAIR         draw;
@@ -42,13 +42,10 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
     FIXED                swayCenter[2];
     Sint32               drawReaper;
     Sint32               pictureColumn;
-    Sint32               pictureRow;
+    Uint8                pictureRow;
+    Sint32               enemyIndex = 0;
     Sint32               frame;
 
-    slots  = &HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
-    cursor = slots;
-    state  = *cursor++;
-    canvas = *cursor;
     {
         // The canvas is cleared to 0 as the transfer starts.
         Sint32 transferValue = 0;
@@ -185,16 +182,17 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         }
         if (drawReaper != 0)
         {
+            // Enemies use the first set of offsets on both axes. The party
+            // changes only the horizontal offsets.
             if (state->args->side == EFFECT_SIDE_ENEMIES)
             {
-                pictureColumn = 0;
-                pictureRow    = 0;
+                pictureColumn = enemyIndex;
+                pictureRow    = enemyIndex;
             }
             else
             {
                 pictureColumn = 1;
-                // FAKEMATCH(dead): i is 160 here.
-                pictureRow    = i >> 31;
+                pictureRow    = 0;
             }
             if (frame < CONDEMN_SWING_TICK)
             {

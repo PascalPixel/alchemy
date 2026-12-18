@@ -459,7 +459,7 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                 }
                 rings->shade = shade;
                 slInitMatrix();
-                slTranslate(INTtoFIXED(target.x / 2 - CANVAS_SIZE / 2),
+                slTranslate(INTtoFIXED(btEffectCenteredCanvasX(target.x)),
                             toFIXED(GeodeWaveHeights[i]),
                             0);
                 slScale(scale >> 1, scale << 2, scale >> 1);

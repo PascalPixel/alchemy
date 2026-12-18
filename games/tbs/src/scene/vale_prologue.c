@@ -60,6 +60,7 @@
 #include "field/field_psynergy_state.h"
 #include "graphics/graphics.h"
 #include "scene/squash_and_stretch.h"
+#include "scene/psynergy_rings.h"
 #include "scene/script_psynergy.h"
 #include "scene/vale.h"
 #include "scene/walk_into_leader.h"
@@ -116,7 +117,6 @@ static void scValePrologueFlickerBoulderShadow(void);
 static void scValePrologueGaretFollowsIsaac(void);
 static void scValePrologueRebuildRiverbank(void);
 static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor);
-static void scSpawnPsynergyRings(ACTOR *parent);
 static void scValePrologueUpdateEldersPsynergy(void);
 static void scValePrologueCycleBoulderPalette(void);
 static void scValePrologueCopyLeaderSpritePriority(void);
@@ -382,9 +382,8 @@ static Sint32 BoulderLurch;
 // for each step of BoulderLurch.
 #define RINGS_INTERVAL      16
 #define RINGS_INTERVAL_STEP 8
-// The colour modes an elder or the Boulder cycles through: plain colours and
-// their five swaps, SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG.
-#define SWAPPED_COLOR_MODES (SPRITE_COLOR_BRG + 1)
+#define ELDER_RING_INTERVAL                                                    \
+    (BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL)
 
 // A random pause of 20 to 39 ticks between the glances of
 // ValePrologueLookAroundScript.
@@ -3099,47 +3098,17 @@ static void scValePrologueFightFourthMonster(void)
     fdScriptEnd();
 }
 
-// Both elder effects send up rings less often as the Boulder slips.
-// Read the clock after computing the interval for this step.
-static inline void
-scValePrologueTimeRings(ACTOR *actor, const volatile Uint32 *ticks, Sint32 step)
-{
-    Sint32 spawnInterval = step * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
+static void scSpawnPsynergyRings(ACTOR *parent);
 
-    if (slMathRemainderUnsigned(*ticks, spawnInterval) == 0)
-        scSpawnPsynergyRings(actor);
-}
-
-// An elder calling up Psynergy, for ELDERS_FLASH_TICKS once the camera reaches
-// the Boulder: white two ticks in four, sending up rings.
-static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
-{
-    if ((TickCount & 2) != 0)
-    {
-        fdActorSetColorMode(actor, SPRITE_COLOR_WHITE);
-    }
-    else
-    {
-        fdActorSetColorMode(actor, SPRITE_COLOR_NORMAL);
-    }
-    scValePrologueTimeRings(actor, &TickCount, BoulderLurch);
-}
-
-// An elder holding the Boulder. The sprite cycles through the
-// SWAPPED_COLOR_MODES, and rings rise and fall as in
-// scValePrologueFlashPaletteAndSpawnEffects.
-static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
-{
-    Sint32 colorStep;
-
-    if ((TickCount & 1) != 0)
-    {
-        colorStep = (TickCount >> 1);
-        fdActorSetColorMode(
-            actor, slMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
-    }
-    scValePrologueTimeRings(actor, &TickCount, BoulderLurch);
-}
+// The elders flash for ELDERS_FLASH_TICKS as the camera reaches the
+// Boulder, then cycle colours as they hold it. Their rings rise less often
+// as the Boulder slips.
+DEFINE_PSYNERGY_RING_UPDATE(scValePrologueFlashPaletteAndSpawnEffects,
+                            RINGS_FLASH,
+                            ELDER_RING_INTERVAL)
+DEFINE_PSYNERGY_RING_UPDATE(scValePrologueCyclePaletteAndSpawnEffects,
+                            RINGS_CYCLE,
+                            ELDER_RING_INTERVAL)
 
 // Cycles the sprite through the SWAPPED_COLOR_MODES, a step every second tick.
 static void scValePrologueCycleActorPalettes(ACTOR *actor)

@@ -11,12 +11,4 @@ typedef struct WATER_RIPPLE
     Sint32 line;
 } WATER_RIPPLE;
 
-// Keep the next entry in the HBlank table in step with the scanline.
-static inline Sint32
-scWriteRippleLine(Sint16 **lines, Sint32 *line, Sint32 scroll)
-{
-    *(*lines)++ = scroll;
-    return ++*line;
-}
-
 #endif

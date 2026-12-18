@@ -2038,9 +2038,8 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 
             for (m = 0; m != PASSWORD_STACK_ITEMS; m++)
             {
-                Sint32        count = 0;
-                UNUSED Uint16 quantity;
-                // FAKEMATCH(dead): the form kept; as no quantity copy.
+                Sint32 count = 0;
+                Uint32 quantity;
 
                 for (n = 0; n != INVENTORY_SLOTS; n++)
                 {
@@ -2048,14 +2047,17 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
                         == ClearPasswordStackItems[m])
                         count = unit->inventory[n] >> INVENTORY_QUANTITY_SHIFT;
                 }
-                quantity = count;
+                // DEAD: the ROM shifts the count into the high halfword before
+                // testing the offset and back down at each write. All five
+                // bits survive both shifts.
+                quantity = (Uint32)count << 16;
                 if (bitOffset < 0)
                 {
-                    out[outputIndex] += (Uint16)count >> -bitOffset;
+                    out[outputIndex] += (Sint32)(quantity >> 16) >> -bitOffset;
                     bitOffset        += 8;
                     outputIndex++;
                 }
-                out[outputIndex] += (Uint16)count << bitOffset;
+                out[outputIndex] += (quantity >> 16) << bitOffset;
                 bitOffset        -= 5;
                 if (bitOffset == -5)
                 {

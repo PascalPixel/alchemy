@@ -133,8 +133,8 @@ void fdRisingParticlesStart(void)
     Uint32           i;
     FIXED            z;
 
-    // FAKEMATCH(temporary): z, holding the fill's 0 before it is a particle's
-    // * z; as 0 in the fill.
+    // z carries the fill's 0 before holding each particle's z, as size does in
+    // sibling motes.c.
     z = 0;
     DMA_FILL32_CELL(fill, z, state, sizeof(WEATHER_STATE));
     tiles = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);

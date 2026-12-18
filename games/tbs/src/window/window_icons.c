@@ -214,8 +214,9 @@ mnIconBuildMiscellaneousIconTiles(Sint32 icon, Sint32 unused, Sint32 cacheSlot)
 // table's first pointers, not a picture.
 Sint32 mnTitleLoadFirstTile(Uint32 entry, Sint32 unused, Uint32 slot)
 {
-    // FAKEMATCH(dead): a switch whose every case picks MenuTitlePictures, three
-    // * of them through other names for it; the plain form loads it directly.
+    // DEAD: a switch whose every case picks MenuTitlePictures, three through
+    // other symbols for the same address; the ROM keeps the switch and all four
+    // literal-pool entries.
     extern const Uint8 *MenuTitlePicturesCaseA[], *MenuTitlePicturesCaseB[],
         *MenuTitlePicturesCaseC[];
     void *src;

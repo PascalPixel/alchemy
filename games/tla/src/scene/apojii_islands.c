@@ -1103,41 +1103,42 @@ void scApojiiIslandsDrawMetatileMarkers(void)
     {
         if (record->state != METATILE_MARKER_NONE)
         {
-            Sint32 dx     = record->x - viewX;
-            Sint32 height = record->y - viewY;
-            Sint32 z      = record->z - viewZ - viewY;
-            Sint32 dy     = z - height;
+            Sint32 dx      = record->x - viewX;
+            Sint32 y       = record->y;
+            Sint32 height  = y - viewY;
+            Sint32 z       = record->z - viewZ - viewY;
+            Sint32 spriteY = z - height;
             Sint32 palette =
-                record->y == record->rest
-                        && record->state != METATILE_MARKER_ON_ACTOR
+                y == record->rest && record->state != METATILE_MARKER_ON_ACTOR
                     ? OBJ_PALETTE(STONE_SPRITE_PALETTE) | OBJ_PRIORITY(3)
                     : OBJ_PALETTE(STONE_SPRITE_PALETTE) | OBJ_PRIORITY(2);
-            Sint32  y    = FIXEDtoINT(dy);
-            Uint32  link = 0;
-            Sint32  x    = FIXEDtoINT(dx);
-            Sint32  left = x - 8;
-            Sint32  top  = y - 8;
+            Uint32  xSpan = 327 + 7;
+            Uint32  ySpan = 247 + 39;
+            Uint32  link;
+            Sint32  x       = FIXEDtoINT(dx);
+            Sint32  spriteX = x - 8;
             Sint32  flip, kind, picture;
             Uint32 *attribute;
 
-            // A marker off the screen is not drawn.
-            if ((Uint32)(x + 7) > 334)
+            // From the marker's height to its screen centre and top edge.
+            y       = FIXEDtoINT(spriteY);
+            link    = 0;
+            spriteY = y - 8;
+            // Cull by the centre before the sprite coordinates wrap.
+            if ((Uint32)(x + 7) > xSpan)
                 continue;
-            if ((Uint32)(y + 39) > 286)
+            if ((Uint32)(y + 39) > ySpan)
                 continue;
-            left                  &= OBJ_X_MASK;
-            // FAKEMATCH(dead): a self-update of RamHeapSlots->mapGrid after
-            // left's mask.
-            RamHeapSlots->mapGrid += 0;
-            top                   &= OBJ_Y_MASK;
-            attribute              = record->oam;
-            kind                   = record->kind;
-            picture                = kind * MARKER_PICTURE_TILES;
-            flip                   = 0;
+            spriteX   &= OBJ_X_MASK;
+            spriteY   &= OBJ_Y_MASK;
+            attribute  = record->oam;
+            kind       = record->kind;
+            picture    = kind * MARKER_PICTURE_TILES;
+            flip       = 0;
             if (kind == 2)
                 flip = OBJ_HFLIP;
             *attribute++ = link;
-            *attribute++ = top | OBJ_X(left) | flip | OBJ_SIZE_16X16
+            *attribute++ = spriteY | OBJ_X(spriteX) | flip | OBJ_SIZE_16X16
                          | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
             *attribute = palette | (tile + picture);
             slOAMAddSpriteAtDepth(record->oam, 0);
@@ -1171,8 +1172,6 @@ void scApojiiIslandsAddMetatileMarkers(Uint32 base,
         fdMapGridGetLayer(MAPGRID_LAYER_MIDDLE)->metatiles;
     Sint32 left = fdMapGridGetLayer(MAPGRID_LAYER_GROUND)->offsetX + map->minX;
     Sint32 top  = fdMapGridGetLayer(MAPGRID_LAYER_GROUND)->offsetY + map->minZ;
-    // FAKEMATCH(temporary): markers, a pointer standing in for
-    // ApojiiIslandsMetatileMarkers's address; as the table by name.
     METATILE_MARKER_SET *markers = &ApojiiIslandsMetatileMarkers;
     Sint32               width   = FIELD_METATILE(map->maxX - map->minX);
     Sint32               height  = FIELD_METATILE(map->maxZ - map->minZ);

@@ -450,6 +450,15 @@ typedef enum WORLD_MAP_GRAPHICS_RESOURCE
      && PROBE_CLEAR(check, actor, radius, (heading) + DEGtoANG(45), probe)     \
      && PROBE_CLEAR(check, actor, radius, (heading) - DEGtoANG(45), probe))
 
+// Moving counts down to the next footprint, splash or puff of sand. A timer
+// stays at zero until the effect starts it again.
+#define FIELD_STEP_TRAIL_TIMER(actor, timer)                                   \
+    {                                                                          \
+        ACTOR *trailActor = (actor);                                           \
+        if (trailActor->timer != 0)                                            \
+            trailActor->timer--;                                               \
+    }
+
 // Turns a blocked actor toward angle, the heading the pad asks for, by at most
 // FIELD_BLOCKED_TURN_MAX.
 static inline void fdTurnToward(ACTOR *actor, Uint16 angle)

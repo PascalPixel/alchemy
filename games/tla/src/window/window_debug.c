@@ -219,17 +219,26 @@ WINDOW *mnDebugMenuOpen(void)
     return window;
 }
 
-// Each direction repeats independently, including its cursor sound.
-static inline void
-mnDebugMoveCursor(Uint32 key, Sint32 step, Sint32 *position, Sint32 *moved)
-{
-    if (PerWork.repeat & key)
-    {
-        *position += step;
-        *moved     = 1;
-        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
-    }
-}
+// Move along one axis of a debug menu. Test each direction separately so
+// pressing both plays both sounds even though the cursor ends where it began.
+#define DEBUG_MOVE_CURSOR(axis, position, moved)                               \
+    do                                                                         \
+    {                                                                          \
+        KEY_MASK key = (axis) & (KEY_LEFT | KEY_UP);                           \
+        if (PerWork.repeat & key)                                              \
+        {                                                                      \
+            (position)--;                                                      \
+            (moved) = 1;                                                       \
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);                              \
+        }                                                                      \
+        key = (axis) & (KEY_RIGHT | KEY_DOWN);                                 \
+        if (PerWork.repeat & key)                                              \
+        {                                                                      \
+            (position)++;                                                      \
+            (moved) = 1;                                                       \
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);                              \
+        }                                                                      \
+    } while (0)
 
 // Unused: shows the debug menu with the cursor on row index, lets Up and Down
 // move it (wrapping), and returns the row A chooses, or -1 for B.
@@ -273,8 +282,7 @@ UNUSED Sint32 mnDebugMenuRun(Sint32 index)
             slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
-        mnDebugMoveCursor(KEY_UP, -1, &index, &moved);
-        mnDebugMoveCursor(KEY_DOWN, 1, &index, &moved);
+        DEBUG_MOVE_CURSOR(KEYS_VERTICAL, index, moved);
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugMenuRelease();
@@ -493,8 +501,7 @@ UNUSED Sint32 mnDebugWarpRun(Sint32 index)
             slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
-        mnDebugMoveCursor(KEY_UP, -1, &index, &moved);
-        mnDebugMoveCursor(KEY_DOWN, 1, &index, &moved);
+        DEBUG_MOVE_CURSOR(KEYS_VERTICAL, index, moved);
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugWarpRelease();
@@ -661,10 +668,8 @@ UNUSED Sint32 mnDebugShortcutRun(void)
             result = DEBUG_SHORTCUT_R;
             break;
         }
-        mnDebugMoveCursor(KEY_LEFT, -1, &column, &result);
-        mnDebugMoveCursor(KEY_RIGHT, 1, &column, &result);
-        mnDebugMoveCursor(KEY_UP, -1, &row, &result);
-        mnDebugMoveCursor(KEY_DOWN, 1, &row, &result);
+        DEBUG_MOVE_CURSOR(KEYS_HORIZONTAL, column, result);
+        DEBUG_MOVE_CURSOR(KEYS_VERTICAL, row, result);
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugShortcutRelease();

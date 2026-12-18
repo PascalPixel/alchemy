@@ -1043,6 +1043,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 model->shade          = (long)shades;
                 {
                     // FAKEMATCH(dead): a never-true test of the byte scroll.
+                    // Both loads of HauresMoundShades survive 17.lreg. Without
+                    // the block boundary, 18.greg replaces the loop's load
+                    // into r3 with a copy of r0 from the store to model->shade.
                     Sint32 scroll = model->scrollU;
 
                     if (scroll > 255)
@@ -1183,7 +1186,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
                 for (i = 0; i != HAURES_SPARK_COUNT; i++)
                 {
-                    WRITE_NEXT_PARTICLE_VARIANT(variant, -1);
+                    btWriteParticleVariant(variant, -1);
+                    btAdvanceParticleVariant(&variant);
                 }
             }
         }

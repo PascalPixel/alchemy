@@ -9,7 +9,7 @@ Sint32 mnShopChooseMember(void)
     SHOP_STATE *shop        = RamHeapSlots->menuState;
     Sint32      unitId      = 0;
     Sint32      memberIndex = 0;
-    WINDOW     *listWindow;
+    WINDOW     *window;
     Sint32      redraw = 1;
     Sint32      result;
 
@@ -17,79 +17,87 @@ Sint32 mnShopChooseMember(void)
         0, 9, SHOP_COIN_WINDOW_WIDTH, 4, WINDOW_FLAG_INSTANT);
     mnShopDrawMoney();
     shop->itemWindow = mnWindowCreateStub(16, 12, 14, 8, WINDOW_FLAG_INSTANT);
-    listWindow       = mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
-    shop->listWindow = listWindow;
+    shop->listWindow = window =
+        mnWindowCreateStub(0, 14, 13, 3, WINDOW_FLAG_INSTANT);
+
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
-    mnShowPartyFiguresStub(listWindow, 2, 0);
+    mnShowPartyFiguresStub(window, 2, 0);
     while (1)
     {
-        // FAKEMATCH(dead): updates of unitId that cancel out.
-        unitId++;
-        unitId--;
-        if (redraw != 0)
+    chooseMember:
+        while (1)
         {
-            unitId = shop->partyMemberIds[memberIndex];
-            mnCursorPlace(listWindow,
-                          (memberIndex % SHOP_PARTY_PAGE_MEMBERS) * 24 - 12,
-                          0);
-            shop->cursorFrame = 3;
-            if (redraw == MENU_GRID_CHANGED_PAGE)
+            if (redraw != 0)
             {
-                mnCreatePartyFiguresStub(memberIndex / SHOP_PARTY_PAGE_MEMBERS
-                                         * SHOP_PARTY_PAGE_MEMBERS);
-                slSynch(1);
+                unitId = shop->partyMemberIds[memberIndex];
+                mnCursorPlace(window,
+                              (memberIndex % SHOP_PARTY_PAGE_MEMBERS) * 24 - 12,
+                              0);
+                shop->cursorFrame = 3;
+                if (redraw == MENU_GRID_CHANGED_PAGE)
+                {
+                    mnCreatePartyFiguresStub(memberIndex
+                                             / SHOP_PARTY_PAGE_MEMBERS
+                                             * SHOP_PARTY_PAGE_MEMBERS);
+                    slSynch(1);
+                }
+                mnShopDrawParty(window, memberIndex, 0);
+                mnShopDrawMemberItems(shop->itemWindow, unitId);
+                redraw = 0;
             }
-            mnShopDrawParty(listWindow, memberIndex, 0);
-            mnShopDrawMemberItems(shop->itemWindow, unitId);
-            redraw = 0;
-        }
-        if (PerWork.push & KEY_A)
-        {
-            slSynch(1);
-            if (gmInventoryCountStub(unitId) == 0)
+            if (PerWork.push & KEY_A)
             {
-                slSoundPlayStub(SE_MENU_CANCEL);
+                slSynch(1);
+                if (gmInventoryCountStub(unitId) == 0)
+                    break;
+                mnWindowSpritePrepareForRedrawStub(window);
+                slSoundPlayStub(SE_MENU_CONFIRM);
+                if (shop->action == SHOP_ACTION_SELL)
+                {
+                    mnShopSelectSell(unitId);
+                }
+                else if (shop->action == SHOP_ACTION_REPAIR)
+                {
+                    mnShopSelectRepair(unitId);
+                }
+                else
+                {
+                    result = mnForgeSelectItem(unitId);
+                    if (result == 0)
+                        goto done;
+                }
+                shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
+                shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+                redraw                      = MENU_GRID_CHANGED_PAGE;
                 continue;
             }
-            mnWindowSpritePrepareForRedrawStub(listWindow);
-            slSoundPlayStub(SE_MENU_CONFIRM);
-            if (shop->action == SHOP_ACTION_SELL)
+            if (PerWork.push & KEY_B)
             {
-                mnShopSelectSell(unitId);
-            }
-            else if (shop->action == SHOP_ACTION_REPAIR)
-            {
-                mnShopSelectRepair(unitId);
+                slSoundPlayStub(SE_MENU_CANCEL);
             }
             else
             {
-                result = mnForgeSelectItem(unitId);
-                if (result == 0)
-                    break;
+                redraw = mnGridMoveCursor(&memberIndex,
+                                          shop->partyMemberCount,
+                                          SHOP_PARTY_PAGE_MEMBERS);
+                slSynch(1);
+                goto chooseMember;
             }
-            shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
-            shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
-            redraw                      = MENU_GRID_CHANGED_PAGE;
-        }
-        else if (PerWork.push & KEY_B)
-        {
-            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
-            break;
+            goto done;
         }
-        else
-        {
-            redraw = mnGridMoveCursor(
-                &memberIndex, shop->partyMemberCount, SHOP_PARTY_PAGE_MEMBERS);
-            slSynch(1);
-        }
+        // The selected member has nothing to sell, repair or forge.
+        slSoundPlayStub(SE_MENU_CANCEL);
     }
+done:
     mnItemIconGridSetVisible(0);
     mnReleasePartyFiguresStub();
-    mnWindowCloseStub(listWindow, 2);
-    mnWindowCloseStub(shop->itemWindow, 2);
-    mnWindowCloseStub(shop->moneyWindow, 2);
+    mnWindowCloseStub(window, 2);
+    window = shop->itemWindow;
+    mnWindowCloseStub(window, 2);
+    window = shop->moneyWindow;
+    mnWindowCloseStub(window, 2);
     slSynch(1);
     return result;
 }

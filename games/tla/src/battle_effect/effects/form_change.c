@@ -100,11 +100,23 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
         // The effect's centre, beside or above the dragon.
         btEffectPosProjectBattler(args->user, &center);
         if (kind == FORMATION_DOOM_DRAGON_A)
-            btEffectOffsetPoint(&center, 40, -24);
+        {
+            center.x += 40;
+            center.y -= 24;
+        }
         else if (kind == FORMATION_DOOM_DRAGON_B)
-            btEffectOffsetPoint(&center, -16, -24);
+        {
+            center.x -= 16;
+            center.y -= 24;
+        }
         else
-            btEffectOffsetPoint(&center, 0, -48);
+        {
+            // LEFTOVER(template): the third arm steps x by 0, as the two
+            // sibling Doom Dragon arms above step both x and y; as center.y -=
+            // 48 alone.
+            center.x += 0;
+            center.y -= 48;
+        }
 
         if (frame == 0)
         {
@@ -160,12 +172,12 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
             if (frame == FORM_CHANGE_BURST)
             {
                 {
-                    Sint32 *variant = &FLASHES[0].variant;
+                    Uint8 *variant = PARTICLE_VARIANTS(FLASHES);
 
                     for (i = 0; i != FORM_CHANGE_FLASH_SLOTS; i++)
                     {
-                        *variant  = -1;
-                        variant  += sizeof(PARTICLE) / sizeof(*variant);
+                        btWriteParticleVariant(variant, -1);
+                        btAdvanceParticleVariant(&variant);
                     }
                 }
                 state->shakeFrame = 8;
@@ -339,8 +351,9 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
 
                         model->shade = shade;
                         slInitMatrix();
-                        slTranslate(
-                            INTtoFIXED(center.x / 2 - 60), toFIXED(32), 0);
+                        slTranslate(INTtoFIXED(btEffectCenteredViewX(center.x)),
+                                    toFIXED(32),
+                                    0);
                         slScale(growth * 2,
                                 FormChangeWaveStretch[i] * growth + toFIXED(4),
                                 growth / 4);

@@ -215,14 +215,16 @@ make test        # run build-tool tests, clang-format-20 checks, and ags-check
 
 `make` must report `OK` for all twelve ROMs, and `make test` must pass with zero
 violations. CI builds all twelve editions with both toolchains. It runs the
-incremental, header, dependency, object, linking, shift and optional fix checks
-on the English games. The host tool tests include declaration checks and the
-per-game counts for each remaining kind of fake match.
+incremental, header, interface, dependency, object, linking, shift and optional
+fix checks on the English games (and `test-interfaces` across all twelve
+editions). The host tool tests include declaration and actor-script terminator
+checks and the per-game counts for each remaining kind of fake match.
 
 ```bash
 make compare-tla-de          # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
 make modern                  # build and link all twelve editions with arm-none-eabi-gcc into out/modern/
 make test-headers            # check every C header compiles standalone and is guarded against double include
+make test-interfaces         # verify cross-file LTO types, prototypes and zero warnings across all editions
 make test-deps               # check transitive imports in scenes and battle effects
 make test-fakematches        # check the marker kinds and counts in each game
 make test-fixes              # link the modern and BUGFIX variants of both English games
@@ -383,6 +385,7 @@ wherever the message is certain.
 | `// BUG:`, `BUGFIX`          | Preserved retail bug with an opt-in fix behind a `FIX_` flag             |
 | `// UB:`, `UBFIX`            | Preserved C undefined behaviour with a clean version behind `UBFIX`      |
 | `// DEAD:`                   | Code kept for ROM matching that cannot affect runtime output             |
+| `// FALLTHROUGH:`            | Intentional actor-script array fallthrough into the next array           |
 | `// LEFTOVER(kind):`         | Camelot’s code that leaves no instruction here but shapes the bytes      |
 | `// FAKEMATCH(kind):`        | A form kept only so the historical compiler emits matching code          |
 | `Unused:`, `UNUSED`          | Code or data nothing in the game reaches                                 |

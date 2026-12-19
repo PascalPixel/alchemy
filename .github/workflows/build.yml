@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: PascalPixel/alchemy-gcc
-          ref: f695ecc2b8e06139f59c2e4d76f576a7a2e9b2f4
+          ref: 062e6b06b40f97a43cd70aa0eb70824958138958
           path: alchemy-gcc
       - run: sudo apt-get update -q && sudo apt-get install -yq binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev clang-format-20
       - run: make -C alchemy-gcc -j"$(nproc)" install

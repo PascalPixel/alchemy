@@ -1,4 +1,4 @@
-#Battle Effects(`games / tla / src / battle_effect /`)
+# Battle Effects (`games/tla/src/battle_effect/`)
 
 This page is a guide to the `games/tla/src/battle_effect/` folder of the Alchemy
 project. Its code draws the spells, weapon unleashes, and summon animations seen

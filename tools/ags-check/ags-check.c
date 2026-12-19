@@ -60,6 +60,12 @@
 // src/system/overlay/imports.inc, and every import target names an exported
 // stub (or one of the four IWRAM divide routines).
 //
+// SCRIPTS. An actor-script array in C (a file-scope initializer holding SC_*
+// commands) ends with SC_END, SC_RELEASE, SC_JUMP, SC_GOTO, SC_CALL, or
+// SC_LOOP(SC_FOREVER, ...), ignoring trailing non-SC_ padding words, unless an
+// adjacent or inline // FALLTHROUGH: comment marks an intentional ROM
+// fallthrough into the next array.
+//
 // ALARMS. These are things to look at, not errors, and --alarms lists them: a
 // table in C that is over the limit code has; a table of more than 1,000 rows,
 // of more than 16 columns (a grid aside) or of more than 64 KB; rows that end
@@ -360,6 +366,252 @@ static void checkPalette(const char *path)
     free(text);
 }
 
+static bool isScriptWord(char c)
+{
+    return isalnum((unsigned char)c) || c == '_';
+}
+
+static bool hasWord(const char *start, const char *end, const char *word)
+{
+    size_t len = strlen(word);
+    for (const char *p = start; p + len <= end; p++)
+    {
+        if (!memcmp(p, word, len) && (p == start || !isScriptWord(p[-1]))
+            && (p + len == end || !isScriptWord(p[len])))
+            return true;
+    }
+    return false;
+}
+
+static bool startsWithWord(const char *start, const char *end, const char *word)
+{
+    size_t len = strlen(word);
+    return (size_t)(end - start) >= len && !memcmp(start, word, len)
+        && ((size_t)(end - start) == len || !isScriptWord(start[len]));
+}
+
+static const char *skipCodeSpace(const char *p, const char *end)
+{
+    while (p < end)
+    {
+        if (isspace((unsigned char)*p))
+        {
+            p++;
+            continue;
+        }
+        if (p + 1 < end && p[0] == '/' && p[1] == '/')
+        {
+            p += 2;
+            while (p < end && *p != '\n')
+                p++;
+            continue;
+        }
+        if (p + 1 < end && p[0] == '/' && p[1] == '*')
+        {
+            p += 2;
+            while (p + 1 < end && !(p[0] == '*' && p[1] == '/'))
+                p++;
+            if (p + 1 < end)
+                p += 2;
+            continue;
+        }
+        if (*p == '#')
+        {
+            while (p < end && *p != '\n')
+                p++;
+            continue;
+        }
+        break;
+    }
+    return p;
+}
+
+static bool isTerminatingScriptItem(const char *start, const char *end)
+{
+    start = skipCodeSpace(start, end);
+    if (start >= end)
+        return false;
+    if (startsWithWord(start, end, "SC_END")
+        || startsWithWord(start, end, "SC_RELEASE")
+        || startsWithWord(start, end, "SC_JUMP")
+        || startsWithWord(start, end, "SC_GOTO")
+        || startsWithWord(start, end, "SC_CALL"))
+        return true;
+    if (startsWithWord(start, end, "SC_LOOP"))
+        return hasWord(start, end, "SC_FOREVER");
+    return false;
+}
+
+static bool containsTag(const char *start, const char *end, const char *tag)
+{
+    size_t len = strlen(tag);
+    for (const char *p = start; p + len <= end; p++)
+        if (!memcmp(p, tag, len))
+            return true;
+    return false;
+}
+
+static void checkActorScripts(const char *path, const char *text)
+{
+    if (strncmp(path, "games/", 6))
+        return;
+    long        line       = 1;
+    int         braceDepth = 0;
+    bool        sawAssign  = false;
+    bool        inScript   = false;
+    long        startLine  = 1;
+    const char *bodyStart  = NULL;
+    const char *itemStart  = NULL;
+    const char *lastStart  = NULL;
+    const char *lastEnd    = NULL;
+    bool        hasScript  = false;
+    int         parenDepth = 0;
+
+    for (const char *p = text; *p; p++)
+    {
+        if (*p == '\n')
+        {
+            line++;
+            continue;
+        }
+        if (*p == '/' && p[1] == '/')
+        {
+            p += 2;
+            while (*p && *p != '\n')
+                p++;
+            if (*p == '\n')
+                line++;
+            continue;
+        }
+        if (*p == '/' && p[1] == '*')
+        {
+            p += 2;
+            while (*p && !(*p == '*' && p[1] == '/'))
+            {
+                if (*p == '\n')
+                    line++;
+                p++;
+            }
+            if (*p)
+                p++;
+            continue;
+        }
+        if (*p == '"' || *p == '\'')
+        {
+            char quote = *p++;
+            while (*p && *p != quote)
+            {
+                if (*p == '\\' && p[1])
+                {
+                    if (p[1] == '\n')
+                        line++;
+                    p += 2;
+                    continue;
+                }
+                if (*p == '\n')
+                    line++;
+                p++;
+            }
+            if (!*p)
+                break;
+            continue;
+        }
+        if (*p == '#' && (p == text || p[-1] == '\n'))
+        {
+            while (*p && *p != '\n')
+                p++;
+            if (*p == '\n')
+                line++;
+            continue;
+        }
+
+        if (braceDepth == 0)
+        {
+            if (*p == '=')
+                sawAssign = true;
+            else if (*p == ';' || *p == ')')
+                sawAssign = false;
+            else if (*p == '{')
+            {
+                braceDepth = 1;
+                if (sawAssign)
+                {
+                    inScript   = true;
+                    startLine  = line;
+                    bodyStart  = p + 1;
+                    itemStart  = p + 1;
+                    lastStart  = NULL;
+                    lastEnd    = NULL;
+                    hasScript  = false;
+                    parenDepth = 0;
+                }
+                sawAssign = false;
+            }
+            continue;
+        }
+
+        if (*p == '{')
+        {
+            braceDepth++;
+            continue;
+        }
+        if (*p == '}')
+        {
+            if (braceDepth == 1 && inScript)
+            {
+                const char *trimmed = skipCodeSpace(itemStart, p);
+                if (trimmed + 3 <= p && !memcmp(trimmed, "SC_", 3)
+                    && isupper((unsigned char)trimmed[3]))
+                {
+                    hasScript = true;
+                    lastStart = trimmed;
+                    lastEnd   = p;
+                }
+                if (hasScript && !isTerminatingScriptItem(lastStart, lastEnd))
+                {
+                    // Accept // FALLTHROUGH: either inside the array or in the
+                    // comment block directly above it (up to 6 lines back).
+                    const char *ctx = bodyStart;
+                    int         nl  = 0;
+                    while (ctx > text && nl < 7)
+                    {
+                        ctx--;
+                        if (*ctx == '\n')
+                            nl++;
+                    }
+                    if (!containsTag(ctx, p, "FALLTHROUGH:"))
+                        wrong(path,
+                              "line %ld: actor script does not end with a "
+                              "terminator (add // FALLTHROUGH: if intentional)",
+                              startLine);
+                }
+                inScript = false;
+            }
+            braceDepth--;
+            continue;
+        }
+        if (braceDepth == 1 && inScript)
+        {
+            if (*p == '(')
+                parenDepth++;
+            else if (*p == ')' && parenDepth > 0)
+                parenDepth--;
+            else if (*p == ',' && parenDepth == 0)
+            {
+                const char *trimmed = skipCodeSpace(itemStart, p);
+                if (trimmed + 3 <= p && !memcmp(trimmed, "SC_", 3)
+                    && isupper((unsigned char)trimmed[3]))
+                {
+                    hasScript = true;
+                    lastStart = trimmed;
+                    lastEnd   = p;
+                }
+                itemStart = p + 1;
+            }
+        }
+    }
+}
+
 static void checkLines(const char *path, const char *kind, long limit)
 {
     size_t size;
@@ -368,6 +620,8 @@ static void checkLines(const char *path, const char *kind, long limit)
         return;
     if (!strcmp(kind, "c") || !strcmp(kind, "h"))
         noteDeclarations(path, text);
+    if (!strcmp(kind, "c"))
+        checkActorScripts(path, text);
     long lines = 0;
     for (size_t i = 0; i < size; i++)
         lines += text[i] == '\n';

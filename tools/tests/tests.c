@@ -1220,6 +1220,39 @@ static void standard(void)
         check(strstr((char *)stubLog.data, stubFaults[i]) != NULL,
               stubFaults[i]);
     free(stubLog.data);
+
+    // Actor-script arrays must end with a terminator unless annotated
+    // with // FALLTHROUGH:.
+    textFile("games/x/scripts_good.c",
+             "Sint32 S1[] = {\n    SC_WAIT(1),\n    SC_END,\n};\n"
+             "Sint32 S2[] = {\n    SC_WAIT(1),\n    SC_LOOP(SC_FOREVER, "
+             "SC_TOP),\n};\n"
+             "Sint32 S3[] = {\n    SC_CALL(fn),\n};\n"
+             "Sint32 S4[] = {\n    SC_END,\n    0x12345678,\n};\n"
+             "// FALLTHROUGH: runs on into S1.\n"
+             "Sint32 S5[] = {\n    SC_SET(SW_COLLISION, 0),\n};\n");
+    textFile("scripts_good.list", "games/x/scripts_good.c\n");
+    RUN("check", true, "scripts_good.list");
+
+    textFile(
+        "games/x/scripts_bad.c",
+        "Sint32 BadLoop[] = {\n    SC_WAIT(1),\n    SC_LOOP(16, SC_TOP),\n};\n"
+        "Sint32 BadSet[] = {\n    SC_SET(SW_COLLISION, 0),\n};\n");
+    textFile("scripts_bad.list", "games/x/scripts_bad.c\n");
+    RUN("check", false, "scripts_bad.list");
+    Buffer scriptLog = readFile("command.log");
+    byte(&scriptLog, 0);
+    check(strstr((char *)scriptLog.data,
+                 "scripts_bad.c: line 1: actor script does not end with a "
+                 "terminator")
+              != NULL,
+          "finite loop actor script flagged");
+    check(strstr((char *)scriptLog.data,
+                 "scripts_bad.c: line 5: actor script does not end with a "
+                 "terminator")
+              != NULL,
+          "unterminated actor script flagged");
+    free(scriptLog.data);
 }
 
 static void listsAndMaps(void)

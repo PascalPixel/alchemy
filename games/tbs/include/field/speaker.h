@@ -43,6 +43,9 @@ typedef struct SPEAKER_DEFINITION
                         // + 2n and the one after, one picked at random.
 } SPEAKER_DEFINITION;
 
+// Each sprite's voice and Halted lines, the default last.
+extern const SPEAKER_DEFINITION SpeakerDefinitions[];
+
 // The palette fade, heap slot HEAP_SLOT_PALETTE_FADE under its own name.
 #define PaletteFadeState (*(PALETTE_FADE **)&HeapSlots[HEAP_SLOT_PALETTE_FADE])
 

@@ -31,26 +31,8 @@
 // this many halfwords.
 #define MESSAGE_NAME_HALFWORDS 24
 
-// The number of article kinds in each edition's table (articles.c), and the
-// mask a name's kind is read through.
-#define ARTICLE_KINDS          BY_LANGUAGE(8, 8, 8, 5, 8, 11)
+// The mask a name's article kind is read through.
 #define ARTICLE_KIND_MASK      SPANISH_OR(15, 7)
-
-// The article strings of one language, by kind, copied whole (articles.c).
-typedef struct ARTICLE_TABLE
-{
-    Uint8 *text[ARTICLE_KINDS];
-} ARTICLE_TABLE;
-
-#if (LANGUAGE == LANGUAGE_FRENCH)
-// The German "de" articles, elided and whole, copied whole (articles.c).
-typedef struct DE_ARTICLES
-{
-    Uint8 *text[2];
-} DE_ARTICLES;
-
-extern const struct DE_ARTICLES TextDeArticles;
-#endif
 
 // The control codes of a message as stored (the PO catalogs' names), which
 // mnMessageDecode expands into decoded text.
@@ -120,7 +102,7 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
     Sint32        kind;
     Uint16        head;
     Uint16        c;
-    Uint8        *article;
+    const Uint8  *article;
     Sint8         letter;
     Sint32        letters;
 
@@ -212,12 +194,12 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
     Uint16        count;
     Sint16        indefinite;
 #    endif
-    Sint32 kind;
-    Uint16 head;
-    Uint16 c;
-    Uint8 *article;
-    Sint8  letter;
-    Sint32 letters;
+    Sint32       kind;
+    Uint16       head;
+    Uint16       c;
+    const Uint8 *article;
+    Sint8        letter;
+    Sint32       letters;
 
 #    if (LANGUAGE == LANGUAGE_SPANISH)
     count      = articleForm & ARTICLE_FORM_MASK;
@@ -233,7 +215,7 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
     if (articleForm == ARTICLE_FORM_DE)
     {
         struct DE_ARTICLES de;
-        Uint8             *word;
+        const Uint8       *word;
         Sint8              letter;
         Sint32             n;
 
@@ -333,31 +315,8 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 extern const Uint8 TextDecodeSymbolCode[];
 extern Uint8       TextDecodeSymbolCodeSize[];
 
-#if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
-#    if LANGUAGE == LANGUAGE_FRENCH
-extern const Sint8 LocalizedWordItemPronoun[];
-#    else
-// The possessives (articles.c), copied whole: Spanish {singular, plural},
-// German and Italian one for each item gender (LocalizedWordItemGenders).
-#        define POSSESSIVE_COUNT SPANISH_OR(2, 4)
-
-// The possessive endings, by kind, copied whole (articles.c).
-struct POSSESSIVE_TABLE
-{
-    Sint8 *text[POSSESSIVE_COUNT];
-};
-extern const struct POSSESSIVE_TABLE LocalizedWordItemPossessives;
-#        if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_ITALIAN
-extern const Sint8 LocalizedWordItemGenders[];
-#        endif
-#        if LANGUAGE == LANGUAGE_GERMAN
-extern const Uint8 *const LocalizedWordCountedNouns[];
-#        endif
-#    endif
-#endif
-
-Uint32 mnMessageArgumentLookup(Uint32 name, Uint32 clear);
-Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width);
+Uint32             mnMessageArgumentLookup(Uint32 name, Uint32 clear);
+Uint8             *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width);
 
 #if LANGUAGE != LANGUAGE_JAPANESE
 
@@ -401,27 +360,27 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
     Uint16 *entry    = state->textBuf;
     Bool    overflow = FALSE;
 #    if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
-    Sint32 form;
-    Sint8 *word;
-    Sint8  c;
+    Sint32       form;
+    const Sint8 *word;
+    Sint8        c;
 #    endif
-    Sint32      (*decode)(TEXT_READER *);
-    Uint32      nextPos;
-    Sint32      articleForm;
-    Uint32      j;
-    Uint32      i;
-    Uint32      value;
-    Sint32      argument;
-    Sint32      magnitude;
-    Uint32      length;
-    UNIT       *unit;
-    Uint8      *numberText;
-    Uint8      *nameBytes;
-    Uint16     *nameOutput;
-    Uint16     *p;
-    Uint16      name[MESSAGE_NAME_HALFWORDS];
-    Uint8       numberBuf[TEXT_NUMBER_BUFFER_SIZE];
-    TEXT_READER reader;
+    Sint32       (*decode)(TEXT_READER *);
+    Uint32       nextPos;
+    Sint32       articleForm;
+    Uint32       j;
+    Uint32       i;
+    Uint32       value;
+    Sint32       argument;
+    Sint32       magnitude;
+    Uint32       length;
+    UNIT        *unit;
+    Uint8       *numberText;
+    const Uint8 *nameBytes;
+    Uint16      *nameOutput;
+    Uint16      *p;
+    Uint16       name[MESSAGE_NAME_HALFWORDS];
+    Uint8        numberBuf[TEXT_NUMBER_BUFFER_SIZE];
+    TEXT_READER  reader;
 #    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH            \
         || LANGUAGE == LANGUAGE_ITALIAN
     struct POSSESSIVE_TABLE possessives;
@@ -832,7 +791,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                         case MESSAGE_LOCALIZED_WORD:
                             // A counted noun, singular or plural, by its kind.
                             articleForm = decode(&reader) - 1;
-                            for (nameBytes = (Uint8 *)LocalizedWordCountedNouns
+                            for (nameBytes = LocalizedWordCountedNouns
                                      [(articleForm & 7) * 2 + plural];
                                  *nameBytes != 0;
                                  nameBytes++)
@@ -889,7 +848,7 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
                             // ROM keeps the call.
                             mnMessageArgumentLookup(MESSAGE_ARGUMENT_ITEM, 0);
 #            if LANGUAGE == LANGUAGE_FRENCH
-                            word = (Sint8 *)LocalizedWordItemPronoun;
+                            word = LocalizedWordItemPronoun;
 #            else
                             possessives = LocalizedWordItemPossessives;
                             word        = possessives.text[plural];
@@ -1029,33 +988,33 @@ static inline Uint32 mnMessageAppendArticleName(Sint32  mode,
 // MYSTERY_MAN_MESSAGE and the message after it rather than their unit names.
 Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 {
-    WIN_STATE  *state        = WINDOW_STATE;
-    Uint32      code         = 0;
-    Sint32      lineStart    = 1;
-    Uint32      start        = state->textBufEnd;
-    Uint32      decodedCount = 0;
-    Bool        running      = TRUE;
-    Uint32      writePos     = start;
-    Uint16     *entry        = state->textBuf;
-    Uint8       mode         = state->battleMode & WINDOW_BATTLE_MESSAGE;
-    Sint32      (*decode)(TEXT_READER *);
-    Bool        overflow = FALSE;
-    Uint32      prevCode;
-    Uint32      nextPos;
-    Uint32      i;
-    Uint32      j;
-    Sint32      argument;
-    Sint32      mysteryName;
-    Sint32      value;
-    Uint32      length;
-    UNIT       *unit;
-    Uint8      *numberText;
-    Uint8      *nameBytes;
-    Uint16     *nameOutput;
-    Uint16      name[MESSAGE_NAME_HALFWORDS];
-    Uint8       numberBuf[TEXT_NUMBER_BUFFER_SIZE];
-    TEXT_READER reader;
-    HEAP_SLOTS *heap;
+    WIN_STATE   *state        = WINDOW_STATE;
+    Uint32       code         = 0;
+    Sint32       lineStart    = 1;
+    Uint32       start        = state->textBufEnd;
+    Uint32       decodedCount = 0;
+    Bool         running      = TRUE;
+    Uint32       writePos     = start;
+    Uint16      *entry        = state->textBuf;
+    Uint8        mode         = state->battleMode & WINDOW_BATTLE_MESSAGE;
+    Sint32       (*decode)(TEXT_READER *);
+    Bool         overflow = FALSE;
+    Uint32       prevCode;
+    Uint32       nextPos;
+    Uint32       i;
+    Uint32       j;
+    Sint32       argument;
+    Sint32       mysteryName;
+    Sint32       value;
+    Uint32       length;
+    UNIT        *unit;
+    Uint8       *numberText;
+    const Uint8 *nameBytes;
+    Uint16      *nameOutput;
+    Uint16       name[MESSAGE_NAME_HALFWORDS];
+    Uint8        numberBuf[TEXT_NUMBER_BUFFER_SIZE];
+    TEXT_READER  reader;
+    HEAP_SLOTS  *heap;
 
     if (msg == -1)
     {

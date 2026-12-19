@@ -11,10 +11,10 @@
 
 // Returns the speaker definition of sprite id from SpeakerDefinitions, or its
 // last entry, the default, when there is none.
-SPEAKER_DEFINITION *fdSpeakerFindDefinition(Uint32 id)
+const SPEAKER_DEFINITION *fdSpeakerFindDefinition(Uint32 id)
 {
-    SPEAKER_DEFINITION *entry           = SpeakerDefinitions;
-    Uint32              definitionIndex = 0;
+    const SPEAKER_DEFINITION *entry           = SpeakerDefinitions;
+    Uint32                    definitionIndex = 0;
 
     if (entry->id != id)
     {

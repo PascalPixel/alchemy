@@ -19,10 +19,6 @@
     ((entries)[position] = (code),                                             \
      (position)          = ((position) + 1) & TEXT_BUFFER_MASK)
 
-// The possessives an item's name can take: two in Spanish, four in the other
-// languages.
-#define ITEM_POSSESSIVE_TEXT_COUNT SPANISH_OR(2, 4)
-
 // What a message's em dash (MESSAGE_EM_DASH) draws before its hyphen. In
 // English it is the font's code 143, a 9-pixel line at the hyphen's height that
 // runs into it as one long dash; German, Spanish, French and Italian write a
@@ -74,17 +70,8 @@
     } while ((i) < UNIT_NAME_SIZE)
 
 #if LANGUAGE != LANGUAGE_JAPANESE
-// The article classes a name can take in each European language, and the bits
-// of its class.
-#    define ARTICLE_KINDS     BY_LANGUAGE(8, 8, 8, 5, 8, 11)
+// The bits of an article class read from a name's leading article operand.
 #    define ARTICLE_KIND_MASK BY_LANGUAGE(7, 7, 7, 15, 7, 15)
-
-// The article written before a name of each article class.
-typedef struct ARTICLE_TABLE
-{
-    Sint8 *text[ARTICLE_KINDS];
-} ARTICLE_TABLE;
-
 #endif
 
 // The control codes of a message as stored (the PO catalogs' names), which
@@ -145,12 +132,12 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
     Uint16               form;
     Sint16               indefinite;
 #    endif
-    Sint32 kind;
-    Uint16 head;
-    Uint16 code;
-    Sint8 *p;
-    Sint8  letter;
-    Sint32 letterIndex;
+    Sint32       kind;
+    Uint16       head;
+    Uint16       code;
+    const Sint8 *p;
+    Sint8        letter;
+    Sint32       letterIndex;
 
 #    if LANGUAGE == LANGUAGE_SPANISH
     form       = articleForm & ARTICLE_FORM_MASK;
@@ -258,7 +245,7 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
     Sint32               kind;
     Uint16               head;
     Uint16               code;
-    Uint8               *p;
+    const Uint8         *p;
     Sint8                letter;
     Sint32               letterIndex;
 
@@ -343,23 +330,6 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
     || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH             \
     || LANGUAGE == LANGUAGE_ITALIAN
 
-#    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH            \
-        || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
-#        if LANGUAGE == LANGUAGE_FRENCH
-extern const Sint8 LocalizedWordItemPronoun[];
-#        else
-// The possessive written before an item's name, chosen by the item's gender or
-// by number.
-typedef struct ITEM_POSSESSIVE_TABLE
-{
-    Sint8 *text[ITEM_POSSESSIVE_TEXT_COUNT];
-} ITEM_POSSESSIVE_TABLE;
-extern const struct ITEM_POSSESSIVE_TABLE LocalizedWordItemPossessives;
-extern const Sint8                        LocalizedWordItemGenders[];
-extern Uint8                             *LocalizedWordCountedNouns[];
-#        endif
-#    endif
-
 // Decodes message script into the ring of decoded text (WIN_STATE.textBuf) and
 // returns where it starts; script -1 returns the last message's start again.
 Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
@@ -411,7 +381,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
     Sint32 magnitude;
 #    endif
     Uint8         *numberText;
-    Uint8         *nameBytes;
+    const Uint8   *nameBytes;
     Uint16        *nameOutput;
     Uint16        *p;
     Uint16         name[MESSAGE_NAME_HALFWORDS];
@@ -975,7 +945,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
     Sint32         msg;
     Sint32         value;
     Uint8         *numberText;
-    Uint8         *nameBytes;
+    const Uint8   *nameBytes;
     Uint16        *nameOutput;
     UNIT          *unit;
     Uint16         name[MESSAGE_NAME_HALFWORDS];

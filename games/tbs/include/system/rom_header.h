@@ -6,10 +6,9 @@
 
 #include "types.h"
 
-// The cartridge's first instruction, the jump past the ROM header.
-#define CartStart FIXED_ADDRESS((Uint32), 0x08000000, RomStart)
-// The cartridge's first byte, as the link places it: the start of RomStart
+// The cartridge's first instruction, the jump past the ROM header
 // (rom_start.c).
-extern const Uint8 RomStart[];
+void RomStart(void);
+#define CartStart FIXED_ADDRESS((Uint32), 0x08000000, RomStart)
 
 #endif

@@ -2,6 +2,7 @@
 // and the sprite motion curves. mnMessageDecode copies an article table whole
 // (ARTICLE_TABLE); each table's words come just before it.
 
+#include "window/articles.h"
 #include "window/text_font.h"
 
 #if (LANGUAGE == LANGUAGE_JAPANESE) || (LANGUAGE == LANGUAGE_ENGLISH)
@@ -29,7 +30,7 @@ static const Sint8 ArticleDie[] = "die ";
 static const Sint8 ArticleDas[] = "das ";
 
 // The article of each article class.
-const Sint8 *const ArticleTable[8] = {
+const ARTICLE_TABLE ArticleTable = {{
     ArticleEmpty,
     ArticleEin,
     ArticleEine,
@@ -38,7 +39,7 @@ const Sint8 *const ArticleTable[8] = {
     ArticleEmpty,
     ArticleEmpty,
     ArticleEmpty,
-};
+}};
 
 // Counted nouns, each plural before its singular; LocalizedWordCountedNouns (counted_nouns.c) pairs
 // them as {singular, plural}.
@@ -57,12 +58,12 @@ static const Sint8 PossessiveDein[] = "dein ";
 static const Sint8 PossessiveDeine[] = "deine ";
 
 // The possessive ("your") for each item gender (LocalizedWordItemGenders).
-const Sint8 *const LocalizedWordItemPossessives[4] = {
+const POSSESSIVE_TABLE LocalizedWordItemPossessives = {{
     PossessiveDein,
     PossessiveDeine,
     PossessiveDein,
     ArticleEmpty,
-};
+}};
 
 #elif (LANGUAGE == LANGUAGE_SPANISH)
 
@@ -74,13 +75,13 @@ static const Sint8 ArticleLos[] = "los ";
 static const Sint8 ArticleLas[] = "las ";
 
 // The definite article of each article class.
-const Sint8 *const ArticleTable[5] = {
+const ARTICLE_TABLE ArticleTable = {{
     ArticleEmpty,
     ArticleEl,
     ArticleLa,
     ArticleLos,
     ArticleLas,
-};
+}};
 
 static const Sint8 ArticleUn[] = "un ";
 static const Sint8 ArticleUna[] = "una ";
@@ -88,22 +89,22 @@ static const Sint8 ArticleUnos[] = "unos ";
 static const Sint8 ArticleUnas[] = "unas ";
 
 // The indefinite article of each article class.
-const Sint8 *const ArticleIndefinite[5] = {
+const ARTICLE_TABLE ArticleIndefinite = {{
     ArticleEmpty,
     ArticleUn,
     ArticleUna,
     ArticleUnos,
     ArticleUnas,
-};
+}};
 
 static const Sint8 PossessiveTu[] = "tu ";
 static const Sint8 PossessiveTus[] = "tus ";
 
 // The possessive ("your") for {singular, plural}.
-const Sint8 *const LocalizedWordItemPossessives[2] = {
+const POSSESSIVE_TABLE LocalizedWordItemPossessives = {{
     PossessiveTu,
     PossessiveTus,
-};
+}};
 
 #elif (LANGUAGE == LANGUAGE_FRENCH)
 
@@ -111,10 +112,10 @@ static const Sint8 ArticleDeElided[] = "d'";
 static const Sint8 ArticleDe[] = "de ";
 
 // "de", elided and whole.
-const Sint8 *const TextDeArticles[2] = {
+const DE_ARTICLES TextDeArticles = {{
     ArticleDeElided,
     ArticleDe,
-};
+}};
 
 const Sint8 ArticleEmpty[] = "";
 
@@ -127,7 +128,7 @@ static const Sint8 ArticleUne[] = "une ";
 static const Sint8 ArticleDes[] = "des ";
 
 // The article of each article class.
-const Sint8 *const ArticleTable[8] = {
+const ARTICLE_TABLE ArticleTable = {{
     ArticleEmpty,
     ArticleLe,
     ArticleLa,
@@ -136,7 +137,7 @@ const Sint8 *const ArticleTable[8] = {
     ArticleUn,
     ArticleUne,
     ArticleDes,
-};
+}};
 
 const Sint8 LocalizedWordItemPronoun[] = "vous ";
 
@@ -156,7 +157,7 @@ static const Sint8 ArticleUno[] = "uno ";
 static const Sint8 ArticleUna[] = "una ";
 
 // The article of each article class.
-const Sint8 *const ArticleTable[11] = {
+const ARTICLE_TABLE ArticleTable = {{
     ArticleEmpty,
     ArticleIl,
     ArticleL,
@@ -168,18 +169,18 @@ const Sint8 *const ArticleTable[11] = {
     ArticleUnElided,
     ArticleUno,
     ArticleUna,
-};
+}};
 
 static const Sint8 PossessiveIlTuo[] = "Il tuo ";
 static const Sint8 PossessiveLaTua[] = "la tua ";
 
 // The possessive ("your") for each item gender (LocalizedWordItemGenders).
-const Sint8 *const LocalizedWordItemPossessives[4] = {
+const POSSESSIVE_TABLE LocalizedWordItemPossessives = {{
     PossessiveIlTuo,
     PossessiveLaTua,
     PossessiveIlTuo,
     ArticleEmpty,
-};
+}};
 
 #elif (LANGUAGE == LANGUAGE_ENGLISH)
 
@@ -191,7 +192,7 @@ static const Sint8 ArticleSome[] = "some ";
 static const Sint8 ArticleThe[] = "the ";
 
 // The article of each article class.
-const Sint8 *const ArticleTable[8] = {
+const ARTICLE_TABLE ArticleTable = {{
     ArticleEmpty,
     ArticleA,
     ArticleAn,
@@ -200,7 +201,7 @@ const Sint8 *const ArticleTable[8] = {
     ArticleThe,
     ArticleEmpty,
     ArticleEmpty,
-};
+}};
 
 #endif
 

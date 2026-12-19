@@ -718,7 +718,7 @@ void slSerialTestDelay(void)
 #define LINK_TEST_TILES         (LINK_TEST_BYTES / TILE_SIZE_4BPP)
 #define LINK_TEST_TILE          (2 * BG_SCREEN_SIZE / TILE_SIZE_4BPP)
 // What B sends: the cartridge's bytes from 4 KB in, where A sends its first.
-#define LINK_TEST_SECOND_SOURCE (RomStart + 4096)
+#define LINK_TEST_SECOND_SOURCE ((Uint32)RomStart + 4096)
 
 // A link cable test left in the game: it shows a row of tiles, receives blocks
 // into the map grid metatile buffer and shows them as tiles, and sends a part

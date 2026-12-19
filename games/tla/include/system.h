@@ -195,13 +195,13 @@ Sint32 slGameFlagGetByte(Sint32 flag);
 #if FIX_FUNCTION_SIGNATURES
 Uint32 slGameFlagSetByte(Sint32 flag, Sint32 value);
 #endif
-Uint8              slGameFlagIncrementByte(Sint32 flag);
-Uint8              slGameFlagDecrementByte(Sint32 flag);
-Sint32             slGameFlagGetNibble(Uint32 flag);
-void               slGameFlagSetNibble(Sint32 flag, Sint32 value);
-Sint32             slFindEvent(EVENT_FUNC callback);
+Uint8         slGameFlagIncrementByte(Sint32 flag);
+Uint8         slGameFlagDecrementByte(Sint32 flag);
+Sint32        slGameFlagGetNibble(Uint32 flag);
+void          slGameFlagSetNibble(Sint32 flag, Sint32 value);
+Sint32        slFindEvent(EVENT_FUNC callback);
 // Counts the free blocks of the sprite VRAM cache.
-Sint32             slVRAMCacheCountFreeBlocks(void);
+Sint32        slVRAMCacheCountFreeBlocks(void);
 
 // The system library's own functions and globals, by the part each belongs to:
 // the tick, random numbers, events, engines and overlays, sprites, matrices,
@@ -209,20 +209,19 @@ Sint32             slVRAMCacheCountFreeBlocks(void);
 
 // The tick and the console: waiting, interrupts, sleep, the cartridge's
 // language and its build stamp.
-void               slWaitForVBlankInterrupt(void);
-void               slVBlankHandler(void);
+void          slWaitForVBlankInterrupt(void);
+void          slVBlankHandler(void);
 // The Game Pak interrupt's handler, in IWRAM: stops the console for good once
 // the cartridge is pulled (the BIOS's Stop, again after any wake).
-void               slHalt(void);
+void          slHalt(void);
 // The BIOS's SoundBias: Off ramps the sound output's bias down before the
 // console sleeps, On back up once it wakes, so the speaker does not click.
-void               BiosSoundBiasOff(void);
-void               BiosSoundBiasOn(void);
+void          BiosSoundBiasOff(void);
+void          BiosSoundBiasOn(void);
 // 1 while the CPU is stopped for sleep, until L and R wake it.
-extern Uint16      SleepActive;
-// The cartridge's first byte, as the link places it: the start of RomStart
-// (rom_start.c).
-extern const Uint8 RomStart[];
+extern Uint16 SleepActive;
+// The cartridge's first instruction, as the link places it (rom_start.c).
+void          RomStart(void);
 
 // The cartridge's language, from its header (slGetLanguage).
 typedef enum CARTRIDGE_LANGUAGE

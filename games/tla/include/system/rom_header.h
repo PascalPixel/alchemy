@@ -6,12 +6,13 @@
 
 #include "types.h"
 
+// The cartridge's first instruction, where a reset jumps (rom_start.c); as The
+// Broken Seal's.
+void RomStart(void);
 #ifdef MODERN
-extern const Uint8 RomStart[];
 extern const Uint8 RomLanguageCode;
 #endif
 
-// The cartridge's first instruction, where a reset jumps; as The Broken Seal's.
 #define CartStart FIXED_ADDRESS((Uint32), 0x08000000, RomStart)
 
 // The last letter of the game code in the cartridge header (sl_header.s): J, E,

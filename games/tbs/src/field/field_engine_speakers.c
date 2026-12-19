@@ -5,10 +5,6 @@
 #include "field/speaker.h"
 #include "game/main_routine_state.h"
 
-// The speakers' definitions (field_engine_tables.c), read by
-// fdSpeakerFindDefinition.
-extern const SPEAKER_DEFINITION SpeakerDefinitions[];
-
 // The rows of SpeakerDefinitions fdSpeakerFindDefinition searches; the row
 // after them is the default.
 #define SPEAKER_DEFINITION_COUNT 130

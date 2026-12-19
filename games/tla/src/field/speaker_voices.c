@@ -5,22 +5,24 @@
 #include "sounds.h"
 #include "sprite_ids.h"
 #include "field/actor_script.h"
+#include "field/speaker.h"
 #include "field/sprite.h"
 
-// Each sprite's voice as it speaks and the lines it says while Halted, as
-// halfword pairs of a sprite id and a SPEAKER_DEFINITION's two bytes
+// Each sprite's voice as it speaks and the lines it says while Halted
 // (field/speaker.h): fdSpeakerFindDefinition searches the first 243 rows by
 // sprite id and gives the last, the default, for any other sprite. No sprite
 // here has Halted lines of its own, so each says MsgPonderEllipsis's first
 // pair.
-#define SPEAKER(sprite, voice) {sprite, SE_VOICE_##voice##_A - SE_VOICE_FIRST}
+#define SPEAKER(sprite, voice)                                                 \
+    {sprite, SE_VOICE_##voice##_A - SE_VOICE_FIRST, 0}
 // A sprite with no voice that Halt never stops (SPEAKER_VOICE_NONE and
 // SPEAKER_HALTED_LINES_NONE).
-#define SPEAKER_SILENT(sprite) {sprite, -1}
+#define SPEAKER_SILENT(sprite)                                                 \
+    {sprite, SPEAKER_VOICE_NONE, SPEAKER_HALTED_LINES_NONE}
 // The voice of every sprite the table does not list.
-#define SPEAKER_DEFAULT(voice) {0, SE_VOICE_##voice##_A - SE_VOICE_FIRST}
+#define SPEAKER_DEFAULT(voice) {0, SE_VOICE_##voice##_A - SE_VOICE_FIRST, 0}
 // clang-format off
-const Sint16 SpeakerDefinitions[][2] ALIGNED(4) = {
+const SPEAKER_DEFINITION SpeakerDefinitions[] ALIGNED(4) = {
     SPEAKER(SPRITE_ISAAC, YOUNG_MAN),
     SPEAKER(SPRITE_GARET, YOUNG_MAN),
     SPEAKER(SPRITE_IVAN, YOUNG_MAN),

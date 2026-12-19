@@ -34,10 +34,11 @@ ifneq ($(and $(DEBUG),$(filter compare%,$(MAKECMDGOALS))),)
 $(error DEBUG passes -g to GCC 2.96, which changes codegen on a few files: compare takes no DEBUG)
 endif
 
+SHA1SUM := $(shell { command -v sha1sum || command -v shasum; } 2>/dev/null)
 ifndef EDITION
 CPUS := $(shell sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
 JOBS ?= $(CPUS)
-SHA1 := $(shell { command -v sha1sum || command -v shasum; } 2>/dev/null) -c
+SHA1 := $(SHA1SUM) -c
 endif
 MAKEFLAGS += --no-print-directory
 .SUFFIXES:
@@ -70,6 +71,7 @@ help:
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
 	  'make test-objects       check PIC RAM-copied kernels and IWRAM-resident relocations' \
 	  'make test-headers       check every C header compiles standalone and is guarded against double include' \
+	  'make test-interfaces    check cross-file symbol types (LTO) and missing prototypes' \
 	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes' \
 	  'make UBFIX=1 tbs-en     use modern GCC with undefined behaviour fixes' \
 	  'make BUGFIX=1 tbs-en    apply game fixes too, in out/modern/bugfix/' \
@@ -117,6 +119,7 @@ TOOLS    := tools/out
 COMPILER := tools/alchemy-gcc
 
 XGCC   := $(COMPILER)/xgcc -B$(COMPILER)/
+CC1    := $(COMPILER)/cc1
 CPP    := $(COMPILER)/cpp0
 AGBCC  := $(COMPILER)/old_agbcc
 ARMCC  := $(COMPILER)/gcc2952_arm
@@ -297,13 +300,104 @@ OVERLAY_SCRIPT = --no-warn-mismatch $(LD_NO_WARN_RWX) -T $(BUILD)/ld/overlay_$*.
 # and a script that has gone missing runs its stamp's recipe again.
 if_missing = $(if $(wildcard $(1)),,FORCE)
 update_if_changed = { cmp -s $(1) $(2) && rm $(1) || mv $(1) $(2); }
+sh_val = '$(subst ','\'',$($(1)))'
+
+BASE_CFLAGS := $(CFLAGS)
+OVERLAY_CFLAGS := $(if $(or $(filter tla,$(GAME)),$(MODERN)),$(subst -O2,-Os,$(CFLAGS)),$(CFLAGS))
+
+# Build-configuration and compiler fingerprints: each stamp runs on every
+# build and updates its fingerprint only when flags or tool binaries change,
+# so unchanged builds stay idle while flag edits or compiler updates rebuild
+# affected objects and links.
+ifeq ($(filter check-headers print-size write-compile-commands,$(MAKECMDGOALS)),)
+ifdef MODERN
+CC_BINS := $(wildcard \
+	$(shell command -v $(firstword $(MODERN_CC)) 2>/dev/null) \
+	$(shell $(MODERN_CC) -print-prog-name=cc1 2>/dev/null) \
+	$(shell $(MODERN_CC) -print-prog-name=as 2>/dev/null))
+else
+CC_BINS    := $(COMPILER)/xgcc $(CC1) $(CPP) $(CCAS)
+AGBCC_BINS := $(CPP) $(AGBCC) $(CCAS)
+ARMCC_BINS := $(CPP) $(ARMCC) $(CCAS)
+endif
+AS_BIN     := $(wildcard $(shell command -v $(firstword $(AS)) 2>/dev/null))
+LD_CPP_BIN := $(wildcard $(shell command -v $(firstword $(LD_CPP)) 2>/dev/null))
+LD_BIN     := $(wildcard $(shell command -v $(firstword $(LD)) 2>/dev/null))
+
+$(BUILD)/flags/%: $(BUILD)/flags/%.stamp ;
+$(BUILD)/flags/cc.stamp: FORCE
+	@mkdir -p $(@D)
+ifdef MODERN
+	@{ printf 'MODERN=1\nMODERN_CC=%s\nBASE_CFLAGS=%s\nOVERLAY_CFLAGS=%s\nSOUND_C=%s\nFLASH_C=%s\nARM_C=%s\n' \
+	     $(call sh_val,MODERN_CC) $(call sh_val,BASE_CFLAGS) $(call sh_val,OVERLAY_CFLAGS) \
+	     $(call sh_val,SOUND_C) $(call sh_val,FLASH_C) $(call sh_val,ARM_C); \
+	   $(MODERN_CC) --version; \
+	   $(if $(CC_BINS),$(SHA1SUM) $(CC_BINS);) } > $@.new
+else
+	@{ printf 'XGCC=%s\nBASE_CFLAGS=%s\nOVERLAY_CFLAGS=%s\nCCAS=%s\nCCASFLAGS=%s\nDEBUG=%s\nSOUND_C=%s\nFLASH_C=%s\nARM_C=%s\n' \
+	     $(call sh_val,XGCC) $(call sh_val,BASE_CFLAGS) $(call sh_val,OVERLAY_CFLAGS) \
+	     $(call sh_val,CCAS) $(call sh_val,CCASFLAGS) $(call sh_val,DEBUG) \
+	     $(call sh_val,SOUND_C) $(call sh_val,FLASH_C) $(call sh_val,ARM_C); \
+	   $(if $(CC_BINS),$(SHA1SUM) $(CC_BINS);) } > $@.new
+endif
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+$(BUILD)/flags/agbcc.stamp: FORCE
+	@mkdir -p $(@D)
+	@{ printf 'CPP=%s\nCPPFLAGS_AGBCC=%s\nAGBCC=%s\nDEBUG_FLAG=%s\nCCAS=%s\nCCASFLAGS=%s\n' \
+	     $(call sh_val,CPP) $(call sh_val,CPPFLAGS_AGBCC) $(call sh_val,AGBCC) \
+	     $(call sh_val,DEBUG_FLAG) $(call sh_val,CCAS) $(call sh_val,CCASFLAGS); \
+	   $(if $(AGBCC_BINS),$(SHA1SUM) $(AGBCC_BINS);) } > $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+$(BUILD)/flags/armcc.stamp: FORCE
+	@mkdir -p $(@D)
+	@{ printf 'CPP=%s\nCPPFLAGS_ARMCC=%s\nARMCC=%s\nDEBUG=%s\nCCAS=%s\nCCASFLAGS=%s\n' \
+	     $(call sh_val,CPP) $(call sh_val,CPPFLAGS_ARMCC) $(call sh_val,ARMCC) \
+	     $(call sh_val,DEBUG) $(call sh_val,CCAS) $(call sh_val,CCASFLAGS); \
+	   $(if $(ARMCC_BINS),$(SHA1SUM) $(ARMCC_BINS);) } > $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+$(BUILD)/flags/as.stamp: FORCE
+	@mkdir -p $(@D)
+	@{ printf 'AS=%s\nASFLAGS=%s\nEDITION_ASFLAGS=%s\n' \
+	     $(call sh_val,AS) $(call sh_val,ASFLAGS) $(call sh_val,EDITION_ASFLAGS); \
+	   $(if $(AS_BIN),$(SHA1SUM) $(AS_BIN);) } > $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+$(BUILD)/flags/ld_cpp.stamp: FORCE
+	@mkdir -p $(@D)
+	@{ printf 'LD_CPP=%s\n' $(call sh_val,LD_CPP); \
+	   $(if $(LD_CPP_BIN),$(SHA1SUM) $(LD_CPP_BIN);) } > $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+$(BUILD)/flags/ld.stamp: FORCE
+	@mkdir -p $(@D)
+	@{ printf 'LD=%s\nLDFLAGS=%s\nLD_NO_WARN_RWX=%s\n' \
+	     $(call sh_val,LD) $(call sh_val,LDFLAGS) $(call sh_val,LD_NO_WARN_RWX); \
+	   $(if $(LD_BIN),$(SHA1SUM) $(LD_BIN);) \
+	   $(if $(LIBGCC),$(SHA1SUM) $(LIBGCC);) } > $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+ifdef MODERN
+$(BUILD)/flags/interfaces.stamp: FORCE
+	@mkdir -p $(@D)
+	@{ printf 'MODERN_CC=%s\nINTERFACE_CFLAGS=%s\nARM_C=%s\n' \
+	     $(call sh_val,MODERN_CC) $(call sh_val,INTERFACE_CFLAGS) $(call sh_val,ARM_C); \
+	   $(MODERN_CC) --version; \
+	   $(if $(CC_BINS),$(SHA1SUM) $(CC_BINS);) } > $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=))
+	@touch $@
+endif
+endif
+
 $(BUILD)/ld/main.ld: $(BUILD)/ld/main.stamp ;
-$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(call if_missing,$(BUILD)/ld/main.ld)
+$(BUILD)/ld/main.stamp: games/$(GAME)/ld_script.ld $(LD_HEADERS) $(BUILD)/flags/ld_cpp $(LD_CPP_BIN) $(call if_missing,$(BUILD)/ld/main.ld)
 	@mkdir -p $(@D)
 	new=$(@:.stamp=.ld).$$$$.new; $(LD_CPP) $< -o $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
 $(BUILD)/ld/overlay_%.ld: $(BUILD)/ld/overlay_%.stamp ;
-$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
+$(BUILD)/ld/overlay_%.stamp: games/$(GAME)/ld_script.ld $(OVERLAY_LD) $(LD_HEADERS) $(BUILD)/flags/ld_cpp $(LD_CPP_BIN) $$(call if_missing,$(BUILD)/ld/overlay_$$*.ld)
 	@mkdir -p $(@D)
 	new=$(@:.stamp=.ld).$$$$.new; $(LD_CPP) -DOVERLAY -DOVERLAY_$* $< -o $$new && $(call update_if_changed,$$new,$(@:.stamp=.ld))
 	@touch $@
@@ -343,7 +437,7 @@ OBJS := $(sort $(MAIN_OBJS) $(OVERLAY_OBJS))
 # ⚓️'s overlays are built for size: C linked only into overlays takes -Os.
 # Under MODERN=1, ☀️'s overlays also take -Os so the tightest scenes stay inside OverlayArea.
 ifneq ($(or $(filter tla,$(GAME)),$(MODERN)),)
-$(filter-out $(MAIN_OBJS),$(OVERLAY_OBJS)): CFLAGS := $(subst -O2,-Os,$(CFLAGS))
+$(filter-out $(MAIN_OBJS),$(OVERLAY_OBJS)): CFLAGS := $(OVERLAY_CFLAGS)
 endif
 SRCS := $(foreach object,$(OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object)))
 
@@ -377,6 +471,80 @@ check-headers: $(BUILD)/text/msg_ids.h
 	fi; \
 	printf 'test-headers: %s: %d headers: OK\n' "$(EDITION)" "$$count"
 
+# check-interfaces: compile the main image's C with MODERN_CC using -flto and
+# -Wmissing-prototypes, link the GIMPLE objects with -Wlto-type-mismatch to
+# check cross-file function and object types, and hold each subsystem to its
+# reviewed prototype ceiling. Lower these ceilings as interfaces are cleaned up.
+ifdef MODERN
+MAIN_C := $(filter %.c,$(foreach object,$(MAIN_OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object))))
+INTERFACE_OBJS := $(patsubst %.c,$(BUILD)/interfaces/obj/%.o,$(MAIN_C))
+INTERFACE_WARNS := $(INTERFACE_OBJS:.o=.warn)
+INTERFACE_CFLAGS := $(BASE_CFLAGS) -O0 -flto -Wmissing-prototypes
+-include $(INTERFACE_OBJS:.o=.d)
+
+$(BUILD)/interfaces/obj/%.o: %.c $(BUILD)/text/msg_ids.h $(BUILD)/flags/interfaces $(CC_BINS)
+	@mkdir -p $(@D)
+	@$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) -mthumb-interwork $(INTERFACE_CFLAGS) -MMD -MP -MF $(@:.o=.d) -c -o $@ $< 2>$(@:.o=.warn) || { cat $(@:.o=.warn) >&2; rm -f $(@:.o=.warn); exit 1; }
+
+INTERFACE_TYPE_MAX_tbs := 0
+INTERFACE_TYPE_MAX_tla := 16
+INTERFACE_PROTO_MAX_tbs := common=11 field=4 window=1 battle=1
+INTERFACE_PROTO_MAX_tla := field=245 window=113 menu=84 battle=61 battle_effect=44 game=16 shop=15 system=13 common=11 sound=9
+
+.PHONY: check-interfaces
+check-interfaces: $(INTERFACE_OBJS)
+	@mkdir -p $(BUILD)/interfaces
+	@$(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -O0 -flto -nostdlib \
+	  -Wl,--unresolved-symbols=ignore-all -Wl,-e,0 -Wlto-type-mismatch \
+	  -fdiagnostics-plain-output -o $(BUILD)/interfaces/main.elf $(INTERFACE_OBJS) \
+	  2>$(BUILD)/interfaces/lto.log || { cat $(BUILD)/interfaces/lto.log >&2; exit 1; }
+	@awk -v ed="$(EDITION)" -v max="$(INTERFACE_TYPE_MAX_$(GAME))" -v show="$(SHOW_INTERFACES)" ' \
+	  /\[-Wlto-type-mismatch\]/ { \
+	    line = $$0; \
+	    if (match(line, /type of '\''[^'\'']+'\''/)) { \
+	      sym = substr(line, RSTART + 9, RLENGTH - 10); \
+	      if (!(sym in seen)) { seen[sym] = 1; n++ } \
+	    } \
+	    out = out line "\n"; in_diag = 1; next \
+	  } \
+	  in_diag && /: note: / { out = out $$0 "\n"; next } \
+	  { in_diag = 0 } \
+	  END { \
+	    n += 0; \
+	    if (n > max || show) printf "%s", out; \
+	    if (n > max) { \
+	      printf "test-interfaces: %s: %d cross-file type mismatches (ceiling %d): FAILED\n", ed, n, max; exit 1 \
+	    } \
+	    printf "test-interfaces: %s: %d cross-file type mismatches (ceiling %d)\n", ed, n, max \
+	  }' $(BUILD)/interfaces/lto.log
+	@awk -v ed="$(EDITION)" -v build="$(BUILD)" -v spec="$(INTERFACE_PROTO_MAX_$(GAME))" -v show="$(SHOW_INTERFACES)" ' \
+	  BEGIN { \
+	    k = split(spec, pairs, " "); \
+	    for (i = 1; i <= k; i++) { split(pairs[i], kv, "="); lim[kv[1]] = kv[2] + 0 } \
+	  } \
+	  /\[-Wmissing-prototypes\]/ { \
+	    f = FILENAME; sub("^" build "/interfaces/obj/", "", f); \
+	    if (f ~ /^games\/common\//) subsys = "common"; \
+	    else if (match(f, /^games\/[^\/]+\/src\/[^\/]+\//)) { \
+	      subsys = substr(f, 1, RLENGTH - 1); sub(/^.*\//, "", subsys) \
+	    } else subsys = "other"; \
+	    cnt[subsys]++; total++; \
+	    lines[subsys] = lines[subsys] $$0 "\n" \
+	  } \
+	  END { \
+	    bad = 0; \
+	    for (s in cnt) { \
+	      m = (s in lim) ? lim[s] : 0; \
+	      if (cnt[s] > m || show) printf "%s", lines[s]; \
+	      if (cnt[s] > m) { \
+	        printf "test-interfaces: %s: %s has %d missing prototypes (ceiling %d): FAILED\n", ed, s, cnt[s], m; bad = 1 \
+	      } \
+	    } \
+	    printf "test-interfaces: %s: %d missing prototypes across main C: %s\n", ed, total + 0, bad ? "FAILED" : "OK"; \
+	    if (bad) exit 1 \
+	  }' $(INTERFACE_WARNS)
+endif
+
 .PHONY: rom elf
 rom: $(ROM)
 elf: $(ELF)
@@ -387,11 +555,11 @@ $(ROM): $(ELF) $(GBAFIX)
 
 # objects.mk is a prerequisite because it holds the link order: an object list
 # change that only moves objects must still relink.
-$(ELF): $(LINKED) $(STREAM) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
+$(ELF): $(LINKED) $(STREAM) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk $(BUILD)/flags/ld
 	$(LD) -Map $(BUILD)/$(EDITION).map $(LDFLAGS) -o $@ $(LINKED) $(STREAM) $(LIBGCC)
 
 # The main image without its overlays: the addresses they link against.
-$(BUILD)/symbols.elf: $(LINKED) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
+$(BUILD)/symbols.elf: $(LINKED) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk $(BUILD)/flags/ld
 	$(LD) --unresolved-symbols=ignore-all $(LDFLAGS) -o $@ $(LINKED) $(LIBGCC)
 
 # Only the external symbols can affect an overlay. Keep the ELF symbol
@@ -417,7 +585,7 @@ $(BUILD)/overlays/%/imports.s: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_DEPS) $(IMPORT_LI
 	awk 'NR == FNR { if ($$1 == "U") calls[$$2] = 1; else if (NF == 3 && $$2 != "U") own[$$3] = 1; next } \
 	     $$1 == "stub" { name = $$2; sub(/,$$/, "", name); if (!(name in calls) || (name in own)) next } \
 	     { print }' - $(IMPORT_LIST) > $@
-$(BUILD)/overlays/%/imports.o: $(BUILD)/overlays/%/imports.s $(STUB_MACROS)
+$(BUILD)/overlays/%/imports.o: $(BUILD)/overlays/%/imports.s $(STUB_MACROS) $(BUILD)/flags/as $(AS_BIN)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $<
 
 # Each overlay needs the external names its objects leave unresolved and
@@ -439,7 +607,7 @@ $(BUILD)/overlays/%.symbols.stamp: $(BUILD)/exports.elf $(BUILD)/overlays/%/need
 	@touch $@
 
 # An overlay links at 0x2008000, then is packed as Camelot's packer did.
-$(BUILD)/overlays/%.elf: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_IMPORTS) $$(OVERLAY_DEPS) $(BUILD)/overlays/%.symbols.elf $(LIBGCC)
+$(BUILD)/overlays/%.elf: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_IMPORTS) $$(OVERLAY_DEPS) $(BUILD)/overlays/%.symbols.elf $(LIBGCC) $(BUILD)/flags/ld
 	$(LD) -n $(OVERLAY_SCRIPT) -Map $(@:.elf=.map) -R $(@:.elf=.symbols.elf) -o $@ $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) $(LIBGCC)
 
 $(BUILD)/overlays/%.lz: $(BUILD)/overlays/%.elf $(OVLPACK)
@@ -482,14 +650,14 @@ ifdef MODERN
 ROM_START_C := games/common/engine/rom_start.c
 INTERWORK_C := $(filter-out $(ROM_START_C),$(ARM_C)) $(SOUND_C) $(FLASH_C)
 
-$(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
+$(BUILD)/obj/%.o.stamp: %.c $(BUILD)/flags/cc $(CC_BINS) $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
 	$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) \
 	    $(if $(or $(filter $(INTERWORK_C),$<),$(and $(filter tbs,$(GAME)),$(if $(filter $(ROM_START_C),$<),,1))),-mthumb-interwork,-mno-thumb-interwork) \
 	    $(CFLAGS) $(if $(filter $(SOUND_C) $(FLASH_C),$<),,-fcall-used-r4) -c -o $(@:.stamp=.new) $<
 	$(finish_compile)
 else
-$(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
+$(BUILD)/obj/%.o.stamp: %.c $(BUILD)/flags/cc $(CC_BINS) $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
 	$(XGCC) $(CFLAGS) -S -o $(@:.o.stamp=.s) $<
 ifdef DEBUG
@@ -501,14 +669,14 @@ endif
 	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $(@:.stamp=.new) $(@:.o.stamp=.s)
 	$(finish_compile)
 
-$(addprefix $(BUILD)/obj/,$(SOUND_C:.c=.o.stamp) $(FLASH_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
+$(addprefix $(BUILD)/obj/,$(SOUND_C:.c=.o.stamp) $(FLASH_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $(BUILD)/flags/agbcc $(AGBCC_BINS) $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS_AGBCC) $< $(@:.o.stamp=.i)
 	$(AGBCC) $(@:.o.stamp=.i) -dumpbase $(<F) -mthumb-interwork $(if $(filter $(FLASH_C),$<),-O,-O2) $(DEBUG_FLAG) -o $(@:.o.stamp=.s)
 	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $(@:.stamp=.new) $(@:.o.stamp=.s)
 	$(finish_compile)
 
-$(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
+$(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $(BUILD)/flags/armcc $(ARMCC_BINS) $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
 	$(CPP) $(CPPFLAGS_ARMCC) $< $(@:.o.stamp=.i)
 	$(ARMCC) $(@:.o.stamp=.i) -dumpbase $(<F) -O2 $(if $(DEBUG),-quiet -g) -mthumb-interwork -fomit-frame-pointer -fcall-used-r4 -o $(@:.o.stamp=.s)
@@ -516,7 +684,7 @@ $(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $$(
 	$(finish_compile)
 endif
 
-$(BUILD)/obj/%.o: %.s
+$(BUILD)/obj/%.o: %.s $(BUILD)/flags/as $(AS_BIN)
 	@mkdir -p $(@D)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $<
 
@@ -528,17 +696,17 @@ $(BUILD)/obj/%.o: %.s
 # edition's build, so an image that links has taken every number from the lists.
 ifdef LINKING
 MAP_LIST := games/$(GAME)/src/map/resources
-$(BUILD)/obj/$(MAP_LIST).o: $(MAP_LIST).s Makefile
+$(BUILD)/obj/$(MAP_LIST).o: $(MAP_LIST).s $(BUILD)/flags/as $(AS_BIN) Makefile
 	@mkdir -p $(@D)
 	awk 'NR == FNR { if ($$1 == "map") rows++; next } { print } \
 	     $$1 == "map" && ++row == int(rows / 2) { sub(/map [A-Za-z0-9_]*,/, "map LinkingTest,"); print }' $< $< > $(@:.o=.s)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.s)
-$(BUILD)/obj/games/$(GAME)/src/field/scenes.o: games/$(GAME)/src/field/scenes.s Makefile
+$(BUILD)/obj/games/$(GAME)/src/field/scenes.o: games/$(GAME)/src/field/scenes.s $(BUILD)/flags/as $(AS_BIN) Makefile
 	@mkdir -p $(@D)
 	awk 'NR == FNR { if ($$1 == "scene") rows++; next } { print } \
 	     $$1 == "scene" && ++row == int(rows / 2) { sub(/scene [A-Za-z0-9_]*,/, "scene LinkingTest,"); print }' $< $< > $(@:.o=.s)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $(@:.o=.s)
-$(BUILD)/obj/games/$(GAME)/src/system/resource_directory.o: games/$(GAME)/src/system/resource_directory.s Makefile
+$(BUILD)/obj/games/$(GAME)/src/system/resource_directory.o: games/$(GAME)/src/system/resource_directory.s $(BUILD)/flags/as $(AS_BIN) Makefile
 	@mkdir -p $(@D)
 	awk 'NR == FNR { if ($$1 ~ /resource$$/) rows++; next } { print } \
 	     $$1 ~ /resource$$/ && ++row == int(rows / 2) { print "\tresource LinkingTest, 0" }' $< $< > $(@:.o=.s)
@@ -626,7 +794,7 @@ print-size: $(ELF)
 	    }'; \
 	done | sort -n | head -n 10 | sed 's/^ *[0-9-]*  /    /'
 
-$(BUILD)/obj/%.o: %.mid $(MID2AGS)
+$(BUILD)/obj/%.o: %.mid $(MID2AGS) $(BUILD)/flags/as $(AS_BIN)
 	@mkdir -p $(@D)
 	$(MID2AGS) $< $(@:.o=.s)
 	$(AS) $(ASFLAGS) -o $@ $(@:.o=.s)
@@ -642,8 +810,8 @@ ifndef EDITION
 
 .PHONY: bootstrap compilers tools test
 bootstrap: tools compilers
-compilers: $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC)
-$(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
+compilers: $(COMPILER)/xgcc $(CC1) $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC)
+$(COMPILER)/xgcc $(CC1) $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
 	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (CONTRIBUTING.md, Building)\n' '$@' >&2; exit 1
 
 # --- Lists -----------------------------------------------------------------
@@ -744,16 +912,47 @@ test-shift: tbs-en tla-en
 # Treat one main source, one overlay source and the export table as new for
 # this invocation. Recompiling and selecting each overlay's imports must
 # leave the linkers idle when all three inputs still have the same bytes.
+# Also check that an updated compiler binary or changed compile flags
+# invalidates existing objects.
 .PHONY: test-incremental
 test-incremental: compare-tbs-en compare-tla-en
 	@for game in $(GAMES); do \
 	  $(MAKE) -s $(SERIAL) EDITION=$$game-en -o out/$$game-en/deps.mk \
+	    -o out/$$game-en/flags/ld.stamp \
 	    -W games/$$game/src/battle/battle_ability.c \
 	    -W games/$$game/src/scene/title.c \
 	    -W out/$$game-en/exports.elf \
 	    LD=false rom || exit 1; \
 	  echo "test-incremental: $$game-en: unchanged objects and imports, no relinks: OK"; \
 	done
+	@rm -rf out/fingerprint-test
+	@$(MAKE) -s $(SERIAL) EDITION=tbs-en OUT_DIR=out/fingerprint-test/ \
+	  out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o
+	@touch -r out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o.stamp out/fingerprint-test/marker
+	@sleep 1
+	@$(MAKE) -s $(SERIAL) EDITION=tbs-en OUT_DIR=out/fingerprint-test/ \
+	  out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o
+	@if [ out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o.stamp -nt out/fingerprint-test/marker ]; then \
+	  rm -rf out/fingerprint-test; \
+	  echo "test-incremental: unchanged flags triggered spurious recompile: FAILED"; exit 1; \
+	fi
+	@$(MAKE) -s $(SERIAL) EDITION=tbs-en OUT_DIR=out/fingerprint-test/ \
+	  -W $(CC1) out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o
+	@if [ ! out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o.stamp -nt out/fingerprint-test/marker ]; then \
+	  rm -rf out/fingerprint-test; \
+	  echo "test-incremental: compiler update left object up to date: FAILED"; exit 1; \
+	fi
+	@touch -r out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o.stamp out/fingerprint-test/marker
+	@sleep 1
+	@$(MAKE) -s $(SERIAL) EDITION=tbs-en OUT_DIR=out/fingerprint-test/ \
+	  CFLAGS_tbs="-O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4 -DFINGERPRINT_TEST=1" \
+	  out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o
+	@if [ ! out/fingerprint-test/tbs-en/obj/games/tbs/src/battle/battle_ability.o.stamp -nt out/fingerprint-test/marker ]; then \
+	  rm -rf out/fingerprint-test; \
+	  echo "test-incremental: flag change left object up to date: FAILED"; exit 1; \
+	fi
+	@rm -rf out/fingerprint-test
+	@echo "test-incremental: flag and compiler fingerprints: OK"
 
 # make test-linking: the tree links itself. A scene's, a resource's, an
 # overlay's or a map's number is its row in games/<game>/src/field/scenes.tsv,
@@ -902,6 +1101,14 @@ test-headers: tools
 	@for edition in $(HEADERS_EDITIONS); do \
 	  $(MAKE) $(SERIAL) -f Makefile EDITION=$$edition MODERN=1 check-headers || exit 1; \
 	done
+
+# make test-interfaces: verify cross-file symbol types (GCC LTO) and missing
+# prototypes across each edition's main C program.
+INTERFACES_EDITIONS ?= tbs-en tla-en
+.PHONY: test-interfaces $(addprefix interfaces-,$(EDITIONS))
+test-interfaces: $(addprefix interfaces-,$(INTERFACES_EDITIONS))
+$(addprefix interfaces-,$(EDITIONS)): interfaces-%: tools lists
+	@$(MAKE) $(SERIAL) -f Makefile EDITION=$* MODERN=1 check-interfaces
 
 # make compile_commands.json: generate a clangd/LSP compilation database for
 # COMPDB_EDITION (defaults to tla-en) using MODERN=1 flags.

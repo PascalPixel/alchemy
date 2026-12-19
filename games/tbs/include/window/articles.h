@@ -33,13 +33,45 @@ extern const Uint8 LocalizedWordPoint[];
 extern const Uint8 WindowSpriteCursorBobOffsets[80];
 extern const Uint8 WindowSpriteWobbleTail[16];
 
-struct ARTICLE_TABLE;
+#if LANGUAGE != LANGUAGE_JAPANESE
+// The article classes a name can take in each European language.
+#    define ARTICLE_KINDS BY_LANGUAGE(8, 8, 8, 5, 8, 11)
+
+// The article strings of one language, by article class, copied whole by
+// mnMessageAppendArticleName.
+typedef struct ARTICLE_TABLE
+{
+    const Sint8 *text[ARTICLE_KINDS];
+} ARTICLE_TABLE;
 
 // The articles a message puts before a name, by article class, in the languages
 // that have them.
-extern const struct ARTICLE_TABLE ArticleTable;
+extern const ARTICLE_TABLE ArticleTable;
+#    if LANGUAGE == LANGUAGE_SPANISH
 // Spanish's indefinite articles, by article class; ArticleTable holds its
 // definite ones.
-extern const struct ARTICLE_TABLE ArticleIndefinite;
+extern const ARTICLE_TABLE ArticleIndefinite;
+#    endif
+#    if LANGUAGE == LANGUAGE_FRENCH
+extern const Sint8 LocalizedWordItemPronoun[];
+#    elif LANGUAGE != LANGUAGE_ENGLISH
+// The possessives an item's name can take: two in Spanish, four in German and
+// Italian, copied whole by mnMessageDecode.
+#        define ITEM_POSSESSIVE_TEXT_COUNT SPANISH_OR(2, 4)
+
+typedef struct ITEM_POSSESSIVE_TABLE
+{
+    const Sint8 *text[ITEM_POSSESSIVE_TEXT_COUNT];
+} ITEM_POSSESSIVE_TABLE;
+
+extern const ITEM_POSSESSIVE_TABLE LocalizedWordItemPossessives;
+#        if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_ITALIAN
+extern const Sint8 LocalizedWordItemGenders[];
+#        endif
+#        if LANGUAGE == LANGUAGE_GERMAN
+extern const Uint8 *const LocalizedWordCountedNouns[16];
+#        endif
+#    endif
+#endif
 
 #endif

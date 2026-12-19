@@ -33,6 +33,8 @@ typedef struct SPEAKER_DEFINITION
 #define SPEAKER_HALTED_LINES_NONE 255
 
 // Each sprite's voice and Halted lines, the default last.
-extern SPEAKER_DEFINITION SpeakerDefinitions[];
+extern const SPEAKER_DEFINITION SpeakerDefinitions[];
+
+const SPEAKER_DEFINITION       *fdSpeakerFindDefinition(Uint32 id);
 
 #endif

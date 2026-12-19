@@ -203,7 +203,7 @@ void fdActorUpdateSpin(MOTION_OBJECT *actor)
 }
 
 // Cyclone cast on a target: runs fdPsynergyCyclone.
-void fdPsynergyCycloneOnTarget(void)
+void fdPsynergyCycloneOnTarget(Sint32 unused)
 {
     fdPsynergyCyclone();
 }
@@ -760,7 +760,7 @@ void fdBlazeUpdateSpray(void)
 #undef BLAZE_FLAME_TICKS
 
 // Blaze cast on a target: runs fdPsynergyBlaze.
-void fdPsynergyBlazeOnTarget(void)
+void fdPsynergyBlazeOnTarget(Sint32 unused)
 {
     fdPsynergyBlaze();
 }

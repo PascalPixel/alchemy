@@ -549,6 +549,18 @@ typedef struct SCENE_ENTRY_TABLE
 STATIC_ASSERT(sizeof(SCENE_ENTRY_TABLE) == 56);
 STATIC_ASSERT(offsetof(SCENE_ENTRY_TABLE, prepareMap) == 52);
 
+// A scene overlay's entry points (SCENE_ENTRY_TABLE / scene/entry.s). A unit
+// whose retail ROM code uses another form of scInit defines OWN_scInit first.
+#ifndef OWN_scInit
+Sint32 scInit(void);
+#endif
+const SCENE_ENTRANCE *scGetEntrances(void);
+const Uint32         *scGetExits(void);
+const ACTOR_PLACE    *scGetActorPlacements(void);
+const CUE            *scGetCues(void);
+const SCENE_REGION   *scGetExitRegions(void);
+Sint32                scPrepareMap(void);
+
 // The bit that marks a song in EncounterBattleMusic; encounter keys have it
 // clear.
 #define ENCOUNTER_BATTLE_MUSIC_MARKER 0x8000

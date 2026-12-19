@@ -4,6 +4,7 @@
 
 #include "sdk/sound_driver.h"
 #include "system/definitions.h"
+#include "work_copy_internal.h"
 
 // Unused: the work copy of MPlayContinue (games/common/sdk/sound/sound.c).
 void MPlayContinueWorkCopy(struct MusicPlayerInfo *player)

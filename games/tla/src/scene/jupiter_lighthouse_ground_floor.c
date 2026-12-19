@@ -9,8 +9,11 @@
 // entrance stays open. Cyclone on the teleporter pad at metatile (29, 47) takes
 // the party back down (scJupiterLighthouseLeaveByCyclone).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -68,11 +71,13 @@ LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
+#if !FIX_FUNCTION_SIGNATURES
 // The ROM's callers here are compiled against this form, which returns an
 // Sint32 where the definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-void   scJupiterLighthouseStepOnButton(void);
-void   scJupiterLighthouseStepOffButton(void);
+#endif
+void                  scJupiterLighthouseStepOnButton(void);
+void                  scJupiterLighthouseStepOffButton(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

@@ -31,7 +31,7 @@ enum
 // Spawns 17 particles that spread from origin in a flat ring, their x velocity
 // 1.5 times their z velocity, so the ring is wider than deep as the field is
 // drawn.
-void fdEffectSpawnRadialParticleRing(MOTION_OBJECT *origin)
+void fdEffectSpawnRadialParticleRing(ACTOR *origin)
 {
     EFFECT_OPTIONS options;
     FIXED          velocity[3];
@@ -50,9 +50,9 @@ void fdEffectSpawnRadialParticleRing(MOTION_OBJECT *origin)
         velocity[1] = 0;
         sine        = slSin(angle);
         velocity[2] = sine;
-        fdEffectSpawnResident(origin->x,
-                              origin->y,
-                              origin->z,
+        fdEffectSpawnResident(origin->x.fixed,
+                              origin->y.fixed,
+                              origin->z.fixed,
                               velocity[0],
                               velocity[1],
                               sine,

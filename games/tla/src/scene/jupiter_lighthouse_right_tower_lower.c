@@ -12,8 +12,11 @@
 // room of the pit, the stone pillar pushed or Moved one metatile west onto the
 // purple button lays the bridge across the pit for good, a shortcut.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_effect.h"
 #include "field/field_engine.h"
@@ -189,7 +192,7 @@ Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
 Sint16 LightSpriteCount      BSS_DATA;
-Uint32                       LightSpriteActors[16] BSS_DATA;
+ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
@@ -1047,9 +1050,11 @@ Sint32 scPrepareMap(void)
 extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
+#if !FIX_FUNCTION_SIGNATURES
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;

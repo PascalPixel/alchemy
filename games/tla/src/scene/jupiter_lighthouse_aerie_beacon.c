@@ -7,8 +7,11 @@
 // elevator whether the party wins (scJupiterLighthouseWeBeatThem) or loses
 // (scJupiterLighthouseKarstAndAgatioRetreat).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "item_ids.h"
 #include "field/field_engine.h"
@@ -238,14 +241,16 @@ typedef enum ELEVATOR_ASCENT
     ASCENT_RISING
 } ELEVATOR_ASCENT;
 
-void        scJupiterLighthouseLowerElevator(Sint32 descent);
-void        scJupiterLighthouseRaiseElevator(Sint32 ascent);
-void        scJupiterLighthousePlaceRaisedActors(void);
+void scJupiterLighthouseLowerElevator(Sint32 descent);
+void scJupiterLighthouseRaiseElevator(Sint32 ascent);
+void scJupiterLighthousePlaceRaisedActors(void);
 
+#if !FIX_FUNCTION_SIGNATURES
 // Declared without its parameters, and read back as a whole Sint32, as these
 // rooms call it; the field defines it taking three Sint32 values and returning
 // a Uint8.
-Sint32      fdMapGridGetMetatileBehavior();
+Sint32 fdMapGridGetMetatileBehavior();
+#endif
 
 // Unused: one tick of the beacon's rise as The Broken Seal's Venus Lighthouse
 // aerie plays it, counted by JupiterLighthouseBeaconRiseTick: the tower shakes

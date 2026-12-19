@@ -24,4 +24,7 @@ typedef struct FORGE_RECIPE
 
 extern const FORGE_RECIPE ForgeRecipes[];
 
+const FORGE_RECIPE       *mnForgeFindRecipe(Sint32 itemId);
+Bool                      mnForgeUnitHasMaterial(Sint32 unitId);
+
 #endif

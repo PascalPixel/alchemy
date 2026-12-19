@@ -112,9 +112,7 @@ struct FIELD_PARTICLE;
 void fdActorMoveHalfwayTowardTarget(struct ACTOR *actor);
 void fdDjinnRunBattleStartHop(Sint32 djinniId);
 void fdDjinnRestoreActorAfterBattle(void);
-// Declared without a prototype: fdEngineRun calls it with one argument and with
-// two.
-void fdDjinnResolvePending();
+void fdDjinnResolvePending(Sint32 shown);
 void fdEffectUpdateAllSlots(void);
 void fdEffectAdvanceSpinAngle(struct ACTOR *actor);
 void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle);

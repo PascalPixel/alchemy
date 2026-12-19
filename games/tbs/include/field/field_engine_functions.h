@@ -334,7 +334,7 @@ void fdPaletteFadeUpdate(void);
 // UB: script_commands/motes.c calls fdPaletteFadeBuild with no declaration
 // in scope, as a function returning int. UBFIX declares it.
 #if FIX_FUNCTION_SIGNATURES
-void fdPaletteFadeBuild();
+void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half);
 #endif
 Sint32                           fdPaletteFadeClampChannel(Sint32 value);
 Sint32                           fdPaletteFadeClampShiftedChannel(Sint32 value);

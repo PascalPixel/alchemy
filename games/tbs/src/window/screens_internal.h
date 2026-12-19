@@ -5,14 +5,6 @@
 
 #include "window_internal.h"
 
-#ifdef MODERN
-void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
-                                      const WINDOW *window,
-                                      Sint32        offsetX,
-                                      Sint32        offsetY,
-                                      Sint32        variant);
-#endif
-
 // How the menus open their windows: at once, with no zoom.
 #define MENU_WINDOW_FLAGS     (WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD)
 

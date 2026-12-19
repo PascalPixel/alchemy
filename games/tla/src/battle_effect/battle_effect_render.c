@@ -56,11 +56,6 @@ extern Uint8       btRenderTexturedKernelCodeWords[];
 extern Uint8       btRenderShadedKernelCodeWords[];
 extern Uint8       btRenderTexturedNarrowKernelCodeWords[];
 
-// The IWRAM bytes left to allocate, declared unsigned here because
-// btRenderCopyTextureToIWRAM compares it as unsigned, though the function
-// returns a signed number.
-Uint32             slHeapGetRemainingIWRAM(void);
-
 // Unused: nothing calls it. Copies btRenderFillMeshKernel
 // (render_fill_mesh_kernels.s), an ARM build of btRenderFillMesh: the same
 // transform of vertexCount points centred at (64, 64), back faces dropped and
@@ -147,7 +142,7 @@ Bool btRenderCopyTextureToIWRAM(TEXTURE *src, TEXTURE *copy)
     Uint32 pixels;
     Sint32 misalign;
 
-    if (slHeapGetRemainingIWRAM() < size + 8)
+    if ((Uint32)slHeapGetRemainingIWRAM() < (Uint32)(size + 8))
         return FALSE;
     *(Uint16 *)copy = *(Uint16 *)src;
     copy->pixels    = slHeapAllocate(size + 8);

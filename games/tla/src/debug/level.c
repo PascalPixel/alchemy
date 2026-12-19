@@ -71,7 +71,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-const struct SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }

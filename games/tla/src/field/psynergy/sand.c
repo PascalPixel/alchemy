@@ -1,8 +1,12 @@
 // Sand: the leader sinking into the ground and moving as sand, the grains it
 // throws up, the event that ends it off sand, and the dust puff it ends with.
 
-// Sand reads fdMapGridIsClimbableMetatile as a word.
-#define OWN_fdMapGridIsClimbableMetatile
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
+// UB: Sand reads fdMapGridIsClimbableMetatile as a word; the field engine
+// defines it with a Uint8 result.
+#    define OWN_fdMapGridIsClimbableMetatile
+#endif
 #include "../field_psynergy_internal.h"
 #include "macros.h"
 #include "battle/battle.h"
@@ -42,8 +46,10 @@ typedef struct SAND_STATE
     Uint8                   unused[4];
 } SAND_STATE;
 
+#if !FIX_FUNCTION_SIGNATURES
 // The function is defined with a Uint8 result in the field engine.
 Sint32 fdMapGridIsClimbableMetatile(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 
 // fdActorCheckBlocked's bit for another solid actor overlapping the actor.
 #define BLOCKED_BY_ACTOR 2
@@ -452,7 +458,7 @@ void fdPsynergyEndSand(void)
 }
 
 // Sand cast on a target: runs fdPsynergySand.
-void fdPsynergySandOnTarget(void)
+void fdPsynergySandOnTarget(Sint32 unused)
 {
     fdPsynergySand();
 }

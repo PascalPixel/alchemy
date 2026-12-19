@@ -51,4 +51,14 @@ typedef struct REEL_SAVE
 // (src/field/lucky_wheels_stubs.s). Plays Lucky Wheels: blanks the screen,
 // seeds the random numbers with the play time and runs the game. Returns 0.
 Sint32 fdLuckyWheelsStart(void);
+Sint32
+fdLuckyWheelsScaleRGB555(Uint16 *src, Uint16 *dest, FIXED scale, Sint32 count);
+void fdLuckyWheelsTransferCanvas(void);
+void fdLuckyWheelsDarkenStep(void);
+void fdLuckyWheelsStepSparkColors(Sint32 resource);
+void fdLuckyWheelsDrawCanvasLine(
+    Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color);
+void fdLuckyWheelsUpdate(void);
+void fdLuckyWheelsFinishTick(void);
+void fdLuckyWheelsSetUpBetting(void);
 #endif

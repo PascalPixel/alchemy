@@ -41,7 +41,7 @@ typedef enum GRIND_MODE
 // spray rises round the target, or round the spot 32 pixels before the caster.
 // A sea rock (SPRITE_SEA_ROCK) is ground down row by row; otherwise the place's
 // Grind script runs while the shaking is at its height.
-void fdPsynergyGrindOnTarget(void)
+void fdPsynergyGrindOnTarget(Sint32 unused)
 {
     GRIND_STATE *state =
         slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));

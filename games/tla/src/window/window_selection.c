@@ -1660,10 +1660,6 @@ void mnSelectionMenuFreeLargeIcon(void)
     }
 }
 
-// The field menu's row of commands (screens/icon_menu.c), which returns the one
-// chosen.
-Sint32 mnFieldMenuSelectCommand(Sint32);
-
 // Runs the field menu until the player picks something that leaves it, and
 // returns the chosen screen's result. Cancelling the menu returns an undefined
 // value, the missing result of mnPartyStatusCloseWithMenu (0 under UBFIX); its

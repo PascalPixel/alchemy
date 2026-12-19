@@ -382,8 +382,8 @@ $(BUILD)/flags/ld.stamp: FORCE
 ifdef MODERN
 $(BUILD)/flags/interfaces.stamp: FORCE
 	@mkdir -p $(@D)
-	@{ printf 'MODERN_CC=%s\nINTERFACE_CFLAGS=%s\nARM_C=%s\n' \
-	     $(call sh_val,MODERN_CC) $(call sh_val,INTERFACE_CFLAGS) $(call sh_val,ARM_C); \
+	@{ printf 'MODERN_CC=%s\nINTERFACE_CFLAGS=%s\nOVERLAY_INTERFACE_CFLAGS=%s\nARM_C=%s\n' \
+	     $(call sh_val,MODERN_CC) $(call sh_val,INTERFACE_CFLAGS) $(call sh_val,OVERLAY_INTERFACE_CFLAGS) $(call sh_val,ARM_C); \
 	   $(MODERN_CC) --version; \
 	   $(if $(CC_BINS),$(SHA1SUM) $(CC_BINS);) } > $@.new
 	@$(call update_if_changed,$@.new,$(@:.stamp=))
@@ -471,52 +471,106 @@ check-headers: $(BUILD)/text/msg_ids.h
 	fi; \
 	printf 'test-headers: %s: %d headers: OK\n' "$(EDITION)" "$$count"
 
-# check-interfaces: compile the main image's C with MODERN_CC using -flto and
-# -Wmissing-prototypes, link the GIMPLE objects with -Wlto-type-mismatch to
-# check cross-file function and object types, and hold each subsystem to its
-# reviewed prototype ceiling. Lower these ceilings as interfaces are cleaned up.
+# check-interfaces: compile the main image's and overlays' C with MODERN_CC
+# using -flto (-Wmissing-prototypes on main C), link with -Wlto-type-mismatch
+# to check cross-file function and object types (main-vs-main, overlay-vs-main,
+# within multi-file overlays, and the scene-entry contract), and hold main C
+# to its reviewed prototype ceiling.
 ifdef MODERN
 MAIN_C := $(filter %.c,$(foreach object,$(MAIN_OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object))))
 INTERFACE_OBJS := $(patsubst %.c,$(BUILD)/interfaces/obj/%.o,$(MAIN_C))
 INTERFACE_WARNS := $(INTERFACE_OBJS:.o=.warn)
 INTERFACE_CFLAGS := $(BASE_CFLAGS) -O0 -flto -Wmissing-prototypes
--include $(INTERFACE_OBJS:.o=.d)
+OVERLAY_ALL_OBJS := $(sort $(foreach ovl,$(OVERLAYS),$(OVERLAY_OBJS_$(ovl))))
+OVERLAY_C := $(filter %.c,$(foreach object,$(OVERLAY_ALL_OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object))))
+OVERLAY_INTERFACE_OBJS := $(patsubst %.c,$(BUILD)/interfaces/ovl/%.o,$(OVERLAY_C))
+OVERLAY_INTERFACE_CFLAGS := $(BASE_CFLAGS) -O0 -flto
+-include $(INTERFACE_OBJS:.o=.d) $(OVERLAY_INTERFACE_OBJS:.o=.d)
 
 $(BUILD)/interfaces/obj/%.o: %.c $(BUILD)/text/msg_ids.h $(BUILD)/flags/interfaces $(CC_BINS)
 	@mkdir -p $(@D)
 	@$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) -mthumb-interwork $(INTERFACE_CFLAGS) -MMD -MP -MF $(@:.o=.d) -c -o $@ $< 2>$(@:.o=.warn) || { cat $(@:.o=.warn) >&2; rm -f $(@:.o=.warn); exit 1; }
 
+$(BUILD)/interfaces/ovl/%.o: %.c $(BUILD)/text/msg_ids.h $(BUILD)/flags/interfaces $(CC_BINS)
+	@mkdir -p $(@D)
+	@$(MODERN_CC) -mthumb -mthumb-interwork $(OVERLAY_INTERFACE_CFLAGS) -MMD -MP -MF $(@:.o=.d) -c -o $@ $<
+
+OVL_INTRA_LOGS :=
+define OVERLAY_INTRA_RULE
+OVL_C_$(1) := $$(filter %.c,$$(foreach object,$$(OVERLAY_OBJS_$(1):$$(BUILD)/obj/%.o=%),$$(call source,$$(object))))
+ifneq ($$(word 2,$$(OVL_C_$(1))),)
+OVL_INTRA_LOGS += $$(BUILD)/interfaces/ovl-check/$(1).log
+$$(BUILD)/interfaces/ovl-check/$(1).log: $$(patsubst %.c,$$(BUILD)/interfaces/ovl/%.o,$$(OVL_C_$(1)))
+	@mkdir -p $$(@D)
+	@$$(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -O0 -flto -nostdlib \
+	  -Wl,--unresolved-symbols=ignore-all -Wl,-e,0 -Wlto-type-mismatch \
+	  -fdiagnostics-plain-output -o $$(@:.log=.elf) $$^ \
+	  2>$$@ || { cat $$@ >&2; rm -f $$@; exit 1; }
+endif
+endef
+$(foreach ovl,$(OVERLAYS),$(eval $(call OVERLAY_INTRA_RULE,$(ovl))))
+
 INTERFACE_TYPE_MAX_tbs := 0
-INTERFACE_TYPE_MAX_tla := 16
-INTERFACE_PROTO_MAX_tbs := common=11 field=4 window=1 battle=1
-INTERFACE_PROTO_MAX_tla := field=245 window=113 menu=84 battle=61 battle_effect=44 game=16 shop=15 system=13 common=11 sound=9
+INTERFACE_TYPE_MAX_tla := 0
+INTERFACE_PROTO_MAX_tbs :=
+INTERFACE_PROTO_MAX_tla :=
 
 .PHONY: check-interfaces
-check-interfaces: $(INTERFACE_OBJS)
+check-interfaces: $(INTERFACE_OBJS) $(OVERLAY_INTERFACE_OBJS) $(OVL_INTRA_LOGS)
 	@mkdir -p $(BUILD)/interfaces
 	@$(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -O0 -flto -nostdlib \
 	  -Wl,--unresolved-symbols=ignore-all -Wl,-e,0 -Wlto-type-mismatch \
 	  -fdiagnostics-plain-output -o $(BUILD)/interfaces/main.elf $(INTERFACE_OBJS) \
 	  2>$(BUILD)/interfaces/lto.log || { cat $(BUILD)/interfaces/lto.log >&2; exit 1; }
-	@awk -v ed="$(EDITION)" -v max="$(INTERFACE_TYPE_MAX_$(GAME))" -v show="$(SHOW_INTERFACES)" ' \
-	  /\[-Wlto-type-mismatch\]/ { \
-	    line = $$0; \
-	    if (match(line, /type of '\''[^'\'']+'\''/)) { \
-	      sym = substr(line, RSTART + 9, RLENGTH - 10); \
-	      if (!(sym in seen)) { seen[sym] = 1; n++ } \
-	    } \
-	    out = out line "\n"; in_diag = 1; next \
+	@$(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=apcs-gnu -O0 -flto -nostdlib \
+	  -Wl,--unresolved-symbols=ignore-all -Wl,--allow-multiple-definition -Wl,-e,0 -Wlto-type-mismatch \
+	  -fdiagnostics-plain-output -o $(BUILD)/interfaces/all.elf $(INTERFACE_OBJS) $(OVERLAY_INTERFACE_OBJS) \
+	  2>$(BUILD)/interfaces/ovl-lto.log || { cat $(BUILD)/interfaces/ovl-lto.log >&2; exit 1; }
+	@awk -v ed="$(EDITION)" -v max="$(INTERFACE_TYPE_MAX_$(GAME))" -v show="$(SHOW_INTERFACES)" \
+	  -v main_list="$(MAIN_C)" \
+	  -v entry_list="scInit scGetEntrances scGetExitRegions scGetExits scGetActorPlacements scGetCues scPrepareMap" ' \
+	  BEGIN { \
+	    k = split(main_list, m, " "); for (i = 1; i <= k; i++) is_main[m[i]] = 1; \
+	    k = split(entry_list, e, " "); for (i = 1; i <= k; i++) is_entry[e[i]] = 1; \
 	  } \
-	  in_diag && /: note: / { out = out $$0 "\n"; next } \
-	  { in_diag = 0 } \
+	  function path_of(line,    p) { \
+	    if (!match(line, /^[^:]+/)) return ""; \
+	    p = substr(line, 1, RLENGTH); \
+	    while (sub(/^\.\.\//, "", p)) {} \
+	    sub(/^.*\/games\//, "games/", p); \
+	    return p; \
+	  } \
+	  function flush_block() { \
+	    if (!in_diag) return; \
+	    if (keep && !(cur_sym in seen)) { seen[cur_sym] = 1; n++ } \
+	    if (keep) out = out blk; \
+	    in_diag = 0; blk = ""; keep = 0; cur_sym = ""; \
+	  } \
+	  FNR == 1 { flush_block(); is_combined = (FILENAME ~ /\/ovl-lto\.log$$/) } \
+	  /\[-Wlto-type-mismatch\]/ { \
+	    flush_block(); \
+	    in_diag = 1; blk = $$0 "\n"; cur_sym = ""; \
+	    if (match($$0, /type of '\''[^'\'']+'\''/)) cur_sym = substr($$0, RSTART + 9, RLENGTH - 10); \
+	    p = path_of($$0); \
+	    keep = !is_combined || (cur_sym in is_entry) || (p in is_main) || (p ~ /^games\/[^\/]+\/include\//); \
+	    next \
+	  } \
+	  in_diag && /: note: / { \
+	    blk = blk $$0 "\n"; \
+	    p = path_of($$0); \
+	    if ((p in is_main) || (p ~ /^games\/[^\/]+\/include\//)) keep = 1; \
+	    next \
+	  } \
+	  { flush_block() } \
 	  END { \
+	    flush_block(); \
 	    n += 0; \
 	    if (n > max || show) printf "%s", out; \
 	    if (n > max) { \
 	      printf "test-interfaces: %s: %d cross-file type mismatches (ceiling %d): FAILED\n", ed, n, max; exit 1 \
 	    } \
-	    printf "test-interfaces: %s: %d cross-file type mismatches (ceiling %d)\n", ed, n, max \
-	  }' $(BUILD)/interfaces/lto.log
+	    printf "test-interfaces: %s: %d cross-file type mismatches across main and overlays (ceiling %d)\n", ed, n, max \
+	  }' $(BUILD)/interfaces/lto.log $(BUILD)/interfaces/ovl-lto.log $(OVL_INTRA_LOGS)
 	@awk -v ed="$(EDITION)" -v build="$(BUILD)" -v spec="$(INTERFACE_PROTO_MAX_$(GAME))" -v show="$(SHOW_INTERFACES)" ' \
 	  BEGIN { \
 	    k = split(spec, pairs, " "); \
@@ -1102,8 +1156,8 @@ test-headers: tools
 	  $(MAKE) $(SERIAL) -f Makefile EDITION=$$edition MODERN=1 check-headers || exit 1; \
 	done
 
-# make test-interfaces: verify cross-file symbol types (GCC LTO) and missing
-# prototypes across each edition's main C program.
+# make test-interfaces: verify cross-file symbol types (GCC LTO) across main
+# and overlays and missing prototypes across each edition's main C program.
 INTERFACES_EDITIONS ?= tbs-en tla-en
 .PHONY: test-interfaces $(addprefix interfaces-,$(EDITIONS))
 test-interfaces: $(addprefix interfaces-,$(INTERFACES_EDITIONS))

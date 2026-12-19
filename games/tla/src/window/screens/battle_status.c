@@ -164,9 +164,6 @@ typedef enum BATTLE_SUMMARY_PAGE
 // The cursor's affine index field, of a sprite with no affine transform: its
 // bit 3 flips the hand horizontally, as on the stats page.
 #define STATUS_CURSOR_FLIP              8
-void   btObjectSpawnObjectsForListStub(Uint16 *unitIds,
-                                       Sint32  refreshPoses,
-                                       Sint32  releaseOthers);
 Sint32 gmUnitGetExperienceForLevelStub(Sint32 member, Sint32 level);
 
 // The four list-page scroll marks, one tile per page of four rows (Psynergy and
@@ -673,7 +670,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             spawnList[1] = BATTLE_UNIT_LIST_END;
             btObjectDestroySpritesStub(shownMember);
             shownMember = member;
-            btObjectSpawnObjectsForListStub(spawnList, 1, 0);
+            btObjectSpawnObjectsForListStub((Sint16 *)spawnList, 1, 0);
             figureShown = FALSE;
         }
         {

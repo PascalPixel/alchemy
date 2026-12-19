@@ -476,5 +476,9 @@ void   fdSpriteViewerRun(void);
 // step; mode is the map's kind of wading (GROUND_EFFECTS_WADING). In Taopo
 // Swamp's mud the splash is drawn in the mud's colour, at half speed.
 void   fdActorSpawnWaterSplash(struct ACTOR *actor, Sint32 mode);
+// Redraws a width by height picture of 8-bit pixels as an outline, copied to
+// RAM and entered from field_arm_entries.s (grid_outline.c).
+void   fdGridDrawOutlineArm(
+      Uint32 width, Uint32 height, Uint8 *grid, Uint32 edge, Uint32 fill);
 
 #endif

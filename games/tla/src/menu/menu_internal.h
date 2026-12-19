@@ -171,4 +171,95 @@ void   mnWindowSetHighlightRect(const WINDOW *window,
 Sint32 mnWindowUpdateOrCreate(
     void *handle, Sint32 x, Sint32 y, Sint32 w, Sint32 h, Sint32 flags);
 
+struct PAGED_LIST;
+struct TITLE_SCROLL;
+struct TITLE_SCROLL_STEP;
+
+// Internal menu, credits and title helpers.
+void   mnDjinnFiguresUpdateTopRow(void);
+void   mnIconPushSlots(void);
+void   mnIconLoadSlots(void);
+void   mnIconReleaseSlots(void);
+void   mnIconSetSlot(Sint32 index, Uint32 x, Sint32 y);
+void   mnIconSetActive(Sint32 active);
+void   mnPanelDrawEntryList(WINDOW      *panel,
+                            Sint32       x,
+                            Sint32       y,
+                            const Uint8 *enabled);
+void   mnLoadDjinnArrows(void);
+Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot);
+void   mnIconCreatePsynergyIcon(WINDOW *window,
+                                Sint32  x,
+                                Sint32  y,
+                                Sint32  abilityId);
+Sint32
+mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
+Sint32
+     mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
+void mnSetPageArrowsUpDown(Sint32 index, Sint32 count);
+void mnSetPageArrowsLeftRight(Sint32 index, Sint32 count);
+void mnCreatePairFigures(Sint32 first, Sint32 second);
+Sint32 mnItemMenuOpenDetail(Sint32 itemIndex);
+Sint32 mnItemMenuBuildPagedList(struct PAGED_LIST *list, Sint32 side);
+Sint32 mnItemMenuShowSelectedRow(WINDOW            *listWindow,
+                                 void              *unused,
+                                 struct PAGED_LIST *list);
+Sint32 mnItemMenuDrawListPage(WINDOW                  *window,
+                              Sint32                   unused,
+                              const struct PAGED_LIST *list);
+Sint32 mnPsynergyMenuBuildPagedList(struct PAGED_LIST *result, Sint32 index);
+Sint32 mnPsynergyMenuShowSelectedRow(WINDOW            *window,
+                                     Sint32            *scratch,
+                                     struct PAGED_LIST *state);
+Sint32 mnPsynergyMenuDrawPage(WINDOW                  *window,
+                              Sint32                   unused,
+                              const struct PAGED_LIST *state);
+void   mnPlacePartyFigures(void);
+void   mnPsynergyMenuPlaceEntryIconsDefault(void);
+void   mnWatchStart(void);
+void   mnTextSetNormalColor(void);
+void   mnTextSetRedColor(void);
+void   mnTextSetYellowColor(void);
+void   mnStatusScreenShowDjinnList(void);
+Sint32 mnPagedListBuild(struct PAGED_LIST *list, Sint32 side);
+void   mnBuildPatternTiles(void);
+void   mnPsynergyMenuDrawRange(
+      WINDOW *window, Sint32 x, Sint32 y, Sint32 range, Sint32 unused);
+Sint32 mnStatusScreenShowPsynergyRow(WINDOW            *window,
+                                     Sint32             unused,
+                                     struct PAGED_LIST *list);
+Sint32 mnStatusScreenDrawPsynergyPage(WINDOW                  *window,
+                                      Sint32                   unused,
+                                      const struct PAGED_LIST *list);
+Sint32 mnStatusScreenShowEquipmentRow(WINDOW            *window,
+                                      Sint32             unused,
+                                      struct PAGED_LIST *list);
+Sint32 mnStatusScreenDrawEquipmentPage(WINDOW            *window,
+                                       Sint32             unused,
+                                       struct PAGED_LIST *list);
+Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId);
+void   mnItemPlayUseSound(Sint32 item);
+void   mnCreditsClearBuffer(Sint32 alternate);
+void   mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate);
+void   mnCreditsBuildBackgroundTilemap(Uint32 *dest);
+void   mnCreditsScrollBackgrounds(void);
+void   mnCreditsUpdateCrawlSprites(void);
+void   mnCreditsDrawEnteringCrawlLine(void);
+void   mnCreditsUpdateTextSprites(void);
+void   mnCreditsDrawEnteringLine(void);
+void   mnCreditsReservedNoOperation(void);
+void   mnEndingImageCopyMap(const Uint8 *src, Uint8 *dest, Sint32 pos);
+void   mnEndingImageScroll(void);
+void   mnEndingImageDrawStrips(void);
+void   mnTitleIntroLoadPictureTiles(void);
+Bool   mnTitleWaitOrPress(Uint32 ticks);
+Bool   mnTitleRunScrollStep(struct TITLE_SCROLL_STEP *step);
+Bool   mnTitleIntroScrollClouds(Sint32 pass);
+Bool   mnTitleIntroShowPresentsCard(void);
+Bool   mnTitleIntroShowBookTwoCard(void);
+Bool   mnTitleIntroScrollLighthouse(struct TITLE_SCROLL *s);
+void   mnTitlePlaceLogoPiece(Sint32 tile, Sint32 x, Uint32 y);
+void   mnTitleIntroUpdateLogo(void);
+Sint32 mnTitleIntroShowLighthouse(void);
+
 #endif

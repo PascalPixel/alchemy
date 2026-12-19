@@ -1216,8 +1216,6 @@ void scContigoTalkAboutTheShip(void)
     fdScriptEnd();
 }
 
-void fdTeleportPlaySparks(void);
-
 // Teleport cast on the carved stone circle in the middle of the village
 // (metatiles (16, 50) and (17, 50)): the village turns grey, the circle
 // shimmers and sparks of coloured light rise, and the party arrives on a circle

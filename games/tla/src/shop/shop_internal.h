@@ -123,4 +123,16 @@ Sint32 mnShopListAvailableArtifacts(void);
 Sint32 mnShopSalePrice(Sint32 inventoryEntry);
 void   mnShopShowKeeperMessageHidingCursor(Sint32 msgId);
 
+struct FIELD_PARTICLE;
+
+void   mnShopDrawPriceDigit(Sint32 digit, Uint8 *tileBuf, Uint32 digitPos);
+void   mnCursorStep(void);
+Sint32 mnSanctumServicePrice(Sint32 unitId, Sint32 serviceKind);
+Sint32 mnSanctumCountMembersInNeed(void);
+Sint32 mnSanctumGetServiceMessage(Sint32 msgId);
+void   mnSanctumShowKeeperMessage(Sint32 msgId);
+void   mnSanctumShowKeeperMessageHidingCursor(Sint32 msgId);
+void   mnSanctumUpdateBurstSparkle(struct FIELD_PARTICLE *sparkle);
+void   mnSanctumUpdateBurst(void);
+
 #endif

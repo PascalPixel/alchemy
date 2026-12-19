@@ -76,7 +76,6 @@ Uint16 *PaletteColors             BSS_DATA;
 Uint16 *PaletteCycleColors        BSS_DATA;
 Uint16 PaletteCycleLength         BSS_DATA;
 Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
-void                              fdTeleportPlaySparks(void);
 
 #include "shared/teleport_shimmer.c"
 

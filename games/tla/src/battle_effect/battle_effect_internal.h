@@ -126,10 +126,66 @@ typedef enum CAMERA_PHASE
     CAMERA_PHASE_HALF_TURNED // half a delta turned on an unmarked tick
 } CAMERA_PHASE;
 
-void btEffectCallNoOperation(Sint32 count);
+void   btEffectCallNoOperation(Sint32 count);
 
-void btCameraApplyVerticalShake(Sint32 range);
+void   btCameraApplyVerticalShake(Sint32 range);
 
-void btEffectBuildRepeatingTilemap(void);
+void   btEffectBuildRepeatingTilemap(void);
+
+// Internal battle effect helpers across battle_effect_*.c and effects/*.c.
+void   btEffectApplyWindowBlendRegisters(void);
+void   btEffectApplyBg2Reference(void);
+void   btEffectOpenCanvasLayer(Sint32 bgControl);
+void   btEffectPosAdvanceWithGravity2D(PARTICLE *particle,
+                                       Sint32    damping,
+                                       Sint32    gravity);
+void   btEffectReadKeysForEnemyTarget(void);
+void   btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount);
+void   btRenderDrawTexturedMesh(Sint32 vertexCount,
+                                Sint32 faceCount,
+                                Sint32 (*uvs)[3][2],
+                                Sint32 textureShift);
+void   btRenderDrawMeshWireframe(Sint32 vertexCount, Sint32 faceCount);
+void   btEffectConvertBackgroundToBlueRamp(void);
+void   btEffectOpenAndCloseTiledCanvas(void);
+void   btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h);
+void   btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args);
+void   btEffectTransferHalvedCanvas(void);
+void   btEffectDrawStreaks(void);
+void   btEffectDimBackgroundStep(void);
+Sint32 btEffectBuildCenteredIndexList(BATTLE_EFFECT_INDEX_WINDOW *window,
+                                      Sint16                     *output);
+void   btEffectStartActorMotionOutward(Sint32 id);
+void   btObjectSetSpritePriority(Sint32 objectId, Sint32 priority);
+void   btEffectNoOperationA(void);
+void   btEffectNoOperationB(void);
+void   btEffectRunUnusedRestoreMotes(BATTLE_EFFECT_PARM *args);
+void   btIrisChangeBackdrop(void);
+void   btIrisDrawDrop(Uint32 tick, Sint32 x, Sint32 y, Sint32 small);
+void   btIrisDrawPillar(Sint32 halfWidth, Sint32 x, Sint32 height);
+void   btEffectDrawDiagonalCanvasLine(Sint32 x,
+                                      Sint32 y,
+                                      Sint32 length,
+                                      Uint8  color);
+void   btEffectResetBg2Pa(void);
+void   btEffectSetBg2AffineScaleHalf(void);
+void   btSpriteSetColorMode(SPR *sprite, Sint32 mode);
+void   btEffectBuildShadeRamp(Uint8 *table, Uint32 count, Sint32 scale);
+void   btEffectBuildShadeRampWave(Uint8 *table,
+                                  Uint32 count,
+                                  Uint32 repeats,
+                                  Sint32 scale);
+void   btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args);
+void   btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args);
+void   btEffectHopBackToSpot(Sint32 id);
+void   btEffectStartActorMotionRandomDistance(Sint32 id);
+void   btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args);
+void   btEffectRunUnusedStatBoost(BATTLE_EFFECT_PARM *args);
+void   btEffectRunUnusedStatReduction(void *action);
+void   btEffectRunLimeStreaks(BATTLE_EFFECT_PARM *args);
+void   btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args);
+void   btEffectRunBladeRain(BATTLE_EFFECT_PARM *args);
+void   btUlyssesFlutterFlake(void);
+void   btEffectStartBubbleColumn(BATTLE_EFFECT_PARM *args);
 
 #endif

@@ -175,12 +175,10 @@ void fdPoundSinkFist(void)
 }
 
 // Pound cast on a target: runs fdPsynergyPound.
-void fdPsynergyPoundOnTarget(void)
+void fdPsynergyPoundOnTarget(Sint32 unused)
 {
     fdPsynergyPound();
 }
-
-void fdPsynergyStartSceneSprite(void);
 
 // Moves actor back toward the caster as it shrinks away.
 

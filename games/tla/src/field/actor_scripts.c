@@ -5,16 +5,6 @@
 #include "field/actor_script.h"
 #include "field/sprite.h"
 
-// The SC_CALL functions these scripts run: each takes the actor and returns
-// nonzero to go on with the script this tick. They take different views of the
-// actor, so the parameters are left unspecified.
-Sint32       fdActorStepAngle();
-Sint32       fdActorClearSpriteAndCollisionFlags();
-Sint32       fdActorClearSpriteFlags();
-Sint32       fdActorIgnoreRises();
-Sint32       fdActorMoveTowardTarget();
-Sint32       fdActorTurnTowardWatchedActor();
-
 // Unused: three rows of 0, 2, 4, 2 that nothing reads.
 // clang-format off
 const Uint8 ScreenTransitionShapesTail[12] = {

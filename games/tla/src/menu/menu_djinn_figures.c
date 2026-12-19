@@ -5,6 +5,7 @@
 #include "item_state.h"
 #include "field/field_script.h"
 #include "field/stubs.h"
+#include "menu/menu.h"
 #include "menu/status.h"
 #include "text/msg_ids.h"
 #include "window/select.h"

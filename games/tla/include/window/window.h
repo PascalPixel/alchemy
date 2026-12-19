@@ -1419,4 +1419,16 @@ void               mnPortraitClearSlots(void);
 // first, then one between members.
 extern const Sint8 WindowPartyColumnOffsets[];
 
+// Writes each scanline's horizontal window extent for a screen transition
+// (window_spans.c).
+Uint16 *mnScanlineWindowBuildSpans(Uint16 *scanlineBounds, Uint16 *tilemap);
+// Switches a rectangle of a window's text tiles to `palette`
+// (screens/set_text_tile_rect.c).
+void    mnWindowSetTextTileRect(const WINDOW *window,
+                                Sint32        x,
+                                Sint32        y,
+                                Sint32        width,
+                                Sint32        height,
+                                Uint32        palette);
+
 #endif

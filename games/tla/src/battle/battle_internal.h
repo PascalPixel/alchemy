@@ -7,6 +7,7 @@
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "battle/battle_unit.h"
+#include "field/stubs.h"
 
 // btEnemyClaimNameLetter returns the letter in ENEMY_LETTER_MASK, with
 // ENEMY_LETTER_FIRST_TOO set for the second enemy of a class: its callers then
@@ -57,36 +58,30 @@
 // The enemies that have a defeated flag, the flags 0x600 to 0x7ff.
 #define ENEMY_DEFEATED_FLAG_COUNT    512
 
-// Adds an animation in the first free sprite slot. Returns its handle,
-// 0 when none could be taken, or -1 when all four are in use.
-Sint32 fdSpriteAddAnimationStub(void *state, Sint32 id);
-// Removes a sprite animation from a sprite and clears it.
-void   fdSpriteRemoveAnimationStub(void *state, Sint32 handle);
-
 // The keys that take the player on past a message: A, B, L and R.
-#define KEY_ADVANCE             (KEY_A | KEY_B | KEYS_SHOULDERS)
+#define KEY_ADVANCE                  (KEY_A | KEY_B | KEYS_SHOULDERS)
 
 // gmInventoryGetEquippedItemStub's slot for the weapon.
-#define EQUIP_WEAPON            1
+#define EQUIP_WEAPON                 1
 
 // A group's sprite word (ACTOR_SPRITE_GROUP) points to a table of four sprites.
-#define ACTOR_SPRITE_GROUP_SIZE 4
+#define ACTOR_SPRITE_GROUP_SIZE      4
 
 // Where a battle object's resource keeps its sprite slot, above its sprite:
 // (slot << RESOURCE_SLOT_SHIFT) | sprite.
-#define RESOURCE_SLOT_SHIFT     12
+#define RESOURCE_SLOT_SHIFT          12
 
 // An HP change that defeats any unit: the Grim Reaper's call deals it, and the
 // debug defeat.
-#define DEFEAT_HP_CHANGE        0xc0000000
+#define DEFEAT_HP_CHANGE             0xc0000000
 
 // What btActionRunBuild returns besides 0, which stages the action.
-#define ACTION_REPORTED         -1 // the action failed and its message is shown
-#define ACTION_NOTHING_TO_SHOW  -2 // nothing to stage or show
+#define ACTION_REPORTED              -1 // the action failed and its message is shown
+#define ACTION_NOTHING_TO_SHOW       -2 // nothing to stage or show
 
 // The battle background's colours: BG palettes 6 to 13, filled from
 // BATTLE_STATE.palette, darkened or not.
-#define BATTLE_BG_PALETTE       ((Uint16 *)&BG_PLTT_COLOR(6, 0))
+#define BATTLE_BG_PALETTE            ((Uint16 *)&BG_PLTT_COLOR(6, 0))
 
 // BG1 during a battle: 256 colours, priority 3, its map in screen block
 // BATTLE_BG1_SCREEN_BLOCK.
@@ -128,5 +123,89 @@ void   btUnitCollect(void);
 Sint32 btUnitFindStrongestAlly(Uint32 unitId);
 Sint32 btUnitGetWeaponSprite(Sint32 owner);
 Bool   btUnitKeepsOneHp(Sint32 unitId);
+
+struct ACTOR;
+struct BATTLE_ACTION_RECORD;
+struct BATTLE_PLAN;
+struct BATTLE_PRESENTATION_STATE;
+struct SAVED_BATTLE_OBJECT;
+
+// Internal battle helpers across battle_*.c.
+void   btPartyInsertUnitCentered(Uint16 *list, Sint32 unit);
+void   btCameraAdjustByShoulderKeys(void);
+Sint32 btAutoBattleRunApproachAttack(struct BATTLE_ACTION_RECORD *action);
+void   btAutoBattleApplyDamage(Uint32 unitId,
+                               Sint32 damage,
+                               Sint32 showMsg,
+                               Uint8 *context);
+#if FIX_UNINITIALIZED_READ
+void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom);
+#else
+void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y);
+#endif
+void          btBrightenAllLayers(void);
+FIXED         btMulFX(FIXED a, FIXED b);
+void          btMatrixSetUnit(MATRIX matrix);
+Sint32        btBackgroundDivideBy16(Sint32 value);
+Sint32        btAdjustDebugValue(Sint32 value);
+void          btHighlightSetOtherSpriteModes(Sint32 selectedUnitId);
+void          btHighlightClearAllSpriteModes(void);
+void          btBackgroundStepHighlightBlend(void);
+void          btDebugBattleRunForever(void);
+void          btDebugStartNoOperation(void);
+void          btElementGlowUpdateStarField(void);
+UNREAD_RESULT btElementGlowUploadStarField(void);
+Sint32        btElementGlowInitStarField(Sint32 element);
+Sint32        btElementGlowEnd(Sint32 unused);
+void          btElementGlowReservedNoOperation(void);
+void          btIRQRemoveVCountHandler(void);
+Sint32        btFormationAverageLevel(Sint32 formationId);
+Sint32        btFormationSelectLevelMatchedCandidate(Sint32 *outMargin);
+UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels);
+void          btUnitStrengthen(Sint32 unitId);
+Sint32        btLinkBattleReceiveParty(void);
+void          btLinkBattleSendParty(void);
+Uint8 *
+btTextCopyFourCharsUnderscored(Uint32 unusedA, Uint32 unusedB, Uint16 *src);
+void          btMotionLeapToward(struct ACTOR **startSlot,
+                                 struct ACTOR **endSlot,
+                                 Sint32         progress);
+void          btMotionRestartLeap(Sint32 id);
+void          btMotionMidpointNoOperation(void *pos, Sint32 speed);
+void          btMotionApplyPairMidpoint(Sint32 firstId, Sint32 secondId);
+void          btMotionPlayHitFlash(Sint32 unitId);
+Sint32        btObjectGetAnchor(Sint32 slot, POS *out);
+void          btObjectReset(BATTLE_OBJECT *battleObject, Sint32 keep);
+void          btPlacementGetStepPair(Sint32 partyPlace, Sint32 *x, Sint32 *y);
+void          btPlacementLayoutEnemies(Uint16 *actorIds,
+                                       Sint32  count,
+                                       Sint32 *xPositions,
+                                       Sint32 *zPositions);
+void          btDMAStopDMA3(void);
+void          btPartySwapInReserves(void);
+void          btCameraCreate(void);
+void          btPlayFormChange(Sint32 formationId);
+Sint32        btTutorialGetDjinnGiveMessage(void);
+Sint32        btShiftVRAMTiles(void);
+void          btClearBg0Vofs(void);
+void          btSummonReservedNoOperation(void);
+Uint32        btSpoilsRankItem(Uint32 inventoryEntry);
+Sint32        btStringFindFirstDigit(Uint8 *name);
+Sint32        btUnitGetWeaponKind(Sint32 itemId);
+UNREAD_RESULT btStagingPlanDaedalus(Uint16 *src, struct BATTLE_PLAN *plan);
+void          btStagingPlanHighImpact(struct BATTLE_PLAN *plan);
+void          btStagingPlanAuroraField(struct BATTLE_PLAN *plan);
+void          btPartyReturnAllToSpots(void);
+struct SAVED_BATTLE_OBJECT      *
+btMotionCallBeast(struct BATTLE_PLAN               *plan,
+                       struct BATTLE_PRESENTATION_STATE *state);
+void btMotionReleaseBuffer(struct SAVED_BATTLE_OBJECT *saved);
+void btMotionDismissBeast(struct SAVED_BATTLE_OBJECT *saved);
+void btTransitionUploadTileVariant(void);
+void btTransitionAdvanceOpening(void);
+void btTransitionDrawRows(void);
+void btTransitionResetBg0Scroll(void);
+void btPaletteCopyWithBrightnessOffset(Sint32 offset);
+Bool btUnitCountDownRegenerate(Sint32 unitId);
 
 #endif

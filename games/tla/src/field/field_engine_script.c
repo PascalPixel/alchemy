@@ -3,6 +3,7 @@
 #include "field_engine_internal.h"
 #include "sounds.h"
 #include "battle/battle.h"
+#include "field/field_engine_script.h"
 #include "field/field_state.h"
 #include "game/game.h"
 #include "game/stubs.h"

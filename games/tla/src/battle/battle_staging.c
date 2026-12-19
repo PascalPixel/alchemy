@@ -693,8 +693,6 @@ UNREAD_RESULT btStagingRunMessages(BATTLE_PLAN *plan, Sint32 unused)
     slSynch(1);
 }
 
-void btObjectReset(BATTLE_OBJECT *battleObject, Sint32 keep);
-
 // The sprite slot a called beast borrows, after the six enemy slots.
 #define BEAST_SPRITE_SLOT     7
 

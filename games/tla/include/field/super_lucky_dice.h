@@ -32,4 +32,5 @@ typedef struct DICE_CAMERA
 // (src/field/super_lucky_dice_stubs.s). Runs Super Lucky Dice, every layer off
 // until it sets up its own display, and returns 0.
 Sint32 fdSuperLuckyDiceStart(void);
+void   fdSuperLuckyDiceResetViewDefaults(void);
 #endif

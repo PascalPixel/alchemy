@@ -391,7 +391,6 @@ void               scTeleportStopShimmer(void);
 Sint32             scListCountEntries(Uint16 *list);
 void               fdPaletteCycleFade(void);
 void               fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
-void               fdTeleportPlaySparks(void);
 
 void               scYampiDesertCavePushLog(LOG_ROLL roll)
 {

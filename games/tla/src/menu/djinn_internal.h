@@ -78,4 +78,31 @@ Sint32 mnGetDjinnGiveMessage(void);
 
 Sint32 mnWrapIndex(Sint32 value, Sint32 modulus) __attribute__((const));
 
+Sint32 mnDjinnMenuPlacePartyFigures(Sint32 yOffset);
+void   mnDjinnMenuAdjustPalettes(Sint32 brightnessDelta);
+Sint32 mnDjinnMenuGetEntryState(Uint32 entry);
+void   mnDjinnMenuDrawFirstPage(DJINN_MENU_BACKDROP *backdrop);
+void   mnWindowSetInteriorPaletteBitRect(WINDOW *panel,
+                                         Sint32  x,
+                                         Sint32  y,
+                                         Sint32  width,
+                                         Sint32  height,
+                                         Sint32  palette);
+void   mnUiPanelHighlightGridCell(WINDOW *panel,
+                                  Sint32  index,
+                                  Sint32  row,
+                                  Sint32  selected);
+void   mnWindowSetRectPalette(
+      Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 palette);
+void   mnWindowSetInteriorRectPalette(WINDOW *panel,
+                                      Sint32  x,
+                                      Sint32  y,
+                                      Sint32  width,
+                                      Sint32  height,
+                                      Sint32  palette);
+Sint32 mnDjinnMenuRunPreview(Uint32 mode);
+Sint32 mnDjinnMenuShowMemberStatus(void);
+Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade,
+                                      Sint32 srcMemberColumn);
+
 #endif

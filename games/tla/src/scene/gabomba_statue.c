@@ -19,16 +19,21 @@
 // Pound sets each back in, until the blue and the red orb statues' charges
 // reach the statue in the middle at once.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdActorStartIdle, below.
-#define OWN_fdActorStartIdle
+#    define OWN_fdActorStartIdle
+#endif
 
 #include "field/field.h"
 #include "field/field_effect.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // Declared as these rooms' code calls it, with no parameter list and an Sint32
 // result, though it takes the actor and returns nothing:
 // scGabombaStatueRunCharges once calls it with no actor.
 Sint32 fdActorStartIdle();
+#endif
 
 // Both stakes have been Pounded and the cogs turned the other way.
 #define FLAG_GABOMBA_COGS_TURNED_BACK      0x8cd

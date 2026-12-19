@@ -13,9 +13,6 @@
 // change once the mast is cleared and again once Briggs has stolen the ship
 // (FLAG_ALHAFRA_SHIP_GONE).
 
-// This unit declares its own form of fdActorTakeLeaderLayer, below.
-#define OWN_fdActorTakeLeaderLayer
-
 #include "flags.h"
 #include "item_ids.h"
 #include "field/field_engine_script.h"
@@ -37,10 +34,7 @@ typedef enum ALHAFRA_PIRATE_SCENE
 
 void                  scAlhafraPirateSeesMadrasMayor(Sint32 how);
 void                  scAlhafraTalkToHungryBoy(Sint32 id);
-void                  scAlhafraTakeLeadersLayer(void);
-// The ROM's caller here is compiled against this form, with no parameter list
-// where the definition takes the actor.
-Sint32                fdActorTakeLeaderLayer();
+void                  scAlhafraTakeLeadersLayer(ACTOR *actor);
 void                  scAlhafraReadPiratesMind(void);
 void                  scAlhafraDrawPirateBehind(void);
 void                  scAlhafraDrawPirateInFront(void);
@@ -705,9 +699,9 @@ Sint32 scInit(void)
         if (!slGameFlagGet(FLAG_ALHAFRA_SHIP_GONE))
         {
             fdActorGetById(ACTOR_OLD_WOMAN_ON_FISHING_BOATS)->update =
-                (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+                scAlhafraTakeLeadersLayer;
             fdActorGetById(ACTOR_OLD_MAN_WAITING_FOR_THIS_DAY)->update =
-                (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+                scAlhafraTakeLeadersLayer;
             fdActorSetSpritePriority(ACTOR_OLD_MAN_ON_SAILS, 2);
             fdActorSetSpritePriority(ACTOR_MAN_NOT_EXCITED_BY_THE_SHIP, 3);
             fdActorSetSpritePriority(ACTOR_WOMAN_ON_ALHAFRAS_FUTURE, 3);
@@ -716,11 +710,11 @@ Sint32 scInit(void)
         else
         {
             fdActorGet(ACTOR_WOMAN_ON_THE_LOST_SHIPS)->update =
-                (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+                scAlhafraTakeLeadersLayer;
             fdActorGetById(ACTOR_GIRL_KEPT_FROM_THE_PORT)->update =
-                (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+                scAlhafraTakeLeadersLayer;
             fdActorGetById(ACTOR_MAN_FINISHING_A_CANOE)->update =
-                (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+                scAlhafraTakeLeadersLayer;
             fdActorSetSpritePriority(ACTOR_WELCOMING_YOUNG_MAN, 2);
             fdActorSetSpritePriority(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, 3);
             fdActorSetSpritePriority(ACTOR_SAILOR_ON_THE_SAILBOAT, 2);
@@ -737,9 +731,9 @@ Sint32 scInit(void)
     else if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
         fdActorGetById(ACTOR_WOMAN_ON_THE_LOST_SHIPS)->update =
-            (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+            scAlhafraTakeLeadersLayer;
         fdActorGetById(ACTOR_GIRL_KEPT_FROM_THE_PORT)->update =
-            (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+            scAlhafraTakeLeadersLayer;
         fdActorSetSpritePriority(ACTOR_WELCOMING_YOUNG_MAN, 2);
         fdActorSetSpritePriority(ACTOR_WOMAN_PUTTING_THE_SAILOR_TO_WORK, 3);
         fdActorSetSpritePriority(ACTOR_SAILOR_ON_THE_SAILBOAT, 3);
@@ -772,7 +766,7 @@ Sint32 scInit(void)
         fdActorSetSpritePriority(ACTOR_SAILOR_ON_THE_SAILBOAT, 2);
         fdActorSetSpritePriority(ACTOR_MANOR_GUARD, 3);
         fdActorGetById(ACTOR_SAILOR_BUILDING_HOUSES)->update =
-            (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
+            scAlhafraTakeLeadersLayer;
         if (slGameFlagGet(FLAG_ALHAFRA_MADRANS_ARRIVED))
             fdActorSetPos(ACTOR_WOMAN_ON_THE_LOST_SHIPS, 536, 760);
         if (slGameFlagGet(FLAG_PIRATE_LEFT))
@@ -828,9 +822,9 @@ Sint32 scPrepareMap(void)
 
 // An actor's update: it takes the party leader's display layer, so it is drawn
 // over or under what the leader is.
-void scAlhafraTakeLeadersLayer(void)
+void scAlhafraTakeLeadersLayer(ACTOR *actor)
 {
-    fdActorTakeLeaderLayer();
+    fdActorTakeLeaderLayer(actor);
 }
 
 extern Sint32 AlhafraElderStepsBackScript[];

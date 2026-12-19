@@ -94,4 +94,9 @@ extern const Uint16       BattleEffectTallMesh[];
 extern const Uint16       BattleEffectSquareMesh[];
 extern const Uint16       BattleEffectLargeSquareMesh[];
 
+struct TEXTURE;
+
+void btRenderRunFillMeshKernel(Sint32 vertexCount, Sint32 faceCount);
+Bool btRenderCopyTextureToIWRAM(struct TEXTURE *src, struct TEXTURE *copy);
+
 #endif

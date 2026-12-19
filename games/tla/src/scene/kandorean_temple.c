@@ -562,7 +562,7 @@ const Uint32 *scGetExits(void)
 // students, no longer meditating, turn to the party when spoken to; in Poi's
 // room the first and third tested students turn too, and the second stands
 // elsewhere.
-void *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
@@ -651,7 +651,7 @@ void scKandoreanTempleKradenSuspectsTheWall(void)
 }
 
 // The current room's cues.
-void *scGetCues(void)
+const CUE *scGetCues(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 

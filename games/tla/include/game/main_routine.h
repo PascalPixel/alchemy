@@ -24,4 +24,7 @@ void   gmReturnFromEngine(Sint32 result);
 Sint32 gmGetArea(Sint32 sceneId);
 void   gmLoadOverlay(Sint32 unused);
 void   gmArrive(Sint32 unused, Sint32 keep);
+#ifndef OWN_gmFieldGetSceneAttributes
+Sint16 gmFieldGetSceneAttributes(Sint32 sceneId);
+#endif
 #endif

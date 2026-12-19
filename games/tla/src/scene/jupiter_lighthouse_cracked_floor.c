@@ -9,8 +9,11 @@
 // (scJupiterLighthouseStepOnSingleCrackedTile) drops it into the left tower's
 // lower rooms.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -32,10 +35,12 @@ Bool scCrackedTileStep(void);
 Bool scCrackedTileStep();
 #endif
 
+#if !FIX_FUNCTION_SIGNATURES
 // Declared without its parameters, and read back as a whole Sint32, as these
 // rooms call it; the field defines it taking three Sint32 values and returning
 // a Uint8.
 Sint32 fdMapGridGetMetatileBehavior();
+#endif
 
 // Set while the leader stands on the button by the door, which holds it open.
 #define FLAG_DOOR_BUTTON_HELD FLAG_SCENE_TEMP(0x00)

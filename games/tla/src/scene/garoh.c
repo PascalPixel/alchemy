@@ -18,16 +18,21 @@
 // By day the villagers show their faces, and Maha tells the werewolves' legend
 // and gives the party Ether (scGarohMahaTellsTheLegend).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdRopeLash, below.
-#define OWN_fdRopeLash
+#    define OWN_fdRopeLash
+#endif
 
 #include "field/field.h"
 #include "field/field_effect.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // fdRopeLash as this scene's callers see it, with no parameter list and a
 // Sint32 result; the definition takes the rope and its two posts and returns
 // nothing.
 Sint32 fdRopeLash();
+#endif
 #include "macros.h"
 
 void scGarohSinkPillar(Sint32 id, ACTOR *actor);
@@ -428,7 +433,7 @@ extern MAP_EDIT    GarohDoors[];
 
 // The people of the scene being entered: in the village, the hooded villagers
 // by night or their faces once Maha has shared the secret.
-const void        *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -774,7 +779,7 @@ void scGarohMeetInTheCave(void)
 
 // The cues of the scene being entered: in the village, the night's until Maha
 // has shared the secret and the day's after.
-const void *scGetCues(void)
+const CUE *scGetCues(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 

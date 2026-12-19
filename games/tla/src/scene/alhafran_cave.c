@@ -12,11 +12,6 @@
 // Frost on a puddle makes a pillar of ice up to three more
 // (scAlhafranCaveFreezePuddle).
 
-// This unit declares its own form of fdActorTakeLeaderLayer, below.
-#define OWN_fdActorTakeLeaderLayer
-// This unit declares its own form of fdActorCycleSpriteColors, below.
-#define OWN_fdActorCycleSpriteColors
-
 #include "flags.h"
 #include "macros.h"
 #include "field/field_engine.h"
@@ -31,7 +26,7 @@
 #include "scene/dehkan_plateau.h"
 
 void          scPillarPlace(const Uint16 *table);
-void          scAlhafranCaveTakeLeadersLayer(void);
+void          scAlhafranCaveTakeLeadersLayer(ACTOR *actor);
 extern Sint32 AlhafranCaveGuardStepsAsideScript[];
 extern Uint32 AlhafranCaveVisitorsLeaveScript[];
 void          scAlhafranCaveRaiseBridgeMetatiles(void);
@@ -39,17 +34,11 @@ void          scAlhafranCaveLowerBridgeMetatiles(void);
 void          scAlhafranCaveCastSand(void);
 void          scAlhafranCaveStartMovingCrate(void);
 void          scAlhafranCaveFinishMovingCrate(void);
-void          scAlhafranCaveCycleKeyColors(void);
+void          scAlhafranCaveCycleKeyColors(ACTOR *actor);
 void          scAlhafranCaveSetUpCave(void);
 void          scAlhafranCaveSetUpJail(void);
 extern Sint16 AlhafranCavePuddles[];
 extern Uint16 AlhafranCavePoundStakes[];
-
-// Declared as this file calls them, with no arguments and no result, though
-// their definitions take the actor (and fdActorTakeLeaderLayer returns an
-// Sint32).
-void          fdActorCycleSpriteColors(void);
-void          fdActorTakeLeaderLayer(void);
 
 // Set while the ground under the cave's bridges stands at their height, so that
 // the leader walks over them rather than under.
@@ -928,15 +917,15 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
 }
 
 // An actor's update: it takes the party leader's display layer.
-void scAlhafranCaveTakeLeadersLayer(void)
+void scAlhafranCaveTakeLeadersLayer(ACTOR *actor)
 {
-    fdActorTakeLeaderLayer();
+    fdActorTakeLeaderLayer(actor);
 }
 
 // The key's update while Eoleo's Psynergy holds it: its colours cycle.
-void scAlhafranCaveCycleKeyColors(void)
+void scAlhafranCaveCycleKeyColors(ACTOR *actor)
 {
-    fdActorCycleSpriteColors();
+    fdActorCycleSpriteColors(actor);
 }
 
 #include "shared/pillar_place.c"

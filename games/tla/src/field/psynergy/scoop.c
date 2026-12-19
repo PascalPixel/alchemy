@@ -218,19 +218,18 @@ void fdScoopUpdate(void)
 }
 
 // Scoop cast on a target: runs fdPsynergyScoop.
-void fdPsynergyScoopOnTarget(void)
+void fdPsynergyScoopOnTarget(Sint32 unused)
 {
     fdPsynergyScoop();
 }
 
-Sint32 fdMapGridCanScoop(Sint32 x, Sint32 z, Sint32 layer);
-void   fdScoopDigUpItem(void);
+void fdScoopDigUpItem(void);
 
 // Scoop ("Dig in soft ground."): a giant hand rises before the caster and digs
 // the metatile 16 pixels ahead. With an actor in the way, out of reach or on
 // ground that cannot be dug it stops with the error sound; else earth (or, in a
 // lit place, sparkles) is thrown up and the place's Scoop script runs.
-void   fdPsynergyScoop(void)
+void fdPsynergyScoop(void)
 {
     SCOOP_STATE *state =
         slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*state));

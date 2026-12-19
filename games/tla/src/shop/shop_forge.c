@@ -5,6 +5,7 @@
 #include "forge.h"
 #include "game/character.h"
 #include "menu/menu.h"
+#include "shop/shop.h"
 
 // The forge's recipe for an item, or NULL when it has none; the table ends at
 // an item of -1.

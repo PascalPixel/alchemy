@@ -4,6 +4,7 @@
 
 #include "types.h"
 #include "sdk/sound_driver.h"
+#include "work_copy_internal.h"
 
 #define SCALE_TABLE_KEYS     180
 #define PITCH_MAX            255

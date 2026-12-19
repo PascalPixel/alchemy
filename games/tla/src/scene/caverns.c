@@ -51,24 +51,24 @@ typedef enum CAVERNS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_HAURUS_DOOR  = 8
 } CAVERNS_METATILE_BEHAVIOR;
 
-extern Sint16      AngaraCavernBlocks[];
-extern Sint16      OseniaCavernRegions[];
-extern ACTOR_PLACE CavernsPlacements[];
-extern ACTOR_PLACE IndraCavernPlacements[];
-extern ACTOR_PLACE AngaraCavernPlacements[];
-extern CUE         OseniaCavernCues[];
-extern CUE         IndraCavernCues[];
-extern CUE         AttekaCavernCues[];
-extern CUE         AngaraCavernCues[];
+extern Sint16       AngaraCavernBlocks[];
+extern SCENE_REGION OseniaCavernRegions[];
+extern ACTOR_PLACE  CavernsPlacements[];
+extern ACTOR_PLACE  IndraCavernPlacements[];
+extern ACTOR_PLACE  AngaraCavernPlacements[];
+extern CUE          OseniaCavernCues[];
+extern CUE          IndraCavernCues[];
+extern CUE          AttekaCavernCues[];
+extern CUE          AngaraCavernCues[];
 
-void               scCavernsPlaceAngaraBlocks(const Sint16 *data);
-void               scCavernsPrepareOsenia(void);
-void               scCavernsPrepareAtteka(void);
-void               scCavernsInitIndra(void);
-void               scCavernsPrepareAngara(void);
-void               scCavernsInitAngara(void);
+void                scCavernsPlaceAngaraBlocks(const Sint16 *data);
+void                scCavernsPrepareOsenia(void);
+void                scCavernsPrepareAtteka(void);
+void                scCavernsInitIndra(void);
+void                scCavernsPrepareAngara(void);
+void                scCavernsInitAngara(void);
 // Jumps the leader across to the position given when nothing is in the way.
-Bool               scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos);
+Bool                scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos);
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -87,9 +87,9 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-const Sint16 *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
-    const Sint16 *result = NULL;
+    const SCENE_REGION *result = NULL;
 
     if (MainRoutineStateWork.next == SCENE_OSENIA_CAVERN)
         result = OseniaCavernRegions;
@@ -812,10 +812,10 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 // Osenia Cavern's exit regions: the tunnel's two ends, climbed up to the west hole (exit 4) and to
 // the one Scoop digs (exit 5).
-Sint16 OseniaCavernRegions[] = {
-    132, 28, 692, 140, 36, 700, -1, 4,
-    292, 28, 692, 300, 36, 700, -1, 5,
-    -1, 0, 0, 0, 0, 0, 0, 0,
+SCENE_REGION OseniaCavernRegions[] = {
+    {132, 28, 692, 140, 36, 700, CONDITION_ALWAYS, 4},
+    {292, 28, 692, 300, 36, 700, CONDITION_ALWAYS, 5},
+    {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {

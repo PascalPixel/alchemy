@@ -396,7 +396,7 @@ void fdPsynergyUpdateBurst(void)
 }
 
 // Burst cast on a target: runs fdPsynergyBurst.
-void fdPsynergyBurstOnTarget(void)
+void fdPsynergyBurstOnTarget(Sint32 unused)
 {
     fdPsynergyBurst();
 }
@@ -406,8 +406,6 @@ void fdPsynergyBurstOnTarget(void)
 // The tile of the sparks that fly into Burst's glow, one 8x8 tile of 256
 // colours.
 extern const Uint8 BurstGlowTiles[];
-
-Sint32             fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing);
 
 // Burst: a glow disc swells in front of the caster as sparks fly into it, then
 // explosions burst round the target, shaking the screen, the last and largest

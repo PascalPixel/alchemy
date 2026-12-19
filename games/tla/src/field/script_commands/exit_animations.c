@@ -96,13 +96,11 @@ void fdStartEncounterTransition(Sint32 unused)
     }
 }
 
-void *fdSpriteAddAnimationStub(void *, Sint32);
-
 // fdExitPrepareAnimation for any actor: centres the actor on its metatile at
 // the metatile's south edge, stops it, hides its shadow and plays
 // ANIM_LEADER_LEAVE (side 1) or ANIM_LEADER_LEAVE_ALTERNATE over 18 ticks, its
 // sprite gaining the doorway (SPRITE_DOORWAY) as a second part.
-void  fdExitPrepareActorAnimation(Sint32 actorId, Sint32 side)
+void fdExitPrepareActorAnimation(Sint32 actorId, Sint32 side)
 {
     ACTOR         *actor;
     SPR           *sprite;
@@ -266,8 +264,8 @@ Sint32 fdEntrancePlayArrival(void)
 void fdExitAddHiddenLeaderLayer(void)
 {
     ACTOR         *actor = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    SPR_ANIMATION *layer =
-        fdSpriteAddAnimationStub(actor->sprite, SPRITE_HIDDEN_LAYER);
+    SPR_ANIMATION *layer = (SPR_ANIMATION *)fdSpriteAddAnimationStub(
+        actor->sprite, SPRITE_HIDDEN_LAYER);
 
     layer->colorMode = SPRITE_COLOR_HIDDEN;
 }

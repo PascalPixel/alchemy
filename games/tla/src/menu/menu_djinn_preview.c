@@ -17,8 +17,6 @@
 #include "window/screens.h"
 #include "window/stubs.h"
 
-void mnCreatePairFigures(Sint32 first, Sint32 second);
-
 // The Djinni figures of a give or trade preview hop across between the two
 // party members once every DJINN_PREVIEW_HOP_PERIOD ticks, a few ticks into it:
 // a hop takes DJINN_PREVIEW_HOP_TICKS ticks along half a sine wave of

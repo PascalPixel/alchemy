@@ -307,12 +307,8 @@ void   btIntroAnnounceEncounter(Sint32 enemyCount);
 void   btTurnStartNoOperation(void);
 void   btTurnEndNoOperation(void);
 Sint32 btGatherActions(struct BATTLE_ACTION_RECORD *actions);
-#ifndef OWN_btBuildEnemyActions
 Sint32 btBuildEnemyActions(struct BATTLE_ACTION_RECORD *entries);
-#endif
-#ifndef OWN_btBuildUnitActions
 Sint32 btBuildUnitActions(struct BATTLE_ACTION_RECORD *entries);
-#endif
 Sint32 btLinkBattleWaitSync(void);
 Sint32 btAppendLinkedActions(struct BATTLE_ACTION_RECORD *actions,
                              Sint32                       count);
@@ -391,12 +387,10 @@ void btMessageWaitForAdvance(void);
 
 // The battle objects: each unit's sprites on the battlefield, and how they
 // move.
-#ifndef OWN_btObjectMake
-void btObjectMake(struct BATTLE_OBJECT *battleObject,
-                  Sint32                unitId,
-                  Sint32                x,
-                  Sint32                y);
-#endif
+void   btObjectMake(struct BATTLE_OBJECT *battleObject,
+                    Sint32                unitId,
+                    Sint32                x,
+                    Sint32                y);
 Sint32 btObjectRemoveFromLists(Sint32 id);
 void   btObjectReleaseSpriteSlots(Sint32 objectId);
 void   btObjectSetColorMode(struct MOTION_OBJECT *object, Sint32 value);
@@ -475,11 +469,9 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos);
 // The game logic: units, Djinn, flags and elements.
 Sint32 gmBattleGetElementMultiplier(Sint32 selector, Sint32 mode);
 Sint32 gmEnemyGetAttackElement(UNIT *unit);
-#ifndef OWN_gmUnitCalculateStub
 // Works a unit's stats out again from its base stats, equipment, set Djinn,
 // class and battle stat levels, keeping its HP and PP at the same fraction.
-void gmUnitCalculateStub(Sint32 unitId);
-#endif
+void   gmUnitCalculateStub(Sint32 unitId);
 // Sets the unit's HP, kept between 0 and its maximum, and updates its gauges.
 void   gmUnitSetHpStub(UNIT *unit, Sint32 hp);
 Sint32 gmPartyCountMembersStub(void);

@@ -11,7 +11,7 @@
 #include "window/window.h"
 
 // Parch cast on a target: runs fdPsynergyParch.
-void fdPsynergyParchOnTarget(void)
+void fdPsynergyParchOnTarget(Sint32 unused)
 {
     fdPsynergyParch();
 }
@@ -77,8 +77,6 @@ typedef struct PARCH_STATE
     EFFECT_SPR sprites[PARCH_PUFF_COUNT];
     PARCH_PUFF particles[PARCH_PUFF_COUNT];
 } PARCH_STATE;
-
-void fdBattleEffectFadeToSavedPalettes(Sint32 ticks);
 
 // Parch ("Evaporate standing water."): a glowing disc spreads 32 pixels before
 // the caster and white puffs rise from it. On a puddle (SPRITE_PUDDLE), or on
@@ -437,8 +435,6 @@ loaded:
         fdPsynergyFadeFromCastColor();
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
-
-void fdBattleEffectPlotCanvasPixel(Sint32 x, Sint32 y, Sint32 color);
 
 // Plots one pixel of the 128x64 canvas on a circle around its bottom middle
 // (63, 63): a radius (16.16) and an angle, the cosine leftward and the sine

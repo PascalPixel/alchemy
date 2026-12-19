@@ -87,6 +87,8 @@ void  *slHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size);
 // Releases heap slot `slot`'s block, and with it every later block of the same
 // pool, by setting the pool's next free address back to the block's start.
 void   slHeapSlotRelease(Sint32 slot);
+// Returns the IWRAM bytes left to allocate, up to the sound mixer's workspace.
+Sint32 slHeapGetRemainingIWRAM(void);
 // Returns the EWRAM bytes left to allocate, up to the end of EWRAM.
 Sint32 slHeapGetRemainingEWRAM(void);
 void  *slHeapAllocate(Sint32 size);

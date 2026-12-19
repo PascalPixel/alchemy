@@ -620,20 +620,21 @@ STATIC_ASSERT(offsetof(ACTOR, collisionFlags) == 89);
 #    define ACTOR_WATCHED_TICKS(actor) (*(Sint32 *)&(actor)->watchedActor)
 #endif
 
-void fdActorMoveHalfwayTowardTarget(ACTOR *actor);
-void fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor);
+void   fdActorMoveHalfwayTowardTarget(ACTOR *actor);
+void   fdActorMoveHalfwayTowardTargetCopy(ACTOR *actor);
 
-void fdActorStartIdleStub(void *);
-void fdActorSetMoveTargetStub(ACTOR *, Sint32, Sint32, Sint32);
+void   fdActorStartIdleStub(void *);
+void   fdActorSetMoveTargetStub(ACTOR *, Sint32, Sint32, Sint32);
 // Waits up to 600 ticks for an actor to reach its movement target.
-void fdActorWaitForMoveStub(ACTOR *);
+void   fdActorWaitForMoveStub(ACTOR *);
 // Switches every sprite of an actor, one or a group of four, to an animation.
-void fdActorSelectAnimationStub(void *, Sint32);
-void fdActorWaitForScriptEndStub(ACTOR *);
-void scActorWaitUntilLanded(ACTOR *actor);
-void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,
-                                           Sint32 magnitude,
-                                           Sint32 angle);
+void   fdActorSelectAnimationStub(void *, Sint32);
+void   fdActorWaitForScriptEndStub(ACTOR *);
+void   scActorWaitUntilLanded(ACTOR *actor);
+void   fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,
+                                             Sint32 magnitude,
+                                             Sint32 angle);
+Sint32 fdActorStepAngle(ACTOR *actor);
 ACTOR *
 scPlaceTranslucentBlackActorFX(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
 extern const Sint32 ActorLaunchScript[];

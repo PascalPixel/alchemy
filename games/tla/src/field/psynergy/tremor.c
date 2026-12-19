@@ -48,7 +48,7 @@ typedef struct TREMOR_STATE
 // The state also takes the object's picture and SHAKE_SPRITE_COUNT sprites,
 // which nothing here draws. An object whose picture is larger than
 // PICTURE_MAX_PIXELS gets no sway.
-void fdPsynergyTremorOnTarget(void)
+void fdPsynergyTremorOnTarget(Sint32 unused)
 {
     TREMOR_STATE *tremorState =
         slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*tremorState));

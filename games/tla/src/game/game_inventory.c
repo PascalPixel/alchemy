@@ -1,6 +1,7 @@
 // Items and inventories: equipping, adding, removing, breaking and counting.
 
 #include "game/game.h"
+#include "game/inventory.h"
 #include "game/inventory_slots.h"
 
 // The rare item counters gmRareItemStockAdjust keeps (an index from here on has

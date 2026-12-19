@@ -470,7 +470,7 @@ Sint32 fdRopeLayCoil(Sint32 index,
 }
 
 // Writes where rope index's last node is, its far end, into position.
-void fdRopeGetEndNodePos(Sint32 index, Sint32 *pos)
+void fdRopeGetEndNodePos(Sint32 index, VECTOR3 *pos)
 {
     ROPE_WORK *state = ROPE_STATE;
     ROPE_SLOT *slot  = &state->slots[index];
@@ -486,7 +486,9 @@ void fdRopeGetEndNodePos(Sint32 index, Sint32 *pos)
             node = node->next;
         } while (remaining != 0);
     }
-    SET_VECTOR(pos, node->x, node->y, node->z);
+    pos->x = node->x;
+    pos->y = node->y;
+    pos->z = node->z;
 }
 
 extern ROM_TABLE Sint32 RopeLashPhase;

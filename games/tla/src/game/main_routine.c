@@ -2,8 +2,12 @@
 // scene. As The Broken Seal's main_routine.c, in the same order; in module 04
 // it follows the field engine's picture decoders.
 
-// This unit declares its own form of fdEngineRun, below.
-#define OWN_fdEngineRun
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
+// UB: this unit calls fdEngineRun with entrance where the definition takes
+// nothing. Under FIX_FUNCTION_SIGNATURES it calls the header's void form.
+#    define OWN_fdEngineRun
+#endif
 
 #include "flags.h"
 #include "field/field_engine.h"
@@ -18,9 +22,11 @@
 #include "sound/stubs.h"
 #include "window/stubs.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // The ROM's caller here is compiled against this form, which takes the entrance
 // where the definition takes nothing.
 Sint32 fdEngineRun(Sint32 entrance);
+#endif
 // The scene overlay's exit table: a header word holding a scene id, then that
 // scene's exits, one packed word each (and a flag word after it when
 // EXIT_HAS_FLAG is set). Scene id SCENE_EXITS_END ends the exits of a scene and
@@ -346,7 +352,11 @@ void gmMainRoutineRun(Sint32 start)
         }
         MainRoutineStateWork.mapId = record->mapIndex;
         gmLoadOverlay(0);
+#if FIX_FUNCTION_SIGNATURES
+        entrance = fdEngineRun();
+#else
         entrance = fdEngineRun(entrance);
+#endif
         gmTakeExit(entrance);
     }
 }

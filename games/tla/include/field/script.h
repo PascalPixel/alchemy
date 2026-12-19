@@ -15,6 +15,7 @@
 #include "field/field_engine_functions.h"
 #include "field/speaker.h"
 #include "fixed_math.h"
+#include "fixes.h"
 #include "sounds.h"
 #include "system.h"
 #include "types.h"
@@ -75,11 +76,14 @@ typedef enum RETURN_HOME_MODE
 
 // Sets the field's exit request (fdScriptSetExitRequest, through the overlay's
 // own import row).
-void   slImportScriptSetExitRequest(Sint32 exit);
+void slImportScriptSetExitRequest(Sint32 exit);
 // The behavior of the metatile at (x, y) on a layer. The ROM's callers are
-// compiled against this form, which returns an Sint32 where the definition
-// returns a Uint8.
+// compiled against the Sint32 form, where the definition returns a Uint8.
+#if FIX_FUNCTION_SIGNATURES
+Uint8 fdMapGridGetMetatileBehaviorAt(Sint32 layer, FIXED x, FIXED y);
+#else
 Sint32 fdMapGridGetMetatileBehaviorAt(Sint32 layer, FIXED x, FIXED y);
+#endif
 
 // Shows the script's next line of dialogue and waits for the player to read it.
 static inline void fdScriptShowMessage(Sint32 speaker, Sint32 flags)

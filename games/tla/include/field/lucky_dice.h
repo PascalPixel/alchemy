@@ -78,5 +78,8 @@ typedef struct LUCKY_DICE_SPR
 // the sprites on screen, starts the music and plays until the player quits.
 // Returns 0.
 Sint32 fdLuckyDiceStart(void);
+Sint32 fdFixedPointMultiplyQ8(Sint32 a, Sint32 b);
+Sint16 fdFixedPointDivQ8(Sint16 numerator, Sint16 denominator);
+Sint16 fdFixedPointReciprocal(Sint16 value);
 
 #endif

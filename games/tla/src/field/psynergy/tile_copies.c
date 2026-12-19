@@ -149,20 +149,18 @@ void fdPsynergyRunTouchedScripts(void)
     }
 }
 
-MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer);
-
 // Clears what Cyclone blew away: each metatile of FIELD_STATE.psynergyMetatiles
 // that falls in the width by height window at (windowX, windowZ) of layerIndex
 // (counted from the layer's scroll and the leader's height) takes the metatile
 // picture from the same place of the window at (srcX, srcZ), is opened on layer
 // 2, and is recorded (up to 64) in TouchCopiesWork to be made again.
-void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
-                                               Sint32 srcZ,
-                                               Sint32 width,
-                                               Sint32 height,
-                                               Sint32 windowX,
-                                               Sint16 windowZ,
-                                               Sint32 layerIndex)
+void fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
+                                      Sint32 srcZ,
+                                      Sint32 width,
+                                      Sint32 height,
+                                      Sint32 windowX,
+                                      Sint16 windowZ,
+                                      Sint32 layerIndex)
 {
     FIELD_STATE *state        = RamHeapSlots->fieldState;
     ACTOR       *leader       = fdActorGetById(fdPartyGetLeaderActor());

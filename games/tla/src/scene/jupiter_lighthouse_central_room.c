@@ -15,8 +15,11 @@
 // rises to join them as a bridge to the room's east side
 // (scJupiterLighthouseRaiseSocketBlock).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -125,9 +128,11 @@ Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
 
+#if !FIX_FUNCTION_SIGNATURES
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 Sint32 scPosFlatDistance(FIXED *a, FIXED *b);
 
 void   scLeaderCenterInMetatile(void);
@@ -144,25 +149,20 @@ enum
     CUE_CYCLONE_DOWN_EAST
 };
 
-void          scJupiterLighthouseCycloneUpOnWestPad(void);
-void          scJupiterLighthouseCycloneUpOnEastPad(void);
+void                  scJupiterLighthouseCycloneUpOnWestPad(void);
+void                  scJupiterLighthouseCycloneUpOnEastPad(void);
 
-void          scJupiterLighthouseCycloneDownOnEastPad(void);
+void                  scJupiterLighthouseCycloneDownOnEastPad(void);
 
-void          scJupiterLighthouseRideTheBeam(void);
+void                  scJupiterLighthouseRideTheBeam(void);
 
-void          scJupiterLighthouseStartHover(void);
+void                  scJupiterLighthouseStartHover(void);
 
-void          scJupiterLighthouseEndHover(void);
+void                  scJupiterLighthouseEndHover(void);
 
-extern Uint32 FieldEffectShortScript[];
-extern Uint32 FieldEffectMediumScript[];
-extern Uint32 FieldEffectLongScript[];
-
-void          fdEffectSpriteInitWithFadeOverlayBlended(EFFECT_SPR *sprite,
-                                                       Sint32      pivotX,
-                                                       Sint32      pivotY,
-                                                       Uint32      attributes);
+extern Uint32         FieldEffectShortScript[];
+extern Uint32         FieldEffectMediumScript[];
+extern Uint32         FieldEffectLongScript[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

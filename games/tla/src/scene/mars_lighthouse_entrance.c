@@ -470,24 +470,23 @@ UNUSED void scMarsLighthouseEntranceStartBlazeOnStatue(void)
 
 #include "shared/actor_set_sprite_priority.c"
 
-void                              fdTeleportPlayWhirl(void);
-void                              fdTeleportPlaySparks(void);
+void                                                  fdTeleportPlayWhirl(void);
 // Set while a whirlwind carries the leader in the two Jupiter Lighthouse rooms
 // that raise one (jupiter_lighthouse_terraces.c and
 // jupiter_lighthouse_right_tower_upper.c); shared/whirlwind_update.c clears it
 // as the ride ends. The rooms of this overlay have no whirlwind, and nothing
 // here but scInit's clear touches it.
-Sint32 WhirlwindRiding            BSS_DATA;
+Sint32 WhirlwindRiding                                BSS_DATA;
 // The teleport circle's shimmer, a palette cycle that fdPaletteCycleFade steps.
-Uint16 PaletteCycleBright         BSS_DATA;
-Uint16 *PaletteCycleSlots         BSS_DATA;
-Uint16 PaletteCycleTimer          BSS_DATA;
-Uint16 PaletteCycleDelay BSS_DATA ALIGNED(4);
-Uint16 *PaletteSlots              BSS_DATA;
-Uint16 *PaletteColors             BSS_DATA;
-Uint16 *PaletteCycleColors        BSS_DATA;
-Uint16 PaletteCycleLength         BSS_DATA;
-Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
+Uint16 PaletteCycleBright                             BSS_DATA;
+Uint16 *PaletteCycleSlots                             BSS_DATA;
+Uint16 PaletteCycleTimer                              BSS_DATA;
+Uint16 PaletteCycleDelay BSS_DATA                     ALIGNED(4);
+Uint16 *PaletteSlots                                  BSS_DATA;
+Uint16 *PaletteColors                                 BSS_DATA;
+Uint16 *PaletteCycleColors                            BSS_DATA;
+Uint16 PaletteCycleLength                             BSS_DATA;
+Uint16 PaletteCycleIndex BSS_DATA                     ALIGNED(4);
 Sint16 MarsLighthouseEntranceDragonFireTimer BSS_DATA ALIGNED(4);
 Uint16 MarsLighthouseEntranceHoleMaskVram             BSS_DATA;
 Uint32 MarsLighthouseEntranceHoleMaskSprite[3] BSS_DATA;

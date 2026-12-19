@@ -27,8 +27,8 @@ enum
 };
 
 #include "text/msg_ids.h"
-extern Sint32   LemuriaDockExits[];
-extern Sint32   LemuriaDockExitsToOtherWayIn[];
+extern Uint32   LemuriaDockExits[];
+extern Uint32   LemuriaDockExitsToOtherWayIn[];
 extern MAP_EDIT LemuriaDockCabinDoor;
 extern Uint16   LemuriaDockCabinDoorOpening[];
 
@@ -47,7 +47,7 @@ const SCENE_REGION *scGetExitRegions(void)
 
 // The dock's ways lead back the way the party came into Lemuria, which the
 // harbour and the shore of Ancient Lemuria note in FLAG_LEMURIA_OTHER_WAY_IN.
-Sint32 *scGetExits(void)
+const Uint32 *scGetExits(void)
 {
     if (!fdScriptGetFlag(FLAG_LEMURIA_OTHER_WAY_IN))
         return LemuriaDockExits;
@@ -257,7 +257,7 @@ SCENE_ENTRANCE SceneEntrances[] = {
 // clang-format off
 // The dock's ways out: back to Lemuria's harbour, up to the shore of Ancient Lemuria, and down into
 // the ship's cabins.
-Sint32 LemuriaDockExits[] = {
+Uint32 LemuriaDockExits[] = {
     SCENE_EXITS(LemuriaDock),
     SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
                       LEMURIA_ENTRANCE_LEMURIA_DOCK_NORTH, EXIT_FLAG_NONE),
@@ -270,7 +270,7 @@ Sint32 LemuriaDockExits[] = {
 
 // The same ways out once the party came by Lemuria's other way in, which bring it back to the
 // harbour's and the shore's other sides.
-Sint32 LemuriaDockExitsToOtherWayIn[] = {
+Uint32 LemuriaDockExitsToOtherWayIn[] = {
     SCENE_EXITS(LemuriaDock),
     SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
                       LEMURIA_ENTRANCE_LEMURIA_DOCK_SOUTH, EXIT_FLAG_NONE),

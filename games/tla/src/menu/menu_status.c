@@ -226,9 +226,6 @@ Sint32 mnPartyMemberChooserRun(void)
 
 Sint32 mnStatusScreenRunPages(void);
 
-void   mnIconLoadSlots(void);
-void   mnIconReleaseSlots(void);
-
 // The window tiles the Status menu saves and restores.
 #define STATUS_SAVED_TILE_BYTES 10240
 
@@ -318,7 +315,6 @@ Sint32 mnStatusScreenRun(void)
     return result;
 }
 
-void   mnIconSetActive(Sint32 active);
 Sint32 mnStatusScreenRunStatusPage(void);
 Sint32 mnStatusScreenRunPsynergyPage(void);
 Sint32 mnStatusScreenRunEquipmentPage(void);
@@ -1165,11 +1161,6 @@ extern const Uint8 MenuLvString[];
 extern const Uint8 MenuSlashString[];
 
 void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 owner, Sint32 flags);
-
-void mnPanelDrawEntryList(WINDOW      *panel,
-                          Sint32       x,
-                          Sint32       y,
-                          const Uint8 *enabled);
 
 // Draws party member memberId's status page into window: the top rows
 // (mnStatusScreenDrawTopRows), the status list or "Normal", and except on the

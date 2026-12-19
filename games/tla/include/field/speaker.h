@@ -36,5 +36,7 @@ typedef struct SPEAKER_DEFINITION
 extern const SPEAKER_DEFINITION SpeakerDefinitions[];
 
 const SPEAKER_DEFINITION       *fdSpeakerFindDefinition(Uint32 id);
+Sint32                          fdSpeakerGetActorSprite(Uint32 actorId);
+Sint32                          fdSpeakerGetHaltedLines(Sint32 id);
 
 #endif

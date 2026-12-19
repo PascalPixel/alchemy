@@ -124,5 +124,6 @@ Sint32 SoundDriverEnterVBlankUpdate(void);
 // buffer's frames and, as it wraps, restarts the two sound DMAs, which then
 // read from the buffer's start again.
 void   SoundDriverVSyncRefresh(void);
+void   slSoundTestUnusedDummyFunction(void);
 
 #endif

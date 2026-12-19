@@ -423,7 +423,7 @@ void          btMotionReturnToSpot(Sint32 unitId);
 void          btMotionReturnObjectToSpot(struct BATTLE_OBJECT *battleObject);
 void          btMotionSetupEscapeObject(Sint32 unitId);
 void          btMotionApplyPairMidpoint(Sint32 firstId, Sint32 secondId);
-void          btMotionMidpointNoOperation();
+void          btMotionMidpointNoOperation(void *pos, Sint32 speed);
 void          btMotionPlayHitFlash(Sint32 unitId);
 Sint32        btMotionProjectScaledPos(Sint32 unitId, Sint32 *projected);
 Sint32        btMotionProjectCursorPoint(Sint32 unitId, Sint32 *projected);

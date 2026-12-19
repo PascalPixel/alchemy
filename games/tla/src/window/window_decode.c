@@ -315,18 +315,7 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 extern const Uint8 TextDecodeSymbolCode[];
 extern Uint8       TextDecodeSymbolCodeSize[];
 
-Uint32             mnMessageArgumentLookup(Uint32 name, Uint32 clear);
-Uint8             *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width);
-
 #if LANGUAGE != LANGUAGE_JAPANESE
-
-Uint32 mnMessageAppendArticleName(Sint32  mode,
-                                  Uint16 *name,
-                                  Uint32  writePos,
-                                  Uint16 *entries,
-                                  Sint32  articleForm,
-                                  Sint32  plural,
-                                  Sint32 *suffix);
 
 // Decodes message into the ring of decoded text (WIN_STATE.textBuf) after the
 // text decoded last, and returns where it starts; message -1 returns the last

@@ -156,7 +156,14 @@ Sint32 fdEngineRun(Sint32 entrance)
             }
             if (MainRoutineStateWork.pendingDjinni != 0)
             {
-                fdDjinnResolvePending(MainRoutineStateWork.pendingDjinni, 1);
+                // UB: called with a second argument (1) its definition does not
+                // take.
+#if FIX_FUNCTION_SIGNATURES
+                fdDjinnResolvePending(MainRoutineStateWork.pendingDjinni);
+#else
+                ((void (*)(Sint32, Sint32))fdDjinnResolvePending)(
+                    MainRoutineStateWork.pendingDjinni, 1);
+#endif
                 MainRoutineStateWork.pendingDjinni = 0;
             }
             if (MainRoutineStateWork.pendingItem != 0)

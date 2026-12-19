@@ -7,9 +7,11 @@
 // The gull's pictures and path, the prompt's levels and the fade's channel
 // curves are tables in this file.
 
+#include "menu_internal.h"
 #include "sounds.h"
 #include "edition.h"
 #include "macros.h"
+#include "menu/menu.h"
 #include "window/window.h"
 #include "graphics/palette_buffers.h"
 #include "field/actor.h"

@@ -365,5 +365,23 @@ void   gmClearDataApply(Uint8 *save);
 struct CLASS_DEFINITION       *gmClassGetDefinition(Sint32 classId);
 const struct DJINN_DEFINITION *gmDjinnGetDefinition(Uint32 element,
                                                     Uint32 djinn);
+Uint32                         gmBattleRandomPercent(void);
+Sint32 gmBattleGetEffectBaseSuccessRate(Sint32 effectId);
+Bool   gmEnemyIsDragon(Sint32 enemyId);
+Bool   gmEnemyIsSeaCreature(Sint32 enemyId);
+Bool gmBattleAbilityIsWeakToEffect(const struct UNIT *target, Sint32 effectId);
+Sint32                  gmEnemyGetAttackElement(struct UNIT *unit);
+struct LEVEL_UP_RESULT *gmUnitLevelUp(Sint32                  unitId,
+                                      struct LEVEL_UP_RESULT *gains);
+Bool                    gmItemRaisesStat(Sint32 id);
+void                    gmMemoryCopyBytesDirectional(Uint8 *first,
+                                                     Uint8 *second,
+                                                     Sint32 count,
+                                                     Sint32 direction);
+Sint32                  gmPartyDrainPpFromFullest(void);
+Sint32 gmUnitFindLastDjinn(Sint32 unitId, Sint32 *elementOut, Sint32 *indexOut);
+Sint32 gmFlagBitsTest(Uint8 *bytes, Sint32 flag);
+void   gmPartyGiveItemIfMissing(Sint32 item, Sint32 unitId);
+void   gmDjinnAddFoundToOwner(Sint32 unitId, Sint32 element, Sint32 djinn);
 
 #endif

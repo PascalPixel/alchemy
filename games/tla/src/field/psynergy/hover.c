@@ -88,15 +88,13 @@ typedef struct HOVER_STATE
     Sint16     fading;
 } HOVER_STATE;
 
-Sint32 fdMapGridIsHoverMetatile(Sint32 x, Sint32 z, Sint32 layer);
-
 // Hover's tick callback: keeps the glow's strength full while the player stands
 // where fdMapGridIsHoverMetatile allows, and runs it down otherwise (once it is
 // fading, the glow shrinks with it and the script takes its sound when it is
 // spent). It cycles HOVER_GLOW_PALETTE through fdHoverGlowGetColor's colours,
 // flickers between two pictures every other tick, and draws the glow under the
 // player, flattened to three quarters of its height.
-void   fdHoverGlowUpdate(void)
+void fdHoverGlowUpdate(void)
 {
     HOVER_STATE *state  = RamHeapSlots->battleEffect;
     ACTOR       *player = fdActorLookup(fdPartyGetLeaderActor());
@@ -164,7 +162,7 @@ void   fdHoverGlowUpdate(void)
 }
 
 // Hover cast on a target: runs fdPsynergyHover.
-void fdPsynergyHoverOnTarget(void)
+void fdPsynergyHoverOnTarget(Sint32 unused)
 {
     fdPsynergyHover();
 }

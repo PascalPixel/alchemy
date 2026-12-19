@@ -540,6 +540,14 @@ extern const SCENE        ScenesWork[];
 // change; its code opens with its 48-byte entry table.
 extern SCENE_ENTRY_POINTS OverlayArea;
 
+// A scene overlay's entry points (SCENE_ENTRY_POINTS / scene/entry.s).
+Sint32                    scInit(void);
+const SCENE_ENTRANCE     *scGetEntrances(void);
+const Uint32             *scGetExits(void);
+const ACTOR_PLACE        *scGetActorPlacements(void);
+const CUE                *scGetCues(void);
+const SCENE_EXIT_REGION  *scGetExitRegions(void);
+
 // The bit that marks a song in EncounterBattleMusic; encounter keys have it
 // clear.
 #define ENCOUNTER_BATTLE_MUSIC_MARKER 0x8000

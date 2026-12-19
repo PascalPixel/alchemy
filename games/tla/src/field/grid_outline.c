@@ -2,6 +2,7 @@
 // Thumb through fdGridDrawOutlineCode (field_arm_entries.s).
 
 #include "types.h"
+#include "field/field_functions.h"
 
 // A drawn pixel inside the shape, its four neighbours drawn too.
 #define GRID_OUTLINE_INSIDE       254

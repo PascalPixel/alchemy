@@ -15,8 +15,11 @@
 // east, rises into line with the row, the way to the Potion's chest
 // (scJupiterLighthouseFinishMovingBlock).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "item_ids.h"
 #include "field/field_engine.h"
@@ -443,9 +446,11 @@ extern Sint32 PaletteCyclePausesInScripts;
 extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
+#if !FIX_FUNCTION_SIGNATURES
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 
 void          scFieldEffectSpawn(Sint32                x,
                                  Sint32                y,

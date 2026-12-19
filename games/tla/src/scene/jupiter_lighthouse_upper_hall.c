@@ -8,8 +8,11 @@
 // fight by the aerie, Alex stops the party here and heals it
 // (scJupiterLighthouseAlexHealsTheParty).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -761,9 +764,11 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
+#if !FIX_FUNCTION_SIGNATURES
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
 

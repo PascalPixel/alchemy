@@ -4,8 +4,11 @@
 // TITLE_TO_BE_CONTINUED, which nothing reaches, keeps The Broken Seal's Golden
 // Sun logo with "To Be Continued" revealed under it.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of mnTitleShowCamelotLogo, below.
-#define OWN_mnTitleShowCamelotLogo
+#    define OWN_mnTitleShowCamelotLogo
+#endif
 
 #include "field/script_inline.h"
 #include "field/field.h"
@@ -68,9 +71,11 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
+#if !FIX_FUNCTION_SIGNATURES
 // The title calls the Camelot logo with an argument it does not take, and
 // ignores what it returns.
-void   mnTitleShowCamelotLogo(Sint32 unused);
+void mnTitleShowCamelotLogo(Sint32 unused);
+#endif
 
 // The overlay's initialize entry, which plays what the entrance asks for.
 Sint32 scInit(void)
@@ -114,7 +119,11 @@ Sint32 scInit(void)
         {
             fdScriptPlaySound(MUS_SILENCE);
             mnTitleShowPublisherLogo(0);
+#if FIX_FUNCTION_SIGNATURES
+            mnTitleShowCamelotLogo();
+#else
             mnTitleShowCamelotLogo(0);
+#endif
             // With no save file the intro is skipped. Left alone, the title
             // fades out and the logos play again after two seconds, or a key
             // press.

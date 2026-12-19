@@ -54,7 +54,7 @@ extern const GLYPH FontGlyphs[];
 // input, then expands input into tiles. A 256-colour command icon
 // (ResourceIdCommandIcons) is unpacked into input by slDecompressByteLZ and
 // used as it is.
-typedef struct
+typedef struct ICON_TRANSFER
 {
     Uint8  input[1024]; // unpacked, a byte a pixel
     Uint8  tiles[512];  // the icon as sprite tiles, ready for VRAM

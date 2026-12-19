@@ -127,9 +127,9 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-Sint32 scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    return (Sint32)EasternAlhafraShipActorPlacements;
+    return EasternAlhafraShipActorPlacements;
 }
 
 // Nothing visible happens as Felix begins to push or Move the tall crate in

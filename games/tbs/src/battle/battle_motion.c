@@ -226,7 +226,7 @@ void btMotionRestartLeap(Sint32 unitId)
 
 // Does nothing; btMotionApplyPairMidpoint, its only caller, passes it a
 // position and a distance.
-void btMotionMidpointNoOperation()
+void btMotionMidpointNoOperation(void *pos, Sint32 speed)
 {
 }
 

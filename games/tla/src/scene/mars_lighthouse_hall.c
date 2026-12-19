@@ -182,8 +182,6 @@ extern Uint32 IceChipsScript[];
 
 extern Sint32 MarsLighthouseHallTorchScript[];
 
-void          fdTeleportPlaySparks(void);
-
 // The colours of BG palettes 8 and 9.
 typedef struct HALL_COL
 {
@@ -1158,7 +1156,6 @@ void   scTeleportArriveWhirling(void);
 Sint32 scFireballCarryLeader(void);
 void   fdActorLaunchAhead(ACTOR *self);
 
-void   fdTeleportPlaySparks(void);
 void   scMarsLighthouseHallFadeDoorway(void);
 
 #include "shared/teleport_shimmer.c"
@@ -1398,8 +1395,6 @@ Sint32 scFireballCarryLeader(void)
     return 0;
 #endif
 }
-
-void fdTeleportPlaySparks(void);
 
 #include "shared/fireball_carry_leader_if_hit.c"
 

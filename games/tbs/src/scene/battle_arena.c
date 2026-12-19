@@ -274,15 +274,15 @@ static Sint32 BattleArenaWaitTicks;
 
 // The Battle Arena's entrances, which fdEngineRun reads through the overlay's
 // entry table (entry.s).
-Uint8 *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
-    return (Uint8 *)BattleArenaEntrances;
+    return BattleArenaEntrances;
 }
 
 // The exit regions entry: the Battle Arena has no exit boxes.
-Sint32 scGetExitRegions(void)
+const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
-    return 0;
+    return NULL;
 }
 
 // Restarts the link with interrupts locked.
@@ -299,22 +299,22 @@ static Sint32 scBattleArenaRestartLink(void)
 #endif
 }
 
-Uint8 *scGetExits(void)
+const Uint32 *scGetExits(void)
 {
-    return (Uint8 *)BattleArenaExits;
+    return BattleArenaExits;
 }
 
 // The actor placements entry.
-Sint32 scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 entrance = MainRoutineStateWork.entrance;
 
     if (entrance == BATTLE_ARENA_AFTER_LINK_LOSS
         || entrance == BATTLE_ARENA_AFTER_MONSTER_LOSS)
     {
-        return (Sint32)BattleArenaBattleActorPlacements;
+        return BattleArenaBattleActorPlacements;
     }
-    return (Sint32)BattleArenaActorPlacements;
+    return BattleArenaActorPlacements;
 }
 
 // Returns 1 when the opponent's payload holds slot's word in slot's column, 0
@@ -1598,9 +1598,9 @@ static Sint32 scBattleArenaReportMonsterRecord(Sint32 actorId)
 #endif
 }
 
-Uint8 *scGetCues(void)
+const CUE *scGetCues(void)
 {
-    return (Uint8 *)BattleArenaCues;
+    return BattleArenaCues;
 }
 
 // Saves the file after a linked battle, between "Saving battle results." and

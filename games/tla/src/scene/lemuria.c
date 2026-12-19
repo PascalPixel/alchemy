@@ -10,10 +10,6 @@
 // (one clump hides a Hard Nut), and Scoop digs up a Lucky Medal, a Rusty Sword,
 // a Bone and Star Dust about the town. The water ripples and its colours cycle.
 
-// Lemuria declares fdActorTakeLeaderLayer itself, in the form the update below
-// calls it.
-#define OWN_fdActorTakeLeaderLayer
-
 #include "macros.h"
 #include "field/script_inline.h"
 #include "field/call.h"
@@ -125,7 +121,7 @@ typedef enum LEMURIA_METATILE_BEHAVIOR
 // (Lemuria's scene item 106).
 #define FLAG_LEMURIA_HARD_NUT            0xfbb
 
-void          scLemuriaTakeLeaderLayer(void);
+void          scLemuriaTakeLeaderLayer(ACTOR *actor);
 extern Sint32 LemuriaSpoiledChildWalk[];
 extern Sint32 LemuriaLonelyChildWalk[];
 extern Uint16 LemuriaDoorOpening[];
@@ -1440,15 +1436,10 @@ void scLemuriaMarvelAtCity(void)
     fdScriptEnd();
 }
 
-// UB: declared to take nothing and return nothing, as scLemuriaTakeLeaderLayer
-// calls it; the definition takes the actor, which reaches it as the update's
-// own argument, and returns an Sint32.
-void fdActorTakeLeaderLayer(void);
-
 // An actor's per-tick hook: it is drawn on the party leader's layer.
-void scLemuriaTakeLeaderLayer(void)
+void scLemuriaTakeLeaderLayer(ACTOR *actor)
 {
-    fdActorTakeLeaderLayer();
+    fdActorTakeLeaderLayer(actor);
 }
 
 extern Uint16 LemuriaWindowOpening[];

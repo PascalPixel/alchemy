@@ -1,6 +1,7 @@
 // Growth: growing plants, hanging vines and scattering leaves.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
 #include "field/field.h"
 #include "field/field_effect_scripts.h"
 #include "field/field_psynergy_state.h"

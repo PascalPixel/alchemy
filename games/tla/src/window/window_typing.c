@@ -48,7 +48,6 @@ void mnTextScrollCanvasUp(Sint32 step)
 }
 
 Sint32 mnMessageType(MESSAGE *msg);
-void   mnWindowStepSwellEffect(MESSAGE *msg);
 
 // The per-tick message update: each message whose window is fully open runs its
 // window animation or types more text, and on the text's end marks the window
@@ -116,9 +115,6 @@ void   mnMessageUpdateAll(void)
 }
 
 void mnTextStartCanvasScroll(MESSAGE *msg);
-void mnMessageApplyStyle(MESSAGE *msg);
-Bool mnTextCheckPauseSkipped(MESSAGE *msg);
-Bool mnTextCheckTextDismissed(MESSAGE *msg);
 
 #define TEXT_SPEED MainRoutineStateWork.msgSpeed
 

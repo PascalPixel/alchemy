@@ -24,8 +24,11 @@
 // statue pushed off a ledge, a tightrope, and statues that hide dragon heads or
 // the way on.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "scene/flame_throwers.h"
 #include "field/field_engine.h"
@@ -448,9 +451,11 @@ ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 void   scActorStopAtPushTarget(ACTOR *actor);
 
 void   scMarsLighthouseTowersMeltIcebergs(void);
+#if !FIX_FUNCTION_SIGNATURES
 // Declared here as returning an Sint32, as this overlay reads it; the field's
 // definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

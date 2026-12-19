@@ -93,4 +93,16 @@ static __inline__ void slCartJump(Uint32 entry)
                      : "r0", "r1", "r2", "r3", "ip", "lr");
 }
 
+// Internal system library functions across sl_*.c.
+Bool   slBupLoadExtraSummary(void);
+void   slHeapReservedNoOperation(void);
+void   slCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength);
+Sint32 slVRAMCacheGetLongestFreeRun(void);
+void   slSerialTestDelay(void);
+void   slSerialTestRun(void);
+void   slInit(void);
+void   slIdleForever(void);
+void   slSoundReservedNoOperationA(void);
+void   slSoundReservedNoOperationB(void);
+
 #endif

@@ -132,8 +132,8 @@ typedef enum DAILA_ACTOR_ID
 #define ACTOR_PSY_CRYSTAL (FIELD_TREASURE_ACTOR + 2)
 
 extern SCENE_ENTRANCE DailaEntrances[];
-extern Sint32         DailaFloodedExits[];
-extern Sint32         DailaExits[];
+extern Uint32         DailaFloodedExits[];
+extern Uint32         DailaExits[];
 extern ACTOR_PLACE    DailaFloodedActorPlacements[];
 extern ACTOR_PLACE    DailaActorPlacements[];
 extern CUE            DailaFloodedCues[];
@@ -152,7 +152,7 @@ const SCENE_REGION *scGetExitRegions(void)
     return 0;
 }
 
-Sint32 *scGetExits(void)
+const Uint32 *scGetExits(void)
 {
     if (MainRoutineStateWork.next == SCENE_DAILA)
         return DailaExits;
@@ -814,7 +814,7 @@ SCENE_ENTRANCE DailaEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Sint32 DailaFloodedExits[] = {
+Uint32 DailaFloodedExits[] = {
     SCENE_EXITS(DailaFlooded),
     SCENE_EXIT_UNLESS(DAILA_FLOODED_DAILA_ROOMS_HOUSES_WEST, DailaRoomsHouses,
         DAILA_ROOMS_HOUSES_DAILA_WEST, EXIT_FLAG_NONE),
@@ -837,7 +837,7 @@ Sint32 DailaFloodedExits[] = {
     SCENE_EXITS_END,
 };
 
-Sint32 DailaExits[] = {
+Uint32 DailaExits[] = {
     SCENE_EXITS(Daila),
     SCENE_EXIT_UNLESS(1, DailaRoomsHouses, DAILA_ROOMS_HOUSES_DAILA_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, DailaRoomsHouses, DAILA_ROOMS_HOUSES_DAILA_NORTHWEST, EXIT_FLAG_NONE),

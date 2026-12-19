@@ -262,13 +262,11 @@ void fdActorReleaseAtIndex(Uint32 actorIndex)
     }
 }
 
-Uint8 *fdSpriteAddAnimationStub(void *resource, Sint32 id);
-
 // Creates a scene's actors on entering it, as The Broken Seal's
 // fdActorResetForLeader does: the party leader where the main routine's state
 // puts it, the scene's placement table from actor slot 8, and the camera that
 // follows the leader; it also chooses the leader's control mode.
-void   fdActorResetForLeader(Sint32 table)
+void fdActorResetForLeader(Sint32 table)
 {
     FIELD_STATE  *state;
     ACTOR_PLACE  *entry;

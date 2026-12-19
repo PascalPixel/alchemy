@@ -1,4 +1,7 @@
-#define OWN_fdMapGridGetMetatileBehavior
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 #include "field/field_effect.h"
 #include "field/field_engine.h"
 #include "field/field_sprite.h"
@@ -11,7 +14,9 @@
 #include "sounds.h"
 #include "system.h"
 
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#if !FIX_FUNCTION_SIGNATURES
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 extern Sint32 WhirlwindEndScript[];
 extern Sint32 WhirlwindRiding;
 Sint32        scPosFlatDistance(FIXED *a, FIXED *b);

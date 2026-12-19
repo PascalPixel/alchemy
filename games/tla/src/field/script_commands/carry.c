@@ -37,8 +37,6 @@ void fdEffectSpawnFallingParticles(void)
     fdEffectInitFallingFragment(fragment);
 }
 
-void                     fdEffectSpawnRadialParticleRing(ACTOR *actor);
-
 // The collision at position for the actor standing 16 pixels higher.
 static __inline__ Sint32 fdActorProbeRaised(ACTOR *actor, VECTOR3 *pos)
 {

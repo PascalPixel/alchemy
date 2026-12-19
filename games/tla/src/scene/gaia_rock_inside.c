@@ -824,7 +824,7 @@ void scGaiaRockInsideCheckBlocked(ACTOR *actor)
 
 // Returns the current room's actors; the maze's rooms and the lair share a
 // scene, told apart by entrance.
-const void *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
         return GaiaRockInsideEntranceActorPlacements;

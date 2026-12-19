@@ -3,7 +3,7 @@
 // scripts the field starts by itself, the actor script command table and the
 // work value handlers. Each map's resources follow in map/resources.s.
 
-#include "field/field.h"
+#include "field_internal.h"
 #include "field/curve.h"
 #include "field/script_operands.h"
 #include "field/actor_script.h"
@@ -15,18 +15,6 @@
 // Each height function reads only the arguments it needs, so the type leaves
 // them unspecified.
 typedef Sint32          (*TERRAIN_HEIGHT_FN)();
-
-FIXED                   fdTerrainGetStepDifferenceDiagonalHeight();
-FIXED                   fdTerrainGetBendSumDiagonalHeight();
-FIXED                   fdTerrainGetBendDifferenceDiagonalHeight();
-FIXED                   fdTerrainGetRoundedSquareHeight();
-FIXED                   fdTerrainGetStepXHeight();
-FIXED                   fdTerrainGetStepYHeight();
-FIXED                   fdTerrainGetSampleTableTransposedHeight();
-FIXED                   fdTerrainGetSampleTableTransposedMirroredHeight();
-FIXED                   fdTerrainGetSampleTableMirroredHeight();
-FIXED                   fdTerrainGetSplitTopStepHeight();
-FIXED                   fdTerrainGetSplitBottomStepHeight();
 
 // Ground height functions, by TERRAIN_KIND, called with (the remaining samples,
 // x within the metatile, y within the metatile). Each reads only the arguments
@@ -131,57 +119,10 @@ const Uint32 WorldMapUnitScale[2] = {
 };
 
 // The sprite viewer's scale for its ring of copies: full size.
-const SPR_SCALE SpriteViewerScale = {{{toFIXED(1), toFIXED(1)}}};
+const SPR_SCALE SpriteViewerScale     = {{{toFIXED(1), toFIXED(1)}}};
 
 // Actor scripts: the ones the field starts by itself, the command table and the
 // work value handlers SC_SET, SC_ADD and SC_CMP call.
-
-Sint32          fdActorScriptWait();
-Bool            fdActorScriptWaitForArrival();
-Sint32          fdActorScriptSetPosAndResetMotion();
-Sint32          fdActorScriptResetToOrigin();
-Sint32          fdActorScriptMove();
-Sint32          fdActorScriptMoveBy();
-Sint32          fdActorScriptFaceWatched();
-Sint32          fdActorScriptMoveToWatched();
-Sint32          fdActorScriptMoveLocal();
-Bool            fdActorWander();
-Sint32          fdActorScriptWanderNearHome();
-Bool            fdActorApproachWatchedActor();
-Sint32          fdCameraFollowLeaderInBounds();
-Sint32          fdActorScriptRepeatOrJump();
-Sint32          fdActorScriptJumpToLabel();
-Uint32          fdActorScriptJumpIfTrue();
-Uint32          fdActorScriptJumpIfFalse();
-Sint32          fdActorScriptEnd();
-Sint32          fdActorScriptTestFlag();
-Sint32          fdActorScriptSetFlagAndTest();
-Sint32          fdActorScriptClearFlagAndTest();
-Sint32          fdActorScriptToggleFlagAndTest();
-Sint32          fdActorScriptApplyOperandSet();
-Sint32          fdActorScriptApplyOperandAdd();
-Sint32          fdActorScriptApplyOperandCompare();
-Sint32          fdActorUpdatePlayerControl();
-Sint32          fdActorMoveOnWorldMap();
-Sint32          fdActorMoveByKeys();
-Sint32          fdActorCrossRope();
-Sint32          fdActorCrossTightrope();
-Sint32          fdActorMoveAsSand();
-Sint32          fdActorSailOnMap();
-Sint32          fdActorSailOnWorldMap();
-Sint32          fdActorFlyOnWorldMap();
-Sint32          fdActorMoveAsSandOnWorldMap();
-Bool            fdActorUpdateHoverControl();
-Sint32          fdActorUpdateWalkingControl();
-Sint32          fdActorScriptCheckKeys();
-Sint32          fdActorScriptRelease();
-Sint32          fdActorScriptSetAnimation();
-Sint32          fdActorScriptNoOperation();
-Sint32          fdActorScriptPlaySound();
-Sint32          fdActorScriptPlaySoundInView();
-Bool            fdActorScriptInvokeCallback();
-Sint32          fdCameraFollowWatchedInBounds();
-Sint32          fdActorScriptMoveXZ();
 
 // Each runs one control command every tick: the command, SC_WAIT(1),
 // SC_LOOP(SC_FOREVER, SC_TOP). The first checks the configured keys

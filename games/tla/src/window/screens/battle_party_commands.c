@@ -10,6 +10,7 @@
 #include "battle/stubs.h"
 #include "field/actor.h"
 #include "game/stubs.h"
+#include "menu/menu.h"
 #include "sound/stubs.h"
 
 // Classifies ability `act`'s effect for target selection: the hint

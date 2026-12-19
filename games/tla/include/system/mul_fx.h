@@ -55,5 +55,8 @@ static __inline__ Uint32 slUnsignedMultiplyHighArm(Uint32 a, Uint32 b)
 
 // The high word of a times b; by RECIPROCAL_OF(d), a quick a / d.
 Uint32 slMathUnsignedMultiplyHigh(Uint32 a, Uint32 b);
+Uint32 slMathUnsignedMultiplyHighArm(Uint32 a, Uint32 b);
+Sint32
+slMathUnsignedMultiplyHighAddArm(Sint32 value, Uint32 magic, Sint32 multiplier);
 
 #endif

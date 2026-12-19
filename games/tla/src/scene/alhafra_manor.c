@@ -3,9 +3,6 @@
 // (scAlhafraManorBriggsEscapes), with other people about once the boat's mast
 // is cleared (FLAG_ALHAFRA_MAST_CLEARED).
 
-// This unit declares its own form of fdActorTakeLeaderLayer, below.
-#define OWN_fdActorTakeLeaderLayer
-
 #include "text/msg_ids.h"
 #include "field/field_engine.h"
 #include "flags.h"
@@ -85,7 +82,7 @@ typedef enum ALHAFRA_MANOR_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID
 } ALHAFRA_MANOR_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID;
 
 void                  scAlhafraManorBriggsEscapes(void);
-void                  scAlhafraManorKeepToTheLeadersLayer(void);
+void                  scAlhafraManorKeepToTheLeadersLayer(ACTOR *actor);
 
 void                  scAlhafraManorComplainAboutTheMayor(void);
 
@@ -851,14 +848,10 @@ void scAlhafraManorBriggsEscapes(void)
     slGameFlagClear(FLAG_SHOW_AREA_NAME);
 }
 
-// The ROM's caller here is compiled against this form, which takes nothing and
-// returns nothing where the definition takes the actor and returns an Sint32.
-void fdActorTakeLeaderLayer(void);
-
 // The old man's update: he takes the party leader's display layer.
-void scAlhafraManorKeepToTheLeadersLayer(void)
+void scAlhafraManorKeepToTheLeadersLayer(ACTOR *actor)
 {
-    fdActorTakeLeaderLayer();
+    fdActorTakeLeaderLayer(actor);
 }
 
 SCENE_ENTRANCE SceneEntrances[] = {

@@ -71,19 +71,26 @@ struct RESOURCE_OBJECT *fdSpriteCreateStub(Sint32 resource);
 void                    fdSpriteDestroyStub(struct SPR *sprite);
 
 // Gives an actor a script and starts it from the top.
-void fdActorStartScriptStub(struct ACTOR *actor, const Sint32 *script);
+void   fdActorStartScriptStub(struct ACTOR *actor, const Sint32 *script);
 
 // Sets the colour mode of every sprite animation of the sprite that is not
 // hidden.
-void fdSpriteSetAnimationColorModesStub(void *sprite, Uint32 colorMode);
+void   fdSpriteSetAnimationColorModesStub(void *sprite, Uint32 colorMode);
 
 // Sets a one-sprite actor's sprite flags.
-void fdActorSetSpriteFlagsStub(struct ACTOR *actor, Uint32 flags);
+void   fdActorSetSpriteFlagsStub(struct ACTOR *actor, Uint32 flags);
 
 // Sets the colour mode of a one-sprite actor's sprite.
-void fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);
+void   fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);
+
+// Adds a sprite animation in the first free slot. Returns its handle, 0 when
+// none could be taken, or -1 when all four are in use.
+Sint32 fdSpriteAddAnimationStub(void *sprite, Sint32 id);
+
+// Removes a sprite animation from a sprite and clears it.
+void   fdSpriteRemoveAnimationStub(void *sprite, Sint32 handle);
 
 // Fixes the priority of a one-sprite actor's sprite and its shadow.
-void fdActorSetSpritePriorityDirectStub(struct ACTOR *actor, Sint32 priority);
+void   fdActorSetSpritePriorityDirectStub(struct ACTOR *actor, Sint32 priority);
 
 #endif

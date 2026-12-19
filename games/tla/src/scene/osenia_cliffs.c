@@ -7,10 +7,13 @@
 // more posts stand bare until Felix ties a rope between them with Lash, on the
 // way to the Pirate's Sword.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdRopeLash, below.
-#define OWN_fdRopeLash
+#    define OWN_fdRopeLash
 // This unit declares its own form of fdRopeTie, below.
-#define OWN_fdRopeTie
+#    define OWN_fdRopeTie
+#endif
 
 #include "field/field_state.h"
 #include "field/field.h"
@@ -19,15 +22,17 @@
 #include "scene/scene_actors.h"
 #include "text/msg_ids.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // The ROM's callers here are compiled with no declaration in scope, as against
 // this form: no parameter list and an Sint32 result, where the definition takes
 // the rope and two posts and returns nothing.
-Sint32        fdRopeTie();
+Sint32 fdRopeTie();
 
 // The ROM's callers here are compiled with no declaration in scope, as against
 // this form: no parameter list and an Sint32 result, where the definition takes
 // the rope and two posts and returns nothing.
-Sint32        fdRopeLash();
+Sint32 fdRopeLash();
+#endif
 
 extern Uint32 OseniaCliffsPaletteCycleStep[];
 

@@ -1,6 +1,7 @@
 #include "../field_psynergy_internal.h"
 #include "battle/battle.h"
 #include "field/script.h"
+#include "field/speaker.h"
 #include "field/stubs.h"
 
 // Field effect sprite callback (OUT_AND_BACK_STATE): the particle heads for a
@@ -214,8 +215,6 @@ void fdPsynergyResumeHaltedActor(Sint32 actorId)
         fdActorSetAnimationSpeedStub(actor, ANIM_STEP_NORMAL);
     }
 }
-
-Sint32 fdSpeakerGetHaltedLines(Sint32 id);
 
 // Returns no target (-1) when Halt passes actor id over (its sprite has no
 // halted lines, SPEAKER_HALTED_LINES_NONE), else id.

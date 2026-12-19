@@ -13,26 +13,6 @@
 #include "game/game.h"
 #include "macros.h"
 
-// Field Psynergy: the dispatchers that run each animation
-
-void fdPsynergyHaltOnTarget(Sint32 id);
-void fdPsynergyForceOnTarget(Sint32 unused);
-void fdPsynergyDouseOnTarget(Sint32 unused);
-void fdPsynergyFrostOnTarget(Sint32 unused);
-void fdPsynergyWhirlwindOnTarget(Sint32 unused);
-void fdPsynergyCatchOnTarget(Sint32 targetId);
-void fdPsynergySandOnTarget(Sint32 targetId);
-void fdPsynergyBlazeOnTarget(Sint32 targetId);
-void fdPsynergyCycloneOnTarget(Sint32 targetId);
-void fdPsynergyScoopOnTarget(Sint32 targetId);
-void fdPsynergyTremorOnTarget(Sint32 targetId);
-void fdPsynergyGrindOnTarget(Sint32 targetId);
-void fdPsynergyHoverOnTarget(Sint32 targetId);
-void fdPsynergyTeleportOnTarget(Sint32 targetId);
-void fdPsynergyParchOnTarget(Sint32 targetId);
-void fdPsynergyBurstOnTarget(Sint32 targetId);
-void fdPsynergyPoundOnTarget(Sint32 targetId);
-
 // Runs one step of the scene's field Psynergy: cast with no target, cast on the
 // chosen target (secondActorId), Mind Read's end, or what a lasting Psynergy
 // does when it ends.

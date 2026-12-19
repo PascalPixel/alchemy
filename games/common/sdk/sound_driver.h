@@ -53,7 +53,9 @@ s32  __divsi3(s32 numerator, s32 denominator);
 
 // Starting the driver and running it each VBlank.
 void m4aSoundInit(void);
+void m4aSoundMain(void);
 void SoundInit(struct SoundInfo *work);
+void SoundClear(void);
 void MPlayExtender(struct CgbChannel *notes);
 void m4aSoundMode(u32 mode);
 void SampleFreqSet(u32 mode);
@@ -70,6 +72,7 @@ void SoundMain(void);
 void slSoundMainRAMRom(void);
 // The callback that does nothing, for the driver's hooks until they are set.
 void DummyFunc(void);
+void UnusedDummyFunc(void);
 // The rate a PCM sample plays at for a key and a fine pitch.
 s32  MidiKeyToFreq(struct WaveData *wave, u8 key, u8 pitch);
 // The high word of the 64-bit product of two words: a 32-bit fraction's share
@@ -78,6 +81,10 @@ u32  umul3232H32(u32 left, u32 right);
 
 // Songs and music players.
 void m4aSongNumStart(u16 id);
+void m4aSongNumStartOrChange(u16 id);
+void m4aSongNumStartOrContinue(u16 id);
+void m4aSongNumStop(u16 id);
+void m4aSongNumContinue(u16 id);
 void MPlayOpen(struct MusicPlayerInfo  *player,
                struct MusicPlayerTrack *tracks,
                u8                       cnt);
@@ -88,8 +95,12 @@ void MPlayFadeOut(struct MusicPlayerInfo *player, u16 period);
 void FadeOutBody(struct MusicPlayerInfo *player);
 void m4aMPlayStop(struct MusicPlayerInfo *player);
 void m4aMPlayAllStop(void);
+void m4aMPlayContinue(struct MusicPlayerInfo *player);
 void m4aMPlayAllContinue(void);
 void m4aMPlayFadeOut(struct MusicPlayerInfo *player, u16 period);
+void m4aMPlayFadeOutTemporarily(struct MusicPlayerInfo *player, u16 period);
+void m4aMPlayFadeIn(struct MusicPlayerInfo *player, u16 period);
+void m4aMPlayImmInit(struct MusicPlayerInfo *player);
 void m4aMPlayTempoControl(struct MusicPlayerInfo *player, u16 scale);
 void m4aMPlayVolumeControl(struct MusicPlayerInfo *player,
                            u16                     mask,

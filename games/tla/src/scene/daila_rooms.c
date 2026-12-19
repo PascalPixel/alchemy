@@ -145,7 +145,7 @@ typedef enum DAILA_SANCTUARY_ACTOR_ID
 // Holds which of his two spots the practicing man has jumped to last.
 #define FLAG_DAILA_PRACTICE_AT_DOOR              0x200
 
-extern Sint32         DailaRoomsExitsOnceTaviIsRescued[];
+extern Uint32         DailaRoomsExitsOnceTaviIsRescued[];
 extern ACTOR_PLACE    DailaRoomsHousesPlacements[];
 extern ACTOR_PLACE    DailaRoomsSanctumPlacements[];
 extern ACTOR_PLACE    DailaRoomsHousesPlacementsOnceTaviIsRescued[];
@@ -168,9 +168,9 @@ const SCENE_REGION *scGetExitRegions(void)
     return 0;
 }
 
-extern Sint32 DailaRoomsExits[];
+extern Uint32 DailaRoomsExits[];
 
-const void   *scGetExits(void)
+const Uint32 *scGetExits(void)
 {
     if (slGameFlagGet(FLAG_TAVI_RESCUED))
         return DailaRoomsExitsOnceTaviIsRescued;
@@ -971,7 +971,7 @@ Sint32 DailaRoomsLookAroundScript[] = {
 
 // clang-format off
 // Where the houses' doors lead, before Tavi is rescued, out into the flooded village.
-Sint32 DailaRoomsExits[] = {
+Uint32 DailaRoomsExits[] = {
     SCENE_EXITS(DailaRoomsHouses),
     SCENE_EXIT_UNLESS(1, DailaFlooded, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, DailaFlooded, 2, EXIT_FLAG_NONE),
@@ -986,7 +986,7 @@ Sint32 DailaRoomsExits[] = {
 };
 
 // Where the houses' doors lead once Tavi is rescued, out into the drained village.
-Sint32 DailaRoomsExitsOnceTaviIsRescued[] = {
+Uint32 DailaRoomsExitsOnceTaviIsRescued[] = {
     SCENE_EXITS(DailaRoomsHouses),
     SCENE_EXIT_UNLESS(1, Daila, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, Daila, 2, EXIT_FLAG_NONE),

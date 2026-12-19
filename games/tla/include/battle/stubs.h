@@ -25,6 +25,11 @@ Sint32 btMotionProjectCursorPointStub(Sint32               unitId,
                                       struct TARGET_POINT *screen);
 // Readies the sprites of the listed units and destroys every other unit's.
 void   btActorSpawnObjectsForListStub(Sint16 *list, Sint32 refresh);
+// Spawns the battle objects of a list of units, refreshing poses and releasing
+// other units' objects as requested.
+void   btObjectSpawnObjectsForListStub(Sint16 *unitIds,
+                                       Sint32  refreshPoses,
+                                       Sint32  releaseOthers);
 // Destroys a unit's sprites, its status icon and shadow with them.
 void   btObjectDestroySpritesStub(Sint32 unitId);
 // Readies every unit's sprites, destroying those of units no longer in the

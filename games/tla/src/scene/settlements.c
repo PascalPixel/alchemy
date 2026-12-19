@@ -11,8 +11,11 @@
 // a Jupiter Djinni the party lacks from The Broken Seal waits among the posts
 // in the river.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdRopeLash, below.
-#define OWN_fdRopeLash
+#    define OWN_fdRopeLash
+#endif
 
 #include "field/field.h"
 #include "field/field_effect.h"
@@ -31,9 +34,11 @@
 #include "graphics/glyph.h"
 #include "text/msg_ids.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // Declared here the old way, with no parameter list and an Sint32 result; the
 // routine takes the rope and its two posts and returns nothing.
 Sint32 fdRopeLash();
+#endif
 
 // SW Atteka Islet's background palette whose water colours run down the falls.
 #define FALLS_PALETTE             3

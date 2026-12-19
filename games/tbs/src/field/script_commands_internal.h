@@ -17,4 +17,8 @@ void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,
                                            Sint32 magnitude,
                                            Sint32 angle);
 
+// Resident update callbacks instantiated in frost.c and whirlwind.c.
+void fdEffectUpdateFrostGlint(struct ACTOR *actor);
+void scFieldEffectAdvanceMotion(struct ACTOR *actor);
+
 #endif

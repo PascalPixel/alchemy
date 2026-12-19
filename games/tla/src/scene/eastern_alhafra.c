@@ -291,7 +291,7 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-void *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
         return EasternAlhafraPlacementsAfterBriggsCaught;

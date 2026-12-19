@@ -182,30 +182,30 @@ static Sint32 scFileScreenEncodePassword(Uint8 *data, Sint32 size, Uint8 *out);
 static Uint16 scFileScreenCalculatePasswordCrc16(Uint32 byteCount, Uint8 *data);
 
 // The File Screen overlay's scene tables, for the scene loader.
-Uint8        *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
-    return (Uint8 *)ScreenEntrances;
+    return ScreenEntrances;
 }
 
 // The File Screen has no exit regions.
-Sint32 scGetExitRegions(void)
+const SCENE_EXIT_REGION *scGetExitRegions(void)
 {
     return 0;
 }
 
-Uint8 *scGetExits(void)
+const Uint32 *scGetExits(void)
 {
-    return (Uint8 *)FileScreenExits;
+    return FileScreenExits;
 }
 
-Uint8 *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    return (Uint8 *)FileScreenActorPlacements;
+    return FileScreenActorPlacements;
 }
 
-Uint8 *scGetCues(void)
+const CUE *scGetCues(void)
 {
-    return (Uint8 *)FileScreenCues;
+    return FileScreenCues;
 }
 
 // Loads the Golden Sun logo onto BG2 as scTitleLoadBackground (title.c) does,

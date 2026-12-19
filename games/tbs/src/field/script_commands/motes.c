@@ -236,8 +236,9 @@ void fdWeatherStartLightning(void)
                                     sizeof(FIELD_BLEND_STATE));
     buffers = PaletteFadeState;
     DMA_FILL32(0, state, sizeof(FIELD_BLEND_STATE));
-    fdPaletteFadeBuild(PALETTE_TINT_DIM, buffers, state, 1);
-    fdPaletteFadeBuild(PALETTE_TINT_PALE, buffers, state->to, 1);
+    fdPaletteFadeBuild(PALETTE_TINT_DIM, (Uint16 *)buffers, (Uint16 *)state, 1);
+    fdPaletteFadeBuild(
+        PALETTE_TINT_PALE, (Uint16 *)buffers, (Uint16 *)state->to, 1);
     fdPaletteFadeCalculateSteps(state->to, state->from, state->delta, 12);
     fdPaletteFadeBuild((Sint32)state, 0, buffers->target, 1);
     state->timer   = 600;
@@ -287,9 +288,9 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
                                     sizeof(FIELD_BLEND_STATE));
     buffers = PaletteFadeState;
     DMA_FILL32(0, state, sizeof(FIELD_BLEND_STATE));
-    fdPaletteFadeBuild(from, buffers, state, 1);
+    fdPaletteFadeBuild(from, (Uint16 *)buffers, (Uint16 *)state, 1);
     target = state->to;
-    fdPaletteFadeBuild(to, buffers, target, 1);
+    fdPaletteFadeBuild(to, (Uint16 *)buffers, (Uint16 *)target, 1);
     fdPaletteFadeCalculateSteps(target, state->from, state->delta, 12);
     fdPaletteFadeBuild((Sint32)state, 0, buffers->target, 1);
     state->timer   = 120;

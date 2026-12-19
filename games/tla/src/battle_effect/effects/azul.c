@@ -9,15 +9,9 @@
 #include "battle/battle_actor.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
+#include "battle/stubs.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Spawns the battle objects of a list of units.
-void               btObjectSpawnObjectsForListStub(Sint16 *unitIds,
-                                                   Sint32  refreshPoses,
-                                                   Sint32  releaseOthers);
-
-void               fdSpriteRemoveAnimationStub(void *record, Sint32 entry);
 
 // Azul: the points of the battlefield's shattered parts, and the serpent's
 // sprites, early and late.

@@ -923,9 +923,6 @@ mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut)
     return menuResult;
 }
 
-Sint32 mnItemUse(Sint32 slot, Sint32 owner, Sint32 target);
-void   mnItemPlayUseSound(Sint32 item);
-
 // Uses the selected item from the party member in side 0 on the one in side 1.
 // On failure plays the error sound, shows why in the info window and returns
 // -1; otherwise plays the item's animation, recalculates both party members and

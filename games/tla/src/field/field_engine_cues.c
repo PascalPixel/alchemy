@@ -7,6 +7,7 @@
 #include "field/actor_script.h"
 #include "field/field_engine_script.h"
 #include "field/map_grid.h"
+#include "field/speaker.h"
 #include "field/stubs.h"
 #include "game/stubs.h"
 #include "menu/menu.h"
@@ -193,8 +194,6 @@ void *fdFindActorTalkCue(Sint32 id)
     }
     return event;
 }
-
-Sint32 fdSpeakerGetHaltedLines(Sint32 id);
 
 // Talks to actor id. A container (actors from FIELD_TREASURE_ACTOR, and the
 // Scoop spot, SCOOPED_ITEM_ACTOR) is checked instead: a chest gives what it

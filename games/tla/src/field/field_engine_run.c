@@ -1,6 +1,13 @@
 // The field engine: running a scene until the party leaves it, and its
 // entrance.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
+// UB: this unit declares gmFieldGetSceneAttributes returning Sint32 where
+// main_routine.c returns Sint16.
+#    define OWN_gmFieldGetSceneAttributes
+#endif
+
 #include "field_engine_internal.h"
 #include "flags.h"
 #include "macros.h"
@@ -17,17 +24,11 @@
 
 extern Uint8 MapGridMetatileBuffer[];
 
+#if !FIX_FUNCTION_SIGNATURES
 // UB: declared returning Sint32; the definition (main_routine.c) returns
 // Sint16.
-#if FIX_FUNCTION_SIGNATURES
-Sint16 gmFieldGetSceneAttributes(Sint32 scene);
-#else
 Sint32 gmFieldGetSceneAttributes(Sint32 scene);
 #endif
-Bool fdLeaderStepOntoRope(void);
-Bool fdLeaderStepOffRope(void);
-Bool fdLeaderStepOntoTightrope(void);
-Bool fdLeaderStepOffTightrope(void);
 
 // The two nibbles of a scene's attributes (gmFieldGetSceneAttributes).
 #define NIBBLE_LOW(value)      ((value) & 15)

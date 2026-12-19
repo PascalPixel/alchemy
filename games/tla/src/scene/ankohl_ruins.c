@@ -16,6 +16,12 @@
 // pushes a half face into; it lands on the fourth floor, where Move pushes it
 // against the other half and sand pours into a slope. From the fifth floor a
 // way leads out onto the top of the ruins.
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
+// Retail scInit passes an unused parameter through to scAnkohlRuinsInitSand.
+#    define OWN_scInit
+#endif
+
 #include "field/actor_script.h"
 #include "field/script.h"
 #include "macros.h"
@@ -1756,7 +1762,11 @@ const CUE *scGetCues(void)
 // stays done, the great face rests where it slid, the fourth floor's sand slope
 // stands and the half pushed through the gap drops in, the sand flows, the sand
 // rooms' sand stands at its level, and the Left Prong sparkles.
+#if FIX_FUNCTION_SIGNATURES
+Sint32 scInit(void)
+#else
 Sint32 scInit(Sint32 unused)
+#endif
 {
     MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;
     Sint32              scene = state->next;
@@ -2014,7 +2024,11 @@ Sint32 scInit(Sint32 unused)
         // Coming into either sand room from outside.
         if (state->entrance
             <= ANKOHL_RUINS_SAND_ROOMS_ANKOHL_RUINS_FOURTH_FLOOR_NORTH)
+#if FIX_FUNCTION_SIGNATURES
+            scAnkohlRuinsInitSand(0);
+#else
             scAnkohlRuinsInitSand(unused);
+#endif
         if (slGameFlagGet(FLAG_FIRST_SAND_DOOR_OPENED))
         {
             Sint32 x = 14;

@@ -1,6 +1,7 @@
 // Frost: orbiting snowflakes and freezing a puddle into a pillar.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
 #include "battle/battle.h"
 #include "field/field_effect_scripts.h"
 #include "field/field_engine_script.h"

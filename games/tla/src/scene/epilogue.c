@@ -4,8 +4,11 @@
 // The End; then it waits for a button, or three minutes, and goes on to the
 // file screen.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of mnEndingImageStart, below.
-#define OWN_mnEndingImageStart
+#    define OWN_mnEndingImageStart
+#endif
 
 #include "field/field_engine.h"
 #include "field/field.h"
@@ -14,10 +17,12 @@
 #include "macros.h"
 #include "field/script_inline.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // Called here through an old-style declaration with an Sint32 result, though
 // the routine takes nothing and returns nothing; OWN_mnEndingImageStart keeps
 // menu.h's prototype out.
-Sint32              mnEndingImageStart();
+Sint32 mnEndingImageStart();
+#endif
 
 // clang-format off
 // The portrait border's VRAM cache entry.

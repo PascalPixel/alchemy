@@ -17,8 +17,11 @@
 // hurt (scJupiterLighthouseIsaacAndIvanAreHurt) and fall
 // (scJupiterLighthouseIsaacAndIvanFall).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "game/game.h"
@@ -110,13 +113,15 @@ Sint16 LightSpritePriority   BSS_DATA;
 // one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
 
-void   scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-void   scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
+void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
+#if !FIX_FUNCTION_SIGNATURES
 // The ROM's callers here are compiled against this form, which returns an
 // Sint32 where the definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 #include "text/msg_ids.h"
 #include "scene/lighthouse_palettes.h"
 

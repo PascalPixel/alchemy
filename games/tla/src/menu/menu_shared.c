@@ -488,9 +488,6 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
 #endif
 }
 
-Sint32
-mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
-
 // Writes Attack, Defense and Agility into a status window as they are now
 // (before), and beside each one that changes its new value (after) with an up
 // or down arrow: the equipment preview.

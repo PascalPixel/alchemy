@@ -7,9 +7,12 @@
 // with a painting, whose passage south leads to a bedroom also entered from the
 // top of the city.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // The palace declares fdScriptEnd itself, in the form its king's audience calls
 // it (below).
-#define OWN_fdScriptEnd
+#    define OWN_fdScriptEnd
+#endif
 
 #include "field/field_engine.h"
 #include "field/field_state.h"
@@ -22,10 +25,12 @@
 #include "macros.h"
 #include "text/msg_ids.h"
 
+#if !FIX_FUNCTION_SIGNATURES
 // UB: declared with no parameter list and an Sint32 result, as
 // scLemuriaPalaceMeetKingHydros calls it; the definition returns nothing, so
 // the audience returns whatever it leaves behind.
 Sint32 fdScriptEnd();
+#endif
 
 // The palace, by the rows of ActorPlacements; the rows for Jenna, Sheba and
 // Piers go to their party slots.
@@ -460,7 +465,12 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
         fdActorWalkByAndWait(MainRoutineStateWork.leaderActorId, 0, 16);
         fdActorWalkByAndWait(ACTOR_PALACE_GUARD, 24, 0);
         fdActorFaceDirectionAndWait(ACTOR_PALACE_GUARD, FACING_SOUTH_SOUTHWEST);
+#if FIX_FUNCTION_SIGNATURES
+        fdScriptEnd();
+        return 0;
+#else
         return fdScriptEnd();
+#endif
     }
     fdActorSetAnimationAndWait(ACTOR_PALACE_GUARD, 3);
     fdScriptWait(10);
@@ -1321,7 +1331,12 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorFaceDirectionAndWait(ACTOR_LUNPA, FACING_SOUTH_SOUTHEAST);
     fdActorFaceDirection(ACTOR_PALACE_GUARD, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(10);
+#if FIX_FUNCTION_SIGNATURES
+    fdScriptEnd();
+    return 0;
+#else
     return fdScriptEnd();
+#endif
 }
 
 SCENE_ENTRANCE SceneEntrances[] = {

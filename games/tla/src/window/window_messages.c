@@ -567,7 +567,7 @@ Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Uint32 ch, Sint32 x, Sint32 row)
 #else
 // Draws a character on the canvas at (x, row) with its shadow and returns its
 // width.
-Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Sint32 ch, Sint32 x, Sint32 row)
+Sint32 mnTextDrawGlyphToCanvas(Uint8 *canvas, Uint32 ch, Sint32 x, Sint32 row)
 {
     // ch's glyph: a GLYPH is 32 bytes, one a character from TEXT_SPACE.
     Uint16 *glyph =

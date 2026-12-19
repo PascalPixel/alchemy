@@ -385,7 +385,7 @@ void fdTeleportPlaySparksAndFade(void)
 }
 
 // Teleport cast on a target: does nothing.
-void fdPsynergyTeleportOnTarget(void)
+void fdPsynergyTeleportOnTarget(Sint32 unused)
 {
 }
 

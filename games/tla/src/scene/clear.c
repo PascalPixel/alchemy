@@ -6,10 +6,13 @@
 // and two secret button codes on the screen (scClearCheckButtonCodes) name more
 // of the party.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // The password screen declares mnPointingHandLoadIntoSlot and
 // mnNameCaretLoadIntoSlot itself, below, so window.h leaves them out.
-#define OWN_mnPointingHandLoadIntoSlot
-#define OWN_mnNameCaretLoadIntoSlot
+#    define OWN_mnPointingHandLoadIntoSlot
+#    define OWN_mnNameCaretLoadIntoSlot
+#endif
 
 #include "game/game.h"
 #include "menu/menu.h"
@@ -1057,13 +1060,15 @@ done:
 
 #include "../window/screens/set_text_tile_rect.c"
 
-extern Uint8       ClearFourthPasswordRow[];
+extern Uint8 ClearFourthPasswordRow[];
 
-Uint16             scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
+Uint16       scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
+#if !FIX_FUNCTION_SIGNATURES
 // The password screen calls these without the VRAM cache entry their
 // definitions take (window/screens/name_entry.c).
-void               mnPointingHandLoadIntoSlot(void);
-void               mnNameCaretLoadIntoSlot(void);
+void mnPointingHandLoadIntoSlot(void);
+void mnNameCaretLoadIntoSlot(void);
+#endif
 
 // Gives a cursor its sprite.
 static inline void scCursorAttach(MENU_CURSOR *cursor, WINDOW_SPR *sprite)
@@ -1269,7 +1274,11 @@ Sint32 scClearEnterPassword(void)
     entry = slVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
+#if FIX_FUNCTION_SIGNATURES
+        mnPointingHandLoadIntoSlot(entry);
+#else
         mnPointingHandLoadIntoSlot();
+#endif
         sprite = mnWindowSpriteCreate(
             entry, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)window, 0, 0);
         scCursorAttach(&handCursor, sprite);
@@ -1278,7 +1287,11 @@ Sint32 scClearEnterPassword(void)
     entry = slVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
+#if FIX_FUNCTION_SIGNATURES
+        mnNameCaretLoadIntoSlot(entry);
+#else
         mnNameCaretLoadIntoSlot();
+#endif
         sprite = mnWindowSpriteCreate(
             entry, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)window, 0, 0);
         scCursorAttach(&caretCursor, sprite);

@@ -12,8 +12,11 @@
 // each drops into the gap below the ledge and makes a shortcut between the
 // tower's two sides (scJupiterLighthouseFinishMovingPillar).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_effect.h"
 #include "flags.h"
@@ -361,9 +364,11 @@ Sint32 scPosFlatDistance(FIXED *a, FIXED *b)
 
 extern Sint32 WhirlwindEndScript[];
 
+#if !FIX_FUNCTION_SIGNATURES
 // The ROM's callers here are compiled against this form, which returns an
 // Sint32 where the definition returns a Uint8.
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 #include "shared/whirlwind_update_lower.c"
 
 void scFieldEffectSpawn(Sint32                x,

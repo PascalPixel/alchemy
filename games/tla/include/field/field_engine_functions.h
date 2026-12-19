@@ -899,23 +899,19 @@ struct ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z);
 // that falls in the width by height window at (windowX, windowZ) of layerIndex
 // (counted from the layer's scroll and the leader's height) takes the metatile
 // picture from the same place of the window at (sourceX, sourceZ), is opened on
-// layer 2, and is recorded (up to 64) in TouchCopiesWork to be made again. A
-// unit whose ROM code is compiled against another form defines
-// OWN_fdTileCopiesCopyTouchedMetatiles and declares that form itself.
-#ifndef OWN_fdTileCopiesCopyTouchedMetatiles
-void fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
-                                      Sint32 srcZ,
-                                      Sint32 width,
-                                      Sint32 height,
-                                      Sint32 windowX,
-                                      Sint16 windowZ,
-                                      Sint32 layerIndex);
-#endif
+// layer 2, and is recorded (up to 64) in TouchCopiesWork to be made again.
+void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
+                                               Sint32 srcZ,
+                                               Sint32 width,
+                                               Sint32 height,
+                                               Sint32 windowX,
+                                               Sint16 windowZ,
+                                               Sint32 layerIndex);
 // Whether the leader can move as sand on the metatile at (x, z): the overhead
 // layer's METATILE_BEHAVIOR_SAND, or on the world map collision
 // WORLD_MAP_COLLISION_WALKABLE_FIRST or shallow water;
 // FIELD_STATE.sceneAttributeHigh turns the answer round.
-Sint32 fdMapGridIsSandMetatile(Sint32 x, Sint32 z, Sint32 layer);
+Sint32        fdMapGridIsSandMetatile(Sint32 x, Sint32 z, Sint32 layer);
 // Whether the metatile at (x, z) can be climbed (MAP_METATILE_CLIMBABLE): Sand
 // starts up a wall face only there (fdActorMoveAsSand) and ends its climb off
 // one. A unit whose ROM code is compiled against another form defines
@@ -1048,125 +1044,113 @@ void   fdTightropeRelease(Sint32 index);
 // Stops tightrope index's wobble and marks its nodes not to be walked.
 void   fdTightropeSettle(Sint32 index);
 // Gives an actor the leader's sprite priority, so it is drawn in front of and
-// behind what he is, and keeps it there. A unit whose ROM code is compiled
-// against another form defines OWN_fdActorTakeLeaderLayer and declares that
-// form itself.
-#ifndef OWN_fdActorTakeLeaderLayer
+// behind what he is, and keeps it there.
 Sint32 fdActorTakeLeaderLayer(struct ACTOR *actor);
-#endif
 // The actor arrives in a whirlwind (SPRITE_WHIRLWIND) that spins down from
 // above, as Felix does on a Jupiter Lighthouse teleporter after Cyclone: as the
 // screen transition starts it circles inside it for DESCEND_TICKS, from
 // DESCEND_HEIGHT up and DESCEND_RADIUS out down to where it stands, then the
 // whirlwind vanishes with a whoosh and the camera follows the actor again.
-void fdActorDescendInWhirlwind(Sint32 actorId);
+void   fdActorDescendInWhirlwind(Sint32 actorId);
 // The actor appears in a whirlwind, as Felix does on the Jupiter Lighthouse
 // teleporter he arrives at: once the screen transition is done, a whirlwind
 // (SPRITE_WHIRLWIND) widens on the unseen, spinning actor for
 // WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back
 // from half its size and shows again.
-void fdActorAppearInWhirlwind(Sint32 actorId);
+void   fdActorAppearInWhirlwind(Sint32 actorId);
 // Drops an actor from Scoop's hand (if there is one) to fall to the ground,
 // waits 50 ticks, then asks for its talk, which opens it without its "checked
 // the ..." message (FIELD_TALK_SILENT).
-void fdScoopDropFromHand(Sint32 id);
+void   fdScoopDropFromHand(Sint32 id);
 // Shows message in a script and clears FLAG_NOTHING_HAPPENS; when someone in
 // the party has Scoop, the field menu then opens.
-void fdScriptShowMessageAndOfferScoop(Sint32 msg);
+void   fdScriptShowMessageAndOfferScoop(Sint32 msg);
 // Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_GROUND_MASK)
 // with PIXELS_8BPP(1) when solid is set, which in these 16-colour tiles is
 // colour 1 in every other column (no caller sets it), else clears them.
-void fdFadeOverlayFillTiles(Sint32 solid);
+void   fdFadeOverlayFillTiles(Sint32 solid);
 // Sets up sprite through fdEffectSpriteInit with the overlay's tiles
 // (VRAM_CACHE_ENTRY_GROUND_MASK), at priority 1 in palette 0.
-void fdEffectSpriteInitWithFadeOverlay(struct EFFECT_SPR *sprite,
-                                       Sint32             pivotX,
-                                       Sint32             pivotY,
-                                       Uint32             attributes);
+void   fdEffectSpriteInitWithFadeOverlay(struct EFFECT_SPR *sprite,
+                                         Sint32             pivotX,
+                                         Sint32             pivotY,
+                                         Uint32             attributes);
 // Projects the world position (x, y, z) to the screen, stores it as the effect
 // sprite's position and draws the sprite.
-void fdEffectSpriteDrawAtWorldXYZ(struct EFFECT_SPR *sprite,
-                                  Sint32             x,
-                                  Sint32             y,
-                                  Sint32             z);
+void   fdEffectSpriteDrawAtWorldXYZ(struct EFFECT_SPR *sprite,
+                                    Sint32             x,
+                                    Sint32             y,
+                                    Sint32             z);
 // Per-tick update: sets every part of an actor's sprite to colour mode tick %
-// 6, which cycles its colours. A unit whose ROM code is compiled against
-// another form defines OWN_fdActorCycleSpriteColors and declares that form
-// itself.
-#ifndef OWN_fdActorCycleSpriteColors
-void fdActorCycleSpriteColors(struct ACTOR *actor);
-#endif
+// 6, which cycles its colours.
+void   fdActorCycleSpriteColors(struct ACTOR *actor);
 // Clears the weeds the Cyclone blew away: for each metatile it touched (the
 // field state's list from fdPsynergyGatherNearbyMetatiles) inside the width by
 // height rectangle at (x, z) of the layer, copies the matching metatile tiles
 // from the rectangle at (toX, toZ) over it, opens it on layer 2 and records the
-// copy in TouchCopiesWork, up to 64. Gaia Rock calls it after a Cyclone. A unit
-// whose ROM code is compiled against another form defines
-// OWN_fdCycloneCopyTouchedMetatiles and declares that form itself.
-#ifndef OWN_fdCycloneCopyTouchedMetatiles
-void fdCycloneCopyTouchedMetatiles(Sint32 x,
-                                   Sint32 z,
-                                   Sint16 layerIndex,
-                                   Sint16 width,
-                                   Sint16 height,
-                                   Sint32 toX,
-                                   Sint32 toZ);
-#endif
+// copy in TouchCopiesWork, up to 64. Gaia Rock calls it after a Cyclone.
+void   fdCycloneCopyTouchedMetatiles(Sint32 x,
+                                     Sint32 z,
+                                     Sint16 layerIndex,
+                                     Sint16 width,
+                                     Sint16 height,
+                                     Sint32 toX,
+                                     Sint32 toZ);
 // Runs fdTeleportPlaySparks, fades the palettes back to the saved ones and
 // waits 10 ticks.
-void             fdTeleportPlaySparksAndFade(void);
+void   fdTeleportPlaySparksAndFade(void);
 // Keeps an actor turning to face another.
-void             fdActorWatchActor(struct ACTOR *actor, struct ACTOR *target);
+void   fdActorWatchActor(struct ACTOR *actor, struct ACTOR *target);
 // As fdActorStop, and also clears the actor's target and velocity, so it stands
 // where it is.
-void             fdActorResetTargetsAndVelocity(Uint32 actorId);
+void   fdActorResetTargetsAndVelocity(Uint32 actorId);
 // Leaves through a stairs-up exit (ANIM_LEADER_LEAVE); FLAG_ARRIVAL_STAIRS_UP
 // makes the next scene play the matching arrival (fdEntrancePlayArrival).
-void             fdExitStartStairsUp(void);
+void   fdExitStartStairsUp(void);
 // Leaves through a stairs-down exit (ANIM_LEADER_LEAVE_ALTERNATE), recorded in
 // FLAG_ARRIVAL_STAIRS_DOWN.
-void             fdExitStartStairsDown(void);
+void   fdExitStartStairsDown(void);
 // Unused: nothing calls it or its stub. Starts the 64 floating motes
 // (fdMotesUpdate): loads their tiles and puts each under the leader with
 // staggered timers, drawn semi-transparent.
-void             fdMotesStart(void);
+void   fdMotesStart(void);
 // Starts fdWeatherUpdateRain's raindrops: allocates and clears
 // HEAP_SLOT_WEATHER, decodes the streak tiles into VRAM, sets each of the 64
 // drops' sprite words and places it on the ground at the map's focus with its
 // first fall staggered, turns on alpha blending of all layers at 16/16,
 // schedules the update and, when asked, plays SE_KIRIN (fdQueueMusic).
-void             fdWeatherStartRain(Sint32 withSound);
+void   fdWeatherStartRain(Sint32 withSound);
 // Stops fdWeatherStartRain's particles. Unused: nothing calls it or its stub.
-void             fdWeatherStopRain(void);
+void   fdWeatherStopRain(void);
 // Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined
 // the stone tablet"): pebbles fly off the tablet as it is struck, and its runes
 // light up and fly round the leader, with their sounds, before
 // mnSummonShowLearnedMessage.
-void             fdSummonTabletPlayRunes(Sint32 targetId);
+void   fdSummonTabletPlayRunes(Sint32 targetId);
 // Counts one more weird answer Felix gives (MainRoutineStateWork.weirdAnswers).
-void             fdScriptCountAnswer(void);
+void   fdScriptCountAnswer(void);
 // Where the party comes out on the world map after reaching scene and entrance
 // (Teleport's choice calls it). With FLAG_SHIP_CAN_SAIL set (the party has the
 // ship, whose mooring the map screen marks), finds the first rule of
 // SceneReturnRules for scene and entrance (-1 on either side matches any
 // entrance) and copies its position, x and z in 16.16 and the third value as
 // is, to MainRoutineStateWork.shipX, shipZ and shipFacing.
-void             fdWorldMapSetReturnForScene(Sint32 scene, Sint32 entrance);
+void   fdWorldMapSetReturnForScene(Sint32 scene, Sint32 entrance);
 // fdWorldMapSetReturnForScene's twin for the rule's return scene and entrance
 // (its third and fourth values): with FLAG_SHIP_CAN_SAIL set, clears
 // ownerOverride and copies the rule's position to the party's saved position.
-void             fdWorldMapSetReturnLeavingScene(Sint32 scene, Sint32 entrance);
+void   fdWorldMapSetReturnLeavingScene(Sint32 scene, Sint32 entrance);
 // A Mad Plant (sprite) springs out of the bushes cleared at the metatile (x,
 // z): it grows, turns to the leader, hops twice and leaps at the leader in an
 // arc before the battle. The Gabomba Catacombs, Taopo Swamp and Gaia Rock each
 // hide one.
-void             fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
+void   fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
 // Returns 1 while fdScreenTransitionUpdateScanline is the HBlank handler, that
 // is, while a centre-line transition runs.
-Bool             fdScreenTransitionIsScanlineActive(void);
+Bool   fdScreenTransitionIsScanlineActive(void);
 // Checks whether the party can carry one more of item; when it cannot, says so
 // and returns -1, else 0.
-Sint32           fdPartyCheckItemLimit(Sint32 item);
+Sint32 fdPartyCheckItemLimit(Sint32 item);
 // Returns the first of the scene's cues of kind for target whose condition
 // holds and whose push (STEP_CUE_FLAG_WALKING) and facing (CUE_FLAG_FACING)
 // requirements are met, or NULL. CUE_PUSH and CUE_PUSHED, the cues
@@ -1182,5 +1166,23 @@ void             fdPaletteFadePackTarget(void);
 void             fdPaletteFadeLoadPalette(const Uint16 *colors);
 // Plays sound if actor is on screen.
 void             fdActorPlaySoundInView(struct ACTOR *actor, Sint32 sound);
+// As fdEffectSpriteInitWithFadeOverlay, semi-transparent and at priority 0.
+void   fdEffectSpriteInitWithFadeOverlayBlended(struct EFFECT_SPR *sprite,
+                                                Sint32             pivotX,
+                                                Sint32             pivotY,
+                                                Uint32             attributes);
+// Plays the Teleport arrival spark burst around the leader.
+void   fdTeleportPlaySparks(void);
+// Leader rope and tightrope transitions called from fdEngineRun.
+Bool   fdLeaderStepOntoRope(void);
+Bool   fdLeaderStepOffRope(void);
+Bool   fdLeaderStepOntoTightrope(void);
+Bool   fdLeaderStepOffTightrope(void);
+// Actor script callbacks referenced from actor_scripts.c.
+Sint32 fdActorClearSpriteAndCollisionFlags(void *object);
+Sint32 fdActorClearSpriteFlags(struct ACTOR *object);
+Sint32 fdActorIgnoreRises(struct ACTOR *actor);
+Sint32 fdActorMoveTowardTarget(struct ACTOR *actor);
+Sint32 fdActorTurnTowardWatchedActor(struct ACTOR *actor);
 
 #endif

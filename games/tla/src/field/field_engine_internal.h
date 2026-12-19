@@ -81,5 +81,26 @@ Sint32     fdGetCollisionUnderLeader(void);
 void       fdSetRestartPoint(void);
 void       fdUpdateHoverReady(void);
 void       fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z);
+void       fdEffectUpdateDustPuff(ACTOR *particle);
+void       fdEffectSpawnDustPuff(ACTOR *src, Sint32 colorMode);
+void       fdOverlayCallInit(void);
+Sint32     fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps);
+Bool       fdPartyIsInFrontRow(Sint32 owner);
+void       fdFadeOverlayDrawMarks(void);
+void       fdBlankOverlayDrawMarks(void);
+void       fdHeadingWipeTilePixel(Sint32 x, Sint32 y, Uint32 pixel);
+void       fdItemDisplayUnused(void);
+Bool       fdItemMatchesFilter(Sint32 filter, Sint32 itemId);
+Bool       fdPlaceAtEntranceRow(Sint32 findEntrance);
+Bool       fdPlaceAtEntrance(void);
+void       fdScriptNoOperationHook(void);
+void       fdInventoryNoOperationCallback(void);
+void       fdInventoryReservedNoOperation(void);
+void       fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation);
+const FIELD_PSYNERGY_REACH *fdGetPsynergyReach(Sint32 id);
+void                        fdActorSnapToTerrain(void *actorPtr);
+void                        fdActorShakeAngle(Uint32 actorId);
+Sint32                      fdEngineReturnZero(void);
+void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ);
 
 #endif

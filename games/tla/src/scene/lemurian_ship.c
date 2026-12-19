@@ -309,25 +309,25 @@ typedef enum LEMURIAN_SHIP_METATILE_BEHAVIOR
 
 extern SCENE_ENTRANCE LemurianShipAquaHydraEntrances[];
 
-Uint8                *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
     if (scene == SCENE_LEMURIAN_SHIP_CABINS)
-        return (Uint8 *)LemurianShipCabinsEntrances;
+        return LemurianShipCabinsEntrances;
     if (scene == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
-        return (Uint8 *)LemurianShipAquaHydraEntrances;
-    return (Uint8 *)LemurianShipEntrances;
+        return LemurianShipAquaHydraEntrances;
+    return LemurianShipEntrances;
 }
 
-Uint8 *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
     if (scene == SCENE_LEMURIAN_SHIP_CABINS)
-        return (Uint8 *)LemurianShipCabinsRegions;
+        return LemurianShipCabinsRegions;
     if (scene == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
-        return (Uint8 *)LemurianShipAquaHydraRegions;
+        return LemurianShipAquaHydraRegions;
     return 0;
 }
 
@@ -391,7 +391,7 @@ extern Uint32      LemurianShipLightToOrb[];
 extern ACTOR_PLACE LemurianShipLedgeRoomPlacements[];
 extern ACTOR_PLACE LemurianShipPipeRoomPlacements[];
 
-ACTOR_PLACE       *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_CABINS)
     {
@@ -2355,45 +2355,27 @@ Sint16 LemurianShipPillars[] = {
     ACTOR_RIGHT_PILLAR, ACTOR_LEFT_PILLAR, -1,
 };
 
-// Two halfwords of a scene table row the header declares as words, the first in the low half.
-#define HALFWORDS(low, high) ((Sint32)(((Uint32)(high) << 16) | (Uint16)(low)))
-// A SCENE_ENTRANCE row as six words: the entrance, at (x, y, z) facing facing, its camera box from
-// (left, top) to (right, bottom).
-#define ENTRANCE_WORDS(entrance, x, y, z, facing, left, top, right, bottom)    \
-  HALFWORDS(entrance, CONDITION_ALWAYS), HALFWORDS(x, y),                      \
-      HALFWORDS(z, facing), HALFWORDS(0, left), HALFWORDS(top, right),         \
-      HALFWORDS(bottom, 0)
-// The SCENE_TABLE_END row of an entrance table, as six words.
-#define ENTRANCE_WORDS_END HALFWORDS(SCENE_TABLE_END, 0), 0, 0, 0, 0, 0
-// A SCENE_REGION row as four words: the box from (minX, minY, minZ) to (maxX, maxY, maxZ) that
-// leaves by exit.
-#define REGION_WORDS(minX, minY, minZ, maxX, maxY, maxZ, exit)                                     \
-    HALFWORDS(minX, minY), HALFWORDS(minZ, maxX), HALFWORDS(maxY, maxZ),                           \
-        HALFWORDS(CONDITION_ALWAYS, exit)
-// The SCENE_TABLE_END row of a region table, as four words.
-#define REGION_WORDS_END HALFWORDS(SCENE_TABLE_END, 0), 0, 0, 0
-
 // The tables for any scene but the two: one entrance, no actors and no cues.
-Sint32 LemurianShipEntrances[] = {
-    ENTRANCE_WORDS(0, 172, 0, 149, FACING_SOUTH, -1, -1, -1, -1),
-    ENTRANCE_WORDS_END,
+SCENE_ENTRANCE LemurianShipEntrances[] = {
+    {0, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {SCENE_TABLE_END},
 };
 
 // The cabins' entrances.
-Uint32 LemurianShipCabinsEntrances[] = {
-    ENTRANCE_WORDS(LEMURIAN_SHIP_CABINS_LEMURIAN_SHIP_AQUA_HYDRA_NORTH_A,
-                   406, 0, 376, FACING_NORTH, 336, 264, 616, 424),
-    ENTRANCE_WORDS(ENTRANCE_SIX_JELLY_ROOM_WEST_HALL_FROM_SIX_JELLY_ROOM,
-                   550, 0, 377, FACING_NORTH, 336, 264, 616, 424),
-    ENTRANCE_WORDS(ENTRANCE_SIX_JELLY_ROOM_EAST_HALL_FROM_SIX_JELLY_ROOM,
-                   566, 0, 889, FACING_NORTH, 488, 776, 728, 936),
-    ENTRANCE_WORDS(ENTRANCE_SIX_JELLY_ROOM_EAST_HALL_FROM_PIPE_ROOM,
-                   648, 0, 894, FACING_NORTH, 488, 776, 728, 936),
-    ENTRANCE_WORDS(ENTRANCE_TWO_JELLY_ROOM_HALL_FROM_TWO_JELLY_ROOM,
-                   440, 0, 216, FACING_EAST, 384, 128, 624, 288),
-    ENTRANCE_WORDS(LEMURIAN_SHIP_CABINS_LEMURIAN_SHIP_AQUA_HYDRA_WEST_A,
-                   567, 0, 215, FACING_SOUTH, 384, 128, 624, 288),
-    ENTRANCE_WORDS_END,
+SCENE_ENTRANCE LemurianShipCabinsEntrances[] = {
+    {LEMURIAN_SHIP_CABINS_LEMURIAN_SHIP_AQUA_HYDRA_NORTH_A, CONDITION_ALWAYS,
+     406, 0, 376, FACING_NORTH, 0, 336, 264, 616, 424, 0},
+    {ENTRANCE_SIX_JELLY_ROOM_WEST_HALL_FROM_SIX_JELLY_ROOM, CONDITION_ALWAYS,
+     550, 0, 377, FACING_NORTH, 0, 336, 264, 616, 424, 0},
+    {ENTRANCE_SIX_JELLY_ROOM_EAST_HALL_FROM_SIX_JELLY_ROOM, CONDITION_ALWAYS,
+     566, 0, 889, FACING_NORTH, 0, 488, 776, 728, 936, 0},
+    {ENTRANCE_SIX_JELLY_ROOM_EAST_HALL_FROM_PIPE_ROOM, CONDITION_ALWAYS,
+     648, 0, 894, FACING_NORTH, 0, 488, 776, 728, 936, 0},
+    {ENTRANCE_TWO_JELLY_ROOM_HALL_FROM_TWO_JELLY_ROOM, CONDITION_ALWAYS,
+     440, 0, 216, FACING_EAST, 0, 384, 128, 624, 288, 0},
+    {LEMURIAN_SHIP_CABINS_LEMURIAN_SHIP_AQUA_HYDRA_WEST_A, CONDITION_ALWAYS,
+     567, 0, 215, FACING_SOUTH, 0, 384, 128, 624, 288, 0},
+    {SCENE_TABLE_END},
 };
 
 // The lower deck's entrances.
@@ -2421,17 +2403,17 @@ SCENE_ENTRANCE LemurianShipAquaHydraEntrances[] = {
 };
 
 // The cabins' exit regions.
-Uint32 LemurianShipCabinsRegions[] = {
-    REGION_WORDS(466, -20, 580, 474, -12, 588,
-                 LEMURIAN_SHIP_CABINS_TO_LEMURIAN_SHIP_AQUA_HYDRA_EAST_A),
-    REGION_WORDS_END,
+SCENE_REGION LemurianShipCabinsRegions[] = {
+    {466, -20, 580, 474, -12, 588, CONDITION_ALWAYS,
+     LEMURIAN_SHIP_CABINS_TO_LEMURIAN_SHIP_AQUA_HYDRA_EAST_A},
+    {SCENE_TABLE_END},
 };
 
 // The lower deck's exit regions.
-Uint32 LemurianShipAquaHydraRegions[] = {
-    REGION_WORDS(512, 16, 190, 528, 32, 206,
-                 LEMURIAN_SHIP_AQUA_HYDRA_LEMURIAN_SHIP_CABINS_EAST),
-    REGION_WORDS_END,
+SCENE_REGION LemurianShipAquaHydraRegions[] = {
+    {512, 16, 190, 528, 32, 206, CONDITION_ALWAYS,
+     LEMURIAN_SHIP_AQUA_HYDRA_LEMURIAN_SHIP_CABINS_EAST},
+    {SCENE_TABLE_END},
 };
 
 Uint32 SceneExits[] = {
@@ -3004,8 +2986,3 @@ Uint32 LemurianShipLightToOrb[] = {
 };
 // clang-format on
 #undef PLACE_ON_LOWER_FLOOR
-#undef HALFWORDS
-#undef ENTRANCE_WORDS
-#undef ENTRANCE_WORDS_END
-#undef REGION_WORDS
-#undef REGION_WORDS_END

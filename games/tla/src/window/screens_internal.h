@@ -7,8 +7,7 @@
 #include "window/screens.h"
 
 #ifdef MODERN
-// The original screen code calls these without prototypes.
-void mnWindowSpriteReleaseFree(WINDOW_SPR *sprite);
+// The original screen code calls this without a prototype.
 void mnWindowMapTextCanvasTiles(
     Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 whole);
 #endif
@@ -33,6 +32,11 @@ void mnWindowMapTextCanvasTiles(
 // cleared (its sendFlag set by saving at the game's end).
 #define SAVE_SCAN_ALL_CLEARED 100
 
+struct BUP_SUMMARY;
+struct ICON_PALETTE;
+struct ICON_TRANSFER;
+struct PSYNERGY_ENTRY;
+
 void          mnBattleStatusDrawPageArrows(Sint32 offset);
 WINDOW       *mnMessageShowAndWait(Sint32 msg, Sint32 x, Sint32 y);
 Sint32        mnMiscellaneousIconLoadIntoSlot(Sint32 resource, Sint32 index);
@@ -40,6 +44,70 @@ Sint32        mnPortraitLoad(Uint32 member, Sint32 cacheSlot);
 UNREAD_RESULT mnRangeIconBuildTiles(void);
 UNREAD_RESULT mnRangeIconDraw(
     WINDOW *window, Sint32 x, Sint32 y, Sint32 pattern, Sint32 unused);
-void mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile);
+void   mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile);
+Sint32 mnStringFormatNumberToHalfwords(Sint16 *out, Sint32 value);
+Sint32
+     mnBattleDjinnMenuListChangedPsynergy(const struct PSYNERGY_ENTRY *oldGrid,
+                                          const struct PSYNERGY_ENTRY *newGrid,
+                                          Uint16                      *out,
+                                          Sint32                      *gained,
+                                          Sint32                      *lost);
+void mnDebugSceneSelectDrawRow(void         *window,
+                               Sint16        scene,
+                               const Sint16 *entrance);
+void mnStringFormatHexDigits(Uint32 value, Uint32 count, Uint8 *out);
+void mnReservedNoOperation(void);
+void mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index);
+void mnWindowSetTextTileBitRect(const WINDOW *window,
+                                Sint32        x,
+                                Sint32        y,
+                                Sint32        width,
+                                Sint32        height,
+                                Uint32        set);
+Sint32 mnIconMenuAnimateTo(Sint32 start, Sint32 goal);
+void   mnCommandIconLoadIntoSlot(Sint32 slot, Sint32 index);
+void   mnIconMenuCenter(Sint32 row, Sint32 width, Sint32 resourceBase);
+void   mnPasswordLevelMenuDrawContents(void);
+void   mnTransferMethodMenuDrawHelp(void);
+void   mnDebugSceneSelectSchedule(void);
+Sint32 mnPartyGetMemberPortraitSprite(Uint32 index);
+void   mnTitleLoad(Sint32 picture, Sint32 slot);
+void   mnIconDecompress(struct ICON_TRANSFER *state);
+void   mnBattleCommandRowLoadIconTiles(struct ICON_PALETTE *palette,
+                                       Sint32               glyph,
+                                       Sint32               tile);
+void   mnGraphicsInstallBg1VCountHandler(void);
+Bool   mnNameEntryAcceptsMark(Sint32 letter, Sint32 prev);
+Sint32 mnNameEntryCountLetters(const Uint8 *name);
+Sint32 mnNameEntryAcceptsAnyLetter(void);
+void   mnWindowCopyTilemapRegion(WINDOW *window, const void *resource);
+Sint32 mnTextMeasureString(const Uint8 *str);
+void   mnNameEntryDrawName(WINDOW *window, Uint8 *name);
+void   mnPartyStatusBuildLayoutBounds(Sint32 flags);
+void   mnWindowDrawColumnBorders(WINDOW *window, Uint32 flags);
+UNREAD_RESULT
+mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length);
+void    mnSaveProgressAdvance(Sint32 step);
+WINDOW *mnSaveProgressOpen(Uint32 kind);
+WINDOW *mnSaveProgressClose(WINDOW *window);
+Sint32  mnSaveWritePartMasked(Sint32 partId, void *buf);
+Sint32  mnSaveDeletePartMasked(Sint32 partId);
+Uint32  mnSaveFindFreeFile(void);
+Sint32  mnSaveBuildFileSummary(void);
+void    mnFileListStartPulse(void);
+void    mnFileListStopPulse(void);
+void    mnFileListFillHighlight(
+       WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
+void mnFileListShowPartySprites(WINDOW             *window,
+                                Sint32              x,
+                                Sint32              y,
+                                struct BUP_SUMMARY *summary);
+void mnFileListHidePartySprites(void);
+void mnFileListDrawDjinnCounts(WINDOW *window, struct BUP_SUMMARY *summary);
+void mnFileListDrawSummary(WINDOW *window, struct BUP_SUMMARY *summary);
+WINDOW_SPR *mnWindowSpriteCreateCommandIcon(Sint32  icon,
+                                            WINDOW *window,
+                                            Sint32  x,
+                                            Sint32  y);
 
 #endif

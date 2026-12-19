@@ -4,6 +4,7 @@
 #include "field_internal.h"
 #include "macros.h"
 #include "field/scene_tables.h"
+#include "field/script_operands.h"
 
 // SC_GOTO(script): goes on in script, from its first command, this tick.
 Sint32 fdActorScriptGoto(ACTOR *interpreter)

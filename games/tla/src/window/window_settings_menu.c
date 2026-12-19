@@ -234,14 +234,11 @@ extern ROM_TABLE Sint8 SettingsMenuSpeedIcons[];
 extern ROM_TABLE Sint8 SettingsMenuSpeechIcons[];
 extern ROM_TABLE Sint8 SettingsMenuSleepIcons[];
 
-WINDOW_SPR            *mnCommandIconCreate(
-               Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
-
 // Opens the settings menu's window: the labels, the hue and brightness sliders
 // with their markers, the cursor and the setting icons. Returns the window. Its
 // sprites belong to the window and go when it closes. A slider's marker stands
 // option * OPTION_SLIDER_WIDTH / count pixels right of OPTION_SLIDER_X.
-WINDOW *mnSettingsMenuOpen(void)
+WINDOW                *mnSettingsMenuOpen(void)
 {
     SETTINGS_MENU_STATE *state;
     WINDOW              *window;
@@ -387,8 +384,6 @@ WINDOW *mnSettingsMenuOpen(void)
 
 // The colour presets SELECT steps through (SettingsMenuHuePresets).
 #define SETTINGS_PRESET_COUNT 6
-
-void   mnCommandIconLoad(Sint32 index, Sint32 value, Sint32 flag);
 
 // Runs the settings menu (window colour and brightness, message speed, speech,
 // auto-sleep) until A or START keeps the settings (returns 0) or B drops them

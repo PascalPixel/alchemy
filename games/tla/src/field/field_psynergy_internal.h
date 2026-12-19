@@ -1,6 +1,7 @@
 #ifndef ALCHEMY_FIELD_PSYNERGY_INTERNAL_H
 #define ALCHEMY_FIELD_PSYNERGY_INTERNAL_H
 
+#include "psynergy_effects.h"
 #include "field/field.h"
 #include "field/field_psynergy.h"
 
@@ -58,21 +59,82 @@ typedef struct ACTOR_FLAG
     Sint16 flags;
 } ACTOR_FLAG;
 
-void   fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
-void   fdScoopDustUpdateGrain(EFFECT_SPR              *sprite,
-                              FIELD_PSYNERGY_PARTICLE *particle,
-                              Sint32                   tiles);
-void   fdBgMapDrawClipped16x16(Sint32 x, Sint32 y);
-void   fdCanvasPlotPolarPixel(void  *unused,
-                              FIXED  radius,
-                              Sint32 angle,
-                              Sint32 color);
-void   fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size);
-void   fdMapGridMarkJumpIfOpen(FIXED x, FIXED z, Sint32 layer, FIXED base);
-void   fdMapScreenInit(void);
-void   fdMapScreenRelease(void);
-void   fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
-Sint32 fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing);
-void   fdPsynergyStartSceneSprite(void);
+struct CHASE;
+struct MOTION_OBJECT;
+struct WINDOW_SPR_LIST;
+
+void fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
+void fdScoopDustUpdateGrain(EFFECT_SPR              *sprite,
+                            FIELD_PSYNERGY_PARTICLE *particle,
+                            Sint32                   tiles);
+void fdBgMapDrawClipped16x16(Sint32 x, Sint32 y);
+void fdCanvasPlotPolarPixel(void  *unused,
+                            FIXED  radius,
+                            Sint32 angle,
+                            Sint32 color);
+void fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size);
+void fdMapGridMarkJumpIfOpen(FIXED x, FIXED z, Sint32 layer, FIXED base);
+void fdMapScreenInit(void);
+void fdMapScreenRelease(void);
+void fdEffectFlickerActorAndSpawnArcs(ACTOR *actor);
+void fdEffectCycleActorAndSpawnArcs(ACTOR *actor);
+void fdPsynergyUpdateArrow(void);
+void fdAvoidUpdateRingBackHalf(ACTOR *particle);
+void fdAvoidUpdateRingFrontHalf(ACTOR *particle);
+void fdAvoidDropRing(ACTOR *src);
+void fdEffectUpdateAvoidCaster(ACTOR *caster);
+void fdPsynergyUpdateBurst(void);
+void fdBattleEffectPlotHalfCanvasPixel(Sint32 x, Sint32 y, Sint32 color);
+void fdBattleEffectPlotCanvasPixel(Sint32 x, Sint32 y, Sint32 color);
+void fdBattleEffectDrawHalfCanvasLine(
+    Sint32 x0, Sint32 y0, Sint32 x1, Sint32 y1, Sint32 color);
+void   fdBattleEffectDrawHalfCanvasCircle(Sint32 cx,
+                                          Sint32 cy,
+                                          Sint32 radius,
+                                          Sint32 color);
+void   fdColorBufferDarkenOneLevel(Uint8 *buf, Sint32 count);
+void   fdColorBufferDarkenTwoLevels(Uint8 *buf, Sint32 count);
+void   fdColorBufferDarkenFourLevels(Uint8 *buf, Sint32 count);
+void   fdParticleBurstEnd(void);
+void   fdCycloneCarryLeader(void);
+void   fdCycloneLiftLeader(void);
+void   fdActorUpdateSpin(struct MOTION_OBJECT *actor);
+void   fdEffectUpdateHaltParticle(FIELD_PARTICLE *effect);
+void   fdPsynergyUpdateHaltedActor(ACTOR *actor);
+Sint32 fdHoverGlowGetColor(Sint32 counter, Sint32 level);
+void   fdHoverGlowUpdate(void);
+void   fdPsynergyUpdateLash(void);
+void   fdMapScreenPlaceLeaderAt(Sint32 x, Sint32 z);
+void   fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step);
+void fdWindowSpriteListMove(struct WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy);
+void fdMapScreenUpdateMarkers(void);
+void fdMapScreenDraw(void);
+void fdMapScreenDrawRow(Uint32 column, Sint32 row);
+void fdMapScreenDrawColumn(Sint32 column, Sint32 row);
+void fdMapScreenUpdateScroll(void);
+void fdPsynergyUpdatePound(void);
+void fdPoundSinkFist(void);
+void fdEffectUpdateSpinAngle(ACTOR *actor);
+void fdEffectUpdateRetreatCaster(ACTOR *actor);
+void fdPsynergyUpdateRing(void);
+void fdPsynergyWatchSandGround(void);
+void fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
+void fdSandInitLeaderSprite(EFFECT_SPR *sprite, Sint32 tiles);
+void fdSandDrawLeaderSprite(void *sprite);
+void fdSandSpawnGrain(EFFECT_SPR              *sprite,
+                      FIELD_PSYNERGY_PARTICLE *particle,
+                      Sint32                   unused,
+                      Sint32                   tiles,
+                      Sint32                   high);
+void fdGrowingParticleUpdate(EFFECT_SPR              *sprite,
+                             FIELD_PSYNERGY_PARTICLE *particle,
+                             Sint32                   unused,
+                             Sint32                   tiles);
+void fdScoopUpdate(void);
+void fdSummonTabletCyclePictures(ACTOR *actor);
+void fdMotionStepTowardTarget(struct CHASE *chase, FIXED speed);
+void fdSummonTabletUpdateRunes(void);
+void fdEffectWanderAroundAnchor(ACTOR *effect);
+void fdEffectCircleAnchor(ACTOR *effect);
 
 #endif

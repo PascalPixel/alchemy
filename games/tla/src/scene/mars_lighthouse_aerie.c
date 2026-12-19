@@ -181,7 +181,6 @@ void               scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id);
 void               scTeleportStartShimmer(void);
 void               scTeleportStopShimmer(void);
 void               fdPaletteCycleFade(void);
-void               fdTeleportPlaySparks(void);
 
 extern ACTOR_PLACE MarsLighthouseAeriePlacements[];
 extern ACTOR_PLACE MarsLighthouseAerieAfterBattlePlacements[];

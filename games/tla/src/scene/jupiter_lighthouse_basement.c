@@ -10,8 +10,11 @@
 // a Psynergy Stone, and sixteen sparks rise and sway out of the dark in its
 // middle.
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This file declares fdMapGridGetMetatileBehavior its own way, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -103,9 +106,11 @@ extern Uint32                FieldEffectShortScript[];
 extern Uint32                FieldEffectMediumScript[];
 extern Uint32                FieldEffectLongScript[];
 
+#if !FIX_FUNCTION_SIGNATURES
 // These rooms read the metatile behavior back as a whole Sint32; the field
 // defines it returning a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

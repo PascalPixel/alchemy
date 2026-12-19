@@ -690,7 +690,7 @@ static void scTolbiCopyLeaderPriority(ACTOR *updated)
 // stays aside once he has let the party go first, the vine and the ice pillar
 // stand again after a battle, and the crowd and the scalper move for finals day
 // or leave after Colosso.
-Sint32 scInit(Sint32 unused)
+Sint32 scInit(void)
 {
     ACTOR *actor;
     void   (*kidUpdate)(ACTOR *);

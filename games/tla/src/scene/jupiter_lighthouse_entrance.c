@@ -9,8 +9,11 @@
 // Weeds also grow in three patches along the path under the front wall, and
 // Cyclone there uncovers a Mint (scJupiterLighthouseScatterWeedsOverMint).
 
+#include "fixes.h"
+#if !FIX_FUNCTION_SIGNATURES
 // This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#define OWN_fdMapGridGetMetatileBehavior
+#    define OWN_fdMapGridGetMetatileBehavior
+#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -32,7 +35,7 @@ Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
 Sint16 LightSpriteCount      BSS_DATA;
-Uint32                       LightSpriteActors[16] BSS_DATA;
+ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
@@ -208,9 +211,11 @@ extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
 
+#if !FIX_FUNCTION_SIGNATURES
 // The ROM's callers here are compiled against this form, which returns an
 // Sint32 where the definition returns a Uint8.
-Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
+#endif
 
 // Unused: nothing in the entrance sets scActorEmitSmoke as an update.
 

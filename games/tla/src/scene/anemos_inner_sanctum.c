@@ -84,8 +84,6 @@ void                              scTeleportArriveWhirling(void);
 
 void                              scTeleportStopShimmer(void);
 
-void                              fdTeleportPlaySparks(void);
-
 void                              scLeaderCenterInMetatile(void);
 
 // The cracked floors' metatiles, found by shared/cracked_tile_find.c.

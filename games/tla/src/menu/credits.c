@@ -6,6 +6,7 @@
 // (credits_background_decode.s, the backdrops' decoder and then the ending
 // images').
 
+#include "menu_internal.h"
 #include "field/field.h"
 #include "game/game.h"
 #include "menu/menu.h"

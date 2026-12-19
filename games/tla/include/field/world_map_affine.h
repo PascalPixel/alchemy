@@ -54,4 +54,11 @@ STATIC_ASSERT(sizeof(WORLD_MAP_AFFINE_LINE) == 16);
 STATIC_ASSERT(sizeof(WORLD_MAP_AFFINE_PAIR) == 32);
 STATIC_ASSERT(offsetof(WORLD_MAP_AFFINE_STATE, pages) == 3200);
 
+// Builds the world map's per-scanline affine table for one tick
+// (world_map_lines.c).
+void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
+                                 VECTOR3               *target,
+                                 WORLD_MAP_SCANLINE    *line,
+                                 WORLD_MAP_AFFINE_LINE *affine);
+
 #endif

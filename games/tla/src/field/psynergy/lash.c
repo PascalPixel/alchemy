@@ -6,8 +6,6 @@
 #include "field/field_state.h"
 #include "field/script.h"
 
-void fdRopeGetEndNodePos(Sint32 target, VECTOR3 *pos);
-
 // The stages of Lash's hand on a rope (SCATTER_STATE.phase).
 typedef enum LASH_PHASE
 {

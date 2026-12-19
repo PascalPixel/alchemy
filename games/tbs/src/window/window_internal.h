@@ -94,6 +94,11 @@ void mnWindowClearTextTilesInRect(Sint32 x,
                                   Sint32 y,
                                   Uint32 width,
                                   Uint32 height);
+void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
+                                      const WINDOW *window,
+                                      Sint32        offsetX,
+                                      Sint32        offsetY,
+                                      Sint32        variant);
 #endif
 
 #endif

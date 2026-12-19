@@ -84,8 +84,6 @@ Sint32 mnGetDjinnGiveMessage(void)
     return (Sint32)MsgDjinnGiveTutorialA;
 }
 
-void   mnLoadDjinnArrows(void);
-
 Sint32 mnDjinnMenuRunScreen(void);
 
 // Runs the Djinn menu over the field: the field menu's Djinn screen
@@ -173,9 +171,7 @@ Sint32 mnDjinnMenuRun(void)
 void   mnOpenBackdropScreen(void);
 
 Sint32 mnDjinnMenuSelectDjinn(Sint32 mode);
-Sint32 mnDjinnMenuShowMemberStatus(void);
 Sint32 mnDjinnMenuShowHelp(void);
-Sint32 mnDjinnMenuRunPreview(Uint32 mode);
 // Moves a Djinni from owner to recipient, set or on standby as it was; returns
 // -1 when it cannot.
 Sint32 gmDjinnTransferStub(Sint32 owner,
@@ -1109,10 +1105,6 @@ Sint32 mnDjinnMenuShowHelp(void)
 
 // The level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
 extern const Uint8 DjinnMenuTextLevel[];
-
-Sint32             mnDjinnMarkTradeOnlyRecipients(Sint8 *table, Sint32 self);
-
-void               mnSetPageArrowsLeftRight(Sint32 index, Sint32 count);
 
 void               btDjinnRecoveryCountDownStub(void);
 
@@ -2097,13 +2089,6 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 
 // `/` between the current and the maximum HP and PP in the Djinn preview.
 extern const Uint8 DjinnMenuTextSlash[];
-
-void               mnIconCreatePsynergyIcon(WINDOW *window,
-                                            Sint32  x,
-                                            Sint32  y,
-                                            Sint32  abilityId);
-Sint32
-mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 
 // A stat on row `row` that the change moves: its new value, `digits` wide at
 // valueX, and an arrow at arrowX pointing up or down.

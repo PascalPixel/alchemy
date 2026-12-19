@@ -22,6 +22,7 @@
 #include "text/msg_ids.h"
 #include "window/icon_menu.h"
 #include "window/scales.h"
+#include "window/select.h"
 
 // One line's horizontal window edges, each a WIN_RANGE value.
 typedef struct WINDOW_LINE

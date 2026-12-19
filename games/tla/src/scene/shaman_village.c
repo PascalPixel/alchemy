@@ -527,7 +527,7 @@ void scShamanVillageSwirlSandGrain(ACTOR *actor)
         scSetActorSpritePriority(actor, 1);
     else
         scSetActorSpritePriority(actor, 2);
-    ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 32;
+    actor->sprite->rotation += TRIG_TURN * 3 / 32;
 }
 
 extern Uint32 FieldEffectMediumScript[];
@@ -600,9 +600,8 @@ void          scShamanVillageBlowAwaySand(void)
                 fdActorGetById(ACTOR_TWISTER_ROCK)->x.fixed,
                 fdActorGetById(ACTOR_TWISTER_ROCK)->y.fixed,
                 fdActorGetById(ACTOR_TWISTER_ROCK)->z.fixed);
-            ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGetById(ACTOR_TWISTER_ROCK)->sprite)
-                    ->priority;
+            spark->sprite->image.priority =
+                fdActorGetById(ACTOR_TWISTER_ROCK)->sprite->image.priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -1687,11 +1686,11 @@ ACTOR *scShamanVillageCreateRodIcon(void)
     if (actor == NULL)
         return NULL;
     {
-        FIELD_SPR *sprite        = actor->sprite;
+        SPR *sprite              = actor->sprite;
 
-        sprite->fullColor        = 0;
-        sprite->palette          = 0;
-        sprite->priority         = 1;
+        sprite->image.fullColor  = 0;
+        sprite->image.palette    = 0;
+        sprite->image.priority   = 1;
         actor->motionFlags       = 0;
         actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
         sprite->flags            = 0;
@@ -3166,8 +3165,8 @@ void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
         actor->smokeDrift         = 0;
         actor->priorityFlags     &= ~ACTOR_PRIORITY_AUTOMATIC;
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
-        ((FIELD_SPR *)actor->sprite)->priority  = 1;
-        actor->priorityFlags                   |= ACTOR_PRIORITY_UNDERFOOT;
+        actor->sprite->image.priority  = 1;
+        actor->priorityFlags          |= ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpriteFlags(actor, 0);
         actor->scaleX              = toFIXED(1) / 2;
         actor->scaleY              = toFIXED(1) / 2;
@@ -3194,9 +3193,9 @@ void scShamanVillageBlowChimneySmoke(void)
 #define DEFINE_LEADER_PRIORITY_EVENT(name, first, second)                      \
     void name(void)                                                            \
     {                                                                          \
-        FIELD_SPR *sprite =                                                    \
+        SPR *sprite =                                                          \
             fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;        \
-        Sint32 priority = sprite->priority;                                    \
+        Sint32 priority = sprite->image.priority;                              \
         fdActorSetSpritePriority(first, priority);                             \
         fdActorSetSpritePriority(second, priority);                            \
     }

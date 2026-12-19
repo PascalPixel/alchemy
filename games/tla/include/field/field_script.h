@@ -5,7 +5,7 @@
 
 #include "fixed_math.h"
 #include "types.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/field_engine_script.h"
 
 #include "field/actor.h"

@@ -175,23 +175,58 @@ struct PAGED_LIST;
 struct TITLE_SCROLL;
 struct TITLE_SCROLL_STEP;
 
+// Shared menu tables, strings, tiles and credits/title data (menu_tables.c,
+// menu_strings.c, status_panel_strings.c, menu_pattern_masks.c,
+// credits_background_decode.s, glyph_widths.h, font/prompt/sprite lists).
+extern Uint8        MenuCursorBobX[9];
+extern Uint8        MenuCursorBobY[9];
+extern Sint32       ItemMenuCommandColumnXTable[6];
+extern Sint32       DjinnFiguresSpriteIds[4];
+extern Uint16       StatusScreenStatusIcons[5];
+extern const Uint8  StatusPanelLvString[];
+extern const Uint8  StatusPanelHpString[];
+extern const Uint8  StatusPanelPpString[];
+extern const Uint8  StatusPanelSlashString[];
+extern const Uint8  StatusPanelHpRowString[];
+extern const Uint8  StatusPanelPpRowString[];
+extern const Uint8  ItemMenuArrangeKeysString[];
+extern const Uint8  ItemMenuEquipmentKeyString[];
+extern const Uint8  MenuPointString[];
+extern const Uint8  MenuShortcutLString[];
+extern const Uint8  MenuShortcutLColonString[];
+extern const Uint8  MenuShortcutRString[];
+extern const Uint8  MenuShortcutRColonString[];
+extern const Uint8  MenuLvString[];
+extern const Uint8  MenuSlashString[];
+extern const Uint8  MenuHpString[];
+extern const Uint8  MenuPpString[];
+extern const Uint32 MenuPatternRowMasks[6][2];
+extern const Uint8  MenuQuantityTiles[];
+extern const Uint8  mnCreditsDecodeBackgroundCode[];
+extern Uint8        CreditsDecodeBackgroundCodeSize[];
+extern const Uint8  CreditsGlyphWidths[96];
+extern const Uint8  DisplayScrollFont[];
+extern const Uint8  EndingImageDecodeCode[];
+extern Uint8        EndingImageDecodeCodeSize[];
+extern const Uint8  TitlePromptTiles[];
+
 // Internal menu, credits and title helpers.
-void   mnDjinnFiguresUpdateTopRow(void);
-void   mnIconPushSlots(void);
-void   mnIconLoadSlots(void);
-void   mnIconReleaseSlots(void);
-void   mnIconSetSlot(Sint32 index, Uint32 x, Sint32 y);
-void   mnIconSetActive(Sint32 active);
-void   mnPanelDrawEntryList(WINDOW      *panel,
-                            Sint32       x,
-                            Sint32       y,
-                            const Uint8 *enabled);
-void   mnLoadDjinnArrows(void);
-Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot);
-void   mnIconCreatePsynergyIcon(WINDOW *window,
-                                Sint32  x,
-                                Sint32  y,
-                                Sint32  abilityId);
+void                mnDjinnFiguresUpdateTopRow(void);
+void                mnIconPushSlots(void);
+void                mnIconLoadSlots(void);
+void                mnIconReleaseSlots(void);
+void                mnIconSetSlot(Sint32 index, Uint32 x, Sint32 y);
+void                mnIconSetActive(Sint32 active);
+void                mnPanelDrawEntryList(WINDOW      *panel,
+                                         Sint32       x,
+                                         Sint32       y,
+                                         const Uint8 *enabled);
+void                mnLoadDjinnArrows(void);
+Sint32              mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot);
+void                mnIconCreatePsynergyIcon(WINDOW *window,
+                                             Sint32  x,
+                                             Sint32  y,
+                                             Sint32  abilityId);
 Sint32
 mnIconCreateStatChangeArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 Sint32

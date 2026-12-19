@@ -4,18 +4,11 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/actor.h"
 
 void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-
-// The leaping strike's waves and rings.
-extern const Uint8 LeapingStrikeWaveStarts[];
-extern const Uint8 LeapingStrikeWaveGrowth[];
-extern const Sint8 LeapingStrikeWaveHeights[];
-extern const Uint8 LeapingStrikeRingStarts[];
-extern const Uint8 LeapingStrikeRingGrowth[];
-extern const Sint8 LeapingStrikeRingHeights[];
 
 // The leaping strike's modes (btEffectRunLeapingStrike).
 typedef enum LEAPING_STRIKE_MODE

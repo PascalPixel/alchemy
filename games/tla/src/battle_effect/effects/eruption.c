@@ -3,13 +3,9 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-#include "field/field_sprite.h"
+#include "../effect_tables.h"
+#include "field/sprite.h"
 #include "field/stubs.h"
-
-// Eruption's counts by variant, and its puffs' pictures.
-extern ROM_TABLE Uint8 EruptionCounts[][3];
-extern const Uint16    EruptionPuffPictures[];
-extern const Uint16    EruptionPuffSizes[];
 
 // The eruption's modes (btEffectRunEruption).
 typedef enum ERUPTION_MODE
@@ -264,14 +260,14 @@ void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority)
         return;
     for (; i != count; i++)
     {
-        FIELD_SPR *sprite = (FIELD_SPR *)fdSpriteCreateStub(spriteId);
+        SPR *sprite       = (SPR *)fdSpriteCreateStub(spriteId);
 
         state->sprites[i] = sprite;
         if (sprite != NULL)
         {
             sprite->flags = 0;
             fdSpriteStartAnimationStub(sprite, i);
-            ((FIELD_SPR *)state->sprites[i])->priority = priority;
+            ((SPR *)state->sprites[i])->image.priority = priority;
         }
     }
 }

@@ -225,7 +225,8 @@ static inline void fdCameraSetSpeedFX(FIXED speed, FIXED acceleration)
 #define CAMERA_KEEP (-1)
 
 // Pans the camera to a point in the room, or cuts there when pan is 0; the axes
-// are 16.16 fixed-point pixels, or CAMERA_KEEP.
+// are 16.16 fixed-point pixels, or CAMERA_KEEP. Costs slSynch(1) when pan is 0
+// (cut before recentering the map grid) and 0 ticks when pan is non-zero.
 static inline void fdCameraMoveToFX(FIXED x, FIXED y, FIXED z, Sint32 pan)
 {
     fdCameraMoveWithinMapBounds(x, y, z, pan);
@@ -236,8 +237,9 @@ static inline void fdCameraMoveToFX(FIXED x, FIXED y, FIXED z, Sint32 pan)
 #define SCRIPT_CAMERA_FIXED(axis)                                              \
     ((axis) == CAMERA_KEEP ? CAMERA_KEEP : toFIXED(axis))
 
-// Pans the camera to a point in whole pixels, or cuts there when pan is 0;
-// CAMERA_KEEP keeps an axis: `fdCameraMoveTo(168, CAMERA_KEEP, 158, 1)`.
+// Pans the camera to a point in whole pixels, or cuts there when pan is 0
+// (which costs slSynch(1)); CAMERA_KEEP keeps an axis:
+// `fdCameraMoveTo(168, CAMERA_KEEP, 158, 1)`.
 #define fdCameraMoveTo(x, y, z, pan)                                           \
     fdCameraMoveToFX(SCRIPT_CAMERA_FIXED(x),                                   \
                      SCRIPT_CAMERA_FIXED(y),                                   \

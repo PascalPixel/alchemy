@@ -12,38 +12,6 @@
 #include "game/game.h"
 #include "game/stubs.h"
 
-// A row of the scenes' encounter rules (SceneEncounterRules): a scene and
-// entrance and, while a flag is clear, the encounter zones of its two kinds of
-// ground.
-typedef struct SCENE_ENCOUNTER_RULE
-{
-    Sint16 scene;
-    Sint16 entrance;   // -1 for any
-    Sint16 flags;      // -1 for none; the rule applies while the flag is clear
-    Uint8  groundZone; // ordinary ground
-    Uint8  secondZone; // MAP_METATILE_SECOND_ZONE metatiles
-} SCENE_ENCOUNTER_RULE;
-
-// Each scene's encounters by scene, entrance and flag, ended by scene -1
-// (encounter_rules.s).
-extern const SCENE_ENCOUNTER_RULE SceneEncounterRules[];
-
-extern const ENCOUNTER_ZONE       EncounterZones[];
-
-// Each scene's music by scene or group, entrance and flag (music_rules.s).
-extern const MAP_MUSIC_RULE       SceneMusicRules[];
-
-// Each scene's area name by scene or group and entrance (area_name_rules.s).
-extern const AREA_NAME_RULE       AreaNameRules[];
-
-extern const Sint16               SceneReturnRules[];
-
-extern const Sint32               SceneBattleBackgroundRules[];
-
-// The battle music table: each song as ENCOUNTER_BATTLE_MUSIC(song), followed
-// by the encounters that use it as ENCOUNTER_KEY(zone, slot), ended by 0.
-extern const Sint16               EncounterBattleMusic[];
-
 // Marks the world map place the party has just entered as visited: sets
 // FLAG_PLACE_VISITED of the first place whose visitScene is `id` and whose
 // visitEntrance is `variant` (or any, for -1). The main routine calls it at

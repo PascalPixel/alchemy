@@ -8,6 +8,7 @@
 #include "flags.h"
 #include "field/field_engine_functions.h"
 #include "field/field_state.h"
+#include "field/map_grid.h"
 #include "window/stubs.h"
 #include "window/window.h"
 
@@ -150,9 +151,9 @@ void fdMapScreenRelease(void)
 // camera on it.
 void fdMapScreenPlaceLeaderAt(Sint32 x, Sint32 z)
 {
-    Sint32  owner  = fdPartyGetLeaderActor();
-    Sint32 *camera = *(Sint32 **)RamHeapSlots->mapGrid;
-    ACTOR  *actor  = fdActorLookup(owner);
+    Sint32 owner  = fdPartyGetLeaderActor();
+    FIXED *camera = ((MAP_STATE *)RamHeapSlots->mapGrid)->origin;
+    ACTOR *actor  = fdActorLookup(owner);
 
     if (actor != NULL)
     {

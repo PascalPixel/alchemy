@@ -13,7 +13,7 @@ void scActorEmitRipples(ACTOR *actor)
 
         if (child != 0)
         {
-            FIELD_SPR *sprite = child->sprite;
+            SPR *sprite = child->sprite;
 
             fdActorStartScript(child, RippleScript);
             child->motionFlags = 0;
@@ -22,8 +22,8 @@ void scActorEmitRipples(ACTOR *actor)
             if (sprite != 0)
             {
                 fdSpriteStartAnimation(sprite, 2);
-                sprite->flags    = 0;
-                sprite->priority = 2;
+                sprite->flags          = 0;
+                sprite->image.priority = 2;
             }
         }
     }

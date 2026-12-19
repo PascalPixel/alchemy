@@ -819,9 +819,10 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
             {
                 if (distance > moveStep)
                 {
-                    FIXED  ratio                    = slDivFX(distance, dx);
-                    Sint32 (*mulFX)(Sint32, Sint32) = slIWRAMMulFX;
-                    dx                              = mulFX(ratio, moveStep);
+                    FIXED ratio = slDivFX(distance, dx);
+                    FIXED (*mulFX)(FIXED, FIXED) __attribute__((long_call)) =
+                        slIWRAMMulFX;
+                    dx = mulFX(ratio, moveStep);
                     dz = mulFX(slDivFX(distance, dz), moveStep);
                 }
                 camera->x.fixed += dx;

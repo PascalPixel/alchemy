@@ -4,21 +4,12 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Megiddo: its flashes' turns and starts, and its rays' turns and places.
-extern const Sint16 MegiddoFlashPitches[];
-extern const Sint16 MegiddoFlashYaws[];
-extern const Uint16 MegiddoFlashStarts[];
-extern const Sint16 MegiddoRayPitches[];
-extern const Sint16 MegiddoRayYaws[];
-extern const Sint16 MegiddoRayRolls[];
-extern const Sint8  MegiddoRayX[];
-extern const Sint8  MegiddoRayY[];
 
 #define MEGIDDO_TICKS                 188
 

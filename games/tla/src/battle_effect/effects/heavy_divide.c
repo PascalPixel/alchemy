@@ -7,6 +7,7 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 
 // Stop the VBlank transfer while leaving the canvas layer in place.
@@ -15,22 +16,6 @@
     {                                                                          \
         slCloseEvent(btEffectTransferCanvas);                                  \
     } while (0)
-
-// The heavy blow: its strike tick and chips, by mode, and a chip's two pixels.
-extern const Uint8  HeavyBlowStrikeTicks[];
-extern const Uint8  HeavyBlowChipCounts[];
-extern const Uint8  HeavyBlowChipPixels[];
-// Cool: its columns of ice and its sparks.
-extern const Sint16 CoolColumnX[];
-extern const Uint8  CoolColumnStarts[];
-extern const Uint8  CoolColumnHeights[];
-extern const Uint8  CoolColumnLeans[];
-extern const Uint16 CoolSparkPictures[];
-extern const Uint16 CoolSparkSizes[];
-// Wyrd Curse's drops: their bounce speeds.
-extern const Sint8  WyrdCurseDropBounces[];
-// The heavy blow's sword mesh.
-extern const Uint16 HeavyBlowSwordMesh[];
 
 // GreatSwordSheet's sword, point up, and the HEAVY_DIVIDE_AFTER_IMAGES copies
 // the effect makes after it, each a silhouette in one colour of its own, BG

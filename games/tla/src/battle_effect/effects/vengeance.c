@@ -3,10 +3,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_side.h"
 #include "field/stubs.h"
@@ -15,48 +17,6 @@
 void btEffectRunGeyser(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *effect);
-
-extern const SCALE        CoatlicueUnitScale;
-
-// The geyser's mesh.
-extern const Uint16       GeyserMesh[];
-// Which of Vengeance's seven arrows strike, by level.
-extern const Uint8        VengeanceArrowStrikes[][7];
-// Life Shear's scythe: its two blades' meshes and its corners.
-extern const Uint16       LifeShearPaleBladeMesh[];
-extern const Uint16       LifeShearOrangeBladeMesh[];
-extern const MODEL_VERTEX LifeShearBladeCorners[];
-// The geyser's drops: their gravity and smallest picture, by mode (enum
-// GEYSER_MODE).
-extern const Sint32       GeyserDropGravity[];
-extern const Sint8        GeyserDropMinSizes[];
-// The unused bubble column's glowing oval, fifteen pictures.
-extern const Uint8        BubbleColumnPictureWidths[];
-extern const Uint8        BubbleColumnPictureHeights[];
-extern const Uint16       BubbleColumnPictures[];
-// Coatlicue: the bubbles' pictures, the bursts of bubbles, the ring's, flashes'
-// and glows' ticks, and the coils.
-extern const Uint8        CoatlicuePictureWidths[];
-extern ROM_TABLE Uint8    CoatlicuePictureHeights[];
-extern const Uint16       CoatlicuePictures[];
-extern const Uint16       CoatlicueBurstTicks[];
-extern const Uint8        CoatlicueBurstX[];
-extern const Uint8        CoatlicueBurstY[];
-extern const Uint8        CoatlicueBurstSpreadX[];
-extern const Uint8        CoatlicueBurstSpacingY[];
-extern const Sint8        CoatlicueBurstVelocityX[];
-extern const Sint8        CoatlicueBurstVelocityY[];
-extern const Sint8        CoatlicueBurstZ[];
-extern const Sint8        CoatlicueBurstVelocityZ[];
-extern const Uint8        CoatlicuePictureBias[];
-extern const Uint16       CoatlicueRingTicks[];
-extern ROM_TABLE Uint16   CoatlicueFlashTicks[];
-extern const Uint16       CoatlicueGlowTicks[];
-extern const Uint8        CoatlicueCoilStarts[];
-extern const Uint16       CoatlicueCoilScales[];
-extern const Uint16       CoatlicueCoilRolls[];
-extern const Uint16       CoatlicueCoilGrowth[];
-extern const Uint16       CoatlicueCoilMaxScales[];
 
 // The star swarm's modes (btEffectRunStarSwarm).
 typedef enum STAR_SWARM_MODE
@@ -1992,7 +1952,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             Sint32  fill  = CANVAS_FILL_WORD(skip) << 2;
 
             *value        = fill;
-            if (fill > CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST))
+            if (fill > (Sint32)CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST))
             {
                 *value = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
             }

@@ -1626,7 +1626,7 @@ void mnSelectionMenuLoadLargeIcon(void)
     table      = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
     {
         Uint8 **tiles = &buf->encoded;
-        resource      = table + *(Uint16 *)(table + selected->base * 2);
+        resource      = table + ((const Uint16 *)table)[selected->base];
         *tiles        = resource;
     }
     slDecompressByteLZ(resource, buf);
@@ -1691,7 +1691,7 @@ Sint32 mnFieldMenuRun(void)
         mnPartyStatusCloseWithMenu();
         ret = 0;
 #else
-        ret = mnPartyStatusCloseWithMenu();
+        ret = ((Sint32 (*)(void))mnPartyStatusCloseWithMenu)();
 #endif
 
         // A screen left without a choice (-1, or nonzero from the Djinn screen)

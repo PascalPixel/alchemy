@@ -6,56 +6,6 @@
 #include "macros.h"
 #include "system.h"
 
-// The model renderer's ARM functions, which run from IWRAM, each with its size
-// in bytes (CodeSize) and, for three of them, in DMA words (CodeWords).
-// btRenderFillMeshKernel is an ARM build of btRenderFillMesh, which
-// btRenderRunFillMeshKernel runs; btRenderTransformKernel is the vertex
-// transform btRenderTransformVertices runs.
-extern const Uint8 btRenderFillMeshKernel[];
-extern Uint8       btRenderFillMeshKernelCodeSize[];
-extern const Uint8 btRenderTransformKernel[];
-extern Uint8       btRenderTransformKernelCodeSize[];
-
-// The rasterizer kernels btRenderDrawModelList copies into IWRAM, one for each
-// MODEL_KIND, with their sizes in bytes and, for three of them, in DMA words.
-
-// MODEL_SOLID
-extern const Uint8 btRenderSolidKernel[];
-// MODEL_SOLID_MAX
-extern const Uint8 btRenderSolidMaxKernel[];
-// MODEL_SOLID_ADDITIVE
-extern const Uint8 btRenderSolidAdditiveKernel[];
-// MODEL_TEXTURED
-extern const Uint8 btRenderTexturedKernel[];
-// MODEL_TEXTURED_MAX
-extern const Uint8 btRenderTexturedMaxKernel[];
-// MODEL_TEXTURED_ADDITIVE
-extern const Uint8 btRenderTexturedAdditiveKernel[];
-// MODEL_SHADED_MAX
-extern const Uint8 btRenderShadedMaxKernel[];
-// MODEL_SHADED_ADDITIVE
-extern const Uint8 btRenderShadedAdditiveKernel[];
-// MODEL_SHADED
-extern const Uint8 btRenderShadedKernel[];
-// MODEL_TEXTURED_NARROW
-extern const Uint8 btRenderTexturedNarrowKernel[];
-// MODEL_SOLID_NARROW
-extern const Uint8 btRenderSolidNarrowKernel[];
-extern Uint8       btRenderSolidKernelCodeSize[];
-extern Uint8       btRenderSolidMaxKernelCodeSize[];
-extern Uint8       btRenderSolidAdditiveKernelCodeSize[];
-extern Uint8       btRenderTexturedKernelCodeSize[];
-extern Uint8       btRenderTexturedMaxKernelCodeSize[];
-extern Uint8       btRenderTexturedAdditiveKernelCodeSize[];
-extern Uint8       btRenderShadedMaxKernelCodeSize[];
-extern Uint8       btRenderShadedAdditiveKernelCodeSize[];
-extern Uint8       btRenderShadedKernelCodeSize[];
-extern Uint8       btRenderTexturedNarrowKernelCodeSize[];
-extern Uint8       btRenderSolidNarrowKernelCodeSize[];
-extern Uint8       btRenderTexturedKernelCodeWords[];
-extern Uint8       btRenderShadedKernelCodeWords[];
-extern Uint8       btRenderTexturedNarrowKernelCodeWords[];
-
 // Unused: nothing calls it. Copies btRenderFillMeshKernel
 // (render_fill_mesh_kernels.s), an ARM build of btRenderFillMesh: the same
 // transform of vertexCount points centred at (64, 64), back faces dropped and

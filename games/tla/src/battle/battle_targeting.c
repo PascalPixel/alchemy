@@ -96,7 +96,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
             (count)++;
 #else
 #    define COUNT_STUN(unit, count)                                            \
-        if ((Uint8)(unit)->confusion != 0)                                     \
+        if ((unit)->confusion != 0)                                            \
             (count)++;                                                         \
         if ((unit)->charm != 0)                                                \
             (count)++;

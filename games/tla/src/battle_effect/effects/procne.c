@@ -2,24 +2,14 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
 #include "sprite_ids.h"
-
-extern const SCALE  ProcneUnitScale; // the comets' unit scale
-
-// Procne: the grid her nine sprites sit on, the four strikes' ticks and a
-// strike's three pictures.
-extern const Uint8  ProcneGridX[];
-extern const Uint8  ProcneGridY[];
-extern const Uint16 ProcneTicks[];
-extern const Uint8  ProcnePictureWidths[];
-extern const Uint8  ProcnePictureHeights[];
-extern const Uint8  ProcnePictureBiasY[];
-extern const Uint16 ProcnePictures[];
 
 // v % 3, through the multiply-high function and the reciprocal of 3, sparing a
 // division.

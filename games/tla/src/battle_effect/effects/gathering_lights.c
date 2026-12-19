@@ -3,11 +3,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// The gathering lights' motes for each target, and the ticks before the
-// targets' share, by mode.
-extern ROM_TABLE Uint8 GatheringLightsCounts[];
 
 // The evil spirits' modes (btEffectRunGatheringLights), each named for the
 // effect that plays it, and its row of GatheringLightsCounts.

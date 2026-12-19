@@ -80,9 +80,11 @@ typedef struct ELEMENT_LEVEL_BONUS
     Uint16 resistance; // base resistance, likewise
 } ELEMENT_LEVEL_BONUS;
 
+extern const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16];
+
 // The definitions of the items (item_table.c) and the summons (summon_table.c).
-extern const ITEM_DEFINITION   ItemDefinitionTable[];
-extern const SUMMON_DEFINITION SummonDefinitionTable[];
+extern const ITEM_DEFINITION     ItemDefinitionTable[];
+extern const SUMMON_DEFINITION   SummonDefinitionTable[];
 
 // How many enemies EnemyDragonIds and EnemySeaCreatureIds list.
 #define DRAGON_ENEMY_COUNT       47

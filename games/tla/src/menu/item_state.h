@@ -8,6 +8,8 @@
 #include "window/window_sprite.h"
 #include "window/window.h"
 
+struct SPR;
+
 // The item menu's state, RamHeapSlots->menuState (HEAP_SLOT_MENU): its windows,
 // the party figures, the items listed and the two choices a command makes. The
 // Broken Seal's ITEM_MENU_STATE, whose names its members take: from itemWindow
@@ -46,7 +48,7 @@ typedef struct ITEM_MENU_STATE
     Uint8       selectedRow;
     Uint8       columnCount;
     Uint8       rowCount;
-    void       *memberSprites[8];      // The party members' figures.
+    struct SPR *memberSprites[8];      // The party members' figures.
     Sint16      memberX[8];            // Screen pixels.
     Sint16      memberY[8];
     FIXED       memberScale[8];        // 16.16 fixed point, toFIXED(1) full
@@ -78,7 +80,7 @@ typedef struct ITEM_MENU_STATE
     // show (mnDjinnFiguresInitTopRow): each one's sprite, place in screen
     // pixels and depth, and its scale in 16.16, which closes a quarter of its
     // gap to toFIXED(1) each tick, or holds -scale while negative.
-    void       *figures[4];
+    struct SPR *figures[4];
     Sint16      figureX[4];
     Sint16      figureY[4];
     FIXED       figureScales[4];

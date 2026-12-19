@@ -3,13 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// Spire: where each shard sits in the boulder, the boulders' x and drop ticks,
-// and how many by variant.
-extern const Uint8     SpireShardOffsets[];
-extern ROM_TABLE Sint8 SpireRockX[];
-extern ROM_TABLE Uint8 SpireDropTicks[];
-extern const Uint8     SpireRockCounts[];
+#include "../effect_tables.h"
 
 #define SPIRE_SHARDS 21 // shards per rock
 #define SPIRE_FALL_TICKS                                                       \

@@ -8,13 +8,12 @@
 // A heading picture: 26 by 5 tiles of 16 colours, drawn from tile 16 of
 // character block 0 and shown in the window palette on BG0, 2 metatiles from
 // the screen's left and 3 from its top.
-#define HEADING_COLUMNS    26
-#define HEADING_ROWS       5
-#define HEADING_LEFT       2
-#define HEADING_TOP        3
-#define HEADING_FIRST_TILE 16
-#define HEADING_TILES                                                          \
-    ((Uint8 *)BG_CHAR_BLOCK(0) + HEADING_FIRST_TILE * TILE_SIZE_4BPP)
+#define HEADING_COLUMNS        26
+#define HEADING_ROWS           5
+#define HEADING_LEFT           2
+#define HEADING_TOP            3
+#define HEADING_FIRST_TILE     16
+#define HEADING_TILES          (BG_CHAR_BLOCK(0) + HEADING_FIRST_TILE * TILE_SIZE_4BPP)
 #define HEADING_TILE_BYTES     (HEADING_COLUMNS * HEADING_ROWS * TILE_SIZE_4BPP)
 // A blank BG0 metatile: tile 0 in the window palette.
 #define HEADING_BLANK_METATILE BG_TILE_PALETTE(WINDOW_PALETTE)
@@ -111,7 +110,6 @@ void fdHeadingWipeTilePixel(Sint32 x, Sint32 y, Uint32 pixel)
     }
 }
 
-extern const Sint16 HeadingWipeSteps[];
 // HeadingWipeSteps' last entry, after its last diagonal.
 #define HEADING_WIPE_END (-9)
 
@@ -147,12 +145,10 @@ void fdHeadingClose(void)
         step++;
     }
     REG_DISPCNT ^= DISPCNT_BG0_ON | DISPCNT_WIN0_ON;
-    DMA_FILL32_CELL(fill,
-                    HEADING_BLANK_METATILE,
-                    (void *)BG_SCREEN_BLOCK(4),
-                    BG_SCREEN_SIZE);
+    DMA_FILL32_CELL(
+        fill, HEADING_BLANK_METATILE, BG_SCREEN_BLOCK(4), BG_SCREEN_SIZE);
     slDMAXCopy(slResourceGetTableEntry(RESOURCE_WINDOW_TILES),
-               (void *)BG_CHAR_BLOCK(0),
+               BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(2048),
                REG_DMA3);
     REG_DISPCNT ^= DISPCNT_BG0_ON;

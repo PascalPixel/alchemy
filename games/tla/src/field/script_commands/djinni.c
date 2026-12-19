@@ -114,7 +114,7 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     djinni->gravity   = toFIXED(1) / 4;
     djinni->velocityY = toFIXED(9) / 2;
     slSynch(33);
-    ((SPR *)djinni->sprite)->image.priority = 0;
+    djinni->sprite->image.priority = 0;
 #if DJINNI_SPIN_JUMP_SOUNDS
     slSoundPlayStub(SE_JUMP);
 #endif
@@ -130,7 +130,7 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     djinni->facing = back;
     // Afterimages of the same sprite at AFTERIMAGE_SCALE, each closing half the
     // distance to the one before it every tick, tinted by the Djinni's sprite.
-    sprite         = ((SPR *)djinni->sprite)->entries[0]->animationId;
+    sprite         = djinni->sprite->entries[0]->animationId;
     tint           = SPRITE_COLOR_BLUE_TINT;
     if (sprite == SPRITE_VENUS_DJINNI)
         tint = SPRITE_COLOR_RBG;
@@ -150,14 +150,14 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
         copies[i] = copy;
         if (copy != NULL)
         {
-            copy->scaleY         = AFTERIMAGE_SCALE;
-            copy->scaleX         = AFTERIMAGE_SCALE;
-            copy->motionFlags    = 0;
-            copy->priorityFlags  = ACTOR_PRIORITY_UNDERFOOT;
-            copy->steeringFlags |= ACTOR_FACES_MOTION;
-            copy->update         = fdActorMoveHalfwayTowardTarget;
-            copy->facing         = djinni->facing;
-            ((SPR *)copy->sprite)->image.priority = 0;
+            copy->scaleY                  = AFTERIMAGE_SCALE;
+            copy->scaleX                  = AFTERIMAGE_SCALE;
+            copy->motionFlags             = 0;
+            copy->priorityFlags           = ACTOR_PRIORITY_UNDERFOOT;
+            copy->steeringFlags          |= ACTOR_FACES_MOTION;
+            copy->update                  = fdActorMoveHalfwayTowardTarget;
+            copy->facing                  = djinni->facing;
+            copy->sprite->image.priority  = 0;
             fdActorSetSpriteColorModeStub(copy, tint);
             fdActorSelectAnimationStub(copy, ANIM_STILL);
             fdActorSetSpriteFlagsStub(copy, 0);
@@ -189,7 +189,7 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     djinni->targetZ     = ACTOR_NO_TARGET;
     djinni->targetY     = ACTOR_NO_TARGET;
     fdActorSelectAnimationStub(djinni, ANIM_STILL);
-    ((SPR *)djinni->sprite)->image.priority = 2;
+    djinni->sprite->image.priority = 2;
 #if DJINNI_HOP_RESTORES_GRAVITY
     djinni->gravity = toFIXED(1);
 #endif

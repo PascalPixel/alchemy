@@ -15,18 +15,6 @@
 
 #define FIELD_RUN_SPEED (toFIXED(3) / 2) // 1.5, with a dash key held
 
-// A sprite (SPR) whose image priority, its layer, is copied a byte at a time,
-// under SPR's names: a wading splash's.
-typedef struct SPR_LAYER_VIEW
-{
-    Uint8 unused[9];              // no code names it
-    Uint8 tileHigh : 2;           // tile number bits 9..8
-    Uint8 layer    : 2;
-    Uint8 palette  : 4;
-    Uint8 unusedAfterPalette[16]; // no code names it
-    Uint8 flags;
-} SPR_LAYER_VIEW;
-
 // What a shortcut key's assignment requests, bits 15..14 (fdRequestShortcut),
 // as The Broken Seal's.
 typedef enum FIELD_SHORTCUT_KIND
@@ -428,8 +416,8 @@ fdCheckSpheresOverlap(FIXED *posA, Sint32 radiusA, FIXED *posB, Sint32 radiusB)
 // Swamp's mud the splash is drawn in the mud's colour, at half speed.
 void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 wading)
 {
-    ACTOR          *created;
-    SPR_LAYER_VIEW *sprite;
+    ACTOR *created;
+    SPR   *sprite;
 
     created = fdActorCreate(SPRITE_WADING_SPLASH,
                             actor->x.fixed,
@@ -440,20 +428,20 @@ void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 wading)
         slSoundPlayStub(SE_WADE);
     if (created != NULL)
     {
-        SPR_LAYER_VIEW *child = created->sprite;
+        SPR *child            = created->sprite;
 
         created->groundHeight = actor->groundHeight;
         fdActorStartScript(created, ActorSplashScript);
         created->motionFlags = 0;
         if (child != NULL)
         {
-            fdSpriteStartAnimation((SPR *)child, WADING_SPLASH_ANIMATION);
-            child->flags = 0;
-            child->layer = sprite->layer;
+            fdSpriteStartAnimation(child, WADING_SPLASH_ANIMATION);
+            child->flags          = 0;
+            child->image.priority = sprite->image.priority;
             if (wading == MAP_WADING_MUD)
             {
-                fdSpriteSetAnimationColorModes((SPR *)child, SPRITE_COLOR_FILL);
-                fdSpriteSetAnimationSpeed((SPR *)child, ANIM_STEP_NORMAL / 2);
+                fdSpriteSetAnimationColorModes(child, SPRITE_COLOR_FILL);
+                fdSpriteSetAnimationSpeed(child, ANIM_STEP_NORMAL / 2);
             }
         }
     }
@@ -470,7 +458,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     Sint16       headingsToTry[22];
     Sint32       collision;
     Sint32       pushed;
-    PLAYER_SPR  *sprite;
+    SPR         *sprite;
     Sint16       heading;
     Sint32       angleIndex;
     Sint32       movementAnimation;
@@ -804,7 +792,7 @@ record_step:
             SPRITE_FOOTPRINTS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         if (effect != 0)
         {
-            PLAYER_SPR *effectSprite;
+            SPR *effectSprite;
 
             effect->groundHeight = actor->groundHeight;
             effectSprite         = effect->sprite;
@@ -814,9 +802,9 @@ record_step:
             if (effectSprite != NULL)
             {
                 fdSpriteStartAnimation(effectSprite, FOOTPRINT_ONE_FOOT);
-                effectSprite->flags    = collision;
-                effectSprite->rotation = footprintAngle + DEGtoANG(90);
-                effectSprite->priority = 3;
+                effectSprite->flags          = collision;
+                effectSprite->rotation       = footprintAngle + DEGtoANG(90);
+                effectSprite->image.priority = 3;
             }
             if (actor->footprintSide == FOOTPRINT_BOTH_FEET)
             {

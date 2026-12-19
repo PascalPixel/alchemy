@@ -3,12 +3,9 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/actor.h"
-
-// Ragnarok: the strikes' columns and the flash's pictures.
-extern const Uint8 RagnarokStrikeColumns[];
-extern const Uint8 RagnarokFlashPictures[];
 
 // A flash waits out its life, the ring's inner ones least, and in its last
 // FLASH_BURN_TICKS burns down from FlashBurstSheet's fireball to embers, a

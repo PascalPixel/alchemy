@@ -2,24 +2,17 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
 #include "sprite_ids.h"
 #include "window/window.h"
-
-// Judgment: the sprites its shield is copied into, and the shards' pictures.
-extern const Uint8  JudgmentShieldSprites[];
-extern const Uint16 JudgmentShardPictures[];
-extern const Uint8  JudgmentShardWidths[];
-extern const Uint8  JudgmentShardHeights[];
-
-// Judgment's sprite scale, one to one.
-extern const SCALE  JudgmentUnitScale;
 
 // The gathering's length and the sweep's, in ticks.
 #define JUDGMENT_GATHER_TICKS            160

@@ -195,7 +195,7 @@ void mnWindowSystemUploadTilemap(void)
 {
     WIN_STATE *state = WINDOW_STATE;
     Uint32     bands;
-    Uint8     *src;
+    Uint16    *src;
     Uint8     *dest;
     if (!state->holdTilemapUpload)
     {
@@ -203,7 +203,7 @@ void mnWindowSystemUploadTilemap(void)
         if (bands)
         {
             dest = WINDOW_TILEMAP_VRAM;
-            src  = (Uint8 *)state->tilemap;
+            src  = state->tilemap;
             // Bit 0 asks for all five bands; after the shift bit n is band n.
             if (bands & WINDOW_UPLOAD_ALL_BANDS)
                 bands = TILEMAP_DIRTY_ALL;
@@ -217,7 +217,7 @@ void mnWindowSystemUploadTilemap(void)
                                DMA_COPY_WORDS(TILEMAP_BAND_SIZE / 4),
                                REG_DMA3);
                 bands >>= 1;
-                src    += TILEMAP_BAND_SIZE;
+                src    += TILEMAP_BAND_SIZE / 2;
                 dest   += TILEMAP_BAND_SIZE;
             } while (bands);
             state->dirty = bands;
@@ -461,21 +461,22 @@ void mnWindowSpriteRedrawSavedRect(WINDOW *window)
     mnWindowDrawBorder(window->x, window->y, window->width, window->height);
 }
 
-// Releases every window sprite in a list and empties it. sprites is the list,
-// or a window (whose sprite list comes first); NULL is ignored.
-void mnWindowSpriteClearList(void *sprites)
+// Releases every window sprite attached to window and empties its list; NULL is
+// ignored.
+void mnWindowSpriteClearList(WINDOW *window)
 {
-    WINDOW_SPR_LIST *list = sprites;
-    WINDOW_SPR      *node;
-    WINDOW_SPR      *next;
+    WINDOW_SPR *node;
+    WINDOW_SPR *next;
 
     next = NULL;
-    if (list != NULL)
+    if (window != NULL)
     {
-        node           = list->head;
+        WINDOW_SPR_LIST *list = &window->sprites;
+
+        node                  = list->head;
         // Detach the chain before returning its nodes to the shared free pool.
-        list->tailLink = &list->head;
-        list->head     = next;
+        list->tailLink        = &list->head;
+        list->head            = next;
         while (node != NULL)
         {
             next = node->next;

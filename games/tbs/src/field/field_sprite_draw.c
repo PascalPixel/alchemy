@@ -694,9 +694,8 @@ void fdRenderPlaceProjectedSprite(
 // Sets the colour mode (SPR_COL_MODE) of each of a sprite's animations to
 // colorMode, except sprite animations drawn hidden (SPRITE_COLOR_HIDDEN), and
 // marks the sprite for redrawing.
-void fdSpriteSetAnimationColorModes(void *rawSprite, Uint32 colorMode)
+void fdSpriteSetAnimationColorModes(SPR *sprite, Uint32 colorMode)
 {
-    SPR *sprite = rawSprite;
     if (sprite != 0)
     {
         Uint32 count = sprite->count;

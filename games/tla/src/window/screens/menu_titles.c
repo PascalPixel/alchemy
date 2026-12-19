@@ -7,12 +7,6 @@
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
-// The heading pair's bob (mnTitleBob), in pixels, a step every four frames.
-extern const Uint8           MenuTitleBobOffsets[];
-
-// The rows the range icons are marked with (mnRangeIconBuildTiles).
-extern const BAR_PATTERN_ROW MenuBarPatternRows[];
-
 // A row of a command icon's 8x8 tiles, four across, as a sprite holds them.
 #define COMMAND_ICON_TILE_ROW_BYTES (4 * TILE_SIZE_8BPP)
 // A menu heading: 64 by 16 pixels of 4bpp tiles, two 32x16 sprites of 8 tiles.
@@ -60,23 +54,19 @@ WINDOW_SPR *mnTitleCreate(Sint32 picture, WINDOW *window, Sint32 x, Sint32 y)
     return first;
 }
 
-#ifndef MODERN
-// A current GCC refuses the volatile redeclaration and reads the one
-// system/globals.h declares. Counted up by every VBlank. The ROM's callers here
-// are compiled against this form, volatile where system/globals.h's is not.
-extern volatile Uint32 FrameCount;
-#endif
-
 // Bobs the two sprites of a pair (see mnTitleCreate) up and down by
 // MenuTitleBobOffsets, one step every four frames.
 void mnTitleBob(WINDOW_SPR *object)
 {
     Sint32 value;
 
-    value = (Uint8)object->y + MenuTitleBobOffsets[(FrameCount >> 2) & 7];
+    // The VBlank interrupt counts FrameCount, so each sprite reads it afresh.
+    value = (Uint8)object->y
+          + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
     object->sprite.oam.y = value;
     object               = object->next;
-    value = (Uint8)object->y + MenuTitleBobOffsets[(FrameCount >> 2) & 7];
+    value                = (Uint8)object->y
+          + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
     object->sprite.oam.y = value;
 }
 
@@ -91,8 +81,7 @@ void mnCommandIconLoad(Sint32 icon, Sint32 slot, Sint32 remap)
 
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
-        slDecompressByteLZ((void *)((Uint32)offsetTable + offsetTable[icon]),
-                           buf);
+        slDecompressByteLZ((Uint8 *)offsetTable + offsetTable[icon], buf);
         if (remap != 0)
             fdSpriteColorRemapPixelsStub(buf, 3 * COMMAND_ICON_TILE_ROW_BYTES);
         slVRAMCacheLoad(slot, size, buf);
@@ -465,13 +454,8 @@ Sint32 mnPortraitLoad(Uint32 member, Sint32 cacheSlot)
     return tile;
 }
 
-// The 4bpp decoder mnIconDecompress copies into RAM.
-extern Uint8 mnTileDecompress4bppCode[];
-// The decoder's byte count, as this symbol's address (ld_script.ld).
-extern Uint8 TileDecompress4bppCodeSize[];
-
 // Returns WindowFixedTileBlocks[0], whatever no is.
-Sint32       mnWindowSpriteGetPointerTiles(Sint32 no)
+Sint32 mnWindowSpriteGetPointerTiles(Sint32 no)
 {
     if (no != 0)
         no = 0;
@@ -515,7 +499,7 @@ Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon)
         slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     Uint16 *offsetTable = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
     Uint8 **encoded     = &buf->encoded;
-    void   *target      = (void *)((Uint32)offsetTable + offsetTable[icon]);
+    void   *target      = (Uint8 *)offsetTable + offsetTable[icon];
     Sint32  tile;
 
     *encoded = target;

@@ -1,4 +1,4 @@
-# Battle Effects (`games/tla/src/battle_effect/`)
+#Battle Effects(`games / tla / src / battle_effect /`)
 
 This page is a guide to the `games/tla/src/battle_effect/` folder of the Alchemy
 project. Its code draws the spells, weapon unleashes, and summon animations seen
@@ -86,8 +86,8 @@ whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
 | File(s)                                                          | Role                                                                             |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `battle_effect_internal.h`                                         | Shared drawing and timing helpers for effect handlers                              |
-| `effect_canvas.h`, `effect_modes.h`                                | Canvas operations and effect variants                                              |
-| `effect_pictures.h`                                                | Pictures used by several effects                                                   |
+| `effect_blitter.h`, `effect_canvas.h`, `effect_modes.h`            | Blitter fragments, canvas operations and effect variants                           |
+| `effect_constants.h`, `effect_pictures.h`, `effect_tables.h`       | Shared constants, pictures and per-effect table declarations                       |
 | `effect_models.h`, `effect_sprites.h`, `effect_summons.h`          | Model, sprite and summon declarations for handlers that need them                  |
 | `effects/*.c`                                                    | Per-ability and 25 dedicated summon handlers (`btEffectRunBolt`, etc.)            |
 | [`battle_effect_table.c`](battle_effect_table.c)                 | Effect asset and handler dispatch tables                                         |

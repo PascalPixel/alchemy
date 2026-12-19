@@ -156,7 +156,7 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
     // Queued for Regen Dance: the name letter is the first digit of the name.
     slot = spoils->queueHead    = (spoils->queueHead + 1) % 2;
     spoils->queuedSummons[slot] = unit->enemyId;
-    spoils->queuedLetters[slot] = btStringFindFirstDigit((Uint8 *)unit);
+    spoils->queuedLetters[slot] = btStringFindFirstDigit(unit->name);
     if (spoils->queueCount <= 1)
         spoils->queueCount++;
     classSlot  = 0;

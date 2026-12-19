@@ -116,7 +116,7 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     void               **slots;
     void               **cursor;
     BATTLE_EFFECT_STATE *state;
-    void                *canvas;
+    Uint8               *canvas;
     DRAW_RECTANGLE       additive;
     DRAW_RECTANGLE       lighten;
     Uint8               *sheet;
@@ -375,7 +375,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     volatile Uint32      fill;
     Uint8                offsets[128];
-    void                *canvas;
+    Uint8               *canvas;
     DRAW_RECTANGLE       draw;
     Sint32               direction;
     BATTLE_EFFECT_STATE *state;
@@ -508,11 +508,11 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     DMA_FILL32_CELL(fill, 0, canvas, CANVAS_BYTES);
     for (i = 0; i != STARFIELD_FALL_STARS; i++)
     {
-        Sint32 x     = slRandom() & (CANVAS_SIZE - 1);
-        Sint32 y     = slRandom() & (CANVAS_SIZE - 1);
-        Sint32 shade = (slRandom() & 63) + 64;
+        Sint32 x                          = slRandom() & (CANVAS_SIZE - 1);
+        Sint32 y                          = slRandom() & (CANVAS_SIZE - 1);
+        Sint32 shade                      = (slRandom() & 63) + 64;
 
-        ((Uint8 *)canvas)[CANVAS_PIXEL_OFFSET(x, y)] = shade;
+        canvas[CANVAS_PIXEL_OFFSET(x, y)] = shade;
     }
     slWordsCopy(BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
     // The dissolve: the battle background is erased from the top in ragged

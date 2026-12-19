@@ -52,7 +52,7 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry,
     WIN_STATE *state = WINDOW_STATE;
     Uint8      pixels[128];
     Uint8     *sheet = slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
-    Uint32     tile  = *(Uint8 *)entry;
+    Uint32     tile  = (Uint8)*entry;
     Uint8     *src;
     Uint8     *dest;
     Uint32     n;
@@ -309,7 +309,7 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
             dest            += 4;
         }
         dest = dest - tileCount * 4 + TILE_TEXT_CANVAS_WIDTH;
-        src = (Uint32 *)((Uint8 *)src - tileCount * 8 + TILE_TEXT_CANVAS_WIDTH);
+        src  = src - tileCount * 2 + TILE_TEXT_CANVAS_WIDTH / 4;
     }
 
     // Reuse private text tiles, allocate any new ones, then upload each tile.
@@ -686,10 +686,7 @@ void mnTextDrawMessageAsTiles(Sint32        msg,
         vramAddr   = byteOffset + (Sint32)WINDOW_TILEMAP_VRAM;
         text       = state->textBuf;
         mnTextDrawStringAsTiles(
-            text,
-            (Uint16 *)((Uint8 *)state->tilemap + byteOffset),
-            (Uint16 *)vramAddr,
-            7 & offsetX);
+            text, &state->tilemap[cell], (Uint16 *)vramAddr, 7 & offsetX);
     }
 }
 
@@ -710,11 +707,11 @@ static __inline__ void mnTextWidenByteString(const Uint8 *input, Uint16 *output)
 // 256-halfword scratch requires at most 255 input bytes before the terminator.
 void mnTextDrawString(const Uint8 *text, WINDOW *window, Sint32 x, Sint32 y)
 {
-    Sint16 *buf;
+    Uint16 *buf;
 
     buf = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
-    mnTextWidenByteString(text, (Uint16 *)buf);
-    mnTextDrawWideStringAtOffset((Uint16 *)buf, window, x, y);
+    mnTextWidenByteString(text, buf);
+    mnTextDrawWideStringAtOffset(buf, window, x, y);
     slHeapRelease(buf);
 }
 
@@ -725,7 +722,7 @@ void mnTextDrawStringAtOffset(const Uint8  *text,
                               Sint32        offsetX,
                               Sint32        offsetY)
 {
-    Sint16    *buf;
+    Uint16    *buf;
     WIN_STATE *state;
     Uint32     cell;
     Sint32     vram;
@@ -735,7 +732,7 @@ void mnTextDrawStringAtOffset(const Uint8  *text,
 
     buf   = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
     state = WINDOW_STATE;
-    mnTextWidenByteString(text, (Uint16 *)buf);
+    mnTextWidenByteString(text, buf);
 
     cell = ((window->y + ((Uint32)offsetY >> 3) + 1) << 5)
          + (window->x + ((Uint32)offsetX >> 3)) + 1;
@@ -747,8 +744,7 @@ void mnTextDrawStringAtOffset(const Uint8  *text,
         dest   = vram + cell;
         src    = (Sint32)state->tilemap + cell;
         phase  = offsetX & 7;
-        mnTextDrawStringAsTiles(
-            (Uint16 *)buf, (Uint16 *)src, (Uint16 *)dest, phase);
+        mnTextDrawStringAsTiles(buf, (Uint16 *)src, (Uint16 *)dest, phase);
         // The scratch is freed only here: a place outside the tilemap leaves it
         // allocated.
         slHeapRelease(buf);

@@ -4,10 +4,10 @@
 // DustBurstScript releases it, 44 ticks on.
 void scActorStartScripted(ACTOR *actor, Sint32 priority)
 {
-    actor->motionFlags                     = 0;
-    actor->collisionFlags                  = 0;
-    actor->priorityFlags                   = ACTOR_PRIORITY_UNDERFOOT;
-    ((FIELD_SPR *)actor->sprite)->priority = priority;
+    actor->motionFlags            = 0;
+    actor->collisionFlags         = 0;
+    actor->priorityFlags          = ACTOR_PRIORITY_UNDERFOOT;
+    actor->sprite->image.priority = priority;
     fdActorSetSpriteFlags(actor, 0);
     fdActorSelectAnimation(actor, 2);
     fdActorStartScript(actor, DustBurstScript);

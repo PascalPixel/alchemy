@@ -7,7 +7,7 @@
 #include "types.h"
 
 struct ANIMATION_METADATA;
-struct RESOURCE_OBJECT;
+struct SPR;
 struct SPR;
 
 // Looks up animation metadata using the descriptor ID in the low twelve bits.
@@ -65,20 +65,20 @@ void   fdWorldMapLoadAreaGraphicsStub(void);
 
 // Creates a sprite for animation `resource`, taking one of the 64 free sprites
 // and a VRAM cache entry for its tiles.
-struct RESOURCE_OBJECT *fdSpriteCreateStub(Sint32 resource);
+struct SPR *fdSpriteCreateStub(Sint32 resource);
 
 // Releases a sprite and, unless it keeps it, its VRAM cache entry.
-void                    fdSpriteDestroyStub(struct SPR *sprite);
+void        fdSpriteDestroyStub(struct SPR *sprite);
 
 // Gives an actor a script and starts it from the top.
-void   fdActorStartScriptStub(struct ACTOR *actor, const Sint32 *script);
+void        fdActorStartScriptStub(struct ACTOR *actor, const Sint32 *script);
 
 // Sets the colour mode of every sprite animation of the sprite that is not
 // hidden.
-void   fdSpriteSetAnimationColorModesStub(void *sprite, Uint32 colorMode);
+void        fdSpriteSetAnimationColorModesStub(void *sprite, Uint32 colorMode);
 
 // Sets a one-sprite actor's sprite flags.
-void   fdActorSetSpriteFlagsStub(struct ACTOR *actor, Uint32 flags);
+void        fdActorSetSpriteFlagsStub(struct ACTOR *actor, Uint32 flags);
 
 // Sets the colour mode of a one-sprite actor's sprite.
 void   fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);

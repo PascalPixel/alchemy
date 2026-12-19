@@ -16,10 +16,6 @@
     (WORLD_MAP_VIEW_METATILES * WORLD_MAP_VIEW_METATILES                       \
      * sizeof(WORLD_MAP_METATILE))
 
-// The size of fdWorldMapUpdateAffineLinesCode, an address equal to the size
-// (ld_script.ld).
-extern Uint8 fdWorldMapUpdateAffineLinesCodeSize[];
-
 #define WORLD_MAP_BG_PALETTE ((Sint16 *)BG_PLTT)
 
 // A world map tile is 512 pixels square: WORLD_MAP_TILE gives the tile a 16.16
@@ -299,10 +295,8 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     slDecompressByteLZ(
         slResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
     *(Sint16 *)buf = backdropColor;
-    slDMAXCopy(buf,
-               (void *)BG_PLTT,
-               DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
-               REG_DMA3);
+    slDMAXCopy(
+        buf, BG_PLTT, DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2), REG_DMA3);
     fdPaletteFadeLoadPaletteStub(buf);
     slDecompressTaggedLZ(
         slResourceGetTableEntry(resources[WORLD_MAP_SET_ANIMATION]),

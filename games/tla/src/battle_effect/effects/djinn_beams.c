@@ -3,14 +3,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// The Djinn beams: the motes' pictures as they sway, and the beam head's three
-// pictures.
-extern const Uint8      DjinnBeamsMotePictures[];
-extern ROM_TABLE Uint16 DjinnBeamsHeadPictures[];
-extern const Uint8      DjinnBeamsHeadWidths[];
-extern const Uint8      DjinnBeamsHeadHeights[];
 
 // Builds the two usual canvas blitters, clipped and mirrored when flip is
 // nonzero: out[0] keeps the brighter level, out[1] adds the levels.

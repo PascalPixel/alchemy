@@ -474,11 +474,11 @@ void fdPaletteFadeInit(void)
 
     state = slHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
-    slDMAXCopy((void *)BG_PLTT,
+    slDMAXCopy(BG_PLTT,
                &state->palette[0],
                DMA_COPY_WORDS(FADE_HALF_COLORS / 2),
                REG_DMA3);
-    slDMAXCopy((void *)OBJ_PLTT,
+    slDMAXCopy(OBJ_PLTT,
                &state->palette[FADE_HALF_COLORS],
                DMA_COPY_WORDS(FADE_HALF_COLORS / 2),
                REG_DMA3);

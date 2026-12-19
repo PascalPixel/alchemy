@@ -3,10 +3,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "field/actor.h"
-
-// How many of Dragon Cloud's embers are sparks, by variant.
-extern const Uint8 DragonCloudSparkCounts[];
 
 #define DRAGON_CLOUD_TICKS               150
 // The flame leaves the user at DRAGON_CLOUD_LAUNCH_TICK; at

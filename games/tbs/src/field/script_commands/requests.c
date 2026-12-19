@@ -7,6 +7,15 @@
 #include "game/main_routine_state.h"
 #include "resource_ids.h"
 
+// UB: this file calls fdEncounterSelectBattleMusic through an Sint32 function
+// type, as a call with no prototype does; UBFIX calls it as declared.
+#if FIX_FUNCTION_SIGNATURES
+#    define SELECT_BATTLE_MUSIC fdEncounterSelectBattleMusic
+#else
+#    define SELECT_BATTLE_MUSIC                                                \
+        ((Sint32 (*)(Sint32, Sint32))fdEncounterSelectBattleMusic)
+#endif
+
 // Sets up a battle with the formation in slot of encounter table zone.
 void fdRequestBattleFromEncounterTable(Sint32 zone, Sint32 slot)
 {
@@ -22,7 +31,7 @@ void fdRequestBattleFromEncounterTable(Sint32 zone, Sint32 slot)
 
         fdEncounterResolveWorldMapZoneAndBackdrop(&leader->x.fixed);
     }
-    fdEncounterSelectBattleMusic(zone, slot);
+    SELECT_BATTLE_MUSIC(zone, slot);
 }
 
 // The low bits of fdRequestDjinnBattle's actorAndHop: the Djinni's actor.
@@ -57,7 +66,7 @@ void fdRequestDjinnBattle(Sint32 actorAndHop, Sint32 djinni)
     }
     // Key 0 is no listed encounter, so every Djinni battle takes MUS_BATTLE,
     // the last of EncounterBattleMusic.
-    fdEncounterSelectBattleMusic(0, 0);
+    SELECT_BATTLE_MUSIC(0, 0);
 }
 
 #undef DJINN_ACTOR_MASK

@@ -3,12 +3,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
-
-// Where Condemn draws its seven pictures of the reaper and his crescent, by
-// side.
-extern const Uint8     CondemnPictureX[];
-extern ROM_TABLE Uint8 CondemnPictureY[];
 
 #define CONDEMN_TICKS      104
 #define CONDEMN_SWING_TICK 72 // the reaper swings, in a white flash

@@ -6,11 +6,8 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// The Djinni charge: the Djinni's entrance by mode, and the debris's gravities.
-extern const Uint8  DjinniChargeEntranceFlags[];
-extern const Sint32 DjinniChargeDebrisGravity[4];
 
 // Core's ticks and Cannon's.
 #define DJINNI_CHARGE_CORE_TICKS             102

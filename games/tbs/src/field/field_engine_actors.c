@@ -262,8 +262,7 @@ void fdActorResetForLeader(ACTOR_PLACE *table)
     leader   = MainRoutineStateWork.leaderActorId;
     // Build the leader's temporary actor placement before the scene's placed
     // actors.
-    entry    = (ACTOR_PLACE *)((Uint8 *)state
-                            + offsetof(FIELD_STATE, leaderPlacements));
+    entry    = (ACTOR_PLACE *)state->leaderPlacements;
     entry[0] = FieldDefaultActorPlacements[0];
     entry[1] = FieldDefaultActorPlacements[1];
     for (pos = 0; pos < (Sint32)ARRAY_COUNT(state->tables); pos++)
@@ -349,10 +348,9 @@ Sint32 fdActorFindLastActiveId(void)
 }
 
 // Unused: returns the address of actor slot index in the field state.
-UNUSED void *fdActorGetSlotAddress(Uint32 actorIndex)
+UNUSED ACTOR **fdActorGetSlotAddress(Uint32 actorIndex)
 {
-    return (Uint8 *)FieldStateWork + offsetof(FIELD_STATE, actors)
-         + actorIndex * sizeof(void *);
+    return &FieldStateWork->actors[actorIndex];
 }
 
 // Actors and the view: actor placement conditions from the map's view bounds,
@@ -507,12 +505,12 @@ void fdActorClearAll(void)
 }
 
 // Returns the actor in slot actorIndex (below LOOKUP_ID_COUNT), or NULL.
-void *fdActorLookup(Uint32 actorIndex)
+ACTOR *fdActorLookup(Uint32 actorIndex)
 {
     Uint8 *stateBytes = (Uint8 *)FieldStateWork;
     Uint32 slotOffset;
 #if FIX_POINTER_OUTSIDE_OBJECT
-    void *object;
+    ACTOR *object;
 #endif
     if (actorIndex > LOOKUP_ID_COUNT - 1)
         return 0;
@@ -523,7 +521,7 @@ void *fdActorLookup(Uint32 actorIndex)
     memcpy(&object, stateBytes + slotOffset, sizeof(object));
     return object;
 #else
-    return *(void **)(stateBytes + slotOffset);
+    return *(ACTOR **)(stateBytes + slotOffset);
 #endif
 }
 

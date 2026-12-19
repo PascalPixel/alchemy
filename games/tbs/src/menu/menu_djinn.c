@@ -421,7 +421,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                 gmUnitCalculateStub(menu->shownMember[1]);
                 menu->cursor->motion = ICON_HIDDEN;
                 mnWindowSpriteClearListStub(menu->listWindow);
-                mnDjinnMenuBuildLists(menu->backdrop);
+                mnDjinnMenuBuildLists(&menu->backdrop->list);
                 DJINN_RESELECT_PAIR_ENTRY(menu, listIndex);
                 menu->cursor->motion = ICON_SHOWN;
                 step                 = DJINN_STEP_HANDLE_RESULT;
@@ -471,7 +471,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                                              menu->shownMember[0]);
                 gmUnitCalculateStub(menu->shownMember[0]);
                 gmUnitCalculateStub(menu->shownMember[1]);
-                mnDjinnMenuBuildLists(menu->backdrop);
+                mnDjinnMenuBuildLists(&menu->backdrop->list);
                 DJINN_RESELECT_PAIR_ENTRY(menu, listIndex);
                 menu->cursor->motion = ICON_SHOWN;
                 step                 = DJINN_STEP_SELECT_DJINN;
@@ -619,7 +619,14 @@ MENU_BACKDROP_RESULT mnOpenBackdropScreen(void)
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     BG_PLTT_COLOR(DJINN_DIM_PALETTE, WINDOW_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
+    // UB: called as a function returning int, as a call with no prototype is,
+    // though it is defined void.
+#if FIX_FUNCTION_SIGNATURES
     mnDjinnMenuDrawElementList(&backdrop->list);
+#else
+    return ((Sint32 (*)(DJINN_LIST_TABLE *))mnDjinnMenuDrawElementList)(
+        &backdrop->list);
+#endif
 }
 
 // Lists into actionsOut the Psynergy a change leaves (after), those it gives
@@ -690,7 +697,7 @@ Sint32 mnPsynergyListDifference(PSYNERGY_ENTRY *before,
 
 // Rebuilds the Djinn lists in table: each party member's packed Djinn entries
 // and their count.
-Sint32 mnDjinnMenuBuildLists(void *table)
+Sint32 mnDjinnMenuBuildLists(DJINN_LIST_TABLE *table)
 {
     DJINN_MENU_STATE *menu;
     Sint32            memberIndex;
@@ -704,9 +711,9 @@ Sint32 mnDjinnMenuBuildLists(void *table)
     memberIndex = 0;
     if (memberIndex < menu->memberCount)
     {
-        counts  = ((DJINN_LIST_TABLE *)table)->counts;
+        counts  = table->counts;
         members = menu->members;
-        entries = ((DJINN_LIST_TABLE *)table)->ids;
+        entries = table->ids;
         do
         {
             entryCount = mnDjinnListUnitEntries(
@@ -882,18 +889,15 @@ void mnWindowSetRectPalette(
 
 // mnWindowSetRectPalette on a rectangle of window's interior, (x, y) and its
 // size in tiles from the interior's corner.
-void mnWindowSetInteriorRectPalette(void  *window,
-                                    Sint32 x,
-                                    Sint32 y,
-                                    Sint32 width,
-                                    Sint32 height,
-                                    Sint32 palette)
+void mnWindowSetInteriorRectPalette(WINDOW *window,
+                                    Sint32  x,
+                                    Sint32  y,
+                                    Sint32  width,
+                                    Sint32  height,
+                                    Sint32  palette)
 {
-    mnWindowSetRectPalette(((WINDOW *)window)->x + x + 1,
-                           ((WINDOW *)window)->y + y + 1,
-                           width,
-                           height,
-                           palette);
+    mnWindowSetRectPalette(
+        window->x + x + 1, window->y + y + 1, width, height, palette);
 }
 
 // The help's topics: Djinn, Set, Standby, Summon, Recovery, Class and Psynergy.
@@ -1188,8 +1192,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
     }
     else
     {
-        mnDjinnMarkTradeOnlyRecipients((Sint8 *)requiresTrade,
-                                       menu->selectedColumn[0]);
+        mnDjinnMarkTradeOnlyRecipients(requiresTrade, menu->selectedColumn[0]);
         for (i = 0; i < menu->memberCount; i++)
         {
             if (i == menu->selectedColumn[0])

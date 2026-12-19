@@ -17,4 +17,10 @@
 // cleared (its sendFlag set by saving at the game's end).
 #define SAVE_SCAN_ALL_CLEARED 100
 
+// The Djinn menu's blinking arrow (djinn_blink.list.tsv), and where each
+// element's standby count sits in the party status window (icon_menu_tables.c).
+extern const Uint8 DjinnMenuBlinkTile[32];
+extern Uint8       DjinnMenuElementXOffsets[4];
+extern Uint8       DjinnMenuElementYOffsets[4];
+
 #endif

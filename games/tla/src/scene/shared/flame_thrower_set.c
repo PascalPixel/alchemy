@@ -1,5 +1,5 @@
 // Sets flame thrower `index`'s flame (FLAME_THROWER_FLAGS) and reach.
-void scFlameThrowerSet(Sint32 index, Sint32 value)
+UNREAD_RESULT scFlameThrowerSet(Sint32 index, Sint32 value)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     FLAME_THROWER   *entry = &state->entries[index];

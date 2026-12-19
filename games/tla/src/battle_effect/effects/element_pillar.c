@@ -4,6 +4,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 
 // A point of a streak: x, y and z.
@@ -38,22 +39,10 @@ typedef struct ELEMENT_STREAKS_STATE
 } ELEMENT_STREAKS_STATE;
 
 // The element pillar's and element burst's canvas weight over the battle.
-#define ELEMENT_BLEND_LEVEL  12
+#define ELEMENT_BLEND_LEVEL        12
 // The motes the element pillar and element burst set up in PARTICLES; the burst
 // leaves them undrawn.
-#define ELEMENT_SPIRAL_MOTES 128
-
-// The 33 pieces the screen shatters into as Death Plunge opens: their pictures
-// and where they start.
-extern const Uint8  ShatteringOpeningPieceWidths[];
-extern const Uint8  ShatteringOpeningPieceHeights[];
-extern const Uint16 ShatteringOpeningPiecePictures[];
-extern const Uint8  ShatteringOpeningPieceStartX[];
-extern const Uint8  ShatteringOpeningPieceStartY[];
-// The element burst's four corner sparks: their places and flips.
-extern const Sint8  ElementBurstSparkX[];
-extern const Sint8  ElementBurstSparkY[];
-extern const Uint8  ElementBurstGlintFlips[];
+#define ELEMENT_SPIRAL_MOTES       128
 
 #define ELEMENT_PILLAR_TICKS       56
 

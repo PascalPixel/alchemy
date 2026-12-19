@@ -120,17 +120,17 @@ void mnShopSaveAndTintFieldPalette(Sint32 tint)
     // UB: slot 32 lies past scalar FieldStateWork.
 #if FIX_POINTER_OUTSIDE_OBJECT
     PALETTE_FADE *paletteBuffers = PaletteFadeState;
-    Uint8        *fieldBytes     = (Uint8 *)FieldStateWork;
+    FIELD_STATE  *fieldState     = FieldStateWork;
 #else
     Uint32       *stateCells = (Uint32 *)&FieldStateWork;
     PALETTE_FADE *paletteBuffers =
         (PALETTE_FADE *)stateCells[HEAP_SLOT_PALETTE_FADE - HEAP_SLOT_FIELD];
-    Uint8 *fieldBytes = (Uint8 *)stateCells[0];
+    FIELD_STATE *fieldState = (FIELD_STATE *)stateCells[0];
 #endif
     Uint16 *savedPalette = paletteBuffers->target;
 
     slDMAXCopy(savedPalette,
-               fieldBytes + offsetof(FIELD_STATE, savedFadeTarget),
+               fieldState->savedFadeTarget,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS * 3 * sizeof(Uint16) / 4),
                REG_DMA3);
     slDMAXCopy(savedPalette,

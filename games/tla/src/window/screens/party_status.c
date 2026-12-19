@@ -7,11 +7,6 @@
 #include "battle/stubs.h"
 #include "window/battle_status.h"
 
-// The standby Djinn counts 10 to 18, one tile each, from BG tile
-// DJINN_COUNT_TENS_TILE: the party status window loads them
-// (PartyStatusDigitTiles) when a count passes 9.
-extern const Uint8 PartyStatusDigitTiles[];
-
 // VRAM address of the standby Djinn tiles.
 #define DJINN_COUNT_TENS_VRAM                                                  \
     ((void *)(BG_CHAR_BLOCK(0) + DJINN_COUNT_TENS_TILE * TILE_SIZE_4BPP))
@@ -449,6 +444,6 @@ void mnPartyStatusDraw(Sint32 flags)
 // Closes the party status window and frees its heap block.
 void mnPartyStatusClose(void)
 {
-    mnWindowClose(*(void **)RamHeapSlots->partyStatus, 1);
+    mnWindowClose(((PARTY_STAT_WINDOW *)RamHeapSlots->partyStatus)->window, 1);
     slHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
 }

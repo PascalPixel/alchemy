@@ -13,15 +13,15 @@ void scFlameUpdateForward(ACTOR *flame)
     Sint32           i;
     Sint32           id;
 
-    flame->x.fixed                         += dx;
-    flame->y.fixed                         += flame->gravity;
-    dz                                      = flame->sceneWord;
-    flame->z.fixed                         += dz;
-    flame->bounce                           = dx - dx / 18;
-    flame->sceneWord                        = dz - dz / 16;
-    flame->scaleX                          += flame->speedLimit;
-    flame->scaleY                          += flame->acceleration;
-    ((FIELD_SPR *)flame->sprite)->rotation += flame->spin;
+    flame->x.fixed          += dx;
+    flame->y.fixed          += flame->gravity;
+    dz                       = flame->sceneWord;
+    flame->z.fixed          += dz;
+    flame->bounce            = dx - dx / 18;
+    flame->sceneWord         = dz - dz / 16;
+    flame->scaleX           += flame->speedLimit;
+    flame->scaleY           += flame->acceleration;
+    flame->sprite->rotation += flame->spin;
     if (actor->y.fixed == actor->groundHeight && fdActorIsTouching(flame, actor)
         && MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
     {

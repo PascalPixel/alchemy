@@ -88,7 +88,7 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
         kindCount                  = 0;
         selectionUi->commandKinds[kindCount++] = COMMAND_ICON_ATTACK;
         selectionUi->commandKinds[kindCount++] = COMMAND_ICON_PSYNERGY;
-        if (*((Sint32 *)gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)) != 0)
+        if (gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY)->summonMask != 0)
         {
             btDjinnCountStandbyStub(0, standbyDjinn);
             for (i = 0; i < ELEMENT_COUNT; i++)

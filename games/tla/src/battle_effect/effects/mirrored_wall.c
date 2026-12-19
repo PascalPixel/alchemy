@@ -3,6 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_models.h"
+#include "../effect_tables.h"
 
 // The mirrored wall's modes (btEffectRunMirroredWall), each named for the
 // effect that plays it.
@@ -18,12 +19,8 @@ typedef enum MIRRORED_WALL_MODE
 
 void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// The mirrored wall: its scale by mode and its bursts' shades.
-extern const Sint32 MirroredWallScales[];
-extern const Sint32 MirroredWallShades[];
-
 // Abilities: Spasm.
-void                btEffectRunSpasm(BATTLE_EFFECT_PARM *args)
+void btEffectRunSpasm(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunMirroredWall(args, MIRRORED_WALL_SPASM);
 }

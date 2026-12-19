@@ -12,10 +12,6 @@
 // Map terrain: the height function of each metatile kind, the world map's
 // battle environments, and the small tables after them.
 
-// Each height function reads only the arguments it needs, so the type leaves
-// them unspecified.
-typedef Sint32          (*TERRAIN_HEIGHT_FN)();
-
 // Ground height functions, by TERRAIN_KIND, called with (the remaining samples,
 // x within the metatile, y within the metatile). Each reads only the arguments
 // it needs.

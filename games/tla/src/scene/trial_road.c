@@ -3909,7 +3909,7 @@ void scTrialRoadDriftDust(FIELD_OBJECT *object)
     Sint32              velocityX = effect->velocity.x;
     Sint32              velocityZ;
     MAIN_ROUTINE_STATE *party;
-    FIELD_SPR          *sprite;
+    SPR                *sprite;
     FIELD_OBJECT       *leader;
     EFFECT_SPR_ATTR    *to;
     EFFECT_SPR_ATTR    *from;
@@ -3971,7 +3971,7 @@ void          scDustScatter(Sint32 spread)
             fdActorSelectAnimation(effect, 2);
             fdActorStartScript((ACTOR *)effect, DustScatterScript);
             effect->scaleY = effect->scaleX = toFIXED(7) / 10;
-            effect->sprite->priority        = 1;
+            effect->sprite->image.priority  = 1;
             if (spread != 0)
             {
                 effect->velocity.x =
@@ -4032,11 +4032,11 @@ void scMagmaRockInsideSpawnDustRing(void)
                 slRandomBelow(toFIXED(3) / 4) - (toFIXED(3) / 8);
             effect->velocity.z +=
                 slRandomBelow(toFIXED(3) / 8) - (toFIXED(3) / 16);
-            effect->spin             = slRandomBelow(4096) - (TRIG_TURN / 32);
-            effect->scaleRateX       = 0;
-            effect->scaleRateY       = 0;
-            effect->update           = scTrialRoadDriftDust;
-            effect->sprite->priority = ((FIELD_SPR *)leader->sprite)->priority;
+            effect->spin       = slRandomBelow(4096) - (TRIG_TURN / 32);
+            effect->scaleRateX = 0;
+            effect->scaleRateY = 0;
+            effect->update     = scTrialRoadDriftDust;
+            effect->sprite->image.priority = leader->sprite->image.priority;
         }
     }
 }

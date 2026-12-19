@@ -407,7 +407,7 @@ void fdLuckyWheelsStepSparkColors(Sint32 resource)
         dest[i] = RGB(r, g, b);
     }
     slDMAXCopy(dest + 1,
-               (void *)&BG_PLTT[1],
+               &BG_PLTT[1],
                DMA_COPY_HALFWORDS(LUCKY_WHEELS_SPARK_COLORS - 1),
                REG_DMA3);
 }
@@ -1605,7 +1605,7 @@ void fdLuckyWheelsRun(void)
                          sheet);
     entry = slResourceGetTableEntry(RESOURCE_SLOTS_MACHINE_PICTURE);
     slDMAXCopy(entry,
-               (void *)&BG_PLTT_COLOR(LUCKY_WHEELS_MACHINE_PALETTE, 0),
+               &BG_PLTT_COLOR(LUCKY_WHEELS_MACHINE_PALETTE, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
     entry += PALETTE_BYTES;
@@ -1688,14 +1688,14 @@ void fdLuckyWheelsRun(void)
         reelEffectState->frame = 0;
         state->timer           = 0;
         slDMAXCopy(slResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET),
-                   (void *)BG_PLTT,
+                   BG_PLTT,
                    DMA_COPY_WORDS(LUCKY_WHEELS_SPARK_COLORS / 2),
                    REG_DMA3);
-        *(Uint16 *)&BG_PLTT[LUCKY_WHEELS_LINE_COLOR] = RGB(11, 28, 11);
-        *(Uint16 *)&BG_PLTT[LUCKY_WHEELS_LINE_LIGHT] = RGB(22, 31, 22);
+        BG_PLTT[LUCKY_WHEELS_LINE_COLOR] = RGB(11, 28, 11);
+        BG_PLTT[LUCKY_WHEELS_LINE_LIGHT] = RGB(22, 31, 22);
         entry = slResourceGetTableEntry(RESOURCE_SLOTS_ICONS);
         slDMAXCopy(entry,
-                   (void *)OBJ_PLTT,
+                   OBJ_PLTT,
                    DMA_COPY_WORDS(LUCKY_WHEELS_ICON_COLORS / 2),
                    REG_DMA3);
         entry += LUCKY_WHEELS_ICON_COLORS * 2;
@@ -1703,7 +1703,7 @@ void fdLuckyWheelsRun(void)
         slDMAXCopy(tiles, (void *)OBJ_VRAM0, DMA_COPY_WORDS(6960), REG_DMA3);
         entry = slResourceGetTableEntry(RESOURCE_SLOTS_JACKPOT_BANNER);
         slDMAXCopy(entry,
-                   (void *)&OBJ_PLTT_COLOR(LUCKY_WHEELS_JACKPOT_PALETTE, 0),
+                   &OBJ_PLTT_COLOR(LUCKY_WHEELS_JACKPOT_PALETTE, 0),
                    DMA_COPY_WORDS(8),
                    REG_DMA3);
         entry += PALETTE_BYTES;
@@ -1774,14 +1774,9 @@ void fdLuckyWheelsRun(void)
                    (void *)LUCKY_WHEELS_CANVAS_TILES,
                    DMA_COPY_WORDS(LUCKY_WHEELS_CANVAS_SIZE / 4),
                    REG_DMA3);
-        slDMAXCopy((void *)BG_PLTT,
-                   bgShade,
-                   DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
-                   REG_DMA3);
-        slDMAXCopy((void *)OBJ_PLTT,
-                   shade,
-                   DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
-                   REG_DMA3);
+        slDMAXCopy(
+            BG_PLTT, bgShade, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
+        slDMAXCopy(OBJ_PLTT, shade, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
         fdLuckyWheelsScaleRGB555(shade, (Uint16 *)OBJ_PLTT, 0, BG_PLTT_COLORS);
         fdLuckyWheelsScaleRGB555(bgShade, (Uint16 *)BG_PLTT, 0, BG_PLTT_COLORS);
         REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON

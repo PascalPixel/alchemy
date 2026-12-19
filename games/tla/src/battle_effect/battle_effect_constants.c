@@ -7,6 +7,7 @@
 #include "battle_effect/render_model.h"
 #include "battle_effect/battle_effect.h"
 #include "graphics/render_placement.h"
+#include "effect_constants.h"
 
 // A sprite drawn at its own size, which most effects place theirs at.
 #define UNIT_SCALE {toFIXED(1), toFIXED(1)}

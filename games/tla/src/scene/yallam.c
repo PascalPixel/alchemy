@@ -15,7 +15,7 @@
 #include "field/actor_script.h"
 #include "field/script_inline.h"
 #include "field/field.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/field_engine_script.h"
 #include "flags.h"
 #include "scene/exits/osenia.h"
@@ -148,9 +148,9 @@ extern Uint16 YallamSanctumDoorOpening[];
 // Unused: turns an actor's sprite half a turn, as an actor script's call.
 UNUSED Sint32 scYallamTurnSpriteAround(ACTOR *actor)
 {
-    FIELD_SPR *sprite = actor->sprite;
+    SPR *sprite      = actor->sprite;
 
-    sprite->rotation  = DEGtoANG(180);
+    sprite->rotation = DEGtoANG(180);
     return 0;
 }
 
@@ -1417,10 +1417,10 @@ void scYallamNoOperation(void)
 // flags are copied onto the log's metatile.
 void scYallamForceLogDown(void)
 {
-    Sint32     step;
-    Sint32     i;
-    ACTOR     *actor  = fdActorGet(ACTOR_FALLING_LOG);
-    FIELD_SPR *sprite = actor->sprite;
+    Sint32 step;
+    Sint32 i;
+    ACTOR *actor  = fdActorGet(ACTOR_FALLING_LOG);
+    SPR   *sprite = actor->sprite;
 
     fdScriptSetFlag(FLAG_YALLAM_LOG_FALLEN);
     actor->acceleration = toFIXED(3) / 2;

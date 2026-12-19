@@ -97,7 +97,7 @@ void fdScoopUpdate(void)
         if (*phase == SCOOP_SETTLES)
         {
             picture = state->picture;
-            vram    = (Uint8 *)OBJ_VRAM0 + state->pictureTile * TILE_SIZE_4BPP;
+            vram    = OBJ_VRAM + state->pictureTile * TILE_SIZE_4BPP;
             fdPictureShiftColumnsByWave(
                 state->tiles, picture, state->timer + 14);
             ((const Uint8 *(*)(const Uint8 *, Sint32, Sint32, void *))
@@ -322,8 +322,7 @@ void fdPsynergyScoop(void)
                 if (target != NULL && target->script != NULL
                     && (fdActorGetSpriteIdStub(target) == SPRITE_STAKE
                         || (target->collisionFlags & ACTOR_SOLID))
-                    && target != scene->caster
-                    && ((SPR *)target->sprite)->count != 0
+                    && target != scene->caster && target->sprite->count != 0
                     && fdPsynergyCheckOverlap(
                            &scene->x, 4, &target->x.fixed, target->radius - 2)
                            >= 0)
@@ -581,13 +580,11 @@ void fdScoopDropFromHand(Sint32 id)
     state->talk = id | FIELD_TALK_SILENT;
 }
 
-extern const Uint16 ScoopDugItems[16];
-
 // SCOOPED_ITEM_ACTOR at the hand, fetched or spawned (SPRITE_UNSEEN_MARKER),
 // shows what Scoop dug up: three times in four one of ScoopDugItems's sixteen
 // items (a coin when there is no room for it), else coins up to twice the
 // leader's level; it then drops (fdScoopDropFromHand).
-void                fdScoopDigUpItem(void)
+void fdScoopDigUpItem(void)
 {
     SCOOP_STATE *state = RamHeapSlots->battleEffect;
     ACTOR       *hand;

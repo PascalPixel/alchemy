@@ -239,8 +239,6 @@ Sint32 mnTitleLoadFirstTile(Uint32 entry, Sint32 unused, Uint32 slot)
     // DEAD: a switch whose every case picks MenuTitlePictures, three through
     // other symbols for the same address; the ROM keeps the switch and all four
     // literal-pool entries.
-    extern const Uint8 *MenuTitlePicturesCaseA[], *MenuTitlePicturesCaseB[],
-        *MenuTitlePicturesCaseC[];
     void *src;
     switch (entry)
     {

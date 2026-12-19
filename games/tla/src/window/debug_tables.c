@@ -1,18 +1,9 @@
 // The debug menus' tables: the warp menu's presets and the abilities the
 // shortcut grid offers.
 
+#include "window_internal.h"
 #include "ability_ids.h"
 #include "debug/debug.h"
-
-extern const Uint8 DebugWarpJupiterName[];
-extern const Uint8 DebugWarpArafura2Name[];
-extern const Uint8 DebugWarpEnergySampleName[];
-extern const Uint8 DebugWarpArafura3Name[];
-extern const Uint8 DebugWarpChampa2Name[];
-extern const Uint8 DebugWarpKaoruSpecial4Name[];
-extern const Uint8 DebugWarpKaoruSpecial3Name[];
-extern const Uint8 DebugWarpKaoruSpecial2Name[];
-extern const Uint8 DebugWarpKaoruSpecial1Name[];
 
 // A row's handler, cast to the row's type unless UBFIX gives the row the
 // handler's own.

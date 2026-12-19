@@ -4,14 +4,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// The lobbed shells: each style's record (LOBBED_SHELLS_SHATTER and the rest),
-// and the shards' pictures.
-extern ROM_TABLE Sint8 LobbedShellsStyles[];
-extern const Uint8     LobbedShellsShardWidths[];
-extern const Uint8     LobbedShellsShardHeights[];
-extern const Uint16    LobbedShellsShardPictures[];
 
 // The lobbed shells' styles (btEffectRunLobbedShells), each named for the
 // effect that plays it, and its row of LobbedShellsStyles.

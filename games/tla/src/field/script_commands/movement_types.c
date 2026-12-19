@@ -7,13 +7,11 @@
 #include "field/scene_tables.h"
 #include "field/sprite.h"
 
-extern const Sint32 ActorWaitScript[];
-
 // The script command "actor set attached effect", by ATTACHED_EFFECT_FLAG:
 // removes the actor attached to an actor, attaches one (SPRITE_RAY_ARC,
 // animation 1) unless one already is, or shows a one-off one (animation 2) that
 // ends by itself (ActorWaitScript).
-void                fdEffectSetAttached(Sint32 actorId, Sint32 flags)
+void fdEffectSetAttached(Sint32 actorId, Sint32 flags)
 {
     ACTOR *actor = fdActorLookup(actorId);
     ACTOR *effect;
@@ -72,10 +70,9 @@ void                fdEffectSetAttached(Sint32 actorId, Sint32 flags)
 
     // The effect takes sprite priority 1, or the actor's.
     if (flags & ATTACHED_EFFECT_IN_FRONT)
-        ((PLACED_SPR *)visual)->priority = 1;
+        visual->image.priority = 1;
     else
-        ((PLACED_SPR *)visual)->priority =
-            ((PLACED_SPR *)actor->sprite)->priority;
+        visual->image.priority = actor->sprite->image.priority;
 }
 
 // The SC_CALL function of MOVEMENT_TYPE_CLEAR_COLLISION: clears an actor's
@@ -187,34 +184,22 @@ void fdActorWatchActor(ACTOR *actor, ACTOR *target)
 Sint32 fdActorTakeLeaderLayer(ACTOR *actor)
 {
     ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    Sint32 layer  = ((PLACED_SPR *)leader->sprite)->priority;
+    Sint32 layer  = leader->sprite->image.priority;
 
     if ((actor->spriteStorageKind & 0xf) == ACTOR_SPRITE_ONE)
     {
-        PLACED_SPR *sprite      = actor->sprite;
+        SPR *sprite              = actor->sprite;
 
-        sprite->priority        = layer;
-        sprite->shadowPriority  = layer;
-        actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite->image.priority   = layer;
+        sprite->shadow.priority  = layer;
+        actor->priorityFlags    &= ~ACTOR_PRIORITY_AUTOMATIC;
     }
     return 0;
 }
 
-extern const Sint32 MovementTypeStandScript[];
-extern const Sint32 MovementTypeWanderScript[];
-extern const Sint32 MovementTypeWanderNearScript[];
-extern const Sint32 MovementTypeWanderCloseScript[];
-extern const Sint32 MovementTypeFollowWatchedScript[];
-extern const Sint32 MovementTypeFaceLeaderScript[];
-extern const Sint32 MovementTypeClearCollisionScript[];
-extern const Sint32 MovementTypeSquashScript[];
-extern const Sint32 MovementTypeTakeLeaderLayerScript[];
-extern const Sint32 MovementTypeIgnoreRisesScript[];
-extern const Sint32 MovementTypeClearSpriteFlagsScript[];
-
 // Starts an actor's movement type: an MOVEMENT_TYPE, or any other value as the
 // actor script to run itself.
-void                fdActorSetMovementType(ACTOR *actor, Sint32 kind)
+void fdActorSetMovementType(ACTOR *actor, Sint32 kind)
 {
     switch (kind)
     {
@@ -319,7 +304,7 @@ ACTOR *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 id)
     }
     if (found == NULL)
         return NULL;
-    if (((SPR *)found->sprite)->entries[0]->animationId != id)
+    if (found->sprite->entries[0]->animationId != id)
         return NULL;
     return found;
 }

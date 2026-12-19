@@ -18,7 +18,7 @@
 // Puts up the top row, the Status screen's: one walking Djinni figure of each
 // element (DjinnFiguresSpriteIds), in place of any figures there, placed each
 // tick by mnDjinnFiguresUpdateAllPositions.
-void mnDjinnFiguresInitTopRow(void *window, Sint32 unused)
+void mnDjinnFiguresInitTopRow(WINDOW *window, Sint32 unused)
 {
     ITEM_MENU_STATE *state = MenuState;
     Sint32           index;

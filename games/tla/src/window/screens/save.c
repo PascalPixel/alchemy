@@ -5,7 +5,7 @@
 #include "sounds.h"
 #include "battle/battle.h"
 #include "battle/battle_side.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/scene_tables.h"
 #include "field/stubs.h"
 #include "game/stubs.h"
@@ -984,13 +984,13 @@ void mnFileListShowPartySprites(WINDOW      *window,
 
     for (i = 0; i < 4 && summary->party[i] != -1; i++)
     {
-        FIELD_SPR *sprite = (FIELD_SPR *)fdSpriteCreateStub(summary->party[i]);
+        SPR *sprite = (SPR *)fdSpriteCreateStub(summary->party[i]);
 
         if (sprite != 0)
         {
             fdSpriteStartAnimationStub(sprite, ANIM_STAND);
-            sprite->flags    = 0;
-            sprite->priority = 0;
+            sprite->flags          = 0;
+            sprite->image.priority = 0;
         }
 
         state->partyMemberIcons[i] = sprite;
@@ -1028,7 +1028,7 @@ void mnFileListPlacePartySprites(void)
     Sint32           scale[2];
     FIXED            pos[4];
     Sint32           index = 0;
-    FIELD_SPR       *sprite;
+    SPR             *sprite;
 
     while (1)
     {
@@ -1043,7 +1043,7 @@ void mnFileListPlacePartySprites(void)
                    + toFIXED(FILE_LIST_SPRITE_LIFT);
             pos[3] = 0;
             fdRenderApplyProjectedPlacementStub(
-                (SPR *)sprite, pos, scale, FACING_SOUTH);
+                sprite, pos, scale, FACING_SOUTH);
         }
         index += 1;
         if (index > 3)

@@ -10,16 +10,6 @@ enum
     ANIM_OBJECT_COUNT   = 64, // sprites and sprite animations
 };
 
-// A row of SpritePictureCacheSources: the packed resource that holds an
-// animation number's pictures, ending at number 0.
-typedef struct SPR_PICTURE_CACHE_SOURCE
-{
-    Uint16 resource;
-    Sint16 number;
-} SPR_PICTURE_CACHE_SOURCE;
-
-extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
-
 // A sprite size as one number, width in the high byte and height in the low, to
 // pick its OAM shape and size with one switch.
 #define SPRITE_SIZE_KEY(width, height) (((width) << 8) + (height))
@@ -697,7 +687,7 @@ Sint32 fdSpriteAnimationSumCommandLengths(Sint32 id,
     {
         return 0;
     }
-    script = ((Uint8 **)metadata->animation)[animation];
+    script = metadata->animation[animation];
     // Only timed commands count; control-flow commands terminate this scan.
     for (;;)
     {

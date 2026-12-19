@@ -588,6 +588,7 @@ static void scSuhallaGateSoldierVanishes(void)
 // In the Spanish, French and Italian editions each script first turns collision
 // off and runs on into the one after it.
 #if SUHALLA_GATE_WOUNDED_SOLDIERS_BLOCK_BY_WALL_CELLS
+// FALLTHROUGH: runs on into SuhallaGateWounded.
 Sint32 SuhallaGateWoundedNoCollision[] = {
     SC_SET(SW_COLLISION, 0),
 };
@@ -599,6 +600,7 @@ Sint32 SuhallaGateWounded[] = {
 };
 
 #if SUHALLA_GATE_WOUNDED_SOLDIERS_BLOCK_BY_WALL_CELLS
+// FALLTHROUGH: runs on into SuhallaGateWoundedFlipped.
 Sint32 SuhallaGateWoundedFlippedNoCollision[] = {
     SC_SET(SW_COLLISION, 0),
 };

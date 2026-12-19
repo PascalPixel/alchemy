@@ -3,9 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// Ocean Fist's early drops: their gravities.
-extern const Sint32 OceanFistDropGravity[4];
+#include "../effect_tables.h"
 
 #define OCEAN_FIST_TICKS           92
 // The drops stop rising and the target is struck; the column fades from here

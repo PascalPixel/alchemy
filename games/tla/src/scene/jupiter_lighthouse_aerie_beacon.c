@@ -259,12 +259,12 @@ Sint32 fdMapGridGetMetatileBehavior();
 // is done. No script here starts it.
 UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
 {
-    ACTOR     *center;
-    ACTOR     *effect;
-    FIELD_SPR *sprite;
-    Sint32     spawnParticles;
-    Uint32     randomHeight;
-    Sint32     angle;
+    ACTOR *center;
+    ACTOR *effect;
+    SPR   *sprite;
+    Sint32 spawnParticles;
+    Uint32 randomHeight;
+    Sint32 angle;
 
     center         = fdActorGetById(ACTOR_BEACON_ORB);
     spawnParticles = 0;
@@ -371,7 +371,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             effect->speedLimit = slSin((Uint32)(slRandom() * 65535) >> 20) * 24;
             effect->speedLimit = FIXEDtoINT(center->speedLimit);
             sprite->flags      = 0;
-            sprite->priority   = 1;
+            sprite->image.priority = 1;
         }
     }
     JupiterLighthouseBeaconRiseTick++;
@@ -409,10 +409,10 @@ extern Sint32 JupiterLighthouseBeaconParticleScript[];
 // (scJupiterLighthouseCircleBeacon).
 void          scJupiterLighthouseSpawnBeaconParticle(void)
 {
-    ACTOR     *center;
-    ACTOR     *effect;
-    FIELD_SPR *sprite;
-    Sint32     angle;
+    ACTOR *center;
+    ACTOR *effect;
+    SPR   *sprite;
+    Sint32 angle;
 
     if (fdScriptGetFlag(FLAG_BEACON_PARTICLES_EVERY_TICK) == 0
         && TickCount % 3 != 0)
@@ -452,8 +452,8 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         effect->update      = scJupiterLighthouseCircleBeacon;
         effect->speedLimit =
             slSin((Uint32)(slRandom() * 65535) >> 20) * 24 >> 16;
-        sprite->flags    = 0;
-        sprite->priority = 1;
+        sprite->flags          = 0;
+        sprite->image.priority = 1;
     }
 }
 
@@ -479,9 +479,8 @@ void scJupiterLighthousePulseBeacon(void)
 #endif
     if (FIXEDtoINT(map->view[1]) <= BEACON_ORB_VIEW_Z_MAX)
     {
-        ((SPR_ANIMATION *)((FIELD_SPR *)fdActorGet(ACTOR_BEACON_ORB)->sprite)
-             ->record)
-            ->colorMode = SPRITE_COLOR_GRB;
+        fdActorGet(ACTOR_BEACON_ORB)->sprite->entries[0]->colorMode =
+            SPRITE_COLOR_GRB;
         if (TickCount & 1)
         {
             fdActorSetPos(ACTOR_BEACON_ORB, 512, 264);
@@ -518,7 +517,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
 {
     Sint32         answer, floats;
     ACTOR         *felix, *star, *shadow, *bottom, *top;
-    FIELD_SPR     *sprite;
+    SPR           *sprite;
     ICON_TRANSFER *glyph;
     Uint8         *flags;
 
@@ -562,9 +561,9 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             {
                 sprite                   = star->sprite;
                 sprite->count            = 0;
-                sprite->fullColor        = 0;
-                sprite->palette          = 0;
-                sprite->priority         = 0;
+                sprite->image.fullColor  = 0;
+                sprite->image.palette    = 0;
+                sprite->image.priority   = 0;
                 star->priorityFlags     &= ~ACTOR_PRIORITY_AUTOMATIC;
                 star->motionFlags        = 0;
                 star->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;

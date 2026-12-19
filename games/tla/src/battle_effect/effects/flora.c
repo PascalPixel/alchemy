@@ -3,10 +3,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_state.h"
 #include "enemy_ids.h"
@@ -16,23 +18,7 @@
 #include "window/window.h"
 
 // The bytes of a 16x16 sprite's tiles in 16 colours.
-#define OBJ_16X16_4BPP_BYTES (16 * 16 / 2)
-
-// Flora's scale, one to one.
-extern const SCALE        FloraUnitScale;
-
-// Flora: the glows' sizes and pictures, and when and where each ring of light
-// opens and how it is turned.
-extern const Uint8        FloraPetalSizes[];
-extern const Uint16       FloraPetalPictures[];
-extern const Uint16       FloraBloomTicks[];
-extern const Sint16       FloraBloomRolls[];
-extern const Sint16       FloraBloomPitches[];
-extern const Sint8        FloraBloomX[];
-extern const Sint8        FloraBloomY[];
-// Sabre Dance's dagger: its mesh and corners.
-extern const Uint16       SabreDanceDaggerMesh[];
-extern const MODEL_VERTEX SabreDanceDaggerCorners[];
+#define OBJ_16X16_4BPP_BYTES      (16 * 16 / 2)
 
 // Flora's summon.
 
@@ -1390,13 +1376,13 @@ void btEffectRunSabreDance(BATTLE_EFFECT_PARM *args)
 void btObjectSetSpritePriority(Sint32 objectId, Sint32 priority)
 {
     BATTLE_OBJECT *slot = btObjectGetStub(objectId);
-    PLACED_SPR    *record;
+    SPR           *record;
     Sint32         i;
 
     for (i = 0; (record = btActorGetSpriteStub(slot->object, i)) != NULL; i++)
     {
         if (slot->fading == 0)
-            record->priority = priority;
+            record->image.priority = priority;
     }
 }
 

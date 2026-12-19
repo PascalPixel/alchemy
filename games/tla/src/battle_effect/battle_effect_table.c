@@ -10,6 +10,9 @@
 #include "battle_effect/render_model.h"
 #include "battle_effect/battle_effect.h"
 #include "battle_effect/battle_effect_table.h"
+#include "effect_models.h"
+#include "effect_pictures.h"
+#include "effect_tables.h"
 
 // One triangle of a textured mesh, as the textured renderers read it: its three
 // corners, by number in the model's corner list, and the texture point (u

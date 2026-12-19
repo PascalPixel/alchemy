@@ -84,7 +84,7 @@ Bool slBupInitState(void)
 
         // Not a save sector, or one for no part, or a damaged one: it stays
         // free.
-        if (slBupCompareBytes(slot->signature, (Uint8 *)"CAMELOT", 7) != 0)
+        if (slBupCompareBytes(slot->signature, "CAMELOT", 7) != 0)
             continue;
         state->count[index] = slot->count;
         part                = slot->partId;
@@ -368,7 +368,7 @@ Bool slBupInvalidateSector(Sint32 index)
 }
 
 // Compares `count` bytes, as memcmp does.
-Sint32 slBupCompareBytes(Uint8 *left, Uint8 *right, Sint32 count)
+Sint32 slBupCompareBytes(const Uint8 *left, const Uint8 *right, Sint32 count)
 {
     Sint32 difference = 0;
 

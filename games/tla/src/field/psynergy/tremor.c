@@ -184,7 +184,7 @@ void fdPsynergyTremorOnTarget(Sint32 unused)
         if (target != NULL && targetSprite != NULL)
         {
             fdSpriteSetAnimationSpeedStub(targetSprite, ANIM_STEP_NORMAL);
-            ((SPR *)target->sprite)->dirty = 1;
+            target->sprite->dirty = 1;
         }
         fdViewMoveEnd();
         fdViewMoveRestoreNearbySprites();

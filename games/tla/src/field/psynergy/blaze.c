@@ -9,10 +9,8 @@
 #include "field/script.h"
 #include "field/stubs.h"
 
-extern const Sint32 BlazeTintColors[];
-
 // The first layer of an actor's sprite.
-#define ACTOR_FIRST_LAYER(actor) (((SPR *)(actor)->sprite)->entries[0])
+#define ACTOR_FIRST_LAYER(actor) ((actor)->sprite->entries[0])
 
 // The jet's longest spray, in ticks; B ends it sooner.
 #define BLAZE_SPRAY_TICKS        80

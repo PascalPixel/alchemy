@@ -28,7 +28,7 @@
 #include "field/call.h"
 #include "edition.h"
 #include "scene/script_check_spheres_overlap.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "macros.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
@@ -1036,14 +1036,14 @@ void scMarsLighthouseHallSpawnFlamePuff(Sint32 x, Sint32 z, Sint32 kind)
         fdActorSelectAnimation(actor, 3);
         if (kind != 0)
         {
-            ((PLACED_SPR *)actor->sprite)->priority = 2;
+            actor->sprite->image.priority = 2;
             fdActorStartScript(actor, MarsLighthouseHallFlamePuffSwellScript);
         }
         else
         {
-            ((PLACED_SPR *)actor->sprite)->priority = 1;
-            actor->velocityX = toFIXED(slRandomBelow(8) - 4);
-            actor->velocityY = toFIXED(4);
+            actor->sprite->image.priority = 1;
+            actor->velocityX              = toFIXED(slRandomBelow(8) - 4);
+            actor->velocityY              = toFIXED(4);
             fdActorStartScript(actor, MarsLighthouseHallFlamePuffThrownScript);
         }
     }

@@ -315,9 +315,9 @@ void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
     if (actor->y.fixed > 0)
         actor->beamClimb = -1;
     if (slSin(angle) < 0)
-        ((FIELD_SPR *)actor->sprite)->priority = 1;
+        actor->sprite->image.priority = 1;
     else
-        ((FIELD_SPR *)actor->sprite)->priority = 3;
+        actor->sprite->image.priority = 3;
     actor->timer += actor->acceleration;
     actor->beamClimb++;
 }
@@ -343,8 +343,8 @@ void scJupiterLighthouseSendUpBeamLights(void)
         actor->beamClimb = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
-        ((FIELD_SPR *)actor->sprite)->priority  = 1;
-        phase                                  += 5;
+        actor->sprite->image.priority  = 1;
+        phase                         += 5;
     }
 }
 

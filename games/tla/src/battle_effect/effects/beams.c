@@ -5,6 +5,7 @@
 #include "../effect_canvas.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_sprites.h"
 #include "battle/battle_state.h"
@@ -13,18 +14,12 @@
 
 // Turns the battle camera, over `ticks` ticks, to look at the point between two
 // units.
-void                   btCameraSetViewAtPairMidpointStub(Sint32 actor,
-                                                         Sint32 target,
-                                                         Sint32 ticks);
+void   btCameraSetViewAtPairMidpointStub(Sint32 actor,
+                                         Sint32 target,
+                                         Sint32 ticks);
 
 // Whether an enemy's sprite takes the heavy impact.
-Sint32                 btSpriteHasHeavyImpactStub(Sint32 enemyId);
-
-// The plain attacks' beam: its six pictures and how far each reaches.
-extern ROM_TABLE Uint8 BeamPictureWidths[];
-extern const Uint8     BeamPictureHeights[];
-extern const Uint16    BeamPictures[];
-extern const Uint8     BeamPictureReaches[];
+Sint32 btSpriteHasHeavyImpactStub(Sint32 enemyId);
 
 // The slash's and the critical hit's length.
 #define BEAM_TICKS              32

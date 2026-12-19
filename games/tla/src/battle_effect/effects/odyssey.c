@@ -6,14 +6,11 @@
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/actor.h"
-
-// Odyssey's flashes: their pitch and yaw.
-extern const Sint16 OdysseyFlashPitches[];
-extern const Sint16 OdysseyFlashYaws[];
 
 #define ODYSSEY_TICKS                 114
 

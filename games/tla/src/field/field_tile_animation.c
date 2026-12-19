@@ -130,7 +130,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
                 slResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
             *(Sint16 *)buf = backdropColor;
             slDMAXCopy(buf,
-                       (void *)BG_PLTT,
+                       BG_PLTT,
                        DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
                        REG_DMA3);
             {
@@ -154,7 +154,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
             break;
         case 10:
             slDMAXCopy(BgTileBuffer,
-                       (void *)BG_CHAR_BLOCK(2),
+                       BG_CHAR_BLOCK(2),
                        DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                        REG_DMA3);
             break;
@@ -176,7 +176,7 @@ void fdWorldMapPreloadCurrentTileBlock(void)
             break;
         case 6:
             slDMAXCopy(WORLD_MAP_TILE_SET(2),
-                       (void *)BG_CHAR_BLOCK(3),
+                       BG_CHAR_BLOCK(3),
                        DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                        REG_DMA3);
             break;
@@ -246,7 +246,7 @@ void fdWorldMapStartStillImage(void)
             slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
             WORLD_MAP_TILE_SET(1));
     perspective->tileBufUsed = 0;
-    slDMAXCopy((void *)BG_CHAR_BLOCK(1),
+    slDMAXCopy(BG_CHAR_BLOCK(1),
                DecodeBuffer,
                DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
@@ -270,7 +270,7 @@ void fdWorldMapEndStillImage(void)
                &REG_BG2CNT);
     IO_WRITE16(BGCNT_PRIORITY(1) | BGCNT_SCREEN_BASE(5), &REG_BG1CNT);
     slDMAXCopy(BgTileBuffer,
-               (void *)BG_CHAR_BLOCK(2),
+               BG_CHAR_BLOCK(2),
                DMA_COPY_WORDS(4 * WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
 }
@@ -291,10 +291,8 @@ void fdWorldMapLoadAreaGraphics(void)
     slDecompressByteLZ(
         slResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
     *(Sint16 *)buf = backdropColor;
-    slDMAXCopy(buf,
-               (void *)BG_PLTT,
-               DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
-               REG_DMA3);
+    slDMAXCopy(
+        buf, BG_PLTT, DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2), REG_DMA3);
     slDecompressTaggedLZ(
         slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
         BgTileBuffer);

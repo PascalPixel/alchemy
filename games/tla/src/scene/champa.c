@@ -774,9 +774,9 @@ Sint32 scPrepareMap(void)
 void scChampaSpawnQuestionMark(
     Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint32 ticks)
 {
-    Sint16     rotation = angle;
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
+    Sint16 rotation = angle;
+    ACTOR *actor;
+    SPR   *sprite;
 
     actor = scFieldActorCreate(SPRITE_EMOTE, x, y, z);
     if (actor != 0)

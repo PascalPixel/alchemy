@@ -11,7 +11,7 @@
 enum
 {
     BATTLE_TARGET_CAPACITY = 14,
-    BATTLE_PLAN_SIZE       = 100
+    BATTLE_PLAN_SIZE       = 104
 };
 
 // BATTLE_PLAN.targetCritical: the critical hit rolled for each target.
@@ -71,6 +71,9 @@ typedef struct BATTLE_PLAN
 
     Sint32 failure;                                  // BATTLE_ACTION_FAILURE.
     Uint32 hauntDamage;
+    Sint32 skipPlayback;                             // Nonzero leaves the
+                                                     // action's events
+                                                     // unplayed.
 } BATTLE_PLAN;
 
 STATIC_ASSERT(sizeof(BATTLE_PLAN) == BATTLE_PLAN_SIZE);
@@ -80,5 +83,6 @@ STATIC_ASSERT(offsetof(BATTLE_PLAN, targetMultiplier) == 31);
 STATIC_ASSERT(offsetof(BATTLE_PLAN, command) == 74);
 STATIC_ASSERT(offsetof(BATTLE_PLAN, abilityId) == 76);
 STATIC_ASSERT(offsetof(BATTLE_PLAN, hauntDamage) == 96);
+STATIC_ASSERT(offsetof(BATTLE_PLAN, skipPlayback) == 100);
 
 #endif

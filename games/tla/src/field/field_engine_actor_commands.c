@@ -558,7 +558,7 @@ void fdEffectSpawnDustPuff(ACTOR *src, Sint32 colorMode)
         actor->frozen           = 1;
         actor->update           = (OBJECT_UPDATE)fdEffectUpdateDustPuff;
         child->flags            = 0;
-        child->image.priority   = ((SPR *)src->sprite)->image.priority;
+        child->image.priority   = src->sprite->image.priority;
     }
 }
 
@@ -578,7 +578,7 @@ void fdActorJumpDownLedge(Sint32 actorId, Sint32 pose, Sint32 dust)
 
     if (actor == NULL)
         return;
-    spriteFlags = ((SPR *)actor->sprite)->flags;
+    spriteFlags = actor->sprite->flags;
     fdActorSelectAnimationStub(actor, pose);
     slSynch(10);
 

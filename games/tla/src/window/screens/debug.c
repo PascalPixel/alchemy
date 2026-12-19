@@ -12,17 +12,10 @@
 #include "window/menu_list.h"
 #include "window/scales.h"
 
-// The debug icon browser's headings and page label.
-extern const Uint8 IconBrowserItemTitle[];
-extern const Uint8 IconBrowserEnergyTitle[];
-extern const Uint8 IconBrowserStatusTitle[];
-extern const Uint8 IconBrowserPageLabel[];
-extern const Uint8 IconBrowserRangeDash[];
-
-Sint32             mnDebugSceneSelectHandleRowInput(WINDOW *arg,
-                                                    Sint16  value,
-                                                    Sint16 *sub,
-                                                    Sint16 *mode);
+Sint32 mnDebugSceneSelectHandleRowInput(WINDOW *arg,
+                                        Sint16  value,
+                                        Sint16 *sub,
+                                        Sint16 *mode);
 
 // Where the debug destination row's colons and its second column (the entrance
 // number and the area name) start, in pixels; further right in Japanese.

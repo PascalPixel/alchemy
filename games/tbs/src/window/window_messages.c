@@ -11,11 +11,7 @@
 #include "window/scales.h"
 
 // The message argument table's places.
-#define MESSAGE_ARGUMENT_COUNT 8
-
-// Each message context bank's Huffman models and their offsets, which the
-// message catalog built from games/tbs/text defines.
-extern const void *const TextMessageContexts[][2];
+#define MESSAGE_ARGUMENT_COUNT     8
 
 // A capacity no message reaches: the largest Sint32.
 #define MESSAGE_CAPACITY_UNLIMITED 0x7fffffff

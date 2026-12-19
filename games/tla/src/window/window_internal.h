@@ -9,6 +9,7 @@
 #    define OWN_slOAMAddSpriteAtDepth
 #endif
 
+#include "rom_table.h"
 #include "window/window.h"
 
 #if !FIX_FUNCTION_SIGNATURES
@@ -55,8 +56,10 @@ typedef enum WINDOW_FIT_FLAG
 #define PORTRAIT_FIRST_SPRITE_PORTRAIT 128
 
 void mnTextResetStyle(void);
-#ifndef ALCHEMY_SCREENS_INTERNAL_H
-// Screen code calls these without prototypes in the original build.
+#if !defined(ALCHEMY_SCREENS_INTERNAL_H) || FIX_FUNCTION_SIGNATURES
+// Screen code calls these without prototypes in the original build so GCC 2.96
+// preserves retail argument order (and joined.c's five-argument mnMessageStart
+// call).
 void mnWindowMapTextCanvasTiles(
     Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 whole);
 MESSAGE *mnMessageStart(WINDOW *window,
@@ -65,6 +68,11 @@ MESSAGE *mnMessageStart(WINDOW *window,
                         Sint32  y,
                         Uint16 *spacing,
                         Sint32  flags);
+void     mnTextDrawWideStringInWindow(Sint16 *text,
+                                      WINDOW *window,
+                                      Sint32  x,
+                                      Sint32  y);
+void     mnWindowSpriteAppendToList(WINDOW_SPR_LIST *list, WINDOW_SPR *node);
 #endif
 void mnWindowFitOnScreen(Sint32  msg,
                          Sint32 *windowX,
@@ -86,17 +94,10 @@ void   mnTextMeasureDecoded(Sint32  entryIndex,
                             Uint32 *outHeight,
                             Uint16 *spacing);
 void   mnWindowDrawFlashBorder(Sint32 x, Sint32 y, Uint32 width, Uint32 height);
-#if !defined(ALCHEMY_SCREENS_INTERNAL_H) || defined(MODERN)
-void        mnTextDrawWideStringInWindow(Sint16 *text,
-                                         WINDOW *window,
-                                         Sint32  x,
-                                         Sint32  y);
-WINDOW_SPR *mnWindowSpriteAcquireFree(void);
-void        mnWindowSpriteAppendToList(WINDOW_SPR_LIST *list, WINDOW_SPR *node);
-void        mnWindowSpriteReleaseFree(WINDOW_SPR *sprite);
-#endif
+WINDOW_SPR   *mnWindowSpriteAcquireFree(void);
+void          mnWindowSpriteReleaseFree(WINDOW_SPR *sprite);
+UNREAD_RESULT mnPartyStatusCloseWithMenu(void);
 #if FIX_FUNCTION_SIGNATURES
-void mnPartyStatusCloseWithMenu(void);
 void mnTextDrawPrefixedNumberAtOffset(
     Sint32 value, WINDOW *window, Sint32 offsetX, Sint32 offsetY, Sint32 label);
 void mnWindowPutGlyph(
@@ -104,6 +105,7 @@ void mnWindowPutGlyph(
 #endif
 
 struct SELECTION_MENU_STATE;
+struct SOUND_TEST_VALUES;
 struct TEXT_READER;
 
 // Internal window helpers across window_*.c and screens/*.c.
@@ -192,5 +194,48 @@ void    mnCommandIconLoad(Sint32 icon, Sint32 slot, Sint32 remap);
 WINDOW_SPR *mnCommandIconCreate(
     Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
 Sint32 mnFieldMenuSelectCommand(Sint32 selection);
+
+// Internal window tables and RAM-copied code shared across window/*.c.
+extern const struct SOUND_TEST_VALUES DebugSoundTestStartValues;
+extern const Uint8                    SoundTestMusicString[];
+extern const Uint8                    SoundTestJingleString[];
+extern const Uint8                    SoundTestSeString[];
+extern const Uint8                    SoundTestPresetString[];
+extern const Uint8                    DebugShortcutNoAbilityName[];
+extern const Uint8                    DebugWarpJupiterName[];
+extern const Uint8                    DebugWarpArafura2Name[];
+extern const Uint8                    DebugWarpEnergySampleName[];
+extern const Uint8                    DebugWarpArafura3Name[];
+extern const Uint8                    DebugWarpChampa2Name[];
+extern const Uint8                    DebugWarpKaoruSpecial4Name[];
+extern const Uint8                    DebugWarpKaoruSpecial3Name[];
+extern const Uint8                    DebugWarpKaoruSpecial2Name[];
+extern const Uint8                    DebugWarpKaoruSpecial1Name[];
+extern const Uint8                    SettingsMenuSliderTiles[];
+extern const Uint16                   SettingsMenuSliderPalette[];
+extern ROM_TABLE Sint8                SettingsMenuSpeedIcons[];
+extern ROM_TABLE Sint8                SettingsMenuSpeechIcons[];
+extern ROM_TABLE Sint8                SettingsMenuSleepIcons[];
+extern const Uint8                    mnGlyphDrawCode[];
+extern Uint8                          mnGlyphDrawCodeSize[];
+extern const Uint8                    WindowSpritePageArrowTiles[];
+extern const Sint8                    WindowSpriteWobbleOffsets[][2];
+extern const Sint8                    WindowSpriteBounceOffsets[];
+extern Uint8                         *IconBasePointerTable[];
+extern Uint8                         *IconOverlayPointerTable[];
+extern Uint8                         *IconMarkPointers[];
+extern Uint8                         *IconDigitPointers[];
+extern Uint8                          mnTileDecompress4bppCode[];
+extern Uint8                          mnTileExpandMaskedCode[];
+extern Uint8                          mnTileExpandOpaqueCode[];
+extern Uint8                          TileDecompress4bppCodeSize[];
+extern Uint8                          TileExpandMaskedCodeSize[];
+extern Uint8                          TileExpandOpaqueCodeSize[];
+extern const Uint8                    TextDecodeSymbolCode[];
+extern Uint8                          TextDecodeSymbolCodeSize[];
+extern const void *const              TextMessageContexts[][2];
+extern const Uint8                    FontColorPens[16];
+extern Uint8                          MenuCursorActorTiles[];
+extern Uint8                          MenuCursorLeftActorTiles[];
 
 #endif

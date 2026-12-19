@@ -10,10 +10,6 @@
 #include "field/stubs.h"
 #include "game/game.h"
 
-// The tilt the battle camera adds while commands are chosen
-// (btCameraApplyTransform).
-extern const FIXED BattleCameraCommandMatrix[];
-
 // The drawing order of a unit's sprite layers (SPR_ANIMATION.priority): its
 // shadow, its body and the overlay drawn with it, and its status icon. A shadow
 // takes SPRITE_LAYER_NOT_DRAWN while its unit is in the air.

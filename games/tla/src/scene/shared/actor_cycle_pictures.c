@@ -2,8 +2,8 @@
 // colours on the fourth, redrawn each tick.
 void scActorCyclePictures(ACTOR *actor)
 {
-    ANIMATED_SPR  *sprite          = (ANIMATED_SPR *)actor->sprite;
-    SPR_ANIMATION *spriteAnimation = sprite->animation;
+    SPR           *sprite          = actor->sprite;
+    SPR_ANIMATION *spriteAnimation = sprite->entries[0];
 
     switch (actor->timer & 3)
     {

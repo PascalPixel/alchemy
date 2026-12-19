@@ -128,26 +128,28 @@ STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, count) == 24);
 STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, pictureCaches) == 28);
 STATIC_ASSERT(sizeof(ACTOR_SYSTEM_STATE) == 92);
 
+struct SPR;
+
 // The hardware sprite attributes one part of an animated sprite (its image or
 // its shadow) is drawn with: the link to the next part queued at its depth,
 // then the OAM entry's attributes 0 to 3.
 typedef struct ANIMATION_SPR_PART
 {
-    // No code names it.
-    Uint8  unused[4];
-    Uint16 y           : 8;
-    Uint16 affine      : 2;
-    Uint16 objectMode  : 2;
-    Uint16 mosaic      : 1;
-    Uint16 fullColor   : 1;
-    Uint16 shape       : 2;
-    Uint16 x           : 9;
-    Uint16 affineIndex : 5;
-    Uint16 size        : 2;
-    Uint16 tile        : 10;
-    Uint16 priority    : 2;
-    Uint16 palette     : 4;
-    Uint8  unusedAfterPalette[2]; // No code names it.
+    struct SPR *link; // next part in same depth slot this tick
+                      // (slOAMAddSpriteAtDepth)
+    Uint16      y           : 8;
+    Uint16      affine      : 2;
+    Uint16      objectMode  : 2;
+    Uint16      mosaic      : 1;
+    Uint16      fullColor   : 1;
+    Uint16      shape       : 2;
+    Uint16      x           : 9;
+    Uint16      affineIndex : 5;
+    Uint16      size        : 2;
+    Uint16      tile        : 10;
+    Uint16      priority    : 2;
+    Uint16      palette     : 4;
+    Uint8       unusedAfterPalette[2]; // No code names it.
 } ANIMATION_SPR_PART;
 
 // SPR.flags.
@@ -226,32 +228,15 @@ STATIC_ASSERT(offsetof(SPR, entries) == 40);
 #define SHADOW_HALF_WIDTH  8
 #define SHADOW_HALF_HEIGHT 4
 
-// An actor's sprite (SPR) as the code that sets its image and shadow priorities
-// reads it (the actors' freeze and placement, an actor taking the leader's
-// layer): a byte at a time, under SPR's names.
-typedef struct PLACED_SPR
-{
-    Uint8  unused[9];              // no code names it
-    Uint8  tileHigh : 2;           // tile number bits 9..8
-    Uint8  priority : 2;
-    Uint8  palette  : 4;
-    Uint8  unusedAfterPalette[2];  // no code names it
-    FIXED  scale;                  // 16.16 fixed point
-    Uint8  slot;
-    Uint8  retainCacheEntry;       // bit 0
-    Uint16 rotation;
-    Uint8  unusedAfterRotation[5]; // no code names it
-    Uint8  dirty;
-    Uint8  flags;
-    Uint8  unusedAfterFlags[10];   // no code names it
-    Uint8  shadowTileHigh : 2;
-    Uint8  shadowPriority : 2;
-    Uint8  shadowPalette  : 4;
-} PLACED_SPR;
+// The depth a sprite the scene draws itself takes past its screen row, just
+// behind an actor's image (+ PLACEMENT_IMAGE_DEPTH, field/field.h) and shadow
+// (two slots less) at the same spot: light sprites, a hole's mask, map metatile
+// sprites, fountains and ropes.
+#define SCENE_SPRITE_DEPTH 58
 
 // SPR_ANIMATION.step at normal speed, as fdActorSetAnimationSpeed sets it: a
 // timed command's ticks run as written.
-#define ANIM_STEP_NORMAL 16
+#define ANIM_STEP_NORMAL   16
 
 // Animation script commands. Commands ANIMCMD_UNUSED_FIRST to
 // ANIMCMD_UNUSED_LAST are not used by any script and are skipped (ANIMCMD_WAIT

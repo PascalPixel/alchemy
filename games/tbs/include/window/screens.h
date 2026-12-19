@@ -30,7 +30,7 @@ void mnWindowSetInteriorPaletteBit(const struct WINDOW *window,
 
 struct BUP_FILE_SUMMARY;
 
-void  *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out);
+Uint8 *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out);
 Uint32 mnSaveFindFreeFile(void);
 Uint32 mnSaveBuildFileSummary(void);
 Sint32 mnSaveConfirmAndWriteLinkTallies(void);

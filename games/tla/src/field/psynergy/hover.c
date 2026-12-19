@@ -13,15 +13,11 @@
 // The brightness level at which fdHoverGlowGetColor leaves the wave as it is.
 #define HOVER_GLOW_NEUTRAL_LEVEL 7
 
-// A cycle of 96 colour levels (31 down to 0, 32 at 0, then 0 up to 31), read a
-// third of a turn apart for red, green and blue.
-extern const Uint8 HoverGlowLevels[];
-
 // The colour of Hover's glow (fdHoverGlowUpdate) for a step of its 24-step
 // cycle and a brightness level (HOVER_GLOW_NEUTRAL_LEVEL leaves it as it is):
 // three channels of the wave, each raised or lowered by the level and held to
 // 0..31, packed as RGB555.
-Sint32             fdHoverGlowGetColor(Sint32 counter, Sint32 level)
+Sint32 fdHoverGlowGetColor(Sint32 counter, Sint32 level)
 {
     Sint16       phase;
     Sint16       bias;

@@ -275,7 +275,7 @@ void scJupiterLighthouseSpawnSparks(void)
         actor->sceneByte     = i << 3;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
-        ((FIELD_SPR *)actor->sprite)->priority = 1;
+        actor->sprite->image.priority = 1;
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
         if (i & 1)
         {

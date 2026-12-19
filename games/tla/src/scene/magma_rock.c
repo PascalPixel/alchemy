@@ -2697,10 +2697,10 @@ void scMagmaRockSpawnDustRing(void)
             effect->velocity.z +=
                 (slRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
             effect->spin = (slRandomBelow(TRIG_TURN / 16)) - TRIG_TURN / 32;
-            effect->scaleRateX       = 0;
-            effect->scaleRateY       = 0;
-            effect->update           = scEffectAdvanceMotionAtLeaderPriority;
-            effect->sprite->priority = ((FIELD_SPR *)leader->sprite)->priority;
+            effect->scaleRateX = 0;
+            effect->scaleRateY = 0;
+            effect->update     = scEffectAdvanceMotionAtLeaderPriority;
+            effect->sprite->image.priority = leader->sprite->image.priority;
         }
     }
 }

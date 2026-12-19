@@ -30,37 +30,6 @@ void MPlayFadeOutWorkCopy(struct MusicPlayerInfo *player, Uint16 speed)
     }
 }
 
-// What the start-up copies below reach in place of their twins' addresses and
-// callees, as these symbols' addresses (ld_script.ld): 0 for each address,
-// which no link filled in, and for each call the place its kept offset lands,
-// 0x1a70 bytes before the twin's callee.
-void                            slSoundMainRAMRomWorkCopy(void);
-extern u8                       RamSoundMixerWorkCopy[];
-extern struct SoundInfo         SoundInfoWorkCopy;
-extern struct CgbChannel        CgbChansWorkCopy[4];
-// The sound mode and the music player count, as NumMusicPlayers is, as these
-// symbols' addresses.
-extern char                     SoundModeWorkCopy[];
-extern char                     NumMusicPlayersWorkCopy[];
-extern const struct MusicPlayer MPlayTableWorkCopy[];
-extern u8                       MPlayMemAccAreaWorkCopy[];
-// Each song-starting copy's own two tables, which a compiler would load once if
-// they were one.
-extern const struct MusicPlayer SongNumStartMPlayTableWorkCopy[];
-extern const struct Song        SongNumStartSongTableWorkCopy[];
-extern const struct MusicPlayer SongNumStartOrChangeMPlayTableWorkCopy[];
-extern const struct Song        SongNumStartOrChangeSongTableWorkCopy[];
-void BiosCpuSetWorkCopy(const void *src, void *dst, u32 control);
-void SoundInitWorkCopy(struct SoundInfo *work);
-void MPlayExtenderWorkCopy(struct CgbChannel *notes);
-void m4aSoundModeWorkCopy(u32 mode);
-void MPlayOpenWorkCopy(struct MusicPlayerInfo  *player,
-                       struct MusicPlayerTrack *tracks,
-                       u8                       cnt);
-void SoundMainWorkCopy(void);
-void MPlayStartWorkCopy(struct MusicPlayerInfo  *player,
-                        const struct SongHeader *header);
-
 // The bytes of mixer code m4aSoundInitWorkCopy copies, as m4aSoundInit does.
 #define SOUND_MIXER_CODE_SIZE 1024
 

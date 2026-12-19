@@ -5,13 +5,11 @@
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
 #include "window/window.h"
-
-// Atalanta's sprites' scale, one to one.
-extern const Sint32 AtalantaUnitScale[];
 
 // The pictures in the slash sprite sheet (Atalanta's arrows of light): five
 // flash pictures, then the shaft in three parts, each in its own size.

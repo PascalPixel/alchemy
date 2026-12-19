@@ -11,7 +11,7 @@ void fdEffectAdvanceMotion(FIELD_OBJECT *object)
     Sint32        velocityX;
     Sint32        velocityZ;
     Sint32        scaleRateX;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
 
     velocityX           = effect->velocity.x;
     effect->x          += velocityX;

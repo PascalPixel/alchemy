@@ -23,7 +23,7 @@
 #include "scene/scene_effects.h"
 #include "game/game.h"
 #include "field/actor_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/call.h"
 #include "macros.h"
 
@@ -211,9 +211,9 @@ void scGeyserStart(Sint32 unused, Sint32 firstTerrain);
 // The leaping stump's update: its sprite turns a 32nd of a turn a tick.
 void scGondowanCliffsSpinStump(ACTOR *actor)
 {
-    FIELD_SPR *sprite  = actor->sprite;
+    SPR *sprite       = actor->sprite;
 
-    sprite->rotation  -= TRIG_TURN / 32;
+    sprite->rotation -= TRIG_TURN / 32;
 }
 
 // Waits until the actor has come down to height (16.16), a second at most.
@@ -245,7 +245,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
     // touches.
     UNUSED Sint32  unused[3];
     EFFECT_OPTIONS options;
-    FIELD_SPR     *sprite;
+    SPR           *sprite;
     Uint32         i;
 
     if (FIELD_METATILE(actor->x.fixed) != 76)
@@ -262,8 +262,8 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
             slSynch(1);
             sprite            = actor->sprite;
             sprite->rotation -= TRIG_TURN / 256;
-            actor->x.fixed -= slCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
-            actor->targetX  = ACTOR_NO_TARGET;
+            actor->x.fixed   -= slCos(actor->sprite->rotation) / 2;
+            actor->targetX    = ACTOR_NO_TARGET;
         }
         actor->update = scGondowanCliffsSpinStump;
         fdActorSetSpeed(id, 3);
@@ -277,13 +277,13 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
         fdMapGridSetShake(5, 5, 1);
         fdScriptPlaySound(SE_RUMBLE);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-        ((FIELD_SPR *)actor->sprite)->rotation = TRIG_TURN / 16;
-        actor->update                          = NULL;
-        options.type                           = SPRITE_SPLASH;
-        options.startScaleX                    = toFIXED(1) / 2;
-        options.targetScaleX                   = toFIXED(3) / 2;
-        options.targetScaleY                   = toFIXED(6) / 5;
-        options.startScaleY                    = toFIXED(4) / 5;
+        actor->sprite->rotation = TRIG_TURN / 16;
+        actor->update           = NULL;
+        options.type            = SPRITE_SPLASH;
+        options.startScaleX     = toFIXED(1) / 2;
+        options.targetScaleX    = toFIXED(3) / 2;
+        options.targetScaleY    = toFIXED(6) / 5;
+        options.startScaleY     = toFIXED(4) / 5;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed,
                            actor->z.fixed,

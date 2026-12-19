@@ -310,11 +310,6 @@ Uint32 mnMessageAppendArticleName(Sint32  mode,
 // letter of a sentence.
 #define SUFFIX_START             BY_LANGUAGE(0, 0, 2, 2, 2, 2)
 
-// The symbol decoder RAM_CODE_LOAD copies to RAM to run, and its size, as this
-// symbol's address.
-extern const Uint8 TextDecodeSymbolCode[];
-extern Uint8       TextDecodeSymbolCodeSize[];
-
 #if LANGUAGE != LANGUAGE_JAPANESE
 
 // Decodes message into the ring of decoded text (WIN_STATE.textBuf) after the

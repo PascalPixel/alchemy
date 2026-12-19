@@ -5,30 +5,10 @@
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
 #include "sprite_ids.h"
-
-// Boreas: the crystals' points, the shake, his sprites' animations, and the
-// pictures of the crystals, debris, spray, rising crystals and falls.
-extern const Uint8  BoreasPoints[][2];
-extern const Sint8  BoreasShakeOffsets[];
-extern const Uint16 BoreasCrystalPictures[];
-extern const Uint8  BoreasCrystalWidths[];
-extern const Uint8  BoreasCrystalHeights[];
-extern const Uint8  BoreasAnimations[];
-extern const Uint8  BoreasDebrisWidths[];
-extern const Uint8  BoreasDebrisHeights[];
-extern const Uint16 BoreasDebrisPictures[];
-extern const Uint8  BoreasSprayWidths[];
-extern const Uint8  BoreasSprayHeights[];
-extern const Uint16 BoreasSprayPictures[];
-extern const Uint16 BoreasRisingCrystalPictures[];
-extern const Uint8  BoreasRisingCrystalWidths[];
-extern const Uint8  BoreasRisingCrystalHeights[];
-extern const Uint8  BoreasFallWidths[];
-extern const Uint8  BoreasFallHeights[];
-extern const Uint16 BoreasFallPictures[];
 
 // ticks of the crystals, block and spray
 #define BOREAS_OPENING_TICKS       288

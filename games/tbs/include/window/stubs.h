@@ -119,9 +119,9 @@ void   mnTextDrawWideStringAtOffsetStub(Uint16        *text,
                                         struct WINDOW *window,
                                         Sint32         x,
                                         Sint32         y);
-void   mnScanlineWindowFillSpansStub(void *spans);
+void   mnScanlineWindowFillSpansStub(Uint16 *spans);
 void   mnWindowSpriteRedrawSavedRectStub(struct WINDOW *window);
-void   mnWindowSpriteClearListStub(void *sprites);
+void   mnWindowSpriteClearListStub(struct WINDOW *window);
 void   mnWindowSetTilemapEntryStub(
       struct WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
 #if FIX_FUNCTION_SIGNATURES

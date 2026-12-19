@@ -192,20 +192,44 @@ void          btSummonReservedNoOperation(void);
 Uint32        btSpoilsRankItem(Uint32 inventoryEntry);
 Sint32        btStringFindFirstDigit(Uint8 *name);
 Sint32        btUnitGetWeaponKind(Sint32 itemId);
-UNREAD_RESULT btStagingPlanDaedalus(Uint16 *src, struct BATTLE_PLAN *plan);
+UNREAD_RESULT btStagingPlanDaedalus(struct BATTLE_ACTION_RECORD *src,
+                                    struct BATTLE_PLAN          *plan);
 void          btStagingPlanHighImpact(struct BATTLE_PLAN *plan);
 void          btStagingPlanAuroraField(struct BATTLE_PLAN *plan);
 void          btPartyReturnAllToSpots(void);
-struct SAVED_BATTLE_OBJECT      *
+struct SAVED_BATTLE_OBJECT                     *
 btMotionCallBeast(struct BATTLE_PLAN               *plan,
-                       struct BATTLE_PRESENTATION_STATE *state);
-void btMotionReleaseBuffer(struct SAVED_BATTLE_OBJECT *saved);
-void btMotionDismissBeast(struct SAVED_BATTLE_OBJECT *saved);
-void btTransitionUploadTileVariant(void);
-void btTransitionAdvanceOpening(void);
-void btTransitionDrawRows(void);
-void btTransitionResetBg0Scroll(void);
-void btPaletteCopyWithBrightnessOffset(Sint32 offset);
-Bool btUnitCountDownRegenerate(Sint32 unitId);
+                                      struct BATTLE_PRESENTATION_STATE *state);
+void                btMotionReleaseBuffer(struct SAVED_BATTLE_OBJECT *saved);
+void                btMotionDismissBeast(struct SAVED_BATTLE_OBJECT *saved);
+void                btTransitionUploadTileVariant(void);
+void                btTransitionAdvanceOpening(void);
+void                btTransitionDrawRows(void);
+void                btTransitionResetBg0Scroll(void);
+void                btPaletteCopyWithBrightnessOffset(Sint32 offset);
+Bool                btUnitCountDownRegenerate(Sint32 unitId);
+
+// Internal battle tables shared across battle_*.c.
+extern const Sint32 BattleObjectEmptyScript[];
+extern const Uint16 BattleUnitWeaponAnimationsIsaac[];
+extern const Uint16 BattleUnitWeaponAnimationsGaret[];
+extern const Uint16 BattleUnitWeaponAnimationsIvan[];
+extern const Uint16 BattleUnitWeaponAnimationsMia[];
+extern const Uint16 BattleUnitWeaponAnimationsJenna[];
+extern const Uint16 BattleUnitWeaponAnimationsFelix[];
+extern const Uint16 BattleUnitWeaponAnimationsSheba[];
+extern const Uint16 BattleUnitWeaponAnimationsPiers[];
+extern Sint8        BattleHighlightBlendRamp[];
+extern Uint8        ScriptedBattleSnapshot[];
+extern Uint8        ScriptedBattleUnits[];
+extern const Sint8  BattleFormationCenteredOffsets[];
+extern const FIXED  BattleCameraCommandMatrix[];
+extern const Uint8  ElementGlowSparkSizes[];
+extern const Sint32 ElementGlowSparkPictures[];
+extern const Sint32 ElementGlowRingPictures[];
+extern const FIXED  BattleKnockbackAcceleration[];
+extern const FIXED  BattleKnockbackSpeedLimit[];
+extern const FIXED  BattleKnockbackVelocityY[];
+extern const Sint32 BattleKnockbackDistancePercent[];
 
 #endif

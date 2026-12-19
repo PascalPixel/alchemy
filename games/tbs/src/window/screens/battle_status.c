@@ -434,42 +434,32 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 {
                     case CARTRIDGE_LANGUAGE_FRENCH:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)unit->name, statusWindow, 0, 0);
+                            unit->name, statusWindow, 0, 0);
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenNivString,
-                            statusWindow,
-                            51,
-                            0);
+                            BattleStatusScreenNivString, statusWindow, 51, 0);
                         mnTextDrawNumberInWindow(
                             unit->level, 2, statusWindow, 72, 0);
                         break;
                     case CARTRIDGE_LANGUAGE_SPANISH:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)unit->name, statusWindow, 0, 0);
+                            unit->name, statusWindow, 0, 0);
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenNvString,
-                            statusWindow,
-                            56,
-                            0);
+                            BattleStatusScreenNvString, statusWindow, 56, 0);
                         mnTextDrawNumberInWindow(
                             unit->level, 2, statusWindow, 72, 0);
                         break;
                     default:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)unit->name, statusWindow, 0, 0);
+                            unit->name, statusWindow, 0, 0);
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenLevelString,
-                            statusWindow,
-                            56,
-                            0);
+                            BattleStatusScreenLevelString, statusWindow, 56, 0);
                         mnTextDrawNumberInWindow(
                             unit->level, 2, statusWindow, 72, 0);
                         break;
                 }
 #else
-                mnTextDrawStringAtOffset(
-                    (Uint8 *)unit->name, statusWindow, 0, 0);
-                mnTextDrawStringAtOffset((Uint8 *)BattleStatusScreenLevelString,
+                mnTextDrawStringAtOffset(unit->name, statusWindow, 0, 0);
+                mnTextDrawStringAtOffset(BattleStatusScreenLevelString,
                                          statusWindow,
                                          OWNER_STATUS_LEVEL_X,
                                          0);
@@ -484,50 +474,34 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 {
                     case CARTRIDGE_LANGUAGE_GERMAN:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenKpString,
-                            statusWindow,
-                            40,
-                            24);
+                            BattleStatusScreenKpString, statusWindow, 40, 24);
                         break;
                     case CARTRIDGE_LANGUAGE_FRENCH:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenPvString,
-                            statusWindow,
-                            40,
-                            24);
+                            BattleStatusScreenPvString, statusWindow, 40, 24);
                         break;
                     case CARTRIDGE_LANGUAGE_SPANISH:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenPvString,
-                            statusWindow,
-                            40,
-                            24);
+                            BattleStatusScreenPvString, statusWindow, 40, 24);
                         break;
                     case CARTRIDGE_LANGUAGE_ITALIAN:
                         mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenHpString,
-                            statusWindow,
-                            40,
-                            24);
+                            BattleStatusScreenHpString, statusWindow, 40, 24);
                         break;
                 }
 #else
                 mnTextDrawStringAtOffset(
-                    (Uint8 *)BattleStatusScreenHpString, statusWindow, 40, 24);
+                    BattleStatusScreenHpString, statusWindow, 40, 24);
 #endif
                 mnTextDrawNumberInWindow(unit->hp, 4, statusWindow, 56, 24);
-                mnTextDrawStringAtOffset((Uint8 *)BattleStatusScreenSlashString,
-                                         statusWindow,
-                                         88,
-                                         24);
+                mnTextDrawStringAtOffset(
+                    BattleStatusScreenSlashString, statusWindow, 88, 24);
                 mnTextDrawNumberInWindow(unit->hpMax, 4, statusWindow, 96, 24);
                 mnTextDrawStringAtOffset(
-                    (Uint8 *)BattleStatusScreenPpString, statusWindow, 40, 32);
+                    BattleStatusScreenPpString, statusWindow, 40, 32);
                 mnTextDrawNumberInWindow(unit->pp, 4, statusWindow, 56, 32);
-                mnTextDrawStringAtOffset((Uint8 *)BattleStatusScreenSlashString,
-                                         statusWindow,
-                                         88,
-                                         32);
+                mnTextDrawStringAtOffset(
+                    BattleStatusScreenSlashString, statusWindow, 88, 32);
                 mnTextDrawNumberInWindow(unit->ppMax, 4, statusWindow, 96, 32);
 
                 mnTextDrawMessageAsTiles(
@@ -606,11 +580,10 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                                  statusWindow,
                                                  40 + j * 32,
                                                  72);
-                        mnTextDrawStringAtOffset(
-                            (Uint8 *)BattleStatusScreenSlashString,
-                            statusWindow,
-                            48 + j * 32,
-                            72);
+                        mnTextDrawStringAtOffset(BattleStatusScreenSlashString,
+                                                 statusWindow,
+                                                 48 + j * 32,
+                                                 72);
                         mnTextDrawNumberInWindow(unit->djinnHeldCounts[j],
                                                  1,
                                                  statusWindow,

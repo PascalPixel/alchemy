@@ -138,13 +138,13 @@ void fdEffectSpawnBurstParticleField(void)
         BURST_PARTICLE_VISUAL *child;
         FIXED                  distance;
 
-        if (*(Uint16 *)&state->angle == DEGtoANG(90))
+        if (state->angle == DEGtoANG(90))
         {
             pos[0] = user->x.fixed;
             pos[1] = user->y.fixed + toFIXED(10);
             pos[2] = user->z.fixed;
         }
-        else if (*(Uint16 *)&state->angle == TRIG_TURN * 3 / 4)
+        else if (state->angle == TRIG_TURN * 3 / 4)
         {
             pos[0] = user->x.fixed;
             pos[1] = user->y.fixed + toFIXED(24);
@@ -155,7 +155,7 @@ void fdEffectSpawnBurstParticleField(void)
             pos[0] = user->x.fixed;
             pos[1] = user->y.fixed + toFIXED(10);
             pos[2] = user->z.fixed;
-            slVectorAddPolarOffset(toFIXED(10), *(Uint16 *)&state->angle, pos);
+            slVectorAddPolarOffset(toFIXED(10), state->angle, pos);
         }
 
         object = fdActorSpawn(SPRITE_PARTICLE, pos[0], pos[1], pos[2]);
@@ -183,9 +183,8 @@ void fdEffectSpawnBurstParticleField(void)
             p[0] = state->x;
             p[1] = state->y;
             p[2] = state->z;
-            if (*(Uint16 *)&state->angle == TRIG_TURN * 3 / 4)
-                slVectorAddPolarOffset(
-                    toFIXED(14), *(Uint16 *)&state->angle, p);
+            if (state->angle == TRIG_TURN * 3 / 4)
+                slVectorAddPolarOffset(toFIXED(14), state->angle, p);
             distance = slRandom() * 6 + toFIXED(4);
             slVectorAddPolarOffset(distance, slRandom(), p);
             fdActorSetMoveTargetStub(object, p[0], p[1], p[2]);

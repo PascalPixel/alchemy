@@ -79,16 +79,10 @@ struct STAR_FIELD_STATE
     Sint32       originPending; // 1 once the origin is queued for REG_BG2X.
 };
 
-// The star tables: each picture's size and sprite sheet offset, and the ring's
-// four pictures.
-extern const Uint8  ElementGlowSparkSizes[];
-extern const Sint32 ElementGlowSparkPictures[];
-extern const Sint32 ElementGlowRingPictures[];
-
 // Draws the star field's next tick: each spark falls towards the centre and
 // shrinks as its life runs out, a spent one starting again while the field is
 // young, and the three rings move outward.
-void                btElementGlowUpdateStarField(void)
+void btElementGlowUpdateStarField(void)
 {
     Sint32                   ringsLeft;
     Sint32                   picture;
@@ -340,7 +334,8 @@ Sint32 btElementGlowInitStarField(Sint32 element)
                             COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y
                                 | BLITTER_MAX << 4);
     slSetEvent(btElementGlowUpdateStarField, EVENT_PASS_TICK);
-    return slSetEvent(btElementGlowUploadStarField, EVENT_PASS_TICK);
+    return slSetEvent((EVENT_FUNC)btElementGlowUploadStarField,
+                      EVENT_PASS_TICK);
 }
 
 // Ends a star field and turns BG2 off.
@@ -353,7 +348,7 @@ Sint32 btElementGlowEnd(Sint32 unused)
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
     REG_DISPCNT = DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON
                 | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_1;
-    slCloseEvent(btElementGlowUploadStarField);
+    slCloseEvent((EVENT_FUNC)btElementGlowUploadStarField);
     return slCloseEvent(btElementGlowUpdateStarField);
 }
 

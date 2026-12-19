@@ -3,19 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// Frost: where the mounds rise, its timings by variant, and the pictures of its
-// motes, mounds and ice chips.
-extern const Uint8     FrostMoundSpots[];
-extern ROM_TABLE Uint8 FrostTimings[];
-extern const Uint8     FrostMoteWidths[];
-extern const Uint8     FrostMoteHeights[];
-extern const Uint16    FrostMoteCells[];
-extern const Uint16    FrostMoundPictures[];
-extern const Uint8     FrostMoundHeights[];
-extern const Uint8     FrostChipWidths[];
-extern const Uint8     FrostChipHeights[];
-extern const Uint16    FrostChipCells[];
+#include "../effect_tables.h"
 
 // The variant's row of FrostTimings, read by column (FROST_TIMING_MOTES,
 // FROST_TIMING_COLUMNS, FROST_TIMING_BURST_TICK).

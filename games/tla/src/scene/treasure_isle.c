@@ -552,13 +552,13 @@ void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
 // place on the map, and its flag is set. Six stand in two rows of three in the
 // room's north part, and while one stands Felix can jump across it from the
 // metatiles either side.
-#define DEFINE_LIFT_BOULDER(name, n)                                           \
-    void name(void)                                                            \
-    {                                                                          \
-        ACTOR *boulder = fdActorGet(ACTOR_FIRST_BOULDER + (n));                \
-        ((FIELD_SPR *)boulder->sprite)->priority  = 1;                         \
-        boulder->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC; \
-        fdScriptSetFlag(FLAG_TREASURE_ISLE_BOULDER_LIFTED(n));                 \
+#define DEFINE_LIFT_BOULDER(name, n)                                             \
+    void name(void)                                                              \
+    {                                                                            \
+        ACTOR *boulder                  = fdActorGet(ACTOR_FIRST_BOULDER + (n)); \
+        boulder->sprite->image.priority = 1;                                     \
+        boulder->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;                     \
+        fdScriptSetFlag(FLAG_TREASURE_ISLE_BOULDER_LIFTED(n));                   \
     }
 
 // The south row's east, middle and west boulders, metatiles (20, 20), (13, 19)
@@ -769,8 +769,7 @@ Sint32 scInit(void)
                          ACTOR_GALE_ROOM_TIGHTROPE_POST_E,
                          ACTOR_GALE_ROOM_TIGHTROPE_POST_F);
         for (i = 0; i <= ACTOR_LAST_BOULDER - ACTOR_FIRST_BOULDER; i++)
-            ((FIELD_SPR *)fdActorGet(i + ACTOR_FIRST_BOULDER)->sprite)
-                ->shadowPriority = 3;
+            fdActorGet(i + ACTOR_FIRST_BOULDER)->sprite->shadow.priority = 3;
     }
     return 0;
 }

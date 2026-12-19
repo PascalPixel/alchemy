@@ -11,29 +11,21 @@
 #include "graphics/graphics.h"
 #include "sound/stubs.h"
 
-extern const Uint8 TitleFlareColumns[];
-extern const Uint8 TitlePromptBlendLevels[60];
-void               mnTitleUpdateIntroSprites(void);
-void               mnTitleLoadIntroBackgrounds(void);
-void               mnTitlePaletteFadeCalculateSteps(Sint16 *srcComponents,
-                                                    Sint16 *targetComponents,
-                                                    Sint16 *componentSteps,
-                                                    Sint32  ticks);
-void               mnTitlePaletteFadeUpdate(void);
-void               mnTitlePaletteFadeBuildColors(Uint32  mode,
-                                                 Uint16 *src,
-                                                 Uint16 *dest,
-                                                 Sint32  selectedPalettes);
-void               mnTitlePaletteFadeInit(void);
-void               mnTitlePaletteFadeRelease(void);
-void mnTitlePaletteFadeSetTarget(Sint32 mode, Sint32 selectedPalettes);
-
-// UB: the early call implicitly returns int, but the definition returns void. A
-// plain prototype reverses the two argument moves in mnTitleShowTitleScreen
-// (EN).
-#if FIX_FUNCTION_SIGNATURES
-void mnTitlePaletteFadeSetCurrent(Sint32 mode, Sint32 selectedPalettes);
-#endif
+void   mnTitleUpdateIntroSprites(void);
+void   mnTitleLoadIntroBackgrounds(void);
+void   mnTitlePaletteFadeCalculateSteps(Sint16 *srcComponents,
+                                        Sint16 *targetComponents,
+                                        Sint16 *componentSteps,
+                                        Sint32  ticks);
+void   mnTitlePaletteFadeUpdate(void);
+void   mnTitlePaletteFadeBuildColors(Uint32  mode,
+                                     Uint16 *src,
+                                     Uint16 *dest,
+                                     Sint32  selectedPalettes);
+void   mnTitlePaletteFadeInit(void);
+void   mnTitlePaletteFadeRelease(void);
+void   mnTitlePaletteFadeSetTarget(Sint32 mode, Sint32 selectedPalettes);
+void   mnTitlePaletteFadeSetCurrent(Sint32 mode, Sint32 selectedPalettes);
 void   mnTitlePaletteFadeSetBackdrop(Sint32 color);
 void   mnTitlePaletteFadeStart(Sint32 ticks);
 Sint32 mnTitlePaletteFadeClampChannel(Sint32 value);
@@ -142,14 +134,14 @@ typedef struct INTRO_STATE
 #define PEAK_ROWS_ABOVE 4
 
 // The x of each of the lens flare's six pieces
-const Uint8 TitleFlareColumns[] = {96, 136, 140, 160, 168, 184};
+static const Uint8 TitleFlareColumns[] = {96, 136, 140, 160, 168, 184};
 
 // The prompt pulses once a second.
 #define PROMPT_PULSE_TICKS TICKS_PER_SECOND
 
 // The prompt's blend level over its pulse
 // clang-format off
-const Uint8 TitlePromptBlendLevels[PROMPT_PULSE_TICKS] = {
+static const Uint8 TitlePromptBlendLevels[PROMPT_PULSE_TICKS] = {
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
     16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
     16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
@@ -492,7 +484,14 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
     mnTitleLoadIntroBackgrounds();
     // The pictures fade up from a near-black red over a second.
     mnTitlePaletteFadeInit();
+    // UB: called as a function returning int, as a call with no prototype is,
+    // though it is defined void.
+#if FIX_FUNCTION_SIGNATURES
     mnTitlePaletteFadeSetCurrent(RGB(2, 0, 0), PALETTES_ALL);
+#else
+    ((Sint32 (*)(Sint32, Sint32))mnTitlePaletteFadeSetCurrent)(RGB(2, 0, 0),
+                                                               PALETTES_ALL);
+#endif
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
                             | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON

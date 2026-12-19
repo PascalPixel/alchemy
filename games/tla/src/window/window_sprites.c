@@ -16,12 +16,7 @@ typedef Sint32 (*GLYPH_ROUTINE)(
     WINDOW *, Uint32, Uint32, Uint32, const Uint8 *);
 
 // A glyph sprite's size in its OAM attribute 1: 16 by 16, four tiles.
-#define GLYPH_SPRITE_SIZE (OBJ_SIZE_16X16 >> 16)
-
-// The glyph drawer's code, which RAM_CODE_LOAD copies to RAM to run, and its
-// size, as this symbol's address.
-extern const Uint8 mnGlyphDrawCode[];
-extern Uint8       mnGlyphDrawCodeSize[];
+#define GLYPH_SPRITE_SIZE     (OBJ_SIZE_16X16 >> 16)
 
 // Where a glyph sprite sits against its text position, in pixels: the Japanese
 // font's glyphs are drawn into their tiles differently (mnTextDrawGlyphPair),
@@ -392,7 +387,7 @@ void mnWindowPutGlyph(
 #endif
         pos = (window->y + y) * BG_SCREEN_WIDTH + (window->x + x);
         if (pos < BG_SCREEN_WIDTH * DISPLAY_TILE_HEIGHT)
-            *(Uint16 *)((Uint32)tilemap + (pos << 1)) = WINDOW_TILE(tile);
+            *(Uint16 *)((Uint8 *)tilemap + (pos << 1)) = WINDOW_TILE(tile);
     }
 }
 
@@ -566,14 +561,6 @@ typedef struct POP_TRANSFORM
     Uint32 angle   : 16;
     Uint32 padding : 16;
 } POP_TRANSFORM;
-
-// The next-page arrow's pictures, which it turns through as it bobs.
-extern const Uint8 WindowSpritePageArrowTiles[];
-
-// articles.c's WindowSpriteWobbleOffsets, as {x, y} pairs, and
-// WindowSpriteBounceOffsets.
-extern const Sint8 WindowSpriteWobbleOffsets[][2];
-extern const Sint8 WindowSpriteBounceOffsets[];
 
 // A picture of the next-page arrow: an 8 by 16 sprite of 256 colors.
 #define PAGE_ARROW_PICTURE_BYTES (2 * TILE_SIZE_8BPP)

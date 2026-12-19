@@ -9,30 +9,6 @@ enum
     SPRITE_PICTURE_CACHE_COUNT = 8, // ACTOR_SYSTEM_STATE.pictureCaches
 };
 
-// A row of SpritePictureCacheSources: the packed resource that holds an
-// animation number's pictures, which fdSpritePictureCacheLoad decodes into a
-// sprite picture cache; a number of 0 ends the table.
-typedef struct SPR_PICTURE_CACHE_SOURCE
-{
-    Uint16 resource;
-    Sint16 number;
-} SPR_PICTURE_CACHE_SOURCE;
-
-// Each animation number's packed pictures, ending at number 0
-// (sprite_sources.s).
-extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
-
-// The sprites' shadow, 16 by 8 at 256 colours, loaded into VRAM cache entry
-// VRAM_CACHE_ENTRY_ACTOR_SHADOW (actor_shadow.list.tsv).
-extern const Uint8              ActorShadowTiles[];
-
-// The strided copy's Thumb entry and ARM code (map_grid_convert.s), copied to
-// RAM to run.
-extern Uint8                    fdRenderCopyStridedCode[];
-
-// The size of fdRenderCopyStridedCode (map_grid_convert.s).
-extern Uint8                    fdRenderCopyStridedCodeSize[];
-
 // A sprite size as one number, width in the high byte and height in the low, to
 // pick its OAM shape and size with one switch.
 #define SPRITE_SIZE_KEY(width, height) (((width) << 8) + (height))
@@ -592,7 +568,7 @@ void fdSpriteAnimationClear(void *record)
 
 // Creates a sprite for animation id, taking one of the 64 free sprites and a
 // VRAM cache entry for its tiles.
-struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
+SPR *fdSpriteCreate(Sint32 id)
 {
     ANIMATION_METADATA *metadata;
     SPR                *sprite;
@@ -664,11 +640,11 @@ struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
         // DEAD: even when all animation slots are full the sprite is
         // returned, but the ROM keeps the -1 built after the call.
         if (fdSpriteAddAnimation(sprite, id) == -1)
-            return (struct RESOURCE_OBJECT *)freeSprite;
+            return freeSprite;
     }
     else
         return NULL;
-    return (struct RESOURCE_OBJECT *)freeSprite;
+    return freeSprite;
 }
 
 // Releases a sprite: gives back its VRAM cache entry unless it keeps it

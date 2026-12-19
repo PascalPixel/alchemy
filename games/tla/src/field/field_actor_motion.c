@@ -81,9 +81,6 @@ Sint32 fdActorHasArrived(ACTOR *actor)
     return fdActorIsTargetUnset(actor);
 }
 
-extern const SCRIPT_COMMAND_FN ActorScriptCommandTable[];
-extern const Sint32            ActorScriptCycleTable[];
-
 // The highest script word read as a command, an index of
 // ActorScriptCommandTable; a larger one is stepped over.
 #define SCRIPT_COMMAND_MAX 63

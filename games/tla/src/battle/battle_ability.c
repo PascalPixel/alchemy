@@ -117,12 +117,7 @@ void btPartyInsertUnitCentered(Uint16 *list, Sint32 unit)
 }
 
 // Party unit ids run to ALLY_MAX; enemy units start at FIRST_ENEMY_UNIT.
-#ifdef MODERN
-#    define IS_PARTY_UNIT(unitId) ((Uint32)(unitId) <= ALLY_MAX)
-#else
-#    define IS_PARTY_UNIT(unitId)                                              \
-        ((Sint32)(unitId) >= 0 && (Sint32)(unitId) <= ALLY_MAX)
-#endif
+#define IS_PARTY_UNIT(unitId) ((Uint32)(unitId) <= ALLY_MAX)
 
 // Whether two units are on opposite sides: party unit ids are below
 // FIRST_ENEMY_UNIT, enemy ids from it.
@@ -1175,7 +1170,7 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 Sint32 maximum;
                 Sint32 heal;
 #if !FIX_POINTER_OUTSIDE_OBJECT
-                Uint16 *stat;
+                Sint16 *stat;
 #endif
 
                 // UB: a pointer walks from hp down past it to hpMax, reading
@@ -1185,9 +1180,9 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 before = (Uint16)target->hp;
                 heal   = target->hp;
 #else
-                stat   = (Uint16 *)&target->hp;
-                before = *stat--;
-                heal   = *(Sint16 *)(stat + 1);
+                stat   = &target->hp;
+                before = (Uint16)*stat--;
+                heal   = stat[1];
 #endif
                 if (ability->effect == ABILITY_EFFECT_BREATH)
                 {
@@ -1198,8 +1193,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     fullHp = target->hpMax;
 #else
                     stat--;
-                    limit  = *stat--;
-                    fullHp = *(Sint16 *)(stat + 1);
+                    limit  = (Uint16)*stat--;
+                    fullHp = stat[1];
 #endif
                     heal += fullHp * 2 / 5;
                 }
@@ -1210,8 +1205,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     maximum = target->hpMax;
 #else
                     stat--;
-                    limit   = *stat--;
-                    maximum = *(Sint16 *)(stat + 1);
+                    limit   = (Uint16)*stat--;
+                    maximum = stat[1];
 #endif
                     heal += maximum * 7 / 10;
                 }
@@ -1227,8 +1222,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     maximum = target->hpMax;
 #else
                     stat--;
-                    limit   = *stat--;
-                    maximum = *(Sint16 *)(stat + 1);
+                    limit   = (Uint16)*stat--;
+                    maximum = stat[1];
 #endif
                     if (ability->effect == ABILITY_EFFECT_FIZZ)
                         heal += maximum * 60 / 100;
@@ -1256,7 +1251,7 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 Sint32 heal;
                 Sint32 limit;
 #if !FIX_POINTER_OUTSIDE_OBJECT
-                Uint16 *stat;
+                Sint16 *stat;
 #endif
 
                 // UB: a pointer walks from pp down past it to ppMax, reading
@@ -1266,9 +1261,9 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                 before = (Uint16)target->pp;
                 heal   = target->pp;
 #else
-                stat   = (Uint16 *)&target->pp;
-                before = *stat--;
-                heal   = *(Sint16 *)(stat + 1);
+                stat   = &target->pp;
+                before = (Uint16)*stat--;
+                heal   = stat[1];
 #endif
                 if (ability->effect == ABILITY_EFFECT_AROMA)
                 {
@@ -1283,8 +1278,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     maximum = target->ppMax;
 #else
                     stat--;
-                    limit   = *stat--;
-                    maximum = *(Sint16 *)(stat + 1);
+                    limit   = (Uint16)*stat--;
+                    maximum = stat[1];
 #endif
                     heal += maximum * 3 / 10;
                 }
@@ -1295,8 +1290,8 @@ void btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     maximum = target->ppMax;
 #else
                     stat--;
-                    limit   = *stat--;
-                    maximum = *(Sint16 *)(stat + 1);
+                    limit   = (Uint16)*stat--;
+                    maximum = stat[1];
 #endif
                     heal += maximum * 7 / 100;
                 }

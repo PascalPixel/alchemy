@@ -18,6 +18,13 @@ struct VECTOR3;
 // smaller than what they follow.
 #define AFTERIMAGE_SCALE (toFIXED(15) / 16)
 
+// The field effects' three duration scripts (field_effect_data.c) and the
+// shared squash movement script (actor_scripts.c). Declared non-const-pointer
+// to match retail GCC 2.96's reload of FieldEffectDurationScripts in
+// field_effect_spawn_resident.c.
+extern const Sint32 *FieldEffectDurationScripts[];
+extern const Sint32  MovementTypeSquashScript[];
+
 void                 fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect);
 void                 fdEffectSpawnRadialParticleRing(struct ACTOR *origin);
 struct MAP_METATILE *fdMapGridGetMetatileAt(Sint32 x, Sint32 z, Sint32 layer);

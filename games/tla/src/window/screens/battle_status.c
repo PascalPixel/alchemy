@@ -985,9 +985,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         else if (unit->djinnHeld[element] & (1 << bit))
                         {
                             DJINN_RECOVERY_LIST *recovery =
-                                &((DJINN_RECOVERY_TABLE *)
-                                      gmDjinnGetRecoveryTableStub((Uint32)member
-                                                                  > ALLY_MAX))
+                                &gmDjinnGetRecoveryTableStub((Uint32)member
+                                                             > ALLY_MAX)
                                      ->list;
                             Sint32 k;
                             Sint32 value;

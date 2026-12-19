@@ -100,7 +100,7 @@ void fdGroundMaskDrawMarks(void)
 // solid tiles, sets the blending and draws it each tick. Kalay's tunnel,
 // Mercury and Venus Lighthouse, the Fuchin Falls cave, the Tunnel Ruins and
 // Crossbone Isle start it.
-void fdEffectStartGroundMask(void *object)
+void fdEffectStartGroundMask(ACTOR *object)
 {
     GROUND_MASK_STATE *state;
     Uint8             *tiles;

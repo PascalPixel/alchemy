@@ -4,7 +4,7 @@
 #endif
 #include "field/field_effect.h"
 #include "field/field_engine.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/field_state.h"
 #include "field/map_grid.h"
 #include "field/script_inline.h"
@@ -41,8 +41,7 @@ void          scWhirlwindUpdate(ACTOR *self)
     self->timer++;
     if ((self->timer & 31) == 31)
         fdScriptPlaySound(SE_WATER_LEVEL);
-    ((FIELD_SPR *)self->sprite)->priority =
-        ((FIELD_SPR *)leader->sprite)->priority;
+    self->sprite->image.priority = leader->sprite->image.priority;
     if (fdMapGridGetMetatileBehavior(
             self->x.fixed, self->z.fixed, MAPGRID_LAYER_OVERHEAD)
         != METATILE_BEHAVIOR_WALL)

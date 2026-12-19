@@ -12,7 +12,7 @@
 #include "field/script_inline.h"
 #include "field/field.h"
 #include "field/field_engine_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/perspective.h"
 #include "game/game.h"
 #include "scene/scene_effects.h"
@@ -1005,19 +1005,19 @@ UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
         }
     }
     {
-        ACTOR     *shrinking       = pair[0];
-        FIELD_SPR *shrinkingSprite = shrinking->sprite;
+        ACTOR *shrinking                = pair[0];
+        SPR   *shrinkingSprite          = shrinking->sprite;
 
-        shrinking->update          = (void *)scActorGrowDown;
-        shrinkingSprite->priority  = 1;
+        shrinking->update               = (void *)scActorGrowDown;
+        shrinkingSprite->image.priority = 1;
     }
     {
-        ACTOR     *growing       = pair[1];
-        FIELD_SPR *growingSprite = growing->sprite;
+        ACTOR *growing                = pair[1];
+        SPR   *growingSprite          = growing->sprite;
 
-        growingSprite->priority  = 1;
-        growing->update          = (void *)scActorGrowUp;
-        growing->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
+        growingSprite->image.priority = 1;
+        growing->update               = (void *)scActorGrowUp;
+        growing->priorityFlags        = ACTOR_PRIORITY_UNDERFOOT;
     }
 }
 

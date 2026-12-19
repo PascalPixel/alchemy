@@ -1,16 +1,9 @@
 // The palette fade: palettes moved toward target colours.
 
-#include "rom_table.h"
 #include "field_engine_internal.h"
 #include "flags.h"
 #include "field/speaker.h"
 #include "game/stubs.h"
-
-// Curves mapping a 5-bit colour channel to the colour buffer's channel, shifted
-// up 10 bits: plain, lightened and with more contrast.
-extern ROM_TABLE Uint16 ColorBufferChannelCurve[];
-extern ROM_TABLE Uint16 ColorBufferChannelCurveLight[];
-extern ROM_TABLE Uint16 ColorBufferChannelCurveContrast[];
 
 // The colours a palette fade moves: the BG's 224, then the OBJ's 224.
 #define COLOR_HALF          224

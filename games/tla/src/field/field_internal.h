@@ -38,7 +38,37 @@ enum
                    REG_DMA3);                                                  \
     } while (0)
 
-void   fdActorListRunning(ACTOR *actor, ACTOR **out);
+// A row of SpritePictureCacheSources: the packed resource that holds an
+// animation number's pictures, which fdSpritePictureCacheLoad decodes into a
+// sprite picture cache; a number of 0 ends the table.
+typedef struct SPR_PICTURE_CACHE_SOURCE
+{
+    Uint16 resource;
+    Sint16 number;
+} SPR_PICTURE_CACHE_SOURCE;
+
+// Ground height functions, by TERRAIN_KIND: each reads only the arguments it
+// needs, so the parameter list is left unspecified.
+typedef Sint32                  (*TERRAIN_HEIGHT_FN)();
+
+// Internal field tables, RAM-copied code symbols and tiles (map_grid_data.c,
+// facing.c, map_grid_convert.s, sprite_sources.s, actor_shadow.list.tsv,
+// ld_script.ld).
+extern const SCRIPT_COMMAND_FN  ActorScriptCommandTable[54];
+extern const Sint32             ActorScriptCycleTable[32];
+extern Uint8                    fdRenderConvertMapCode[];
+extern Uint8                    fdRenderConvertMapCodeSize[];
+extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
+extern const Uint8              ActorShadowTiles[];
+extern Uint8                    fdRenderCopyStridedCode[];
+extern Uint8                    fdRenderCopyStridedCodeSize[];
+extern const Uint16             SpriteViewerBackdropColors[8];
+extern const Uint16             SpriteViewerSkipStops[10];
+extern const SPR_SCALE          SpriteViewerScale;
+extern const TERRAIN_HEIGHT_FN  MapGridTerrainHeightFunctions[16];
+extern Uint8                    fdWorldMapUpdateAffineLinesCodeSize[];
+
+void                            fdActorListRunning(ACTOR *actor, ACTOR **out);
 Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction);
 Sint32 fdWorldMapIsFlyable(ACTOR *mover, void *pos);
 

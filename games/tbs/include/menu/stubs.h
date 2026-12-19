@@ -7,17 +7,22 @@
 
 #include "types.h"
 
+struct WINDOW;
 struct WINDOW_SPR;
 Sint32 mnItemMenuRunStub(void);
 Sint32 mnPsynergyMenuRunStub(void);
 Sint32 mnStatusScreenRunStub(void);
 Sint32 mnPartyMemberChooserOpenStub(void);
-void   mnCreatePartyFiguresStub(
-      void *src, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
+void   mnCreatePartyFiguresStub(struct WINDOW *src,
+                                Sint32         originX,
+                                Sint32         originY,
+                                Sint32         spacing,
+                                Sint32         unused);
 void   mnReleasePartyFiguresStub(void);
 void   mnIconShowStub(struct WINDOW_SPR *object);
 Sint32 mnDjinnMenuRunStub(void);
-void   mnItemMenuDrawItemDetailsStub(Sint32 window, Sint32 inventoryEntry);
+void   mnItemMenuDrawItemDetailsStub(struct WINDOW *window,
+                                     Sint32         inventoryEntry);
 Sint32 mnCreditsRunStub(void);
 Sint32 mnTitleShowTitleScreenStub(Sint32 prompt);
 Sint32 mnTitleShowPublisherLogoStub(Sint32 mode);

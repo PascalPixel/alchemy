@@ -222,15 +222,14 @@ void fdPsynergyRing(void)
             y                 = ((FIELD_COORDINATE *)posPtr)[2].part[0].integer;
             BgScrollWork[0].y = 64 - y;
         }
-        IWRAM_FILL_WORDS((void *)BG_SCREEN_BLOCK(4), 2048, 0);
+        IWRAM_FILL_WORDS(BG_SCREEN_BLOCK(4), 2048, 0);
 
         slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
         picture = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_CANVAS, 8192);
         IWRAM_FILL_WORDS(picture, 8192, 0);
 
         slSynch(1);
-        slDMAXCopy(
-            picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
+        slDMAXCopy(picture, BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
         IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_256_COLORS, &REG_BG0CNT);
         slDecompressTaggedLZ(
             slResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
@@ -340,8 +339,7 @@ void fdPsynergyRing(void)
 
         slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_RING_ARCS),
                              picture);
-        slDMAXCopy(
-            picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
+        slDMAXCopy(picture, BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
         slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_RING_WAVES),
                              state);
         {
@@ -409,7 +407,7 @@ void fdPsynergyEndRing(void)
     slSynch(1);
     slSoundPlayStub(SE_MAP_TRANSITION);
     IWRAM_FILL_WORDS(
-        (void *)BG_SCREEN_BLOCK(4), 1280, WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
+        BG_SCREEN_BLOCK(4), 1280, WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
     slWindowLoadGraphics();
     IO_WRITE16(BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
     BgScrollWork[0].x     = 0;
@@ -690,7 +688,7 @@ void fdViewMoveSaveNearbySprites(void)
             == -1)
             continue;
         group->actors[group->count]          = actor;
-        group->spriteRotations[group->count] = ((SPR *)actor->sprite)->rotation;
+        group->spriteRotations[group->count] = actor->sprite->rotation;
         if (++group->count == ARRAY_COUNT(group->actors))
             break;
     }
@@ -703,5 +701,5 @@ void fdViewMoveRestoreNearbySprites(void)
     Sint32           i;
 
     for (i = 0; i < group->count; i++)
-        ((SPR *)group->actors[i]->sprite)->rotation = group->spriteRotations[i];
+        group->actors[i]->sprite->rotation = group->spriteRotations[i];
 }

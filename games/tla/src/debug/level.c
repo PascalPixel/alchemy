@@ -15,17 +15,17 @@
 #include "window/window.h"
 #include "field/field_psynergy_state.h"
 
-extern ACTOR_PLACE IncreaseItemAndLevelActorPlacements[];
-extern ACTOR_PLACE IncreaseItemAndLevelFirstNamePlacements[];
-extern ACTOR_PLACE IncreaseItemAndLevelSecondNamePlacements[];
-extern ACTOR_PLACE IncreaseItemAndLevelThirdNamePlacements[];
-extern ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[];
-extern CUE         IncreaseItemAndLevelNameCues[];
-extern CUE         IncreaseItemAndLevelCues[];
-extern char        IncreaseItemAndLevelLvLabel[];
-extern char        IncreaseItemAndLevelItemPrompt[];
-extern char        IncreaseItemAndLevelItemHelp[];
-extern char        IncreaseItemAndLevelItemFull[];
+static ACTOR_PLACE IncreaseItemAndLevelActorPlacements[];
+static ACTOR_PLACE IncreaseItemAndLevelFirstNamePlacements[];
+static ACTOR_PLACE IncreaseItemAndLevelSecondNamePlacements[];
+static ACTOR_PLACE IncreaseItemAndLevelThirdNamePlacements[];
+static ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[];
+static CUE         IncreaseItemAndLevelNameCues[];
+static CUE         IncreaseItemAndLevelCues[];
+static char        IncreaseItemAndLevelLvLabel[4];
+static char        IncreaseItemAndLevelItemPrompt[12];
+static char        IncreaseItemAndLevelItemHelp[24];
+static char        IncreaseItemAndLevelItemFull[20];
 void               dbIncreaseItemAndLevelRunMotionTest(void);
 void               dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void);
 void               dbIncreaseItemAndLevelOpenIconBrowser(void);
@@ -397,16 +397,16 @@ void dbIncreaseItemAndLevelSelectItem(void)
 }
 
 // The level editor's label before a member's level.
-char           IncreaseItemAndLevelLvLabel[4]     = "Lv";
+static char    IncreaseItemAndLevelLvLabel[4]     = "Lv";
 
 // The item selector's prompt, before the item number.
-char           IncreaseItemAndLevelItemPrompt[12] = "Item No:";
+static char    IncreaseItemAndLevelItemPrompt[12] = "Item No:";
 
 // The item selector's help line, while the bags have room.
-char           IncreaseItemAndLevelItemHelp[24]   = "A:Get Item  B:Return";
+static char    IncreaseItemAndLevelItemHelp[24]   = "A:Get Item  B:Return";
 
 // The item selector's line when the party's bags are full.
-char           IncreaseItemAndLevelItemFull[20]   = "ITEM FULL........";
+static char    IncreaseItemAndLevelItemFull[20]   = "ITEM FULL........";
 
 SCENE_ENTRANCE SceneEntrances[]                   = {
     {0, CONDITION_ALWAYS, 80, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -456,7 +456,7 @@ Uint32 SceneExits[] = {
 };
 
 // The debug room's actors, in the order of INCREASE_ITEM_AND_LEVEL_ACTOR_ID.
-ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
+static ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -497,7 +497,7 @@ ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
 };
 
 // The first room of names, from Master Poi.
-ACTOR_PLACE IncreaseItemAndLevelFirstNamePlacements[] = {
+static ACTOR_PLACE IncreaseItemAndLevelFirstNamePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_POI,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -628,7 +628,7 @@ ACTOR_PLACE IncreaseItemAndLevelFirstNamePlacements[] = {
 };
 
 // The second room of names.
-ACTOR_PLACE IncreaseItemAndLevelSecondNamePlacements[] = {
+static ACTOR_PLACE IncreaseItemAndLevelSecondNamePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUSA,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -759,7 +759,7 @@ ACTOR_PLACE IncreaseItemAndLevelSecondNamePlacements[] = {
 };
 
 // The third room of names, from Alex.
-ACTOR_PLACE IncreaseItemAndLevelThirdNamePlacements[] = {
+static ACTOR_PLACE IncreaseItemAndLevelThirdNamePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ISAAC,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -899,7 +899,7 @@ ACTOR_PLACE IncreaseItemAndLevelThirdNamePlacements[] = {
 };
 
 // The fourth room of names.
-ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[] = {
+static ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_RED,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -1082,7 +1082,7 @@ ACTOR_PLACE IncreaseItemAndLevelFourthNamePlacements[] = {
 
 // Talking to each statue, or the cat, runs its tool, and Force at the sun disc
 // statue its test, as in The Broken Seal's Japanese edition.
-CUE IncreaseItemAndLevelCues[] = {
+static CUE IncreaseItemAndLevelCues[] = {
     TALK_CUE(ACTOR_ITEM_BROWSER, dbIncreaseItemAndLevelSelectItem),
     TALK_CUE(ACTOR_ICON_BROWSER, dbIncreaseItemAndLevelOpenIconBrowser),
     TALK_CUE(ACTOR_PORTRAIT_BROWSER, dbIncreaseItemAndLevelOpenPortraitBrowser),
@@ -1096,7 +1096,7 @@ CUE IncreaseItemAndLevelCues[] = {
 // end.
 #define NAME_CUE(person)                                                       \
     TALK_CUE(ACTOR_FIRST_PLACED + (person), dbIncreaseItemAndLevelShowName)
-CUE IncreaseItemAndLevelNameCues[] = {
+static CUE IncreaseItemAndLevelNameCues[] = {
     TALK_CUE(ISAAC, dbIncreaseItemAndLevelShowCharacterName),
     TALK_CUE(GARET, dbIncreaseItemAndLevelShowCharacterName),
     TALK_CUE(IVAN, dbIncreaseItemAndLevelShowCharacterName),

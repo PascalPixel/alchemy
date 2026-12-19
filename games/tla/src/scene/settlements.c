@@ -19,7 +19,7 @@
 
 #include "field/field.h"
 #include "field/field_effect.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/actor_script.h"
 #include "item_ids.h"
 #include "macros.h"
@@ -583,8 +583,8 @@ void scSettlementsPuffChimneySmoke(void)
 // in its speedLimit and its spot in targetX and targetY.
 UNREAD_RESULT scSettlementsFloatApple(ACTOR *apple)
 {
-    FIELD_SPR *sprite = (FIELD_SPR *)apple->sprite;
-    FIXED      dip    = slSin(apple->speedLimit) * 2;
+    SPR  *sprite = apple->sprite;
+    FIXED dip    = slSin(apple->speedLimit) * 2;
 
     if (dip > 0)
         dip = -dip;
@@ -604,7 +604,7 @@ UNREAD_RESULT scSettlementsFloatApple(ACTOR *apple)
 void scSettlementsSetUpKaltIsland(void)
 {
     ACTOR         *actor;
-    FIELD_SPR     *sprite;
+    SPR           *sprite;
     ICON_TRANSFER *glyph;
 
     REG_BLDALPHA = BLEND_ALPHA(8, 12);
@@ -623,12 +623,12 @@ void scSettlementsSetUpKaltIsland(void)
         fdActorSetPos(ACTOR_APPLE, 0, 0);
         return;
     }
-    actor             = fdActorGet(ACTOR_APPLE);
-    sprite            = (FIELD_SPR *)actor->sprite;
-    sprite->priority  = 1;
-    sprite->fullColor = 0;
-    sprite->palette   = 0;
-    sprite->count     = 0;
+    actor                   = fdActorGet(ACTOR_APPLE);
+    sprite                  = actor->sprite;
+    sprite->image.priority  = 1;
+    sprite->image.fullColor = 0;
+    sprite->image.palette   = 0;
+    sprite->count           = 0;
     fdActorSetSpriteFlags(actor, 0);
     actor->retainSpriteCache = 0;
     actor->motionFlags       = 0;

@@ -39,9 +39,6 @@ typedef struct WINDOW_BUFFER
     WINDOW_LINE lines[160];
 } WINDOW_BUFFER;
 
-// The File Screen's icon menu: the action at each icon position.
-extern Sint8 MenuSaveSlotActionByPosition[];
-
 // While a party member's commands are chosen (mnBattleCollectPartyCommands),
 // where the Japanese layout differs: the chosen summon's window and the columns
 // of its first Djinn cost, the element icon and then the count, and the chosen
@@ -1311,7 +1308,7 @@ void mnCommandIconLoadIntoSlot(Sint32 slot, Sint32 index)
     void   *buf         = slHeapAllocate(size);
     Uint16 *offsetTable = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
 
-    slDecompressByteLZ((void *)((Uint32)offsetTable + offsetTable[index]), buf);
+    slDecompressByteLZ((Uint8 *)offsetTable + offsetTable[index], buf);
     slVRAMCacheLoad(slot, size, buf);
     slHeapRelease(buf);
 }
@@ -1916,5 +1913,5 @@ Sint32 mnSelectCoinsOrMedals(Sint32 selection)
 // Unused: starts the debug scene and entrance selector as an event.
 UNUSED void mnDebugSceneSelectSchedule(void)
 {
-    slSetEvent(mnDebugSceneSelectRun, EVENT_PASS_TICK);
+    slSetEvent((EVENT_FUNC)mnDebugSceneSelectRun, EVENT_PASS_TICK);
 }

@@ -9,8 +9,8 @@
 // its sprite rocks from side to side, once every 16 ticks.
 Sint32 scActorBob(ACTOR *actor)
 {
-    Sint32     frame   = actor->sceneCount & (BOB_CYCLE_TICKS - 1);
-    FIELD_SPR *sprite  = actor->sprite;
+    Sint32 frame       = actor->sceneCount & (BOB_CYCLE_TICKS - 1);
+    SPR   *sprite      = actor->sprite;
 
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     if (frame == 0)

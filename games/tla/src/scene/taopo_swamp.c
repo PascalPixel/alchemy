@@ -27,7 +27,7 @@
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "game/game.h"
 #include "scene/exits/taopo_swamp.h"
 #include "scene/exits/world_map.h"
@@ -327,55 +327,52 @@ enum
     VENT_BESIDE_EAST_PILLAR = 8
 };
 
-Sint32 fdMapGetTerrainHeight(Sint32 terrain, Sint32 x, Sint32 z);
+Sint32        fdMapGetTerrainHeight(Sint32 terrain, Sint32 x, Sint32 z);
 
 // The vents' routines, from the shared vent files included below.
-void   scVentBounce(ACTOR *actor);
-Sint32 scVentGetCounter(void);
-Sint32 scVentAdvanceCounter(Sint32 limit);
-Sint32 scVentIsBlowing(Sint32 index);
-void   scVentSetGust(Sint32 index, FIXED speed);
-void   scVentSetId(Sint32 slot, Sint32 id);
-#ifdef MODERN
-// scVentSetBlowing, defined below, is called with no prototype in scope.
-void scVentSetBlowing(Sint32 index, Sint32 blowing);
-#endif
+void          scVentBounce(ACTOR *actor);
+Sint32        scVentGetCounter(void);
+Sint32        scVentAdvanceCounter(Sint32 limit);
+Sint32        scVentIsBlowing(Sint32 index);
+void          scVentSetGust(Sint32 index, FIXED speed);
+void          scVentSetId(Sint32 slot, Sint32 id);
+UNREAD_RESULT scVentSetBlowing(Sint32 index, Sint32 blowing);
 
 // Shows a message in a script; when someone in the party has Scoop, the field
 // menu then opens (fdScriptShowMessageAndOfferScoop, through the overlay's own
 // import row).
-void                   scTaopoSwampShowMessage(Sint32 msg);
+void          scTaopoSwampShowMessage(Sint32 msg);
 // Declared without its parameters: scInit passes it a 0 it does not take.
-void                   scTaopoSwampFocusMapMiddle();
-void                   scTaopoSwampFocusMapOn(Sint32 x, Sint32 z);
-void                   scTaopoSwampDarkenRoom(Sint32 fade);
-void                   scTaopoSwampSinkInMud(void);
-void                   scTaopoSwampRiseOnBubble(void);
-void                   scTaopoSwampStepOnFirmGround(void);
-void                   scTaopoSwampSaveFirmGround(void);
-void                   scTaopoSwampJumpForward(void);
-void                   scTaopoSwampGrowVine(void);
-void                   scTaopoSwampUncoverBrambleSeed(void);
-void                   scTaopoSwampStartMadPlantBattle(void);
-void                   scTaopoSwampFillDripSpot(Sint32 caster, Sint32 id);
-void                   scTaopoSwampShatterIcePillar(Sint32 id);
-void                   scTaopoSwampBlowAwayPuddle(Sint32 id);
-void                   scTaopoSwampTremorPillar(void);
-void                   scTaopoSwampPuffSteam(void);
-void                   scTaopoSwampOpenPassage(void);
-void                   scTaopoSwampFlickerPool(void);
-void                   scTaopoSwampSparkleStarDust(void);
+void          scTaopoSwampFocusMapMiddle();
+void          scTaopoSwampFocusMapOn(Sint32 x, Sint32 z);
+void          scTaopoSwampDarkenRoom(Sint32 fade);
+void          scTaopoSwampSinkInMud(void);
+void          scTaopoSwampRiseOnBubble(void);
+void          scTaopoSwampStepOnFirmGround(void);
+void          scTaopoSwampSaveFirmGround(void);
+void          scTaopoSwampJumpForward(void);
+void          scTaopoSwampGrowVine(void);
+void          scTaopoSwampUncoverBrambleSeed(void);
+void          scTaopoSwampStartMadPlantBattle(void);
+void          scTaopoSwampFillDripSpot(Sint32 caster, Sint32 id);
+void          scTaopoSwampShatterIcePillar(Sint32 id);
+void          scTaopoSwampBlowAwayPuddle(Sint32 id);
+void          scTaopoSwampTremorPillar(void);
+void          scTaopoSwampPuffSteam(void);
+void          scTaopoSwampOpenPassage(void);
+void          scTaopoSwampFlickerPool(void);
+void          scTaopoSwampSparkleStarDust(void);
 
-extern Sint32          TaopoSwampSteamPuffs;
-extern Sint32          TaopoSwampPassageTicks;
-extern Sint32          TaopoSwampPoolTicks;
-extern Sint32          TaopoSwampSparkleTick;
-extern Uint32          TaopoSwampPuffSteamScript[];
-extern Uint32          DustBurstScript[];
-extern Sint32          TaopoSwampDripFromCeilingScript[];
-extern Sint32          TaopoSwampDripAtRandomScript[];
-extern Sint32          TaopoSwampDropFallScript[];
-extern Uint32          TaopoSwampDropRingFades[];
+extern Sint32 TaopoSwampSteamPuffs;
+extern Sint32 TaopoSwampPassageTicks;
+extern Sint32 TaopoSwampPoolTicks;
+extern Sint32 TaopoSwampSparkleTick;
+extern Uint32 TaopoSwampPuffSteamScript[];
+extern Uint32 DustBurstScript[];
+extern Sint32 TaopoSwampDripFromCeilingScript[];
+extern Sint32 TaopoSwampDripAtRandomScript[];
+extern Sint32 TaopoSwampDropFallScript[];
+extern Uint32 TaopoSwampDropRingFades[];
 
 // Copies what metatiles do and their flags, as the frozen spots do
 // (fdMapGridCopyMetatileAttributes).
@@ -509,12 +506,12 @@ extern Uint32 TaopoSwampSplashFades[];
 // ticks, and FLAG_TAOPO_SWAMP_STUMP_SUNK keeps it from being placed again.
 void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
 {
-    ACTOR     *actor = fdActorGetById(id);
-    ACTOR     *splash, *ring;
-    FIELD_SPR *sprite, *splashSprite, *ringSprite;
-    Sint32     i;
-    FIXED      x, z;
-    Sint32     k;
+    ACTOR *actor = fdActorGetById(id);
+    ACTOR *splash, *ring;
+    SPR   *sprite, *splashSprite, *ringSprite;
+    Sint32 i;
+    FIXED  x, z;
+    Sint32 k;
 
     if (FIELD_METATILE(actor->x.fixed) != 12)
         return;
@@ -549,8 +546,8 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
                 if (splashSprite != 0)
                 {
                     fdSpriteStartAnimation(splashSprite, 1);
-                    splashSprite->flags    = k;
-                    splashSprite->priority = sprite->priority;
+                    splashSprite->flags          = k;
+                    splashSprite->image.priority = sprite->image.priority;
                     fdSpriteSetAnimationColorModes((struct SPR *)splashSprite,
                                                    SPRITE_COLOR_FILL);
                     fdSpriteSetAnimationSpeed((struct SPR *)splashSprite,
@@ -578,8 +575,8 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
             if (ringSprite != 0)
             {
                 fdSpriteStartAnimation(ringSprite, 2);
-                ringSprite->flags    = 0;
-                ringSprite->priority = 2;
+                ringSprite->flags          = 0;
+                ringSprite->image.priority = 2;
             }
         }
         slSynch(15);
@@ -1036,7 +1033,7 @@ void scTaopoSwampPushPillarRockIn(Sint32 unused, Sint32 id)
 // thirty-second of a turn each tick as it rolls.
 void scTaopoSwampSpinRockPile(ACTOR *actor)
 {
-    ((FIELD_SPR *)actor->sprite)->rotation -= TRIG_TURN / 32;
+    actor->sprite->rotation -= TRIG_TURN / 32;
 }
 
 // An event: one puff of steam from the cooling pool each tick, until the count
@@ -1104,9 +1101,9 @@ void          scTaopoSwampTremorPillar(void)
     for (i = 0; i < 10; i++)
     {
         slSynch(1);
-        ((FIELD_SPR *)rock->sprite)->rotation -= TRIG_TURN / 256;
-        rock->x.fixed -= slCos(((FIELD_SPR *)rock->sprite)->rotation) / 2;
-        rock->targetX  = ACTOR_NO_TARGET;
+        rock->sprite->rotation -= TRIG_TURN / 256;
+        rock->x.fixed          -= slCos(rock->sprite->rotation) / 2;
+        rock->targetX           = ACTOR_NO_TARGET;
     }
     rock->update = scTaopoSwampSpinRockPile;
     fdActorSetSpeed(ACTOR_TREMOR_ROCK_PILE, 2);
@@ -1118,7 +1115,7 @@ void          scTaopoSwampTremorPillar(void)
     rock->velocityY = 0;
     rock->y.fixed   = rock->groundHeight;
     fdActorSetPos(ACTOR_TREMOR_ROCK_PILE, 480, 248);
-    ((FIELD_SPR *)rock->sprite)->rotation = 0;
+    rock->sprite->rotation = 0;
     fdScriptPlaySound(SE_THUMP);
     fdMapGridSetShake(5, 5, 1);
     fdScriptPlaySound(SE_RUMBLE);
@@ -1625,7 +1622,7 @@ extern Uint16 TaopoSwampIcePillarVents[];
 extern Uint16 TaopoSwampRopeVents[];
 extern Uint16 TaopoSwampLavaRocksVents[];
 void          scTaopoSwampResetMud(void);
-void          scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void));
+UNREAD_RESULT scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void));
 
 // The Japanese edition opens every room with the window's shape. From the first
 // patch on, the entrance and the swamp outside fade in from black and the other
@@ -1777,15 +1774,8 @@ Sint32 scInit(void)
         }
         else
         {
-#if FIX_FUNCTION_SIGNATURES
             scVentsStart(
                 (Uint16 *)TaopoSwampRopeVents, NULL, scTaopoSwampCycleDripVent);
-#else
-            Value3((Sint32 (*)())scVentsStart,
-                   (Sint32)TaopoSwampRopeVents,
-                   0,
-                   (Sint32)scTaopoSwampCycleDripVent);
-#endif
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_IGNORES_RISES;
             scFieldSetTickEvent(scTaopoSwampDripInRopeRoom, EVENT_PASS_TICK);
@@ -2054,7 +2044,7 @@ void scTaopoSwampSinkInMud(void)
     ACTOR       *actor  = fdActorGet(scFieldPartyGetLeaderActor());
     SPR         *sprite = actor->sprite;
     ACTOR       *ring;
-    FIELD_SPR   *ringSprite;
+    SPR         *ringSprite;
     Sint32       step, i;
 
     if (sprite->entries[1] != 0)
@@ -2092,8 +2082,8 @@ void scTaopoSwampSinkInMud(void)
             if (ringSprite != 0)
             {
                 fdSpriteStartAnimation(ringSprite, 2);
-                ringSprite->flags    = 0;
-                ringSprite->priority = 2;
+                ringSprite->flags          = 0;
+                ringSprite->image.priority = 2;
             }
         }
         slSynch(15);
@@ -2204,7 +2194,7 @@ void scVentPuff(Sint32 *pos, Sint32 base)
 #include "shared/vent_is_blowing.c"
 
 // Starts or stops vent index's gust.
-void scVentSetBlowing(Sint32 index, Sint32 blowing)
+UNREAD_RESULT scVentSetBlowing(Sint32 index, Sint32 blowing)
 {
     VENT_WORK *state;
 

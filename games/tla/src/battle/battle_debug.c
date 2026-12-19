@@ -64,18 +64,11 @@ STATIC_ASSERT(sizeof(SNAPSHOT) == 168);
 
 // The scripted battles' snapshot (btScriptedBattleSaveUnits), reached by its
 // fixed address: the 168 bytes of EWRAM below the map's cell buffer.
-#ifdef MODERN
-extern Uint8 ScriptedBattleSnapshot[];
-#endif
 #define RamScriptedBattleSnapshot                                              \
     FIXED_ADDRESS((SNAPSHOT *), 0x0200ff58, ScriptedBattleSnapshot)
 
-// The five units Karst and Agatio's battle carries over between its parts:
-// Felix, Piers and Jenna, and the first two enemies.
-extern Uint8 ScriptedBattleUnits[];
-
 // Unused: runs random encounters one after another, forever.
-UNUSED void  btDebugBattleRunForever(void)
+UNUSED void btDebugBattleRunForever(void)
 {
     for (;;)
         btRun(0);
@@ -350,7 +343,7 @@ void btDebugBattleRunMenu(void)
     Sint32              loadedSet;
     INPUT_STATE        *input;
     MAIN_ROUTINE_STATE *routine;
-    Uint16             *backdropId;
+    Sint16             *backdropId;
 
     gmMainRoutineStateInitDefaultsStub();
 restart:
@@ -367,7 +360,7 @@ restart:
         loadedSet = -1;
         slGameFlagClear(FLAG_AUTO_BATTLE);
         input      = &PerWork;
-        backdropId = (Uint16 *)&MainRoutineStateWork.battleBg;
+        backdropId = &MainRoutineStateWork.battleBg;
         for (;;)
         {
             slGameFlagClear(FLAG_CHILDHOOD);

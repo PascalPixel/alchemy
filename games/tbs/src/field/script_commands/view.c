@@ -8,12 +8,6 @@
 #include "field/sprite.h"
 #include "sprite_ids.h"
 
-// The high byte of the first sprite part's OAM attribute 2, which holds its
-// priority and palette.
-#define SPRITE_ATTR2_HIGH(sprite) (((Uint8 *)(sprite))[9])
-// The priority's bits in that byte.
-#define ATTR2_HIGH_PRIORITY_MASK  (OBJ_PRIORITY(3) >> 8)
-
 // fdActorShowEmoteById's emote: the bubble (EMOTE) in the bits below its flags
 // (EMOTE_IN_FRONT), of which the low four pick its animation.
 #define EMOTE_BUBBLE_MASK         (EMOTE_IN_FRONT - 1)
@@ -178,31 +172,14 @@ void fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
             sprite->flags        = 0;
             bubble->watchedActor = (union ACTOR_OR_EFFECT *)target;
 
-            // The bubble takes sprite priority 1, or the actor's: -(m + 1) is
-            // ~m, the bits besides the priority.
+            // The bubble takes sprite priority 1, or the actor's.
             if ((emote & EMOTE_IN_FRONT) != 0)
             {
-                Sint32 mask                = ATTR2_HIGH_PRIORITY_MASK + 1;
-                Uint8  attribute           = SPRITE_ATTR2_HIGH(sprite);
-
-                mask                       = -mask;
-                mask                      &= attribute;
-                mask                      |= OBJ_PRIORITY(1) >> 8;
-                SPRITE_ATTR2_HIGH(sprite)  = mask;
+                sprite->image.priority = 1;
             }
             else
             {
-                Sint32 priority = ATTR2_HIGH_PRIORITY_MASK;
-                Uint8  src      = SPRITE_ATTR2_HIGH(target->sprite);
-                Uint8  dest;
-                Sint32 mask                = ATTR2_HIGH_PRIORITY_MASK + 1;
-
-                priority                  &= src;
-                dest                       = SPRITE_ATTR2_HIGH(sprite);
-                mask                       = -mask;
-                mask                      &= dest;
-                mask                      |= priority;
-                SPRITE_ATTR2_HIGH(sprite)  = mask;
+                sprite->image.priority = target->sprite->image.priority;
             }
         }
         fdScriptWait(ticks);
@@ -276,26 +253,10 @@ void fdEffectSetAttached(Sint32 actorId, Sint32 flags)
     // does.
     if (flags & ATTACHED_EFFECT_IN_FRONT)
     {
-        Sint32 mask                = ATTR2_HIGH_PRIORITY_MASK + 1;
-        Uint8  attribute           = SPRITE_ATTR2_HIGH(visual);
-
-        mask                       = -mask;
-        mask                      &= attribute;
-        mask                      |= OBJ_PRIORITY(1) >> 8;
-        SPRITE_ATTR2_HIGH(visual)  = mask;
+        visual->image.priority = 1;
     }
     else
     {
-        Sint32 priority = ATTR2_HIGH_PRIORITY_MASK;
-        Uint8  src      = SPRITE_ATTR2_HIGH(actor->sprite);
-        Uint8  dest;
-        Sint32 mask                = ATTR2_HIGH_PRIORITY_MASK + 1;
-
-        priority                  &= src;
-        dest                       = SPRITE_ATTR2_HIGH(visual);
-        mask                       = -mask;
-        mask                      &= dest;
-        mask                      |= priority;
-        SPRITE_ATTR2_HIGH(visual)  = mask;
+        visual->image.priority = actor->sprite->image.priority;
     }
 }

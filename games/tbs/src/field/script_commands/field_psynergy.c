@@ -177,7 +177,7 @@ void fdPsynergyRunEnd(void)
 // Runs the script tied to a field Psynergy: a result below
 // CUE_RESULT_MESSAGE_END is a message, shown at target; a larger one is a
 // function, called with param and target.
-Sint32 fdRunPsynergyScript(const void *event, Sint32 param, Sint32 target)
+Sint32 fdRunPsynergyScript(const CUE *event, Sint32 param, Sint32 target)
 {
     Sint32 script;
 
@@ -185,13 +185,13 @@ Sint32 fdRunPsynergyScript(const void *event, Sint32 param, Sint32 target)
     {
         // Every function's address is above CUE_RESULT_MESSAGE_END, so one word
         // holds either.
-        script = ((const CUE *)event)->value;
+        script = event->value;
         if (script != 0)
         {
             if (script < CUE_RESULT_MESSAGE_END)
             {
                 fdScriptStart();
-                fdScriptSetMessageId(((const CUE *)event)->value);
+                fdScriptSetMessageId(event->value);
                 fdScriptShowMessageAndWait(target, 0);
                 fdScriptEnd();
             }

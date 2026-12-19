@@ -30,7 +30,7 @@ void scLeaderRiseFromWater(void)
             SPRITE_COLOR_NORMAL);
         fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId),
                               SPRITE_FLAG_SHADOW);
-        ((FIELD_SPR *)leader->sprite)->priority = 1;
+        leader->sprite->image.priority = 1;
         fdActorWalkByAndWait(MainRoutineStateWork.leaderActorId, 0, 10);
         leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         leader->update      = NULL;

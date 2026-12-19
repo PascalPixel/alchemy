@@ -22,8 +22,6 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-extern Uint8 MapGridMetatileBuffer[];
-
 #if !FIX_FUNCTION_SIGNATURES
 // UB: declared returning Sint32; the definition (main_routine.c) returns
 // Sint16.

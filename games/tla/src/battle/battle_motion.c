@@ -8,20 +8,9 @@
 #include "field/field.h"
 #include "field/stubs.h"
 
-// A knocked-back unit's motion by variant, which btMotionApplyKnockback reads,
-// as The Broken Seal's.
-extern const FIXED  BattleKnockbackAcceleration[]; // acceleration
-
-extern const FIXED  BattleKnockbackSpeedLimit[];   // speed limit
-
-extern const FIXED  BattleKnockbackVelocityY[];    // upward velocity
-
-// distance, in percent of the anchor's x
-extern const Sint32 BattleKnockbackDistancePercent[];
-
 // Sends unitId back to its spot, landing exactly there (snapToTarget), and
 // turns it to face the centre at once.
-void                btMotionReturnToSpot(Sint32 unitId)
+void btMotionReturnToSpot(Sint32 unitId)
 {
     BATTLE_OBJECT *slot;
     MOTION_OBJECT *object;

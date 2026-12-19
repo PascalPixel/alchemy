@@ -539,9 +539,8 @@ BATTLE_OBJECT *btObjectGet(Sint32 unitId)
 }
 
 // Detaches the scripts from the four layers (SPR.entries) of one sprite.
-void btSpriteDetachScripts(void *untypedSprite)
+void btSpriteDetachScripts(SPR *sprite)
 {
-    SPR   *sprite = untypedSprite;
     Sint32 entryIndex;
 
     if (sprite != NULL)
@@ -664,7 +663,7 @@ Sint32 btMotionProjectPos(Sint32 unitId, Sint32 *projected)
 
 // Returns sprite spriteIndex of an actor (0 only, for a single sprite), or null
 // when it has no such sprite.
-void *btActorGetSprite(ACTOR *actor, Sint32 spriteIndex)
+SPR *btActorGetSprite(ACTOR *actor, Sint32 spriteIndex)
 {
     Sint32 storageKind = actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK;
     if (storageKind == ACTOR_SPRITE_ONE)
@@ -676,7 +675,7 @@ void *btActorGetSprite(ACTOR *actor, Sint32 spriteIndex)
     }
     else if (storageKind == ACTOR_SPRITE_GROUP)
     {
-        return ((void **)actor->sprite)[spriteIndex];
+        return ((SPR **)actor->sprite)[spriteIndex];
     }
     return NULL;
 }

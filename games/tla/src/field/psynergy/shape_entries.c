@@ -89,7 +89,7 @@ void fdFlagBlockApplyFlags(const void *rawList)
     {
         Sint32 change    = 0;
         ACTOR *actor     = fdActorGetById(list->actor);
-        Uint8  animation = ((SPR *)actor->sprite)->lastNo;
+        Uint8  animation = actor->sprite->lastNo;
         Uint16 flag      = list->flags;
 
         if (slGameFlagGet(flag))

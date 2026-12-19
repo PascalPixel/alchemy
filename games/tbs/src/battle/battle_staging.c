@@ -1062,7 +1062,7 @@ removed:
 // dissolves a dot at a time.
 void btMotionShowDowned(Sint32 unitId)
 {
-    void          *sprites[4];
+    SPR           *sprites[4];
     UNIT          *unit;
     SPR           *sprite;
     SPR_ANIMATION *entry;
@@ -1095,7 +1095,7 @@ void btMotionShowDowned(Sint32 unitId)
         slSynch(4);
         btObjectRemoveFromLists(unitId);
         // The whole dissolve, over 32 ticks.
-        fdSpriteDissolveRunManyStub((Uint8 **)sprites, spriteCount);
+        fdSpriteDissolveRunManyStub(sprites, spriteCount);
         btObjectMarkForRelease(unitId);
     }
 }

@@ -110,7 +110,8 @@ void slWaitForVBlankInterrupt(void)
         slSoundUpdateBGMRampsStub();
         if (SoundDriverEnterVBlankUpdate() == 0)
         {
-            void (*render)(Sint32) = IwramSoundRenderVBlank;
+            void (*render)(Sint32) __attribute__((long_call)) =
+                IwramSoundRenderVBlank;
 
             render(8);
         }

@@ -17,16 +17,17 @@ const Uint32         *scGetExits(void);
 const ACTOR_PLACE    *scGetActorPlacements(void);
 const CUE            *scGetCues(void);
 Sint32                scInit(void);
-extern Uint32         TestUnusedRows[];
-extern char           MenuTestItemPrompt[12];
-extern char           MenuTestItemHelp[24];
-extern char           MenuTestItemFull[20];
-extern SCENE_ENTRANCE MenuTestEntrances[];
-extern Uint32         MenuTestExits[];
-extern ACTOR_PLACE    MenuTestActorPlacements[];
-extern CUE            MenuTestCues[];
-extern Sint32         MenuTestNextLevel;
-extern Sint32         MenuTestFillLetter;
+static char           MenuTestItemPrompt[12];
+static char           MenuTestItemHelp[24];
+static char           MenuTestItemFull[20];
+static SCENE_ENTRANCE MenuTestEntrances[];
+static Uint32         MenuTestExits[];
+static ACTOR_PLACE    MenuTestActorPlacements[];
+static CUE            MenuTestCues[];
+static Sint32         MenuTestNextLevel;
+#if !DEBUG_DJINN_GIFT_FILL_LOOP_DROPPED
+static Sint32 MenuTestFillLetter;
+#endif
 
 // The level scInit raises Garet, Mia and Ivan to.
 #define DEBUG_PARTY_LEVEL 30
@@ -887,23 +888,23 @@ static Sint32 dbMenuTestOpenSanctum(Sint32 unitId)
 
 #include "test_rows.c"
 
-char           MenuTestItemPrompt[12] = "Item No:";
+static char           MenuTestItemPrompt[12] = "Item No:";
 
-char           MenuTestItemHelp[24]   = "A:Get Item  B:Return";
+static char           MenuTestItemHelp[24]   = "A:Get Item  B:Return";
 
-char           MenuTestItemFull[20]   = "ITEM FULL........";
+static char           MenuTestItemFull[20]   = "ITEM FULL........";
 
-SCENE_ENTRANCE MenuTestEntrances[]    = {
+static SCENE_ENTRANCE MenuTestEntrances[]    = {
     {0, CONDITION_ALWAYS, 60, 0, 94, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 // No exits.
-Uint32 MenuTestExits[] = {
+static Uint32 MenuTestExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE MenuTestActorPlacements[] = {
+static ACTOR_PLACE MenuTestActorPlacements[] = {
     ACTOR_PLACEMENT(GARET,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -1035,7 +1036,7 @@ ACTOR_PLACE MenuTestActorPlacements[] = {
 
 // Who runs what: Garet levels, Jenna equipment, Ivan consumables, Mia Isaac's
 // name, and the placed actors (MENU_TEST_ACTOR_ID) the rest.
-CUE MenuTestCues[] = {
+static CUE MenuTestCues[] = {
     {CUE_TALK, GARET, CONDITION_ALWAYS, SCRIPT_REF(dbMenuTestRaisePartyLevels)},
     {CUE_TALK,
      JENNA, CONDITION_ALWAYS,
@@ -1140,9 +1141,9 @@ CUE MenuTestCues[] = {
 
 // The level dbMenuTestRaisePartyLevels levels the four to next: 10 at first,
 // ten more after each use.
-Sint32 MenuTestNextLevel  = 10;
+static Sint32        MenuTestNextLevel  = 10;
 
 // One less than the character the Japanese loop of dbMenuTestGivePartyDjinn
 // fills with: 'A' at first, so 'B', one more each pass, and back to 'A' when it
 // reaches 'a'.
-Sint32 MenuTestFillLetter = 'A';
+UNUSED static Sint32 MenuTestFillLetter = 'A';

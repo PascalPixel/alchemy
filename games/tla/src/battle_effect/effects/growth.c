@@ -3,35 +3,11 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 
 // A thorn's kind in ThornKinds.
-#define THORN_MIRRORED 1 // drawn mirrored across
-#define THORN_SMALL    2 // 32 pixels wide, not 48
-
-// Growth: the vines' and pillars' pictures, the columns by strength and where
-// they root, how tall they grow, and the dust puffs.
-extern const Uint8      GrowthVineWidths[];
-extern const Uint8      GrowthHeightLimits[];
-extern const Uint16     GrowthVinePictures[];
-extern const Uint8      GrowthPillarWidths[];
-extern const Uint16     GrowthPillarPictures[];
-extern const Uint8      GrowthColumnCounts[];
-extern const Uint8      GrowthColumnX[];
-extern const Sint8      GrowthPillarHeights[];
-extern const Sint8      GrowthPuffWidths[];
-extern ROM_TABLE Uint8  GrowthPuffHeights[];
-extern ROM_TABLE Uint16 GrowthPuffPictures[];
-// Each vine's x about the middle of the targets.
-extern const Sint8      VineColumnOffsets[];
-// Each thorn's kind (THORN_MIRRORED, THORN_SMALL).
-extern const Uint8      ThornKinds[];
-// The thorns: where each roots, how many by strength, and the dust puffs as
-// each bursts out.
-extern ROM_TABLE Sint8  ThornX[];
-extern const Uint8      ThornCounts[];
-extern const Sint8      ThornPuffWidths[];
-extern ROM_TABLE Uint8  ThornPuffHeights[];
-extern ROM_TABLE Uint16 ThornPuffPictures[];
+#define THORN_MIRRORED                        1 // drawn mirrored across
+#define THORN_SMALL                           2 // 32 pixels wide, not 48
 
 // Impact flares in PARTICLES.
 #define GROWTH_FLARES                         512

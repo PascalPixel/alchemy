@@ -3,9 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// The sparks each of Ray's bolts throws a tick, by variant.
-extern const Uint8 RaySparks[][2];
+#include "../effect_tables.h"
 
 #define RAY_TICKS       64
 

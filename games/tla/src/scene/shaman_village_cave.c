@@ -21,7 +21,7 @@
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "flags.h"
 #include "scene/exits/shaman_village.h"
 #include "scene/exits/world_map.h"
@@ -351,8 +351,8 @@ void scShamanVillageCaveFightEddy(void)
 Sint32 scShamanVillageCaveSetUpWeeds(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
-    ((FIELD_SPR *)actor->sprite)->priority = 2;
-    actor->motionFlags                     = 0;
+    actor->sprite->image.priority = 2;
+    actor->motionFlags            = 0;
     return 0;
 }
 

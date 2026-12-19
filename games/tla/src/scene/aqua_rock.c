@@ -342,8 +342,8 @@ found:
 // A fish's update: its sprite turns with its facing.
 void scAquaRockTurnFish(ACTOR *actor)
 {
-    FIELD_SPR *sprite;
-    Sint32     angle;
+    SPR   *sprite;
+    Sint32 angle;
 
     angle            = actor->facing;
     sprite           = actor->sprite;
@@ -1117,15 +1117,15 @@ void scAquaRockKeepLeaderPriority(void)
         && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
                == ACTOR_SPRITE_ONE)
     {
-        FIELD_SPR *sprite;
-        Sint32     priority;
+        SPR   *sprite;
+        Sint32 priority;
 
         sprite = actor->sprite;
         priority =
             MainRoutineStateWork.movementMode == LEADER_MOVEMENT_KEYS ? 2 : 1;
-        sprite->priority        = priority;
-        sprite->shadowPriority  = priority;
-        actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite->image.priority   = priority;
+        sprite->shadow.priority  = priority;
+        actor->priorityFlags    &= ~ACTOR_PRIORITY_AUTOMATIC;
     }
 }
 
@@ -1208,7 +1208,7 @@ void scAquaRockArriveUpStream(void)
 // 16 ticks to MOAI_SHAKE.
 void scAquaRockShakeMoai(ACTOR *actor)
 {
-    FIELD_SPR *sprite   = actor->sprite;
+    SPR *sprite         = actor->sprite;
 
     // timer is the phase of the shake and userValue its swing.
     actor->shakeAngle  += DEGtoANG(45);
@@ -1222,7 +1222,7 @@ void scAquaRockShakeMoai(ACTOR *actor)
 // ticks.
 void scAquaRockStopShakingMoai(ACTOR *actor)
 {
-    FIELD_SPR *sprite   = actor->sprite;
+    SPR *sprite         = actor->sprite;
 
     // timer is the phase of the shake and userValue its swing.
     actor->shakeAngle  += DEGtoANG(45);
@@ -1243,7 +1243,7 @@ void scAquaRockStopShakingMoai(ACTOR *actor)
 // The last guardian moai's update: it keeps rocking gently, leaning a little.
 void scAquaRockRockMoai(ACTOR *actor)
 {
-    FIELD_SPR *sprite  = actor->sprite;
+    SPR *sprite        = actor->sprite;
 
     actor->shakeAngle += TRIG_TURN / 256;
     sprite->rotation = slSin(actor->shakeAngle) / MOAI_ROCK_DIVISOR + MOAI_LEAN;
@@ -1608,7 +1608,7 @@ void scAquaRockArriveFromPassage(void)
         fdActorWalkByAndWaitById(*owner, 0, 8);
         fdActorSetSpriteColor(fdActorGetById(*owner), SPRITE_COLOR_NORMAL);
         fdActorSetSpriteFlags(fdActorGetById(*owner), SPRITE_FLAG_SHADOW);
-        ((FIELD_SPR *)leader->sprite)->priority = 1;
+        leader->sprite->image.priority = 1;
         fdActorWalkByAndWaitById(*owner, 0, 10);
         leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         leader->update      = (OBJECT_UPDATE)flag;

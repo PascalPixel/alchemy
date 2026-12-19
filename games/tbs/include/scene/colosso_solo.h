@@ -60,10 +60,15 @@ typedef enum COLOSSO_GUIDE_REPLY
 Sint32 scColossoGreetAtStage(Sint32 speaker, Sint32 warrior);
 // A stage's guide names the stage again after describing it.
 void   scColossoRepeatStageNumber(Sint32 speaker, Sint32 warrior);
-// UB: the scenes call this before its definition with no prototype, as a
-// function returning int.
+void   scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage);
+
+// UB: the match scenes call scColossoOfferCheeringSpot through an Sint32
+// function type, as a call with no prototype does; UBFIX calls it as declared.
 #if FIX_FUNCTION_SIGNATURES
-void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage);
+#    define COLOSSO_OFFER_CHEERING_SPOT scColossoOfferCheeringSpot
+#else
+#    define COLOSSO_OFFER_CHEERING_SPOT                                        \
+        ((Sint32 (*)(Sint32, Sint32, Sint32))scColossoOfferCheeringSpot)
 #endif
 
 #endif

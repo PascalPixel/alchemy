@@ -104,17 +104,9 @@ void fdPsynergyWatchSandGround(void)
 #define PICTURE_FORMAT_TAGGED_LZ  1 // one tagged LZ stream
 #define PICTURE_FORMAT_COMPRESSED 3 // compressed, then run through the decoder
 
-typedef void       (*PICTURE_DECODER)(const void *source,
+typedef void (*PICTURE_DECODER)(const void *source,
                                 void       *destination,
                                 Sint32      mode);
-
-// The ARM picture decoder fdPsynergyDecodePicture copies into RAM.
-extern const Uint8 BattleEffectDecodePictureCode[];
-// The end of the part of the decoder that is copied.
-extern const Uint8 BattleEffectDecodePictureCopyEnd[];
-// The decoder with its tables and its state (ld_script.ld). The block is larger
-// than the copy, which stops before the state.
-extern Uint8       BattleEffectDecodePictureBlockSize[];
 
 // Draws the current picture into a cleared buffer of the given size. The ARM
 // picture decoder runs from RAM: when no copy is loaded yet, this loads one for
@@ -378,16 +370,15 @@ void fdPsynergyEndSand(void)
     mask                        |= OAM_SIZE_32X32_BYTE;
     ((Uint8 *)owner->sprite)[7]  = mask;
     if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
-        ((SPR *)owner->sprite)->scale = toFIXED(3) / 4;
+        owner->sprite->scale = toFIXED(3) / 4;
     owner->facing = DEGtoANG(90);
     fdActorSelectAnimationStub(owner, 0);
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
     slSynch(1);
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_NORMAL);
-    fdPsynergyDecodePicture(
-        (PICTURE_SOURCE *)((SPR *)owner->sprite)->entries[0],
-        state->picture,
-        sizeof(state->picture));
+    fdPsynergyDecodePicture((PICTURE_SOURCE *)owner->sprite->entries[0],
+                            state->picture,
+                            sizeof(state->picture));
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
     pictureEntry = slVRAMCacheFindFreeEntry();
     sprite       = slVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
@@ -404,12 +395,11 @@ void fdPsynergyEndSand(void)
             fdPictureSinkColumnsByWave(
                 state->picture, state->sunken, SAND_RISE_PHASE - frame * 3 / 2);
             pictureOffset = sprite * TILE_SIZE_4BPP;
-            ((void (*)(
-                void *, Sint32, Sint32, void *))RamHeapSlots->pictureUploader)(
-                state->sunken,
-                SAND_PICTURE_SIZE,
-                SAND_PICTURE_SIZE,
-                (Uint8 *)OBJ_VRAM0 + pictureOffset);
+            ((void (*)(void *, Sint32, Sint32, void *))
+                 RamHeapSlots->pictureUploader)(state->sunken,
+                                                SAND_PICTURE_SIZE,
+                                                SAND_PICTURE_SIZE,
+                                                OBJ_VRAM + pictureOffset);
             fdSandDrawLeaderSprite(&state->leader);
         }
         if (frame == 66)
@@ -492,8 +482,8 @@ void fdPsynergySand(void)
     savedY      = owner->y.fixed;
     motionFlags = &owner->motionFlags;
     savedFlags  = *motionFlags;
-    if (((SPR *)owner->sprite)->width == SAND_PICTURE_SIZE
-        && ((SPR *)owner->sprite)->height == SAND_PICTURE_SIZE)
+    if (owner->sprite->width == SAND_PICTURE_SIZE
+        && owner->sprite->height == SAND_PICTURE_SIZE)
     {
         fdPsynergyMarkWorldMapTilesUsed();
         fdActorSetOthersPaused(owner, 1, 0);
@@ -538,10 +528,9 @@ void fdPsynergySand(void)
         }
         owner->facing = DEGtoANG(90);
         slSynch(1);
-        fdPsynergyDecodePicture(
-            (PICTURE_SOURCE *)((SPR *)owner->sprite)->entries[0],
-            state->picture,
-            sizeof(state->picture));
+        fdPsynergyDecodePicture((PICTURE_SOURCE *)owner->sprite->entries[0],
+                                state->picture,
+                                sizeof(state->picture));
         pictureEntry = slVRAMCacheFindFreeEntry();
         pictureTiles =
             slVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
@@ -556,7 +545,7 @@ void fdPsynergySand(void)
                 state->sunken,
                 SAND_PICTURE_SIZE,
                 SAND_PICTURE_SIZE,
-                (Uint8 *)OBJ_VRAM0 + pictureTiles * TILE_SIZE_4BPP);
+                OBJ_VRAM + pictureTiles * TILE_SIZE_4BPP);
             fdSandDrawLeaderSprite(&state->leader);
             i        = 0;
             particle = state->grains;
@@ -576,8 +565,8 @@ void fdPsynergySand(void)
             {
                 fdActorSetFirstSpriteAnimationStub(owner, SPRITE_SAND_RIPPLE);
                 // The image's OAM shape and size: 16 by 16 pixels.
-                ((FIELD_SPR *)owner->sprite)->shape = OBJ_SHAPE_SQUARE;
-                ((FIELD_SPR *)owner->sprite)->size  = 1;
+                owner->sprite->image.shape = OBJ_SHAPE_SQUARE;
+                owner->sprite->image.size  = 1;
                 fdActorSelectAnimationStub(owner, 1);
                 fdActorSetSpriteFlagsStub(fdActorGetById(effect->casterId), 0);
                 fdCameraFollowActor(effect->casterId, 1);

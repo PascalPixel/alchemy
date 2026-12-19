@@ -505,44 +505,43 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                             {
                                 case CARTRIDGE_LANGUAGE_GERMAN:
                                     mnTextDrawStringAtOffset(
-                                        (Uint8 *)BattleStatusScreenKpString,
+                                        BattleStatusScreenKpString,
                                         conditionWindow,
                                         0,
                                         0);
                                     break;
                                 case CARTRIDGE_LANGUAGE_FRENCH:
                                     mnTextDrawStringAtOffset(
-                                        (Uint8 *)BattleStatusScreenPvString,
+                                        BattleStatusScreenPvString,
                                         conditionWindow,
                                         0,
                                         0);
                                     break;
                                 case CARTRIDGE_LANGUAGE_SPANISH:
                                     mnTextDrawStringAtOffset(
-                                        (Uint8 *)BattleStatusScreenPvString,
+                                        BattleStatusScreenPvString,
                                         conditionWindow,
                                         0,
                                         0);
                                     break;
                                 case CARTRIDGE_LANGUAGE_ITALIAN:
                                     mnTextDrawStringAtOffset(
-                                        (Uint8 *)BattleStatusScreenHpString,
+                                        BattleStatusScreenHpString,
                                         conditionWindow,
                                         0,
                                         0);
                                     break;
                             }
 #else
-                            mnTextDrawStringAtOffset(
-                                (Uint8 *)BattleStatusScreenHpString,
-                                conditionWindow,
-                                0,
-                                0);
+                            mnTextDrawStringAtOffset(BattleStatusScreenHpString,
+                                                     conditionWindow,
+                                                     0,
+                                                     0);
 #endif
                             mnTextDrawNumberInWindow(
                                 unit->hp, 4, conditionWindow, 16, 0);
                             mnTextDrawStringAtOffset(
-                                (Uint8 *)BattleStatusScreenSlashString,
+                                BattleStatusScreenSlashString,
                                 conditionWindow,
                                 48,
                                 0);
@@ -559,15 +558,14 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                                              TARGET_GAUGE_WIDTH,
                                                              3,
                                                              MENU_WINDOW_FLAGS);
-                            mnTextDrawStringAtOffset(
-                                (Uint8 *)BattleStatusScreenPpString,
-                                conditionWindow,
-                                0,
-                                0);
+                            mnTextDrawStringAtOffset(BattleStatusScreenPpString,
+                                                     conditionWindow,
+                                                     0,
+                                                     0);
                             mnTextDrawNumberInWindow(
                                 unit->pp, 4, conditionWindow, 16, 0);
                             mnTextDrawStringAtOffset(
-                                (Uint8 *)BattleStatusScreenSlashString,
+                                BattleStatusScreenSlashString,
                                 conditionWindow,
                                 48,
                                 0);

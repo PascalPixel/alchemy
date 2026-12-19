@@ -208,11 +208,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // two then lifts both angels and the lid off the well, to the puzzle's jingle.
 void scJupiterLighthouseRaiseAngels(Sint32 mode)
 {
-    ACTOR     *left   = fdActorGet(ACTOR_LEFT_ANGEL);
-    ACTOR     *right  = fdActorGet(ACTOR_RIGHT_ANGEL);
-    ACTOR     *lid    = fdActorGet(ACTOR_LID);
-    FIELD_SPR *sprite = lid->sprite;
-    Sint32     i;
+    ACTOR *left   = fdActorGet(ACTOR_LEFT_ANGEL);
+    ACTOR *right  = fdActorGet(ACTOR_RIGHT_ANGEL);
+    ACTOR *lid    = fdActorGet(ACTOR_LID);
+    SPR   *sprite = lid->sprite;
+    Sint32 i;
 
     scFieldActorSetPosAndResetMotion(
         lid, lid->x.fixed, lid->y.fixed, lid->z.fixed);

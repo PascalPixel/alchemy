@@ -591,8 +591,6 @@ void btHighlightClearAllSpriteModes(void)
         btHighlightSetSpriteMode(unitIds[unitIndex], SPRITE_OPAQUE);
 }
 
-extern Sint8 BattleHighlightBlendRamp[];
-
 // The steps of each half of BattleHighlightBlendRamp: the first half plays
 // once, then the second over and over.
 #define HIGHLIGHT_RAMP_HALF 16

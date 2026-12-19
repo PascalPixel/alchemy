@@ -9,6 +9,8 @@
 #include "fixed_math.h"
 #include "menu/djinn_entry.h"
 
+struct SPR;
+
 // The Djinn tutorial's lines, counted from its first (mnGetDjinnGiveMessage and
 // btTutorialGetDjinnGiveMessage: one of its two copies, by
 // FLAG_ALREADY_KNOWS_DJINN).
@@ -151,7 +153,7 @@ typedef struct DJINN_MENU_STATE
     Uint8                 cursorGrid[4];        // ITEM_MENU_STATE's cursor
                                                 // grid; not named here.
     // The party members' figures and where they stand on screen, in pixels.
-    void                 *memberSprites[8];
+    struct SPR           *memberSprites[8];
     Sint16                memberX[8];
     Sint16                memberY[8];
     FIXED                 memberScale[8];     // ITEM_MENU_STATE's; not named
@@ -188,7 +190,7 @@ typedef struct DJINN_MENU_STATE
     Sint16                completionFlag;              // ITEM_MENU_STATE's; not
                                                        // named here.
     // ITEM_MENU_STATE's; not named here.
-    void                 *figures[4];
+    struct SPR           *figures[4];
     Uint16                slotX[4];
     Uint16                slotY[4];
     Sint32                figurePhases[4];  // ITEM_MENU_STATE's figureScales;

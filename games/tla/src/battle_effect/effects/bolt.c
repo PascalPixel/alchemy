@@ -3,12 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// Bolt: its sparks, glints, spread and bolts by strength, and how its glints
-// are flipped and blended.
-extern const Uint8 BoltCounts[];
-extern const Uint8 BoltGlintFlips[];
-extern const Uint8 BoltGlintModes[];
+#include "../effect_tables.h"
 
 #define BOLT_INTERVAL 8 // ticks between one target's bolt and the next's
 #define BOLT_SPARKS_PER_TARGET                                                 \

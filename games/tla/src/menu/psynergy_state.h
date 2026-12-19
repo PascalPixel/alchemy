@@ -8,6 +8,8 @@
 #include "window/window_sprite.h"
 #include "window/window.h"
 
+struct SPR;
+
 // The Psynergy menu's state (HEAP_SLOT_MENU): its windows, icons and cursors,
 // the party members' tabs and the Psynergy listed for the chosen party member.
 // The Broken Seal's PSYNERGY_MENU_STATE, laid out as ITEM_MENU_STATE is here.
@@ -39,7 +41,7 @@ typedef struct PSYNERGY_MENU_STATE
     WINDOW     *msgWindow;
     Uint8       cursorGrid[4];        // ITEM_MENU_STATE's cursor grid; not
                                       // named here.
-    void       *memberSprites[8];     // The party members' figures.
+    struct SPR *memberSprites[8];     // The party members' figures.
     Sint16      memberX[8];           // Screen pixels.
     Sint16      memberY[8];
     FIXED       memberScale[8];       // 16.16 fixed point, toFIXED(1) full

@@ -4,10 +4,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/actor.h"
@@ -33,10 +35,7 @@
         }                                                                      \
     } while (0)
 
-#define OBJ_64X64_4BPP_BYTES (64 * 64 / 2)
-
-// The ticks Charon's canvas flashes.
-extern const Uint8 CharonFlashTicks[];
+#define OBJ_64X64_4BPP_BYTES       (64 * 64 / 2)
 
 // The attack's particles in the effect state: the bubbles, each target's curse
 // (where on the screen it caught the target, and the ticks since, -1 before)
@@ -64,7 +63,7 @@ extern const Uint8 CharonFlashTicks[];
 #define CHARON_SHADOW_EDGE         56
 // The summon's sprites in the effect state: the red dome's until
 // CHARON_ARRIVAL_TICK, then Charon's.
-#define SUMMON_SPRITES             ((SPR **)state->sprites)
+#define SUMMON_SPRITES             (state->sprites)
 // Charon (CrimsonBeastTiles) as a grid of sprites four across and three down,
 // its wisp (WhiteWispsTiles, in a sprite palette of its own) and the 64x64
 // sprite the red orb is revealed in.
@@ -89,7 +88,7 @@ extern const Uint8 CharonFlashTicks[];
 // never reads; from the tick before CHARON_ORB_TICK the red orb's 64x64 picture
 // (RedOrbTiles) over it, which the reveal copies from (REVEAL_SOURCE is
 // ORB_PICTURE), and the order it is revealed in after it. Then the particles.
-#define SHARD_SPRITES              ((SPR **)RamMapMetatileBuffer)
+#define SHARD_SPRITES              ((void **)RamMapMetatileBuffer)
 #define BURST_PICTURES             MapGridMetatileBuffer
 #define HIDDEN_SPRITE_LIST         ((Uint32 *)(MapGridMetatileBuffer + 16384))
 #define CHARON_HIDDEN_SPRITES      64
@@ -136,11 +135,6 @@ extern const Uint8 CharonFlashTicks[];
 #define CHARON_SEAL_PALETTE        14
 #define CHARON_SEAL_COLOR                                                      \
     (CHARON_SEAL_PALETTE * PALETTE_COLORS - BG_PLTT_COLORS)
-
-extern const SCALE CharonSwarmScale;
-extern const SCALE CharonPulseScale;
-extern const SCALE CharonRevealScale;
-extern const SCALE CharonFinaleScale;
 
 // Where the pictures that load once are decoded in the effect's sprite sheet:
 // the rune seal as it is stamped (RuneSealSheet, 184 by 80), then at
@@ -308,7 +302,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     Sint32                   i;
     UNUSED Uint16           *palette;
     Uint8                   *src;
-    SPR                    **shardSprites;
+    void                   **shardSprites;
     VRAM_CACHE_ENTRY        *slots;
     Sint32                   dimming;
     Sint32                   width;
@@ -318,7 +312,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     backgroundView = RamHeapSlots->battleBg;
     savedScrollX   = BgScrollWork[1].x;
     motePictures   = RamHeapSlots->battleSheet;
-    shardSprites   = (SPR **)MapGridMetatileBuffer;
+    shardSprites   = (void **)MapGridMetatileBuffer;
     battle         = RamHeapSlots->battleState;
     btEffectStartCanvasLayer(0);
     btEffectConfigureEffectDisplay();
@@ -376,8 +370,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     state->sheet,
                     OBJ_64X64_8BPP_BYTES);
     }
-    SUMMON_SPRITES[0]->image.objectMode = 0;
-    SUMMON_SPRITES[0]->offsetY          = 32;
+    ((SPR *)SUMMON_SPRITES[0])->image.objectMode = 0;
+    ((SPR *)SUMMON_SPRITES[0])->offsetY          = 32;
 
     src = (Uint8 *)slResourceGetTableEntry(RESOURCE_TUMBLING_SHARD_TILES);
     slWordsCopy((Uint16 *)&OBJ_PLTT_COLOR(CHARON_SHARD_PALETTE, 0),
@@ -394,7 +388,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         slWordsCopy(OBJ_VRAM + slots[object->slot].offset,
                     state->sheet + i * TILE_SIZE_4BPP,
                     TILE_SIZE_4BPP);
-        tiles[i] = SHARD_SPRITES[i]->image.tile;
+        tiles[i] = ((SPR *)SHARD_SPRITES[i])->image.tile;
     }
     for (i = 0; i != CHARON_SHARDS - CHARON_SHARD_PICTURES; i++)
     {
@@ -575,7 +569,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 swarmPlace[2] = CHARON_SWARM_SHARDS[i].y + toFIXED(32);
                 fdRenderApplyProjectedPlacementStub(
                     SHARD_SPRITES[i], swarmPlace, &swarmScale.x, 0);
-                SHARD_SPRITES[i]->image.tile =
+                ((SPR *)SHARD_SPRITES[i])->image.tile =
                     tiles[CHARON_SWARM_SHARDS[i].variant
                           / (CHARON_SHARD_TURN / CHARON_SHARD_PICTURES)];
             }
@@ -1056,32 +1050,32 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     indices     = REVEAL_SOURCE + revealOffset;
                     for (i = 0; i != CHARON_REVEAL_TILES; i++)
                     {
-                        Sint32 pair      = indices[OBJ_64X64_8BPP_BYTES] * 2;
-                        Sint32 tile      = i * TILE_SIZE_8BPP;
-                        Sint32 pixel     = tile + pair;
-                        Uint8 *lowByte   = low + pixel;
-                        Uint8 *highByte  = high + pixel;
-                        Sint32 texel     = *lowByte | (*highByte << 8);
+                        Sint32 pair         = indices[OBJ_64X64_8BPP_BYTES] * 2;
+                        Sint32 tile         = i * TILE_SIZE_8BPP;
+                        Sint32 pixel        = tile + pair;
+                        Uint8 *lowByte      = low + pixel;
+                        Uint8 *highByte     = high + pixel;
+                        Sint32 texel        = *lowByte | (*highByte << 8);
 
-                        *(Uint16
-                              *)(OBJ_VRAM
-                                 + (tile
-                                    + VramCacheEntries
-                                          [SUMMON_SPRITES[CHARON_REVEAL]->slot]
-                                              .offset)
-                                 + pair) = texel;
+                        *(Uint16 *)(OBJ_VRAM
+                                    + (tile
+                                       + VramCacheEntries[((SPR *)SUMMON_SPRITES
+                                                               [CHARON_REVEAL])
+                                                              ->slot]
+                                             .offset)
+                                    + pair) = texel;
                         pair     = indices[OBJ_64X64_8BPP_BYTES + 1] * 2;
                         pixel    = tile + pair;
                         lowByte  = low + pixel;
                         highByte = high + pixel;
                         texel    = *lowByte | (*highByte << 8);
-                        *(Uint16
-                              *)(OBJ_VRAM
-                                 + (tile
-                                    + VramCacheEntries
-                                          [SUMMON_SPRITES[CHARON_REVEAL]->slot]
-                                              .offset)
-                                 + pair) = texel;
+                        *(Uint16 *)(OBJ_VRAM
+                                    + (tile
+                                       + VramCacheEntries[((SPR *)SUMMON_SPRITES
+                                                               [CHARON_REVEAL])
+                                                              ->slot]
+                                             .offset)
+                                    + pair) = texel;
                     }
                 }
                 revealScale.y = revealScale.x =

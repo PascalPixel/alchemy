@@ -55,9 +55,9 @@ typedef struct SAVED_BATTLE_OBJECT
 // The plan of the extra action Daedalus queues for the turn's end
 // (COMMAND_DAEDALUS): ABILITY_DAEDALUS_STRIKE from a random unit of the queuing
 // side against every unit of the other, staged as the summon
-// SUMMON_EFFECT_DAEDALUS_STRIKE. src is the queued BATTLE_ACTION_RECORD, read
-// as halfwords: [0] its unit, [3] its command.
-UNREAD_RESULT btStagingPlanDaedalus(Uint16 *src, BATTLE_PLAN *plan)
+// SUMMON_EFFECT_DAEDALUS_STRIKE.
+UNREAD_RESULT btStagingPlanDaedalus(BATTLE_ACTION_RECORD *src,
+                                    BATTLE_PLAN          *plan)
 {
     Uint16 ids[10];
     Sint32 count;
@@ -65,19 +65,18 @@ UNREAD_RESULT btStagingPlanDaedalus(Uint16 *src, BATTLE_PLAN *plan)
     Sint32 side = BATTLE_SIDE_MASK_ENEMIES;
     Sint32 own;
 
-    if (src[0] > ALLY_MAX)
+    if ((Uint16)src->unitId > ALLY_MAX)
         side = BATTLE_SIDE_MASK_PARTY;
     count = btUnitListLivingIds(side, ids);
-    // The plan and BATTLE_STATE.skipPlayback after it.
-    slWordsClearEntry(plan, sizeof(*plan) + sizeof(Sint32));
+    slWordsClearEntry(plan, sizeof(*plan));
     own = 0;
-    if (src[0] <= ALLY_MAX)
+    if ((Uint16)src->unitId <= ALLY_MAX)
         own = 1;
     own           = btGetUnitAtPlace(btAIChooseRandomTarget(own));
     plan->element = ELEMENT_MARS;
     plan->staging = STAGING_DAEDALUS;
     {
-        Sint32 command = src[3];
+        Sint32 command = (Uint16)src->command;
 
         plan->unitId   = own;
         plan->command  = command;
@@ -214,7 +213,7 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
     // Build the action, with the acting unit highlighted, and stage it.
     if (request->command == COMMAND_DAEDALUS)
     {
-        btStagingPlanDaedalus((Uint16 *)request, &battle->plan);
+        btStagingPlanDaedalus(request, &battle->plan);
         result = 0;
     }
     else
@@ -269,9 +268,9 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
 
                 battle->events.keepPendingSound = 1;
                 battle->plan.targetIds[0]       = battle->plan.partnerId;
-                battle->skipPlayback            = 1;
+                battle->plan.skipPlayback       = 1;
                 btStagingRunPsynergyCast(&battle->plan, CAST_DJINNI);
-                battle->skipPlayback      = 0;
+                battle->plan.skipPlayback = 0;
                 battle->plan.targetIds[0] = swap;
                 swap                      = battle->plan.unitId;
                 battle->plan.unitId       = battle->plan.partnerId;
@@ -305,9 +304,9 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
             {
                 Sint32 kept;
 
-                battle->skipPlayback = 1;
+                battle->plan.skipPlayback = 1;
                 btStagingRunPsynergyCast(&battle->plan, CAST_DJINNI);
-                battle->skipPlayback = 0;
+                battle->plan.skipPlayback = 0;
                 // "Djinn are recovering more quickly!"
                 mnBattleMessageShowAndWaitStub((Sint32)MsgDjinnRecoverFaster);
                 kept = btDjinnRecoveryCountDownSide(battle->plan.targetIds[0]
@@ -859,7 +858,7 @@ SAVED_BATTLE_OBJECT *btMotionCallBeast(BATTLE_PLAN               *plan,
         battleObject->resource = btSpriteGetSprite(saved->classId);
         if (single)
             slHeapRelease(saved->buf);
-        saved->buf = (Uint32 *)i;
+        saved->buf = NULL;
     }
     ids[0] = saved->unitId;
     ids[1] = BATTLE_UNIT_LIST_END;
@@ -1457,8 +1456,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_PLAN *plan, Sint32 mode)
     }
     else
     {
-        // The word after the plan in BATTLE_STATE is skipPlayback.
-        if (*(Sint32 *)(plan + 1) == 0)
+        if (plan->skipPlayback == 0)
             slSetEvent(btPlaybackRun, EVENT_PASS_TICK);
         if (state.kind)
         {
@@ -1475,7 +1473,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_PLAN *plan, Sint32 mode)
             btMotionDismissBeast(saved);
             slHeapRelease(saved);
         }
-        if (*(Sint32 *)(plan + 1) == 0)
+        if (plan->skipPlayback == 0)
             btPlaybackWaitForReady();
         fdActorSelectAnimationStub(object, POSE_STANDING);
         for (targetIndex = 0; targetIndex != state.count; targetIndex++)

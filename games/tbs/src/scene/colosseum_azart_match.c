@@ -894,18 +894,18 @@ Sint32 scInit(void)
         fdActorSelectAnimation(actor, PAN_ANIMATION_EMPTY);
     }
     fdActorGet(ACTOR_PIPE_EAST)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    scColossoShowItemIcon(ACTOR_PRIZE_A, ITEM_IRON_SHIELD);
-    scColossoShowItemIcon(ACTOR_PRIZE_B, ITEM_PADDED_GLOVES);
+    COLOSSO_SHOW_ITEM_ICON(ACTOR_PRIZE_A, ITEM_IRON_SHIELD);
+    COLOSSO_SHOW_ITEM_ICON(ACTOR_PRIZE_B, ITEM_PADDED_GLOVES);
     switch (MainRoutineStateWork.entrance)
     {
         case COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND:
-            scColossoStartRaceGauge(ACTOR_PARTY_LEADER,
-                                    ACTOR_OPPONENT,
-                                    4,
-                                    toFIXED(COLOSSO_ARENA_X),
-                                    toFIXED(COLOSSO_ARENA_Z),
-                                    ACTOR_PRIZE_A,
-                                    ACTOR_PRIZE_B);
+            COLOSSO_START_RACE_GAUGE(ACTOR_PARTY_LEADER,
+                                     ACTOR_OPPONENT,
+                                     4,
+                                     toFIXED(COLOSSO_ARENA_X),
+                                     toFIXED(COLOSSO_ARENA_Z),
+                                     ACTOR_PRIZE_A,
+                                     ACTOR_PRIZE_B);
             // The doorway Isaac sets out from, (19, 2..3), takes the two
             // metatiles kept at (127, 0..1) for the race.
             fdMapGridCopyMetatilesLayered(127, 0, 1, 2, 19, 2);
@@ -1107,7 +1107,7 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
             fdCameraWaitForMove();
             // "They call this the Rock Challenge."
             fdScriptShowMessage(attendant, 0);
-            scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 280, 200);
+            COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 280, 200);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 360, 200);
             fdScriptWait(30);
@@ -1121,9 +1121,9 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
             fdActorShowEmote(
                 ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 296, 184);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 296, 152);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 312, 152);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 296, 184);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 296, 152);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 312, 152);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 15);
             scColossoPushActorAhead();
             scActorResetMotionFields(ACTOR_PARTY_LEADER);
@@ -1152,7 +1152,7 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
             // "The objective in this stage is to clear a path as quickly as..."
             fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(path, attendant, STAGE_ROCK_CHALLENGE);
+        COLOSSO_OFFER_CHEERING_SPOT(path, attendant, STAGE_ROCK_CHALLENGE);
         fdScriptEnd();
     }
 }
@@ -1195,7 +1195,7 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             fdCameraWaitForMove();
             // "This area is called the Pipeworks."
             fdScriptShowMessage(attendant, 0);
-            scColossoShowPointer(56, 64, 0);
+            COLOSSO_SHOW_POINTER(56, 64, 0);
             fdScriptWait(60);
             scColossoMovePointer(160, 96, 10);
             fdScriptWait(70);
@@ -1217,7 +1217,7 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             fdScriptWait(15);
             // "When one side lowers, the other side rises."
             fdScriptShowMessage(attendant, 0);
-            scColossoShowPointer(56, 64, 0);
+            COLOSSO_SHOW_POINTER(56, 64, 0);
             fdScriptWait(30);
             scColossoMovePointer(160, 96, 10);
             fdScriptWait(40);
@@ -1237,7 +1237,7 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             // "The objective here is to make good use of the scales."
             fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(path, attendant, STAGE_PIPEWORKS);
+        COLOSSO_OFFER_CHEERING_SPOT(path, attendant, STAGE_PIPEWORKS);
         fdScriptEnd();
     }
 }
@@ -1269,7 +1269,7 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
             fdScriptWait(60);
             // "Carefully time your bridge crossings to reach the next stage."
             fdScriptShowMessage(attendant, 0);
-            scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 736, 200);
+            COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 736, 200);
             COLOSSEUM_AZART_MATCH_FACE_DIRECTION(
                 ACTOR_PARTY_LEADER, FACING_EAST, 0);
             scColosseumAzartMatchWaitForBridgeOpening();
@@ -1291,7 +1291,7 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
             // "The operator of the bridge will also cheer for you in this..."
             fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(path, attendant, STAGE_BROKEN_BRIDGE);
+        COLOSSO_OFFER_CHEERING_SPOT(path, attendant, STAGE_BROKEN_BRIDGE);
         fdScriptEnd();
     }
 }
@@ -1318,12 +1318,12 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
         fdCameraWaitForMove();
         // "This place is normally called the Lumber Water Crossing Area."
         fdScriptShowMessage(attendant, 0);
-        scColossoShowPointer(120, 72, 0);
+        COLOSSO_SHOW_POINTER(120, 72, 0);
         // "The obstacle at this stage is that large water tank."
         fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         fdScriptWait(15);
-        scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 984, 200);
+        COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 984, 200);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 10);
         // "If you can get all the way across in one go, you don't have to..."
         fdScriptShowMessage(attendant, 0);
@@ -1331,9 +1331,9 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
         fdActorShowEmote(
             ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1000, 192);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1000, 176);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1016, 168);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1000, 192);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1000, 176);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1016, 168);
         fdScriptWait(15);
         COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG(
             ACTOR_LOG_EAST_WEST, LOG_EAST_WEST_FLOAT, 0);
@@ -1358,7 +1358,7 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
         // "The logs are the key to clearing this stage."
         fdScriptShowMessage(attendant, 0);
     }
-    scColossoOfferCheeringSpot(path, attendant, STAGE_LUMBER_WATER_CROSSING);
+    COLOSSO_OFFER_CHEERING_SPOT(path, attendant, STAGE_LUMBER_WATER_CROSSING);
     fdScriptEnd();
 }
 

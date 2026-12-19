@@ -4,11 +4,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// The streaks' styles, and the struck target's tremble.
-extern const Sint8 StreakStyles[];
-extern const Sint8 StreakTremble[];
 
 // Column `n` of style `mode`'s row of StreakStyles, four flags a style.
 #define STREAK_VALUE(mode, n) StreakStyles[(mode) * 4 + (n)]

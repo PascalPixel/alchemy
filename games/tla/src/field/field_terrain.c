@@ -304,10 +304,6 @@ FIXED fdTerrainGetSplitBottomStepHeight(const Sint8 *samples,
     return value << CURVE_VALUE_SHIFT;
 }
 
-typedef Sint32 (*TERRAIN_HEIGHT_FN)(Uint8 *heights, Sint32 x, Sint32 z);
-
-extern const TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[16];
-
 // The ground height the shape at code gives at pixel (x, z) of its metatile, in
 // 16.16 pixels: its terrain kind's height function on its samples. UB: the kind
 // byte is read, and the samples after it passed, in one unsequenced expression.

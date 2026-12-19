@@ -6,11 +6,9 @@
 #include "../effect_canvas.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/actor.h"
-
-// The burst shower's glint flips.
-extern const Uint8 BurstShowerGlintFlips[];
 
 // Where the burst shower keeps its pictures in the effect's sprite sheet: the
 // notes, hearts or smoke of the modes that load them first, at 0.

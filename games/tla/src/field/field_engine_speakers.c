@@ -36,11 +36,11 @@ Sint32 fdSpeakerGetActorSprite(Uint32 actorId)
     ACTOR *actor = fdActorLookup(actorId);
 
     if (actor->spriteStorageKind != ACTOR_SPRITE_ONE || actor->sprite == NULL
-        || ((SPR *)actor->sprite)->entries[0] == NULL)
+        || actor->sprite->entries[0] == NULL)
     {
         return 0;
     }
-    return ((SPR *)actor->sprite)->entries[0]->animationId;
+    return actor->sprite->entries[0]->animationId;
 }
 
 // Returns the voice of sprite id's messages: the first of its four blip sounds,
@@ -66,13 +66,11 @@ Sint32 fdSpeakerGetHaltedLines(Sint32 id)
     return fdSpeakerFindDefinition(fdSpeakerGetActorSprite(id))->haltedLines;
 }
 
-extern const Sint32 PairTable[];
-
 // Unused: only the two below call it, and nothing calls them or the stub calls
 // engine_stubs.s exports for the three. Looks key up in PairTable's {key,
 // value} rows and returns its value, or -1; the table holds only its end, so
 // every key gets -1.
-Sint32              fdPairTableFind(Sint32 key)
+Sint32 fdPairTableFind(Sint32 key)
 {
     const Sint32 *entry = PairTable;
     Sint32        value;

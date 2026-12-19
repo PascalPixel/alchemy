@@ -7,10 +7,8 @@
 #include "field/script.h"
 #include "field/stubs.h"
 
-extern Sint16 SceneItems[];
-
 // Sets an actor's y and groundHeight to the map's height at its x and z.
-void          fdActorSnapToTerrain(void *actorPtr)
+void fdActorSnapToTerrain(void *actorPtr)
 {
     ACTOR *actor = actorPtr;
     Sint32 groundHeight;

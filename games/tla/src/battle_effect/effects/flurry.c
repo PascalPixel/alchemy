@@ -4,6 +4,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 
 void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
@@ -52,10 +53,6 @@ typedef enum FLURRY_EXTRA_KIND
     FLURRY_EXTRA_GLINTS, // three glints a tick until tick 31
     FLURRY_EXTRA_RIPPLE  // BG2 swings on a sine wave and smoke rises
 } FLURRY_EXTRA_KIND;
-
-// The flurries: their styles (FLURRY_COLUMN) and the glints' flips.
-extern ROM_TABLE Uint8 FlurryStyles[][8];
-extern const Uint8     FlurryGlintFlips[];
 
 // Each plays the flurry mode `basic`, `stronger` or `strongest` as the effect's
 // variant (EFFECT_VARIANT) says.

@@ -798,13 +798,14 @@ struct MENU_CURSOR;
 
 // The text canvas tiles in VRAM: 120 4bpp tiles from tile 296, enough for the
 // interior of a full-width window six tiles tall.
-#define TEXT_CANVAS_VRAM            ((void *)0x06002500)
+#define TEXT_CANVAS_FIRST_TILE 296
+#define TEXT_CANVAS_VRAM                                                       \
+    ((void *)(BG_CHAR_BLOCK(0) + TEXT_CANVAS_FIRST_TILE * TILE_SIZE_4BPP))
 #define TEXT_CANVAS_SIZE            (120 * TILE_SIZE_4BPP)
-#define TEXT_CANVAS_FIRST_TILE      296
 
 // The UI tilemap in VRAM (BG screen block 4), which mnWindowSystemUploadTilemap
 // copies the state's tilemap to.
-#define WINDOW_TILEMAP_VRAM         ((Uint8 *)0x06002000)
+#define WINDOW_TILEMAP_VRAM         BG_SCREEN_BLOCK(4)
 
 // The sprite palette of portrait slot 0; slot 1 uses the next.
 #define PORTRAIT_PALETTE            14

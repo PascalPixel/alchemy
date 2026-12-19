@@ -4,12 +4,9 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 
 void btEffectRunFallingSword(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-
-// Titan Blade: the flash's pictures and the dust's gravities.
-extern const Uint8  TitanBladeFlashPictures[];
-extern const Sint32 TitanBladeDustGravity[];
 
 // The falling sword's modes (btEffectRunFallingSword).
 typedef enum FALLING_SWORD_MODE

@@ -156,11 +156,11 @@ void slWindowLoadGraphics(void)
 {
     // The window font and borders: 256 tiles of 16 colours.
     slDMAXCopy(slResourceGetTableEntry(RESOURCE_WINDOW_TILES),
-               (void *)BG_CHAR_BLOCK(0),
+               BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(256 * TILE_SIZE_4BPP / 4),
                REG_DMA3);
     slDMAXCopy((const void *)WindowPalette,
-               (void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+               &BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     IO_WRITE16(0, &PLTT_BACKDROP);
@@ -180,7 +180,7 @@ void slWindowLoadGraphics(void)
     IO_WRITE16(RGB(0, 15, 22),
                &BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR + 6));
     slDMAXCopy((const void *)SystemBasicColorPalette,
-               (void *)OBJ_PLTT,
+               OBJ_PLTT,
                DMA_COPY_HALFWORDS(BASIC_SPRITE_PALETTES * PALETTE_COLORS),
                REG_DMA3);
 }
@@ -189,7 +189,7 @@ void slWindowLoadGraphics(void)
 void slPaletteLoadBasicSpriteColors(void)
 {
     slDMAXCopy((const void *)SystemBasicColorPalette,
-               (void *)OBJ_PLTT,
+               OBJ_PLTT,
                DMA_COPY_HALFWORDS(BASIC_SPRITE_PALETTES * PALETTE_COLORS),
                REG_DMA3);
 }

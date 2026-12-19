@@ -105,12 +105,18 @@ void   fdActorSetSpritePriority(Sint32 actorId, Sint32 priority);
 void   fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks);
 void   fdEffectSetAttached(Sint32 actorId, Sint32 flags);
 void   fdActorCopyGraphics(Uint32 targetId, Uint32 srcId);
+// Makes the camera follow actorId; when keepPos is 0, jumps to it and costs
+// slSynch(1) before recentering the map grid (0 ticks when keepPos != 0).
 void   fdCameraFollowActor(Sint32 actorId, Sint32 keepPos);
 void   fdCameraSetSpeedParams(FIXED speedLimit, FIXED acceleration);
+// Moves the camera within map bounds: costs slSynch(1) when glide is 0 (cut),
+// and 0 ticks when glide != 0 (starts panning).
 void   fdCameraMoveWithinMapBounds(FIXED  requestedX,
                                    FIXED  requestedY,
                                    FIXED  requestedZ,
                                    Sint32 glide);
+// Waits (at most 600 ticks) for the camera to arrive, then calls
+// fdScriptWait(2) (2 trailing ticks).
 void   fdCameraWaitForArrival(void);
 void   fdCameraMoveToActorById(Sint32 actorId, Sint32 glide);
 struct ACTOR *fdCameraGetActor(void);
@@ -145,7 +151,10 @@ void   fdMotesStart(void);
 void   fdEffectInitSparkles(void);
 void   fdScreenTransitionStartHeldWindow(Sint32 mode);
 void   fdScreenTransitionStartDissolveHeld(Sint32 mode);
+// Opens a scene transition over ticks ticks; costs slSynch(1) in every style.
 void   fdScreenTransitionStart(Sint32 mode, Sint32 ticks);
+// Closes a scene transition over ticks ticks; costs slSynch(1) for
+// TRANSITION_WINDOW and TRANSITION_DISSOLVE, and 0 ticks for the other styles.
 void   fdScreenTransitionFinish(Sint32 mode, Sint32 ticks);
 void   fdScreenTransitionHideBackgrounds(Sint32 clearBg3,
                                          Sint32 clearBg2,
@@ -176,7 +185,7 @@ void   scLineScrollInitWave(Sint32 mode,
 void   fdLineScrollStop(void);
 struct ACTOR      *
 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId);
-void fdItemDisplayShowPicture(void *object, Sint32 flags);
+void fdItemDisplayShowPicture(struct ACTOR *object, Sint32 flags);
 void fdItemDisplayShowItem(Sint32 item, Sint32 flags);
 struct ACTOR *fdTreasureSpotGetActor(Sint32 id);
 void          fdTreasureSpotOpenChest(Sint32 id);
@@ -188,27 +197,27 @@ void          fdTreasureSpotMoveLeaderAway(void);
 void          fdWorldMapFreeze(void);
 void          fdWorldMapUnfreeze(void);
 void          fdActorResetForLeader(struct ACTOR_PLACE *table);
-void   fdScriptSpawnActorPlacements(struct ACTOR_PLACE *entry, Sint32 slot);
-void   fdActorReleaseAtIndex(Sint32 actorIndex);
-void  *fdActorLookup(Uint32 actorIndex);
-void   fdEffectStartGroundMask(void *object);
-void   fdGroundMaskSuspend(void);
-void   fdGroundMaskResume(void);
-void   fdPsynergyRunHandler(Sint32 kind);
-void   fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode);
-void   fdPsynergySetupActorPair(Sint32 userId, Sint32 targetId);
-void   fdPsynergyStopCasterUpdate(void);
-void   fdPsynergyEnd(void);
-void   fdPsynergyStartCast(void);
-void   fdPsynergyFadeToCastColor(void);
-void   fdPsynergyFadeFromCastColor(void);
-void   fdEndBusyAndReveal(void);
-void   fdPsynergyStartMindReadWave(Sint32 casterId, Sint32 targetId);
-void   fdPsynergyStopMindReadWave(void);
-void   fdPsynergyGreyMindReadPalette(void);
-void   fdPsynergyRestoreMindReadPalette(void);
-Bool   fdHasPsynergyCue(Sint32 group);
-Uint32 fdHasItemCue(Uint16 item);
+void fdScriptSpawnActorPlacements(struct ACTOR_PLACE *entry, Sint32 slot);
+void fdActorReleaseAtIndex(Sint32 actorIndex);
+struct ACTOR *fdActorLookup(Uint32 actorIndex);
+void          fdEffectStartGroundMask(struct ACTOR *object);
+void          fdGroundMaskSuspend(void);
+void          fdGroundMaskResume(void);
+void          fdPsynergyRunHandler(Sint32 kind);
+void          fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode);
+void          fdPsynergySetupActorPair(Sint32 userId, Sint32 targetId);
+void          fdPsynergyStopCasterUpdate(void);
+void          fdPsynergyEnd(void);
+void          fdPsynergyStartCast(void);
+void          fdPsynergyFadeToCastColor(void);
+void          fdPsynergyFadeFromCastColor(void);
+void          fdEndBusyAndReveal(void);
+void          fdPsynergyStartMindReadWave(Sint32 casterId, Sint32 targetId);
+void          fdPsynergyStopMindReadWave(void);
+void          fdPsynergyGreyMindReadPalette(void);
+void          fdPsynergyRestoreMindReadPalette(void);
+Bool          fdHasPsynergyCue(Sint32 group);
+Uint32        fdHasItemCue(Uint16 item);
 struct SPR   *fdSpriteShareVRAMCacheEntry(struct SPR *srcSprite,
                                           struct SPR *sharedSprite);
 Sint16        fdBattleBackgroundGetSelected(void);
@@ -271,16 +280,13 @@ void   fdSetRestartPoint(void);
 void   fdBattleBackgroundSelectForMap(void);
 void   fdBattleBackgroundSelectForEnvironment(Sint32 behavior);
 
-// The field engine calls fdEncounterSelectBattleMusic without a prototype.
-#if FIX_FUNCTION_SIGNATURES
-void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot);
-#endif
-void                fdEffectShrinkActorAndDestroySlow(struct ACTOR *actor);
-void                fdEffectShrinkActorAndDestroyFast(struct ACTOR *actor);
-void                fdPsynergyLift(void);
-void                fdPsynergyCarry(void);
-Sint32              fdActorFindLastActiveId(void);
-void               *fdActorGetSlotAddress(Uint32 actorIndex);
+void   fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot);
+void   fdEffectShrinkActorAndDestroySlow(struct ACTOR *actor);
+void   fdEffectShrinkActorAndDestroyFast(struct ACTOR *actor);
+void   fdPsynergyLift(void);
+void   fdPsynergyCarry(void);
+Sint32 fdActorFindLastActiveId(void);
+struct ACTOR      **fdActorGetSlotAddress(Uint32 actorIndex);
 void                fdActorClearAll(void);
 void                fdClearRequests(void);
 Sint32              fdCountRequests(void);
@@ -307,16 +313,17 @@ Sint32              fdFindNearbyPsynergyTarget(Sint32 id, Sint32 kind);
 void fdActorSetLayersColorMode(struct ACTOR *actor, Sint32 colorModePlusOne);
 const struct CUE *fdFindItemCue(Sint32 item);
 Sint32            fdUseItem(Sint32 packedItem, Sint32 slot);
-void  *fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target);
+const struct CUE        *
+fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target);
 Sint32 fdUsePsynergy(Uint32 code);
-void   fdActorSnapToTerrain(void *object);
+void   fdActorSnapToTerrain(struct ACTOR *object);
 void   fdPlaceTreasureSpots(void);
 Sint32 fdTreasureSpotFindSlot(Sint32 id);
 void   fdTreasureSpotReservedNoOperation(void);
 void   fdTreasureSpotLaunchMimic(Sint32 id);
 void   fdItemDisplayEmitSparkles(struct ACTOR *actor);
 struct ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item);
-void          fdActorReleaseIfPresent(void *object);
+void          fdActorReleaseIfPresent(struct ACTOR *object);
 void          fdItemDisplayRaiseAboveLeader(struct ACTOR *actor);
 void          fdRevealEmitSparkles(struct ACTOR *actor);
 void          fdEffectSpawnRevealMarkers(void);

@@ -1,5 +1,5 @@
 #include "field/field_engine.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/script_inline.h"
 #include "flags.h"
 #include "scene/jupiter_lighthouse_aerie.h"
@@ -10,10 +10,10 @@
 // with both, the angels and the lid float over the well.
 void scJupiterLighthousePlaceRaisedActors(void)
 {
-    ACTOR     *leftAngel  = fdActorGet(ACTOR_LEFT_ANGEL);
-    ACTOR     *rightAngel = fdActorGet(ACTOR_RIGHT_ANGEL);
-    ACTOR     *lid        = fdActorGet(ACTOR_LID);
-    FIELD_SPR *sprite     = lid->sprite;
+    ACTOR *leftAngel  = fdActorGet(ACTOR_LEFT_ANGEL);
+    ACTOR *rightAngel = fdActorGet(ACTOR_RIGHT_ANGEL);
+    ACTOR *lid        = fdActorGet(ACTOR_LID);
+    SPR   *sprite     = lid->sprite;
 
     fdActorSetPos(ACTOR_UNSEEN_LID, 512, 248);
     fdActorSetPos(ACTOR_LID, 512, 248);

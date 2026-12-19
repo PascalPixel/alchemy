@@ -159,14 +159,14 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
 
 // Moves every window sprite of a list by dx, dy: the output's position and its
 // queued sprite's OAM x and y.
-void fdWindowSpriteListMove(WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy)
+void fdWindowSpriteListMove(WINDOW *window, Sint32 dx, Sint32 dy)
 {
     WINDOW_SPR *output;
     QUEUED_SPR *sprite;
 
-    if (list == NULL)
+    if (window == NULL)
         return;
-    output = list->head;
+    output = window->sprites.head;
     while (output != NULL)
     {
         output->x     += dx;
@@ -599,13 +599,13 @@ void fdMapScreenDraw(void)
     }
     graphics = slResourceGetTableEntry(resource);
     slDMAXCopy((Uint8 *)graphics + graphics[0],
-               (void *)BG_PLTT,
+               BG_PLTT,
                DMA_COPY_WORDS(120),
                REG_DMA3);
-    *(Uint16 *)BG_PLTT = 0;
-    buf                = RamMapMetatileBuffer;
-    right              = IMAGE_SCROLL_MAX_X;
-    bottom             = IMAGE_SCROLL_MAX_Y;
+    PLTT_BACKDROP = 0;
+    buf           = RamMapMetatileBuffer;
+    right         = IMAGE_SCROLL_MAX_X;
+    bottom        = IMAGE_SCROLL_MAX_Y;
     if (x < 0)
         x = 0;
     if (x > right)
@@ -1083,12 +1083,9 @@ done:
     return 0;
 }
 
-// The World Map's places, ended by a zero flag.
-extern const WORLD_MAP_PLACE WorldMapPlaces[];
-
 // On the world map, zooms the view out to eight thirteenths while L is held,
 // then back, six ticks each way (FIELD_RAISED_CUE_WORLD_MAP_ZOOM).
-void                         fdWorldMapZoomOutWhileLHeld(void)
+void fdWorldMapZoomOutWhileLHeld(void)
 {
     MAIN_ROUTINE_STATE *party;
 

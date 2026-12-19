@@ -6,25 +6,13 @@
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "battle/stubs.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Azul: the points of the battlefield's shattered parts, and the serpent's
-// sprites, early and late.
-extern const Uint8 AzulPartPoints[][2];
-extern const SCALE AzulUnitScale;
-extern const Uint8 AzulObjectX[];
-extern const Uint8 AzulObjectZ[];
-extern const SCALE AzulLateUnitScale;
-extern const Sint8 AzulLateObjectX[];
-extern const Sint8 AzulLateObjectZ[];
-
-struct MESH_TRIANGLE;
-struct STRIP_QUAD;
 
 // One face of a shard of the shattered battlefield: its three corners and their
 // texture coordinates in the battlefield's picture.

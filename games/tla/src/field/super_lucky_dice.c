@@ -429,8 +429,6 @@ const Uint8 SuperLuckyDiceFaceTiles[] = {
 
 #include "text/msg_ids.h"
 
-extern Uint8 MapGridMetatileBuffer[];
-
 // What the Super Lucky Dice screen is doing.
 typedef enum SUPER_LUCKY_DICE_STATE
 {
@@ -576,15 +574,14 @@ void fdSuperLuckyDiceRun(void)
     }
 
     resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_DOME_PICTURE);
-    slDMAXCopy((void *)BG_PLTT, bgPalette, DMA_COPY_WORDS(128), REG_DMA3);
+    slDMAXCopy(BG_PLTT, bgPalette, DMA_COPY_WORDS(128), REG_DMA3);
     slDMAXCopy(resourceAddr,
                bgPalette,
                DMA_COPY_WORDS(DOME_PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DOME_PALETTE_COLORS * 2;
     slDecompressTaggedLZ(resourceAddr, metatileBuf);
-    slDMAXCopy(
-        metatileBuf, (void *)BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
+    slDMAXCopy(metatileBuf, BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
     resourceAddr = slResourceGetTableEntry(RESOURCE_DICE_FACES);
     // Six palettes: the faces' DICE_FACES_PALETTE_COLORS colours, then 32 read
     // from the start of their tiles into palettes 4 and 5.
@@ -604,7 +601,7 @@ void fdSuperLuckyDiceRun(void)
     resourceAddr += PALETTE_BYTES;
     slDecompressTaggedLZ(resourceAddr, metatileBuf);
     slDMAXCopy(metatileBuf,
-               (void *)(OBJ_VRAM0 + SMALL_DOUBLE_UP_TILES * TILE_SIZE_4BPP),
+               OBJ_VRAM + SMALL_DOUBLE_UP_TILES * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(128),
                REG_DMA3);
     resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_FINAL_GAME_BANNER);
@@ -615,7 +612,7 @@ void fdSuperLuckyDiceRun(void)
     resourceAddr += PALETTE_BYTES;
     slDecompressTaggedLZ(resourceAddr, metatileBuf);
     slDMAXCopy(metatileBuf,
-               (void *)(OBJ_VRAM0 + FINAL_GAME_TILES * TILE_SIZE_4BPP),
+               OBJ_VRAM + FINAL_GAME_TILES * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(256),
                REG_DMA3);
     resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_ORANGE_DIGITS);
@@ -626,7 +623,7 @@ void fdSuperLuckyDiceRun(void)
     resourceAddr += PALETTE_BYTES;
     slDecompressTaggedLZ(resourceAddr, metatileBuf);
     slDMAXCopy(metatileBuf,
-               (void *)(OBJ_VRAM0 + ORANGE_DIGIT_TILES * TILE_SIZE_4BPP),
+               OBJ_VRAM + ORANGE_DIGIT_TILES * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(640),
                REG_DMA3);
     resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_TIMES_SIGN);
@@ -637,7 +634,7 @@ void fdSuperLuckyDiceRun(void)
     resourceAddr += PALETTE_BYTES;
     slDecompressTaggedLZ(resourceAddr, metatileBuf);
     slDMAXCopy(metatileBuf,
-               (void *)(OBJ_VRAM0 + TIMES_SIGN_TILES * TILE_SIZE_4BPP),
+               OBJ_VRAM + TIMES_SIGN_TILES * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(96),
                REG_DMA3);
     resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
@@ -669,13 +666,13 @@ void fdSuperLuckyDiceRun(void)
         }
     }
     slDMAXCopy(spritePalette + DICE_PALETTE_PALE_DIGITS * PALETTE_COLORS,
-               (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_PALE_DIGITS, 0),
+               &OBJ_PLTT_COLOR(DICE_PALETTE_PALE_DIGITS, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
     resourceAddr += PALETTE_BYTES;
     slDecompressTaggedLZ(resourceAddr, metatileBuf);
     slDMAXCopy(metatileBuf,
-               (void *)(OBJ_VRAM0 + PINK_DIGIT_TILES * TILE_SIZE_4BPP),
+               OBJ_VRAM + PINK_DIGIT_TILES * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(320),
                REG_DMA3);
     fdSuperLuckyDiceScaleRGB555Buffer(
@@ -1348,7 +1345,7 @@ void fdSuperLuckyDiceRun(void)
                 resourceAddr =
                     slResourceGetTableEntry(RESOURCE_SLOTS_HIGHER_BANNER);
                 slDMAXCopy(resourceAddr,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 slDMAXCopy(resourceAddr,
@@ -1359,13 +1356,13 @@ void fdSuperLuckyDiceRun(void)
                 resourceAddr += PALETTE_BYTES;
                 slDecompressTaggedLZ(resourceAddr, metatileBuf);
                 slDMAXCopy(metatileBuf,
-                           (void *)(OBJ_VRAM0 + HIGHER_TILES * TILE_SIZE_4BPP),
+                           OBJ_VRAM + HIGHER_TILES * TILE_SIZE_4BPP,
                            DMA_COPY_WORDS(384),
                            REG_DMA3);
                 resourceAddr =
                     slResourceGetTableEntry(RESOURCE_SLOTS_LOWER_BANNER);
                 slDMAXCopy(resourceAddr,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 slDMAXCopy(resourceAddr,
@@ -1376,7 +1373,7 @@ void fdSuperLuckyDiceRun(void)
                 resourceAddr += PALETTE_BYTES;
                 slDecompressTaggedLZ(resourceAddr, metatileBuf);
                 slDMAXCopy(metatileBuf,
-                           (void *)(OBJ_VRAM0 + LOWER_TILES * TILE_SIZE_4BPP),
+                           OBJ_VRAM + LOWER_TILES * TILE_SIZE_4BPP,
                            DMA_COPY_WORDS(384),
                            REG_DMA3);
                 resourceAddr =
@@ -1407,12 +1404,12 @@ void fdSuperLuckyDiceRun(void)
                 }
                 slDMAXCopy(spritePalette
                                + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 slDMAXCopy(spritePalette
                                + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 slDMAXCopy(
@@ -1451,36 +1448,34 @@ void fdSuperLuckyDiceRun(void)
                         break;
                 }
                 slDMAXCopy(resourceAddr,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 slDecompressTaggedLZ(resourceAddr, metatileBuf);
-                slDMAXCopy(
-                    metatileBuf,
-                    (void *)(OBJ_VRAM0 + RESULT_BANNER_TILES * TILE_SIZE_4BPP),
-                    DMA_COPY_WORDS(1024),
-                    REG_DMA3);
+                slDMAXCopy(metatileBuf,
+                           OBJ_VRAM + RESULT_BANNER_TILES * TILE_SIZE_4BPP,
+                           DMA_COPY_WORDS(1024),
+                           REG_DMA3);
                 resourceAddr =
                     slResourceGetTableEntry(RESOURCE_SLOTS_GREEN_DIGITS);
                 slDMAXCopy(resourceAddr,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 slDecompressTaggedLZ(resourceAddr, metatileBuf);
-                slDMAXCopy(
-                    metatileBuf,
-                    (void *)(OBJ_VRAM0 + GREEN_DIGIT_TILES * TILE_SIZE_4BPP),
-                    DMA_COPY_WORDS(1280),
-                    REG_DMA3);
+                slDMAXCopy(metatileBuf,
+                           OBJ_VRAM + GREEN_DIGIT_TILES * TILE_SIZE_4BPP,
+                           DMA_COPY_WORDS(1280),
+                           REG_DMA3);
             }
             else if (loadPictures == DICE_PICTURES_DOUBLE_UP)
             {
                 resourceAddr =
                     slResourceGetTableEntry(RESOURCE_SLOTS_DOUBLE_UP_BANNER);
                 slDMAXCopy(resourceAddr,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 slDMAXCopy(resourceAddr,
@@ -1490,15 +1485,14 @@ void fdSuperLuckyDiceRun(void)
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 slDecompressTaggedLZ(resourceAddr, metatileBuf);
-                slDMAXCopy(
-                    metatileBuf,
-                    (void *)(OBJ_VRAM0 + DOUBLE_UP_TILES * TILE_SIZE_4BPP),
-                    DMA_COPY_WORDS(640),
-                    REG_DMA3);
+                slDMAXCopy(metatileBuf,
+                           OBJ_VRAM + DOUBLE_UP_TILES * TILE_SIZE_4BPP,
+                           DMA_COPY_WORDS(640),
+                           REG_DMA3);
                 resourceAddr =
                     slResourceGetTableEntry(RESOURCE_SLOTS_CASH_OUT_BANNER);
                 slDMAXCopy(resourceAddr,
-                           (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
+                           &OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 slDMAXCopy(resourceAddr,
@@ -1508,11 +1502,10 @@ void fdSuperLuckyDiceRun(void)
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
                 slDecompressTaggedLZ(resourceAddr, metatileBuf);
-                slDMAXCopy(
-                    metatileBuf,
-                    (void *)(OBJ_VRAM0 + CASH_OUT_TILES * TILE_SIZE_4BPP),
-                    DMA_COPY_WORDS(640),
-                    REG_DMA3);
+                slDMAXCopy(metatileBuf,
+                           OBJ_VRAM + CASH_OUT_TILES * TILE_SIZE_4BPP,
+                           DMA_COPY_WORDS(640),
+                           REG_DMA3);
             }
             loadPictures = DICE_PICTURES_NONE;
         }
@@ -1948,8 +1941,7 @@ void fdSuperLuckyDiceRun(void)
             sprites->oam[index * 4 + 2].attr2 |= OBJ_AFFINE_PARAMETER(affineC);
             sprites->oam[index * 4 + 3].attr2 |= OBJ_AFFINE_PARAMETER(affineD);
         }
-        slDMAXCopy(
-            sprites->oam, (void *)OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+        slDMAXCopy(sprites->oam, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
         slSynch(1);
         frame++;
     }

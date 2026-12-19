@@ -888,7 +888,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 #    define MYSTERY_PERSON_NAME_CODES 10
 
 // The Japanese form: Japanese has no articles, so the name is copied as it is.
-extern __inline__ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
+static __inline__ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
                                                     Uint16 *name,
                                                     Uint32  writePos,
                                                     Uint16 *entries,

@@ -110,7 +110,7 @@ void fdPsynergyFrost(void)
     FIELD_EFFECT_STATE *effectState;
     ACTOR              *target;
     ACTOR              *particle;
-    void               *event;
+    const CUE          *event;
     Sint32              i;
 
     effectState = FieldEffectStateWork;

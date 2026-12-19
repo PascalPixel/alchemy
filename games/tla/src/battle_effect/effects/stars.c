@@ -3,12 +3,9 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/actor.h"
-
-// The star's ring: its points and radii, alternating.
-extern const Sint32    StarPoints[];
-extern ROM_TABLE Uint8 StarRadii[];
 
 #define SHINING_STAR_TICKS         128
 #define ASTRAL_BLAST_TICKS         60

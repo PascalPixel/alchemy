@@ -264,7 +264,7 @@ void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
     options.update      = fdEffectAdvanceMotion;
     options.startScaleX = toFIXED(4) / 5;
     options.startScaleY = toFIXED(4) / 5;
-    options.priority    = ((FIELD_SPR *)actor->sprite)->priority;
+    options.priority    = actor->sprite->image.priority;
     i                   = 0;
     do
     {

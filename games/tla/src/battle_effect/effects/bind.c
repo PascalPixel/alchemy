@@ -4,11 +4,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// Bind's triangles: the first corner of each.
-extern const Sint32 BindVertex[];
-extern const Sint32 BindTriangleStrikeVertex[];
 
 // Bind's sprite sheet: the rune, the flare pictures, then Luff's Djinni.
 #define BIND_FLARE_PICTURES        4096

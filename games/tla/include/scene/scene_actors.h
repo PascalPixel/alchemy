@@ -1,23 +1,10 @@
 #ifndef ALCHEMY_SCENE_ACTORS_H
 #define ALCHEMY_SCENE_ACTORS_H
 
-// Sprite and map views, animation helpers and distances shared by scenes.
+// Map views, animation helpers and distances shared by scenes.
 
 #include "fixed_math.h"
 #include "types.h"
-
-// A field sprite's byte 9: the top of its first tile and its priority (OAM
-// attribute 2), read as bit-fields.
-typedef struct SPR_ATTR2_HIGH
-{
-    Uint8 link[4];
-    Uint8 y;         // attribute 0's y
-    Uint8 attr0High; // attribute 0's high byte
-    Uint8 attr1[2];
-    Uint8 tileLow;   // attribute 2's low byte
-    Uint8 tileHigh : 2;
-    Uint8 priority : 2;
-} SPR_ATTR2_HIGH;
 
 // The map state (MAP_STATE) with its ground marks as bit-fields, for rooms that
 // set the kind of wading.

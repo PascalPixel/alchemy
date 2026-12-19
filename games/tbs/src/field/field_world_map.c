@@ -367,7 +367,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
 {
     WORLD_MAP_VIEW *perspective;
     Uint32         *resources;
-    Uint8          *buf;
+    Sint16         *buf;
     Uint8          *tiles;
     Uint32         *screenTiles;
     Uint32          tilePair;
@@ -390,7 +390,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     backdropColor          = WORLD_MAP_BG_PALETTE[0];
     // Palettes 0 to 13, keeping the backdrop colour.
     slDecompressByteLZ(slResourceGetTableEntry(resources[0]), buf);
-    *(Sint16 *)buf = backdropColor;
+    *buf = backdropColor;
     slDMAXCopy(buf,
                WORLD_MAP_BG_PALETTE,
                DMA_COPY_WORDS(14 * PALETTE_COLORS / 2),
@@ -524,46 +524,46 @@ void fdWorldMapApplyAffinePage(void)
 
 // Copies one world map metatile's two tile entries (top and bottom) to a BG
 // map.
-static __inline__ void fdWorldMapCopyMetatileTiles(Uint8 *metatileBytes,
-                                                   Uint8 *screenTile)
+static __inline__ void fdWorldMapCopyMetatileTiles(const Uint16 *metatileBytes,
+                                                   Uint16       *screenTile)
 {
-    Uint32  metatileTilesIndex  = *(Uint16 *)metatileBytes;
+    Uint32  metatileTilesIndex  = *metatileBytes;
     Uint16 *metatileTiles       = (Uint16 *)RamMapGridMetatileBuffer;
 
     metatileTiles              += metatileTilesIndex * 2;
-    *(Uint16 *)screenTile       = *metatileTiles++;
-    *(Uint16 *)(screenTile + WORLD_MAP_SCREEN_WIDTH) = *metatileTiles;
+    screenTile[0]               = *metatileTiles++;
+    screenTile[WORLD_MAP_SCREEN_ROW_HALFWORDS] = *metatileTiles;
 }
 
 // Draws row tileRow of the metatile buffer into both layers' BG maps, 32
 // metatiles in each: the row of the ground that scrolls into view.
 void fdWorldMapDrawMetatileRow(Uint32 tileRow)
 {
-    Uint8 *srcMetatile;
-    Uint8 *screenTile;
-    Uint32 metatilesCopied;
+    Uint8  *srcMetatile;
+    Uint16 *screenTile;
+    Uint32  metatilesCopied;
 
-    srcMetatile = RamMetatileTiles + ((((Sint32)tileRow / 2) & 31) << 7);
-    screenTile  = (Uint8 *)((Uint32)BG_SCREEN_BLOCK(8) + ((tileRow & 62) << 6));
+    srcMetatile     = RamMetatileTiles + ((((Sint32)tileRow / 2) & 31) << 7);
+    screenTile      = (Uint16 *)(BG_SCREEN_BLOCK(8) + ((tileRow & 62) << 6));
     metatilesCopied = 0;
     do
     {
-        fdWorldMapCopyMetatileTiles(srcMetatile, screenTile);
+        fdWorldMapCopyMetatileTiles((const Uint16 *)srcMetatile, screenTile);
         metatilesCopied++;
-        screenTile  += 2;
+        screenTile  += 1;
         srcMetatile += 4;
     } while (metatilesCopied < WORLD_MAP_BUFFER_METATILES);
 
     // The same row of the second layer.
-    screenTile += WORLD_MAP_LAYER_SCREEN_BYTES - WORLD_MAP_BUFFER_METATILES * 2;
+    screenTile += WORLD_MAP_LAYER_SCREEN_BYTES / 2 - WORLD_MAP_BUFFER_METATILES;
     srcMetatile +=
         WORLD_MAP_LAYER_METATILE_BYTES - WORLD_MAP_METATILE_ROW_BYTES;
     metatilesCopied = 0;
     do
     {
-        fdWorldMapCopyMetatileTiles(srcMetatile, screenTile);
+        fdWorldMapCopyMetatileTiles((const Uint16 *)srcMetatile, screenTile);
         metatilesCopied++;
-        screenTile  += 2;
+        screenTile  += 1;
         srcMetatile += 4;
     } while (metatilesCopied < WORLD_MAP_BUFFER_METATILES);
 }
@@ -573,18 +573,18 @@ void fdWorldMapDrawMetatileRow(Uint32 tileRow)
 // first's): the column of the ground that scrolls into view.
 void fdWorldMapDrawMetatileColumn(Uint32 tileColumn)
 {
-    Uint8 *srcMetatile;
-    Uint8 *screenTile;
-    Uint32 metatilesCopied;
+    Uint8  *srcMetatile;
+    Uint16 *screenTile;
+    Uint32  metatilesCopied;
 
     srcMetatile     = RamMetatileTiles + ((((Sint32)tileColumn / 2) & 31) << 2);
-    screenTile      = (Uint8 *)((Uint32)BG_SCREEN_BLOCK(8) + (tileColumn & 62));
+    screenTile      = (Uint16 *)(BG_SCREEN_BLOCK(8) + (tileColumn & 62));
     metatilesCopied = 0;
     do
     {
-        fdWorldMapCopyMetatileTiles(srcMetatile, screenTile);
+        fdWorldMapCopyMetatileTiles((const Uint16 *)srcMetatile, screenTile);
         metatilesCopied++;
-        screenTile  += WORLD_MAP_SCREEN_WIDTH * 2;
+        screenTile  += WORLD_MAP_SCREEN_WIDTH;
         srcMetatile += WORLD_MAP_METATILE_ROW_BYTES;
     } while (metatilesCopied < 2 * WORLD_MAP_BUFFER_METATILES);
 }
@@ -837,16 +837,16 @@ void fdWorldMapLoadAreaGraphics(void)
 {
     WORLD_MAP_VIEW *perspective;
     Uint32         *graphicsResources;
-    Uint8          *decodeBuf;
+    Sint16         *decodeBuf;
     Sint16          backdropColor;
 
     perspective       = MapGridState[0];
-    decodeBuf         = (Uint8 *)MapGridMetatileBuffer;
+    decodeBuf         = (Sint16 *)MapGridMetatileBuffer;
     graphicsResources = perspective->resources;
     backdropColor     = *(Sint16 *)BG_PLTT;
     slDecompressByteLZ(slResourceGetTableEntry(graphicsResources[0]),
                        decodeBuf);
-    *(Sint16 *)decodeBuf = backdropColor;
+    *decodeBuf = backdropColor;
     slDMAXCopy(decodeBuf,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(14 * PALETTE_COLORS / 2),

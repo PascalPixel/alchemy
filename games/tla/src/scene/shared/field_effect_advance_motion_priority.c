@@ -12,10 +12,10 @@ void scEffectAdvanceMotionAtLeaderPriority(FIELD_OBJECT *object)
     Sint32              velocityX = effect->velocity.x;
     Sint32              velocityZ;
     MAIN_ROUTINE_STATE *party;
-    FIELD_SPR          *sprite;
+    SPR                *sprite;
     ACTOR              *leader;
-    PLACED_SPR         *to;
-    PLACED_SPR         *from;
+    SPR                *to;
+    SPR                *from;
 
     effect->x          += velocityX;
     effect->y          += effect->velocity.y;
@@ -31,7 +31,7 @@ void scEffectAdvanceMotionAtLeaderPriority(FIELD_OBJECT *object)
     party               = &MainRoutineStateWork;
 
     leader              = fdActorGetById(party->leaderActorId);
-    to                  = (PLACED_SPR *)effect->sprite;
-    from                = (PLACED_SPR *)leader->sprite;
-    to->priority        = from->priority;
+    to                  = effect->sprite;
+    from                = leader->sprite;
+    to->image.priority  = from->image.priority;
 }

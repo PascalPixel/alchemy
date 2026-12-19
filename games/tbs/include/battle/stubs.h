@@ -9,6 +9,7 @@
 struct ACTOR;
 struct BATTLE_OBJECT;
 struct SCREEN_POINT;
+struct SPR;
 
 void   btDebugBattleRunMenuStub(void);
 void   btObjectSpawnObjectsForListStub(Sint16 *unitIds, Sint32 refreshPoses);
@@ -39,7 +40,7 @@ Sint32        btMotionProjectCursorPointStub(Sint32               unitId,
                                              struct SCREEN_POINT *projected);
 Sint32        btPartyPrepareMembersStub(Uint16 *unitIds);
 void          btCameraSetCommandViewStub(Sint32 verticalOffset);
-void         *btActorGetSpriteStub(struct ACTOR *actor, Sint32 recordIndex);
+struct SPR   *btActorGetSpriteStub(struct ACTOR *actor, Sint32 recordIndex);
 void          btHighlightSetModesStub(Uint16 *selectedUnits, Sint32 mode);
 void          btPlaybackStartStub(Sint32 sound);
 Sint32        btGraphicsScaleRGB555ClampedStub(Uint16 *src,

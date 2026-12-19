@@ -140,55 +140,55 @@ void   scLineScrollInitWaveStub(Sint32 mode,
                                 Sint32 stepY,
                                 Sint32 ampY);
 void   fdLineScrollStopStub(void);
-struct ACTOR        *
+struct ACTOR      *
 fdChestOpenAndShowItemStub(Sint32 actorId, Sint32 target, Sint32 itemId);
-void   fdItemDisplayShowPictureStub(void *object, Sint32 flags);
-void   fdItemDisplayShowItemStub(Sint32 item, Sint32 flags);
-void   fdTreasureSpotSetActorPosStub(Sint32 id, Sint32 x, Sint32 z);
-void   fdTreasureSpotMoveLeaderAwayStub(void);
-void   fdWorldMapFreezeStub(void);
-void   fdWorldMapUnfreezeStub(void);
-void  *fdActorLookupStub(Uint32 actorIndex);
-void   fdEffectStartGroundMaskStub(void *object);
-void   fdPsynergyRunHandlerStub(Sint32 kind);
-void   fdPsynergyLoadResourcesStub(Sint32 abilityId, Sint32 mode);
-void   fdPsynergySetupActorPairStub(Sint32 userId, Sint32 targetId);
-void   fdPsynergyStopCasterUpdateStub(void);
-void   fdPsynergyEndStub(void);
-void   fdPsynergyStartCastStub(void);
-void   fdEndBusyAndRevealStub(void);
-void   fdPsynergyStartMindReadWaveStub(Sint32 x, Sint32 y);
-void   fdPsynergyStopMindReadWaveStub(void);
-void   fdPsynergyRestoreMindReadPaletteStub(void);
-Sint32 fdHasPsynergyCueStub(Sint32 group);
-Uint32 fdHasItemCueStub(Uint16 item);
-struct SPR *fdSpriteShareVRAMCacheEntryStub(struct SPR *srcSprite,
-                                            struct SPR *sharedSprite);
-Sint16      fdBattleBackgroundGetSelectedStub(void);
-void        fdPartyAddPpStub(Sint32 amount, Sint32 unused);
-Sint32      fdYesNoAskStub(Sint32 atBottom);
-void        gmPlayMusicStub(void);
-void        fdDjinnJoinPartyStub(Sint32 slot, Sint32 element, Sint32 djinn);
-void        fdParticleUpdateStub(FIELD_PARTICLE *effect);
-Uint32      fdParticleHasPendingTargetStub(FIELD_PARTICLE *effect);
-void        fdParticleSetPosStub(FIELD_PARTICLE *effect, Sint32 x, Sint32 z);
-void        fdParticleSetAnimationStub(FIELD_PARTICLE *effect, Sint32 mode);
-void        fdParticleSetCallbackStub(FIELD_PARTICLE *effect,
-                                      EFFECT_CALLBACK callback);
-void        fdParticleInitStub(FIELD_PARTICLE *effect,
-                               Sint32          kind,
-                               Sint32          x,
-                               Sint32          z);
-void        fdParticleFreeStub(FIELD_PARTICLE *effect);
-void        fdCameraWorldToScreenStub(VECTOR3 *pos);
-Sint32      fdSpeakerGetVoiceStub(Uint32 spriteId);
-void        fdPartyClearUnusableShortcutsStub(void);
-void        fdEffectInitSlotsStub(void);
-void        fdEffectReleaseSlotsStub(void);
-void        fdActorLaunchFromLeaderStub(Uint32 actorId,
-                                        Sint32 xOffset,
-                                        Sint32 zOffset,
-                                        Sint32 action);
+void fdItemDisplayShowPictureStub(struct ACTOR *object, Sint32 flags);
+void fdItemDisplayShowItemStub(Sint32 item, Sint32 flags);
+void fdTreasureSpotSetActorPosStub(Sint32 id, Sint32 x, Sint32 z);
+void fdTreasureSpotMoveLeaderAwayStub(void);
+void fdWorldMapFreezeStub(void);
+void fdWorldMapUnfreezeStub(void);
+struct ACTOR *fdActorLookupStub(Uint32 actorIndex);
+void          fdEffectStartGroundMaskStub(struct ACTOR *object);
+void          fdPsynergyRunHandlerStub(Sint32 kind);
+void          fdPsynergyLoadResourcesStub(Sint32 abilityId, Sint32 mode);
+void          fdPsynergySetupActorPairStub(Sint32 userId, Sint32 targetId);
+void          fdPsynergyStopCasterUpdateStub(void);
+void          fdPsynergyEndStub(void);
+void          fdPsynergyStartCastStub(void);
+void          fdEndBusyAndRevealStub(void);
+void          fdPsynergyStartMindReadWaveStub(Sint32 x, Sint32 y);
+void          fdPsynergyStopMindReadWaveStub(void);
+void          fdPsynergyRestoreMindReadPaletteStub(void);
+Sint32        fdHasPsynergyCueStub(Sint32 group);
+Uint32        fdHasItemCueStub(Uint16 item);
+struct SPR   *fdSpriteShareVRAMCacheEntryStub(struct SPR *srcSprite,
+                                              struct SPR *sharedSprite);
+Sint16        fdBattleBackgroundGetSelectedStub(void);
+void          fdPartyAddPpStub(Sint32 amount, Sint32 unused);
+Sint32        fdYesNoAskStub(Sint32 atBottom);
+void          gmPlayMusicStub(void);
+void          fdDjinnJoinPartyStub(Sint32 slot, Sint32 element, Sint32 djinn);
+void          fdParticleUpdateStub(FIELD_PARTICLE *effect);
+Uint32        fdParticleHasPendingTargetStub(FIELD_PARTICLE *effect);
+void          fdParticleSetPosStub(FIELD_PARTICLE *effect, Sint32 x, Sint32 z);
+void          fdParticleSetAnimationStub(FIELD_PARTICLE *effect, Sint32 mode);
+void          fdParticleSetCallbackStub(FIELD_PARTICLE *effect,
+                                        EFFECT_CALLBACK callback);
+void          fdParticleInitStub(FIELD_PARTICLE *effect,
+                                 Sint32          kind,
+                                 Sint32          x,
+                                 Sint32          z);
+void          fdParticleFreeStub(FIELD_PARTICLE *effect);
+void          fdCameraWorldToScreenStub(VECTOR3 *pos);
+Sint32        fdSpeakerGetVoiceStub(Uint32 spriteId);
+void          fdPartyClearUnusableShortcutsStub(void);
+void          fdEffectInitSlotsStub(void);
+void          fdEffectReleaseSlotsStub(void);
+void          fdActorLaunchFromLeaderStub(Uint32 actorId,
+                                          Sint32 xOffset,
+                                          Sint32 zOffset,
+                                          Sint32 action);
 void   fdActorWalkByByIdStub(Uint32 actorId, Sint32 xOffset, Sint32 zOffset);
 void   fdActorWalkByAndWaitByIdStub(Uint32 actorId,
                                     Sint32 xOffset,

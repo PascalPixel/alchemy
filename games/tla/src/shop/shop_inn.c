@@ -75,7 +75,7 @@ Sint32 mnInnCheckIn(Sint32 innId, Sint32 actorId)
     shop->shopType       = SHOP_TYPE_WEAPONS;
 
     innkeeper            = fdActorGetByIdStub(actorId);
-    shop->keeperGraphics = ((SPR *)innkeeper->sprite)->entries[0]->animationId;
+    shop->keeperGraphics = innkeeper->sprite->entries[0]->animationId;
     innkeeperWindow = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
 
     roomPrice       = mnInnRoomPrice(innId);
@@ -103,9 +103,8 @@ Sint32 mnInnCheckIn(Sint32 innId, Sint32 actorId)
         mnWindowCloseStub(innkeeperWindow, 2);
         mnInnPlaySleep(roomPrice);
 
-        innkeeper = fdActorGetByIdStub(actorId);
-        shop->keeperGraphics =
-            ((SPR *)innkeeper->sprite)->entries[0]->animationId;
+        innkeeper            = fdActorGetByIdStub(actorId);
+        shop->keeperGraphics = innkeeper->sprite->entries[0]->animationId;
         innkeeperWindow =
             mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
         mnShopShowKeeperMessage(msgBase + INN_MESSAGE_SLEPT_WELL);

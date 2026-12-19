@@ -28,31 +28,17 @@ typedef struct DISPLAY_SCROLL_OBJECT
     Uint32 attr2;
 } DISPLAY_SCROLL_OBJECT;
 
-extern const Uint32 DisplayScrollSlideResources[];
+static const Uint32 DisplayScrollSlideResources[25];
 // Draws one line of the credits' scrolling text into object tiles from slot on.
 Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align);
-extern const void *DisplayScrollLineTable[];
+static const void *DisplayScrollLineTable[];
 
 void               mnCreditsInitCrawlSprites(void);
 void               mnCreditsInitTextSpritesAtPage(Sint32 credits);
 void               mnCreditsStopTextSprites(void);
 Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
-// mnCreditsDecodeBackground, the ARM decoder RAM_CODE_LOAD copies into a heap
-// block to run (credits_background_decode.s).
-extern const Uint8 mnCreditsDecodeBackgroundCode[];
-// mnCreditsDecodeBackgroundCode's bytes, as its address.
-extern Uint8       CreditsDecodeBackgroundCodeSize[];
-extern const Uint8 CreditsGlyphWidths[];
-// The credits' font, the glyphs mnCreditsDrawLine draws a line's tiles from.
-extern const Uint8 DisplayScrollFont[];
 
-void               mnEndingImageInitStrips(void);
-// The ARM decoder of the ending's scrolling images, which mnEndingImageShow
-// copies into a heap block with RAM_CODE_LOAD to run there
-// (credits_background_decode.s).
-extern const Uint8 EndingImageDecodeCode[];
-// EndingImageDecodeCode's bytes, as its address.
-extern Uint8       EndingImageDecodeCodeSize[];
+void   mnEndingImageInitStrips(void);
 
 // Credits text uses six 32-pixel sprites across each 192-pixel line, drawn into
 // a ring of 32 lines of sprite tiles.
@@ -226,13 +212,13 @@ void mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
     if (alternate == 0)
     {
         paletteOffset = 0;
-        tileDest      = (void *)BG_CHAR_BLOCK(0);
+        tileDest      = BG_CHAR_BLOCK(0);
         paletteDest   = (Uint32)BG_PLTT;
     }
     else
     {
         paletteOffset = PIXELS_8BPP(128);
-        tileDest      = (void *)BG_CHAR_BLOCK(2);
+        tileDest      = BG_CHAR_BLOCK(2);
         paletteDest   = (Uint32)&BG_PLTT_COLOR(8, 0);
     }
     RAM_CODE_LOAD(decoder,
@@ -424,10 +410,8 @@ void mnCreditsUpdateCrawlSprites(void)
                 tile = 0;
         }
     }
-    slDMAXCopy(DisplayScrollObjects,
-               (void *)OAM,
-               DMA_COPY_WORDS(OAM_SIZE / 4),
-               REG_DMA3);
+    slDMAXCopy(
+        DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
 
     if (DisplayScrollBusy == CRAWL_STOP_FOR_SLIDE
         && (PerWork.data & (KEY_A | KEY_B)))
@@ -487,20 +471,19 @@ void mnCreditsInitCrawlSprites(void)
 
     void           *objects = slHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
                                         * sizeof(DISPLAY_SCROLL_OBJECT));
-    void          **cell    = (void **)&DisplayScrollObjects;
-    *cell                   = objects;
+    DisplayScrollObjects    = objects;
     fill                    = 0;
     slDMAXCopy((void *)&fill,
-               (void *)OBJ_VRAM0,
+               OBJ_VRAM,
                DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
                REG_DMA3);
     fill = PIXELS_4BPP(1);
     slDMAXCopy((void *)&fill,
-               (void *)(OBJ_VRAM0 + CREDITS_RING_BYTES),
+               OBJ_VRAM + CREDITS_RING_BYTES,
                DMA_FILL_WORDS(CREDITS_BORDER_TILE_BYTES / 4),
                REG_DMA3);
 
-    entry = *(Uint32 **)cell;
+    entry = (Uint32 *)DisplayScrollObjects;
     {
         Uint32 attribute = OBJ_SIZE_32X16;
         for (i = 0; i < 8; i++)
@@ -727,22 +710,20 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     DisplayScrollPosition = i * 8;
 
     {
-        void  *objects = slHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
+        void *objects        = slHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
                                             * sizeof(DISPLAY_SCROLL_OBJECT));
-        void **cell    = (void **)&DisplayScrollObjects;
-
-        *cell          = objects;
-        fill           = 0;
+        DisplayScrollObjects = objects;
+        fill                 = 0;
         slDMAXCopy((void *)&fill,
-                   (void *)OBJ_VRAM0,
+                   OBJ_VRAM,
                    DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
                    REG_DMA3);
         fill = PIXELS_4BPP(1);
         slDMAXCopy((void *)&fill,
-                   (void *)(OBJ_VRAM0 + CREDITS_RING_BYTES),
+                   OBJ_VRAM + CREDITS_RING_BYTES,
                    DMA_FILL_WORDS(CREDITS_BORDER_TILE_BYTES / 4),
                    REG_DMA3);
-        entry = *(Uint32 **)cell;
+        entry = (Uint32 *)DisplayScrollObjects;
     }
     {
         Uint32 attribute = OBJ_SIZE_32X16;
@@ -1084,10 +1065,10 @@ void mnEndingImageScroll(void)
     if ((EndingImageScroll ^ old) & toFIXED(8))
     {
         src   = EndingImageMap;
-        dest  = (Uint8 *)BG_CHAR_BLOCK(0);
+        dest  = BG_CHAR_BLOCK(0);
         start = ENDING_IMAGE_ROW_OFFSET(EndingImageMapScroll);
         if (EndingImageBlock != 0)
-            dest = (Uint8 *)BG_CHAR_BLOCK(2);
+            dest = BG_CHAR_BLOCK(2);
         scroll = EndingImageScroll;
         if (scroll > old)
         {
@@ -1217,13 +1198,13 @@ void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
         if (EndingImageBlock != 0)
         {
             word    = PIXELS_8BPP(1);
-            tiles   = (Uint8 *)BG_CHAR_BLOCK(0);
+            tiles   = BG_CHAR_BLOCK(0);
             palette = (Uint16 *)BG_PLTT;
         }
         else
         {
             word    = PIXELS_8BPP(129);
-            tiles   = (Uint8 *)BG_CHAR_BLOCK(2);
+            tiles   = BG_CHAR_BLOCK(2);
             palette = (Uint16 *)&BG_PLTT_COLOR(8, 0);
         }
         DMA_FILL32_CELL(cell, word, map, ENDING_IMAGE_MAP_BYTES);
@@ -1233,13 +1214,13 @@ void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
     {
         if (EndingImageBlock != 0)
         {
-            tiles   = (Uint8 *)BG_CHAR_BLOCK(0);
+            tiles   = BG_CHAR_BLOCK(0);
             palette = (Uint16 *)BG_PLTT;
         }
         else
         {
             fill    = PIXELS_8BPP(128);
-            tiles   = (Uint8 *)BG_CHAR_BLOCK(2);
+            tiles   = BG_CHAR_BLOCK(2);
             palette = (Uint16 *)&BG_PLTT_COLOR(8, 0);
         }
         DMA_FILL32_CELL(cell, 0, tiles, ENDING_IMAGE_SCREEN_BYTES);
@@ -1299,8 +1280,7 @@ void mnEndingImageInitStrips(void)
     EndingImageStrips =
         slHeapAllocateEWRAM(ENDING_IMAGE_STRIP_SPRITES * sizeof(QUEUED_SPR));
     tile = slVRAMCacheLoad(slot, 512, 0);
-    DMA_FILL32(
-        PIXELS_4BPP(1), (void *)(OBJ_VRAM0 + tile * TILE_SIZE_4BPP), 512);
+    DMA_FILL32(PIXELS_4BPP(1), OBJ_VRAM + tile * TILE_SIZE_4BPP, 512);
     words = (Uint32 *)EndingImageStrips;
     for (i = 0; i < 8; i++)
     {
@@ -1387,7 +1367,7 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
 
 // The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for
 // 25.
-const Uint32 DisplayScrollSlideResources[25] = {
+static const Uint32 DisplayScrollSlideResources[25] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,
     RESOURCE_STOREROOM_BACKDROP,
@@ -1433,7 +1413,7 @@ static const Uint8 BlankCreditLine[] = "";
 #endif
 
 // The staff credits, one line each, ending in 0.
-const void *DisplayScrollLineTable[] = {
+static const void *DisplayScrollLineTable[] = {
     BlankCreditLine,
 #if (LANGUAGE == LANGUAGE_JAPANESE)
     "OUGON NO TAIYO STAFF",

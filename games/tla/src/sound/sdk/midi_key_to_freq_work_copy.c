@@ -10,16 +10,8 @@
 #define PITCH_MAX            255
 #define PITCH_FRACTION_SHIFT 24
 
-// What the copy reaches in place of its twin's tables and multiply, as these
-// symbols' addresses (ld_script.ld): the tables as 0, which no link filled in,
-// and the multiply where the kept offset of its calls lands, 0x1a70 bytes
-// before umul3232H32, in the zero fill before the sound module.
-extern const u8  ScaleTableWorkCopy[];
-extern const u32 FreqTableWorkCopy[];
-u32              umul3232H32WorkCopyTarget(u32 a, u32 b);
-
 // Unused: the work copy of MidiKeyToFreq.
-s32              MidiKeyToFreqWorkCopy(struct WaveData *wave, u8 key, u8 pitch)
+s32 MidiKeyToFreqWorkCopy(struct WaveData *wave, u8 key, u8 pitch)
 {
     u32 keyIndex;
     u32 pitchScale;

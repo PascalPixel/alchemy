@@ -492,12 +492,10 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     slSynch(1);
 }
 
-extern const Uint8 MessageSpeedVoiceRates[];
-
 // Sets the voice of the messages that follow to that of actor key's sprite, at
 // the rate the message speed option picks (MessageSpeedVoiceRates);
 // MESSAGE_VOICE_NONE clears it.
-void               fdMessageSetVoiceFromActor(Sint32 key)
+void fdMessageSetVoiceFromActor(Sint32 key)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
     Uint8      value;

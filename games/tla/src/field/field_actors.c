@@ -87,7 +87,7 @@ void fdSpriteDissolveStep(Uint8 *spritePtr, Uint32 step)
                     isOdd  = 1;
                     isOdd &= pixel;
                     if (isOdd != 0)
-                        *pixelPair = *(Uint8 *)pixelPair;
+                        *pixelPair = (Uint8)*pixelPair;
                     else
                         *pixelPair &= highMask;
                 }
@@ -315,7 +315,7 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 spriteSlots = (void **)RamHeapSlots->actorSystem->spriteGroups
                             + RamHeapSlots->actorSystem->count++;
                 actor->spriteStorageKind = createKind;
-                actor->sprite            = spriteSlots;
+                actor->sprite            = (SPR *)spriteSlots;
                 zero                     = 0;
                 slDMAXCopy(&zero, spriteSlots, DMA_FILL_WORDS(4), REG_DMA3);
                 sprite = fdSpriteCreate(encodedSprite);
@@ -389,7 +389,7 @@ void fdActorSelectAnimation(void *rawActor, Sint32 animation)
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
             case ACTOR_SPRITE_ONE:
-                fdSpriteStartAnimation(((SPR *)actor->sprite), animation);
+                fdSpriteStartAnimation(actor->sprite, animation);
                 break;
             case ACTOR_SPRITE_GROUP:
                 sprites = ((SPR **)actor->sprite);
@@ -417,7 +417,7 @@ void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 step)
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
             case ACTOR_SPRITE_ONE:
-                fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), step);
+                fdSpriteSetAnimationSpeed(actor->sprite, step);
                 return;
             case ACTOR_SPRITE_GROUP:
                 sprites = ((SPR **)actor->sprite);
@@ -470,7 +470,7 @@ void fdActorSetSpriteRotation(ACTOR *actor, Uint32 value)
     if (actor != 0
         && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
                == ACTOR_SPRITE_ONE)
-        ((SPR *)actor->sprite)->rotation = value;
+        actor->sprite->rotation = value;
 }
 
 // Changes the animation id of a one-sprite actor's first sprite animation, and
@@ -483,7 +483,7 @@ void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
         && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
                == ACTOR_SPRITE_ONE)
     {
-        sprite = ((SPR *)actor->sprite);
+        sprite = actor->sprite;
         if (animationId >= 0)
         {
             sprite->entries[0]->animationId = animationId;
@@ -594,7 +594,7 @@ void fdActorSetSpriteFlags(void *rawActor, Uint32 value)
     if (actor != NULL
         && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
                == ACTOR_SPRITE_ONE)
-        ((SPR *)actor->sprite)->flags = value;
+        actor->sprite->flags = value;
 }
 
 // Sets the OAM blend mode of a one-sprite actor's sprite.
@@ -612,7 +612,7 @@ void fdActorSetBlendMode(ACTOR *actor, Uint32 mode)
 void fdActorSetOwnScale(ACTOR *actor, Uint32 value)
 {
     if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
-        ((SPR *)actor->sprite)->useOwnScale = value;
+        actor->sprite->useOwnScale = value;
 }
 
 // Sets the colour mode (SPR_COL_MODE) of a one-sprite actor's sprite
@@ -620,7 +620,7 @@ void fdActorSetOwnScale(ACTOR *actor, Uint32 value)
 void fdActorSetSpriteColorMode(ACTOR *actor, Uint32 value)
 {
     if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
-        fdSpriteSetAnimationColorModes(((SPR *)actor->sprite), value);
+        fdSpriteSetAnimationColorModes(actor->sprite, value);
 }
 
 // Fixes the priority of a one-sprite actor's sprite and its shadow, which then

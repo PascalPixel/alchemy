@@ -23,7 +23,7 @@
 
 #include "field/field.h"
 #include "field/field_effect.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "item_ids.h"
 #include "macros.h"
 #include "field/actor_script.h"
@@ -722,7 +722,7 @@ void scKandoreanTempleSpawnSplashRing(ACTOR *actor)
 {
     ACTOR *ring = scFieldActorCreate(
         SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    FIELD_SPR *sprite;
+    SPR *sprite;
 
     if (ring)
     {
@@ -734,9 +734,9 @@ void scKandoreanTempleSpawnSplashRing(ACTOR *actor)
         if (sprite)
         {
             fdSpriteStartAnimation(sprite, 2);
-            sprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
-            sprite->flags      = 0;
-            sprite->priority   = 3;
+            sprite->image.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
+            sprite->flags            = 0;
+            sprite->image.priority   = 3;
         }
     }
 }
@@ -815,13 +815,13 @@ Bool scKandoreanTempleIsOverActor(ACTOR *a, ACTOR *b)
 // timer.
 void scKandoreanTempleUpdateVentSteam(ACTOR *actor)
 {
-    ACTOR     *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ACTOR     *pillar = fdActorGetById(ACTOR_VENT_ROOM_PILLAR);
-    FIXED      vx     = actor->bounce;
-    FIXED      vz;
-    FIELD_SPR *sprite;
-    Sint32     rate;
-    Sint32     scale;
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR *pillar = fdActorGetById(ACTOR_VENT_ROOM_PILLAR);
+    FIXED  vx     = actor->bounce;
+    FIXED  vz;
+    SPR   *sprite;
+    Sint32 rate;
+    Sint32 scale;
 
     actor->x.fixed   += vx;
     actor->y.fixed   += actor->gravity;
@@ -856,13 +856,13 @@ void scKandoreanTempleUpdateVentSteam(ACTOR *actor)
 // shadow, its script.
 void scKandoreanTempleInitSteam(ACTOR *actor, Sint32 priority)
 {
-    FIELD_SPR *sprite;
+    SPR *sprite;
 
-    actor->motionFlags    = 0;
-    actor->collisionFlags = 0;
-    actor->priorityFlags  = ACTOR_PRIORITY_UNDERFOOT;
-    sprite                = actor->sprite;
-    sprite->priority      = priority;
+    actor->motionFlags     = 0;
+    actor->collisionFlags  = 0;
+    actor->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
+    sprite                 = actor->sprite;
+    sprite->image.priority = priority;
     fdActorSetSpriteFlags(actor, 0);
     fdActorSelectAnimation(actor, 2);
     fdActorStartScript(actor, KandoreanTempleSteamScript);
@@ -899,13 +899,13 @@ void scKandoreanTempleBlowSteam(Sint32 *position, Sint32 strength)
 // by the leader or the lift room's pillar.
 void scKandoreanTempleUpdateStreamSteam(ACTOR *actor)
 {
-    ACTOR     *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ACTOR     *pillar = fdActorGetById(ACTOR_LIFT_ROOM_PILLAR);
-    FIXED      vx     = actor->bounce;
-    FIXED      vz;
-    FIELD_SPR *sprite;
-    Sint32     rate;
-    Sint32     scale;
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR *pillar = fdActorGetById(ACTOR_LIFT_ROOM_PILLAR);
+    FIXED  vx     = actor->bounce;
+    FIXED  vz;
+    SPR   *sprite;
+    Sint32 rate;
+    Sint32 scale;
 
     actor->x.fixed   += vx;
     actor->y.fixed   += actor->gravity;
@@ -921,17 +921,17 @@ void scKandoreanTempleUpdateStreamSteam(ACTOR *actor)
     sprite->rotation += actor->spin;
     if (scKandoreanTempleIsOverActor(actor, leader))
     {
-        ((FIELD_SPR *)actor->sprite)->priority  = 3;
-        actor->z.fixed                         -= actor->sceneWord;
-        actor->gravity                         += actor->sceneWord >> 2;
-        actor->sceneWord                        = 0;
+        actor->sprite->image.priority  = 3;
+        actor->z.fixed                -= actor->sceneWord;
+        actor->gravity                += actor->sceneWord >> 2;
+        actor->sceneWord               = 0;
     }
     if (scKandoreanTempleIsOverActor(actor, pillar))
     {
-        ((FIELD_SPR *)actor->sprite)->priority  = 3;
-        actor->z.fixed                         -= actor->sceneWord;
-        actor->gravity                         += actor->sceneWord >> 3;
-        actor->sceneWord                        = 0;
+        actor->sprite->image.priority  = 3;
+        actor->z.fixed                -= actor->sceneWord;
+        actor->gravity                += actor->sceneWord >> 3;
+        actor->sceneWord               = 0;
     }
 }
 
@@ -1704,7 +1704,7 @@ void scKandoreanTempleWatchLifts(void)
 void scKandoreanTempleMatchStudentsToLeader(void)
 {
     ACTOR *leader   = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32 priority = ((FIELD_SPR *)leader->sprite)->priority;
+    Sint32 priority = leader->sprite->image.priority;
 
     fdActorSetSpritePriority(ACTOR_FIRST_TESTED_STUDENT, priority);
     fdActorSetSpritePriority(ACTOR_SECOND_TESTED_STUDENT, priority);
@@ -2102,7 +2102,7 @@ void scKandoreanTempleReceiveLash(void)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
     ACTOR *actor;
-    FIELD_SPR *sprite;
+    SPR   *sprite;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -3150,7 +3150,7 @@ void scKandoreanTempleStartPoisRoom(void)
 
 // Turns a sprite by step (of TRIG_TURN to the turn) each tick for the given
 // ticks.
-void scKandoreanTempleTurnSprite(FIELD_SPR *sprite, Uint32 ticks, Sint32 step)
+void scKandoreanTempleTurnSprite(SPR *sprite, Uint32 ticks, Sint32 step)
 {
     Uint32 count = ticks;
     Uint32 i;
@@ -3179,9 +3179,9 @@ void scKandoreanTempleDrift(ACTOR *actor, Uint32 ticks, FIXED step)
 // levitates and passes.
 void scKandoreanTempleTestTheStudents(void)
 {
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
-    Uint32     frame;
+    ACTOR *actor;
+    SPR   *sprite;
+    Uint32 frame;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -3506,7 +3506,7 @@ void scKandoreanTemplePoiWalksUp(void)
 void scKandoreanTempleMeetPoi(void)
 {
     ACTOR        *actor;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     UNUSED Uint8 *flags;
 
     fdScriptStart();
@@ -3794,11 +3794,11 @@ void scKandoreanTempleCreateLashPebble(void)
     *slot = actor;
     if (actor)
     {
-        FIELD_SPR     *sprite = actor->sprite;
+        SPR           *sprite = actor->sprite;
         ICON_TRANSFER *glyph;
 
-        sprite->fullColor        = 0;
-        sprite->palette          = 0;
+        sprite->image.fullColor  = 0;
+        sprite->image.palette    = 0;
         actor->motionFlags       = clear;
         actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
         sprite->flags            = clear;

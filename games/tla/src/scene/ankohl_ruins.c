@@ -527,10 +527,10 @@ void scAnkohlRuinsLandFromFall(void)
 Sint32 scAnkohlRuinsSetUpWeeds(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
-    ((FIELD_SPR *)actor->sprite)->priority  = 2;
-    actor->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;
-    actor->motionFlags                      = 0;
-    actor->y.fixed                         -= toFIXED(4);
+    actor->sprite->image.priority  = 2;
+    actor->priorityFlags          &= ~ACTOR_PRIORITY_AUTOMATIC;
+    actor->motionFlags             = 0;
+    actor->y.fixed                -= toFIXED(4);
     return 0;
 }
 

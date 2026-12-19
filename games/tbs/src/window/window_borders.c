@@ -103,9 +103,8 @@ loop:
 
 // Draws a zooming window at its size for this tick: the window grows from its
 // centre as zoomStage counts down to 0.
-void mnWindowDrawZoomBorder(void *windowArg, Sint32 savePos)
+void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos)
 {
-    WINDOW             *window = windowArg;
     WINDOW_ZOOM_SCRATCH scratch;
     Sint32              stage;
     Sint32              duration;

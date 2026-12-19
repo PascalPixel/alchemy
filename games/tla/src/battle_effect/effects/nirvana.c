@@ -6,18 +6,9 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/actor.h"
-
-// Soul Shatter's sparks: their pictures and sizes.
-extern const Uint16 SoulShatterSparkPictures[];
-extern const Uint16 SoulShatterSparkSizes[];
-// Serac: the spire's rings, and the ripples of mist.
-extern const Sint8  SeracRowHeights[];
-extern const Sint8  SeracRowRadii[];
-extern const Uint8  SeracRingStarts[];
-extern const Uint8  SeracRingGrowth[];
-extern const Sint8  SeracRingHeights[];
 
 #define NIRVANA_TICKS          80
 // The orb is drawn as two rings of NIRVANA_SPARKS / 2 sparks, a quarter turn

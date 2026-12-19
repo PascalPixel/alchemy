@@ -548,11 +548,10 @@ void scAirsRockBlowGust(void)
         SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     fdActorSelectAnimation(gust, 2);
     fdActorSetSpriteFlags(gust, 0);
-    gust->scaleX      = toFIXED(17) / 10;
-    gust->scaleY      = toFIXED(1) / 5;
-    gust->motionFlags = 0;
-    ((FIELD_SPR *)gust->sprite)->priority =
-        ((FIELD_SPR *)effect->target->sprite)->priority;
+    gust->scaleX                 = toFIXED(17) / 10;
+    gust->scaleY                 = toFIXED(1) / 5;
+    gust->motionFlags            = 0;
+    gust->sprite->image.priority = effect->target->sprite->image.priority;
     fdActorSetMoveTarget(gust,
                          effect->target->x.fixed,
                          effect->target->y.fixed,
@@ -619,12 +618,12 @@ void scAirsRockBlowGust(void)
     steps -= 2;
     newX   = effect->target->x.part[0].integer + ((steps * delta.x) << 3);
     newZ   = effect->target->z.part[0].integer + ((steps * delta.z) << 3);
-    ((FIELD_SPR *)gust->sprite)->priority = 1;
+    gust->sprite->image.priority = 1;
     // metatile now holds the gust's target, in pixels.
-    metatile.x                            = newX;
-    metatile.z                            = newZ;
-    gust->speedLimit                      = toFIXED(4);
-    gust->acceleration                    = toFIXED(4);
+    metatile.x                   = newX;
+    metatile.z                   = newZ;
+    gust->speedLimit             = toFIXED(4);
+    gust->acceleration           = toFIXED(4);
     fdActorSetMoveTarget(
         gust, INTtoFIXED(metatile.x), gust->y.fixed, INTtoFIXED(metatile.z));
     fdCameraSetSpeedAndAcceleration(5, 5);
@@ -809,7 +808,7 @@ void scAirsRockSwirlDust(ACTOR *actor)
         scSetActorSpritePriority(actor, 1);
     else
         scSetActorSpritePriority(actor, 2);
-    ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 32;
+    actor->sprite->rotation += TRIG_TURN * 3 / 32;
 }
 
 // The bytes of one row of the whirlwind's tiles.
@@ -888,10 +887,9 @@ void scAirsRockWhirlwindClearsWall(void)
                 fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->x.fixed,
                 fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->y.fixed,
                 fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)->z.fixed);
-            ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)
-                     ->sprite)
-                    ->priority;
+            spark->sprite->image.priority =
+                fdActorGet(ACTOR_TWISTER_ROCK_BY_THE_WALL)
+                    ->sprite->image.priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -1247,15 +1245,14 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
         }
         if (i && !slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         {
-            leader->facing         = shot->facing;
-            leader->watchedActor   = (FIELD_OBJECT *)shot;
-            leader->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-            ((FIELD_SPR *)leader->sprite)->priority =
-                ((FIELD_SPR *)shot->sprite)->priority;
-            state->raisedCue                  = RAISED_RIDE_WHIRLWIND;
-            MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
-            shot->sceneCount                  = 1;
-            shot->sceneByte                   = 1;
+            leader->facing                     = shot->facing;
+            leader->watchedActor               = (FIELD_OBJECT *)shot;
+            leader->priorityFlags             &= ~ACTOR_PRIORITY_AUTOMATIC;
+            leader->sprite->image.priority     = shot->sprite->image.priority;
+            state->raisedCue                   = RAISED_RIDE_WHIRLWIND;
+            MainRoutineStateWork.movementMode  = LEADER_MOVEMENT_WALK;
+            shot->sceneCount                   = 1;
+            shot->sceneByte                    = 1;
         }
     }
     actors = &state->actors[ACTOR_FIRST_PLACED];
@@ -1326,16 +1323,16 @@ void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
             scFieldActorCreate(SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
         fdActorSelectAnimation(shot, 2);
         fdActorSetSpriteFlags(shot, 0);
-        ((FIELD_SPR *)shot->sprite)->priority = 1;
-        shot->motionFlags                     = 0;
-        shot->sceneCount                      = 0;
-        shot->sceneByte                       = 0;
-        shot->facing                          = actor->facing;
-        shot->update                          = scAirsRockMoveWhirlwind;
-        shot->watchedActor                    = (FIELD_OBJECT *)actor;
-        actor->timer                          = 0;
-        options.priority                      = 1;
-        options.palette                       = 7;
+        shot->sprite->image.priority = 1;
+        shot->motionFlags            = 0;
+        shot->sceneCount             = 0;
+        shot->sceneByte              = 0;
+        shot->facing                 = actor->facing;
+        shot->update                 = scAirsRockMoveWhirlwind;
+        shot->watchedActor           = (FIELD_OBJECT *)actor;
+        actor->timer                 = 0;
+        options.priority             = 1;
+        options.palette              = 7;
         scFieldEffectSpawn(pos.x,
                            actor->y.fixed,
                            pos.z - toFIXED(6),
@@ -1472,7 +1469,7 @@ void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
         scatter.y        = slRandom() & 7;
         scatter.x        = slMulFX(slCos(scatter.y * FACING_STEP), radius);
         scatter.z        = slMulFX(slSin(scatter.y * FACING_STEP), radius);
-        ((FIELD_SPR *)rock->sprite)->priority = 1;
+        rock->sprite->image.priority = 1;
         scFieldActorSetMoveTargetFX(rock,
                                     rock->x.fixed + scatter.x,
                                     rock->y.fixed,
@@ -1543,9 +1540,9 @@ void scAirsRockWhirlwindOpensTheTop(void)
                 fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->x.fixed,
                 fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->y.fixed,
                 fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->z.fixed));
-            ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)->sprite)
-                    ->priority;
+            spark->sprite->image.priority =
+                fdActorGet(ACTOR_TWISTER_ROCK_AT_THE_TOP)
+                    ->sprite->image.priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;
@@ -1810,9 +1807,9 @@ void scAirsRockWhirlwindClearsFog(void)
                 fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->x.fixed,
                 fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->y.fixed,
                 fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->z.fixed));
-            ((FIELD_SPR *)spark->sprite)->priority =
-                ((FIELD_SPR *)fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)->sprite)
-                    ->priority;
+            spark->sprite->image.priority =
+                fdActorGet(ACTOR_TWISTER_ROCK_IN_THE_FOG)
+                    ->sprite->image.priority;
             spark->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             spark->motionFlags    = 0;
             spark->bounce         = spark->x.fixed;

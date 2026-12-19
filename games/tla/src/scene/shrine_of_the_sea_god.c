@@ -1109,9 +1109,9 @@ FIXED ShrineOfTheSeaGodBridgeOffset[3] BSS_DATA;
 // fall (scShrineOfTheSeaGodKeepWithLeader).
 void  scShrineOfTheSeaGodRockOnBridge(ACTOR *leader, ACTOR *middle)
 {
-    FIELD_SPR *sprite = leader->sprite;
-    Uint32     n;
-    Uint32     i;
+    SPR   *sprite = leader->sprite;
+    Uint32 n;
+    Uint32 i;
 
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1184,9 +1184,9 @@ void scFieldEffectSpawn(Sint32                x,
 // him into the water below, throwing up spray, and tips there.
 void scShrineOfTheSeaGodBreakCrossroadsBridge(void)
 {
-    ACTOR     *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ACTOR     *middle = fdActorGetById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE);
-    FIELD_SPR *sprite = middle->sprite;
+    ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    ACTOR *middle = fdActorGetById(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE);
+    SPR   *sprite = middle->sprite;
     EFFECT_OPTIONS options;
     Uint32         i;
 
@@ -1493,7 +1493,7 @@ void          scShrineOfTheSeaGodLashRope(void)
 {
     ACTOR      *tavi;
     ACTOR      *leader;
-    FIELD_SPR  *sprite;
+    SPR        *sprite;
     const void *callback;
 
     if (fdScriptGetFlag(FLAG_TAVI_RESCUED))
@@ -2259,9 +2259,9 @@ void scShrineOfTheSeaGodPlaceFootprints(void)
 
     for (i = 0; i <= ACTOR_LAST_FOOTPRINT - ACTOR_FIRST_FOOTPRINT; i++)
     {
-        Sint32     id    = i + ACTOR_FIRST_FOOTPRINT;
-        ACTOR     *actor = fdActorGetById(id);
-        FIELD_SPR *sprite;
+        Sint32 id    = i + ACTOR_FIRST_FOOTPRINT;
+        ACTOR *actor = fdActorGetById(id);
+        SPR   *sprite;
 
         fdActorDisableById(id);
         fdActorSetAnimationById(id, 0);
@@ -2380,7 +2380,7 @@ void scShrineOfTheSeaGodInitCrossroads(void)
     {
         scFieldActorSetPosAndResetMotion(
             middle, toFIXED(408), -toFIXED(13), toFIXED(336));
-        ((FIELD_SPR *)middle->sprite)->rotation = TRIG_TURN / 16;
+        middle->sprite->rotation = TRIG_TURN / 16;
         fdActorSetSpritePriority(ACTOR_CROSSROADS_BROKEN_BRIDGE_MIDDLE, 3);
         middle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         fdMapGridCopyMetatileAttributes(0, 50, 3, 1, 24, 70);

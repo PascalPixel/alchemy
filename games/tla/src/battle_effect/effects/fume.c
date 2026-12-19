@@ -4,10 +4,8 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle_effect/battle_effect_table.h"
-
-// Fume's levels, one row a level (FUME_LEVEL_COLUMN).
-extern const Uint16 FumeLevels[][FUME_COLUMNS];
 
 #define FUME_TICKS                50
 // The tick the plume's head reaches the target and the target is hit.

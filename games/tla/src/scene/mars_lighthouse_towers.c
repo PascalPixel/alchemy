@@ -320,10 +320,6 @@ enum
 
 Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 
-#ifdef MODERN
-// scFlameThrowerSet, defined below, is called with no prototype in scope.
-void scFlameThrowerSet(Sint32 index, Sint32 value);
-#endif
 Sint32 scFlameThrowerGetFlags(Sint32 index);
 Bool   scPushTargetFindStop(PUSH_TARGET *target);
 void   scPushTargetPush(PUSH_TARGET target);
@@ -334,6 +330,11 @@ void   scMarsLighthouseTowersShootFireballAtWall(void);
 
 #include "scene/jupiter_lighthouse_aerie.h"
 
+UNREAD_RESULT scFlameThrowerSet(Sint32 index, Sint32 value);
+UNREAD_RESULT scFlameThrowersStart(Uint16 *targets,
+                                   Uint16 *stops,
+                                   Sint32  onBlocked,
+                                   Sint32  hitCue);
 #if FIX_FUNCTION_SIGNATURES
 Sint32 scActorAttach(Sint32      torchId,
                      Sint32      sparkleId,
@@ -342,10 +343,6 @@ Sint32 scActorAttach(Sint32      torchId,
                      const void *path);
 Bool   scFireballCarryLeaderIfHit(void);
 Sint32 scFlameThrowersHasHitLeader(void);
-void   scFlameThrowersStart(Uint16 *targets,
-                            Uint16 *stops,
-                            Sint32  onBlocked,
-                            Sint32  hitCue);
 #endif
 
 struct EFFECT_OPTIONS;
@@ -1739,7 +1736,9 @@ UNUSED void scFlameThrowersSetMode(Sint16 runsDuringPsynergy)
     FLAME_THROWERS_STATE->runsDuringPsynergy = runsDuringPsynergy;
 }
 
+#define BEAM_START_RESULT UNREAD_RESULT
 #include "shared/beam_start.c"
+#undef BEAM_START_RESULT
 #include "shared/flame_thrower_is_active.c"
 
 #include "shared/flame_thrower_set_active.c"

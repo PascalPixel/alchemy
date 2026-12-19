@@ -49,19 +49,19 @@ void        fdSpriteRemoveAnimation(struct SPR *sprite, Sint32 layer);
 void        fdSpriteRemoveAnimationAt(struct SPR *sprite, Uint32 index);
 void        fdSpriteAnimationClear(struct SPR_ANIMATION *record);
 void        fdSpriteAnimationReset(struct SPR_ANIMATION *layer);
-void  fdSpriteAnimationStart(struct SPR_ANIMATION *layer, Sint32 animation);
-void  fdActorSystemInit(Sint32 controlMode);
-void  fdActorSelectAnimation(void *rawActor, Sint32 value);
-void  fdActorSetAnimationSpeed(struct ACTOR *rawActor, Sint32 value);
-void  fdActorSetAnimationAndSpeed(struct ACTOR *actor,
-                                  Sint32        animation,
-                                  Sint32        step);
-void  fdActorStartScript(struct ACTOR *actor, const Sint32 *script);
-void  fdActorStartPlayerControl(struct ACTOR *actor);
-void  fdActorStartWorldMapControl(struct ACTOR *actor);
-void  fdActorStartMoveByKeys(struct ACTOR *actor);
-void  fdActorStartKeyCheck(struct ACTOR *actor);
-void *fdActorFindFree(void);
+void fdSpriteAnimationStart(struct SPR_ANIMATION *layer, Sint32 animation);
+void fdActorSystemInit(Sint32 controlMode);
+void fdActorSelectAnimation(void *rawActor, Sint32 value);
+void fdActorSetAnimationSpeed(struct ACTOR *actor, Sint32 value);
+void fdActorSetAnimationAndSpeed(struct ACTOR *actor,
+                                 Sint32        animation,
+                                 Sint32        step);
+void fdActorStartScript(struct ACTOR *actor, const Sint32 *script);
+void fdActorStartPlayerControl(struct ACTOR *actor);
+void fdActorStartWorldMapControl(struct ACTOR *actor);
+void fdActorStartMoveByKeys(struct ACTOR *actor);
+void fdActorStartKeyCheck(struct ACTOR *actor);
+struct ACTOR *fdActorFindFree(void);
 struct ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z);
 void          fdActorRelease(struct ACTOR *actor);
 void          fdActorSetSpriteRotation(struct ACTOR *actor, Uint32 rotation);
@@ -72,9 +72,9 @@ void   fdActorSetPosAndResetMotion(struct ACTOR *actor,
                                    FIXED         x,
                                    FIXED         y,
                                    FIXED         z);
-void   fdSpriteDissolveStep(Uint8 *rawSprite, Uint32 step);
-void   fdSpriteDissolveRun(Uint8 *sprite);
-void   fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count);
+void   fdSpriteDissolveStep(struct SPR *sprite, Uint32 step);
+void   fdSpriteDissolveRun(struct SPR *sprite);
+void   fdSpriteDissolveRunMany(struct SPR **sprites, Sint32 count);
 Sint32 fdMapGridLoadMap(Sint32 index);
 UNREAD_RESULT fdWorldMapInitPerspective(void);
 void          fdMapGridSetCameraCenter(FIXED x, FIXED y);
@@ -82,9 +82,9 @@ void          fdMapGridCenterOnFollowedPoint(void);
 void          fdWorldMapUpdateCurrentTileBlock(void);
 void          fdWorldMapLoadGraphics(Sint32 x, Sint32 z);
 void          fdActorStartIdle(struct ACTOR *actor);
-void          fdActorWaitForScriptEnd(void *rawActor);
+void          fdActorWaitForScriptEnd(struct ACTOR *actor);
 void   fdActorSetMoveTarget(struct ACTOR *actor, FIXED x, FIXED y, FIXED z);
-void   fdActorWaitForMove(void *actor);
+void   fdActorWaitForMove(struct ACTOR *actor);
 Sint32 fdMapGridGetScreenRelativePos(struct ACTOR *actor, Sint32 *screenPos);
 void   fdWorldMapUpdateView(void);
 void   fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void);
@@ -137,7 +137,7 @@ void   fdActorAddSpriteAnimation(struct ACTOR *actor, Sint32 animationId);
 void   fdWorldMapStartStillImage(void);
 void   fdWorldMapLoadAreaGraphics(void);
 void   fdActorSetSpriteColorMode(struct ACTOR *actor, Uint32 colorMode);
-void   fdSpriteSetAnimationColorModes(void *rawSprite, Uint32 colorMode);
+void   fdSpriteSetAnimationColorModes(struct SPR *sprite, Uint32 colorMode);
 Sint32 fdActorScriptCheckOverlap(struct ACTOR *actor, Sint32 *values);
 void   fdMapGridSetShownLayers(Uint32 layerFlags);
 Sint32 fdSpriteAnimationSumCommandLengths(Sint32 id,
@@ -328,7 +328,7 @@ void   fdActorScriptSetOrCompareWait(struct SCRIPT_OPERANDS *state,
 Sint32 fdActorScriptApplyOperandSet(struct ACTOR *interpreter);
 Sint32 fdActorScriptApplyOperandAdd(struct ACTOR *interpreter);
 Sint32 fdActorScriptApplyOperandCompare(struct ACTOR *interpreter);
-void   fdActorSetUpdateValue(void *rawActor, Sint32 value);
+void   fdActorSetUpdateValue(struct ACTOR *actor, Sint32 value);
 Uint32 fdRequestShortcut(Uint32 encodedAssignment);
 Sint32 fdCheckConfiguredKeys(void);
 Sint32 fdCheckSpheresOverlap(FIXED *firstPos,

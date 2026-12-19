@@ -461,12 +461,12 @@ void          scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor);
 // Every sixteenth tick a flame rises from the beacon's fire.
 void scMarsLighthouseAerieSpawnBeaconFlames(void)
 {
-    ACTOR     *anchor = fdActorGet(ACTOR_BEACON_FIRE);
-    FIXED      offset = toFIXED(slRandomBelow(48));
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
-    Uint32     phase;
-    Sint32     angle;
+    ACTOR *anchor = fdActorGet(ACTOR_BEACON_FIRE);
+    FIXED  offset = toFIXED(slRandomBelow(48));
+    ACTOR *actor;
+    SPR   *sprite;
+    Uint32 phase;
+    Sint32 angle;
 
     if (anchor != NULL
         && (phase = MarsLighthouseAerieBeaconFlameTick & 15) == 0)
@@ -481,16 +481,16 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
             sprite = actor->sprite;
             fdActorStartScript(actor, MarsLighthouseAerieBeaconFlameScript);
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
-            actor->motionFlags  = phase;
-            angle               = slRandom() & 0xffff000;
-            actor->circleAngle  = angle;
-            actor->userValue    = phase;
-            actor->update       = scMarsLighthouseAerieSwingBeaconFlame;
-            actor->watchedActor = (union FIELD_OBJECT *)anchor;
-            actor->speedLimit   = FIXEDtoINT(slSin((offset & 0xfffff) >> 4)
+            actor->motionFlags     = phase;
+            angle                  = slRandom() & 0xffff000;
+            actor->circleAngle     = angle;
+            actor->userValue       = phase;
+            actor->update          = scMarsLighthouseAerieSwingBeaconFlame;
+            actor->watchedActor    = (union FIELD_OBJECT *)anchor;
+            actor->speedLimit      = FIXEDtoINT(slSin((offset & 0xfffff) >> 4)
                                            * BEACON_FLAME_SWING_SPREAD);
-            sprite->flags       = 0;
-            sprite->priority    = ((FIELD_SPR *)anchor->sprite)->priority;
+            sprite->flags          = 0;
+            sprite->image.priority = anchor->sprite->image.priority;
         }
     }
     MarsLighthouseAerieBeaconFlameTick++;
@@ -510,9 +510,9 @@ void scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor)
     actor->targetX = actor->x.fixed;
     actor->targetZ = actor->z.fixed;
     if (actor->z.fixed < toFIXED(264))
-        ((FIELD_SPR *)actor->sprite)->priority = 2;
+        actor->sprite->image.priority = 2;
     else
-        ((FIELD_SPR *)actor->sprite)->priority = 1;
+        actor->sprite->image.priority = 1;
     *orbitAngle -= TRIG_TURN / 128;
 }
 
@@ -2003,10 +2003,10 @@ void scOrbUpdateRising(ACTOR *self)
 // starts to rise round the beacon's beam.
 void scOrbSpawnRising(void)
 {
-    ACTOR     *center;
-    ACTOR     *effect;
-    FIELD_SPR *sprite;
-    Sint32     angle;
+    ACTOR *center;
+    ACTOR *effect;
+    SPR   *sprite;
+    Sint32 angle;
 
     if (fdScriptGetFlag(FLAG_BEACON_BROKE_THROUGH) == 0 && TickCount % 3 != 0)
         return;
@@ -2045,8 +2045,8 @@ void scOrbSpawnRising(void)
         effect->update      = (OBJECT_UPDATE)scOrbUpdateRising;
         effect->speedLimit =
             slSin((Uint32)(slRandom() * 65535) >> 20) * 24 >> 16;
-        sprite->flags    = 0;
-        sprite->priority = 2;
+        sprite->flags          = 0;
+        sprite->image.priority = 2;
     }
 }
 
@@ -2064,12 +2064,12 @@ extern Sint32 MarsLighthouseAerieBeaconFireScript[];
 // 12).
 void          scMarsLighthouseAerieRaiseBeaconFire(void)
 {
-    ACTOR                     *anchor = fdActorGetById(ACTOR_BEACON_FIRE);
-    Sint32                     spawn  = 0;
-    ACTOR                     *actor;
-    MARS_LIGHTHOUSE_AERIE_SPR *sprite;
-    Sint32                     angle;
-    Uint8                      phase;
+    ACTOR *anchor = fdActorGetById(ACTOR_BEACON_FIRE);
+    Sint32 spawn  = 0;
+    ACTOR *actor;
+    SPR   *sprite;
+    Sint32 angle;
+    Uint8  phase;
 
     switch (MarsLighthouseAerieBeaconFireTick)
     {
@@ -2140,18 +2140,18 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
             sprite = actor->sprite;
             fdActorStartScript(actor, MarsLighthouseAerieBeaconSparkScript);
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_GRB);
-            actor->motionFlags = 0;
-            angle              = slRandom() & 0xffff000;
-            actor->circleAngle = angle;
-            actor->userValue   = 0;
-            phase              = slRandom() >> 13;
-            actor->sceneCount  = phase;
-            actor->update      = scMarsLighthouseAerieOrbitBeaconFire;
+            actor->motionFlags     = 0;
+            angle                  = slRandom() & 0xffff000;
+            actor->circleAngle     = angle;
+            actor->userValue       = 0;
+            phase                  = slRandom() >> 13;
+            actor->sceneCount      = phase;
+            actor->update          = scMarsLighthouseAerieOrbitBeaconFire;
             // A random spread, which the fire's own at once replaces.
-            actor->speedLimit  = slSin(slRandom() * 0xffff >> 20) * 24;
-            actor->speedLimit  = FIXEDtoINT(anchor->speedLimit);
-            sprite->flags      = 0;
-            ((FIELD_SPR *)sprite)->priority = 1;
+            actor->speedLimit      = slSin(slRandom() * 0xffff >> 20) * 24;
+            actor->speedLimit      = FIXEDtoINT(anchor->speedLimit);
+            sprite->flags          = 0;
+            sprite->image.priority = 1;
         }
     }
     if (++MarsLighthouseAerieBeaconFireTick
@@ -2195,13 +2195,13 @@ extern Sint32 MarsLighthouseAerieBeamNarrowScript[];
 // into it and the beacon is lit.
 void          scMarsLighthouseAerieLightBeacon(void)
 {
-    MARS_LIGHTHOUSE_AERIE_SPR *sprite;
-    ACTOR                     *star;
-    ACTOR                     *anchor;
-    ICON_TRANSFER             *icon;
-    ACTOR                     *bottomBeam, *lowerBeam, *middleBeam;
-    ACTOR                     *upperBeam, *topBeam;
-    ACTOR                     *actor;
+    SPR           *sprite;
+    ACTOR         *star;
+    ACTOR         *anchor;
+    ICON_TRANSFER *icon;
+    ACTOR         *bottomBeam, *lowerBeam, *middleBeam;
+    ACTOR         *upperBeam, *topBeam;
+    ACTOR         *actor;
 
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     slSynch(1);
@@ -2239,11 +2239,11 @@ void          scMarsLighthouseAerieLightBeacon(void)
                               anchor->z.fixed);
     if (star != NULL)
     {
-        sprite                   = (MARS_LIGHTHOUSE_AERIE_SPR *)star->sprite;
-        sprite->fullColor        = 0;
-        sprite->layerCount       = 0;
-        sprite->palette          = 0;
-        sprite->priority         = 2;
+        sprite                   = star->sprite;
+        sprite->image.fullColor  = 0;
+        sprite->count            = 0;
+        sprite->image.palette    = 0;
+        sprite->image.priority   = 2;
         star->priorityFlags     &= ~ACTOR_PRIORITY_AUTOMATIC;
         star->motionFlags        = 0;
         star->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
@@ -2255,7 +2255,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
         icon =
             slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         gmItemLoadIcon(ITEM_MARS_STAR);
-        mnVRAMLoad(sprite->vramBlock, ICON_TILE_BYTES, icon->tiles);
+        mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
         slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         star->motionFlags = 0;
         scFieldActorSetMoveTarget(star, 512, 128, 280);

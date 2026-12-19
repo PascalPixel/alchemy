@@ -156,7 +156,7 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
-    void                *resource;
+    const Uint8         *resource;
     BLITTER_PAIR         draw;
     Sint32               point[3];
     SCREEN_POINT         screen;
@@ -170,7 +170,7 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
     EFFECT_START_NARROW_CANVAS(0);
     resource = slResourceGetTableEntry(RESOURCE_SPIRAL_SHEET);
     slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
-    slDecompressTaggedLZ((Uint8 *)resource + SHEET_PALETTE_BYTES, state->sheet);
+    slDecompressTaggedLZ(resource + SHEET_PALETTE_BYTES, state->sheet);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);

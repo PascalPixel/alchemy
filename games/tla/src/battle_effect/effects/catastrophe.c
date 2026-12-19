@@ -3,48 +3,16 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "battle_effect/battle_effect_table.h"
 #include "field/stubs.h"
-
-extern const SCALE  CatastropheUnitScale;
-
-// Catastrophe's burst mesh.
-extern const Uint16 CatastropheForkMesh[];
-// Catastrophe: the flashes, the demon's, armour's and mirrored demon's sprites,
-// the bursts of lightning and the glints.
-extern const Uint16 CatastropheFlashTicks[];
-extern const Uint16 CatastropheFlashLengths[];
-extern const Uint8  CatastropheDemonX[];
-extern const Uint8  CatastropheDemonZ[];
-extern const Uint8  CatastropheArmourX[];
-extern const Uint16 CatastropheArmourZ[];
-extern const Uint8  CatastropheMirroredDemonX[];
-extern const Uint8  CatastropheMirroredDemonZ[];
-extern const Uint16 CatastropheForkStarts[];
-extern const Uint8  CatastropheForkX[];
-extern const Uint8  CatastropheForkY[];
-extern const Uint8  CatastropheForkPictures[];
-extern const Uint16 CatastropheCanvasFlashTicks[];
-extern const Uint8  CatastropheGlintFlips[];
-extern const Sint16 CatastropheBoltRolls[];
-// Catastrophe's lightning strikes, by bolt and step.
-extern const Uint8  CatastropheStrikeX[CATASTROPHE_STRIKES]
-                                     [CATASTROPHE_STRIKE_STEPS];
-extern const Uint8 CatastropheStrikeY[CATASTROPHE_STRIKES]
-                                     [CATASTROPHE_STRIKE_STEPS];
-extern const Uint16 CatastropheStrikeTicks[CATASTROPHE_STRIKES]
-                                          [CATASTROPHE_STRIKE_STEPS + 1];
-extern const Uint8 CatastropheStrikeSpeedsY[CATASTROPHE_STRIKES]
-                                           [CATASTROPHE_STRIKE_STEPS];
-extern const CATASTROPHE_STRIKE_TABLE CatastropheStrikeRolls;
-extern const CATASTROPHE_STRIKE_TABLE CatastropheStrikeTurns;
-extern const CATASTROPHE_STRIKE_TABLE CatastropheStrikePictures;
 
 // Where FlashBurstSheet is decoded in the effect's pictures.
 #define CATASTROPHE_FLASH_BURST_PICTURES 6144

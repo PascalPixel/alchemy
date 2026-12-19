@@ -11,6 +11,9 @@
 // The palette editor's swatch tiles, compressed; it decompresses them to tile
 // 208 of character block 0, one tile a colour.
 extern const Uint8 DebugPaletteSwatchTiles[];
+// Half a ring of light (src/scene/shared/light_ring_tiles.c), used by the
+// Psynergy test room.
+extern Uint32      LightRingTiles[];
 
 // One row of the debug warp menu: its name and what choosing it does.
 typedef struct DEBUG_WARP_PRESET

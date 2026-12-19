@@ -47,7 +47,7 @@ static inline void fdActorInitSparkle(ACTOR *actor)
     {
         fdActorStartScriptStub(actor, (const Sint32 *)ItemDisplaySparkleScript);
         fdActorSelectAnimationStub(actor, 0);
-        ((SPR *)actor->sprite)->image.priority = 1;
+        actor->sprite->image.priority = 1;
     }
 }
 
@@ -393,7 +393,7 @@ void fdEffectSpawnRevealMarkers(void)
             fdActorStartScriptStub((ACTOR *)actor, RevealMarkerScript);
             fdActorSetSpriteFlagsStub((ACTOR *)actor, 0);
             fdActorSelectAnimationStub(actor, ANIM_STAND);
-            ((SPR *)actor->sprite)->image.priority = 1;
+            actor->sprite->image.priority = 1;
         }
     }
 }

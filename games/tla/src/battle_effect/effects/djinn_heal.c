@@ -3,24 +3,15 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Zagan's scale, one to one.
-extern const SCALE  ZaganUnitScale;
-
-// Zagan: where his sprites sit as he charges and as he gallops, and his dust
-// rings.
-extern const Uint16 ZaganChargePoints[][2];
-extern const Uint16 ZaganGallopPoints[][2];
-extern const Uint8  ZaganRingStarts[];
-extern const Uint8  ZaganRingGrowth[];
-extern const Sint8  ZaganRingHeights[];
 
 #define TUMBLING_QUADS_TICKS       64
 // The quads given a place at tick 0, of which the first TUMBLING_QUADS are

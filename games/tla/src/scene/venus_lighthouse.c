@@ -224,7 +224,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     FIELD_EFFECT *leader =
         (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Sint32 *script;
     Uint32        start;
 
@@ -246,7 +246,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x  = velocityX;
     effect->velocity.y  = velocityY;
     effect->velocity.z  = velocityZ;
-    scSetActorSpritePriority(effect, ((FIELD_SPR *)leader->sprite)->priority);
+    scSetActorSpritePriority(effect, leader->sprite->image.priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;

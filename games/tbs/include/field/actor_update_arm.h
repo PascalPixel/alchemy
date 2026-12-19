@@ -9,6 +9,8 @@
 #include "types.h"
 #include "field/actor.h"
 
+struct SPR;
+
 // UB: scripts have variable lengths, so a one-word member cannot describe them.
 #if FIX_POINTER_OUTSIDE_OBJECT
 typedef Sint32 ACTOR_SCRIPT_WORDS;
@@ -71,7 +73,7 @@ typedef struct ACTOR_ARM_VIEW
                                     // tick; also scales a floating actor's bob.
     // Actor's sceneWord, sprite and sprite kind; not named here.
     Sint32                 sceneWord;
-    void                  *sprite;
+    struct SPR            *sprite;
     Uint8                  spriteStorageKind;
     Uint8                  motionFlags;       // ACTOR_MOTION_FLAG bits; zero is
                                               // free flight in 3D.

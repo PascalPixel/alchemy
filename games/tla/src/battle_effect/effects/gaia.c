@@ -2,23 +2,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// The scale each of Gaia's rocks starts from before it grows.
-extern const SCALE      GaiaUnitScale;
-
-// Gaia: the growing wall's rows, the flame's pictures, the wall layer's shift
-// and the late rocks.
-extern ROM_TABLE Uint16 GaiaRowPictures[];
-extern ROM_TABLE Uint8  GaiaRowWidths[];
-extern ROM_TABLE Uint16 GaiaFlamePictures[];
-extern ROM_TABLE Uint8  GaiaFlameWidths[];
-extern ROM_TABLE Uint8  GaiaFlameHeights[];
-extern const Sint8      GaiaBg2Shifts[][3];
-extern const Uint8      GaiaLateRockColumns[];
 
 // Ticks of Gaia.
 #define GAIA_TICKS             192

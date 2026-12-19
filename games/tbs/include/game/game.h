@@ -137,12 +137,13 @@ const CHARACTER_DEFINITION *gmCharacterGetDefinition(Sint32 characterId);
 LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains);
 
 Sint32 gmClassGetSeries(Sint32 primaryElement, Sint32 secondaryElement);
-Sint32
-gmUnitGetElementLevels(Sint32 unitId, const Uint8 *djinnHeld, Sint32 output[4]);
+Sint32 gmUnitGetElementLevels(Sint32        unitId,
+                              const Uint32 *djinnHeld,
+                              Sint32        output[4]);
 Sint32 gmEnemyGetAttackElement(UNIT *unit);
 UNREAD_RESULT
 gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest);
-Sint32            gmClassDetermine(Sint32 character, const Uint8 *djinn);
+Sint32            gmClassDetermine(Sint32 character, const Uint32 *djinn);
 CLASS_DEFINITION *gmClassGetDefinition(Sint32 classId);
 
 Sint32            gmBattleGetElementMultiplier(Sint32 difference, Sint32 halve);

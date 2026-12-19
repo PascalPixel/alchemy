@@ -4,13 +4,8 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/formations.h"
-
-// The form change's four waves: when each starts, how fast it grows and how far
-// it is stretched.
-extern const Uint8 FormChangeWaveStarts[];
-extern const Uint8 FormChangeWaveGrowth[];
-extern const Uint8 FormChangeWaveStretch[];
 
 // The form change's flashes, in the effect scratch.
 #define FLASHES              ((PARTICLE *)EffectScratch)

@@ -17,17 +17,10 @@
 
 // The window animation a message can start (its window-state code): the
 // window's frame flashes as it swells, for the message's countdown.
-#define WINDOW_ANIMATION_SWELL 4
+#define WINDOW_ANIMATION_SWELL     4
 
 // The message argument table's places.
-#define MESSAGE_ARGUMENT_COUNT 8
-
-// The message decoder's ARM code, run from a RAM copy, and its size.
-extern const Uint8       TextDecodeSymbolCode[];
-extern Uint8             TextDecodeSymbolCodeSize[];
-// Each decoding context's Huffman tree and its symbols, two pointers a row: a
-// message's previous symbol picks the row.
-extern const void *const TextMessageContexts[][2];
+#define MESSAGE_ARGUMENT_COUNT     8
 
 // A capacity no message reaches: the largest Sint32.
 #define MESSAGE_CAPACITY_UNLIMITED ((Uint32)-1 >> 1)

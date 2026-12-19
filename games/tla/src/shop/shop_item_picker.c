@@ -40,7 +40,7 @@ Sint32 mnForgeRun(Sint32 actorId)
     shop->shopType = SHOP_TYPE_WEAPONS;
     shop->action   = SHOP_ACTION_FORGE;
     shop->keeperGraphics =
-        ((SPR *)fdActorGetByIdStub(actorId)->sprite)->entries[0]->animationId;
+        fdActorGetByIdStub(actorId)->sprite->entries[0]->animationId;
     window = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);
     icon   = mnWindowSpriteCreateStub(
         shop->cursorIcon, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);

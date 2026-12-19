@@ -674,7 +674,7 @@ WINDOW_SPR *mnPortraitCreate(Sint32  character,
                              Sint32  y);
 void        mnPortraitReload(Uint32 side, Sint32 character, Sint32 unused);
 void        mnWindowSpriteSetMotion(WINDOW_SPR *sprite, Sint32 mode);
-void        mnWindowSpriteSetPriority(void *sprite, Sint32 priority);
+void        mnWindowSpriteSetPriority(WINDOW_SPR *sprite, Sint32 priority);
 WINDOW *
 mnPortraitOpenWindow(Sint32 speaker, Sint32 portraitOption, Sint32 x, Sint32 y);
 void   mnPortraitCloseWindow(Uint32 speaker);
@@ -729,9 +729,9 @@ void   mnTextDrawWideStringAtOffset(Uint16 *text,
                                     Sint32  x,
                                     Sint32  y);
 void   mnSettingsMenuSelectionNoOperation(void);
-void   mnScanlineWindowFillSpans(void *spans);
+void   mnScanlineWindowFillSpans(Uint16 *spans);
 void   mnWindowSpriteRedrawSavedRect(WINDOW *window);
-void   mnWindowSpriteClearList(void *sprites);
+void   mnWindowSpriteClearList(WINDOW *window);
 void   mnWindowSetTilemapEntry(
       WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode);
 #if FIX_FUNCTION_SIGNATURES
@@ -832,7 +832,7 @@ void     mnTextScrollCanvasUp(Sint32 step);
 void     mnMessageUpdateAll(void);
 Sint32   mnMessageType(MESSAGE *msg);
 void     mnWindowUpdateZooms(void);
-void     mnWindowDrawZoomBorder(void *windowArg, Sint32 savePos);
+void     mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos);
 Uint16  *mnMemoryFillHalfwordsDMA(Uint16 *dest, Sint32 value, Sint32 count);
 void     mnWindowMapTextCanvasTiles(
         Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 fullWidth);
@@ -877,6 +877,7 @@ void   mnTextDrawWideStringAsTiles(Uint16       *buf,
                                    Sint32        offsetX,
                                    Sint32        offsetY);
 Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width);
+#if LANGUAGE != LANGUAGE_JAPANESE
 Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
                                   Uint16 *name,
                                   Uint32  writePos,
@@ -884,6 +885,7 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
                                   Sint32  articleForm,
                                   Sint32  plural,
                                   Sint32 *lastLetter);
+#endif
 Sint32 mnMessageDecode(Sint32 script, Sint32 clear);
 void   mnWindowFitOnScreen(Sint32  entryIndex,
                            Sint32 *windowX,
@@ -996,23 +998,19 @@ void mnSelectionMenuHighlightIcon(struct SELECTION_MENU_STATE *state,
                                   Uint32                       rowIndex);
 void mnClearBattleHighlight(struct SELECTION_MENU_STATE *state);
 void mnSelectionMenuScroll(struct SELECTION_MENU_STATE *state, Sint32 forward);
-Sint32 mnSelectionIconLoad(Sint32 mode, Sint32 value);
-void   mnSelectionMenuSetupIcon(Uint32                 kind,
-                                Sint32                 base,
-                                struct SELECTION_NODE *node,
-                                Sint32                 reuse);
-Uint32 mnConfirmSelection(struct SELECTION_MENU_STATE *state);
-void   mnArrowNoOperation1(void);
-void   mnArrowNoOperation4(void);
-void   mnArrowNoOperation5(void);
-void   mnSelectionMenuLoadLargeIcon(void);
-void   mnSelectionMenuFreeLargeIcon(void);
-void   mnPartyStatusOpenAndWait(void);
-// UB: mnFieldMenuRun calls it with no prototype and uses the result, though it
-// returns nothing.
-#if FIX_FUNCTION_SIGNATURES
-void mnPartyStatusCloseWithMenu(void);
-#endif
+Sint32  mnSelectionIconLoad(Sint32 mode, Sint32 value);
+void    mnSelectionMenuSetupIcon(Uint32                 kind,
+                                 Sint32                 base,
+                                 struct SELECTION_NODE *node,
+                                 Sint32                 reuse);
+Uint32  mnConfirmSelection(struct SELECTION_MENU_STATE *state);
+void    mnArrowNoOperation1(void);
+void    mnArrowNoOperation4(void);
+void    mnArrowNoOperation5(void);
+void    mnSelectionMenuLoadLargeIcon(void);
+void    mnSelectionMenuFreeLargeIcon(void);
+void    mnPartyStatusOpenAndWait(void);
+void    mnPartyStatusCloseWithMenu(void);
 void    mnSelectionMenuCreateEmpty(void);
 Uint32  mnRunSelectionForValue(Uint32 initIndex);
 

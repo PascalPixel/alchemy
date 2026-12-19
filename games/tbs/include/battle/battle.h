@@ -367,8 +367,8 @@ void *btObjectDestroyAll(void);
 #endif
 Sint32        btObjectMarkForRelease(Sint32 unitId);
 Sint32        btObjectGetAnchor(Sint32 place, POS *pos);
-void         *btActorGetSprite(struct ACTOR *actor, Sint32 spriteIndex);
-void          btSpriteDetachScripts(void *sprite);
+struct SPR   *btActorGetSprite(struct ACTOR *actor, Sint32 spriteIndex);
+void          btSpriteDetachScripts(struct SPR *sprite);
 void          btActorDetachSpriteScripts(struct ACTOR *actor);
 UNREAD_RESULT btCameraApplyTransform(void);
 void          btCameraSetDefaultView(void);

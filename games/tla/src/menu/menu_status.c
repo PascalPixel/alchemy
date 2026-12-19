@@ -50,7 +50,7 @@ typedef struct STATUS_SCREEN_STATE
     Uint8       selectedRow;
     Uint8       columnCount;
     Uint8       rowCount;
-    void       *memberSprites[8];
+    SPR        *memberSprites[8];
     Sint16      memberX[8];     // Screen pixels.
     Sint16      memberY[8];
     FIXED       memberScale[8]; // 16.16 fixed point, toFIXED(1) full size.
@@ -259,25 +259,22 @@ Sint32 mnStatusScreenRun(void)
     *page             = 0;
     state->partyCount = gmPartyListMembersStub(state->memberIds);
     mnStatusScreenInit(0, 3, 0, 7);
-    slWordsCopy(palette, (void *)BG_PLTT, 64);
-    slWordsCopy(tiles, (void *)BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
+    slWordsCopy(palette, BG_PLTT, 64);
+    slWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
     mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
-    slDMAXCopy(
-        (void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
-    slDMAXCopy(
-        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
-        (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
-        DMA_COPY_HALFWORDS(1),
-        REG_DMA3);
-    slDMAXCopy((void *)OBJ_PLTT,
-               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
+    slDMAXCopy(OBJ_PLTT, BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
+    slDMAXCopy(&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
+               &BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
+    slDMAXCopy(OBJ_PLTT,
+               &BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    slDMAXCopy(
-        (void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-        (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
-        DMA_COPY_HALFWORDS(1),
-        REG_DMA3);
+    slDMAXCopy(&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+               &BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
     mnTextUseExtraTilesStub(1);
     state->selectorWindow =
         mnWindowCreateStub(13, 0, 17, 5, WINDOW_FLAG_INSTANT);
@@ -299,8 +296,8 @@ Sint32 mnStatusScreenRun(void)
     slSynch(1);
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    slWordsCopy((void *)BG_PLTT, palette, 64);
-    slWordsCopy((void *)BG_CHAR_BLOCK(1), tiles, STATUS_SAVED_TILE_BYTES);
+    slWordsCopy(BG_PLTT, palette, 64);
+    slWordsCopy(BG_CHAR_BLOCK(1), tiles, STATUS_SAVED_TILE_BYTES);
     slHeapRelease(tiles);
     slHeapRelease(palette);
     ((WIN_STATE *)heap->windowState)->holdTilemapUpload = 1;
@@ -545,22 +542,19 @@ Sint32 mnStatusScreenRunPartyRow(void)
         menu->rowY[rowIndex] = STATUS_FIGURE_ROW_Y;
     }
     mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
-    slDMAXCopy(
-        (void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
-    slDMAXCopy(
-        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
-        (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
-        DMA_COPY_HALFWORDS(1),
-        REG_DMA3);
-    slDMAXCopy((void *)OBJ_PLTT,
-               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
+    slDMAXCopy(OBJ_PLTT, BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
+    slDMAXCopy(&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
+               &BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
+    slDMAXCopy(OBJ_PLTT,
+               &BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    slDMAXCopy(
-        (void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-        (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
-        DMA_COPY_HALFWORDS(1),
-        REG_DMA3);
+    slDMAXCopy(&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+               &BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
     while (!slGameFlagGet(FLAG_MENU_START_PRESSED))
     {
         if (redraw)
@@ -743,7 +737,7 @@ Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 
     for (index = 0; index < (Sint32)ARRAY_COUNT(reordered); index++)
         reordered[index] = 0;
-    for (index = 0; index < *(Uint8 *)&menu->partyCount; index++)
+    for (index = 0; index < menu->partyCount; index++)
         reordered[index] = menu->memberIds[index];
 
     if (direction == 1)
@@ -1154,12 +1148,6 @@ void mnStatusScreenShowMemberProgressMessage(void  *window,
 
 #undef HELP_LENGTH
 
-// The Status screen's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern const Uint8 MenuLvString[];
-// `/` between a current and a maximum HP or PP, and between a set and a held
-// Djinn count.
-extern const Uint8 MenuSlashString[];
-
 void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 owner, Sint32 flags);
 
 // Draws party member memberId's status page into window: the top rows
@@ -1271,12 +1259,6 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 ownerId, Sint32 mode)
     }
 }
 
-// The HP label: `HP`; `KP` in German, `PV` in Spanish and French, `PS` in
-// Italian.
-extern const Uint8 MenuHpString[];
-// The PP label: `PP`; `EP` in German.
-extern const Uint8 MenuPpString[];
-
 // The stat column of the status page's top rows: three digits from 200 or four
 // from 192, both ending at pixel 224.
 #define STATUS_STAT_DIGITS JAPANESE_OR(4, 3)
@@ -1375,11 +1357,6 @@ Sint32 mnPagedListBuild(PAGED_LIST *list, Sint32 side)
     list->selectedIndex = selected;
     return 1;
 }
-
-// Pairs of 4-bit rows of dots in colour 5, each reaching further right than the
-// last, that mnBuildPatternTiles XORs into its tile pairs
-// (menu_pattern_masks.c).
-extern const Uint32 MenuPatternRowMasks[][2];
 
 // The words of one range icon's two tiles.
 #define RANGE_PATTERN_PAIR_WORDS     16

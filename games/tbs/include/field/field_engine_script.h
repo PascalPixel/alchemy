@@ -7,8 +7,11 @@
 
 #include "types.h"
 
+struct CUE;
+
 Sint32 fdRunPsynergyEndScripts(Sint32 packed);
-Sint32 fdRunPsynergyScript(const void *event, Sint32 param, Sint32 target);
-void   fdScriptUpdateDebugSkip(void);
-void   fdScriptNoOperationCallback(void);
+Sint32
+     fdRunPsynergyScript(const struct CUE *event, Sint32 param, Sint32 target);
+void fdScriptUpdateDebugSkip(void);
+void fdScriptNoOperationCallback(void);
 #endif

@@ -124,7 +124,7 @@ Sint32 mnBattleCommandRowRun(Sint32 mode, Sint32 fleeAllowed)
         memberCount                = 0;
         selectionUi->commandKinds[memberCount++] = COMMAND_ICON_ATTACK;
         selectionUi->commandKinds[memberCount++] = COMMAND_ICON_PSYNERGY;
-        if (*(Sint32 *)gmDjinnGetRecoveryTableStub(0) != 0)
+        if (gmDjinnGetRecoveryTableStub(0)->summonMask != 0)
         {
             btDjinnCountStandbyStub(0, standby);
             for (i = 0; i <= 3; i++)

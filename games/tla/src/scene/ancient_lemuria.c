@@ -108,10 +108,10 @@ void scAncientLemuriaRimeJoins(void)
 // starts.
 void scAncientLemuriaRockTheStatue(ACTOR *actor)
 {
-    FIELD_SPR *sprite = actor->sprite;
-    Sint16     time   = actor->timer++;
+    SPR   *sprite    = actor->sprite;
+    Sint16 time      = actor->timer++;
 
-    sprite->rotation  = slMulFX(
+    sprite->rotation = slMulFX(
         slSin(time * (TRIG_TURN / RIME_STATUE_ROCK_TICKS)), TRIG_TURN / 256);
     if ((time & (RIME_STATUE_ROCK_TICKS - 1)) == 0)
         slSoundPlay(SE_SWITCH);
@@ -120,12 +120,12 @@ void scAncientLemuriaRockTheStatue(ACTOR *actor)
 // The rocking statue stands still.
 void scAncientLemuriaStillTheStatue(Sint32 id)
 {
-    ACTOR     *actor  = fdActorGetById(id);
-    FIELD_SPR *sprite = actor->sprite;
+    ACTOR *actor     = fdActorGetById(id);
+    SPR   *sprite    = actor->sprite;
 
-    actor->update     = 0;
-    actor->timer      = 0;
-    sprite->rotation  = 0;
+    actor->update    = 0;
+    actor->timer     = 0;
+    sprite->rotation = 0;
 }
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -432,7 +432,7 @@ Sint32 scInit(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    slSetEvent(scAncientLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
+    slSetEvent((EVENT_FUNC)scAncientLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
     if (MainRoutineStateWork.entrance != ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY)
         slGameFlagClear(FLAG_SHOW_AREA_NAME);
     else

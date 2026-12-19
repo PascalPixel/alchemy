@@ -88,8 +88,6 @@ void gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
     Uint32 index;
     Sint32 levels[ELEMENT_COUNT];
     Sint32 i;
-    extern const ELEMENT_LEVEL_BONUS
-        ElementPowerResistByLevel[ELEMENT_LEVEL_MAX + 1];
 
     if (unit->classId == CLASS_NONE)
     {

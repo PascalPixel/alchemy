@@ -10,15 +10,15 @@ void scFlameUpdateSideways(ACTOR *actor)
     Sint32           i;
     KNOCK_BACK_DIRECTION *direction;
 
-    actor->z.fixed                         += dx;
-    actor->y.fixed                         += actor->gravity;
-    dz                                      = actor->sceneWord;
-    actor->x.fixed                         += dz;
-    actor->bounce                           = dx - dx / 18;
-    actor->sceneWord                        = dz - dz / 16;
-    actor->scaleX                          += actor->speedLimit;
-    actor->scaleY                          += actor->acceleration;
-    ((FIELD_SPR *)actor->sprite)->rotation += actor->spin;
+    actor->z.fixed          += dx;
+    actor->y.fixed          += actor->gravity;
+    dz                       = actor->sceneWord;
+    actor->x.fixed          += dz;
+    actor->bounce            = dx - dx / 18;
+    actor->sceneWord         = dz - dz / 16;
+    actor->scaleX           += actor->speedLimit;
+    actor->scaleY           += actor->acceleration;
+    actor->sprite->rotation += actor->spin;
     if (other->y.fixed == other->groundHeight && fdActorIsTouching(actor, other)
         && MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
     {

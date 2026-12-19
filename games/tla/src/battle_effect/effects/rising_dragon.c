@@ -4,17 +4,9 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 #include "field/actor.h"
-
-// Heartbreak: the burst of sparks at the figure's hand, and the heart in its
-// fist burning away.
-extern const Uint8     HeartbreakSparkBurstWidths[];
-extern const Uint8     HeartbreakSparkBurstHeights[];
-extern const Uint16    HeartbreakSparkBurstPictures[];
-extern const Uint8     HeartbreakHeartBurnHeights[];
-extern ROM_TABLE Uint8 HeartbreakHeartBurnY[];
-extern const Uint16    HeartbreakHeartBurnPictures[];
 
 // The first strike drives the target to this percent of its place's x, and
 // every strike after it to LATER_STRIKE_ANCHOR_PERCENT, lowered in every

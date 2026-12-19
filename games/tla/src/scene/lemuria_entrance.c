@@ -6,7 +6,7 @@
 // the audience with King Hydros, Sheba asks Piers how old he is.
 
 #include "field/field_engine.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/script_inline.h"
 #include "flags.h"
 #include "field/field_engine_script.h"
@@ -74,7 +74,7 @@ enum
 // Starts an actor's animation from its first tick.
 Sint32 scLemuriaEntranceResetAnimationFrame(ACTOR *actor)
 {
-    ((FIELD_SPR *)actor->sprite)->flags = 0;
+    actor->sprite->flags = 0;
     return 1;
 }
 

@@ -2911,7 +2911,7 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
         }
     }
     mnWindowSpriteRedrawSavedRectStub(window);
-    mnWindowSpriteClearListStub((void *)window);
+    mnWindowSpriteClearListStub(window);
     slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     menu->selectedItemIcon->motion = ICON_HIDDEN;
     if (gmFlagGetStub(FLAG_MENU_START_PRESSED))

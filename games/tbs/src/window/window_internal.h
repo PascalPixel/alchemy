@@ -101,4 +101,14 @@ void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
                                       Sint32        variant);
 #endif
 
+// Each message context bank's Huffman models and their offsets, which the
+// message catalog built from games/tbs/text defines.
+extern const void *const TextMessageContexts[][2];
+
+// Aliases for MenuTitlePictures (graphics/ui/menu_titles.s) kept for
+// mnTitleLoadFirstTile's four-case switch.
+extern const Uint8      *MenuTitlePicturesCaseA[];
+extern const Uint8      *MenuTitlePicturesCaseB[];
+extern const Uint8      *MenuTitlePicturesCaseC[];
+
 #endif

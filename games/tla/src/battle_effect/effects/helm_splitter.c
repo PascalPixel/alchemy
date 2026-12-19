@@ -3,13 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// Helm Splitter's pictures, and where each is drawn.
-extern const Uint8     HelmSplitterPictureWidths[];
-extern ROM_TABLE Uint8 HelmSplitterPictureHeights[];
-extern const Uint16    HelmSplitterPictures[];
-extern const Sint8     HelmSplitterPictureBiasX[];
-extern ROM_TABLE Sint8 HelmSplitterPictureBiasY[];
+#include "../effect_tables.h"
 
 #define HELM_SPLITTER_TICKS          70
 // The user's leap at the target.

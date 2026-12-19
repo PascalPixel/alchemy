@@ -3,9 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
-
-// Prism's crystals, ticks and damage tick, by variant.
-extern ROM_TABLE Uint8 PrismCounts[];
+#include "../effect_tables.h"
 
 // One of PrismCounts' three numbers for a variant.
 #define PRISM_COUNT(variant, column) PrismCounts[(variant) * 3 + (column)]

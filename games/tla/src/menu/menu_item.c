@@ -129,8 +129,8 @@ Sint32 mnItemMenuRun(void)
         (WINDOW *)mnWindowCreateStub(13, 0, 17, 3, WINDOW_FLAG_INSTANT);
 #if ITEM_MENU_EXTRA_TEXT_TILES
     mnSuspendFieldEvents();
-    slWordsCopy(backup, (void *)BG_CHAR_BLOCK(1), size);
-    slWordsFill((void *)BG_CHAR_BLOCK(1), size, PIXELS_4BPP(3));
+    slWordsCopy(backup, BG_CHAR_BLOCK(1), size);
+    slWordsFill(BG_CHAR_BLOCK(1), size, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
 
@@ -157,7 +157,7 @@ Sint32 mnItemMenuRun(void)
 #if ITEM_MENU_EXTRA_TEXT_TILES
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    slWordsCopy((void *)BG_CHAR_BLOCK(1), backup, size);
+    slWordsCopy(BG_CHAR_BLOCK(1), backup, size);
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 0;
     slHeapRelease(backup);
     slSynch(1);
@@ -1133,13 +1133,6 @@ Sint32 mnItemMenuSelectMember(Sint32 side)
     slSynch(1);
     return result;
 }
-
-#if LANGUAGE == LANGUAGE_JAPANESE
-// `L+A:`, the key name Japanese draws before the arrange help.
-extern const Uint8 ItemMenuArrangeKeysString[];
-// `R:`, the key name Japanese draws before the equipment help.
-extern const Uint8 ItemMenuEquipmentKeyString[];
-#endif
 
 void   mnItemMenuShowEquipment(Sint32 ownerId);
 
@@ -2370,11 +2363,8 @@ void mnItemMenuDrawItemDetails(WINDOW *window, Sint32 item)
 #define ITEM_DETAILS_VALUE_X      JAPANESE_OR(64, 72)
 #define ITEM_DETAILS_MULTIPLIER_X JAPANESE_OR(48, 72)
 
-// `.`, the decimal point of a multiplier.
-extern const Uint8 MenuPointString[];
-
-void               mnItemMenuDrawStat(
-                  Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
+void mnItemMenuDrawStat(
+    Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
 
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its
 // equip bonuses and effects, a curse, the Psynergy it bestows, its uses and its
@@ -2815,10 +2805,6 @@ void mnItemMenuFitMessageWindowToQuestion(void)
 #    define HOW_MANY_Y        0
 #    define HOW_MANY_CURSOR_X 128
 #endif
-
-// The item menu's quantity bar picture, which mnQuantityBarFillStub fills in
-// under the "How many?" question.
-extern const Uint8 MenuQuantityTiles[];
 
 // Colours the first count segments of the quantity bar in tiles, each two
 // pixels wide: the left pixel in colour 1, the right in colour color.
@@ -3498,11 +3484,9 @@ Sint32 mnItemMenuRunList(Sint32 side)
 
 #if (LANGUAGE == LANGUAGE_GERMAN) || (LANGUAGE == LANGUAGE_FRENCH)             \
     || (LANGUAGE == LANGUAGE_SPANISH)
-extern Sint32 ItemMenuCommandColumnXTable[6];
-
 // The cursor's x at the item command in column and row, from the table; 0
 // outside three columns and three rows.
-Sint32        mnItemMenuGetCommandCursorX(Sint32 column, Sint32 row)
+Sint32 mnItemMenuGetCommandCursorX(Sint32 column, Sint32 row)
 {
     if (column > 2 || row > 2 || column < 0 || row < 0)
         return 0;

@@ -26,7 +26,7 @@
 #include "scene/scene_effects.h"
 #include "scene/jupiter_lighthouse_aerie.h"
 #include "field/actor_script.h"
-#include "scene/cycle_pictures.h"
+#include "field/sprite.h"
 #include "text/msg_ids.h"
 #include "scene/lighthouse_palettes.h"
 #include "shop/shop.h"
@@ -252,10 +252,10 @@ void scOrbUpdate(ACTOR *self)
 // which nothing in the hall sets, every tick and up to 255 pixels.
 void scOrbSpawnRising(void)
 {
-    ACTOR     *center;
-    ACTOR     *effect;
-    FIELD_SPR *sprite;
-    Sint32     angle;
+    ACTOR *center;
+    ACTOR *effect;
+    SPR   *sprite;
+    Sint32 angle;
 
     if (fdScriptGetFlag(FLAG_SCENE_TEMP(0x01)) == 0 && TickCount % 3 != 0)
         return;
@@ -296,8 +296,8 @@ void scOrbSpawnRising(void)
         effect->update      = (OBJECT_UPDATE)scOrbUpdate;
         effect->speedLimit =
             slSin((Uint32)(slRandom() * 65535) >> 20) * 24 >> 16;
-        sprite->flags    = 0;
-        sprite->priority = 1;
+        sprite->flags          = 0;
+        sprite->image.priority = 1;
     }
 }
 

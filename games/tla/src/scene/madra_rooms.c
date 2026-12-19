@@ -13,7 +13,7 @@
 #include "scene/exits/madra.h"
 #include "field/script_inline.h"
 #include "edition.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
 #include "field/actor_script.h"
@@ -686,7 +686,7 @@ void scMadraRoomsSetUpJail(void)
 // Black Crystal.
 Sint32 scInit(void)
 {
-    FIELD_SPR   *sprite;
+    SPR         *sprite;
     FIELD_STATE *state;
 
     FieldStateWork->transition =
@@ -734,11 +734,10 @@ Sint32 scInit(void)
             fdActorSetSpriteFlags(fdActorGet(ACTOR_SISTER_IN_BED), 0);
             // Lying under the covers: her sprite turned, its bottom 8 rows
             // sunk.
-            ((FIELD_SPR *)fdActorGet(ACTOR_SISTER_IN_BED)->sprite)->flags |=
-                SPRITE_FLAG_SUNK;
+            fdActorGet(ACTOR_SISTER_IN_BED)->sprite->flags |= SPRITE_FLAG_SUNK;
             sprite           = fdActorGet(ACTOR_SISTER_IN_BED)->sprite;
             sprite->sunkRows = 8;
-            ((FIELD_SPR *)fdActorGet(ACTOR_SISTER_IN_BED)->sprite)->dirty = 1;
+            fdActorGet(ACTOR_SISTER_IN_BED)->sprite->dirty = 1;
         }
     }
     scMadraRoomsPlaceBlackCrystal();
@@ -760,7 +759,7 @@ Sint32 scPrepareMap(void)
 // over (MadraRoomsShinFalls).
 Sint32 scMadraRoomsRotateSprite(ACTOR *actor)
 {
-    FIELD_SPR *sprite;
+    SPR *sprite;
 
     sprite = actor->sprite;
     if (actor != NULL && sprite != NULL)
@@ -771,7 +770,7 @@ Sint32 scMadraRoomsRotateSprite(ACTOR *actor)
 // Unused: stands an actor's sprite upright again; no script calls it.
 UNUSED Sint32 scMadraRoomsResetSpriteRotation(ACTOR *actor)
 {
-    FIELD_SPR *sprite;
+    SPR *sprite;
 
     sprite = actor->sprite;
     if (actor != NULL && sprite != NULL)

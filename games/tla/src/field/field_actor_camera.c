@@ -336,7 +336,7 @@ void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
                     sprite, point, scale, actor->facing + angle, actor->layer);
             break;
         case ACTOR_SPRITE_GROUP:
-            sprites = actor->sprite;
+            sprites = (void **)actor->sprite;
             for (remaining = 0; remaining < 4; remaining++)
             {
                 sprite = *sprites++;

@@ -16,7 +16,7 @@
 #include "field/script_inline.h"
 #include "field/field.h"
 #include "field/field_engine_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "flags.h"
 #include "game/character_ids.h"
 #include "scene/exits/prologue.h"
@@ -897,16 +897,16 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
     scFieldActorWaitForMoveById(ACTOR_SCOLDING_WORKMAN);
     fdActorSetAnimation(ACTOR_SCOLDING_WORKMAN, ANIM_STAND);
     fdScriptPlaySound(SE_IMPACT);
-    workman->x.fixed                         += toFIXED(8);
-    workman->update                           = NULL;
-    workman->z.fixed                         += -toFIXED(8);
-    workman->facing                           = FACING_NORTH;
-    ((FIELD_SPR *)workman->sprite)->rotation  = TRIG_TURN * 5 / 8;
+    workman->x.fixed          += toFIXED(8);
+    workman->update            = NULL;
+    workman->z.fixed          += -toFIXED(8);
+    workman->facing            = FACING_NORTH;
+    workman->sprite->rotation  = TRIG_TURN * 5 / 8;
     scFieldScriptWait(55);
-    workman->x.fixed                         += -toFIXED(4);
-    workman->z.fixed                         += toFIXED(4);
-    workman->facing                           = FACING_SOUTH;
-    ((FIELD_SPR *)workman->sprite)->rotation  = 0;
+    workman->x.fixed          += -toFIXED(4);
+    workman->z.fixed          += toFIXED(4);
+    workman->facing            = FACING_SOUTH;
+    workman->sprite->rotation  = 0;
     scFieldActorJump(ACTOR_SCOLDING_WORKMAN, 6, 40);
     fdActorSetAnimation(ACTOR_SCOLDING_WORKMAN, ANIM_WORKMAN_SHAKE_OFF_DAZE);
     fdScriptPlaySound(SE_CLICK);

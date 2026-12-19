@@ -284,7 +284,7 @@ void mnDebugFlagEditorDrawTable(WINDOW *window, Sint32 page)
     char   bits[17];
 
     mnWindowSpritePrepareForRedraw(window);
-    mnTextDrawStringInWindow((Uint8 *)MenuHexDigitsString, window, 48, 0);
+    mnTextDrawStringInWindow(MenuHexDigitsString, window, 48, 0);
 
     flag = page << 8;
     for (row = 0; row != DEBUG_FLAG_DIGIT_VALUES; row++)
@@ -298,8 +298,8 @@ void mnDebugFlagEditorDrawTable(WINDOW *window, Sint32 page)
             label[i] = 0;
         }
         mnStringFormatHexDigits(flag, 3, label);
-        mnTextDrawStringInWindow((Uint8 *)label, window, 0, y);
-        mnTextDrawStringInWindow((Uint8 *)MenuColonString, window, 32, y);
+        mnTextDrawStringInWindow(label, window, 0, y);
+        mnTextDrawStringInWindow(MenuColonString, window, 32, y);
 
         for (i = 0; i < DEBUG_FLAG_DIGIT_VALUES; i++)
         {
@@ -308,7 +308,7 @@ void mnDebugFlagEditorDrawTable(WINDOW *window, Sint32 page)
             flag++;
         }
         bits[i] = 0;
-        mnTextDrawStringInWindow((Uint8 *)bits, window, 48, y);
+        mnTextDrawStringInWindow(bits, window, 48, y);
     }
 }
 

@@ -101,10 +101,8 @@ typedef enum FOOTPRINT_ANIMATION
 } FOOTPRINT_ANIMATION;
 
 // Unused: stores value as a word in the actor's update function.
-UNUSED void fdActorSetUpdateValue(void *rawActor, Sint32 value)
+UNUSED void fdActorSetUpdateValue(ACTOR *actor, Sint32 value)
 {
-    ACTOR *actor = rawActor;
-
     if (actor != NULL)
         actor->update = (void *)value;
 }

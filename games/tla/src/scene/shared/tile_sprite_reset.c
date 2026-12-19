@@ -6,7 +6,7 @@
 Sint32 scTileSpriteReset(ACTOR *actor)
 {
     WORLD_MAP_VIEW *view   = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    FIELD_SPR      *sprite = actor->sprite;
+    SPR            *sprite = actor->sprite;
 
     sprite->rotation       = view->yaw;
     sprite->flags          = 0;

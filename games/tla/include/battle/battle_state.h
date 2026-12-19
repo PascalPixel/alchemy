@@ -156,9 +156,6 @@ typedef struct BATTLE_STATE
     BATTLE_PLAN plan;                              // The action being carried
                                                    // out, as btActionRunBuild
                                                    // lays it out.
-    Sint32      skipPlayback;                      // Nonzero leaves the
-                                                   // action's events
-                                                   // unplayed.
     BATTLE_PLAYBACK_STATE events;
     Sint32                debugValue;              // A value btAdjustDebugValue
                                                    // edits with the d-pad while

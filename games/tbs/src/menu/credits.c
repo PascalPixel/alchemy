@@ -2,6 +2,7 @@
 // a ring of sprite tiles, scroll up over battle backgrounds that crossfade
 // behind them.
 
+#include "credits_internal.h"
 #include "menu/menu.h"
 #include "flags.h"
 #include "resource_ids.h"
@@ -12,22 +13,13 @@
 #include "sdk/flash_data.h"
 #include "graphics/graphics.h"
 
-void                mnCreditsClearBuffer(Sint32 alternate);
-
-// The battle backgrounds shown in turn, ending with 0, which clears.
-extern const Uint32 CreditsBackgrounds[];
-void               mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate);
-void               mnCreditsBuildBackgroundTilemap(Uint32 *dest);
-void               mnCreditsScrollBackgrounds(void);
-
-// The credits' lines, one per 8 pixels of scroll, ending with NULL.
-extern const void *CreditsLines[];
-
-// The credits font's widths in pixels, for characters 32 to 127.
-extern const Uint8 CreditsGlyphWidths[96];
-void               mnCreditsUpdateTextSprites(void);
-void               mnCreditsDrawEnteringLine(void);
-void               mnCreditsInitTextSprites(void);
+void   mnCreditsClearBuffer(Sint32 alternate);
+void   mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate);
+void   mnCreditsBuildBackgroundTilemap(Uint32 *dest);
+void   mnCreditsScrollBackgrounds(void);
+void   mnCreditsUpdateTextSprites(void);
+void   mnCreditsDrawEnteringLine(void);
+void   mnCreditsInitTextSprites(void);
 Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment);
 
 // Credits text uses six 32-pixel sprites across each 192-pixel line.
@@ -124,7 +116,7 @@ typedef Sint32 (*PACKED_DECODER)(const Uint8 *source,
 
 // Battle backgrounds shown in the credits; 0 clears the display.
 // clang-format off
-const Uint32 CreditsBackgrounds[] = {
+static const Uint32 CreditsBackgrounds[] = {
     (Uint32)RESOURCE_VALE_STORM_BACKDROP,
     (Uint32)RESOURCE_SOL_SANCTUM_BACKDROP,
     (Uint32)RESOURCE_GRASSLAND_BACKDROP,
@@ -307,19 +299,6 @@ Sint32 mnCreditsRun(void)
     return 0;
 }
 
-// One eight-byte OAM entry in the credits' private sprite buffer.
-typedef struct CREDITS_OAM_ENTRY
-{
-    Uint32 attr01; // Attribute 0 in the low half, attribute 1 in the high half.
-    Uint32 attr2;  // Attribute 2 in the low half; the unused high half stays
-                   // zero.
-} CREDITS_OAM_ENTRY;
-
-STATIC_ASSERT(sizeof(CREDITS_OAM_ENTRY) == 8);
-
-// Credits scroll position in pixels, in the low half of WaitForFlashWriteWork.
-extern Uint16 CreditsScrollPosition;
-
 // ewram.s reserves four bytes for each cell. The credits replace the event
 // table and borrow them while flash operations are inactive: a sprite-buffer
 // pointer, the last rendered pixel position, and a zero/-1 end-of-text latch.
@@ -331,13 +310,6 @@ extern Uint16 CreditsScrollPosition;
 // declared Uint16. UBFIX reads each cell by its credits name instead, which
 // ewram.s gives it beside its flash name.
 #if FIX_TYPE_PUNNING
-// The sprite buffer, in FlashNumRemainingBytes.
-extern CREDITS_OAM_ENTRY *CreditsScrollObjects;
-// The last line drawn, as a pixel position, in the low half of FlashWork.
-extern Sint16             CreditsLastLinePosition;
-// 0 until the text ends, then -1, in the low half of ProgramFlashSectorWork.
-extern Sint16             CreditsEndOfText;
-
 // The three cells, as the credits read them.
 #    define SCROLL_OBJECTS             CreditsScrollObjects
 #    define CREDITS_LAST_LINE_POSITION CreditsLastLinePosition
@@ -369,7 +341,7 @@ static const Uint8 BlankCreditLine[] = "";
 // Credits text, one row per line, terminated by 0. A line is 8 pixels of
 // scroll, 32 ticks; the text is drawn with CreditsFont, ASCII 32 to 127.
 // clang-format off
-const void *CreditsLines[] = {
+static const void *CreditsLines[] = {
     BlankCreditLine,
     CREDITS_STAFF_TITLE,
     BlankCreditLine,
@@ -987,7 +959,7 @@ const void *CreditsLines[] = {
 // The staff credits font's advance widths in pixels, character codes 32 to 127,
 // beside the font (font.png).
 // clang-format off
-const Uint8 CreditsGlyphWidths[96] = {
+static const Uint8 CreditsGlyphWidths[96] = {
     7, 4, 7, 7, 8, 8, 8, 4, 5, 5, 5, 6, 4, 6, 4, 6,
     7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 4, 4, 5, 6, 5, 7,
     8, 8, 8, 8, 8, 8, 8, 8, 8, 5, 6, 8, 8, 8, 8, 8,

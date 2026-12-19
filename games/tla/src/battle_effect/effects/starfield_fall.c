@@ -4,8 +4,10 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_state.h"
 #include "battle/starfield_fall.h"
@@ -14,36 +16,10 @@
 #include "field/stubs.h"
 #include "sprite_ids.h"
 
-// The unused copy of Nereid: its columns and gravity.
-extern const Uint8      NereidCopyColumns[];
-extern const Sint32     NereidCopyGravity[];
-// The summons' sprite formations, each sprite's x and depth: Nereid's,
-// Cybele's, Tiamat's two and Megaera's.
-extern const Uint8      SummonFormationNereidX[];
-extern const Uint8      SummonFormationNereidZ[];
-extern const Uint8      SummonFormationCybeleX[];
-extern const Uint8      SummonFormationCybeleZ[];
-extern const Uint8      SummonFormationTiamatAlternateX[];
-extern const Uint8      SummonFormationTiamatAlternateZ[];
-extern const Uint8      SummonFormationTiamatX[];
-extern const Uint8      SummonFormationTiamatZ[];
-extern const Sint8      SummonFormationMegaeraX[];
-extern const Uint8      SummonFormationMegaeraZ[];
-// The impact burst's pictures.
-extern const Uint8      ImpactBurstPictureWidths[];
-extern ROM_TABLE Uint8  ImpactBurstPictureHeights[];
-extern const Uint16     ImpactBurstPictures[];
-// The starfield fall: the orbiting sparks, the fireballs and the flash
-// pictures.
-extern const Sint16     StarfieldFallOrbitPoints[][3];
-extern const Sint16     StarfieldFallFireballPoints[][2];
-extern ROM_TABLE Uint16 StarfieldFallFlashPictures[];
-extern const Uint16     StarfieldFallFlashSizes[];
-
 // Unused: nothing calls it. Knocks a unit back: unless it is the Fusion Dragon
 // or one of three of the Doom Dragon's forms, it leaps back to 130 to 193
 // percent of its place's x, then takes its damage pose.
-UNUSED void             btEffectStartActorMotionRandomDistance(Sint32 id)
+UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
 {
     BATTLE_OBJECT *slot;
     MOTION_OBJECT *object;
@@ -335,9 +311,6 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
     }
     btEffectEndCanvasLayer();
 }
-
-extern const SCALE SummonFormationScale;
-extern const SCALE SummonFormationLargeScale;
 
 // The grid formations' sprites stand this many pixels apart.
 #define FORMATION_SPACING 32

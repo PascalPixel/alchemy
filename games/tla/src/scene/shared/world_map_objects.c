@@ -11,7 +11,6 @@
 #include "field/script_inline.h"
 #include "field/actor.h"
 #include "field/world_map.h"
-#include "field/field_sprite.h"
 #include "macros.h"
 #include "field/field_engine_script.h"
 #include "field/map_grid.h"
@@ -225,8 +224,8 @@ extern Uint32 WorldMapParticleScript[];
 // scMercuryLighthouseSpawnSparkPair does at a spawn point.
 void          scWorldMapSpawnSparkPair(ACTOR *actor)
 {
-    ACTOR     *spark;
-    FIELD_SPR *sprite;
+    ACTOR *spark;
+    SPR   *sprite;
 
     // DEAD: a scale multiplied and dropped; the ROM keeps the call.
     slMathMulFX(actor->scaleX, toFIXED(3) / 2);
@@ -243,8 +242,8 @@ void          scWorldMapSpawnSparkPair(ACTOR *actor)
         if (sprite != NULL)
         {
             fdSpriteStartAnimation(sprite, 2);
-            sprite->flags    = 0;
-            sprite->priority = 1;
+            sprite->flags          = 0;
+            sprite->image.priority = 1;
         }
     }
     spark = scFieldActorCreate(
@@ -269,10 +268,10 @@ void          scWorldMapSpawnSparkPair(ACTOR *actor)
 // Spawns a particle at a random spot near the actor.
 void scWorldMapSpawnParticle(ACTOR *actor)
 {
-    Sint32     pos[3];
-    FIXED      spread;
-    ACTOR     *particle;
-    FIELD_SPR *sprite;
+    Sint32 pos[3];
+    FIXED  spread;
+    ACTOR *particle;
+    SPR   *sprite;
 
     // DEAD: a scale multiplied and dropped; the ROM keeps the call.
     slMulFX(actor->scaleX, toFIXED(3) / 2);

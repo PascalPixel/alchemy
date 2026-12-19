@@ -3,6 +3,7 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 
 // The map cell buffer holds WIN0's line table and then the droplets Douse's
 // drops throw up.
@@ -11,10 +12,6 @@ typedef struct DROPLET_BUFFER
     Uint16   lines[160];
     PARTICLE droplets[512];
 } DROPLET_BUFFER;
-
-// Ice's shards and ticks, and Douse's drops, by variant.
-extern const Uint8 IceCounts[];
-extern const Uint8 DouseCounts[];
 
 // Fills window 0's per-line edges: from line 8 to line lastY, slant, the band
 // the shards and drops fall down, which moves along as the lines go down until

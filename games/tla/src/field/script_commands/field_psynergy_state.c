@@ -170,14 +170,14 @@ void fdPsynergySetupActorPair(Sint32 userId, Sint32 targetId)
         priorityFlags              = user->priorityFlags;
 
         scene->savedPriorityFlags  = priorityFlags;
-        scene->savedSpritePriority = ((SPR *)user->sprite)->image.priority;
+        scene->savedSpritePriority = user->sprite->image.priority;
     }
     if (target != NULL)
     {
         // Save target motion and colors for later restoration.
         scene->savedCallback = target->update;
         scene->savedScript   = target->script;
-        scene->savedPalette  = ((SPR *)target->sprite)->entries[0]->colorMode;
+        scene->savedPalette  = target->sprite->entries[0]->colorMode;
         scene->x             = target->x.fixed;
         scene->z             = target->z.fixed;
         scene->y             = target->y.fixed;
@@ -295,8 +295,8 @@ void fdPsynergyEnd(void)
     map->shakeDecay = state->savedShakeDecay;
     if (owner != NULL)
     {
-        owner->priorityFlags                   = state->savedPriorityFlags;
-        ((SPR *)owner->sprite)->image.priority = state->savedSpritePriority;
+        owner->priorityFlags          = state->savedPriorityFlags;
+        owner->sprite->image.priority = state->savedSpritePriority;
     }
     if (state->fieldPsynergy != FIELD_PSYNERGY_REVEAL)
         event->effectTimerRunning = 1;

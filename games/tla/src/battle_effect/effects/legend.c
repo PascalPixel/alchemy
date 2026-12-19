@@ -6,6 +6,7 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle_effect/battle_effect_table.h"
 
 // The element cards (btEffectRunElementCards).
@@ -18,12 +19,6 @@ typedef enum ELEMENT_CARD_KIND
 } ELEMENT_CARD_KIND;
 
 void btEffectRunElementCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-
-// A flame of Legend's fan: its corners.
-extern const MODEL_VERTEX     LegendFanFlameCorners[];
-// The element cards: each card's length and how its sparks move.
-extern ROM_TABLE Uint8        ElementCardsTicks[];
-extern ROM_TABLE SPARK_MOTION ElementCardsSparkMotions[];
 
 // Legend's sparks, and the cards', are the first LEGEND_SPARK_COUNT of
 // EXTRA_PARTICLES, 128 for each of Legend's swords; they bounce once on the

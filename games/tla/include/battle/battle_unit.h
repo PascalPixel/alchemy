@@ -486,7 +486,7 @@ typedef struct UNIT
     Sint8  resistanceStage;
     // Delusion to sleep: the turns each status has left, 7 when it lands.
     Uint8  delusion;
-    Sint8  confusion;
+    Uint8  confusion;
     Uint8  charm;
     Uint8  stun;
     Uint8  sleep;

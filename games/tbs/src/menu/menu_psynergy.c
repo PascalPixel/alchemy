@@ -109,7 +109,7 @@ Sint32 mnPsynergyMenuRun(void)
         target->psynergy = request;
     }
     // Close the menu and give the screen back to the field.
-    mnWindowSpriteClearListStub((void *)menu->statusWindow);
+    mnWindowSpriteClearListStub(menu->statusWindow);
     WINDOW_STATE->holdTilemapUpload = 1;
     mnItemMenuClose();
     mnWindowDrawBorderStub(0, 0, 30, 20);
@@ -311,14 +311,14 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
                                       STATUS_PANEL_EXPERIENCE);
                     mnAbilityPlayUseSound(menu->sideAction[0]
                                           & PSYNERGY_ABILITY_MASK);
-                    mnWindowSpriteClearListStub((void *)menu->infoWindow);
+                    mnWindowSpriteClearListStub(menu->infoWindow);
                     mnItemMenuShowMessage(
                         menu->useResult + MsgItemUseResult, 0, -1);
                 }
                 else
                 {
                     slSoundPlayStub(SE_MENU_ERROR);
-                    mnWindowSpriteClearListStub((void *)menu->infoWindow);
+                    mnWindowSpriteClearListStub(menu->infoWindow);
                     mnItemMenuShowMessage(menu->useResult + MsgItemUseResult,
                                           useResult,
                                           useResult);
@@ -482,7 +482,7 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
             menu->memberY[selection] = MENU_MEMBER_RAISED_Y;
             if (!gmFlagGetStub(FLAG_MENU_INFO_KEPT) && !shown)
             {
-                mnWindowSpriteClearListStub((void *)menu->infoWindow);
+                mnWindowSpriteClearListStub(menu->infoWindow);
 #if LANGUAGE != LANGUAGE_JAPANESE
                 mnWindowSpriteRedrawSavedRectStub((void *)menu->infoWindow);
 #endif
@@ -816,11 +816,9 @@ Sint32 mnPsynergyMenuDrawShortcuts(WINDOW *window, Sint32 member)
     else
         wide = 0;
     if (wide)
-        mnTextDrawStringInWindowStub(
-            (Uint8 *)MenuShortcutLString, window, 0, 0);
+        mnTextDrawStringInWindowStub(MenuShortcutLString, window, 0, 0);
     else
-        mnTextDrawStringInWindowStub(
-            (Uint8 *)MenuShortcutLColonString, window, 0, 0);
+        mnTextDrawStringInWindowStub(MenuShortcutLColonString, window, 0, 0);
     if (MainRoutineStateWork.firstShortcut != 0)
     {
         if (wide)
@@ -862,11 +860,9 @@ Sint32 mnPsynergyMenuDrawShortcuts(WINDOW *window, Sint32 member)
     else
         wide = 0;
     if (wide)
-        mnTextDrawStringInWindowStub(
-            (Uint8 *)MenuShortcutRString, window, 0, 8);
+        mnTextDrawStringInWindowStub(MenuShortcutRString, window, 0, 8);
     else
-        mnTextDrawStringInWindowStub(
-            (Uint8 *)MenuShortcutRColonString, window, 0, 8);
+        mnTextDrawStringInWindowStub(MenuShortcutRColonString, window, 0, 8);
     if (MainRoutineStateWork.secondShortcut != 0)
     {
         if (wide)
@@ -916,7 +912,7 @@ void mnPsynergyMenuCreateEntryGrid(void)
 
     menu   = MenuState;
     window = mnCursorCreate(menu);
-    mnCreatePartyFigures((void *)window, 2, 2, 8, 0);
+    mnCreatePartyFigures(window, 2, 2, 8, 0);
 
     window = mnWindowCreateStub(0, 5, 30, 15, WINDOW_FLAG_INSTANT);
     menu->psynergyWindow  = window;

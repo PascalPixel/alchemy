@@ -22,7 +22,7 @@
 #include "scene/scene_puzzles.h"
 #include "edition.h"
 #include "field/field_engine_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "scene/mars_lighthouse_shared.h"
 #include "macros.h"
 #include "scene/script_check_spheres_overlap.h"
@@ -656,14 +656,12 @@ void scMarsLighthouseStarRoomDrawStarWithLeader(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
-    ((FIELD_SPR *)actor->sprite)->priority =
-        ((FIELD_SPR *)leader->sprite)->priority;
+    actor->sprite->image.priority = leader->sprite->image.priority;
 }
 
 // Loads the Mars Star's item icon into the sprite's tiles, for an actor that
 // shows the star.
-static __inline__ void
-scMarsLighthouseStarRoomLoadMarsStarIcon(FIELD_SPR *sprite)
+static __inline__ void scMarsLighthouseStarRoomLoadMarsStarIcon(SPR *sprite)
 {
     ICON_TRANSFER *glyph =
         slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
@@ -679,7 +677,7 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     ACTOR        **slot = &MarsLighthouseStarRoomMarsStar;
     ICON_TRANSFER *glyph;
     ACTOR         *actor;
-    FIELD_SPR     *sprite;
+    SPR           *sprite;
     Uint8          clear = 0;
 
     actor =
@@ -688,9 +686,9 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     if (actor == NULL)
         return;
     sprite                   = actor->sprite;
-    sprite->fullColor        = 0;
-    sprite->palette          = 0;
-    sprite->priority         = 1;
+    sprite->image.fullColor  = 0;
+    sprite->image.palette    = 0;
+    sprite->image.priority   = 1;
     actor->motionFlags       = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
     actor->update            = scMarsLighthouseStarRoomDrawStarWithLeader;
@@ -860,7 +858,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
 {
     ACTOR       **slot;
     ACTOR        *actor;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     PALETTE_FADE *fade;
 
     fade = RamHeapSlots->paletteFade;
@@ -880,9 +878,9 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     {
         sprite                    = actor->sprite;
         sprite->flags             = 0;
-        sprite->fullColor         = 0;
-        sprite->palette           = 0;
-        sprite->priority          = 2;
+        sprite->image.fullColor   = 0;
+        sprite->image.palette     = 0;
+        sprite->image.priority    = 2;
         actor->motionFlags        = 0;
         actor->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
         sprite->count             = 0;
@@ -981,10 +979,10 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
 // out while Felix wonders.
 void scMarsLighthouseStarRoomUseMarsStar(void)
 {
-    ACTOR    **slot, **placedStarSlot;
-    ACTOR     *actor, *placedStar;
-    FIELD_SPR *sprite, *placedStarSprite;
-    Uint16    *palette;
+    ACTOR **slot, **placedStarSlot;
+    ACTOR  *actor, *placedStar;
+    SPR    *sprite, *placedStarSprite;
+    Uint16 *palette;
 
     if (fdScriptGetFlag(FLAG_MARS_STAR_SET))
     {
@@ -1004,9 +1002,9 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         {
             sprite                    = actor->sprite;
             sprite->flags             = 0;
-            sprite->fullColor         = 0;
-            sprite->palette           = 0;
-            sprite->priority          = 2;
+            sprite->image.fullColor   = 0;
+            sprite->image.palette     = 0;
+            sprite->image.priority    = 2;
             actor->motionFlags        = 0;
             actor->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
             sprite->count             = 0;
@@ -1071,15 +1069,15 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     *placedStarSlot = placedStar;
     if (placedStar != 0)
     {
-        placedStarSprite               = placedStar->sprite;
-        placedStarSprite->flags        = 0;
-        placedStarSprite->count        = 0;
-        placedStarSprite->fullColor    = 0;
-        placedStarSprite->palette      = 0;
-        placedStarSprite->priority     = 2;
-        placedStar->motionFlags        = 0;
-        placedStar->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
-        placedStar->priorityFlags     |= ACTOR_PRIORITY_UNDERFOOT;
+        placedStarSprite                   = placedStar->sprite;
+        placedStarSprite->flags            = 0;
+        placedStarSprite->count            = 0;
+        placedStarSprite->image.fullColor  = 0;
+        placedStarSprite->image.palette    = 0;
+        placedStarSprite->image.priority   = 2;
+        placedStar->motionFlags            = 0;
+        placedStar->retainSpriteCache      = ACTOR_KEEP_SPRITE_VRAM;
+        placedStar->priorityFlags         |= ACTOR_PRIORITY_UNDERFOOT;
         scMarsLighthouseStarRoomLoadMarsStarIcon(placedStarSprite);
     }
     scFieldScriptWait(20);
@@ -1194,9 +1192,9 @@ void scMarsLighthouseStarRoomUpdateRisingSpark(ACTOR *actor)
 // While the lighthouse thaws, sparks rise from the floor every other tick.
 void scMarsLighthouseStarRoomSpawnRisingSparks(void)
 {
-    Uint32     tick = TickCount;
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
+    Uint32 tick = TickCount;
+    ACTOR *actor;
+    SPR   *sprite;
 
     if (tick & 1)
         return;
@@ -1225,7 +1223,7 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
         actor->timer              = 0;
         actor->priorityFlags     &= ~ACTOR_PRIORITY_AUTOMATIC;
         sprite                    = actor->sprite;
-        sprite->priority          = 2;
+        sprite->image.priority    = 2;
         fdActorSetSpriteFlags(actor, 0);
         actor->scaleX                  = toFIXED(1) / 2;
         actor->scaleY                  = toFIXED(1) / 2;

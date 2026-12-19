@@ -17,8 +17,6 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-extern const Uint8 FieldExamineCueMessageOffsets[];
-
 // What an examine cue is on (EXAMINE), the control bits 8..4
 // EXAMINE_CUE() packs it into.
 #define EXAMINE_TARGET(kind)        (((kind) >> 4) & 0x1f)

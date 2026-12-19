@@ -19,7 +19,8 @@ typedef void (*EFFECT_CALLBACK)(struct FIELD_PARTICLE *);
 // target, its speed, scale and heading, and its per-tick function.
 typedef struct FIELD_PARTICLE
 {
-    void           *sprite;          // the sprite it draws, released with it
+    void           *sprite;          // the sprite it draws (SPR), released with
+                                     // it
     FIXED           x;               // 16.16 fixed-point pixels
     FIXED           z;               // 16.16 fixed-point pixels
     FIXED           targetX;         // 16.16 fixed-point pixels;

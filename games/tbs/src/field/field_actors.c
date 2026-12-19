@@ -25,14 +25,12 @@
 #define PIXEL_PAIR_ODD_MASK   0xff00
 
 // One step of dissolving a sprite pixel by pixel.
-void fdSpriteDissolveStep(Uint8 *rawSprite, Uint32 step)
+void fdSpriteDissolveStep(SPR *sprite, Uint32 step)
 {
     Uint16      *tile;
     Sint32       tileCount;
     Uint32       i;
     const Uint8 *order;
-
-    SPR         *sprite = (SPR *)rawSprite;
 
     tile      = (Uint16 *)(OBJ_VRAM0 + VramCacheEntries[sprite->slot].offset);
     tileCount = (sprite->width * sprite->height) / DISSOLVE_TILE_PIXELS;
@@ -76,7 +74,7 @@ void fdSpriteDissolveStep(Uint8 *rawSprite, Uint32 step)
 }
 
 // Dissolves a sprite pixel by pixel, four steps a tick, over 32 ticks.
-void fdSpriteDissolveRun(Uint8 *sprite)
+void fdSpriteDissolveRun(SPR *sprite)
 {
     Uint32 step;
 
@@ -94,15 +92,15 @@ void fdSpriteDissolveRun(Uint8 *sprite)
 }
 
 // Dissolves count sprites together, pixel by pixel, over 32 ticks.
-void fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count)
+void fdSpriteDissolveRunMany(SPR **sprites, Sint32 count)
 {
-    Uint8 **firstSprite;
-    Uint8 **spriteCursor;
-    Sint32  spritesRemaining;
-    Uint32  step;
-    Uint32  secondDissolveStep;
-    Uint32  thirdDissolveStep;
-    Uint32  fourthDissolveStep;
+    SPR  **firstSprite;
+    SPR  **spriteCursor;
+    Sint32 spritesRemaining;
+    Uint32 step;
+    Uint32 secondDissolveStep;
+    Uint32 thirdDissolveStep;
+    Uint32 fourthDissolveStep;
 
     firstSprite = sprites;
     for (step = 0; step <= DISSOLVE_STEPS - 1U; step += 4)
@@ -205,10 +203,10 @@ UNUSED void fdActorSystemReservedNoOperationB(void)
 }
 
 // Returns the first of the 64 actors not in use (with no script), or 0.
-void *fdActorFindFree(void)
+ACTOR *fdActorFindFree(void)
 {
     ACTOR *actor      = ActorsWork;
-    void  *freeActor  = 0;
+    ACTOR *freeActor  = 0;
     Sint32 actorIndex = 0;
 
     while (actorIndex <= ACTOR_COUNT - 1)
@@ -516,9 +514,8 @@ void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
 // Waits until the actor's script reaches SC_END, at most 300 ticks (five
 // seconds); it returns as soon as the script idles, and after the limit whether
 // or not it has.
-void fdActorWaitForScriptEnd(void *rawActor)
+void fdActorWaitForScriptEnd(ACTOR *actor)
 {
-    ACTOR *actor = rawActor;
     Sint32 waitedTicks;
 
     waitedTicks = 0;

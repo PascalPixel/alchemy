@@ -200,7 +200,7 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                 window = mnWindowCreateStub(
                     0, 9, DETAILS_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
                 mnItemMenuDrawItemDetailsStub(window, inventoryEntry);
-                *(Uint8 *)&shop->memberSpritesShown = 0;
+                shop->memberSpritesShown = 0;
                 while (PerWork.data & KEY_SELECT)
                     slSynch(1);
                 shop->memberSpritesShown = 1;

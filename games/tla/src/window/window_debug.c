@@ -21,11 +21,6 @@
 #include "text/msg_ids.h"
 #include "window/settings_menu.h"
 
-extern const SOUND_TEST_VALUES DebugSoundTestStartValues;
-extern const Uint8             SoundTestMusicString[], SoundTestJingleString[],
-    SoundTestSeString[], SoundTestPresetString[];
-extern const Uint8 DebugShortcutNoAbilityName[];
-
 // The sound test's rows (SOUND_TEST_VALUES.values), and how many sound presets
 // its last row steps through.
 typedef enum SOUND_TEST_ROW
@@ -118,13 +113,10 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
                 mnWindowDrawDividerLine(window, 0, y, 14, y);
             for (i = 0, value = test.values; i < SOUND_TEST_ROWS; i++)
                 mnTextDrawNumberInWindow(*value++, 0, window, 72, i * 16);
-            mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestMusicString, window, 8, 0);
-            mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestJingleString, window, 8, 16);
-            mnTextDrawStringInWindow((Uint8 *)SoundTestSeString, window, 8, 32);
-            mnTextDrawStringInWindow(
-                (Uint8 *)SoundTestPresetString, window, 8, 48);
+            mnTextDrawStringInWindow(SoundTestMusicString, window, 8, 0);
+            mnTextDrawStringInWindow(SoundTestJingleString, window, 8, 16);
+            mnTextDrawStringInWindow(SoundTestSeString, window, 8, 32);
+            mnTextDrawStringInWindow(SoundTestPresetString, window, 8, 48);
             mnCursorSetStub(&state->cursor,
                             (window->x << 3) - 4,
                             (window->y << 3) + (cursor << 4) + 12,
@@ -452,7 +444,7 @@ WINDOW *mnDebugWarpOpen(void)
     line   = DebugWarpPresets;
     for (;;)
     {
-        mnTextDrawStringInWindow((Uint8 *)line->name, window, 8, y);
+        mnTextDrawStringInWindow(line->name, window, 8, y);
         y += 16;
         line++;
         if (i == 8)
@@ -559,8 +551,7 @@ void mnDebugShortcutDrawAbility(Sint32  ability,
         mnTextDrawMessageAsTiles(
             ability + (Sint32)MsgAbilityName, window, x, y);
     else
-        mnTextDrawStringInWindow(
-            (Uint8 *)DebugShortcutNoAbilityName, window, x, y);
+        mnTextDrawStringInWindow(DebugShortcutNoAbilityName, window, x, y);
 }
 
 // Opens the shortcut grid's window: the four columns of DebugShortcutAbilities

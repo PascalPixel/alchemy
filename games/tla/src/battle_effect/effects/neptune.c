@@ -3,9 +3,11 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
@@ -14,14 +16,9 @@
 #define WATER_SPLASH_WIDTH  48
 #define WATER_SPLASH_HEIGHT 48
 
-extern const SCALE  NeptuneUnitScale; // the serpent's scale
-
-// Neptune's spray: its four gravities.
-extern const Sint32 NeptuneGravity[];
-
 // Sets BG2's horizontal scale back to one texel a pixel above the stretched
 // lines.
-void                btEffectResetBg2Pa(void)
+void btEffectResetBg2Pa(void)
 {
     REG_BG2PA = Q_8_8(1);
 }

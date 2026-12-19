@@ -1,15 +1,15 @@
 // A splash at the actor's feet as it wades, on its sprite's priority.
 void scActorSpawnWadingSplash(ACTOR *actor)
 {
-    ACTOR     *child = scFieldActorCreate(SPRITE_WADING_SPLASH,
+    ACTOR *child = scFieldActorCreate(SPRITE_WADING_SPLASH,
                                       actor->x.fixed,
                                       actor->y.fixed + toFIXED(4),
                                       actor->z.fixed + toFIXED(4));
-    FIELD_SPR *src   = actor->sprite;
+    SPR   *src   = actor->sprite;
 
     if (child != 0)
     {
-        FIELD_SPR *sprite   = child->sprite;
+        SPR *sprite         = child->sprite;
 
         child->groundHeight = actor->groundHeight;
         fdActorStartScript(child, WadingSplashScript);
@@ -17,8 +17,8 @@ void scActorSpawnWadingSplash(ACTOR *actor)
         if (sprite != 0)
         {
             fdSpriteStartAnimation(sprite, 1);
-            sprite->flags    = 0;
-            sprite->priority = src->priority;
+            sprite->flags          = 0;
+            sprite->image.priority = src->image.priority;
         }
     }
 }

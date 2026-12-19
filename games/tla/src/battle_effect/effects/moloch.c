@@ -4,58 +4,17 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Moloch's motes' sizes, by a mote's number's low three bits.
-extern const Uint8        MolochMoteSizes[];
-// Iris's scale while she rises.
-extern const SCALE        IrisUnitScale;
-
-// Moloch's rings: when each starts, how fast it grows, and its height.
-extern const Uint8        MolochRingStarts[4];
-extern const Uint8        MolochRingGrowth[];
-extern const Sint8        MolochRingHeights[];
-// Iris: the splashes, the pillar and particle models, the sound ticks, the
-// streaks, the drops, the strips and the cone.
-extern const Sint32       IrisSplashRadii[];
-extern const Uint8        IrisSplashOffsetsY[];
-extern const Uint16       IrisPillarMesh[];
-extern const MODEL_VERTEX IrisParticleCorners[];
-extern const Uint16       IrisParticleMesh[];
-extern const Uint8        IrisPsynergySoundTicks[];
-extern const Uint16       IrisDoorSoundTicks[];
-extern const Uint16       IrisPowerUpSoundTicks[];
-extern const Sint8        IrisStreakX[];
-extern const Uint8        IrisStreakY[];
-extern const Uint16       IrisStreakAngles[];
-extern const Sint16       IrisStreakSpeeds[];
-extern const Uint8        IrisLineShades[];
-extern const Sint32       IrisMoteSizes[];
-extern const Uint16       IrisSplashStarts[];
-extern const Uint16       IrisSplashEnds[];
-extern const Uint8        IrisSplashX[];
-extern const Uint8        IrisSplashY[];
-extern const Uint8        IrisSplashSmall[];
-extern const Uint8        IrisDropSpeeds[];
-extern const Uint8        IrisDropTicks[];
-extern const Uint8        IrisDropPictureSteps[];
-extern const MODEL_VERTEX IrisLeftStripCorners[];
-extern const MODEL_VERTEX IrisRightStripCorners[];
-extern const Uint16       IrisStripMesh[];
-extern const MODEL_VERTEX IrisConeCorners[];
-extern const Uint16       IrisConeMesh[];
-
-struct RENDER_MODEL;
-
-extern const MODEL_VERTEX IrisPillarVertices[6];
 
 // Moloch's ticks, and the tick A or B skips to.
 #define MOLOCH_TICKS             296
@@ -1017,12 +976,6 @@ typedef struct IRIS_OPENING
     ((IRIS_POINT(*)[IRIS_STREAK_LENGTH])(RamMapMetatileBuffer + 12000          \
                                          + offsetof(IRIS_OPENING, streaks)))
 
-extern const FIVE_WIDTHS  IrisRisingPillarWidths;
-extern const SEVEN_WIDTHS IrisWideningPillarWidths;
-extern const SEVEN_WIDTHS IrisNarrowingPillarWidths;
-extern const FOUR_SPANS   IrisLeftStripSpans;
-extern const FOUR_SPANS   IrisRightStripSpans;
-
 // Point j of streak i of the iris's streaks.
 #define STREAK(i, j)                                                           \
     (((IRIS_POINT *)IRIS_STREAK_POINTS)[(i) * IRIS_STREAK_LENGTH + (j)])
@@ -1283,7 +1236,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     IRIS_POINT(*streaks)[IRIS_STREAK_LENGTH] = IRIS_STREAK_POINTS;
     Uint8               *canvas              = RamHeapSlots->battleCanvas;
     BATTLE_EFFECT_STATE *state               = RamHeapSlots->battleEffect;
-    SPR                **objects             = (SPR **)MapGridMetatileBuffer;
+    void               **objects             = (void **)MapGridMetatileBuffer;
     Uint8               *sprites             = RamHeapSlots->battleSheet;
     IRIS_PETAL_SET      *petals              = &IRIS_PETAL_STATE;
     BATTLE_STATE        *battle              = RamHeapSlots->battleState;
@@ -1343,8 +1296,9 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     petals->picture[i]++;
                 if (petals->picture[i] >= IRIS_PETAL_PICTURES)
                     petals->picture[i] = 0;
-                objects[i]->image.tile  = petals->tiles[petals->picture[i]];
-                petals->life[i]        -= IRIS_PETAL_TICK;
+                ((SPR *)objects[i])->image.tile =
+                    petals->tiles[petals->picture[i]];
+                petals->life[i] -= IRIS_PETAL_TICK;
             }
         }
     }
@@ -1778,11 +1732,11 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     IRIS_PETAL_SIZE,
                     OBJ_SIZE_16X16,
                     OBJ_PALETTE(IRIS_PETAL_PALETTE));
-                objects[i]->image.priority = 1;
-                petals->tiles[i]           = objects[i]->image.tile;
-                petals->picture[i]         = i;
+                ((SPR *)objects[i])->image.priority = 1;
+                petals->tiles[i]   = ((SPR *)objects[i])->image.tile;
+                petals->picture[i] = i;
                 slDMAXCopy(state->sheet + i * IRIS_PETAL_BYTES,
-                           (void *)OBJ_TILES(objects[i]),
+                           (void *)OBJ_TILES((SPR *)objects[i]),
                            DMA_COPY_WORDS(IRIS_PETAL_BYTES / 4),
                            REG_DMA3);
             }
@@ -1794,8 +1748,9 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                                           OBJ_SIZE_16X16,
                                           OBJ_PALETTE(IRIS_PETAL_PALETTE));
                 slDMAXCopy(objects[0], objects[i], DMA_COPY_WORDS(6), REG_DMA3);
-                petals->picture[i]     = slRandom() % IRIS_PETAL_PICTURES;
-                objects[i]->image.tile = petals->tiles[petals->picture[i]];
+                petals->picture[i] = slRandom() % IRIS_PETAL_PICTURES;
+                ((SPR *)objects[i])->image.tile =
+                    petals->tiles[petals->picture[i]];
             }
             for (i = 0; i != IRIS_PETALS / 2; i++)
             {
@@ -1949,7 +1904,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     petals->picture[i]++;
                 if (petals->picture[i] >= IRIS_PETAL_PICTURES)
                     petals->picture[i] = 0;
-                objects[i]->image.tile = petals->tiles[petals->picture[i]];
+                ((SPR *)objects[i])->image.tile =
+                    petals->tiles[petals->picture[i]];
             }
         }
         // A ring of motes spreads about her and the first motes fly out, while

@@ -4,12 +4,10 @@
 #include "effect_canvas.h"
 #include "effect_pictures.h"
 #include "effect_summons.h"
+#include "effect_tables.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
-
-// One handler for each battle effect, by effect less one; 0 where none.
-extern void (*const BattleEffectHandlers[])(BATTLE_EFFECT_PARM *args);
 
 #define WINDOW_EDGE_LINES (WINDOW_EDGE_INSETS + WINDOW_EDGE_INSET_LINES)
 

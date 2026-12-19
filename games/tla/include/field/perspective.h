@@ -52,7 +52,7 @@ typedef struct WORLD_MAP_VIEW
     Uint16        windowPending;              // Cleared by the tick update; not
                                               // set by name.
     Uint8         unusedAfterWindow[6];
-    void         *tiles;                      // The world map's tile offsets
+    Uint32       *tiles;                      // The world map's tile offsets
                                               // (ResourceIdPerspectiveDataA),
                                               // each tile LZ-compressed.
     Uint8         unusedAfterTiles[4];

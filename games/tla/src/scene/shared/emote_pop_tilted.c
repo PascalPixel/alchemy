@@ -15,8 +15,8 @@
 void   scEmotePopTilted(x, y, z, rotation) Sint32 x, y, z;
 Sint16 rotation;
 {
-    ACTOR     *object;
-    FIELD_SPR *sprite;
+    ACTOR *object;
+    SPR   *sprite;
 
     object = slImportActorCreate(SPRITE_EMOTE, x, y, z);
     if (object != 0)

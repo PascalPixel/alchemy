@@ -5,22 +5,11 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 
 void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-
-// Undead Sword's sparks: their pictures and sizes.
-extern const Uint16 UndeadSwordPuffPictures[];
-extern const Uint16 UndeadSwordPuffSizes[];
-// The wind funnels, by mode.
-extern const Uint8  WindFunnelCounts[];
-// Diamond Berg: its ripples, and its flashes' roll and pitch.
-extern const Uint8  DiamondBergRingStarts[4];
-extern const Uint8  DiamondBergRingGrowth[4];
-extern const Sint8  DiamondBergRingHeights[4];
-extern const Sint16 DiamondBergShardRolls[8];
-extern const Sint16 DiamondBergShardPitches[8];
 
 // The water sheet's modes (btEffectRunWaterSheet).
 typedef enum WATER_SHEET_MODE

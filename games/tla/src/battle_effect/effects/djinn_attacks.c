@@ -5,11 +5,9 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 
 #define VENUS_SMALL_DJINNI_HEIGHT 38
-
-// The ticks the Djinni throws its five flames on.
-extern const Uint8 DjinnAttacksLaunchTicks[];
 
 // Copies a byte picture turned 90 degrees clockwise.
 void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)

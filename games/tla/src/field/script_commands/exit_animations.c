@@ -31,7 +31,7 @@ Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
     *pos    = z / toFIXED(1);
     if ((actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
         *pos -= (Sint8)fdResourceGetMetadataRecordStubStub(
-                    ((SPR *)actor->sprite)->entries[0]->animationId)
+                    actor->sprite->entries[0]->animationId)
                     ->spriteTop;
     return 0;
 }

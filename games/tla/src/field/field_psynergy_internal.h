@@ -4,6 +4,7 @@
 #include "psynergy_effects.h"
 #include "field/field.h"
 #include "field/field_psynergy.h"
+#include "field/world_map.h"
 
 // The steps, one a tick, in which Halt's and Catch's effects fly from the
 // caster to their target or back.
@@ -61,7 +62,24 @@ typedef struct ACTOR_FLAG
 
 struct CHASE;
 struct MOTION_OBJECT;
-struct WINDOW_SPR_LIST;
+struct WINDOW;
+
+// Field Psynergy lookup tables, graphics and RAM-copied decoder symbols
+// (field_psynergy_lookups.c, field_effect_tables.c, field_psynergy_tables.c,
+// burst_spark_palette.list.tsv, burst_glow.list.tsv, world_map_places.s,
+// picture_decode.s, ld_script.ld).
+extern const Uint8           OamShapeSizes[12][2];
+extern const Sint32          BlazeTintColors[4];
+extern const Uint16          BurstExplosionPalette[];
+extern const Uint8           BurstGlowTiles[];
+extern const Uint8           HoverGlowLevels[96];
+extern const WORLD_MAP_PLACE WorldMapPlaces[];
+extern const Uint16          RingPictureTiles[256];
+extern const Uint8           BattleEffectDecodePictureCode[];
+extern const Uint8           BattleEffectDecodePictureCopyEnd[];
+extern Uint8                 BattleEffectDecodePictureBlockSize[];
+extern const Uint16          ScoopDugItems[16];
+extern const Sint32          SummonTabletSquashScript[];
 
 void fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
 void fdScoopDustUpdateGrain(EFFECT_SPR              *sprite,
@@ -106,35 +124,35 @@ void   fdHoverGlowUpdate(void);
 void   fdPsynergyUpdateLash(void);
 void   fdMapScreenPlaceLeaderAt(Sint32 x, Sint32 z);
 void   fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step);
-void fdWindowSpriteListMove(struct WINDOW_SPR_LIST *list, Sint32 dx, Sint32 dy);
-void fdMapScreenUpdateMarkers(void);
-void fdMapScreenDraw(void);
-void fdMapScreenDrawRow(Uint32 column, Sint32 row);
-void fdMapScreenDrawColumn(Sint32 column, Sint32 row);
-void fdMapScreenUpdateScroll(void);
-void fdPsynergyUpdatePound(void);
-void fdPoundSinkFist(void);
-void fdEffectUpdateSpinAngle(ACTOR *actor);
-void fdEffectUpdateRetreatCaster(ACTOR *actor);
-void fdPsynergyUpdateRing(void);
-void fdPsynergyWatchSandGround(void);
-void fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
-void fdSandInitLeaderSprite(EFFECT_SPR *sprite, Sint32 tiles);
-void fdSandDrawLeaderSprite(void *sprite);
-void fdSandSpawnGrain(EFFECT_SPR              *sprite,
-                      FIELD_PSYNERGY_PARTICLE *particle,
-                      Sint32                   unused,
-                      Sint32                   tiles,
-                      Sint32                   high);
-void fdGrowingParticleUpdate(EFFECT_SPR              *sprite,
-                             FIELD_PSYNERGY_PARTICLE *particle,
-                             Sint32                   unused,
-                             Sint32                   tiles);
-void fdScoopUpdate(void);
-void fdSummonTabletCyclePictures(ACTOR *actor);
-void fdMotionStepTowardTarget(struct CHASE *chase, FIXED speed);
-void fdSummonTabletUpdateRunes(void);
-void fdEffectWanderAroundAnchor(ACTOR *effect);
-void fdEffectCircleAnchor(ACTOR *effect);
+void   fdWindowSpriteListMove(struct WINDOW *window, Sint32 dx, Sint32 dy);
+void   fdMapScreenUpdateMarkers(void);
+void   fdMapScreenDraw(void);
+void   fdMapScreenDrawRow(Uint32 column, Sint32 row);
+void   fdMapScreenDrawColumn(Sint32 column, Sint32 row);
+void   fdMapScreenUpdateScroll(void);
+void   fdPsynergyUpdatePound(void);
+void   fdPoundSinkFist(void);
+void   fdEffectUpdateSpinAngle(ACTOR *actor);
+void   fdEffectUpdateRetreatCaster(ACTOR *actor);
+void   fdPsynergyUpdateRing(void);
+void   fdPsynergyWatchSandGround(void);
+void   fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase);
+void   fdSandInitLeaderSprite(EFFECT_SPR *sprite, Sint32 tiles);
+void   fdSandDrawLeaderSprite(void *sprite);
+void   fdSandSpawnGrain(EFFECT_SPR              *sprite,
+                        FIELD_PSYNERGY_PARTICLE *particle,
+                        Sint32                   unused,
+                        Sint32                   tiles,
+                        Sint32                   high);
+void   fdGrowingParticleUpdate(EFFECT_SPR              *sprite,
+                               FIELD_PSYNERGY_PARTICLE *particle,
+                               Sint32                   unused,
+                               Sint32                   tiles);
+void   fdScoopUpdate(void);
+void   fdSummonTabletCyclePictures(ACTOR *actor);
+void   fdMotionStepTowardTarget(struct CHASE *chase, FIXED speed);
+void   fdSummonTabletUpdateRunes(void);
+void   fdEffectWanderAroundAnchor(ACTOR *effect);
+void   fdEffectCircleAnchor(ACTOR *effect);
 
 #endif

@@ -253,7 +253,7 @@ Sint32 fdActorGetSpriteById(Sint32 key)
     ACTOR       *actor  = state->actors[key & SPEAKER_ACTOR_MASK];
 
     if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
-        result = ((SPR *)actor->sprite)->entries[0]->animationId;
+        result = actor->sprite->entries[0]->animationId;
     return result;
 }
 
@@ -270,7 +270,7 @@ Sint32 fdActorFindBySprite(Sint32 spriteId)
     {
         actor = state->actors[index];
         if (actor != NULL && actor->spriteStorageKind == ACTOR_SPRITE_ONE
-            && ((SPR *)actor->sprite)->entries[0]->animationId == spriteId)
+            && actor->sprite->entries[0]->animationId == spriteId)
         {
             result = index;
             break;

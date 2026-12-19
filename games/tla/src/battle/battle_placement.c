@@ -9,9 +9,6 @@
 #include "game/character_ids.h"
 #include "game/stubs.h"
 
-// The script a battle object starts with: none.
-extern const Sint32 BattleObjectEmptyScript[];
-
 // The fdActorCreate kind a battle object's actor is made with: one that makes
 // no sprite, its battle sprites being attached afterwards.
 #define BATTLE_OBJECT_ACTOR_KIND 15

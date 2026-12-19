@@ -15,40 +15,6 @@
 // nearest.
 #define SAME_METATILE(a, b)    ((((a) - (b) + toFIXED(8)) >> 20) == 0)
 
-// The leader's sprite, or a ripple's (SPR), as the player's movement sets them,
-// a byte at a time, under SPR's names.
-typedef struct PLAYER_SPR
-{
-    // No code names it.
-    Uint8          unused[5];
-    Uint8          affine     : 2;
-    Uint8          objectMode : 2;
-    Uint8          mosaic     : 1;
-    Uint8          fullColor  : 1;
-    Uint8          shape      : 2;
-    Uint8          unusedAfterShape[3]; // No code names it.
-    // Tile number bits 9..8.
-    Uint8          tileHigh : 2;
-    Uint8          priority : 2;
-    Uint8          palette  : 4;
-    Uint8          unusedAfterPalette[7]; // No code names it.
-    Uint8          cacheFlags : 2;        // SPR's retainCacheEntry and
-                                          // useOwnScale.
-    Uint8          sunkRows   : 6;        // The rows SPRITE_FLAG_SUNK sinks the
-                                          // sprite by, or SPRITE_FLAG_SHADED
-                                          // shades.
-    Uint16         rotation;
-    // No code names it.
-    Uint8          unusedAfterRotation[5];
-    Uint8          dirty;
-    Uint8          flags;
-    Uint8          unusedAfterFlags[17]; // No code names it.
-    SPR_ANIMATION *secondLayer;          // The sprite's second animation
-                                         // (entries[1]), drawn only at a
-                                         // priority of 0 to 3: the world map
-                                         // draws the leader's only in forest.
-} PLAYER_SPR;
-
 // What stopped the leader's step this tick (fdActorUpdatePlayerControl,
 // fdActorMoveOnWorldMap, fdActorUpdateHoverControl and the climbing and rope
 // controls).

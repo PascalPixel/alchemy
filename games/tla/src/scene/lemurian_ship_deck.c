@@ -27,7 +27,7 @@
 #include "scene/scene_effects.h"
 #include "edition.h"
 #include "macros.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
@@ -879,15 +879,15 @@ ACTOR *scLemurianShipDeckCreateBlackCrystal(void)
 {
     ACTOR *actor = (ACTOR *)slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(360), toFIXED(64), toFIXED(424));
-    Uint8     *buf = 0;
-    FIELD_SPR *sprite;
+    Uint8 *buf = 0;
+    SPR   *sprite;
 
     if (actor == 0)
         return 0;
     sprite                   = actor->sprite;
-    sprite->fullColor        = 0;
-    sprite->palette          = 0;
-    sprite->priority         = 1;
+    sprite->image.fullColor  = 0;
+    sprite->image.palette    = 0;
+    sprite->image.priority   = 1;
     actor->motionFlags       = 0;
     actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
     sprite->flags            = 0;

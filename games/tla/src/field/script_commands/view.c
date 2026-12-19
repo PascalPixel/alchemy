@@ -127,8 +127,6 @@ UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
     RETURN_UNREAD(0);
 }
 
-extern const Sint32 EmoteBubbleScript[];
-
 // The script command "actor show emote": shows an emote bubble (SPRITE_EMOTE)
 // over an actor, then waits the given number of ticks. Returns the bubble.
 ACTOR *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
@@ -166,10 +164,9 @@ ACTOR *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 
             // The bubble takes sprite priority 1, or the actor's.
             if ((emote & EMOTE_IN_FRONT) != 0)
-                ((PLACED_SPR *)sprite)->priority = 1;
+                sprite->image.priority = 1;
             else
-                ((PLACED_SPR *)sprite)->priority =
-                    ((PLACED_SPR *)target->sprite)->priority;
+                sprite->image.priority = target->sprite->image.priority;
         }
         fdScriptWait(ticks);
     }

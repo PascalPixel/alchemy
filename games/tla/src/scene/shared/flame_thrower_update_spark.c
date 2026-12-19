@@ -2,12 +2,12 @@
 // spinning; just over the leader's head it stops going on and rises away.
 void scFlameThrowerUpdateSpark(ACTOR *actor)
 {
-    ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    FIXED      dx     = actor->bounce;
-    FIXED      dz;
-    FIELD_SPR *sprite;
-    Sint32     rate;
-    Sint32     scale;
+    ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    FIXED  dx     = actor->bounce;
+    FIXED  dz;
+    SPR   *sprite;
+    Sint32 rate;
+    Sint32 scale;
 
     actor->x.fixed   += dx;
     actor->y.fixed   += actor->gravity;

@@ -7,17 +7,9 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 
 void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *effect, Sint32 mode);
-
-// The breaths: their lengths, bursts, glows, jaws and the ticks they hit.
-extern ROM_TABLE Uint8 BreathTicks[];
-extern ROM_TABLE Uint8 BreathBurstTicks[];
-extern const Uint8     BreathMaxSizes[];
-extern const Uint8     BreathRingStarts[];
-extern const Uint8     BreathRingGrowth[];
-extern const Sint8     BreathRingX[];
-extern const Uint8     BreathFlashTicks[];
 
 // The crescent slash's modes (btEffectRunCrescentSlash).
 typedef enum CRESCENT_SLASH_MODE

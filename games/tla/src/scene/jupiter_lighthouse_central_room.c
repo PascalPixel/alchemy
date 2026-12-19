@@ -262,9 +262,9 @@ void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
     effect         = fdActorSpawn(
         SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     fdActorSelectAnimation(effect, 2);
-    effect->scaleX                          = toFIXED(3) / 2;
-    effect->scaleY                          = toFIXED(1);
-    ((FIELD_SPR *)effect->sprite)->priority = 1;
+    effect->scaleX                 = toFIXED(3) / 2;
+    effect->scaleY                 = toFIXED(1);
+    effect->sprite->image.priority = 1;
     while (leader->y.fixed > toFIXED(32))
     {
         leader->y.fixed += -toFIXED(1);
@@ -325,9 +325,9 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
     effect         = fdActorSpawn(
         SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     fdActorSelectAnimation(effect, 2);
-    effect->scaleX                          = toFIXED(3) / 2;
-    effect->scaleY                          = toFIXED(1);
-    ((FIELD_SPR *)effect->sprite)->priority = 1;
+    effect->scaleX                 = toFIXED(3) / 2;
+    effect->scaleY                 = toFIXED(1);
+    effect->sprite->image.priority = 1;
     while (leader->y.fixed < toFIXED(108))
     {
         leader->y.fixed += toFIXED(1);
@@ -610,9 +610,9 @@ void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
     if (actor->y.fixed > toFIXED(340))
         actor->beamClimb = -1;
     if (slSin(angle) < 0)
-        ((FIELD_SPR *)actor->sprite)->priority = 1;
+        actor->sprite->image.priority = 1;
     else
-        ((FIELD_SPR *)actor->sprite)->priority = 2;
+        actor->sprite->image.priority = 2;
     actor->timer += actor->acceleration;
     actor->beamClimb++;
 }
@@ -637,7 +637,7 @@ void scJupiterLighthouseSpawnBeamParticles(void)
         actor->beamClimb     = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
-        ((FIELD_SPR *)actor->sprite)->priority = 1;
+        actor->sprite->image.priority = 1;
     }
 }
 

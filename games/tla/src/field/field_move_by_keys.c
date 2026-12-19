@@ -395,14 +395,14 @@ void fdSandJitterGrain(ACTOR *actor)
     Uint32 second;
     FIXED  x;
 
-    ((SPR *)actor->sprite)->rotation  += TRIG_TURN / 64;
-    first                              = slRandom();
-    second                             = slRandom();
-    x                                  = actor->x.fixed;
+    actor->sprite->rotation  += TRIG_TURN / 64;
+    first                     = slRandom();
+    second                    = slRandom();
+    x                         = actor->x.fixed;
 
-    second                           >>= 1;
-    first                            >>= 1;
-    actor->x.fixed                     = x + (first - second);
+    second                  >>= 1;
+    first                   >>= 1;
+    actor->x.fixed            = x + (first - second);
 }
 
 // Whether the player ends Sand: when the Select, A or Start keys are pressed,
@@ -794,9 +794,9 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
     Sint32          targetCameraYaw;
     WORLD_MAP_VIEW *camera;
     Sint32          yawStep;
-    PLAYER_SPR     *playerSprite;
+    SPR            *playerSprite;
     ACTOR          *puff;
-    PLAYER_SPR     *puffSprite;
+    SPR            *puffSprite;
     FIELD_STATE    *state;
 
     collision           = 0;
@@ -932,9 +932,9 @@ record_step:
         playerSprite     = actor->sprite;
         terrainCollision = fdWorldMapGetCollision((WORLD_POS *)&actor->x.fixed);
         if (terrainCollision == WORLD_MAP_COLLISION_FOREST)
-            playerSprite->secondLayer->priority = 1;
+            playerSprite->entries[1]->priority = 1;
         else
-            playerSprite->secondLayer->priority = SPRITE_LAYER_NOT_DRAWN;
+            playerSprite->entries[1]->priority = SPRITE_LAYER_NOT_DRAWN;
     }
     if (actor->sandPuffTimer == 0 && collision == 0)
     {
@@ -953,11 +953,11 @@ record_step:
             if (puffSprite != NULL)
             {
                 fdSpriteStartAnimation(puffSprite, SAND_PUFF_ANIMATION_THIN);
-                puffSprite->flags    = 0;
+                puffSprite->flags          = 0;
                 // DEAD: overwritten by the next line; the ROM keeps its mask
                 // and OR.
-                puffSprite->priority = 2;
-                puffSprite->priority = 1;
+                puffSprite->image.priority = 2;
+                puffSprite->image.priority = 1;
             }
             actor->sandPuffTimer = SAND_PUFF_INTERVAL;
         }

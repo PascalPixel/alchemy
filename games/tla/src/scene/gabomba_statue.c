@@ -291,6 +291,8 @@ void scGabombaStatuePlaceSwitchActors(const Uint16 *entry);
 #if FIX_FUNCTION_SIGNATURES
 void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick);
 void slImportLeaderStopMoving(void);
+#else
+void scGabombaStatueRaiseBlocks();
 #endif
 
 extern const Sint32 *FieldEffectDurationScripts[];

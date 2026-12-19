@@ -29,7 +29,7 @@
 #include "scene/exits/kibombo.h"
 #include "field/map_grid.h"
 #include "text/msg_ids.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
 #include "edition.h"
@@ -945,11 +945,11 @@ void scGabombaStatueChamberOpenSecondHole(void)
 // question "Are you Kibombo!?" only chooses Akafubu's reply.
 void scGabombaStatueChamberWhereIsTheOrb(void)
 {
-    ACTOR     *crystal = fdActorGetById(ACTOR_BLACK_CRYSTAL);
-    FIELD_SPR *sprite;
-    Uint8     *block;
-    Sint32     westSideFacing, eastSideFacing;
-    Sint32     leader;
+    ACTOR *crystal = fdActorGetById(ACTOR_BLACK_CRYSTAL);
+    SPR   *sprite;
+    Uint8 *block;
+    Sint32 westSideFacing, eastSideFacing;
+    Sint32 leader;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -975,9 +975,9 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
         sprite                     = crystal->sprite;
         sprite->flags              = 0;
         sprite->count              = 0;
-        sprite->fullColor          = 0;
-        sprite->palette            = 0;
-        sprite->priority           = 1;
+        sprite->image.fullColor    = 0;
+        sprite->image.palette      = 0;
+        sprite->image.priority     = 1;
         crystal->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
         block = (Uint8 *)slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                             sizeof(ICON_TRANSFER));

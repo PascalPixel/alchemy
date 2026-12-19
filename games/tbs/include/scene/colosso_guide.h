@@ -8,12 +8,23 @@
 #include "fixed_math.h"
 #include "types.h"
 
-// UB: the scenes call these before their definitions with no prototype, as
-// functions returning int.
-#if FIX_FUNCTION_SIGNATURES
 void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z);
 void scColossoShowPointer(Uint32 x, Uint32 y, Uint32 style);
 void scColossoWalkActorToAndStand(Sint32 actorId, Sint32 x, Sint32 z);
+
+// UB: the match scenes call these through an Sint32 function type, as a call
+// with no prototype does; UBFIX calls them as declared.
+#if FIX_FUNCTION_SIGNATURES
+#    define COLOSSO_FADE_IN_WARRIOR         scColossoFadeInWarrior
+#    define COLOSSO_SHOW_POINTER            scColossoShowPointer
+#    define COLOSSO_WALK_ACTOR_TO_AND_STAND scColossoWalkActorToAndStand
+#else
+#    define COLOSSO_FADE_IN_WARRIOR                                            \
+        ((Sint32 (*)(Sint32, Sint32, Sint32))scColossoFadeInWarrior)
+#    define COLOSSO_SHOW_POINTER                                               \
+        ((Sint32 (*)(Uint32, Uint32, Uint32))scColossoShowPointer)
+#    define COLOSSO_WALK_ACTOR_TO_AND_STAND                                    \
+        ((Sint32 (*)(Sint32, Sint32, Sint32))scColossoWalkActorToAndStand)
 #endif
 // Puts Isaac back where he stood before scColossoFadeInWarrior.
 void scColossoRestoreWarrior(Sint32 id);

@@ -450,7 +450,8 @@ void scAlhafranCaveSetUpJail(void)
           8,
           15,
           OBJ_SIZE_16X16);
-    scFieldSetTickEvent(scAlhafranCaveDrawCrateSprite, EVENT_PASS_TICK);
+    scFieldSetTickEvent((EVENT_FUNC)scAlhafranCaveDrawCrateSprite,
+                        EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == ALHAFRA_JAIL_ALHAFRA
         || MainRoutineStateWork.entrance == ENTRANCE_UNDER_CRATE)
     {

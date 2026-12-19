@@ -5,6 +5,7 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 
 // The columns of TargetStrikeStyles, one row a style.
@@ -71,21 +72,11 @@ typedef enum TARGET_STRIKE_STYLE
     TARGET_STRIKE_STYLE_BLUE_SPARK_BITE,
 } TARGET_STRIKE_STYLE;
 
-// The target strikes: their styles (TARGET_STRIKE_COLUMN), the slash pictures
-// and how far each reaches, the bite's stages and the glints' flips.
-extern ROM_TABLE Uint8 TargetStrikeStyles[][7];
-extern ROM_TABLE Uint8 TargetStrikeWidths[];
-extern const Uint8     TargetStrikeHeights[];
-extern const Uint16    TargetStrikePictures[];
-extern const Uint8     TargetStrikeReach[];
-extern const Uint8     TargetStrikeBiteStages[];
-extern const Uint8     TargetStrikeGlintDrawFlags[];
-
 // One slash, a beam thrust out across the first target, strikes it among
 // glints, in lightning colours.
 //
 // Abilities: Numbing Sting, Paralytail.
-void                   btEffectRunNumbingSting(BATTLE_EFFECT_PARM *args)
+void btEffectRunNumbingSting(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_LIGHTNING_GLINT_SLASH);
 }

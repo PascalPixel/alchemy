@@ -3,14 +3,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// Fire's counts by variant, and its flare pictures.
-extern const Uint8  FireCounts[];
-extern const Uint8  FireEmberStreakWidths[];
-extern const Uint8  FireEmberStreakHeights[];
-extern const Uint8  FireEmberStreakBiasY[];
-extern const Uint16 FireEmberStreakPictures[];
 
 // The embers set up in PARTICLES: no row of FireCounts may ask for more.
 #define FIRE_EMBERS           64

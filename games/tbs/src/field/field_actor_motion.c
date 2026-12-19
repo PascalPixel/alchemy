@@ -34,7 +34,7 @@ Sint32 fdActorScriptShowSprite(ACTOR *interpreter)
 
 // Waits a tick at a time until an actor has arrived at its target, at most 600
 // ticks (ten seconds), after which it returns with the actor still on its way.
-void fdActorWaitForMove(void *actor)
+void fdActorWaitForMove(ACTOR *actor)
 {
     Sint32 waitedTicks;
 

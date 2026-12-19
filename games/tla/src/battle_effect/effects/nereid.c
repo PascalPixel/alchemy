@@ -4,20 +4,17 @@
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Nereid: the three water columns' feet and the falling sparks' gravity.
-extern const Uint8  NereidColumns[];
-extern const Sint32 NereidGravity[];
 
 // Nereid rides in on her turtle over rising waves, columns of water and spray
 // rise over the targets, and she bursts away. A or B skips ahead to her
 // leaving.
 //
 // Abilities: Nereid.
-void                btEffectRunNereid(BATTLE_EFFECT_PARM *args)
+void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
 {
     DRAW_RECTANGLE       draw[2];
     void                *canvas;

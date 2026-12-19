@@ -86,11 +86,17 @@ STATIC_ASSERT(offsetof(FLOODGATE_LOG, x) == 2);
 STATIC_ASSERT(offsetof(FLOODGATE_LOG, vertical) == 6);
 STATIC_ASSERT(offsetof(FLOODGATE_LOG, actor) == 8);
 
-// UB: the scene calls this before its definition with no prototype, so as a
-// function returning int.
-#if FIX_FUNCTION_SIGNATURES
 void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records,
                                              Sint32               behavior);
+
+// UB: the scene calls scKolimaForestFloodgateMarkLogMetatiles through an Sint32
+// function type, as a call with no prototype does; UBFIX calls it as declared.
+#if FIX_FUNCTION_SIGNATURES
+#    define KOLIMA_MARK_LOG_METATILES scKolimaForestFloodgateMarkLogMetatiles
+#else
+#    define KOLIMA_MARK_LOG_METATILES                                          \
+        ((Sint32 (*)(const FLOODGATE_LOG *,                                    \
+                     Sint32))scKolimaForestFloodgateMarkLogMetatiles)
 #endif
 extern FLOODGATE_LOG  KolimaForestFloodgateDefaultLogs[];
 extern Uint8          KolimaForestFloodgatePushAnimations[];
@@ -210,8 +216,8 @@ static void scKolimaForestFloodgatePushLog(void)
 {
     scKolimaForestFloodgateRollLog(KolimaForestFloodgateLogs);
     fdMapGridCopyMetatileAttributes(0, 64, 32, 32, 0, 0);
-    scKolimaForestFloodgateMarkLogMetatiles(KolimaForestFloodgateLogs,
-                                            METATILE_BEHAVIOR_WALL);
+    KOLIMA_MARK_LOG_METATILES(KolimaForestFloodgateLogs,
+                              METATILE_BEHAVIOR_WALL);
     scKolimaForestFloodgateMarkBankLogMetatiles();
 }
 
@@ -313,14 +319,14 @@ static void scKolimaForestFloodgateDrawWaterLevel(void)
     if (*KolimaForestFloodgateWaterHigh == 1)
     {
         fdMapGridCopyMetatileAttributes(0, 32, 32, 32, 0, 0);
-        scKolimaForestFloodgateMarkLogMetatiles(KolimaForestFloodgateLogs,
-                                                METATILE_BEHAVIOR_JUMP_FORWARD);
+        KOLIMA_MARK_LOG_METATILES(KolimaForestFloodgateLogs,
+                                  METATILE_BEHAVIOR_JUMP_FORWARD);
     }
     else
     {
         fdMapGridCopyMetatileAttributes(0, 64, 32, 32, 0, 0);
-        scKolimaForestFloodgateMarkLogMetatiles(KolimaForestFloodgateLogs,
-                                                METATILE_BEHAVIOR_WALL);
+        KOLIMA_MARK_LOG_METATILES(KolimaForestFloodgateLogs,
+                                  METATILE_BEHAVIOR_WALL);
     }
 
     scKolimaForestFloodgateMarkBankLogMetatiles();
@@ -577,8 +583,8 @@ Sint32 scInit(void)
     // The logs' first places made solid, which
     // scKolimaForestFloodgateDrawWaterLevel then draws over with the pool's own
     // metatiles and the logs where they now lie.
-    scKolimaForestFloodgateMarkLogMetatiles(KolimaForestFloodgateDefaultLogs,
-                                            METATILE_BEHAVIOR_WALL);
+    KOLIMA_MARK_LOG_METATILES(KolimaForestFloodgateDefaultLogs,
+                              METATILE_BEHAVIOR_WALL);
     scKolimaForestFloodgateDrawWaterLevel();
     fdActorSetAnimation(ACTOR_FLOODGATE_SPRAY, SPLASH_ANIMATION_NONE);
     fdActorGet(ACTOR_FLOODGATE_SPRAY)->motionFlags = 0;

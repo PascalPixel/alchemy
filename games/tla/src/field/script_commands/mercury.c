@@ -73,7 +73,7 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     // MERCURY_AFTERIMAGE_MAX afterimages of the same sprite at 15/16 size, each
     // closing half the distance to the one before it every tick, sharing one
     // VRAM cache entry, as in fdDjinnRunBattleStartHop.
-    sprite       = ((SPR *)djinni->sprite)->entries[0]->animationId;
+    sprite       = djinni->sprite->entries[0]->animationId;
     sharedSprite = NULL;
     prev         = djinni;
     cursor       = copies;

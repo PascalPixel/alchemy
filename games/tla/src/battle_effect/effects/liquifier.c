@@ -6,16 +6,9 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
 #include "field/actor.h"
-
-// Liquifier's fan of flames: a flame's corners, and when each starts and how
-// high it rises.
-extern const MODEL_VERTEX LiquifierSplashCorners[];
-extern const Uint8        LiquifierSplashStarts[];
-extern const Uint8        LiquifierSplashHeights[];
-// The canvas burst's flame picture for each three ticks of its life.
-extern const Uint8        CanvasBurstFlamePictures[];
 
 #define LIQUIFIER_TICKS                111
 // The state's particles: the sparks, then the beams.

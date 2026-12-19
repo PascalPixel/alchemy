@@ -220,15 +220,14 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
     // A fresh action run, and the debug defeat.
     selectedTargetId = btGetUnitAtPlace(request->target);
     btPlaybackReset();
-    // The word after the plan in BATTLE_STATE is skipPlayback.
-    *(Sint32 *)(plan + 1) = 0;
-    plan->hauntDamage     = 0;
-    plan->unitId          = request->unitId;
-    plan->targetCount     = 0;
-    plan->battleEffect    = 0;
-    plan->failure         = ACTION_FAILURE_NONE;
-    plan->partnerId       = request->unitId;
-    plan->element         = ELEMENT_NONE;
+    plan->skipPlayback = 0;
+    plan->hauntDamage  = 0;
+    plan->unitId       = request->unitId;
+    plan->targetCount  = 0;
+    plan->battleEffect = 0;
+    plan->failure      = ACTION_FAILURE_NONE;
+    plan->partnerId    = request->unitId;
+    plan->element      = ELEMENT_NONE;
     mnMessageArgumentClearAllStub();
     if (actor->hp == 0)
         return ACTION_NOTHING_TO_SHOW;

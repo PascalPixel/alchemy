@@ -25,7 +25,7 @@
 #include "scene/exits/lemurian_ship.h"
 #include "scene/exits/world_map.h"
 #include "scene/lemurian_ship.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/script_inline.h"
 #include "edition.h"
 #include "macros.h"
@@ -1945,8 +1945,7 @@ void scLemurianShipMatchCratePriority(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    fdActorSetSpritePriority(ACTOR_LEDGE_CRATE,
-                             ((FIELD_SPR *)leader->sprite)->priority);
+    fdActorSetSpritePriority(ACTOR_LEDGE_CRATE, leader->sprite->image.priority);
 }
 
 // Would floor over the ledge's edge, metatile (16, 46), as the crate's fall

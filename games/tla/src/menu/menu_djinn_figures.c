@@ -68,9 +68,6 @@ void mnDjinnFiguresUpdateTopRow(void)
     }
 }
 
-// The four Djinn figures' sprites, one an element (menu_tables.c).
-extern Sint32 DjinnFiguresSpriteIds[];
-
 // The x a new row's figures stand at, parked below the screen
 // (MENU_FIGURE_HIDDEN_Y), until their screen places them.
 #define FIGURE_START_X 16
@@ -95,7 +92,7 @@ void mnDjinnFiguresInitTopRow(void)
     }
     for (i = 0; i < 4; i++)
     {
-        object = (SPR *)fdSpriteCreateStub(DjinnFiguresSpriteIds[i]);
+        object = fdSpriteCreateStub(DjinnFiguresSpriteIds[i]);
         if (object != NULL)
         {
             fdSpriteStartAnimationStub(object, ANIM_WALK);
@@ -140,7 +137,7 @@ void mnDjinnFiguresReplaceSlot(Sint32 index, Sint32 kind, Sint32 animation)
         fdSpriteDestroyStub(menu->figures[index]);
         menu->figures[index] = NULL;
     }
-    object = (SPR *)fdSpriteCreateStub(DjinnFiguresSpriteIds[kind]);
+    object = fdSpriteCreateStub(DjinnFiguresSpriteIds[kind]);
     if (object != NULL)
     {
         fdSpriteStartAnimationStub(object, animation);
@@ -198,13 +195,11 @@ void mnIconPushSlots(void)
     }
 }
 
-extern Uint16 StatusScreenStatusIcons[CHARACTER_AILMENT_COUNT];
-
 // Loads the five status icons (StatusScreenStatusIcons), one for each status
 // mnPanelDrawEntryList lists (UNIT_STAT), into free VRAM cache slots, and
 // starts drawing them (mnIconPushSlots). They are the battle Status screen's
 // pictures for Down, Poison, Venom, Curse and Haunt.
-void          mnIconLoadSlots(void)
+void mnIconLoadSlots(void)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     ICON_SPR        *slot = menu->menuIcons;

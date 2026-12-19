@@ -45,7 +45,7 @@ void fdPsynergyForce(void)
     FIELD_EFFECT_STATE *effectState;
     FIELD_PARTICLE     *effect;
     SPR                *sharedSprite;
-    void               *event;
+    const CUE          *event;
     Sint32              scale;
     Sint32              i;
     Uint8               resourceSlot;

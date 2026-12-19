@@ -141,7 +141,7 @@ ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     {
         actor->scaleX = actor->scaleY = toFIXED(1) / 4;
         actor->acceleration = actor->speedLimit = toFIXED(3);
-        ((SPR *)actor->sprite)->image.priority  = 0;
+        actor->sprite->image.priority           = 0;
         fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_GRIP);
         scale = actor->scaleX;
         if (scale < toFIXED(1))

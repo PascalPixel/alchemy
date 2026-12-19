@@ -3,13 +3,9 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle_effect/battle_effect_table.h"
-
-// The vortices: Froth's counts and the whirlwind's shapes, by variant (the
-// FROTH_ and WHIRLWIND_ columns).
-extern const Uint8 VorticesCounts[][2];
-extern const Uint8 VorticesShapes[][3];
 
 #define WHIRLWIND_TICKS             80 // ticks of the tornadoes
 

@@ -20,8 +20,7 @@ const CUE     *fdFindItemCue(Sint32 item)
 {
     FIELD_STATE *state = FieldStateWork;
     const CUE   *cue   = state->cues;
-    Sint32       facing =
-        ((ACTOR *)fdActorLookup(MainRoutineStateWork.leaderActorId))->facing;
+    Sint32 facing = fdActorLookup(MainRoutineStateWork.leaderActorId)->facing;
     Sint32 actorAhead =
         fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId);
     Sint32 tileAhead;
@@ -231,12 +230,11 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
 // group that applies to what the leader faces, or NULL; stores the actor the
 // Psynergy would target in *target. eventFlags gives the script's phase and
 // kind (PSYNERGY_CUE_ANY for any phase).
-void *fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target)
+const CUE *fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target)
 {
     FIELD_STATE *state = FieldStateWork;
     const CUE   *cue   = state->cues;
-    Sint32       facing =
-        ((ACTOR *)fdActorLookup(MainRoutineStateWork.leaderActorId))->facing;
+    Sint32 facing = fdActorLookup(MainRoutineStateWork.leaderActorId)->facing;
     Sint32 actorAhead =
         fdFindNearbyPsynergyTarget(MainRoutineStateWork.leaderActorId, group);
     Sint32 tileAhead;
@@ -269,15 +267,15 @@ void *fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target)
             // Any Psynergy of the same field kind (fieldPsynergy) as the
             // script's matches.
             if ((cue->kind & CUE_PSYNERGY_ANYWHERE) != 0)
-                return (void *)cue;
+                return cue;
             if ((cue->kind & CUE_PSYNERGY_ON_ACTOR) != 0)
             {
                 if (eventTarget == actorAhead)
-                    return (void *)cue;
+                    return cue;
             }
             else if (eventTarget == tileAhead)
             {
-                return (void *)cue;
+                return cue;
             }
         }
     }
@@ -290,12 +288,12 @@ void *fdFindPsynergyCue(Sint32 eventFlags, Sint32 group, Sint32 *target)
 // Psynergy (bits 0 to 9) and its user (bits 10 to 13).
 Sint32 fdRunPsynergyEndScripts(Sint32 packed)
 {
-    Sint32 target;
-    Sint32 abilityId;
-    Sint32 userId;
-    Uint8  group;
-    void  *beforeEvent;
-    void  *afterEvent;
+    Sint32     target;
+    Sint32     abilityId;
+    Sint32     userId;
+    Uint8      group;
+    const CUE *beforeEvent;
+    const CUE *afterEvent;
 
     abilityId = ABILITY_ID(packed);
     userId    = ACT_UNIT((Uint32)packed);

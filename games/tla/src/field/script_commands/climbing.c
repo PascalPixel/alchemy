@@ -147,7 +147,7 @@ again:
 
         // Crouch, then jump there.
         if (leader->spriteStorageKind == ACTOR_SPRITE_ONE)
-            spriteFlags = ((SPR *)leader->sprite)->flags;
+            spriteFlags = leader->sprite->flags;
         fdScriptStart();
         fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
         slSynch(6);
@@ -248,7 +248,7 @@ Sint32 fdClimbDown(void)
     gridZ       = METATILE_MIDDLE(FIXEDtoINT(leader->z.fixed));
     fdScriptStart();
     if (leader->spriteStorageKind == ACTOR_SPRITE_ONE)
-        spriteFlags = ((SPR *)leader->sprite)->flags;
+        spriteFlags = leader->sprite->flags;
     if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
     {
         ACTOR        *entry;
@@ -360,7 +360,7 @@ Sint32 fdClimbUp(void)
 
     fdScriptStart();
     if (leader->spriteStorageKind == ACTOR_SPRITE_ONE)
-        spriteFlags = ((SPR *)leader->sprite)->flags;
+        spriteFlags = leader->sprite->flags;
     if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
     {
         MAP_METATILE *metatile;

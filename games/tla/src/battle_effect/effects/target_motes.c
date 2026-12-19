@@ -6,10 +6,8 @@
 #include "../effect_canvas.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// The target motes' glint flips.
-extern const Uint8 TargetMotesGlintFlips[];
 
 // The target motes' styles (btEffectRunTargetMotes), each named for the effect
 // that plays it.

@@ -78,25 +78,21 @@ typedef enum SELECTION_ARROW
 // screen, as mnRunSelectionForValue's 1 does.
 #define SELECTION_YES_NO_AT_BOTTOM 999
 
-// The pictures of the selection row's right and left arrows
-// (sprite_cursors.list.tsv).
-extern Uint8 MenuCursorActorTiles[], MenuCursorLeftActorTiles[];
-
 // One picture of an end arrow's animation: an 8x16 sprite of 256 colours.
-#define ARROW_PICTURE_BYTES    (2 * TILE_SIZE_8BPP)
+#define ARROW_PICTURE_BYTES        (2 * TILE_SIZE_8BPP)
 // One picture of the pointing hand's animation: a 16x16 sprite of 256 colours.
-#define HAND_PICTURE_BYTES     (4 * TILE_SIZE_8BPP)
+#define HAND_PICTURE_BYTES         (4 * TILE_SIZE_8BPP)
 
 // SELECTION_SPR.size, which with its shape gives a sprite's dimensions: the end
 // arrows are 8x16 (OBJ_SHAPE_VERTICAL), the icons and the hand 16x16 and the
 // large icon 32x32.
-#define SELECTION_SIZE_8X16    0
-#define SELECTION_SIZE_16X16   1
-#define SELECTION_SIZE_32X32   2
+#define SELECTION_SIZE_8X16        0
+#define SELECTION_SIZE_16X16       1
+#define SELECTION_SIZE_32X32       2
 
 // An end arrow's record keeps in its kind whether the arrow shows.
-#define SELECTION_ARROW_HIDDEN ICON_KIND_NONE
-#define SELECTION_ARROW_SHOWN  1
+#define SELECTION_ARROW_HIDDEN     ICON_KIND_NONE
+#define SELECTION_ARROW_SHOWN      1
 
 // Allocates and resets the selection screen: the row of icons the player picks
 // from, with arrows at each end and a pointing hand over the chosen target,
@@ -1736,7 +1732,7 @@ void mnPartyStatusOpenAndWait(void)
 }
 
 // Closes the party status window that shows with the field menu.
-void mnPartyStatusCloseWithMenu(void)
+UNREAD_RESULT mnPartyStatusCloseWithMenu(void)
 {
     mnPartyStatusClose();
 }

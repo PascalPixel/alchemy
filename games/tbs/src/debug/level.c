@@ -13,19 +13,23 @@ const Uint32         *scGetExits(void);
 const ACTOR_PLACE    *scGetActorPlacements(void);
 const CUE            *scGetCues(void);
 Sint32                scInit(void);
-extern char           IncreaseItemAndLevelLvLabel[4];
-extern char           IncreaseItemAndLevelItemPrompt[12];
-extern char           IncreaseItemAndLevelItemHelp[24];
-extern char           IncreaseItemAndLevelItemFull[20];
-extern char           IncreaseItemAndLevelPsyPrompt[8];
-extern char           IncreaseItemAndLevelPsyHelp[12];
-extern char           IncreaseItemAndLevelGlyphsUpper[28];
-extern char           IncreaseItemAndLevelGlyphsLower[28];
-extern char           IncreaseItemAndLevelGlyphsMarks[12];
-extern SCENE_ENTRANCE IncreaseItemAndLevelEntrances[];
-extern Uint32         IncreaseItemAndLevelExits[];
-extern ACTOR_PLACE    IncreaseItemAndLevelActorPlacements[];
-extern CUE            IncreaseItemAndLevelCues[];
+static char           IncreaseItemAndLevelLvLabel[4];
+static char           IncreaseItemAndLevelItemPrompt[12];
+static char           IncreaseItemAndLevelItemHelp[24];
+static char           IncreaseItemAndLevelItemFull[20];
+#if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
+static char IncreaseItemAndLevelPsyPrompt[8];
+static char IncreaseItemAndLevelPsyHelp[12];
+#endif
+#if DEBUG_FORCE_SHOWS_GLYPH_CAPTIONS
+static char IncreaseItemAndLevelGlyphsUpper[28];
+static char IncreaseItemAndLevelGlyphsLower[28];
+static char IncreaseItemAndLevelGlyphsMarks[12];
+#endif
+static SCENE_ENTRANCE IncreaseItemAndLevelEntrances[];
+static Uint32         IncreaseItemAndLevelExits[];
+static ACTOR_PLACE    IncreaseItemAndLevelActorPlacements[];
+static CUE            IncreaseItemAndLevelCues[];
 
 // The item browser's details window, 28 tiles wide outside Japanese and 13 in
 // it, and how it draws the item's plain name: as tiles outside Japanese, into
@@ -591,42 +595,42 @@ static int dbIncreaseItemAndLevelOpenPortraitBrowser(void)
     return mnDebugBrowserPortraits();
 }
 
-char IncreaseItemAndLevelLvLabel[4]     = "Lv";
+static char IncreaseItemAndLevelLvLabel[4]     = "Lv";
 
-char IncreaseItemAndLevelItemPrompt[12] = "Item No:";
+static char IncreaseItemAndLevelItemPrompt[12] = "Item No:";
 
-char IncreaseItemAndLevelItemHelp[24]   = "A:Get Item  B:Return";
+static char IncreaseItemAndLevelItemHelp[24]   = "A:Get Item  B:Return";
 
-char IncreaseItemAndLevelItemFull[20]   = "ITEM FULL........";
+static char IncreaseItemAndLevelItemFull[20]   = "ITEM FULL........";
 
 #if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
-char IncreaseItemAndLevelPsyPrompt[8] = "Psy No:";
+static char IncreaseItemAndLevelPsyPrompt[8] = "Psy No:";
 #endif
 
 #if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
-char IncreaseItemAndLevelPsyHelp[12] = "B:Return";
+static char IncreaseItemAndLevelPsyHelp[12] = "B:Return";
 #endif
 
 #if DEBUG_FORCE_SHOWS_GLYPH_CAPTIONS
 // The glyph captions' first row; it has no I.
-char IncreaseItemAndLevelGlyphsUpper[28] = "A B C D E F G H J K L M N O";
+static char IncreaseItemAndLevelGlyphsUpper[28] = "A B C D E F G H J K L M N O";
 #endif
 
 #if DEBUG_FORCE_SHOWS_GLYPH_CAPTIONS
-char IncreaseItemAndLevelGlyphsLower[28] = "P Q R S T U V W X Y Z a b c";
+static char IncreaseItemAndLevelGlyphsLower[28] = "P Q R S T U V W X Y Z a b c";
 #endif
 
 #if DEBUG_FORCE_SHOWS_GLYPH_CAPTIONS
-char IncreaseItemAndLevelGlyphsMarks[12] = "! ? # $ %";
+static char IncreaseItemAndLevelGlyphsMarks[12] = "! ? # $ %";
 #endif
 
-SCENE_ENTRANCE IncreaseItemAndLevelEntrances[] = {
+static SCENE_ENTRANCE IncreaseItemAndLevelEntrances[] = {
     {0, CONDITION_ALWAYS, 824, 0, 864, FACING_NORTH, 0, 280, 504, 912, 896, 0},
     {SCENE_TABLE_END},
 };
 
 // No exits.
-Uint32 IncreaseItemAndLevelExits[] = {
+static Uint32 IncreaseItemAndLevelExits[] = {
     SCENE_EXITS_END,
 };
 
@@ -635,7 +639,7 @@ Uint32 IncreaseItemAndLevelExits[] = {
 // the ability browser (reachable in English and German only) and the two emote
 // bubbles.
 // clang-format off
-ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
+static ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         792, 0, 864, FACING_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SATUROS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -670,7 +674,7 @@ ACTOR_PLACE IncreaseItemAndLevelActorPlacements[] = {
 
 // Talking to each actor opens its tool; Force cast at Menardi runs a test of
 // its own.
-CUE IncreaseItemAndLevelCues[] = {
+static CUE IncreaseItemAndLevelCues[] = {
     {CUE_TALK,
      ACTOR_ITEM_BROWSER, CONDITION_ALWAYS,
      SCRIPT_REF(dbIncreaseItemAndLevelSelectItem)},

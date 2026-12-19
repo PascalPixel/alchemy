@@ -2,27 +2,15 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
-
-// The scale for the dragon's sprites, one to one.
-extern const SCALE  EclipseDragonScale;
-
-// Eclipse: the glints' flips, the dragon's sprites that take new tiles as it
-// turns and their places, the canvas's fills, and the rings.
-extern const Uint8  EclipseGlintFlips[];
-extern const Uint8  EclipseTileObjects[];
-extern const Uint8  EclipseFillTicks[];
-extern const Uint32 EclipseFillLevels[];
-extern const Uint8  EclipseObjectX[];
-extern const Uint8  EclipseObjectZ[];
-extern const Uint8  EclipseRingGrowth[];
-extern const Sint8  EclipseRingHeights[];
 
 // The form change's flashes, in the effect scratch, where Eclipse decodes its
 // swirl texture.

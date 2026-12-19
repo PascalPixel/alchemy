@@ -2,16 +2,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
 #include "sprite_ids.h"
-
-// Ramses: where each of the statue's sprites sits, and the puffs' pictures.
-extern const Uint8  RamsesStatueColumns[];
-extern const Uint8  RamsesStatueRows[];
-extern const Uint16 RamsesPuffPictures[];
-extern const Uint16 RamsesPuffSizes[];
 
 #define RAMSES_TICKS             320
 #define RAMSES_STRIKE_TICK       260 // the fist strikes the targets
@@ -36,14 +32,12 @@ extern const Uint16 RamsesPuffSizes[];
 #define RAMSES_FIRST_SLAM        91
 #define RAMSES_SLAM_INTERVAL     40
 
-extern const SPR_SCALE RamsesUnitScale; // one to one
-
 // In a desert the giant statue of Ramses pounds the ground with its fist while
 // rocks rain down, then launches the fist at the targets, which strikes them in
 // a burst of sparks.
 //
 // Abilities: Ramses.
-void                   btEffectRunRamses(BATTLE_EFFECT_PARM *args)
+void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
 {
     SPR_PLACEMENT        pos;
     DRAW_RECTANGLE       draw[2];

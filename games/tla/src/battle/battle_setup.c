@@ -12,10 +12,6 @@
 #include "text/msg_ids.h"
 #include "window/window.h"
 
-// The order enemies of a fixed formation take from the centre out: 0, -1, 1,
-// -2, 2 and on.
-extern const Sint8 BattleFormationCenteredOffsets[];
-
 // Each tick of a turn the camera closes this share of the gap to its target
 // yaw, one sixteenth, so it slows as it nears it.
 #define CAMERA_YAW_EASE 16
@@ -174,11 +170,11 @@ UNUSED Sint32 btShiftVRAMTiles(void)
 {
     // XXX (no evidence): what the bytes moved are, tiles of character block 0
     // or entries of screen block 0; nothing calls this in either game.
-    slDMAXCopy((const void *)0x06000290,
-               (void *)0x06000280,
+    slDMAXCopy(BG_CHAR_BLOCK(0) + 0x290,
+               BG_CHAR_BLOCK(0) + 0x280,
                DMA_COPY_HALFWORDS(8),
                REG_DMA3);
-    return slWordsClear((void *)0x0600028c, 20);
+    return slWordsClear(BG_CHAR_BLOCK(0) + 0x28c, 20);
 }
 
 // Unused: clears BG0's vertical scroll.

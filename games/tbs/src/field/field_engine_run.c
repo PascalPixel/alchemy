@@ -516,7 +516,7 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
     MAP_GRID_SCROLL_STATE *grid;
     ACTOR                 *leader;
     POLAR_OFFSET_POS       probePos;
-    Uint8                 *metatile;
+    MAP_GRID_METATILE     *metatile;
     Sint32                 behavior;
     Sint32                 groundHeight;
     Sint32                 result;
@@ -536,24 +536,22 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         // metatiles 16 pixels square, 128 to a row, four bytes each.
         if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
         {
-            metatile = RamMetatileTiles
-                     + ((((probePos.vector.x / toFIXED(32)) & 31)
-                         + (((probePos.vector.z / toFIXED(32)) & 31) << 5))
-                        << 2);
+            metatile = (MAP_GRID_METATILE *)RamMetatileTiles
+                     + (((probePos.vector.x / toFIXED(32)) & 31)
+                        + (((probePos.vector.z / toFIXED(32)) & 31) << 5));
         }
         else
         {
-            Uint8 *metatiles =
-                (Uint8 *)grid->layers[MAPGRID_LAYER_GROUND].metatiles;
+            MAP_GRID_METATILE *metatiles =
+                grid->layers[MAPGRID_LAYER_GROUND].metatiles;
 
             metatile =
                 metatiles
-                + (((probePos.vector.x / toFIXED(MAPGRID_METATILE_PIXELS))
-                    + ((probePos.vector.z / toFIXED(MAPGRID_METATILE_PIXELS))
-                       * MAPGRID_SIZE))
-                   << 2);
+                + ((probePos.vector.x / toFIXED(MAPGRID_METATILE_PIXELS))
+                   + ((probePos.vector.z / toFIXED(MAPGRID_METATILE_PIXELS))
+                      * MAPGRID_SIZE));
         }
-        behavior = metatile[2];
+        behavior = metatile->behavior;
         if (behavior >= METATILE_BEHAVIOR_JAR
             && behavior <= METATILE_BEHAVIOR_WELL)
         {

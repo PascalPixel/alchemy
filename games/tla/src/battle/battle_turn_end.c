@@ -156,13 +156,13 @@ Bool btUnitCountDownDelusion(Sint32 unitId)
 Bool btUnitCountDownConfusion(Sint32 unitId)
 {
     UNIT *unit = gmUnitGet(unitId);
-    if ((Uint8)unit->confusion != 0)
+    if (unit->confusion != 0)
     {
-        (*(Uint8 *)&unit->confusion)--;
+        unit->confusion--;
         if (unit->confusion == 0)
             return TRUE;
         if (btUnitRollCounterEarlyEnd(
-                unitId, (Uint8)unit->confusion, EARLY_END_CONFUSION)
+                unitId, unit->confusion, EARLY_END_CONFUSION)
             != 0)
         {
             unit->confusion = 0;

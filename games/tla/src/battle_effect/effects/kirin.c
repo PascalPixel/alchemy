@@ -2,21 +2,16 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "graphics/render_placement.h"
 #include "sprite_ids.h"
 
-#define FIRE_BLOB_WIDTH  48
-#define FIRE_BLOB_HEIGHT 32
-
-// Kirin: the row's x offsets and heights.
-extern const Uint8     KirinColumns[];
-extern const Uint8     KirinRows[];
-
-extern const SPR_SCALE KirinSweepScale;
-extern const SPR_SCALE KirinChargeScale;
+#define FIRE_BLOB_WIDTH              48
+#define FIRE_BLOB_HEIGHT             32
 
 // ticks of the charge and the wall of fire
 #define KIRIN_CHARGE_TICKS           96

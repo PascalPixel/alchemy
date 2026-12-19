@@ -82,13 +82,6 @@ typedef enum METATILE_TILES_PACKING
     METATILE_TILES_PACKING_DELTA       = 2
 } METATILE_TILES_PACKING;
 
-// The map converter's Thumb entry and ARM code (map_grid_convert.s), copied to
-// RAM to run.
-extern Uint8 fdRenderConvertMapCode[];
-
-// The size of fdRenderConvertMapCode (map_grid_convert.s).
-extern Uint8 fdRenderConvertMapCodeSize[];
-
 // A metatile word: its metatile tiles number in the low 12 bits, the rest its
 // attributes.
 

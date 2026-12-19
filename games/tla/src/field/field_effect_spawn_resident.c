@@ -2,25 +2,24 @@
 // an object of its own between the script commands: Carry's ring of dust
 // (fdEffectSpawnRadialParticleRing) spawns through it.
 
+#include "psynergy_effects.h"
 #include "field/field_engine_functions.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
 #include "field/field_effect.h"
 #include "field/sprite.h"
 
-extern const Sint32 *FieldEffectDurationScripts[];
-
 // Places a small effect at (x, y, z) moving at a velocity: a dust cloud, or
 // options' type when EFFECT_USE_TYPE asks for it, its script one of
 // FieldEffectDurationScripts and its options chosen by the EFFECT_USE_ flags.
-void                 fdEffectSpawnResident(Sint32                x,
-                                           Sint32                y,
-                                           Sint32                z,
-                                           Sint32                velocityX,
-                                           Sint32                velocityY,
-                                           Sint32                velocityZ,
-                                           Uint32                flags,
-                                           const EFFECT_OPTIONS *options)
+void fdEffectSpawnResident(Sint32                x,
+                           Sint32                y,
+                           Sint32                z,
+                           Sint32                velocityX,
+                           Sint32                velocityY,
+                           Sint32                velocityZ,
+                           Uint32                flags,
+                           const EFFECT_OPTIONS *options)
 {
     // UB: actor 0 is Isaac's, on stage only while he leads; with Felix leading
     // fdActorGetById returns NULL, and the sprite priority below is read
@@ -31,7 +30,7 @@ void                 fdEffectSpawnResident(Sint32                x,
     ACTOR *party = fdActorGetById(ACTOR_ISAAC);
 #endif
     FIELD_EFFECT *effect;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Sint32 *script;
 
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
@@ -47,16 +46,16 @@ void                 fdEffectSpawnResident(Sint32                x,
                                (flags + 1) & EFFECT_SCRIPT_MASK);
     fdActorStartScriptStub(
         (void *)effect, FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);
-    effect->motionFlags = 0;
-    sprite->flags       = 0;
-    effect->update      = fdEffectUpdateMotionScaleAndSpin;
-    effect->velocity.x  = velocityX;
-    effect->velocity.y  = velocityY;
-    effect->velocity.z  = velocityZ;
-    sprite->priority    = ((SPR *)party->sprite)->image.priority;
-    effect->scaleRateX  = 0;
-    effect->scaleRateY  = 0;
-    effect->spin        = 0;
+    effect->motionFlags    = 0;
+    sprite->flags          = 0;
+    effect->update         = fdEffectUpdateMotionScaleAndSpin;
+    effect->velocity.x     = velocityX;
+    effect->velocity.y     = velocityY;
+    effect->velocity.z     = velocityZ;
+    sprite->image.priority = party->sprite->image.priority;
+    effect->scaleRateX     = 0;
+    effect->scaleRateY     = 0;
+    effect->spin           = 0;
 
     if ((flags & EFFECT_OPTION_MASK) == 0 || options == 0)
         return;
@@ -64,8 +63,8 @@ void                 fdEffectSpawnResident(Sint32                x,
         fdActorSetSpriteColor((ACTOR *)effect, options->palette);
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
-        effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        sprite->priority       = options->priority;
+        effect->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite->image.priority  = options->priority;
     }
     if ((flags & EFFECT_USE_START_SCALE) != 0)
     {

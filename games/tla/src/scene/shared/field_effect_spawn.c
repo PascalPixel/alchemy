@@ -34,7 +34,7 @@ void                 EFFECT_SPAWN(Sint32                x,
 {
     ACTOR        *party = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Sint32 *script;
     Uint32        start;
 
@@ -63,7 +63,7 @@ void                 EFFECT_SPAWN(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    scSetActorSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
+    scSetActorSpritePriority(effect, party->sprite->image.priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -75,8 +75,8 @@ void                 EFFECT_SPAWN(Sint32                x,
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
 #ifdef EFFECT_SPRITE_PRIORITY
-        effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        sprite->priority       = options->priority;
+        effect->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite->image.priority  = options->priority;
 #else
         effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
 #endif

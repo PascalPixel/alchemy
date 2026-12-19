@@ -69,8 +69,35 @@ enum
     TREASURE_SPOT_CHEST_MIMIC         = 7  // jumping up as a mimic
 };
 
-void       fdClearRequests(void);
-Sint32     fdCountRequests(void);
+// A row of the scenes' encounter rules (SceneEncounterRules): a scene and
+// entrance and, while a flag is clear, the encounter zones of its two kinds of
+// ground.
+typedef struct SCENE_ENCOUNTER_RULE
+{
+    Sint16 scene;
+    Sint16 entrance;   // -1 for any
+    Sint16 flags;      // -1 for none; the rule applies while the flag is clear
+    Uint8  groundZone; // ordinary ground
+    Uint8  secondZone; // MAP_METATILE_SECOND_ZONE metatiles
+} SCENE_ENCOUNTER_RULE;
+
+// Internal field-engine tables (field_engine_tables.c, encounter_rules.s,
+// encounter_zones.c, music_rules.s, area_name_rules.s, return_rules.s,
+// battle_background_rules.c, actor_scripts.c, scene_items.s).
+extern const Uint8                FieldExamineCueMessageOffsets[];
+extern const SCENE_ENCOUNTER_RULE SceneEncounterRules[];
+extern const ENCOUNTER_ZONE       EncounterZones[];
+extern const MAP_MUSIC_RULE       SceneMusicRules[];
+extern const AREA_NAME_RULE       AreaNameRules[];
+extern const Sint16               SceneReturnRules[];
+extern const Sint32               SceneBattleBackgroundRules[];
+extern const Sint16               EncounterBattleMusic[];
+extern const Sint16               HeadingWipeSteps[80];
+extern const Sint32               PairTable[2];
+extern Sint16                     SceneItems[];
+
+void                              fdClearRequests(void);
+Sint32                            fdCountRequests(void);
 Sint32     fdEncounterRollMapStep(Uint32 terrain, FIXED steps);
 Sint32     fdEncounterRollWorldMap(Sint32 pos, FIXED steps);
 void       fdEncounterSelectMapZones(Sint32 useRules);

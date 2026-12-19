@@ -226,19 +226,11 @@ void mnSettingsMenuRelease(void)
 // The pixels a settings slider's marker runs across, from OPTION_SLIDER_X.
 #define OPTION_SLIDER_WIDTH 60
 
-// The hue and brightness sliders' picture and colours.
-extern const Uint8     SettingsMenuSliderTiles[];
-extern const Uint16    SettingsMenuSliderPalette[];
-
-extern ROM_TABLE Sint8 SettingsMenuSpeedIcons[];
-extern ROM_TABLE Sint8 SettingsMenuSpeechIcons[];
-extern ROM_TABLE Sint8 SettingsMenuSleepIcons[];
-
 // Opens the settings menu's window: the labels, the hue and brightness sliders
 // with their markers, the cursor and the setting icons. Returns the window. Its
 // sprites belong to the window and go when it closes. A slider's marker stands
 // option * OPTION_SLIDER_WIDTH / count pixels right of OPTION_SLIDER_X.
-WINDOW                *mnSettingsMenuOpen(void)
+WINDOW *mnSettingsMenuOpen(void)
 {
     SETTINGS_MENU_STATE *state;
     WINDOW              *window;

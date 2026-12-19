@@ -15,7 +15,7 @@
 #include "scene/exits/lemuria.h"
 #include "field/field_script.h"
 #include "text/msg_ids.h"
-#include "scene/cycle_pictures.h"
+#include "field/sprite.h"
 #include "field/actor_script.h"
 #include "field/field_engine.h"
 

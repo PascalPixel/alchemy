@@ -18,7 +18,7 @@
 #include "field/call.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/map.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
@@ -128,17 +128,6 @@ typedef struct BOBBING_MARKER
 void scWorldMapLoadTidalWave(Sint32 unused);
 
 #include "scene/ship_flight.h"
-
-// A FIELD_SPR read as its sprite attribute 1, whose top two bits are the sprite
-// size where FIELD_SPR names them its flips.
-typedef struct WORLD_MAP_OAM
-{
-    // FIELD_SPR's unused bytes and attribute 0, not read here.
-    Uint8  filler[6];
-    Uint16 x           : 9;
-    Uint16 affineIndex : 5;
-    Uint16 size        : 2;
-} WORLD_MAP_OAM;
 
 // The World Map's own actors, numbered in the order of WorldMapActorPlacements
 // from ACTOR_FIRST_PLACED; a placement wearing a party member's sprite is that
@@ -474,11 +463,11 @@ Sint32 scWorldMapSetUpEcho(ACTOR *actor)
 // Turns the island's sprite with the World Map's view and shows it.
 Sint32 scWorldMapSetIslandTile(ACTOR *actor)
 {
-    Uint16    *yaw    = &((WORLD_MAP_VIEW *)RamHeapSlots->mapGrid)->yaw;
-    FIELD_SPR *sprite = actor->sprite;
+    Uint16 *yaw      = &((WORLD_MAP_VIEW *)RamHeapSlots->mapGrid)->yaw;
+    SPR    *sprite   = actor->sprite;
 
-    sprite->rotation  = *yaw;
-    sprite->flags     = 0;
+    sprite->rotation = *yaw;
+    sprite->flags    = 0;
     return 1;
 }
 
@@ -979,9 +968,9 @@ void scWorldMapPickUpGoldenBoots(void)
 // (FLAG_GOLDEN_BOOTS_ON_MAP).
 void scWorldMapShowGoldenBoots(void)
 {
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
-    Sint32     facing, id;
+    ACTOR *actor;
+    SPR   *sprite;
+    Sint32 facing, id;
 
     scFieldActorShowItemIconById(ACTOR_GOLDEN_BOOTS, ITEM_GOLDEN_BOOTS);
     actor                    = fdActorGet(ACTOR_GOLDEN_BOOTS);
@@ -1906,12 +1895,12 @@ extern Uint32 WorldMapCollapseDustScript[];
 // Lighthouse shakes the land, at a random scale.
 void          scWorldMapSpawnCollapseDust(void)
 {
-    ACTOR     *dust;
-    FIELD_SPR *sprite;
-    Uint8     *motionFlags;
-    FIXED      x;
-    FIXED      z;
-    Sint32     scale;
+    ACTOR *dust;
+    SPR   *sprite;
+    Uint8 *motionFlags;
+    FIXED  x;
+    FIXED  z;
+    Sint32 scale;
 
     x    = toFIXED(slRandomBelow(40));
     z    = toFIXED(slRandomBelow(30));
@@ -1919,14 +1908,14 @@ void          scWorldMapSpawnCollapseDust(void)
         SPRITE_DUST_CLOUD, x + toFIXED(1976), 0, z + toFIXED(7260)));
     if (dust != NULL)
     {
-        sprite           = dust->sprite;
-        scale            = slRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
-        sprite->flags    = 0;
-        sprite->priority = 2;
-        motionFlags      = &dust->motionFlags;
-        *motionFlags     = 0;
-        dust->scaleX     = scale;
-        dust->scaleY     = scale;
+        sprite                 = dust->sprite;
+        scale                  = slRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
+        sprite->flags          = 0;
+        sprite->image.priority = 2;
+        motionFlags            = &dust->motionFlags;
+        *motionFlags           = 0;
+        dust->scaleX           = scale;
+        dust->scaleY           = scale;
         fdActorSelectAnimation(dust, 1);
         fdActorStartScript(dust, WorldMapCollapseDustScript);
     }
@@ -2047,10 +2036,10 @@ extern Sint32 WorldMapIdejimaWakeScript[];
 // Every sixteenth tick, a puff of spray behind the drifting Idejima.
 void          scWorldMapSpawnIdejimaWake(void)
 {
-    ACTOR     *island;
-    ACTOR     *spray;
-    FIELD_SPR *sprite;
-    Uint32     offset;
+    ACTOR *island;
+    ACTOR *spray;
+    SPR   *sprite;
+    Uint32 offset;
 
     if ((TickCount & 15) != 0)
         return;
@@ -2078,10 +2067,10 @@ void          scWorldMapSpawnIdejimaWake(void)
         offset          = (Sint32)offset >> 1;
         spray->z.fixed += offset;
     }
-    sprite->flags         = 0;
-    sprite->priority      = ((FIELD_SPR *)island->sprite)->priority;
-    spray->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    spray->motionFlags    = island->motionFlags;
+    sprite->flags           = 0;
+    sprite->image.priority  = island->sprite->image.priority;
+    spray->priorityFlags   |= ACTOR_PRIORITY_UNDERFOOT;
+    spray->motionFlags      = island->motionFlags;
     scFieldActorSetSpriteColor(spray, SPRITE_COLOR_BLUE_TINT);
     fdActorSelectAnimation(spray, 2);
     fdActorStartScript(spray, WorldMapIdejimaWakeScript);
@@ -2613,11 +2602,11 @@ void scWorldMapCarryPartyToAquaRock(void)
 // placed actor's sprite with the World Map's view and shows it.
 Sint32 scWorldMapSetPlacedActorTile(ACTOR *actor)
 {
-    Uint16    *yaw    = &((WORLD_MAP_VIEW *)RamHeapSlots->mapGrid)->yaw;
-    FIELD_SPR *sprite = actor->sprite;
+    Uint16 *yaw      = &((WORLD_MAP_VIEW *)RamHeapSlots->mapGrid)->yaw;
+    SPR    *sprite   = actor->sprite;
 
-    sprite->rotation  = *yaw;
-    sprite->flags     = 0;
+    sprite->rotation = *yaw;
+    sprite->flags    = 0;
     return 1;
 }
 
@@ -2930,7 +2919,7 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
 {
     ACTOR               *pair[2];
     ACTOR               *child;
-    FIELD_SPR           *sprite;
+    SPR                 *sprite;
     LINKED_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
     Sint32               i;
 
@@ -2955,29 +2944,30 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
                 slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = state->vramBlock;
                 sprite->retainCacheEntry = 1;
-                sprite->tile = (VramCacheEntries[sprite->slot].offset >> 5)
-                             & OBJ_TILE_MASK;
-                sprite->fullColor                          = 0;
-                sprite->shape                              = 1;
-                ((WORLD_MAP_OAM *)sprite)->size            = 2;
-                ((SPR_ANIMATION *)sprite->record)->picture = 0;
+                sprite->image.tile =
+                    (VramCacheEntries[sprite->slot].offset >> 5)
+                    & OBJ_TILE_MASK;
+                sprite->image.fullColor     = 0;
+                sprite->image.shape         = 1;
+                sprite->image.size          = 2;
+                sprite->entries[0]->picture = 0;
             }
         }
     }
     {
-        ACTOR     *behind     = pair[0];
-        FIELD_SPR *ringSprite = behind->sprite;
+        ACTOR *behind              = pair[0];
+        SPR   *ringSprite          = behind->sprite;
 
-        behind->update        = (void *)scActorGrowDown;
-        ringSprite->priority  = 1;
+        behind->update             = (void *)scActorGrowDown;
+        ringSprite->image.priority = 1;
     }
     {
-        ACTOR     *inFront     = pair[1];
-        FIELD_SPR *ringSprite  = inFront->sprite;
+        ACTOR *inFront             = pair[1];
+        SPR   *ringSprite          = inFront->sprite;
 
-        ringSprite->priority   = 1;
-        inFront->update        = (void *)scActorGrowUp;
-        inFront->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+        ringSprite->image.priority = 1;
+        inFront->update            = (void *)scActorGrowUp;
+        inFront->priorityFlags     = ACTOR_PRIORITY_UNDERFOOT;
     }
 }
 

@@ -197,41 +197,35 @@ typedef struct ACTOR
                                     // treasure spot that stands for a map
                                     // metatile), and scene code a resting
                                     // height.
-#ifdef MODERN
-    void *sprite;                   // Its sprite for ACTOR_SPRITE_ONE (read
-#else
-    struct SPR *sprite; // Its sprite for ACTOR_SPRITE_ONE (read
-#endif
-                  // as a FIELD_SPR or a struct Sprite),
-                  // or its list of sprites for
-                  // ACTOR_SPRITE_GROUP, which code that
-                  // reads it converts.
-    Uint8  spriteStorageKind; // ACTOR_SPRITE_ONE or
-                              // ACTOR_SPRITE_GROUP in the low four
-                              // bits, which is all the field and the
-                              // scenes test.
-    Uint8  motionFlags;       // ACTOR_MOTION_FLAG bits.
-    Uint8  arrivalAxis;       // The ARRIVAL_AXIS_* watched for
-                              // arrival at the target;
-                              // ARRIVAL_AXIS_NONE once it arrives,
-                              // and cleared with the target.
-    Uint8  conditionResult;   // The actor script's last flag test.
-    Uint8  snapToTarget;      // Nonzero lands it exactly on its
-                              // target.
-    Uint8  collisionFlags;    // ACTOR_COLLISION_FLAG bits.
-    Uint8  steeringFlags;     // ACTOR_STEERING_FLAG bits.
-    Uint8  paused;
-    Uint8  retainSpriteCache; // ACTOR_SPR_CACHE_FLAG bits: what its
-                              // sprite keeps while the field is
-                              // suspended or the actor is off screen
-                              // (fdActorSystemPlaceSprites).
-    Uint8  repeatCount;       // The actor script's loop count.
-    Sint16 wait;              // The actor script's wait, in ticks.
+    struct SPR      *sprite; // Its sprite for ACTOR_SPRITE_ONE, or its list of
+                             // sprites for ACTOR_SPRITE_GROUP, which code that
+                             // reads it converts.
+    Uint8            spriteStorageKind; // ACTOR_SPRITE_ONE or
+                                        // ACTOR_SPRITE_GROUP in the low four
+                                        // bits, which is all the field and the
+                                        // scenes test.
+    Uint8            motionFlags;       // ACTOR_MOTION_FLAG bits.
+    Uint8            arrivalAxis;       // The ARRIVAL_AXIS_* watched for
+                                        // arrival at the target;
+                                        // ARRIVAL_AXIS_NONE once it arrives,
+                                        // and cleared with the target.
+    Uint8            conditionResult;   // The actor script's last flag test.
+    Uint8            snapToTarget;      // Nonzero lands it exactly on its
+                                        // target.
+    Uint8            collisionFlags;    // ACTOR_COLLISION_FLAG bits.
+    Uint8            steeringFlags;     // ACTOR_STEERING_FLAG bits.
+    Uint8            paused;
+    Uint8            retainSpriteCache; // ACTOR_SPR_CACHE_FLAG bits: what its
+                                        // sprite keeps while the field is
+                                        // suspended or the actor is off screen
+                                        // (fdActorSystemPlaceSprites).
+    Uint8            repeatCount;       // The actor script's loop count.
+    Sint16           wait;              // The actor script's wait, in ticks.
 
-    union                     // The field's effects keep a hook here;
-                              // a scene whose actor bobs keeps its
-                              // own tick count in the third byte
-                              // instead.
+    union                               // The field's effects keep a hook here;
+                                        // a scene whose actor bobs keeps its
+                                        // own tick count in the third byte
+                                        // instead.
     {
         void *callback;
 

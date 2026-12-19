@@ -335,31 +335,31 @@ void slColorBufferScaleNonzeroThreeQuarters(Uint8 *buf,
                                             Uint32 bytes);
 void slColorBufferHalveNonzero(Uint8 *buf, Uint8 *dest, Uint32 bytes);
 Bool slBupInitState(void);
-Uint32        slBupSelectWriteSector(Sint32 partId);
-Uint32        slBupWriteSector(Sint32 sector);
-Sint32        slBupReadSector(Sint32 index);
-Uint16        slBupEraseSector(Uint16 sector);
-Bool          slBupWritePart(Sint32 partId, void *src);
-Uint32        slBupReadPart(Sint32 partId, void *dest);
-Uint32        slBupDeletePart(Sint32 partId);
-Sint32        slBupChecksumSector(void);
-Uint32        slBupFindLatestSector(Sint32 partId);
-Bool          slBupInvalidateSector(Sint32 index);
-Sint32        slBupCompareBytes(Uint8 *left, Uint8 *right, Sint32 count);
-Uint32        slBupGetLatestCounter(Sint32 partId);
-Sint32        slBupLoadFileSummaries(void);
-Uint32        slBupReleaseState(void);
+Uint32 slBupSelectWriteSector(Sint32 partId);
+Uint32 slBupWriteSector(Sint32 sector);
+Sint32 slBupReadSector(Sint32 index);
+Uint16 slBupEraseSector(Uint16 sector);
+Bool   slBupWritePart(Sint32 partId, void *src);
+Uint32 slBupReadPart(Sint32 partId, void *dest);
+Uint32 slBupDeletePart(Sint32 partId);
+Sint32 slBupChecksumSector(void);
+Uint32 slBupFindLatestSector(Sint32 partId);
+Bool   slBupInvalidateSector(Sint32 index);
+Sint32 slBupCompareBytes(const Uint8 *left, const Uint8 *right, Sint32 count);
+Uint32 slBupGetLatestCounter(Sint32 partId);
+Sint32 slBupLoadFileSummaries(void);
+Uint32 slBupReleaseState(void);
 
-void          slSerialEnableTransferTimer(void);
-void          slSerialDisableTransfer(void);
-Sint32        slSerialPollStatus(void);
-Sint32        slSerialExchangePayloads(void *send, void *receive);
-void          slSerialPrepareSendPacket(void *payload);
-Uint8         slSerialCollectReceivedPayloads(void *payload);
-void          slSerialHandleTransferInterrupt(void);
-void          slLinkBattleResetTransferState(void);
-void          slSerialTestDelay(void);
-void          slSerialTestRun(void);
+void   slSerialEnableTransferTimer(void);
+void   slSerialDisableTransfer(void);
+Sint32 slSerialPollStatus(void);
+Sint32 slSerialExchangePayloads(void *send, void *receive);
+void   slSerialPrepareSendPacket(void *payload);
+Uint8  slSerialCollectReceivedPayloads(void *payload);
+void   slSerialHandleTransferInterrupt(void);
+void   slLinkBattleResetTransferState(void);
+void   slSerialTestDelay(void);
+void   slSerialTestRun(void);
 
 // slRandom's seed; Lucky Wheels seeds it with the play time, and a link
 // battle's parent sends it as the turn's BattleRandomSeed.

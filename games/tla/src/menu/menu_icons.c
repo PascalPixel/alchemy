@@ -338,8 +338,7 @@ void   mnCreatePairFigures(Sint32 first, Sint32 second)
         if (id != -1)
         {
             menu->memberSpriteIds[i] = id;
-            figure =
-                (SPR *)fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(id));
+            figure = fdSpriteCreateStub(fdPartyGetCharacterSpriteStub(id));
             if (figure != NULL)
             {
                 fdSpriteStartAnimationStub(figure, ANIM_STAND);
@@ -374,7 +373,7 @@ void mnCreatePartyFigures(Sint32 first)
     for (i = 0; i < 4 && members[first + i] != BATTLE_UNIT_LIST_END; i++)
     {
         menu->memberSpriteIds[i] = members[first + i];
-        object                   = (SPR *)fdSpriteCreateStub(
+        object                   = fdSpriteCreateStub(
             fdPartyGetCharacterSpriteStub(members[first + i]));
         if (object != NULL)
         {
@@ -414,12 +413,12 @@ void mnShowPartyFigures(WINDOW *window, Sint32 originX, Sint32 originY)
 void mnReleasePartyFigures(void)
 {
     ITEM_MENU_STATE *menu    = RamHeapSlots->menuState;
-    void           **objects = menu->memberSprites;
+    SPR            **objects = menu->memberSprites;
     Sint32           i;
 
     for (i = 0; i < 8; i++)
     {
-        void *object = *objects++;
+        SPR *object = *objects++;
 
         if (object != NULL)
             fdSpriteDestroyStub(object);

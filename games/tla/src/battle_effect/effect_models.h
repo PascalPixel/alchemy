@@ -66,6 +66,17 @@ typedef struct MESH_VERTEX
     Sint8 z;
 } MESH_VERTEX;
 
+// Two corners of Haures's mound strip: its upper edge, then its lower.
+typedef struct MOUND_VERTEX
+{
+    MODEL_VERTEX upper;
+    MODEL_VERTEX lower;
+} MOUND_VERTEX;
+
+// Haures's mound strip corners, rebuilt each tick in the map cell buffer
+// (defined in ld_script.ld).
+extern MOUND_VERTEX       HauresMoundCorners[];
+
 // Models several effects share: a band's and a cylinder's corners.
 extern const MODEL_VERTEX BattleEffectOctagonBandCorners[];
 extern const MODEL_VERTEX BattleEffectCylinderCorners[];
@@ -93,6 +104,42 @@ extern const Uint16       BattleEffectTallMesh[];
 // The square meshes several effects share.
 extern const Uint16       BattleEffectSquareMesh[];
 extern const Uint16       BattleEffectLargeSquareMesh[];
+
+// The model renderer's ARM functions (render_fill_mesh_kernels.s and
+// render_kernels.s), which run from IWRAM, each with its size in bytes
+// (CodeSize) and, for three of them, in DMA words (CodeWords).
+extern const Uint8        btRenderFillMeshKernel[];
+extern Uint8              btRenderFillMeshKernelCodeSize[];
+extern const Uint8        btRenderTransformKernel[];
+extern Uint8              btRenderTransformKernelCodeSize[];
+
+// The rasterizer kernels btRenderDrawModelList copies into IWRAM, one for each
+// MODEL_KIND, with their sizes in bytes and, for three of them, in DMA words.
+extern const Uint8        btRenderSolidKernel[];
+extern const Uint8        btRenderSolidMaxKernel[];
+extern const Uint8        btRenderSolidAdditiveKernel[];
+extern const Uint8        btRenderTexturedKernel[];
+extern const Uint8        btRenderTexturedMaxKernel[];
+extern const Uint8        btRenderTexturedAdditiveKernel[];
+extern const Uint8        btRenderShadedMaxKernel[];
+extern const Uint8        btRenderShadedAdditiveKernel[];
+extern const Uint8        btRenderShadedKernel[];
+extern const Uint8        btRenderTexturedNarrowKernel[];
+extern const Uint8        btRenderSolidNarrowKernel[];
+extern Uint8              btRenderSolidKernelCodeSize[];
+extern Uint8              btRenderSolidMaxKernelCodeSize[];
+extern Uint8              btRenderSolidAdditiveKernelCodeSize[];
+extern Uint8              btRenderTexturedKernelCodeSize[];
+extern Uint8              btRenderTexturedMaxKernelCodeSize[];
+extern Uint8              btRenderTexturedAdditiveKernelCodeSize[];
+extern Uint8              btRenderShadedMaxKernelCodeSize[];
+extern Uint8              btRenderShadedAdditiveKernelCodeSize[];
+extern Uint8              btRenderShadedKernelCodeSize[];
+extern Uint8              btRenderTexturedNarrowKernelCodeSize[];
+extern Uint8              btRenderSolidNarrowKernelCodeSize[];
+extern Uint8              btRenderTexturedKernelCodeWords[];
+extern Uint8              btRenderShadedKernelCodeWords[];
+extern Uint8              btRenderTexturedNarrowKernelCodeWords[];
 
 struct TEXTURE;
 

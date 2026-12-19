@@ -14,7 +14,7 @@
 struct ACTOR;
 struct ANIMATION_METADATA;
 struct POS;
-struct RESOURCE_OBJECT;
+struct SPR;
 struct SPR;
 struct SPR_ANIMATION;
 struct WORLD_POS;
@@ -46,85 +46,85 @@ void                       fdRenderApplyProjectedPlacementAtDepth(
 // projected to the screen and scaled by its distance (unless useOwnScale keeps
 // its own scale), with an affine matrix as needed and its shadow on the ground
 // below. depth 0 sorts it by distance; any other value is its draw slot.
-void   fdRenderPlaceProjectedSprite(struct SPR   *sprite,
-                                    Sint32       *point,
-                                    const Sint32 *scale,
-                                    Sint32        facing,
-                                    Sint32        depth);
+void        fdRenderPlaceProjectedSprite(struct SPR   *sprite,
+                                         Sint32       *point,
+                                         const Sint32 *scale,
+                                         Sint32        facing,
+                                         Sint32        depth);
 // Resets each sprite animation of a sprite from its animation's metadata: its
 // facing kind, pictures, scripts and codec, with no picture shown and no script
 // running.
-Sint32 fdSpriteResetAnimations(struct SPR *sprite);
+Sint32      fdSpriteResetAnimations(struct SPR *sprite);
 // Starting, timing, resetting and adding a sprite's animations and setting
 // their colour modes; a timer step of 16 is normal speed.
-Sint32 fdSpriteStartAnimation(void *sprite, Sint32 animation);
+Sint32      fdSpriteStartAnimation(void *sprite, Sint32 animation);
 // Sets each playing sprite animation's timer to the given duration in ticks.
 // Returns 0.
-Sint32 fdSpriteSetAnimationTimers(struct SPR *sprite, Sint32 ticks);
+Sint32      fdSpriteSetAnimationTimers(struct SPR *sprite, Sint32 ticks);
 // Creates a sprite for animation id, taking one of the 64 free sprites and a
 // VRAM cache entry for its tiles.
-struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id);
+struct SPR *fdSpriteCreate(Sint32 id);
 // Releases a sprite: gives back its VRAM cache entry unless it keeps it
 // (retainCacheEntry), clears its four sprite animations and zeroes it.
-void                    fdSpriteDestroy(struct SPR *sprite);
+void        fdSpriteDestroy(struct SPR *sprite);
 // Positions a sprite's image (part 0) and shadow (part 1) on the screen: the
 // image centred on screenX and raised height above screenY, the shadow at
 // groundHeight. scale is the sprite's (x, y) scale (16.16); above 1.0 both
 // parts use the double-size affine mode.
-void                    fdRenderPlaceSpritePartPair(struct SPR *sprite,
-                                                    FIXED       screenX,
-                                                    Sint32      height,
-                                                    Sint32      screenY,
-                                                    Sint32      groundHeight,
-                                                    FIXED      *scale);
+void        fdRenderPlaceSpritePartPair(struct SPR *sprite,
+                                        FIXED       screenX,
+                                        Sint32      height,
+                                        Sint32      screenY,
+                                        Sint32      groundHeight,
+                                        FIXED      *scale);
 // Adds a sprite animation of animation id to a sprite, in the first of its four
 // slots that is free; returns it, 0 when none could be taken, or -1 when all
 // four are in use.
-Sint32                  fdSpriteAddAnimation(struct SPR *sprite, Sint32 id);
+Sint32      fdSpriteAddAnimation(struct SPR *sprite, Sint32 id);
 // Removes the sprite animation handle from a sprite and clears it, trimming the
 // sprite's animation count when no later sprite animation remains.
-void  fdSpriteRemoveAnimation(struct SPR *sprite, Sint32 spriteAnimation);
+void        fdSpriteRemoveAnimation(struct SPR *sprite, Sint32 spriteAnimation);
 // Removes and clears the sprite animation in a sprite's slot index (0 to 3),
 // trimming the sprite's animation count when no later sprite animation remains.
-void  fdSpriteRemoveAnimationAt(struct SPR *sprite, Uint32 index);
+void        fdSpriteRemoveAnimationAt(struct SPR *sprite, Uint32 index);
 // Zeroes one sprite animation (SPR_ANIMATION); does nothing for NULL. Zeroing
 // kind frees the sprite animation for fdSpriteAnimationAllocate.
-void  fdSpriteAnimationClear(void *record);
+void        fdSpriteAnimationClear(void *record);
 // Resets a sprite animation from its metadata: its pictures, scripts, codec and
 // drawing kind, with no script running and no picture shown.
-void  fdSpriteAnimationReset(struct SPR_ANIMATION *spriteAnimation);
+void        fdSpriteAnimationReset(struct SPR_ANIMATION *spriteAnimation);
 // Starts the indexed animation on a sprite animation when its metadata contains
 // it. Unlike fdSpriteStartAnimation it does not mask
 // SPRITE_ANIMATION_KEEP_PLACE off, so with it set the index would pass
 // animationCount only in a set of more than 128 animations.
-void  fdSpriteAnimationStart(struct SPR_ANIMATION *spriteAnimation,
-                             Sint32                animation);
+void        fdSpriteAnimationStart(struct SPR_ANIMATION *spriteAnimation,
+                                   Sint32                animation);
 // Sets up the actor system: allocates and zeroes the 64 actors and the system's
 // state, sets the outline's colours and registers the per-tick updates (mode is
 // an ACTOR_SYSTEM_MODE). A battle moves its actors with fdActorUpdateAllMotion;
 // the World Map and a battle place their sprites with the fixed camera.
-void  fdActorSystemInit(Sint32 mode);
+void        fdActorSystemInit(Sint32 mode);
 // Starts animation argument on an actor's sprite, or on each of the four
 // sprites of a group (fdSpriteStartAnimation).
-void  fdActorSelectAnimation(void *actor, Sint32 argument);
+void        fdActorSelectAnimation(void *actor, Sint32 argument);
 // Sets the timer step, the animation speed, of an actor's sprite, or of each
 // sprite of a group (ANIM_STEP_NORMAL is normal speed).
-void  fdActorSetAnimationSpeed(struct ACTOR *actor, Sint32 value);
+void        fdActorSetAnimationSpeed(struct ACTOR *actor, Sint32 value);
 // Both of the above: switches all of an actor's sprites to animation and sets
 // their timer step to step.
-void  fdActorSetAnimationAndSpeed(struct ACTOR *actor,
-                                  Sint32        animation,
-                                  Sint32        step);
+void        fdActorSetAnimationAndSpeed(struct ACTOR *actor,
+                                        Sint32        animation,
+                                        Sint32        step);
 // Starting an actor's script and setting its sprite's flags, colour mode and
 // priority.
-void  fdActorStartScript(void *actor, const Sint32 *script);
+void        fdActorStartScript(void *actor, const Sint32 *script);
 // Starts the leader's control script for the way the party moves now
 // (MainRoutineStateWork.movementMode), waiting a tick first for Sand on the
 // World Map.
-void  fdActorStartMovementModeScript(struct ACTOR *actor);
+void        fdActorStartMovementModeScript(struct ACTOR *actor);
 // Returns an unused actor (one without a script) from the 64 slots, or 0 if
 // none is free.
-void *fdActorFindFree(void);
+void       *fdActorFindFree(void);
 // Creates an actor at (x, y, z), in 16.16 pixels, or returns 0 when every slot
 // is in use. encodedSprite / 4096 is the kind of actor (enum ACTOR_CREATE) and
 // its low 12 bits the sprite's animation id.

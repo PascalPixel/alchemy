@@ -1595,6 +1595,7 @@ Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
 };
 
 // The Mythril Bag rises 8 pixels over 16 ticks.
+// FALLTHROUGH: runs on into CottageRoomsBMythrilBagWobblesScript.
 Sint32 CottageRoomsBMythrilBagRisesScript[] = {
     SC_ADD(SW_Y, toFIXED(1) / 2),
     SC_WAIT(1),

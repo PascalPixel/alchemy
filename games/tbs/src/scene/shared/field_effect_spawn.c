@@ -68,7 +68,7 @@ static inline void   scFieldEffectInitMotion(FIELD_EFFECT *effect,
         if (effect == NULL)                                                    \
             return;                                                            \
         sprite = effect->sprite;                                               \
-        selectAnimation(effect, (flags + 1) & EFFECT_SCRIPT_MASK);             \
+        selectAnimation((ACTOR *)effect, (flags + 1) & EFFECT_SCRIPT_MASK);    \
         startScript((void *)effect,                                            \
                     FieldEffectDurationScripts[flags & EFFECT_SCRIPT_MASK]);   \
         effect->motionFlags = 0;                                               \
@@ -110,7 +110,7 @@ static inline void   scFieldEffectInitMotion(FIELD_EFFECT *effect,
         }                                                                      \
         if ((flags & EFFECT_USE_SCRIPT) != 0)                                  \
         {                                                                      \
-            selectAnimation(effect, 1);                                        \
+            selectAnimation((ACTOR *)effect, 1);                               \
             startScript((void *)effect, options->script);                      \
         }                                                                      \
         if ((flags & EFFECT_USE_ROTATION) != 0)                                \

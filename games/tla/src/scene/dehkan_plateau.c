@@ -1040,8 +1040,7 @@ void                       scDehkanPlateauStepOnCrack(void)
             else if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE)
             {
                 if (DehkanPlateauDroppedPoundCube != NULL)
-                    ((FIELD_SPR *)DehkanPlateauDroppedPoundCube->sprite)
-                        ->priority = 3;
+                    DehkanPlateauDroppedPoundCube->sprite->image.priority = 3;
                 fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
             }
         }
@@ -1537,16 +1536,16 @@ void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
             fdActorSetSpriteFlags(actor, 0);
             fdActorSelectAnimation(actor, 2);
             fdActorStartScript(actor, DehkanPlateauDustScript);
-            actor->scaleX            = toFIXED(7) / 10;
-            actor->scaleY            = toFIXED(7) / 10;
-            effect->sprite->priority = 1;
-            effect->velocity.x       = 0;
-            effect->velocity.z       = 0;
-            effect->velocity.y       = -(slRandomBelow(16384) + toFIXED(3) / 8);
-            effect->spin             = slRandomBelow(512) - 256;
-            effect->scaleRateX       = -(toFIXED(1) / 32);
-            effect->scaleRateY       = -(toFIXED(3) / 128);
-            effect->update           = fdEffectAdvanceMotion;
+            actor->scaleX                  = toFIXED(7) / 10;
+            actor->scaleY                  = toFIXED(7) / 10;
+            effect->sprite->image.priority = 1;
+            effect->velocity.x             = 0;
+            effect->velocity.z             = 0;
+            effect->velocity.y = -(slRandomBelow(16384) + toFIXED(3) / 8);
+            effect->spin       = slRandomBelow(512) - 256;
+            effect->scaleRateX = -(toFIXED(1) / 32);
+            effect->scaleRateY = -(toFIXED(3) / 128);
+            effect->update     = fdEffectAdvanceMotion;
         }
     }
     slGameFlagSet(flag);
@@ -1912,11 +1911,9 @@ Sint32 scInit(void)
 // ground.
 void scDehkanPlateauKeepPriorityWithLeader(void)
 {
-    fdActorSetSpritePriority(
-        ACTOR_FULL_METAL_VEST_CHEST,
-        ((SPR_ATTR2_HIGH *)fdActorGetById(MainRoutineStateWork.leaderActorId)
-             ->sprite)
-            ->priority);
+    fdActorSetSpritePriority(ACTOR_FULL_METAL_VEST_CHEST,
+                             fdActorGetById(MainRoutineStateWork.leaderActorId)
+                                 ->sprite->image.priority);
 }
 
 // Sets up the first stretch: its pillars, the stone pillar already in the gap,
@@ -2329,11 +2326,11 @@ void scDehkanPlateauCreatePoundCube(void)
     *slot = actor;
     if (actor != 0)
     {
-        FIELD_SPR     *sprite = actor->sprite;
+        SPR           *sprite = actor->sprite;
         ICON_TRANSFER *glyph;
 
-        sprite->fullColor        = 0;
-        sprite->palette          = 0;
+        sprite->image.fullColor  = 0;
+        sprite->image.palette    = 0;
         actor->motionFlags       = clear;
         actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
         sprite->flags            = clear;

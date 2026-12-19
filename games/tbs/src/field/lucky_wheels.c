@@ -227,7 +227,7 @@ void fdLuckyWheelsDrawCanvasLine(
     Sint32 dx     = x1 - x0;
     Sint32 dy     = y1 - y0;
     Sint32 frac   = LINE_STEP_ONE / 2;
-    Uint8 *canvas = ((Uint8 **)BattleEffectStateWork)[1];
+    Uint8 *canvas = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     Sint32 step;
     Sint32 i;
     Sint32 x;

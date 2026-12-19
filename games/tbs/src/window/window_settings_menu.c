@@ -138,19 +138,19 @@ UNUSED void mnWindowColorCalculateTint(SETTINGS_MENU_STATE *state)
 // of the window tint.
 UNUSED void mnWindowColorWritePalette(SETTINGS_MENU_STATE *state)
 {
-    *(Sint16 *)&WINDOW_SHADE(0) = mnWindowColorScaleTint(
+    WINDOW_SHADE(0) = mnWindowColorScaleTint(
         state, toFIXED(14) / 15, toFIXED(4) / 5, toFIXED(1.06666));
-    *(Sint16 *)&WINDOW_SHADE(1) = mnWindowColorScaleTint(
+    WINDOW_SHADE(1) = mnWindowColorScaleTint(
         state, toFIXED(5) / 6, toFIXED(11) / 15, toFIXED(14) / 15);
-    *(Sint16 *)&WINDOW_SHADE(2) = mnWindowColorScaleTint(
+    WINDOW_SHADE(2) = mnWindowColorScaleTint(
         state, toFIXED(11) / 15, toFIXED(2) / 3, toFIXED(4) / 5);
-    *(Sint16 *)&WINDOW_SHADE(3) = mnWindowColorScaleTint(
+    WINDOW_SHADE(3) = mnWindowColorScaleTint(
         state, toFIXED(0.63333), toFIXED(3) / 5, toFIXED(2) / 3);
-    *(Sint16 *)&WINDOW_SHADE(4) = mnWindowColorScaleTint(
+    WINDOW_SHADE(4) = mnWindowColorScaleTint(
         state, toFIXED(31) / 30, toFIXED(13) / 15, toFIXED(6) / 5);
-    *(Sint16 *)&WINDOW_SHADE(5) = mnWindowColorScaleTint(
+    WINDOW_SHADE(5) = mnWindowColorScaleTint(
         state, toFIXED(1.13333), toFIXED(14) / 15, toFIXED(4) / 3);
-    *(Sint16 *)&WINDOW_SHADE(6) = mnWindowColorScaleTint(
+    WINDOW_SHADE(6) = mnWindowColorScaleTint(
         state, toFIXED(37) / 30, toFIXED(1), toFIXED(22) / 15);
 }
 

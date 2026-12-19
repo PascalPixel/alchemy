@@ -6,9 +6,7 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
-
-// Triple Chomp's three bites' ticks.
-extern const Uint8 TripleChompBiteTicks[];
+#include "../effect_tables.h"
 
 #define TRIPLE_CHOMP_TICKS            50
 // The bites, closing at TripleChompBiteTicks' three ticks.

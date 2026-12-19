@@ -115,18 +115,14 @@ enum
 
 #include "shared/colosso_tour.c"
 
-Sint32 scInit(void);
-// UB: the scene calls this before its definition with no prototype, as a
-// function returning int.
-#if FIX_FUNCTION_SIGNATURES
-void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
-                                           Sint32 opponentId,
-                                           Sint32 segments,
-                                           Sint32 finishX,
-                                           FIXED  finishZ,
-                                           Sint32 firstItem,
-                                           Sint32 secondItem);
-#endif
+Sint32                scInit(void);
+void                  scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
+                                                            Sint32 opponentId,
+                                                            Sint32 segments,
+                                                            Sint32 finishX,
+                                                            FIXED  finishZ,
+                                                            Sint32 firstItem,
+                                                            Sint32 secondItem);
 extern const Uint8    ColosseumSatrageMatchRollLogAnimations[];
 extern SCENE_ENTRANCE ColosseumSatrageMatchEntrances[];
 extern Uint32         ColosseumSatrageMatchExits[];
@@ -161,11 +157,16 @@ extern char           HexDigits[20];
 #    define COLOSSEUM_SATRAGE_MATCH_SHOW_MESSAGE fdScriptShowMessageAndWait
 #    define COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG                            \
         scColosseumSatrageMatchMoveRidingLog
+#    define COLOSSEUM_SATRAGE_MATCH_START_RACE_GAUGE                           \
+        scColosseumSatrageMatchStartRaceGauge
 #else
 #    define COLOSSEUM_SATRAGE_MATCH_SHOW_MESSAGE                               \
         ((Sint32 (*)())fdScriptShowMessageAndWait)
 #    define COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG                            \
         ((Sint32 (*)())scColosseumSatrageMatchMoveRidingLog)
+#    define COLOSSEUM_SATRAGE_MATCH_START_RACE_GAUGE                           \
+        ((Sint32 (*)(Sint32, Sint32, Sint32, Sint32, FIXED, Sint32, Sint32))   \
+             scColosseumSatrageMatchStartRaceGauge)
 #endif
 
 static void   scColosseumSatrageMatchIntroduceSecondFinals(Sint32 guide);
@@ -1121,20 +1122,20 @@ Sint32 scInit(void)
     }
     fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
-    scColossoShowItemIcon(ACTOR_PRIZE_B, ITEM_COTTON_SHIRT);
-    scColossoShowItemIcon(ACTOR_PRIZE_A, ITEM_CHAIN_MAIL);
+    COLOSSO_SHOW_ITEM_ICON(ACTOR_PRIZE_B, ITEM_COTTON_SHIRT);
+    COLOSSO_SHOW_ITEM_ICON(ACTOR_PRIZE_A, ITEM_CHAIN_MAIL);
     fdActorSetSpriteColorById(ACTOR_OPPONENT, SPRITE_COLOR_GRB);
     // The race, the friends' turns, the tour, and the battle's result.
     switch (MainRoutineStateWork.entrance)
     {
         case COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND:
-            scColosseumSatrageMatchStartRaceGauge(ACTOR_PARTY_LEADER,
-                                                  ACTOR_OPPONENT,
-                                                  STAGE_COUNT,
-                                                  toFIXED(COLOSSO_ARENA_X),
-                                                  toFIXED(COLOSSO_ARENA_Z),
-                                                  ACTOR_PRIZE_A,
-                                                  ACTOR_PRIZE_B);
+            COLOSSEUM_SATRAGE_MATCH_START_RACE_GAUGE(ACTOR_PARTY_LEADER,
+                                                     ACTOR_OPPONENT,
+                                                     STAGE_COUNT,
+                                                     toFIXED(COLOSSO_ARENA_X),
+                                                     toFIXED(COLOSSO_ARENA_Z),
+                                                     ACTOR_PRIZE_A,
+                                                     ACTOR_PRIZE_B);
             fdMapGridCopyMetatilesLayered(127, 0, 1, 2, 79, 6);
             fdActorReleaseById(ACTOR_GUIDE);
             fdActorReleaseById(ACTOR_MINI_MAZE_ATTENDANT);
@@ -1244,16 +1245,16 @@ static void scColosseumSatrageMatchTalkToMiniMazeAttendant(Sint32 attendant)
             fdCameraWaitForMove();
             // "This stage is dubbed the Mini-Maze."
             fdScriptShowMessage(attendant, 0);
-            scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 1272, 168);
+            COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 1272, 168);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1288, 184);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1288, 216);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1224, 216);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1288, 184);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1288, 216);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1224, 216);
             // "The rules are simple: get through the maze as quickly as you
             // can."
             fdScriptShowMessage(attendant, 0);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1224, 248);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1192, 248);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1224, 248);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1192, 248);
             fdScriptWait(3);
             fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(4);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
@@ -1273,7 +1274,7 @@ static void scColosseumSatrageMatchTalkToMiniMazeAttendant(Sint32 attendant)
             // "The main thing with this stage is to proceed through the..."
             fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(result, attendant, STAGE_MINI_MAZE);
+        COLOSSO_OFFER_CHEERING_SPOT(result, attendant, STAGE_MINI_MAZE);
         fdScriptEnd();
     }
 }
@@ -1305,11 +1306,11 @@ scColosseumSatrageMatchTalkToShiftingFloorAttendant(Sint32 attendant)
             scColosseumSatrageMatchStartLifts();
             // "Step skillfully across the floor as it moves around."
             fdScriptShowMessage(attendant, 0);
-            scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 1080, 264);
+            COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 1080, 264);
             fdScriptWait(15);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1080, 216);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1064, 216);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1080, 216);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 1064, 216);
             scColosseumSatrageMatchWaitForLiftsLinedUp();
             fdTryJumpForward();
             fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
@@ -1328,7 +1329,7 @@ scColosseumSatrageMatchTalkToShiftingFloorAttendant(Sint32 attendant)
                 fdScriptShowMessage(attendant, 0);
             }
         }
-        scColossoOfferCheeringSpot(result, attendant, STAGE_SHIFTING_FLOOR);
+        COLOSSO_OFFER_CHEERING_SPOT(result, attendant, STAGE_SHIFTING_FLOOR);
         fdScriptEnd();
     }
 }
@@ -1359,14 +1360,14 @@ static void scColosseumSatrageMatchTalkToLogRollingAttendant(Sint32 attendant)
             fdCameraWaitForMove();
             // "This is the Log- Rolling Stage."
             fdScriptShowMessage(attendant, 0);
-            scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 856, 264);
+            COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 856, 264);
             fdScriptWait(10);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 856, 264);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 856, 232);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 856, 264);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 856, 232);
             // "Ride the logs across the water to get to the other side."
             fdScriptShowMessage(attendant, 0);
-            scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 840, 232);
+            COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 840, 232);
             fdScriptWait(10);
             COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG(
                 ACTOR_RIDING_LOG_SOUTH, -RIDING_LOG_TRAVEL_PIXELS, 0);
@@ -1391,7 +1392,7 @@ static void scColosseumSatrageMatchTalkToLogRollingAttendant(Sint32 attendant)
             // possible."
             fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(result, attendant, STAGE_LOG_ROLLING);
+        COLOSSO_OFFER_CHEERING_SPOT(result, attendant, STAGE_LOG_ROLLING);
         fdScriptEnd();
     }
 }
@@ -1422,7 +1423,7 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
         fdCameraWaitForMove();
         // "The fans just call this The Wall."
         fdScriptShowMessage(attendant, 0);
-        scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 632, 264);
+        COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 632, 264);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 616, 264);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
@@ -1442,7 +1443,7 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
         // "Scale the wall first, then get your nerve up and jump!"
         fdScriptShowMessage(attendant, 0);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 488, 248);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 488, 248);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 20);
         scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
         fdCameraMoveTo(536, CAMERA_KEEP, 160, 1);
@@ -1458,7 +1459,7 @@ static void scColosseumSatrageMatchTalkToWallAttendant(Sint32 attendant)
         // "Scaling the wall quickly is priority one in this stage."
         fdScriptShowMessage(attendant, 0);
     }
-    scColossoOfferCheeringSpot(result, attendant, STAGE_WALL);
+    COLOSSO_OFFER_CHEERING_SPOT(result, attendant, STAGE_WALL);
     fdScriptEnd();
 }
 
@@ -1538,9 +1539,9 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
         fdCameraWaitForMove();
         // "This place is called the Board Walk."
         fdScriptShowMessage(attendant, 0);
-        scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 408, 264);
+        COLOSSO_FADE_IN_WARRIOR(ACTOR_PARTY_LEADER, 408, 264);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 408, 216);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 408, 216);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 10);
         // "The logs here are positioned to block your path."
         fdScriptShowMessage(attendant, 0);
@@ -1548,9 +1549,9 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
             ACTOR_ROLLING_LOG_EAST, 360, 208);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_SMILE, 45);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 376, 216);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 376, 248);
-        scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 312, 248);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 376, 216);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 376, 248);
+        COLOSSO_WALK_ACTOR_TO_AND_STAND(ACTOR_PARTY_LEADER, 312, 248);
         // "Roll those logs to open a path and follow it to the next stage."
         fdScriptShowMessage(attendant, 0);
         scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
@@ -1564,7 +1565,7 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
         // "Your focus here will be rolling the logs to form a path."
         fdScriptShowMessage(attendant, 0);
     }
-    scColossoOfferCheeringSpot(result, attendant, STAGE_BOARD_WALK);
+    COLOSSO_OFFER_CHEERING_SPOT(result, attendant, STAGE_BOARD_WALK);
     fdScriptEnd();
 }
 

@@ -991,7 +991,7 @@ Sint32 mnDjinnCheckGiveBalance(Sint32 srcMemberColumn,
     Sint32            balanced;
 
     menu = MenuState;
-    mnDjinnCountOwned((Uint8 *)ownedCounts);
+    mnDjinnCountOwned(ownedCounts);
     ownedCounts[srcMemberColumn]    -= 1;
     ownedCounts[targetMemberColumn] += 1;
     balanced                         = 1;

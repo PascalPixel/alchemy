@@ -425,10 +425,10 @@ void fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation)
 // message speed neither is waited for.
 Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actor, Sint32 forceBottom)
 {
-    FIELD_STATE *state     = RamHeapSlots->fieldState;
-    Sint32       sprite    = *(Sint16 *)fdFindActorPlacement(state->speaker);
-    WINDOW      *window    = state->msgWindow;
-    WINDOW      *side      = state->sideWindow;
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    Sint32       sprite = (Sint16)fdFindActorPlacement(state->speaker)->sprite;
+    WINDOW      *window = state->msgWindow;
+    WINDOW      *side   = state->sideWindow;
     Bool         useBottom = TRUE;
     Sint32       answer;
 

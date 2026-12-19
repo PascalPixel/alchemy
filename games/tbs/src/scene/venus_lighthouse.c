@@ -3092,13 +3092,13 @@ Sint32 scInit(void)
                 slSynch(2);
                 actor              = fdActorGet(ACTOR_FIRST_CAPPED_PILLAR);
                 actor->motionFlags = 0;
-                actor->update      = scActorUpdateBlockDrawOrder;
-                actor              = fdActorGet(ACTOR_FIRST_CAPPED_PILLAR + 1);
+                actor->update = (void (*)(ACTOR *))scActorUpdateBlockDrawOrder;
+                actor         = fdActorGet(ACTOR_FIRST_CAPPED_PILLAR + 1);
                 actor->motionFlags = 0;
-                actor->update      = scActorUpdateBlockDrawOrder;
-                actor              = fdActorGet(ACTOR_FIRST_CAPPED_PILLAR + 2);
+                actor->update = (void (*)(ACTOR *))scActorUpdateBlockDrawOrder;
+                actor         = fdActorGet(ACTOR_FIRST_CAPPED_PILLAR + 2);
                 actor->motionFlags = 0;
-                actor->update      = scActorUpdateBlockDrawOrder;
+                actor->update = (void (*)(ACTOR *))scActorUpdateBlockDrawOrder;
                 scVenusLighthouseMoveCappedPillar();
                 break;
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_GAP:

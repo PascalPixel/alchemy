@@ -5,12 +5,8 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_modes.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// Light Surge's four rings: their full sizes, shades and sways.
-extern const Sint32 LightSurgeRingSizes[4];
-extern const Sint8  LightSurgeRingShades[4];
-extern const Sint8  LightSurgeRingSways[4];
 
 #define LIGHT_SURGE_TICKS        74
 // The tick the battle shows the damage.

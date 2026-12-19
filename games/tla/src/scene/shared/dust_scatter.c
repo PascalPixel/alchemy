@@ -25,7 +25,7 @@ void scDustScatter(Sint32 spread)
             fdActorSelectAnimation(effect, 2);
             fdActorStartScript(effect, DustScatterScript);
             effect->scaleY = effect->scaleX = toFIXED(7) / 10;
-            effect->sprite->priority        = 1;
+            effect->sprite->image.priority  = 1;
             if (spread != 0)
             {
                 effect->velocity.x =

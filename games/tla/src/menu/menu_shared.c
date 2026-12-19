@@ -19,21 +19,6 @@
 #include "window/screens.h"
 #include "window/stubs.h"
 
-// The Japanese status panel's PP row, "EP    /": label and slash in one string,
-// drawn by the unit summary.
-extern const Uint8 StatusPanelPpRowString[];
-// The Japanese status panel's HP row, "HP    /", the slash already in its cell
-// at 48.
-extern const Uint8 StatusPanelHpRowString[];
-// The HP label outside Japan, in each language's form ("KP" in German, "PV" in
-// Spanish and French, "PS" in Italian).
-extern const Uint8 StatusPanelHpString[];
-// The PP label outside Japan, which every language writes "PP".
-extern const Uint8 StatusPanelPpString[];
-// The slash between a current and maximum figure on the status panel, outside
-// Japan.
-extern const Uint8 StatusPanelSlashString[];
-
 // mnWindowUpdateOrCreate: keep an existing window as it is, without redrawing
 // its saved rectangle. The low byte of its flags is the new window's
 // (WINDOW_FLAG_*).
@@ -140,10 +125,7 @@ void mnWindowCloseIfOpen(void *rawHandle, Sint32 release)
 #define MESSAGE_WILL_LEARN          ((Sint32)MsgWillLearn)
 #define MESSAGE_LEARNED             ((Sint32)MsgLearned)
 
-// The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern const Uint8 StatusPanelLvString[];
-
-void               gmUnitUpdateClassStub(Sint32 owner);
+void gmUnitUpdateClassStub(Sint32 owner);
 
 // Draws the status panel of the Item and Psynergy screens for party member
 // owner (window at tile 0,5, 13 by 12): the name, up to two statuses or the
@@ -176,7 +158,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
     definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
         created =
-            mnWindowUpdateOrCreate((Sint32 *)&state->statusWindow,
+            mnWindowUpdateOrCreate(&state->statusWindow,
                                    0,
                                    5,
                                    13,
@@ -657,11 +639,6 @@ void mnPlacePartyFigures(void)
     }
 }
 
-// The hand cursor's bob in x, a step every two ticks (mnCursorPos).
-extern Uint8 MenuCursorBobX[];
-// The hand cursor's bob in y: 0, -1, -1, -2, -2, -1, -1, 0.
-extern Uint8 MenuCursorBobY[];
-
 // The hand cursor's step through MenuCursorBobY, one every two ticks.
 #define CURSOR_BOB_STEP() ((TickCount >> 1) & 7)
 
@@ -871,7 +848,7 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
     if (y != -1)
     {
         mnTextGetMessageSizeStub(msg, &left, &top, &width, &height);
-        if (mnWindowUpdateOrCreate((Sint32 *)&menu->modalWindow,
+        if (mnWindowUpdateOrCreate(&menu->modalWindow,
                                    x,
                                    y,
                                    width,
@@ -1274,12 +1251,12 @@ void mnWindowSetHighlightRect(const WINDOW *window,
 void mnPaletteLoadIconsIntoHighlight(void)
 {
     slDMAXCopy((const void *)OBJ_PLTT,
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
+               &BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+        &BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
 }
@@ -1350,7 +1327,7 @@ Sint32 mnUseSoundPlay(Sint32 sound)
 void mnWatchStart(void)
 {
     Uint32       tick;
-    Uint32      *node;
+    WINDOW_SPR  *node;
     INPUT_STATE *input;
     Uint32       mask;
 
@@ -1378,10 +1355,9 @@ void mnWatchStart(void)
     }
     // DEAD: walks the free window sprites to the end of their list and keeps
     // nothing; the ROM keeps the loop.
-    node =
-        (Uint32 *)&((WIN_STATE *)RamHeapSlots->windowState)->freeSprites.head;
-    while ((node = (Uint32 *)*node) != 0)
-        ;
+    node = ((WIN_STATE *)RamHeapSlots->windowState)->freeSprites.head;
+    while (node != NULL)
+        node = node->next;
 }
 
 // Starts watching for Start: clears FLAG_MENU_START_PRESSED and adds

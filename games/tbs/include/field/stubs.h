@@ -47,21 +47,21 @@ void   fdActorSetPosAndResetMotionStub(struct ACTOR *actor,
                                        Sint32        x,
                                        Sint32        y,
                                        Sint32        z);
-void   fdSpriteDissolveStepStub(Uint8 *sprite, Uint32 step);
-void   fdSpriteDissolveRunStub(Uint8 *sprite);
-void   fdSpriteDissolveRunManyStub(Uint8 **sprites, Sint32 count);
+void   fdSpriteDissolveStepStub(struct SPR *sprite, Uint32 step);
+void   fdSpriteDissolveRunStub(struct SPR *sprite);
+void   fdSpriteDissolveRunManyStub(struct SPR **sprites, Sint32 count);
 Sint32 fdMapGridLoadMapStub(Sint32 index);
 UNREAD_RESULT fdWorldMapInitPerspectiveStub(void);
 void          fdMapGridCenterOnFollowedPointStub(void);
 void          fdWorldMapUpdateCurrentTileBlockStub(void);
 void          fdWorldMapLoadGraphicsStub(Sint32 x, Sint32 z);
 void          fdActorStartIdleStub(struct ACTOR *actor);
-void          fdActorWaitForScriptEndStub(void *rawActor);
+void          fdActorWaitForScriptEndStub(struct ACTOR *actor);
 void          fdActorSetMoveTargetStub(struct ACTOR *actor,
                                        Sint32        x,
                                        Sint32        y,
                                        Sint32        z);
-void          fdActorWaitForMoveStub(void *actor);
+void          fdActorWaitForMoveStub(struct ACTOR *actor);
 void          fdWorldMapLoadDefaultMetatilesAndUpdateBlockStub(void);
 void   fdMapGridPlayMapEditStub(Uint16 *steps, Sint32 destX, Uint32 destY);
 void   fdMapGridCopyMetatileTilesRectStub(Sint32 srcX,
@@ -112,7 +112,7 @@ void   fdActorAddSpriteAnimationStub(struct ACTOR *actor, Sint32 animationId);
 void   fdWorldMapStartStillImageStub(void);
 void   fdWorldMapLoadAreaGraphicsStub(void);
 void   fdActorSetSpriteColorModeStub(struct ACTOR *actor, Uint32 colorMode);
-void   fdSpriteSetAnimationColorModesStub(void *sprite, Uint32 colorMode);
+void   fdSpriteSetAnimationColorModesStub(struct SPR *sprite, Uint32 colorMode);
 Sint32 fdActorScriptCheckOverlapStub(struct ACTOR *actor, Sint32 *values);
 void   fdMapGridSetShownLayersStub(Uint32 layerFlags);
 Sint32 fdSpriteAnimationSumCommandLengthsStub(Sint32 id,

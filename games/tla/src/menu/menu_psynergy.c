@@ -58,9 +58,8 @@ Sint32 mnPsynergyMenuRun(void)
     mnInitState(0);
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
     mnSuspendFieldEvents();
-    slWordsCopy(savedTiles, (void *)BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES);
-    slWordsFill(
-        (void *)BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES, PIXELS_4BPP(3));
+    slWordsCopy(savedTiles, BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES);
+    slWordsFill(BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
     menu->partyCount = gmPartyListMembersStub(menu->memberIds);
@@ -95,7 +94,7 @@ Sint32 mnPsynergyMenuRun(void)
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    slWordsCopy((void *)BG_CHAR_BLOCK(1), savedTiles, MENU_SAVED_TILE_BYTES);
+    slWordsCopy(BG_CHAR_BLOCK(1), savedTiles, MENU_SAVED_TILE_BYTES);
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 0;
     slHeapRelease(savedTiles);
     slSynch(1);
@@ -719,17 +718,6 @@ Sint32 mnPsynergyMenuSetShortcut(Sint32 memberId, Sint32 id, Sint32 second)
 // German, Spanish, French and Italian leave out the owner's name when the
 // ability's name is wider than this.
 #    define OWNER_NAME_WIDTH_LIMIT 10
-#endif
-
-#if LANGUAGE == LANGUAGE_JAPANESE
-// `L`, before a wide shortcut name.
-extern const Uint8 MenuShortcutLString[];
-// `L:`, before the L shortcut's name.
-extern const Uint8 MenuShortcutLColonString[];
-// `R`, before a wide shortcut name.
-extern const Uint8 MenuShortcutRString[];
-// `R:`, before the R shortcut's name.
-extern const Uint8 MenuShortcutRColonString[];
 #endif
 
 #if LANGUAGE != LANGUAGE_JAPANESE

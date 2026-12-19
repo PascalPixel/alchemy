@@ -66,9 +66,6 @@ typedef enum BURST_PHASE
     BURST_PHASE_GREAT_BLAST   // ten explosions, ten more 4 ticks on
 } BURST_PHASE;
 
-// The palette of Burst's explosions, loaded into BURST_EXPLOSION_PALETTE.
-extern const Uint16 BurstExplosionPalette[];
-
 // Moves the state on to its next phase, its timer restarted.
 #define BURST_NEXT_PHASE(state) ((state)->phase++, (state)->timer = -1)
 
@@ -110,7 +107,7 @@ void fdPsynergyUpdateBurst(void)
     else if (state->paletteMode == BURST_PALETTE_EXPLOSIONS)
     {
         slDMAXCopy(BurstExplosionPalette,
-                   (void *)&OBJ_PLTT_COLOR(BURST_EXPLOSION_PALETTE, 0),
+                   &OBJ_PLTT_COLOR(BURST_EXPLOSION_PALETTE, 0),
                    DMA_COPY_HALFWORDS(16),
                    REG_DMA3);
         state->paletteMode = BURST_PALETTE_KEPT;
@@ -403,16 +400,12 @@ void fdPsynergyBurstOnTarget(Sint32 unused)
 
 #undef BURST_NEXT_PHASE
 
-// The tile of the sparks that fly into Burst's glow, one 8x8 tile of 256
-// colours.
-extern const Uint8 BurstGlowTiles[];
-
 // Burst: a glow disc swells in front of the caster as sparks fly into it, then
 // explosions burst round the target, shaking the screen, the last and largest
 // at 12 pixels; the target's script runs each tick with the stage (shake). Cast
 // at nothing (FIELD_EFFECT_STATE.aimAhead still set), it is shorter: 12 sparks
 // and one small explosion.
-void               fdPsynergyBurst(void)
+void fdPsynergyBurst(void)
 {
     BURST_STATE *state =
         slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BURST_STATE));

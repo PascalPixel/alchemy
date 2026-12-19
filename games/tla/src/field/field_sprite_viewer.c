@@ -42,12 +42,6 @@ enum
     SPRITE_VIEWER_DEBUG_MODE      = 2
 };
 
-// The backdrop colours B steps through, the sprite ids a fast step stops at
-// (ended by (Uint16)-1), and the copies' scale (map_grid_data.c).
-extern const Uint16    SpriteViewerBackdropColors[8];
-extern const Uint16    SpriteViewerSkipStops[];
-extern const SPR_SCALE SpriteViewerScale;
-
 // An angle's bits: shifted up and back down, a value keeps only them.
 #define ANGLE_BITS 16
 
@@ -110,8 +104,8 @@ void fdSpriteViewerRun(void)
     layers[0].enabled = 1;
     DebugMode         = SPRITE_VIEWER_DEBUG_MODE;
     REG_BLDCNT        = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
-    *(volatile Uint16 *)BG_PLTT = RGB(0, 0, 31);
-    REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
+    PLTT_BACKDROP     = RGB(0, 0, 31);
+    REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
     slScreenFadeFromBlack(1);
 
 restart:

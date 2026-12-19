@@ -141,7 +141,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_ORB_SHEET, state->sheet, 1, 0);
     btEffectPackYellowOrbs(state->sheet,
-                           (Uint8 *)rings,
+                           rings,
                            YELLOW_ORB_WIDTH,
                            YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT);
     btResourceLoadAndDecompress(RESOURCE_BLUE_BURST_SHEET, state->sheet, 1, 1);

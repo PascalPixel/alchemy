@@ -22,9 +22,6 @@
 // other editions have no marks: in the first function's place they keep one
 // that accepts every letter, and they drop the second.
 #if LANGUAGE == LANGUAGE_JAPANESE
-extern const Uint8 NameEntryVoicedMarkRanges[];
-extern const Uint8 NameEntrySemivoicedMarkRanges[];
-
 // The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and
 // TEXT_MARK_SEMIVOICED), as its tilemap's low bytes hold them.
 #    define NAME_VOICED_KEY     254
@@ -235,17 +232,6 @@ void mnNameEntryDrawName(WINDOW *window, Uint8 *name)
 #    define NAME_KEY_LABELS 0
 #endif
 #define NAME_END_KEY_WIDTH BY_LANGUAGE(3, 3, 4, 3, 3, 4)
-
-#if LANGUAGE == LANGUAGE_JAPANESE
-// The Japanese keyboard's second page of letters, which Select turns to.
-extern const Uint8 NameEntryAlternateKeyboardTilemap[];
-
-#endif
-#if NAME_KEY_LABELS
-extern const Uint8 NameEntryDeleteKeyLabel[];
-extern const Uint8 NameEntryEndKeyLabel[];
-
-#endif
 
 // How the name being entered is drawn: in Japanese as it is, in the other
 // editions with a red underscore for each place still free

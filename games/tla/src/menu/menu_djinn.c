@@ -153,11 +153,9 @@ Sint32 mnDjinnMenuRun(void)
     RamHeapSlots->actorSystem->suspended = 0;
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
+    slWordsCopy(BG_CHAR_BLOCK(1), backdrop->tiles, sizeof(backdrop->tiles));
     slWordsCopy(
-        (void *)BG_CHAR_BLOCK(1), backdrop->tiles, sizeof(backdrop->tiles));
-    slWordsCopy((void *)&BG_PLTT_COLOR(4, 0),
-                backdrop->palette,
-                sizeof(backdrop->palette));
+        &BG_PLTT_COLOR(4, 0), backdrop->palette, sizeof(backdrop->palette));
     slSynch(1);
     mnResumeFieldEvents();
     mnWindowEraseBorderRectStub(0, 0, 30, 20);
@@ -563,9 +561,8 @@ void mnOpenBackdropScreen(void)
         &menu->listWindow, 0, 5, 30, 15, WINDOW_FLAG_INSTANT);
     slSynch(1);
     slWordsCopy(backdrop->tiles, BG_CHAR_BLOCK(1), sizeof(backdrop->tiles));
-    slWordsCopy(backdrop->palette,
-                (void *)&BG_PLTT_COLOR(4, 0),
-                sizeof(backdrop->palette));
+    slWordsCopy(
+        backdrop->palette, &BG_PLTT_COLOR(4, 0), sizeof(backdrop->palette));
     slWordsFill(BG_CHAR_BLOCK(1), sizeof(backdrop->tiles), PIXELS_4BPP(3));
     slWordsFill((void *)&BG_PLTT_COLOR(4, 0),
                 sizeof(backdrop->palette),
@@ -575,13 +572,13 @@ void mnOpenBackdropScreen(void)
     slWordsCopy(
         DJINN_BACKDROP_BORDER_VRAM, MenuBackdropBorderTile, TILE_SIZE_4BPP);
     slDMAXCopy((const void *)slPaletteGetBasicSpriteColors(),
-               (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
+               &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
-    slDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
-               (void *)&BG_PLTT_COLOR(DJINN_WINDOW_COPY_PALETTE, 0),
+    slDMAXCopy(&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+               &BG_PLTT_COLOR(DJINN_WINDOW_COPY_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
     mnDjinnMenuAdjustPalettes(8);
@@ -1103,10 +1100,7 @@ Sint32 mnDjinnMenuShowHelp(void)
 #    define TRADE_HELP_DJINNI_FIRST 0
 #endif
 
-// The level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern const Uint8 DjinnMenuTextLevel[];
-
-void               btDjinnRecoveryCountDownStub(void);
+void btDjinnRecoveryCountDownStub(void);
 
 // Shows one tutorial message and waits for its text to finish.
 #define DJINN_TUTORIAL_MESSAGE(window, offset)                                 \
@@ -2086,9 +2080,6 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 // The x of a changed stat's new value on that row, for a window whose left is
 // tile column x.
 #define DJINN_PREVIEW_VALUE_X(x)     ((x) * 8 + 72)
-
-// `/` between the current and the maximum HP and PP in the Djinn preview.
-extern const Uint8 DjinnMenuTextSlash[];
 
 // A stat on row `row` that the change moves: its new value, `digits` wide at
 // valueX, and an arrow at arrowX pointing up or down.

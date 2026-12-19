@@ -544,7 +544,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             void  *tile;
             Uint32 fill = TEXT_CANVAS_BACKGROUND_WORD;
 
-            tile        = (void *)DJINN_BACKDROP_BORDER_VRAM;
+            tile        = DJINN_BACKDROP_BORDER_VRAM;
             if ((frame & 4) != 0)
             {
                 slWordsCopy(tile, MenuBackdropBorderTile, TILE_SIZE_4BPP);
@@ -773,11 +773,11 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         if ((frame & 3) == 0)
         {
             if (frame & 4)
-                slWordsCopyEntry((void *)DJINN_BACKDROP_BORDER_VRAM,
+                slWordsCopyEntry(DJINN_BACKDROP_BORDER_VRAM,
                                  MenuBackdropBorderTile,
                                  TILE_SIZE_4BPP);
             else
-                slWordsFillEntry((void *)DJINN_BACKDROP_BORDER_VRAM,
+                slWordsFillEntry(DJINN_BACKDROP_BORDER_VRAM,
                                  TILE_SIZE_4BPP,
                                  TEXT_CANVAS_BACKGROUND_WORD);
         }

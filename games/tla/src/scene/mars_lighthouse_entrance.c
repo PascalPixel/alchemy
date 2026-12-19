@@ -49,10 +49,10 @@ void scFieldEffectSpawn(Sint32                x,
                         Sint32                velocityZ,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
-void scFlameThrowerSet(Sint32 index, Sint32 value);
-void scFlameThrowersCreate(void);
-void scFlameThrowersSetMode(Sint16 value);
 #endif
+UNREAD_RESULT scFlameThrowerSet(Sint32 index, Sint32 value);
+void          scFlameThrowersCreate(void);
+void          scFlameThrowersSetMode(Sint16 value);
 
 // Felix has teleported from the north circle once.
 #define FLAG_TELEPORTED_ONCE                  0xa36
@@ -1449,9 +1449,9 @@ void scMarsLighthouseEntranceFlickerDragonFace(ACTOR *actor)
 // shrinking.
 void scMarsLighthouseEntranceFlingIceCone(ACTOR *actor)
 {
-    FIELD_SPR *sprite  = actor->sprite;
+    SPR *sprite       = actor->sprite;
 
-    sprite->rotation  += TRIG_TURN / 32;
+    sprite->rotation += TRIG_TURN / 32;
     if (++actor->timer == 8)
         actor->velocityY = toFIXED(4);
     if (actor->timer > 9)
@@ -2095,7 +2095,7 @@ void                 scFieldEffectSpawn(Sint32                x,
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Sint32 *script;
 
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
@@ -2116,7 +2116,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    scEffectSetSpritePriority(effect, ((FIELD_SPR *)leader->sprite)->priority);
+    scEffectSetSpritePriority(effect, leader->sprite->image.priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;

@@ -145,7 +145,7 @@ Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
     shop           = RamHeapSlots->menuState;
     shop->shopType = mnShopStockGetType(stockRow);
     shop->keeperGraphics =
-        ((SPR *)fdActorGetByIdStub(keeperId)->sprite)->entries[0]->animationId;
+        fdActorGetByIdStub(keeperId)->sprite->entries[0]->animationId;
     // The shopkeeper's portrait window, or an empty one off the right edge when
     // there is no portrait.
     window = mnPortraitOpenWindowStub(shop->keeperGraphics, 0, 0, 0);

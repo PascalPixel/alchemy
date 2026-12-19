@@ -4,20 +4,11 @@
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/field.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Tiamat: the embers' speeds and sizes, a spark's two pixels, and the flame
-// streak's six pictures.
-extern ROM_TABLE Uint8 TiamatEmberSpeeds[];
-extern const Uint8     TiamatSparkPixels[];
-extern const Uint8     TiamatEmberSizes[];
-extern const Uint8     TiamatEmberStreakWidths[];
-extern const Uint8     TiamatEmberStreakHeights[];
-extern ROM_TABLE Uint8 TiamatEmberStreakBiasY[];
-extern const Uint16    TiamatEmberStreakPictures[];
 
 // Who breathes the dragon's fire (btEffectRunDragonFire).
 typedef enum DRAGON_FIRE_MODE

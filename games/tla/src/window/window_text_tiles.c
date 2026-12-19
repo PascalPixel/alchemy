@@ -39,7 +39,7 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry,
     WIN_STATE *state = WINDOW_STATE;
     Uint8      pixels[128];
     Uint8     *sheet = slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
-    Uint32     tile  = *(Uint8 *)entry;
+    Uint32     tile  = (Uint8)*entry;
     Uint8     *src;
     Uint8     *dest;
     Uint32     n;
@@ -110,9 +110,6 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry,
                DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),
                REG_DMA3);
 }
-
-// The window palette's color for each text color (TEXT_COL), in text_tables.c.
-extern const Uint8 FontColorPens[];
 
 // A new line in tile text advances by a space's width: tile text is one line.
 #define TILE_TEXT_NEWLINE_WIDTH JAPANESE_OR(8, FontGlyphWidths[0])

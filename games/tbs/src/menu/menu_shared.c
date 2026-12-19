@@ -371,8 +371,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
 #if LANGUAGE != LANGUAGE_JAPANESE
     // The label at the left and a slash at 48.
     mnTextDrawStringAtOffsetStub(StatusPanelHpString, window, 0, 40);
-    mnTextDrawStringInWindowStub(
-        (Uint8 *)StatusPanelSlashString, window, 48, 40);
+    mnTextDrawStringInWindowStub(StatusPanelSlashString, window, 48, 40);
     value = unit->hpMax;
     mnTextDrawNumberRightAligned(value, window, 88, 40);
     value = unit->hp;
@@ -388,8 +387,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
     mnTextDrawNumberRightAligned(value, window, 48, 40);
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
     mnTextDrawStringAtOffsetStub(StatusPanelPpString, window, 0, 48);
-    mnTextDrawStringInWindowStub(
-        (Uint8 *)StatusPanelSlashString, window, 48, 48);
+    mnTextDrawStringInWindowStub(StatusPanelSlashString, window, 48, 48);
     value = unit->pp;
     mnTextDrawNumberRightAligned(value, window, 48, 48);
     value = unit->ppMax;
@@ -397,8 +395,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
 #else
     // Each row string ("HP    /" and "EP    /") holds the label and the slash,
     // one character to an 8-pixel cell, the slash in the cell at 48.
-    mnTextDrawStringInWindowStub(
-        (Uint8 *)StatusPanelHpRowString, window, 0, 40);
+    mnTextDrawStringInWindowStub(StatusPanelHpRowString, window, 0, 40);
     value = unit->hpMax;
     mnTextDrawNumberInWindowStub(value, 4, window, 56, 40);
     value = unit->hp;
@@ -413,8 +410,7 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
     }
     mnTextDrawNumberAtOffsetStub(value, 4, window, 16, 40);
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
-    mnTextDrawStringInWindowStub(
-        (Uint8 *)StatusPanelPpRowString, window, 0, 48);
+    mnTextDrawStringInWindowStub(StatusPanelPpRowString, window, 0, 48);
     value = unit->pp;
     mnTextDrawNumberAtOffsetStub(value, 4, window, 16, 48);
     value = unit->ppMax;
@@ -568,13 +564,15 @@ WINDOW *mnCursorCreate(void *state)
 // Creates a standing figure for each active party member, side by side in
 // window parent: from (originX, originY) in tiles from the window's corner,
 // each figure 16 + spacing pixels after the last, at full scale.
-void mnCreatePartyFigures(
-    void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused)
+void mnCreatePartyFigures(WINDOW *window,
+                          Sint32  originX,
+                          Sint32  originY,
+                          Sint32  spacing,
+                          Sint32  unused)
 {
     Uint16               memberIds[14];
-    STATUS_SCREEN_STATE *menu   = MenuState;
-    WINDOW              *window = parent;
-    Sint32 memberCount          = (Uint16)gmPartyListMembersStub(memberIds);
+    STATUS_SCREEN_STATE *menu = MenuState;
+    Sint32 memberCount        = (Uint16)gmPartyListMembersStub(memberIds);
     Sint32 i;
 
     menu->memberCount[0] = memberCount;
@@ -900,7 +898,7 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
         window = menu->descriptionWindow;
     }
     mnWindowSpriteRedrawSavedRectStub(window);
-    mnWindowSpriteClearListStub((void *)window);
+    mnWindowSpriteClearListStub(window);
 #if LANGUAGE != LANGUAGE_JAPANESE
     if (y == -1)
         mnTextDrawMessageAsTilesStub(msg, window, 0, 0);
@@ -921,7 +919,7 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
         if (y == -1)
             mnWindowSpriteRedrawSavedRectStub(window);
 #endif
-        mnWindowSpriteClearListStub((void *)window);
+        mnWindowSpriteClearListStub(window);
     }
     else
     {

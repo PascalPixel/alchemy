@@ -24,9 +24,6 @@ typedef enum PATH_RECORDER_MODE
     PATH_RECORDER_FINISHED = 9  // the opponent has reached the finish
 } PATH_RECORDER_MODE;
 
-// UB: the scenes call this before its definition with no prototype, as a
-// function returning int.
-#if FIX_FUNCTION_SIGNATURES
 void scColossoStartRaceGauge(Sint32 playerActorId,
                              Sint32 opponentActorId,
                              Sint32 segments,
@@ -35,6 +32,18 @@ void scColossoStartRaceGauge(Sint32 playerActorId,
                              Sint32 finishItemActorIdA,
                              Sint32 finishItemActorIdB);
 void scColossoShowItemIcon(Sint32 id, Sint32 item);
+
+// UB: the match scenes call these through an Sint32 function type, as a call
+// with no prototype does; UBFIX calls them as declared.
+#if FIX_FUNCTION_SIGNATURES
+#    define COLOSSO_START_RACE_GAUGE scColossoStartRaceGauge
+#    define COLOSSO_SHOW_ITEM_ICON   scColossoShowItemIcon
+#else
+#    define COLOSSO_START_RACE_GAUGE                                           \
+        ((Sint32 (*)(Sint32, Sint32, Sint32, FIXED, FIXED, Sint32, Sint32))    \
+             scColossoStartRaceGauge)
+#    define COLOSSO_SHOW_ITEM_ICON                                             \
+        ((Sint32 (*)(Sint32, Sint32))scColossoShowItemIcon)
 #endif
 // Has the opponent run its recorded path (resource) toward the finish.
 void          scColossoStartOpponent(Sint32 resource);

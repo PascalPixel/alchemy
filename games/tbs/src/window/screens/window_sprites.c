@@ -269,10 +269,10 @@ void mnWindowSpriteSetMotion(WINDOW_SPR *sprite, Sint32 mode)
 
 // Sets the draw layer of the window sprite `sprite` to 255 - `priority`, so a
 // higher priority draws on a lower layer. Does nothing when `sprite` is NULL.
-void mnWindowSpriteSetPriority(void *sprite, Sint32 priority)
+void mnWindowSpriteSetPriority(WINDOW_SPR *sprite, Sint32 priority)
 {
     if (sprite != NULL)
-        ((WINDOW_SPR *)sprite)->depth = ~priority;
+        sprite->depth = ~priority;
 }
 
 typedef void (*WINDOW_SPAN_ROUTINE)(Uint16 *spans, Uint16 *tilemap);
@@ -283,7 +283,7 @@ typedef void (*WINDOW_SPAN_ROUTINE)(Uint16 *spans, Uint16 *tilemap);
 // the second halfword (WIN1H) of its pair. The edges are read off the UI
 // tilemap by mnScanlineWindowBuildEdges, ARM code copied into RAM for the call;
 // before the window state is set up, every line's span is empty.
-void         mnScanlineWindowFillSpans(void *spans)
+void         mnScanlineWindowFillSpans(Uint16 *spans)
 {
     void *tilemap = WindowStateWork[0];
 

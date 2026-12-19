@@ -177,17 +177,17 @@ fdMapGridCopyMetatileTilesHalfColumn(Uint32 *metatile,
                                      Uint32  tileHalf)
 {
     Uint16 *entry;
-    Uint8  *screenTile;
+    Uint16 *screenTile;
     Uint32  index = ((*metatile << MAPGRID_METATILE_TILES_SHIFT)
                     >> (MAPGRID_METATILE_TILES_SHIFT - 2))
                  + tileHalf;
 
     entry = (Uint16 *)RamMetatileTiles + index;
     screenTile =
-        screenMap + (screenRowOffset + screenColumnOffset + tileHalf) * 2;
-    *(Uint16 *)screenTile = *entry;
-    entry                 = (Uint16 *)(RamMetatileTiles + 4) + index;
-    *(Uint16 *)(screenTile + MAPGRID_SCREEN_ROW_BYTES) = *entry;
+        (Uint16 *)screenMap + screenRowOffset + screenColumnOffset + tileHalf;
+    *screenTile = *entry;
+    entry       = (Uint16 *)(RamMetatileTiles + 4) + index;
+    screenTile[MAPGRID_SCREEN_ROW_BYTES / 2] = *entry;
 }
 
 // Copies all four of a metatile's tiles into a BG map: its top two tile entries
@@ -199,15 +199,16 @@ fdMapGridCopyMetatileTilesToScreen(Uint32 *metatile,
                                    Uint32  screenColumnOffset)
 {
     Uint32 *rows;
-    Uint8  *screenTile;
+    Uint32 *screenTile;
     Uint32  index = (*metatile << MAPGRID_METATILE_TILES_SHIFT)
                 >> (MAPGRID_METATILE_TILES_SHIFT - 1);
 
-    rows       = (Uint32 *)RamMetatileTiles + index;
-    screenTile = screenMap + screenRowOffset * 2 + screenColumnOffset * 2;
-    *(Uint32 *)screenTile = *rows;
-    rows                  = (Uint32 *)(RamMetatileTiles + 4) + index;
-    *(Uint32 *)(screenTile + MAPGRID_SCREEN_ROW_BYTES) = *rows;
+    rows = (Uint32 *)RamMetatileTiles + index;
+    screenTile =
+        (Uint32 *)(screenMap + screenRowOffset * 2 + screenColumnOffset * 2);
+    *screenTile = *rows;
+    rows        = (Uint32 *)(RamMetatileTiles + 4) + index;
+    screenTile[MAPGRID_SCREEN_ROW_BYTES / 4] = *rows;
 }
 
 // One background layer's setup in a layout's header: its origin, its parallax
@@ -266,7 +267,7 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     MAP_GRID_LAYER_SCROLL *layer;
     MAP_LAYER             *layerSrc;
     Sint32                 layerIndex;
-    Uint8                 *graphicsBuf;
+    Sint16                *graphicsBuf;
     Sint32                 backdrop;
     Uint8                 *packed;
     Sint32                *viewX;
@@ -387,7 +388,7 @@ Sint32 fdMapGridLoadMap(Sint32 index)
             backdrop = *(Sint16 *)PLTT;
             slDecompressTaggedLZ(MAPGRID_RESOURCE(mapResources->palette),
                                  graphicsBuf);
-            *(Sint16 *)graphicsBuf = backdrop;
+            *graphicsBuf = backdrop;
             // These four copies call the IWRAM function at its fixed address,
             // not through slWordsCopy.
             slWordsCopyEntry((void *)BG_PLTT, graphicsBuf, MAP_PALETTE_BYTES);

@@ -7,7 +7,7 @@
 // There, Felix fires the Magma Ball, the wall bursts in fire and is gone, and
 // the ship sails off north.
 
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "graphics/palette_buffers.h"
 #include "field/field.h"
 #include "flags.h"

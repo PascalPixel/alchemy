@@ -184,7 +184,7 @@ void fdPsynergyHaltActor(Sint32 actorId)
         MainRoutineStateWork.pausedColorMode = 0;
         if (actor->spriteStorageKind == ACTOR_SPRITE_ONE)
         {
-            entry = ((SPR *)actor->sprite)->entries[0];
+            entry = actor->sprite->entries[0];
             if (entry != NULL)
             {
                 MainRoutineStateWork.pausedColorMode = entry->colorMode;

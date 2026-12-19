@@ -246,9 +246,7 @@ static UNREAD_RESULT scFuchinTempleFaceLeader(ACTOR *actor)
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
     actor->facing = slAtan(leader->z.fixed - actor->z.fixed,
                            leader->x.fixed - actor->x.fixed);
-#if !FIX_FUNCTION_SIGNATURES
-    return 0;
-#endif
+    RETURN_UNREAD(0);
 }
 
 // The entrances outside, or those of the rooms map.
@@ -2818,15 +2816,15 @@ Sint32 scInit(void)
                     {
                         fdActorSetPos(ACTOR_MESSENGER_STUDENT, 256, 240);
                         fdActorGet(ACTOR_FEH)->update =
-                            scFuchinTempleFaceLeader;
+                            (void (*)(ACTOR *))scFuchinTempleFaceLeader;
                         fdActorGet(ACTOR_PROUD_STUDENT)->update =
-                            scFuchinTempleFaceLeader;
+                            (void (*)(ACTOR *))scFuchinTempleFaceLeader;
                         fdActorGet(ACTOR_WATCHING_STUDENT)->update =
-                            scFuchinTempleFaceLeader;
+                            (void (*)(ACTOR *))scFuchinTempleFaceLeader;
                         fdActorGet(ACTOR_TREE_STUDENT)->update =
-                            scFuchinTempleFaceLeader;
+                            (void (*)(ACTOR *))scFuchinTempleFaceLeader;
                         fdActorGet(ACTOR_MESSENGER_STUDENT)->update =
-                            scFuchinTempleFaceLeader;
+                            (void (*)(ACTOR *))scFuchinTempleFaceLeader;
                     }
                 }
             }

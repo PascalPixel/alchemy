@@ -2,22 +2,16 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-extern const Sint8 VoidBeamCorners[][2]; // the hexagon's corners (z, y)
-
-// The ball lightning's glint flips.
-extern const Uint8 BoltTrailGlintFlips[];
-// Megaera's glints: their flips and how they are blended, by variant.
-extern const Uint8 MegaeraGlintFlips[];
-extern const Uint8 MegaeraGlintModes[];
 
 // Thunder Mine's sparks, in EXTRA_PARTICLES: those cleared, and of them those
 // that burst out as the ball arrives.
@@ -418,11 +412,10 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
 }
 
 // Megaera's sparks and sparkles, in PARTICLES.
-#define MEGAERA_SPARK_COUNT 512
+#define MEGAERA_SPARK_COUNT             512
 // Megaera's glints, bolts of lightning and sparkles, in the map cell buffer
 // from its second 16 KB on.
-#define MEGAERA_PICTURES    (RamMapMetatileBuffer + 16384)
-extern const SCALE MegaeraUnitScale;
+#define MEGAERA_PICTURES                (RamMapMetatileBuffer + 16384)
 
 // Where FlashBurstSheet, LightningBoltSheet and SparkleDots are decoded in the
 // effect's pictures.

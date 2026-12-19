@@ -582,7 +582,7 @@ void btMotionPlayFall(Sint32 unitId)
         entry->colorMode = SPRITE_COLOR_GREY;
         entry->picture   = SPRITE_PICTURE_NONE;
         slSynch(4);
-        fdSpriteDissolveRunStub((Uint8 *)sprite);
+        fdSpriteDissolveRunStub(sprite);
         btObjectMarkForRelease(unitId);
     }
 }

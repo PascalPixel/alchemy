@@ -179,8 +179,8 @@ void fdPsynergyDouse(void)
             {
                 particle->update =
                     (OBJECT_UPDATE)fdEffectUpdateDriftingFallActor;
-                particle->motionFlags                     = 0;
-                ((SPR *)particle->sprite)->image.priority = 2;
+                particle->motionFlags            = 0;
+                particle->sprite->image.priority = 2;
                 fdActorSelectAnimationStub(particle, 8);
                 fdActorSetSpriteColorModeStub((ACTOR *)particle,
                                               SPRITE_COLOR_WHITE);

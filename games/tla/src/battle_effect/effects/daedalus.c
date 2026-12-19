@@ -2,10 +2,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_side.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
@@ -13,35 +15,13 @@
 #include "sprite_ids.h"
 #include "window/window.h"
 
-// The scales of the forest canopy Daedalus flies over, of his machine's pieces
-// and of his missiles.
-extern const SCALE  DaedalusCanopyScale;
-extern const SCALE  DaedalusMachineScale;
-extern const SCALE  DaedalusMissileScale;
-
-// Daedalus: the shake, the birds' wing beats and drifts, the clatters, the
-// rings, the leg, the splashes and the dives.
-extern const Sint8  DaedalusShakeOffsets[];
-extern const Uint8  DaedalusWingBeatPictures[];
-extern const Uint8  DaedalusBirdStarts[][2];
-extern const Sint32 DaedalusBirdSpeeds[][2];
-extern const Uint8  DaedalusBirdTicks[];
-extern const Uint16 DaedalusClatterTicks[];
-extern const Uint16 DaedalusRingStarts[];
-extern const Sint8  DaedalusRingX[];
-extern const Uint8  DaedalusRightLegPoints[][2];
-extern const Uint8  DaedalusSplashPoints[][6][2];
-extern const Uint16 DaedalusDiveStarts[];
-// The seven ticks Daedalus's strikes land on.
-extern const Uint8  DaedalusStrikeHitTicks[];
-
 // Packs YellowOrbSheet's six pictures to half width for the canvas, which holds
 // every other column: each row keeps its odd columns. stride is a source row's
 // bytes; a packed row takes half as many.
-void                btEffectPackYellowOrbs(Uint8 *src,
-                                           Uint8 *dest,
-                                           Sint32 stride,
-                                           Sint32 height)
+void btEffectPackYellowOrbs(Uint8 *src,
+                            Uint8 *dest,
+                            Sint32 stride,
+                            Sint32 height)
 {
     Sint32 row    = 0;
     Sint32 rows   = YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT;
@@ -1780,9 +1760,6 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         EFFECT_FINISH_CANVAS();
     }
 }
-
-// The rocket's scale in the second strike: twice its size.
-extern const SCALE DaedalusStrikeRocketScale;
 
 #define DAEDALUS_STRIKE_TICKS       108
 // The rocket dives in over the strike's first DAEDALUS_STRIKE_DIVE_TICKS.

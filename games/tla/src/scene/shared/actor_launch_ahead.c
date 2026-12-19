@@ -3,10 +3,10 @@
 // (scActorRollAndCrumble), with the launch sound.
 void fdActorLaunchAhead(ACTOR *self)
 {
-    ACTOR     *actor  = fdActorGet(self->launchedActorId);
-    Sint32     angle  = self->launchFacing;
-    FIELD_SPR *sprite = actor->sprite;
-    FIXED      pos[3];
+    ACTOR *actor  = fdActorGet(self->launchedActorId);
+    Sint32 angle  = self->launchFacing;
+    SPR   *sprite = actor->sprite;
+    FIXED  pos[3];
 
     pos[0] = self->x.fixed;
     pos[1] = self->y.fixed - toFIXED(12);

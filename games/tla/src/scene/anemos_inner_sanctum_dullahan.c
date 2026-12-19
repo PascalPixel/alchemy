@@ -110,13 +110,11 @@ Sint16 AnemosInnerSanctumDullahanLightPicture BSS_DATA;
 
 #include "text/msg_ids.h"
 
-#if FIX_FUNCTION_SIGNATURES
-void scLightSpritesAdd(Sint32 id, Sint32 glow);
-#endif
+UNREAD_RESULT scLightSpritesAdd(Sint32 id, Sint32 glow);
 
 // The call AnemosInnerSanctumDullahanDragonStatueScript makes: the actor's
 // shadow is no longer drawn.
-Sint32 scAnemosInnerSanctumDullahanRemoveShadow(ACTOR *actor)
+Sint32        scAnemosInnerSanctumDullahanRemoveShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -553,7 +551,7 @@ void scAnemosInnerSanctumDullahanStartLightSprites(void)
 
 // Gives actor `id` a glow: `glow` is its tick, with LIGHT_SPRITE_MIRRORED to
 // draw it mirrored.
-void scLightSpritesAdd(Sint32 id, Sint32 glow)
+UNREAD_RESULT scLightSpritesAdd(Sint32 id, Sint32 glow)
 {
     ACTOR *actor = fdActorGetById(id);
 

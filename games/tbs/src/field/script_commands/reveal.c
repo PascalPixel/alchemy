@@ -94,7 +94,7 @@ void fdPsynergyReveal(void)
     SCREEN_TRANSITION_STATE *state;
     ACTOR                   *target;
     Sint32                   eventTarget;
-    void                    *event;
+    const CUE               *event;
     Sint32                   frame;
 
     fieldState = FieldStateWork;
@@ -144,7 +144,7 @@ void fdPsynergyEndReveal(void)
     SCREEN_TRANSITION_STATE *transition  = ScreenTransitionStateWork;
     FIELD_STATE             *state       = FieldStateWork;
     Sint32                   eventTarget;
-    void                    *event;
+    const CUE               *event;
 
     if (state->revealActive != 0)
     {

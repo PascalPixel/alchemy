@@ -4,6 +4,7 @@
 // Actors, movement and command entry points shared by the field scripts.
 
 #include "psynergy_effects.h"
+#include "rom_table.h"
 #include "system.h"
 #include "field/actor.h"
 #include "field/field_functions.h"
@@ -20,19 +21,47 @@ struct ORBITING_PARTICLE;
 struct ROPE_NODE;
 struct TIGHTROPE_NODE;
 
-UNREAD_RESULT          fdEffectCopyWatchedActorPos(ACTOR *actor);
-ACTOR                 *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 id);
-Bool                   fdActorIsNotAttachedEffect(ACTOR *actor);
-void                   fdCameraFollow(ACTOR *target, Sint32 keepCurrentPos);
-void                   fdEffectSpawnFallingParticles(void);
-Bool                   fdMapGridBlocksJump(ACTOR *actor, Sint32 *pos);
-struct ROPE_NODE      *fdRopeFindNodeNear(Sint32 *position);
-struct TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position);
-void                   fdEffectAdvanceSpinAngle(ACTOR *actor);
-void                   fdEffectUpdateAllSlots(void);
-void                   fdEffectLandDouseDrop(ACTOR *actor);
-void                   fdEffectUpdateDriftingFallActor(ACTOR *particle);
-void                   fdBattleEffectUpdateAllEffectSlots(void);
+// Script-command tables, actor scripts, rope phase words and hanging-vine
+// pictures (actor_scripts.c, field_effect_data.c, rope_vine_pictures.list.tsv).
+extern const Uint8      MessageSpeedVoiceRates[4];
+extern const Sint32     ActorWaitScript[];
+extern const Sint32     MovementTypeStandScript[];
+extern const Sint32     MovementTypeWanderScript[];
+extern const Sint32     MovementTypeWanderNearScript[];
+extern const Sint32     MovementTypeWanderCloseScript[];
+extern const Sint32     MovementTypeFollowWatchedScript[];
+extern const Sint32     MovementTypeFaceLeaderScript[];
+extern const Sint32     MovementTypeClearCollisionScript[];
+extern const Sint32     MovementTypeTakeLeaderLayerScript[];
+extern const Sint32     MovementTypeIgnoreRisesScript[];
+extern const Sint32     MovementTypeClearSpriteFlagsScript[];
+extern const Sint32     EmoteBubbleScript[];
+extern ROM_TABLE Sint32 RopeLashPhase;
+extern ROM_TABLE Sint32 RopeUntiePhase;
+extern ROM_TABLE Sint32 RopeDebugSwinging;
+extern ROM_TABLE Sint32 TightropeLashPhase;
+extern ROM_TABLE Sint32 TightropeUntiePhase;
+extern ROM_TABLE Sint32 TightropeDebugSwinging;
+extern const Uint8      HangingVineVineTopPicture[];
+extern const Uint8      HangingVineVineUpperPicture[];
+extern const Uint8      HangingVineVineLowerPicture[];
+extern const Uint8      HangingVineVineBottomPicture[];
+extern const Uint8      HangingVineChainTopPicture[];
+extern const Uint8      HangingVineChainMiddlePicture[];
+
+UNREAD_RESULT           fdEffectCopyWatchedActorPos(ACTOR *actor);
+ACTOR                  *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 id);
+Bool                    fdActorIsNotAttachedEffect(ACTOR *actor);
+void                    fdCameraFollow(ACTOR *target, Sint32 keepCurrentPos);
+void                    fdEffectSpawnFallingParticles(void);
+Bool                    fdMapGridBlocksJump(ACTOR *actor, Sint32 *pos);
+struct ROPE_NODE       *fdRopeFindNodeNear(Sint32 *position);
+struct TIGHTROPE_NODE  *fdTightropeFindNodeNear(Sint32 *position);
+void                    fdEffectAdvanceSpinAngle(ACTOR *actor);
+void                    fdEffectUpdateAllSlots(void);
+void                    fdEffectLandDouseDrop(ACTOR *actor);
+void                    fdEffectUpdateDriftingFallActor(ACTOR *particle);
+void                    fdBattleEffectUpdateAllEffectSlots(void);
 UNREAD_RESULT     fdEffectUpdateFrostGlint(struct ORBITING_PARTICLE *particle);
 void              fdEffectUpdateOrbitingParticleFade(ACTOR *particle);
 void              fdEffectUpdateOrbitingParticleLeft(ACTOR *particle);

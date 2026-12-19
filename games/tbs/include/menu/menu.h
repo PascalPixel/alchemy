@@ -165,11 +165,11 @@ Sint32 mnPsynergyMenuRun(void);
 Sint32 mnStatusScreenRun(void);
 Sint32 mnPartyMemberChooserOpen(void);
 Sint32 mnIconCreateHandCursor(struct WINDOW *window, Sint32 x, Sint32 y);
-void   mnCreatePartyFigures(void  *parent,
-                            Sint32 originX,
-                            Sint32 originY,
-                            Sint32 spacing,
-                            Sint32 unused);
+void   mnCreatePartyFigures(struct WINDOW *parent,
+                            Sint32         originX,
+                            Sint32         originY,
+                            Sint32         spacing,
+                            Sint32         unused);
 void   mnReleasePartyFigures(void);
 void   mnIconShow(struct WINDOW_SPR *object);
 Sint32 mnDjinnMenuRun(void);
@@ -508,10 +508,8 @@ Sint32               mnPsynergyListDifference(struct PSYNERGY_ENTRY *before,
                                               Uint16                *actionsOut,
                                               Sint32                *gainedCountOut,
                                               Sint32                *lostCountOut);
-Sint32               mnDjinnMenuBuildLists(void *table);
-#if FIX_FUNCTION_SIGNATURES
-void mnDjinnMenuDrawElementList(struct DJINN_LIST_TABLE *table);
-#endif
+Sint32               mnDjinnMenuBuildLists(struct DJINN_LIST_TABLE *table);
+void                 mnDjinnMenuDrawElementList(struct DJINN_LIST_TABLE *table);
 Sint32 mnWindowSetInteriorPaletteBitRect(const struct WINDOW *window,
                                          Sint32               x,
                                          Sint32               y,
@@ -520,12 +518,12 @@ Sint32 mnWindowSetInteriorPaletteBitRect(const struct WINDOW *window,
                                          Sint32               palette);
 void   mnWindowSetRectPalette(
       Sint32 x, Sint32 y, Sint32 width, Sint32 height, Sint32 palette);
-void   mnWindowSetInteriorRectPalette(void  *window,
-                                      Sint32 x,
-                                      Sint32 y,
-                                      Sint32 width,
-                                      Sint32 height,
-                                      Sint32 palette);
+void   mnWindowSetInteriorRectPalette(struct WINDOW *window,
+                                      Sint32         x,
+                                      Sint32         y,
+                                      Sint32         width,
+                                      Sint32         height,
+                                      Sint32         palette);
 Sint32 mnDjinnMenuShowHelp(void);
 Sint32 mnDjinnMenuSelectDjinn(Sint32 mode);
 Sint32
@@ -543,7 +541,7 @@ Sint32 mnDjinnMenuDrawStatPreview(struct WINDOW *window,
 
 // The rows of Djinn figures over the Djinn and Status menus
 // (menu_djinn_figures.c).
-void   mnDjinnFiguresInitTopRow(void *window, Sint32 unused);
+void   mnDjinnFiguresInitTopRow(struct WINDOW *window, Sint32 unused);
 void   mnDjinnFiguresUpdateAllPositions(void);
 void   mnDjinnFiguresUpdateBottomRow(void);
 void   mnDjinnFiguresInitBottomRow(Sint32 window, Sint32 unused);

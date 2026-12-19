@@ -11,10 +11,10 @@ const Uint32         *scGetExits(void);
 const ACTOR_PLACE    *scGetActorPlacements(void);
 const CUE            *scGetCues(void);
 Sint32                scInit(void);
-extern SCENE_ENTRANCE TestEntrances[];
-extern Uint32         TestExits[];
-extern ACTOR_PLACE    TestActorPlacements[];
-extern CUE            TestCues[];
+static SCENE_ENTRANCE TestEntrances[];
+static Uint32         TestExits[];
+static ACTOR_PLACE    TestActorPlacements[];
+static CUE            TestCues[];
 
 // The placed actors: the first Djinni of each element, each there while its
 // flag is clear.
@@ -88,13 +88,13 @@ Sint32 scInit(void)
 
 #include "test_rows.c"
 
-SCENE_ENTRANCE TestEntrances[] = {
+static SCENE_ENTRANCE TestEntrances[] = {
     {0, CONDITION_ALWAYS, 192, 0, 192, FACING_WEST, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 // No exits: the headers of Test 0 to Test 3's tables, with none under them.
-Uint32 TestExits[] = {
+static Uint32 TestExits[] = {
     SCENE_EXITS(Test0),
     SCENE_EXITS(Test1),
     SCENE_EXITS(Test2),
@@ -102,7 +102,7 @@ Uint32 TestExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE TestActorPlacements[] = {
+static ACTOR_PLACE TestActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI,
                     FLAG_DJINNI(DJINNI_FLINT),
                     MOVEMENT_TYPE_STAND,
@@ -142,7 +142,7 @@ ACTOR_PLACE TestActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE TestCues[] = {
+static CUE TestCues[] = {
     {CUE_TALK, ACTOR_FLINT, CONDITION_ALWAYS, SCRIPT_REF(dbTestReceiveFlint)},
     {CUE_TALK, ACTOR_FIZZ, CONDITION_ALWAYS, SCRIPT_REF(dbTestReceiveFizz)},
     {CUE_TALK, ACTOR_FORGE, CONDITION_ALWAYS, SCRIPT_REF(dbTestReceiveForge)},

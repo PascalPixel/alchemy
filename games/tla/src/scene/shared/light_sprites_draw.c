@@ -1,5 +1,5 @@
 #include "field/field_engine.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/map_grid.h"
 #include "scene/scene_effects.h"
 

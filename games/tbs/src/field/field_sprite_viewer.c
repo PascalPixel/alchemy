@@ -7,9 +7,6 @@
 #include "resource_ids.h"
 #include "graphics/graphics.h"
 
-// The debug sprite viewer's ring scale (sprite_viewer_scale.c).
-extern const SPR_SCALE SpriteViewerScale;
-
 enum
 {
     SPRITE_VIEWER_COPY_COUNT      = 10,  // The copies of the sprite and their

@@ -10,7 +10,7 @@
 #include "field/actor.h"
 #include "field/map_grid.h"
 #include "field/metatile_target.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 
 // The mask, HOLE_MASK_WIDTH by 32, hangs from HOLE_MASK_TOP pixels down its
 // metatile.

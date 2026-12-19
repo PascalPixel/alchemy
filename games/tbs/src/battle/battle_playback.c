@@ -467,13 +467,12 @@ void btPlaybackRun(void)
 
                     for (spriteIndex = 0; spriteIndex < count; spriteIndex++)
                     {
-                        fdSpriteDissolveStepStub((Uint8 *)sprites[spriteIndex],
-                                                 step);
-                        fdSpriteDissolveStepStub((Uint8 *)sprites[spriteIndex],
+                        fdSpriteDissolveStepStub(sprites[spriteIndex], step);
+                        fdSpriteDissolveStepStub(sprites[spriteIndex],
                                                  step + 1);
-                        fdSpriteDissolveStepStub((Uint8 *)sprites[spriteIndex],
+                        fdSpriteDissolveStepStub(sprites[spriteIndex],
                                                  step + 2);
-                        fdSpriteDissolveStepStub((Uint8 *)sprites[spriteIndex],
+                        fdSpriteDissolveStepStub(sprites[spriteIndex],
                                                  step + 3);
                     }
                 }

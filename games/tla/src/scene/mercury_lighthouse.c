@@ -4,7 +4,7 @@
 
 #include "field/script_inline.h"
 #include "flags.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/actor_script.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
@@ -136,17 +136,17 @@ void scMercuryLighthouseSpawnGlints(void)
         actor = slImportActorCreate(SPRITE_GLINT, 0, 0, 0);
         if (actor != NULL)
         {
-            FIELD_SPR *sprite  = actor->sprite;
-            FIXED      x       = slRandom() * 40 + toFIXED(812);
-            FIXED      z       = toFIXED(696);
+            SPR  *sprite       = actor->sprite;
+            FIXED x            = slRandom() * 40 + toFIXED(812);
+            FIXED z            = toFIXED(696);
 
             actor->motionFlags = 0;
             actor->x.fixed     = x;
             actor->y.fixed     = toFIXED(160);
             actor->z.fixed     = z;
             fdActorSetSpriteFlags(actor, 0);
-            actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-            sprite->priority      = 2;
+            actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
+            sprite->image.priority  = 2;
             fdActorStartScript(actor, MercuryLighthouseGlintScript);
             fdActorSelectAnimation(actor, 1);
         }

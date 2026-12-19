@@ -8,9 +8,8 @@
 #include "sound/stubs.h"
 
 // Sets an actor's y and groundHeight to the map's height at its x and z.
-void fdActorSnapToTerrain(void *object)
+void fdActorSnapToTerrain(ACTOR *actor)
 {
-    ACTOR *actor = object;
     Sint32 groundHeight;
 
     groundHeight =

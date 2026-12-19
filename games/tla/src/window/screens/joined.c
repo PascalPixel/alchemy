@@ -9,11 +9,8 @@
 #include "sound/stubs.h"
 #include "text/msg_ids.h"
 
-// The ability of each summon, by its number.
-extern const Uint16 SummonAbilities[];
-
 // Returns 0; only the stub table refers to it.
-Sint32              mnScreensReturnZero(void)
+Sint32 mnScreensReturnZero(void)
 {
     return 0;
 }
@@ -21,19 +18,6 @@ Sint32              mnScreensReturnZero(void)
 // The window that announces a Djinni, wider in French and Italian.
 #define DJINN_JOIN_X     BY_LANGUAGE(2, 2, 2, 2, 1, 1)
 #define DJINN_JOIN_WIDTH BY_LANGUAGE(26, 26, 26, 26, 28, 28)
-
-// UB: mnMessageStart is called with five of its six arguments, so the flags it
-// reads are whatever the stack word after the fifth holds (the 0 left there as
-// mnIconLoadWithPalette's last argument), as a call with no declaration in
-// scope compiles; UBFIX declares it whole and passes 0.
-#if FIX_FUNCTION_SIGNATURES
-MESSAGE *mnMessageStart(WINDOW *window,
-                        Sint32  entry,
-                        Sint32  x,
-                        Sint32  y,
-                        Uint16 *spacing,
-                        Sint32  flags);
-#endif
 
 // Shows that a Djinni joined a party member while the join jingle
 // (MUS_A_NEW_ALLY) plays, until it ends or A, B, L or R is pressed.

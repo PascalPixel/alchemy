@@ -24,7 +24,7 @@
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
 #include "scene/exits/islets.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "flags.h"
 #include "field/actor_script.h"
 
@@ -175,8 +175,8 @@ Sint32 scIsletCaveClearScriptedActorSpriteFlags(ACTOR *actor)
 // sprite through the first half of each hop.
 Sint32 scIsletCaveHopWingedStatue(ACTOR *actor)
 {
-    Sint32     step    = actor->sceneCount & (STATUE_HOP_TICKS - 1);
-    FIELD_SPR *sprite  = actor->sprite;
+    Sint32 step        = actor->sceneCount & (STATUE_HOP_TICKS - 1);
+    SPR   *sprite      = actor->sprite;
 
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     if (step < STATUE_HOP_TICKS / 2)

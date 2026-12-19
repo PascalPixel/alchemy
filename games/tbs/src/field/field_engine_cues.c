@@ -127,10 +127,9 @@ const CUE *fdFindCue(Sint32 kind, Sint32 target)
     FIELD_STATE *state = FieldStateWork;
     const CUE   *cue   = state->cues;
     Sint32       flags;
-    Uint32       facing =
-        ((ACTOR *)fdActorLookup(MainRoutineStateWork.leaderActorId))->facing;
+    Uint32 facing = fdActorLookup(MainRoutineStateWork.leaderActorId)->facing;
 
-    flags = cue->kind;
+    flags         = cue->kind;
     while (flags != -1)
     {
         // DEAD: flags already holds trigger->kind; the ROM keeps the second

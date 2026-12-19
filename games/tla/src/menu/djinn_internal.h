@@ -61,7 +61,11 @@ typedef enum DJINN_TUTORIAL_STEP
 // One 4-bit tile (class_change_arrow.4bpp) the Djinn menus copy into the
 // backdrop's frame; the Djinn preview blinks it, drawing it and a fill of the
 // window background in turn every four ticks.
-extern Uint8 MenuBackdropBorderTile[];
+extern Uint8       MenuBackdropBorderTile[];
+// The level label (`Lv`, `Nv.`, `Niv`) and `/` between current and maximum
+// figures in the Djinn menu (djinn_menu_strings.c).
+extern const Uint8 DjinnMenuTextLevel[];
+extern const Uint8 DjinnMenuTextSlash[];
 
 void   mnDjinnMenuDrawEntry(WINDOW *window, Sint32 x, Sint32 y, Sint32 entry);
 Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex);

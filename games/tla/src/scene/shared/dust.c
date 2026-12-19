@@ -29,7 +29,7 @@ void          scDustScatter(Sint32 spread)
             fdActorSelectAnimation((ACTOR *)effect, 2);
             fdActorStartScript(effect, DustScatterScript);
             effect->scaleY = effect->scaleX = toFIXED(7) / 10;
-            effect->sprite->priority        = 1;
+            effect->sprite->image.priority  = 1;
             if (spread != 0)
             {
                 effect->velocity.x =
@@ -91,7 +91,7 @@ void          scDustBurst(void)
             effect->scaleRateX = 0;
             effect->scaleRateY = 0;
             effect->update     = scEffectAdvanceMotionAtLeaderPriority;
-            effect->sprite->priority = ((FIELD_SPR *)leader->sprite)->priority;
+            effect->sprite->image.priority = leader->sprite->image.priority;
         }
     }
 }

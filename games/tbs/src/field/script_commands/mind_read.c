@@ -9,18 +9,6 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-// Mind Read sets the particle sprite's priority and clears its flags.
-typedef struct WAVE_EFFECT_SPR
-{
-    Uint32 linkAndPos[2];    // image.link and its first two attributes
-    Uint8  tileLow;          // image.tile's low byte
-    Uint32 tileHigh    : 2;  // image.tile's high bits
-    Uint32 priority    : 2;  // image.priority
-    Uint32 paletteBits : 4;  // image.palette
-    Uint8  attr3ToDirty[28]; // image.attr3 to the sprite's dirty flag
-    Uint8  flags;            // 0 drops shadow and outline
-} WAVE_EFFECT_SPR;
-
 // The hue circle, in whole degrees and in degrees as 16.16.
 #define HUE_DEGREES 360
 #define HUE_CIRCLE  toFIXED(HUE_DEGREES)
@@ -107,7 +95,7 @@ void fdPsynergyUpdateMindReadWave(void)
     ACTOR              *caster;
     ACTOR              *target;
     ACTOR              *particle;
-    WAVE_EFFECT_SPR    *sprite;
+    SPR                *sprite;
     VECTOR3             from;
     VECTOR3             to;
     ANIMATION_METADATA *meta;
@@ -158,7 +146,7 @@ void fdPsynergyUpdateMindReadWave(void)
             particle = fdActorCreateStub(SPRITE_CRESCENT, to.x, to.y, to.z);
             if (particle != 0)
             {
-                sprite                 = (WAVE_EFFECT_SPR *)particle->sprite;
+                sprite                 = particle->sprite;
                 particle->motionFlags  = 0;
                 // 0.64 pixels a tick
                 particle->speedLimit   = toFIXED(16) / 25;
@@ -167,7 +155,7 @@ void fdPsynergyUpdateMindReadWave(void)
                 particle->update       = fdMindReadUpdateCrescent;
                 // No shadow or outline, sprite priority 1.
                 sprite->flags          = 0;
-                sprite->priority       = 1;
+                sprite->image.priority = 1;
                 fdActorSetMoveTargetStub(particle, from.x, from.y, from.z);
             }
         }

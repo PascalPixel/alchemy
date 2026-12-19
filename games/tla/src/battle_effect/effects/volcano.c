@@ -4,15 +4,11 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 
-#define FIRE_PILLAR_FLAME_WIDTH  20
-#define FIRE_PILLAR_FLAME_HEIGHT 37
-
-// Volcano's pillars of fire: how many, their depths and when each erupts.
-extern const Uint8     VolcanoCounts[];
-extern const Sint8     VolcanoDepths[][4];
-extern ROM_TABLE Uint8 VolcanoStartTicks[];
+#define FIRE_PILLAR_FLAME_WIDTH   20
+#define FIRE_PILLAR_FLAME_HEIGHT  37
 
 #define VOLCANO_TICKS             96
 // The ticks the pillars burn, and the strongest variant's camera turns.

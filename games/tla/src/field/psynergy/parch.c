@@ -88,7 +88,6 @@ void fdPsynergyParch(void)
     HEAP_SLOTS         *heap;
     FIELD_EFFECT_STATE *scene       = RamHeapSlots->fieldEffectState;
     WIN_STATE          *windowState = (WIN_STATE *)RamHeapSlots->windowState;
-    Sint32              offset; // into the field state's actor list
     ACTOR              *caster;
     ACTOR              *actor;
     SPR                *actorSprite;
@@ -135,10 +134,9 @@ void fdPsynergyParch(void)
     i    = 0;
     kind = SPRITE_PUDDLE;
     heap = RamHeapSlots;
-    for (offset = offsetof(FIELD_STATE, actors); i < FIELD_ACTOR_COUNT;
-         i++, offset += sizeof(ACTOR *))
+    for (; i < FIELD_ACTOR_COUNT; i++)
     {
-        actor       = *(ACTOR **)((Uint8 *)heap->fieldState + offset);
+        actor       = ((FIELD_STATE *)heap->fieldState)->actors[i];
         actorSprite = actor->sprite;
         if (actor->script != NULL
             && actorSprite->entries[0]->animationId == kind
@@ -176,7 +174,7 @@ void fdPsynergyParch(void)
 loaded:
 {
     void *src = slResourceGetTableEntry(RESOURCE_GLOW_DISC);
-    dest      = (Uint8 *)OBJ_VRAM0 + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
+    dest      = OBJ_VRAM + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
          + windowState->glyphTiles * TILE_SIZE_4BPP;
     slDecompressTaggedLZ(src, state);
 }
@@ -450,8 +448,6 @@ void fdCanvasPlotPolarPixel(void  *unused,
         color);
 }
 
-extern const Uint16 RingPictureTiles[];
-
 // The picture fdBgMapDrawClipped16x16 draws, 16 tiles square.
 #define CLIPPED_PICTURE_TILES 16
 
@@ -468,7 +464,7 @@ void fdBgMapDrawClipped16x16(Sint32 x, Sint32 y)
 
     x /= 8;
     y /= 8;
-    IWRAM_FILL_WORDS((void *)BG_SCREEN_BLOCK(4), 1024, 0);
+    IWRAM_FILL_WORDS(BG_SCREEN_BLOCK(4), 1024, 0);
     for (row = 0, sy = y; row < CLIPPED_PICTURE_TILES; row++, sy++)
     {
         if (sy < 0)

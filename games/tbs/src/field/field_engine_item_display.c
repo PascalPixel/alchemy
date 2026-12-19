@@ -155,8 +155,8 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
 
     fdActorStartScriptStub(picture, ItemDisplayGrowInScript);
     {
-        SPR  *sprite = picture->sprite;
-        void *iconBuf;
+        SPR           *sprite = picture->sprite;
+        ICON_TRANSFER *iconBuf;
 
         // No shadow, outline or sprite animations: a 16-colour sprite in OBJ
         // palette 0 whose tiles are the item's icon.
@@ -176,9 +176,7 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
         mnIconDrawItemStub(item);
 
         sprite->image.tile =
-            slVRAMCacheLoad(sprite->slot,
-                            ICON_TILE_BYTES,
-                            (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
+            slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, iconBuf->tiles);
 
         slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         picture->update = fdItemDisplayEmitSparkles;
@@ -188,7 +186,7 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
 }
 
 // Releases object unless it is NULL.
-void fdActorReleaseIfPresent(void *object)
+void fdActorReleaseIfPresent(ACTOR *object)
 {
     if (object != 0)
         fdActorReleaseStub(object);
@@ -221,9 +219,9 @@ void fdItemDisplayRaiseAboveLeader(ACTOR *actor)
 // Shows a found item's picture, with sparkles (ITEM_DISPLAY_SPARKLES) or held
 // up by the leader (ITEM_DISPLAY_RAISED); with both it sparkles for 60 ticks
 // before he raises it, and he holds it 80.
-void fdItemDisplayShowPicture(void *object, Sint32 flags)
+void fdItemDisplayShowPicture(ACTOR *object, Sint32 flags)
 {
-    void *leader;
+    ACTOR *leader;
 
     if (object != NULL)
     {
@@ -232,9 +230,9 @@ void fdItemDisplayShowPicture(void *object, Sint32 flags)
         {
             fdActorSetSpriteFlagsStub(object, 0);
             fdActorStartScriptStub(object, ItemDisplayGrowInScript);
-            ((ACTOR *)object)->velocityY = toFIXED(2);
-            ((ACTOR *)object)->gravity   = toFIXED(1) / 4;
-            ((ACTOR *)object)->update    = fdItemDisplayEmitSparkles;
+            object->velocityY = toFIXED(2);
+            object->gravity   = toFIXED(1) / 4;
+            object->update    = fdItemDisplayEmitSparkles;
         }
         if (flags == (ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED))
         {
@@ -257,8 +255,8 @@ void fdItemDisplayShowPicture(void *object, Sint32 flags)
 // (ITEM_DISPLAY_RAISED).
 void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
 {
-    ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    void  *iconBuf =
+    ACTOR         *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+    ICON_TRANSFER *iconBuf =
         slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     ACTOR *actor = fdActorCreateStub(SPRITE_BLANK,
                                      leader->x.fixed,
@@ -276,9 +274,7 @@ void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
         sprite->image.priority  = 1;
 
         mnIconDrawItemStub(item);
-        slVRAMCacheLoad(sprite->slot,
-                        ICON_TILE_BYTES,
-                        (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, iconBuf->tiles);
         slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 
         if (flags & ITEM_DISPLAY_SPARKLES)

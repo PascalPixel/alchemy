@@ -575,10 +575,9 @@ Sint32 scInit(void)
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_HOLE_WORKER), 0);
         actor         = fdActorGetById(ACTOR_HOLE_WORKER);
         actor->radius = fdActorGetById(ACTOR_HOLE_WORKER)->radius * 4 / 3;
-        ((FIELD_SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->flags |=
-            SPRITE_FLAG_SUNK;
-        ((SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->sunkRows    = 8;
-        ((FIELD_SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->dirty = 1;
+        fdActorGetById(ACTOR_HOLE_WORKER)->sprite->flags |= SPRITE_FLAG_SUNK;
+        ((SPR *)fdActorGetById(ACTOR_HOLE_WORKER)->sprite)->sunkRows = 8;
+        fdActorGetById(ACTOR_HOLE_WORKER)->sprite->dirty             = 1;
         if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0
             && fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0)
         {

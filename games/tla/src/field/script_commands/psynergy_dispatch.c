@@ -298,14 +298,14 @@ void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,
 Sint32 fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing)
 {
     if (facing == FACING_NORTH)
-        return ((PLACED_SPR *)actor->sprite)->priority;
+        return actor->sprite->image.priority;
     return 0;
 }
 
 // Returns the OBJ priority of the actor's sprite.
 Sint32 fdActorGetSpritePriority(ACTOR *actor)
 {
-    return ((PLACED_SPR *)actor->sprite)->priority;
+    return actor->sprite->image.priority;
 }
 
 // On the world map a sprite's depth slot is one more for each two pixels its

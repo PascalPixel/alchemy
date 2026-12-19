@@ -404,7 +404,7 @@ void                 scFieldEffectSpawn(Sint32                x,
 {
     FIELD_EFFECT *party = ((FIELD_EFFECT *)fdActorGetById(0));
     FIELD_EFFECT *effect;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Sint32 *script;
     Uint32        start;
 
@@ -426,7 +426,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    scSetActorSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
+    scSetActorSpritePriority(effect, party->sprite->image.priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -437,8 +437,8 @@ void                 scFieldEffectSpawn(Sint32                x,
         scFieldActorSetSpriteColor(effect, options->palette);
     if ((flags & EFFECT_USE_PRIORITY) != 0)
     {
-        effect->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        sprite->priority       = options->priority;
+        effect->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
+        sprite->image.priority  = options->priority;
         scSetActorSpritePriority(effect, options->priority);
     }
     start = flags & EFFECT_USE_START_SCALE;
@@ -1469,10 +1469,10 @@ void scAnemosInnerSanctumStartMimicStone(void)
 // drawn as an object window, and is taken away.
 void scAnemosInnerSanctumDropMimicStone(void)
 {
-    ACTOR     *stone;
-    ACTOR     *mask;
-    FIELD_SPR *sprite;
-    FIXED      pos[3];
+    ACTOR *stone;
+    ACTOR *mask;
+    SPR   *sprite;
+    FIXED  pos[3];
 
     if (MainRoutineStateWork.entrance == ENTRANCE_BY_MIMIC_STONE_A)
         stone = fdActorGet(ACTOR_MIMIC_STONE_A);
@@ -1489,10 +1489,10 @@ void scAnemosInnerSanctumDropMimicStone(void)
     scFieldActorSetMoveTargetFX(stone, pos[0], 0, pos[2]);
     mask = scPlaceTranslucentBlackActorFX(
         stone->x.fixed, 0, pos[2] + toFIXED(59), SPRITE_CRATE);
-    mask->scaleX       = toFIXED(3) / 2;
-    mask->scaleY       = toFIXED(3) / 2;
-    sprite             = mask->sprite;
-    sprite->objectMode = OBJ_MODE_WINDOW;
+    mask->scaleX             = toFIXED(3) / 2;
+    mask->scaleY             = toFIXED(3) / 2;
+    sprite                   = mask->sprite;
+    sprite->image.objectMode = OBJ_MODE_WINDOW;
     REG_WINOUT = WINOUT_WIN01_ALL | WINOUT_WINOBJ_BG0 | WINOUT_WINOBJ_BG1
                | WINOUT_WINOBJ_BG2 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_CLR;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
@@ -2024,9 +2024,9 @@ Sint32 scPrepareMap(void)
 // spins its sprite.
 void scEffectMoveLocal(FIELD_OBJECT *object)
 {
-    Sint32     x;
-    Sint32     velocityX;
-    FIELD_SPR *sprite;
+    Sint32 x;
+    Sint32 velocityX;
+    SPR   *sprite;
 
     x                      = object->effect.x;
     velocityX              = object->effect.velocity.x;
@@ -2058,7 +2058,7 @@ void                 scFieldEffectSpawnLocal(Sint32                x,
     FIELD_EFFECT *party =
         ((FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId));
     FIELD_EFFECT *effect;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Sint32 *script;
     Uint32        start;
 
@@ -2080,7 +2080,7 @@ void                 scFieldEffectSpawnLocal(Sint32                x,
     effect->velocity.x = velocityX;
     effect->velocity.y = velocityY;
     effect->velocity.z = velocityZ;
-    scEffectSetSpritePriority(effect, ((FIELD_SPR *)party->sprite)->priority);
+    scEffectSetSpritePriority(effect, party->sprite->image.priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;

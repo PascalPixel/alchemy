@@ -397,10 +397,10 @@ ACTOR *fdActorSpawn(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
             fdActorReleaseStub(actor);
             return NULL;
         }
-        actor->groundHeight                    = scene->caster->groundHeight;
-        actor->motionFlags                     = ACTOR_FLOATS;
-        actor->priorityFlags                   = ACTOR_PRIORITY_OVERHEAD;
-        ((SPR *)actor->sprite)->image.priority = 0;
+        actor->groundHeight           = scene->caster->groundHeight;
+        actor->motionFlags            = ACTOR_FLOATS;
+        actor->priorityFlags          = ACTOR_PRIORITY_OVERHEAD;
+        actor->sprite->image.priority = 0;
         fdActorSetSpriteFlagsStub(actor, 0);
         fdActorSelectAnimationStub(actor, 1);
     }

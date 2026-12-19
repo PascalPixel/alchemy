@@ -196,10 +196,8 @@ void scAquaRockInsideAddPillar(Sint32 id, Sint32 kind, Sint32 height);
 
 #include "text/msg_ids.h"
 
-#if FIX_FUNCTION_SIGNATURES
-void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height);
-void scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void));
-#endif
+UNREAD_RESULT scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height);
+UNREAD_RESULT scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void));
 
 // How far the water rises or falls when a Moai fills, in pixels.
 #define WATER_LEVEL_STEP                                 32
@@ -1822,7 +1820,7 @@ void scAquaRockInsideSplashBeneath(ACTOR *actor)
 
         if (child != 0)
         {
-            FIELD_SPR *sprite = child->sprite;
+            SPR *sprite = child->sprite;
 
             fdActorStartScript(child, AquaRockInsideSplashScript);
             child->motionFlags = 0;
@@ -1830,9 +1828,9 @@ void scAquaRockInsideSplashBeneath(ACTOR *actor)
             if (sprite != 0)
             {
                 fdSpriteStartAnimation(sprite, 2);
-                sprite->flags    = 0;
-                sprite->rotation = DEGtoANG(90);
-                sprite->priority = 2;
+                sprite->flags          = 0;
+                sprite->rotation       = DEGtoANG(90);
+                sprite->image.priority = 2;
             }
         }
     }
@@ -2702,7 +2700,7 @@ void scAquaRockInsideSetPillarsHeight(Sint32 height)
 
 // Raises spout `index` alone to `height`, its metatile taking
 // MAP_SHAPE_RAISED_ALONE at that height.
-void scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
+UNREAD_RESULT scAquaRockInsideSetPillarHeight(Uint32 index, Sint32 height)
 {
     MAP_STATE    *map   = RamHeapSlots->mapGrid;
     PILLAR_STATE *state = &AquaRockInsidePillars;

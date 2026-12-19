@@ -268,6 +268,8 @@ typedef struct WORLD_MAP_MARKER
 
 STATIC_ASSERT(sizeof(WORLD_MAP_MARKER) == 12);
 
+struct WINDOW;
+
 // WorldMapStateWork, the map screen's state while it is open: its resources,
 // the cursor and the marker sprites.
 typedef struct WORLD_MAP_STATE
@@ -285,7 +287,7 @@ typedef struct WORLD_MAP_STATE
     Uint8            unusedAfterShown[4]; // No code names them.
     FIXED            speed;               // The cursor's speed, 16.16 pixels
                                           // per tick.
-    void            *window;              // The name window.
+    struct WINDOW   *window;              // The name window.
     WORLD_MAP_MARKER markers[129];        // The marker sprites.
     Sint32          *cursor;              // The cursor the picture scrolls to.
     FIXED            scrollX;             // The picture's scroll, 16.16 pixels.

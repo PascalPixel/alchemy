@@ -7,6 +7,7 @@
 
 #include "edition.h"
 #include "field/field_script.h"
+#include "field/sprite.h"
 #include "fixed_math.h"
 #include "system/definitions.h"
 #include "types.h"
@@ -47,7 +48,7 @@ typedef struct FIELD_EFFECT
     VECTOR3       velocity;          // Added to x, y and z each tick by the
                                      // update hooks, in 16.16 fixed-point
                                      // pixels per tick.
-    FIELD_SPR    *sprite;            // The sprite spin turns.
+    SPR          *sprite;            // The sprite spin turns.
     Uint8         spriteStorageKind; // Actor's.
     Uint8         motionFlags;       // Zeroed by the spawner.
     // Actor's arrival axis, last flag test and snap flag.

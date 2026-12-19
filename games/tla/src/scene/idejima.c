@@ -217,8 +217,8 @@ void scIdejimaGetUp(Sint32 id)
 
     fdActorSetAnimation(id, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGet(id), SPRITE_FLAG_SHADOW);
-    actor->x.fixed                         -= toFIXED(12);
-    ((FIELD_SPR *)actor->sprite)->rotation  = 0;
+    actor->x.fixed          -= toFIXED(12);
+    actor->sprite->rotation  = 0;
     slSynch(1);
     fdActorSetSpriteFlags(fdActorGet(id), 1);
     actor->velocityY   = toFIXED(4);
@@ -1929,12 +1929,12 @@ UNUSED void scIdejimaLieDown(Sint32 id)
     ACTOR *actor = fdActorGet(id);
 
     fdActorSetSpriteFlags(fdActorGet(id), 0);
-    actor->facing                           = FACING_SOUTH;
-    actor->motionFlags                      = 0;
-    actor->x.fixed                         += toFIXED(12);
-    actor->y.fixed                          = toFIXED(16);
-    actor->collisionFlags                   = 0;
-    ((FIELD_SPR *)actor->sprite)->rotation  = DEGtoANG(270);
+    actor->facing            = FACING_SOUTH;
+    actor->motionFlags       = 0;
+    actor->x.fixed          += toFIXED(12);
+    actor->y.fixed           = toFIXED(16);
+    actor->collisionFlags    = 0;
+    actor->sprite->rotation  = DEGtoANG(270);
 }
 
 // Lays each of Kraden, Jenna and Sheba who has not yet joined asleep on the

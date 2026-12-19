@@ -32,7 +32,7 @@
 #include "scene/exits/world_map.h"
 #include "field/field_psynergy_state.h"
 #include "scene/scene_effects.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "edition.h"
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
@@ -435,7 +435,7 @@ typedef enum KIBOMBO_METATILE_BEHAVIOR
 // An actor's update: turns its sprite a little each tick.
 Sint32 scKibomboSpinSprite(ACTOR *actor)
 {
-    ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 128;
+    actor->sprite->rotation += TRIG_TURN * 3 / 128;
     return 0;
 }
 
@@ -1344,11 +1344,9 @@ void scKibomboPiersRefusesToLeave(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    fdActorSetSpritePriority(
-        ACTOR_PIERS,
-        ((FIELD_SPR *)fdActorGetById(MainRoutineStateWork.leaderActorId)
-             ->sprite)
-            ->priority);
+    fdActorSetSpritePriority(ACTOR_PIERS,
+                             fdActorGetById(MainRoutineStateWork.leaderActorId)
+                                 ->sprite->image.priority);
     slSynch(1);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
@@ -2291,12 +2289,12 @@ void scKibomboCreateBlackCrystal(void)
     *slot = actor;
     if (actor != 0)
     {
-        FIELD_SPR     *sprite = actor->sprite;
+        SPR           *sprite = actor->sprite;
         ICON_TRANSFER *glyph;
 
-        sprite->fullColor        = 0;
-        sprite->palette          = 0;
-        sprite->priority         = 1;
+        sprite->image.fullColor  = 0;
+        sprite->image.palette    = 0;
+        sprite->image.priority   = 1;
         actor->motionFlags       = clear;
         actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
         sprite->flags            = clear;
@@ -2372,10 +2370,10 @@ void scKibomboRaiseEmbers(void)
             fdActorSetSpriteFlags(actor, 0);
             fdActorSelectAnimation(actor, 2);
             fdActorStartScript(actor, KibomboEmberScript);
-            ((FIELD_SPR *)actor->sprite)->priority = 1;
-            actor->spin                            = 0;
-            actor->speedLimit                      = 0;
-            actor->acceleration                    = 0;
+            actor->sprite->image.priority = 1;
+            actor->spin                   = 0;
+            actor->speedLimit             = 0;
+            actor->acceleration           = 0;
             actor->update = (OBJECT_UPDATE)fdEffectAdvanceMotion;
         }
     }
@@ -2393,11 +2391,11 @@ void scKibomboRaiseSmoke(void)
 
         if (actor != 0)
         {
-            actor->retainSpriteCache                = ACTOR_COMPOSE_OFF_SCREEN;
-            actor->motionFlags                      = 0;
-            actor->smokeDrift                       = 0;
-            actor->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;
-            ((FIELD_SPR *)actor->sprite)->priority  = 2;
+            actor->retainSpriteCache       = ACTOR_COMPOSE_OFF_SCREEN;
+            actor->motionFlags             = 0;
+            actor->smokeDrift              = 0;
+            actor->priorityFlags          &= ~ACTOR_PRIORITY_AUTOMATIC;
+            actor->sprite->image.priority  = 2;
             fdActorSetSpriteFlags(actor, 0);
             actor->scaleX              = toFIXED(1) / 2;
             actor->scaleY              = toFIXED(1) / 2;
@@ -2437,19 +2435,19 @@ void scKibomboFlickerFlame(ACTOR *actor)
 // timer.
 void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
 {
-    ACTOR     *actor = slImportActorCreate(SPRITE_FLAME_AND_SMOKE, x, y, z);
-    FIELD_SPR *sprite;
+    ACTOR *actor = slImportActorCreate(SPRITE_FLAME_AND_SMOKE, x, y, z);
+    SPR   *sprite;
 
     if (actor != 0)
     {
-        actor->motionFlags     = 0;
-        actor->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
-        actor->scaleY          = toFIXED(2);
-        actor->flickerTicks    = (slRandomBelow(10)) + 10;
-        actor->flickerFlipped  = 0;
-        actor->update          = (OBJECT_UPDATE)scKibomboFlickerFlame;
-        sprite                 = actor->sprite;
-        sprite->priority       = 1;
+        actor->motionFlags      = 0;
+        actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;
+        actor->scaleY           = toFIXED(2);
+        actor->flickerTicks     = (slRandomBelow(10)) + 10;
+        actor->flickerFlipped   = 0;
+        actor->update           = (OBJECT_UPDATE)scKibomboFlickerFlame;
+        sprite                  = actor->sprite;
+        sprite->image.priority  = 1;
         fdActorSetSpriteFlags(actor, 0);
         fdActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, 1);
@@ -2610,23 +2608,22 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
     switch (*stage)
     {
         case SPARK_SWELLING:
-            *orbit                                        += 4;
-            object->actor.sceneWord                        = 1;
-            ((FIELD_SPR *)object->actor.sprite)->rotation += TRIG_TURN / 16;
-            object->actor.scaleX                          += toFIXED(0.025);
-            object->actor.scaleY                          += toFIXED(0.025);
+            *orbit                         += 4;
+            object->actor.sceneWord         = 1;
+            object->actor.sprite->rotation += TRIG_TURN / 16;
+            object->actor.scaleX           += toFIXED(0.025);
+            object->actor.scaleY           += toFIXED(0.025);
             if (object->actor.scaleX > toFIXED(3) / 2
-                && ((FIELD_SPR *)object->actor.sprite)->rotation == 0)
+                && object->actor.sprite->rotation == 0)
             {
                 *stage = SPARK_LAST_TURN;
                 *timer = 1;
             }
             break;
         case SPARK_LAST_TURN:
-            *orbit                                        += 4;
-            ((FIELD_SPR *)object->actor.sprite)->rotation += TRIG_TURN / 16;
-            if (((FIELD_SPR *)object->actor.sprite)->rotation == 0
-                && --*timer == 0)
+            *orbit                         += 4;
+            object->actor.sprite->rotation += TRIG_TURN / 16;
+            if (object->actor.sprite->rotation == 0 && --*timer == 0)
             {
                 slSoundPlay(SE_SHIMMER);
                 *stage = SPARK_RISING;
@@ -2662,10 +2659,10 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
             }
             break;
         case SPARK_SHRINKING:
-            *orbit                                        += 4;
-            ((FIELD_SPR *)object->actor.sprite)->rotation += TRIG_TURN / 16;
-            object->actor.scaleX                          += -toFIXED(1) / 16;
-            object->actor.scaleY                          += -toFIXED(1) / 16;
+            *orbit                         += 4;
+            object->actor.sprite->rotation += TRIG_TURN / 16;
+            object->actor.scaleX           += -toFIXED(1) / 16;
+            object->actor.scaleY           += -toFIXED(1) / 16;
             if (object->actor.scaleX < toFIXED(9) / 128)
             {
                 object->actor.targetX = 100;
@@ -2674,7 +2671,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
             }
             break;
         case SPARK_GONE:
-            slVRAMCacheFreeEntry(((FIELD_SPR *)object->actor.sprite)->slot);
+            slVRAMCacheFreeEntry(object->actor.sprite->slot);
             fdActorRelease(&object->actor);
             break;
     }
@@ -2716,8 +2713,8 @@ void scKibomboAkafubuChants(void)
             // The first spark supplies the VRAM slot to all later sparks.
             sharedSprite =
                 fdSpriteShareVRAMCacheEntry(spark->sprite, sharedSprite);
-            spark->motionFlags                     = 0;
-            ((FIELD_SPR *)spark->sprite)->priority = 1;
+            spark->motionFlags            = 0;
+            spark->sprite->image.priority = 1;
             fdActorSetSpriteFlags(spark, 0);
             fdActorSelectAnimation(spark, 1);
             spark->circleAngle = 0;
@@ -4312,12 +4309,12 @@ void scKibomboInitHouses(void)
     }
 #endif
     fdActorFallOverById(ACTOR_MAN_WITH_ACHING_BACK, 0);
-    actor = fdActorGetById(ACTOR_MAN_WITH_ACHING_BACK);
-    ((FIELD_SPR *)actor->sprite)->rotation  = 0;
-    actor->scaleX                           = toFIXED(1);
-    actor->scaleY                           = toFIXED(1);
-    actor->x.fixed                         += toFIXED(14);
-    actor->z.fixed                         += toFIXED(8);
+    actor                    = fdActorGetById(ACTOR_MAN_WITH_ACHING_BACK);
+    actor->sprite->rotation  = 0;
+    actor->scaleX            = toFIXED(1);
+    actor->scaleY            = toFIXED(1);
+    actor->x.fixed          += toFIXED(14);
+    actor->z.fixed          += toFIXED(8);
     fdActorSetAnimationById(ACTOR_MAN_WITH_ACHING_BACK, 6);
     if (MainRoutineStateWork.entrance == KIBOMBO_HOUSES_AKAFUBUS_LADDER_FOOT)
         slGameFlagSet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU);

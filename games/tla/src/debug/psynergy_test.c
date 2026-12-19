@@ -6,6 +6,7 @@
 // Parch dries a pool; Blaze startles Kraden; Sand drops Felix to the sand
 // layer.
 
+#include "debug/debug.h"
 #include "field/field_engine.h"
 #include "field/field.h"
 #include "game/game.h"
@@ -121,10 +122,8 @@ void dbPsynergyTestRaiseStatue(
 void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state);
 void dbPsynergyTestStopRings(ACTOR *actor);
 
-// The light rings' tiles, and the rings Mia raises about herself and the
-// leader.
+// The rings Mia raises about herself and the leader.
 // clang-format off
-extern Uint32 LightRingTiles[];
 SPARKLE_STATE PsynergyTestLeaderRings BSS_DATA ALIGNED(16);
 SPARKLE_STATE PsynergyTestTargetRings BSS_DATA ALIGNED(16);
 // clang-format on

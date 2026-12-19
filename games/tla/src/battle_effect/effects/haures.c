@@ -2,47 +2,20 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_sprites.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "battle/battle_state.h"
-#include "field/field_sprite.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Haures's scales as he charges, as he circles and as he opens.
-extern const SCALE     HauresChargeScale;
-extern const SCALE     HauresOrbitScale;
-extern const SCALE     HauresOpeningScale;
-
-// Haures's band mesh.
-extern const Uint16    HauresBandMesh[];
-// Haures's burst mesh.
-extern const Uint16    HauresBurstMesh[];
-// Haures: the particles, his scale, the wings' shapes and morphs, the parts and
-// the bands.
-extern const Uint8     HauresParticleX[];
-extern const Sint32    HauresUnitScale[];
-extern const Uint8     HauresMoundShapes[];
-extern ROM_TABLE Uint8 HauresMoundMorphSteps[];
-extern const Uint8     HauresPartPoints[];
-extern const Uint8     HauresBandStarts[];
-
-// Two corners of the mound: its upper edge, then its lower.
-typedef struct MOUND_VERTEX
-{
-    MODEL_VERTEX upper;
-    MODEL_VERTEX lower;
-} MOUND_VERTEX;
 
 // The rune, ChainTexture mirrored into its four quarters, laid in the map cell
 // buffer past its first 16 KB, where the charge later keeps its sparks
 // (EXTRA_PARTICLES).
-#define HAURES_RUNE_PICTURE (RamMapMetatileBuffer + 16384)
-// The mound strip's corners, rebuilt each tick from the morphing shapes.
-extern MOUND_VERTEX HauresMoundCorners[];
-extern const Uint16 HauresBodyPiecePoints[][2];
+#define HAURES_RUNE_PICTURE       (RamMapMetatileBuffer + 16384)
 
 // Haures's coming lasts HAURES_COMING_TICKS unless A or B skips it, and the
 // charge that follows HAURES_TICKS. In the coming the claw slashes across the
@@ -250,7 +223,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     MODEL_TEXTURE burstTexture;
     MODEL_TEXTURE wideTexture;
     MODEL_TEXTURE bandTexture;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
     const Uint8  *particleX;
     Uint8        *buf;
     Uint8        *shades;
@@ -284,39 +257,39 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(HAURES_CLAW_PIECES, SPRITE_HAURES, 2);
     for (i = 0; i != HAURES_FLAME_COUNT; i++)
     {
-        sprite = (FIELD_SPR *)fdSpriteCreateStub(SPRITE_HAURES_FLAME);
+        sprite = (SPR *)fdSpriteCreateStub(SPRITE_HAURES_FLAME);
         state->sprites[HAURES_FIRST_FLAME + i] = sprite;
         if (sprite != NULL)
         {
             sprite->flags = 0;
             fdSpriteStartAnimationStub(sprite, 0);
             {
-                FIELD_SPR *added  = state->sprites[HAURES_FIRST_FLAME + i];
+                SPR *added            = state->sprites[HAURES_FIRST_FLAME + i];
 
-                added->priority   = 1;
-                added->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
+                added->image.priority = 1;
+                added->image.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
             }
         }
     }
     for (i = 0; i != HAURES_DROP_SPRITE_COUNT; i++)
     {
-        sprite = (FIELD_SPR *)fdSpriteCreateStub(SPRITE_HAURES_DOT);
+        sprite = (SPR *)fdSpriteCreateStub(SPRITE_HAURES_DOT);
         state->sprites[HAURES_FIRST_DROP_SPRITE + i] = sprite;
         if (sprite != NULL)
         {
             sprite->flags = 0;
             fdSpriteStartAnimationStub(sprite, 0);
             {
-                FIELD_SPR *added = state->sprites[HAURES_FIRST_DROP_SPRITE + i];
+                SPR *added = state->sprites[HAURES_FIRST_DROP_SPRITE + i];
 
-                added->priority  = 1;
+                added->image.priority = 1;
             }
         }
     }
     sprite = btEffectSpriteCreateWithTiles(
         64, 64, OBJ_SIZE_64X64 | OBJ_256_COLORS, 0);
-    ((FIELD_SPR **)state->sprites)[HAURES_STAMP] = sprite;
-    sprite->objectMode                           = OBJ_MODE_SEMI_TRANSPARENT;
+    state->sprites[HAURES_STAMP] = sprite;
+    sprite->image.objectMode     = OBJ_MODE_SEMI_TRANSPARENT;
     STAMP_TILES(state) = VramCacheEntries[sprite->slot].offset + OBJ_VRAM0;
     {
         Uint8 *picture = state->sheet;

@@ -200,9 +200,6 @@ ACTOR *fdActorFindAtMetatile(Sint32 *pos, Sint32 checkY)
     return NULL;
 }
 
-// The width and height of each OAM shape and size, in pixels, by the shape
-// times 4 plus the size.
-extern const Uint8 OamShapeSizes[][2];
 // Where an attr01 word holds a sprite's size (attribute 1's top two bits) and
 // shape (attribute 0's).
 #define OBJ_SIZE_SHIFT  30

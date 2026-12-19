@@ -84,7 +84,7 @@ STATIC_ASSERT(offsetof(FILE_LIST_STATE, figureY) == 572);
 // Writes the play time `ticks` (at 60 ticks a second) into `out` as hours and
 // minutes, "hhh:mm" with the hours right-aligned in three characters, and
 // returns `out`. The time stops at 999:59.
-void *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out)
+Uint8 *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out)
 {
     Uint8  digits[64];
     Uint32 totalMinutes;
@@ -908,7 +908,7 @@ void mnFileListDrawDjinnCounts(WINDOW *window, BUP_FILE_SUMMARY *summary)
 // level and class, the play time and the coins.
 void mnFileListDrawSummary(WINDOW *window, BUP_FILE_SUMMARY *summary)
 {
-    Uint32 playTime[4];
+    Uint8  playTime[16];
     Sint32 y;
 
     if (window != 0)
@@ -929,7 +929,7 @@ void mnFileListDrawSummary(WINDOW *window, BUP_FILE_SUMMARY *summary)
         mnTextDrawMessageAsTiles(MsgCoins, window, 72, 32);
         mnTextDrawMessageAsTiles(MsgStatusLabel, window, 0, 48);
         mnTextDrawStringInWindow(
-            mnStringFormatPlayTime(summary->playTime, (Uint8 *)playTime),
+            mnStringFormatPlayTime(summary->playTime, playTime),
             window,
             48,
             48);
@@ -937,7 +937,7 @@ void mnFileListDrawSummary(WINDOW *window, BUP_FILE_SUMMARY *summary)
         // "Play Time:" with the time under it, then the coins.
         mnTextDrawMessageAsTiles(MsgStatusLabel, window, 0, 32);
         mnTextDrawStringInWindow(
-            mnStringFormatPlayTime(summary->playTime, (Uint8 *)playTime),
+            mnStringFormatPlayTime(summary->playTime, playTime),
             window,
             48,
             40);

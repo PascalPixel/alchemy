@@ -108,6 +108,8 @@ void          fdActorSetMovementTypeById(Sint32 actorId, Sint32 movement);
 #define fdActorSetMovementTypeById(actorId, movement)                          \
     (fdActorSetMovementTypeById)((actorId), (Sint32)(movement))
 // Waits, at most 300 ticks, for an actor's script to reach its end (SC_END).
+// Because SC_WAIT(n) advances scriptCursor immediately while setting
+// actor->wait = n - 1, a trailing SC_WAIT(n) before SC_END wakes early.
 void fdActorWaitForScriptEndById(Uint32 actorId);
 // The script command "stop actor": stops its movement type and puts it back
 // under script control, on the idle script (a lone SC_END), and makes it face
@@ -293,7 +295,8 @@ void          fdEffectSetAttached(Sint32 actorId, Sint32 flags);
 // block and tile). Neither actor is checked for NULL.
 void          fdActorCopyGraphics(Uint32 targetId, Uint32 srcId);
 // The script command "camera follow actor": the camera follows the actor, put
-// on it at once unless keepPos leaves it where it is to set out from.
+// on it at once unless keepPos leaves it where it is to set out from (costs
+// slSynch(1) when keepPos == 0, 0 ticks otherwise).
 void          fdCameraFollowActor(Sint32 actorId, Sint32 keepPos);
 // The script command "camera set speed": the camera's top speed and
 // acceleration, 16.16 pixels per tick.
@@ -437,13 +440,15 @@ void   fdScreenTransitionStartWindowHeld(Sint32 mode);
 // Starts a dissolve of the given mode, its value held at 0, and waits two
 // seconds.
 void   fdScreenTransitionStartDissolveHeld(Sint32 mode);
-// Fades the screen in over ticks ticks. mode is a SCENE_TRANSITION: its high
-// byte an SCREEN_TRANSITION_STYLE (from black, from the backdrop colour, a
-// window transition whose low byte is an WINDOW_TRANSITION_MODE, a dissolve, or
-// opening from the centre line, which a non-zero low byte makes flicker).
+// Fades the screen in over ticks ticks (costs slSynch(1) in every style). mode
+// is a SCENE_TRANSITION: its high byte an SCREEN_TRANSITION_STYLE (from black,
+// from the backdrop colour, a window transition whose low byte is an
+// WINDOW_TRANSITION_MODE, a dissolve, or opening from the centre line, which a
+// non-zero low byte makes flicker).
 void   fdScreenTransitionStart(Sint32 mode, Sint32 ticks);
 // Fades the screen out over ticks ticks, as fdScreenTransitionStart fades it
-// in.
+// in; costs slSynch(1) for TRANSITION_WINDOW and TRANSITION_DISSOLVE, and 0
+// ticks for the other styles.
 void   fdScreenTransitionFinish(Sint32 mode, Sint32 ticks);
 // Clears the map's display-control bits for backgrounds 3, 2 and 1
 // (DISPCNT_BG3_ON, DISPCNT_BG2_ON and DISPCNT_BG1_ON) for each argument that is

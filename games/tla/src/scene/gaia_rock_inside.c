@@ -607,17 +607,17 @@ Sint32 scGaiaRockInsideCaskTips(void)
 {
     ACTOR *actor;
 
-    actor                                   = fdActorGet(ACTOR_CASK);
-    ((FIELD_SPR *)actor->sprite)->rotation += TRIG_TURN * 3 / 256;
+    actor                    = fdActorGet(ACTOR_CASK);
+    actor->sprite->rotation += TRIG_TURN * 3 / 256;
     return 0;
 }
 
 // The cask rights itself a step.
 Sint32 scGaiaRockInsideCaskRights(void)
 {
-    FIELD_SPR *sprite  = fdActorGet(ACTOR_CASK)->sprite;
+    SPR *sprite       = fdActorGet(ACTOR_CASK)->sprite;
 
-    sprite->rotation  -= TRIG_TURN * 3 / 256;
+    sprite->rotation -= TRIG_TURN * 3 / 256;
     return 0;
 }
 
@@ -647,9 +647,9 @@ void scGaiaRockInsideFlickerPour(ACTOR *actor)
 // (scGaiaRockInsideFlickerPour).
 Sint32 scGaiaRockInsideCaskPours(void)
 {
-    ACTOR     *src = fdActorGet(ACTOR_CASK);
-    ACTOR     *actor;
-    FIELD_SPR *sprite;
+    ACTOR *src = fdActorGet(ACTOR_CASK);
+    ACTOR *actor;
+    SPR   *sprite;
 
     actor              = (scFieldActorCreate(SPRITE_WADING_SPLASH,
                                 src->x.fixed + toFIXED(8),
@@ -658,13 +658,13 @@ Sint32 scGaiaRockInsideCaskPours(void)
     actor->motionFlags = 0;
     fdActorSetSpriteFlags(actor, 0);
     fdActorStartScript(actor, GaiaRockInsidePourScript);
-    actor->scaleX    = toFIXED(2) / 5;
-    actor->scaleY    = toFIXED(2) / 5;
-    sprite           = actor->sprite;
-    sprite->priority = 1;
-    actor->bounce    = 0;
-    actor->sceneWord = 0;
-    actor->update    = (OBJECT_UPDATE)scGaiaRockInsideFlickerPour;
+    actor->scaleX          = toFIXED(2) / 5;
+    actor->scaleY          = toFIXED(2) / 5;
+    sprite                 = actor->sprite;
+    sprite->image.priority = 1;
+    actor->bounce          = 0;
+    actor->sceneWord       = 0;
+    actor->update          = (OBJECT_UPDATE)scGaiaRockInsideFlickerPour;
     return 0;
 }
 
@@ -737,7 +737,7 @@ Sint32 scGaiaRockInsideCaskBursts(void)
                 fdActorSetSpriteFlags(dust, 0);
                 fdActorSelectAnimation(dust, 1);
                 fdActorStartScript(dust, GaiaRockInsideBurstScript);
-                ((FIELD_SPR *)dust->sprite)->priority = 1;
+                dust->sprite->image.priority = 1;
                 dust->bounce       = slCos(slRandomBelow(8) << 14) >> 1;
                 dust->sceneWord    = slSin(slRandomBelow(8) << 14) >> 1;
                 dust->gravity      = 0;
@@ -1064,8 +1064,8 @@ void scGaiaRockInsideCycloneClearsCobweb(void)
     scPlaceTranslucentBlackActorFX(toFIXED(724), 0, toFIXED(468), SPRITE_CRATE);
     scPlaceTranslucentBlackActorFX(toFIXED(724), 0, toFIXED(490), SPRITE_CRATE);
     fdScriptPlaySound(SE_DUST_PUFF);
-    altar->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    ((FIELD_SPR *)altar->sprite)->priority = 3;
+    altar->motionFlags            = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    altar->sprite->image.priority = 3;
     scFieldScriptWait(10);
     fdActorSetPos(ACTOR_FALLING_ALTAR, 0, 0);
     fdActorTableSnapshot();
@@ -1092,8 +1092,8 @@ void scGaiaRockInsideSaveSusa(void)
 {
     ACTOR         *walker          = fdActorGet(ACTOR_CASK);
     ACTOR         *actor           = fdActorGet(ACTOR_SUSA);
-    FIELD_SPR     *sprite          = actor->sprite;
-    SPR_ANIMATION *spriteAnimation = sprite->record;
+    SPR           *sprite          = actor->sprite;
+    SPR_ANIMATION *spriteAnimation = sprite->entries[0];
 
     slWordsCopyEntry(&GaiaRockInsideSavedSusa, actor, sizeof(ACTOR));
     GaiaRockInsideSavedSusaAnimationStep = spriteAnimation->step;
@@ -1537,7 +1537,7 @@ void scEffectAdvanceMotionLocal(FIELD_OBJECT *object)
     Sint32        velocityX;
     Sint32        velocityZ;
     Sint32        scaleRateX;
-    FIELD_SPR    *sprite;
+    SPR          *sprite;
 
     velocityX           = effect->velocity.x;
     effect->x          += velocityX;
@@ -2761,14 +2761,14 @@ Sint32 scInit(void)
                         fdActorSetSpriteFlags(actor, 0);
                         fdActorStartScript(actor,
                                            GaiaRockInsideSerpentGlowScript);
-                        ((FIELD_SPR *)actor->sprite)->rotation = DEGtoANG(45);
-                        actor->speedLimit                      = toFIXED(3) / 2;
-                        *(Uint8 *)&actor->motionFlags          = 0;
-                        actor->targetX                         = toFIXED(456);
-                        actor->targetY                         = -toFIXED(32);
-                        actor->targetZ                         = toFIXED(358);
-                        actor->scaleX                          = toFIXED(3) / 8;
-                        actor->scaleY                          = toFIXED(3) / 8;
+                        actor->sprite->rotation       = DEGtoANG(45);
+                        actor->speedLimit             = toFIXED(3) / 2;
+                        *(Uint8 *)&actor->motionFlags = 0;
+                        actor->targetX                = toFIXED(456);
+                        actor->targetY                = -toFIXED(32);
+                        actor->targetZ                = toFIXED(358);
+                        actor->scaleX                 = toFIXED(3) / 8;
+                        actor->scaleY                 = toFIXED(3) / 8;
                         fdScriptWait(10);
                         fdActorSetAnimationSpeed(serpent, ANIM_STEP_NORMAL);
                         fdScriptWait(10);
@@ -3208,9 +3208,9 @@ Sint32 scInit(void)
                 fdActorSelectAnimation(other, 1);
                 fdActorSetSpriteColorMode(other, SPRITE_COLOR_BLACK);
                 // The high byte of its OAM attribute 2: drawn at priority 3.
-                ((FIELD_SPR *)other->sprite)->priority = 3;
-                other->scaleX                          = toFIXED(6) / 5;
-                other->scaleY                          = toFIXED(6) / 5;
+                other->sprite->image.priority = 3;
+                other->scaleX                 = toFIXED(6) / 5;
+                other->scaleY                 = toFIXED(6) / 5;
             }
             actor->y.fixed += toFIXED(128);
             for (; ticks != 0; ticks--)

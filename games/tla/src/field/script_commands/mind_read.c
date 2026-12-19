@@ -26,7 +26,7 @@ void fdPsynergyUpdateMindReadWave(void)
     ACTOR_PLACE        *descriptor;
     Sint32              spriteId;
     ANIMATION_METADATA *metadata;
-    PLACED_SPR         *sprite;
+    SPR                *sprite;
     ACTOR              *src;
     ACTOR              *target;
     ACTOR              *actor;
@@ -106,7 +106,7 @@ void fdPsynergyUpdateMindReadWave(void)
                 actor->facing       = slAtan(from.z - to.z, from.x - to.x);
                 actor->update       = (OBJECT_UPDATE)fdMindReadUpdateCrescent;
                 sprite->flags       = 0;
-                sprite->priority    = 1;
+                sprite->image.priority = 1;
                 fdActorSetMoveTargetStub(actor, from.x, from.y, from.z);
             }
         }

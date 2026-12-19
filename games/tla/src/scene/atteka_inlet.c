@@ -18,7 +18,7 @@
 #include "field/field.h"
 #include "flags.h"
 #include "field/script_inline.h"
-#include "field/field_sprite.h"
+#include "field/sprite.h"
 #include "field/field_engine_script.h"
 #include "scene/exits/atteka.h"
 #include "scene/exits/lemurian_ship.h"
@@ -675,10 +675,8 @@ void scAttekaInletHammetsMessengerArrives(void)
 // leader's sprite priority.
 void scAttekaInletShareLeadersPriority(void)
 {
-    Sint32 variant =
-        ((FIELD_SPR *)fdActorGetById(MainRoutineStateWork.leaderActorId)
-             ->sprite)
-            ->priority;
+    Sint32 variant = fdActorGetById(MainRoutineStateWork.leaderActorId)
+                         ->sprite->image.priority;
 
     fdActorSetSpritePriority(ACTOR_BOY_ON_THE_WINGS, variant);
     fdActorSetSpritePriority(ACTOR_GLOWING_POST_A, variant);
@@ -690,11 +688,9 @@ void scAttekaInletShareLeadersPriority(void)
 // priority.
 void scAttekaInletShareLeadersPriorityWithBoulder(void)
 {
-    fdActorSetSpritePriority(
-        ACTOR_ROUND_BOULDER,
-        ((FIELD_SPR *)fdActorGetById(MainRoutineStateWork.leaderActorId)
-             ->sprite)
-            ->priority);
+    fdActorSetSpritePriority(ACTOR_ROUND_BOULDER,
+                             fdActorGetById(MainRoutineStateWork.leaderActorId)
+                                 ->sprite->image.priority);
 }
 
 // Turns the blues of the band along the ship's hull and the surf's colours on

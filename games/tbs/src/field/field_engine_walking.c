@@ -69,7 +69,7 @@ Sint32 fdGetCollisionAheadOfLeader(void)
     ACTOR                 *leader;
     MAP_GRID_SCROLL_STATE *gridState;
     POLAR_OFFSET_POS       pos;
-    Uint8                 *tile;
+    MAP_GRID_METATILE     *tile;
     FIXED                  fixedX;
     FIXED                  fixedZ;
 
@@ -95,28 +95,25 @@ Sint32 fdGetCollisionAheadOfLeader(void)
         tileX = pos.vector.x / toFIXED(32) & 31;
         tileY = pos.vector.z / toFIXED(32) & 31;
 
-        tile  = (Uint8 *)MetatileTiles + ((tileX + (tileY << 5)) << 2);
+        tile  = (MAP_GRID_METATILE *)&MetatileTiles[tileX + (tileY << 5)];
     }
     else
     {
         // Map metatiles are 16 pixels square, 128 to a row.
-        tile   = (Uint8 *)gridState->layers[MAPGRID_LAYER_GROUND].metatiles;
+        tile   = gridState->layers[MAPGRID_LAYER_GROUND].metatiles;
 
         fixedX = pos.vector.x;
         {
-            Uint32 tileX = fixedX / toFIXED(MAPGRID_METATILE_PIXELS);
+            Uint32 tileX  = fixedX / toFIXED(MAPGRID_METATILE_PIXELS);
 
-            fixedZ       = pos.vector.z;
+            fixedZ        = pos.vector.z;
 
-            tile         = (Uint8 *)((Uint32)tile
-                             + ((tileX
-                                 + fixedZ / toFIXED(MAPGRID_METATILE_PIXELS)
-                                       * MAPGRID_SIZE)
-                                << 2));
+            tile         += tileX
+                  + fixedZ / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE;
         }
     }
 
-    return tile[2];
+    return tile->behavior;
 }
 
 // Takes the exit of the first of the scene's exit regions that contains the

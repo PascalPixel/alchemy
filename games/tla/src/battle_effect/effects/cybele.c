@@ -4,30 +4,15 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_state.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
 
-// Cybele: her sprites' poses, and the pictures of her thorns, flowers, chips,
-// sparks and blasts.
-extern const Uint8     CybeleObjectPoses[];
-extern const Uint16    CybeleThornPictures[];
-extern const Uint8     CybeleThornWidths[];
-extern ROM_TABLE Uint8 CybeleThornHeights[];
-extern const Uint16    CybeleFlowerPictures[];
-extern const Uint8     CybeleFlowerSizes[];
-extern const Uint16    CybeleChipPictures[];
-extern const Uint8     CybeleChipWidths[];
-extern const Uint8     CybeleChipHeights[];
-extern const Uint16    CybeleSparkPictures[];
-extern const Uint8     CybeleSparkSizes[];
-extern const Uint16    CybeleBlastPictures[];
-extern const Uint16    CybeleBlastSizes[];
-
 // Opens the canvas layer on BG2, tiled across its map, and closes it again at
 // once.
-UNUSED void            btEffectOpenAndCloseTiledCanvas(void)
+UNUSED void btEffectOpenAndCloseTiledCanvas(void)
 {
     btEffectStartTiledCanvas(BGCNT_PRIORITY(1));
     btEffectEndCanvasLayer();

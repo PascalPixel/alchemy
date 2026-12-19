@@ -2,16 +2,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-extern const Sint16 ThorPoints[6][2]; // the three lines' end points
-
-// Thor: the palettes a struck target flashes in, and the crackles' flips.
-extern const Uint8  ThorTargetPalettes[];
-extern const Uint8  ThorCrackleFlips[];
 
 #define THOR_OPENING_TICKS 170 // ticks of the ring, triangle and beam
 #define THOR_STORM_TICKS   128 // ticks of the pillar, Thor and his bolts

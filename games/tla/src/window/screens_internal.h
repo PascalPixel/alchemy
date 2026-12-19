@@ -6,12 +6,6 @@
 #include "window_internal.h"
 #include "window/screens.h"
 
-#ifdef MODERN
-// The original screen code calls this without a prototype.
-void mnWindowMapTextCanvasTiles(
-    Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 whole);
-#endif
-
 // Supply a number for the next message to expand.
 #define MESSAGE_PUSH_NUMBER(number)                                            \
     do                                                                         \
@@ -105,9 +99,35 @@ void mnFileListShowPartySprites(WINDOW             *window,
 void mnFileListHidePartySprites(void);
 void mnFileListDrawDjinnCounts(WINDOW *window, struct BUP_SUMMARY *summary);
 void mnFileListDrawSummary(WINDOW *window, struct BUP_SUMMARY *summary);
-WINDOW_SPR *mnWindowSpriteCreateCommandIcon(Sint32  icon,
-                                            WINDOW *window,
-                                            Sint32  x,
-                                            Sint32  y);
+WINDOW_SPR        *mnWindowSpriteCreateCommandIcon(Sint32  icon,
+                                                   WINDOW *window,
+                                                   Sint32  x,
+                                                   Sint32  y);
+
+// Internal screen tables and RAM-copied code shared across window/screens/*.c.
+extern const Uint8 NameEntryVoicedMarkRanges[];
+extern const Uint8 NameEntrySemivoicedMarkRanges[];
+#if LANGUAGE == LANGUAGE_JAPANESE
+extern const Uint8 NameEntryAlternateKeyboardTilemap[];
+#endif
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH
+extern const Uint8 NameEntryDeleteKeyLabel[];
+extern const Uint8 NameEntryEndKeyLabel[];
+#endif
+extern const Uint8           MenuTitleBobOffsets[8];
+extern const BAR_PATTERN_ROW MenuBarPatternRows[6];
+extern const Uint16          SummonAbilities[];
+extern Uint8                 mnScanlineWindowBuildSpansCode[];
+extern const Uint8           IconBrowserItemTitle[];
+extern const Uint8           IconBrowserEnergyTitle[];
+extern const Uint8           IconBrowserStatusTitle[];
+extern const Uint8           IconBrowserPageLabel[];
+extern const Uint8           IconBrowserRangeDash[];
+extern const Uint8           PartyStatusDigitTiles[];
+extern const Uint8           DjinnMenuBlinkTile[32];
+extern Uint8                 DjinnMenuElementXOffsets[4];
+extern Uint8                 DjinnMenuElementYOffsets[4];
+extern Sint8                 MenuSaveSlotActionByPosition[];
 
 #endif

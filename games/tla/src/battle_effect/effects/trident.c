@@ -2,21 +2,12 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
-
-// Trident: its rings, each trident's spin, the prong's corners and the glints'
-// flips.
-extern const Uint8        TridentRingStarts[];
-extern const Uint8        TridentRingGrowth[];
-extern const Sint8        TridentRingHeights[];
-extern const Sint32       TridentSpins[];
-extern const MODEL_VERTEX TridentProngCorners[];
-extern const Uint8        TridentGlintFlips[];
-
-extern const SCALE        TridentUnitScale;
 
 #define TRIDENT_TICKS             104
 // The Trident drops into place over its first 10 ticks, and its strike lands at

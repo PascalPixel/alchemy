@@ -162,7 +162,7 @@ Sint32 mnSanctumRun(Sint32 actorId)
     shop->action = serviceSelection;
 
     shop->keeperGraphics =
-        ((SPR *)fdActorGetByIdStub(actorId)->sprite)->entries[0]->animationId;
+        fdActorGetByIdStub(actorId)->sprite->entries[0]->animationId;
 
     // The keeper's portrait window; failing that an empty one off the left
     // edge, and failing that one on screen with Ivan's portrait.
@@ -503,7 +503,7 @@ void mnSanctumDrawFee(WINDOW *window, Sint32 unitId)
 // until the burst ends and it is freed on arrival.
 void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *sparkle)
 {
-    FIELD_PARTICLE *particle = (FIELD_PARTICLE *)sparkle;
+    FIELD_PARTICLE *particle = sparkle;
     POS             pos;
     Sint8          *statePtr;
     Sint32          state;

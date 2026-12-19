@@ -19,9 +19,6 @@
 #include "scene/title.h"
 #include "sound/stubs.h"
 
-// The Title's "Press Start" prompt, byte-LZ compressed, in each language.
-extern const Uint8 TitlePromptTiles[];
-
 // The screen blocks of the intro's maps: the near clouds on BG2 and the far
 // ones on BG1, which the lighthouse later takes; the cards' text on BG3 and the
 // line blended in over it on BG0.
@@ -124,9 +121,9 @@ typedef struct TITLE_SCREEN_STATE
 } TITLE_SCREEN_STATE;
 
 void mnTitlePaletteFadeSetCurrent(Sint32 tint, Sint32 selectedPalettes);
-extern Uint16 TitlePaletteFadeChannelCurve[];
-extern Uint16 TitlePaletteFadeChannelCurveLight[];
-extern Uint16 TitlePaletteFadeChannelCurveContrast[];
+static Uint16 TitlePaletteFadeChannelCurve[32];
+static Uint16 TitlePaletteFadeChannelCurveLight[32];
+static Uint16 TitlePaletteFadeChannelCurveContrast[32];
 Sint32        mnTitlePaletteFadeClampChannel(Sint32 value);
 Sint32        mnTitlePaletteFadeClampShiftedChannel(Sint32 value);
 
@@ -160,13 +157,12 @@ void mnTitleIntroLoadPictureTiles(void)
 
     REG_DISPCNT = 0;
     src         = slResourceGetTableEntry(RESOURCE_INTRO_CLOUDS);
-    slDMAXCopy(
-        src, (void *)BG_PLTT, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
+    slDMAXCopy(src, BG_PLTT, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
     BG_PLTT[0] = 0;
     cells      = RamMapMetatileBuffer;
     slDecompressByteLZ(src + BG_PLTT_SIZE, cells);
     slDMAXCopy(cells,
-               (void *)BG_CHAR_BLOCK(0),
+               BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(INTRO_TILE_BYTES / 4),
                REG_DMA3);
 }
@@ -593,7 +589,7 @@ Bool mnTitleIntroScrollLighthouse(TITLE_SCROLL *s)
                 *s->cursor++ = OFFSCREEN_TILE;
                 if (++s->rows == BG_SCREEN_WIDTH)
                 {
-                    s->dest   = (Uint8 *)BG_CHAR_BLOCK(0);
+                    s->dest   = BG_CHAR_BLOCK(0);
                     s->rows   = 0;
                     s->tile   = 0;
                     s->cursor = (Uint16 *)BG_SCREEN_BLOCK(INTRO_BACK_SCREEN);
@@ -922,7 +918,7 @@ void mnTitleIntroUpdateLogo(void)
     volatile Uint16  *matrix;
 
     logo = RamHeapSlots->titleIntro;
-    DMA_FILL32_CELL(fill, 0, (void *)OAM, OAM_SIZE);
+    DMA_FILL32_CELL(fill, 0, OAM, OAM_SIZE);
     if (logo->phase == TITLE_LOGO_GULL)
     {
         if (logo->timer == 0)
@@ -949,7 +945,7 @@ void mnTitleIntroUpdateLogo(void)
         if (x == -1)
         {
             slDMAXCopy(slResourceGetTableEntry(RESOURCE_SUBTITLE_PALETTE),
-                       (void *)OBJ_PLTT,
+                       OBJ_PLTT,
                        DMA_COPY_WORDS(OBJ_PLTT_SIZE / 4),
                        REG_DMA3);
             LOAD_LOGO_TILES(RESOURCE_SUBTITLE_A);
@@ -1057,7 +1053,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
     logo =
         slHeapSlotAllocate(HEAP_SLOT_TITLE_INTRO, sizeof(TITLE_SCREEN_STATE));
     REG_DISPCNT = 0;
-    DMA_FILL32_CELL(fill, 0, (void *)OAM, OAM_SIZE);
+    DMA_FILL32_CELL(fill, 0, OAM, OAM_SIZE);
     src  = slResourceGetTableEntry(RESOURCE_INTRO_GULL_SPRITES);
     buf  = RamMapMetatileBuffer;
     src += GULL_PALETTE_BYTES;
@@ -1068,16 +1064,13 @@ Sint32 mnTitleIntroShowLighthouse(void)
                REG_DMA3);
     slSynch(1);
     src = slResourceGetTableEntry(RESOURCE_INTRO_LIGHTHOUSE_PICTURE);
-    slDMAXCopy(
-        src, (void *)BG_PLTT, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
-    *(Uint16 *)BG_PLTT = RGB_WHITE;
+    slDMAXCopy(src, BG_PLTT, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
+    PLTT_BACKDROP = RGB_WHITE;
     slSynch(1);
     src += BG_PLTT_SIZE;
     slDecompressByteLZ(src, buf);
-    slDMAXCopy(buf,
-               (void *)BG_CHAR_BLOCK(0),
-               DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
-               REG_DMA3);
+    slDMAXCopy(
+        buf, BG_CHAR_BLOCK(0), DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4), REG_DMA3);
     slSynch(1);
 
     map  = (Uint16 *)BG_SCREEN_BLOCK(INTRO_BACK_SCREEN);
@@ -1100,7 +1093,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
         BgScrollWork[i].y = 0;
         BgScrollWork[i].x = 0;
     }
-    slDMAXCopy((void *)BG_PLTT,
+    slDMAXCopy(BG_PLTT,
                RamHeapSlots->paletteFade,
                DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
                REG_DMA3);
@@ -1114,7 +1107,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
     scroll.limit    = 176;
     scroll.step     = 4;
     scroll.src      = RamMapMetatileBuffer + SCREEN_TILE_BYTES;
-    scroll.dest     = (Uint8 *)BG_CHAR_BLOCK(0) + SCREEN_TILE_BYTES;
+    scroll.dest     = BG_CHAR_BLOCK(0) + SCREEN_TILE_BYTES;
     scroll.cursor   = map;
     scroll.tile     = tile;
     scroll.scroll   = 0;
@@ -1133,10 +1126,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
     if (mnTitleIntroScrollLighthouse(&scroll))
         goto stopped;
     src = slResourceGetTableEntry(RESOURCE_INTRO_GULL_SPRITES);
-    slDMAXCopy(src,
-               (void *)OBJ_PLTT,
-               DMA_COPY_WORDS(GULL_PALETTE_BYTES / 4),
-               REG_DMA3);
+    slDMAXCopy(src, OBJ_PLTT, DMA_COPY_WORDS(GULL_PALETTE_BYTES / 4), REG_DMA3);
     logo->phase  = TITLE_LOGO_GULL;
     logo->frame  = -GULL_PICTURE_FIELDS;
     logo->timer  = 0;
@@ -1157,7 +1147,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
     // From row 16, still in place, so that each row lands in its own place and
     // the last copy is row 0.
     scroll.src  = RamMapMetatileBuffer + 16 * LIGHTHOUSE_ROW_BYTES;
-    scroll.dest = (Uint8 *)BG_CHAR_BLOCK(0) + 16 * LIGHTHOUSE_ROW_BYTES;
+    scroll.dest = BG_CHAR_BLOCK(0) + 16 * LIGHTHOUSE_ROW_BYTES;
     scroll.cursor =
         (Uint16 *)BG_SCREEN_BLOCK(INTRO_BACK_SCREEN) + 16 * BG_SCREEN_WIDTH;
     scroll.tile = 16 * DISPLAY_TILE_WIDTH;
@@ -1166,7 +1156,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
     // rewrites is row 7, one entry in, and the last copy reads the row above
     // the picture; unseen, as the rows are sky under the fade to white.
     scroll.src  = RamMapMetatileBuffer + 15 * LIGHTHOUSE_ROW_BYTES;
-    scroll.dest = (Uint8 *)BG_CHAR_BLOCK(0) + 16 * LIGHTHOUSE_ROW_BYTES;
+    scroll.dest = BG_CHAR_BLOCK(0) + 16 * LIGHTHOUSE_ROW_BYTES;
     scroll.cursor =
         (Uint16 *)BG_SCREEN_BLOCK(INTRO_BACK_SCREEN) + 7 * BG_SCREEN_WIDTH + 1;
     scroll.tile = 15 * DISPLAY_TILE_WIDTH;
@@ -1188,7 +1178,7 @@ stopped:
     mnTitlePaletteFadeStart(10);
     slSynch(10);
 done:
-    DMA_FILL32_CELL(fill, 0, (void *)OAM, OAM_SIZE);
+    DMA_FILL32_CELL(fill, 0, OAM, OAM_SIZE);
     slCloseEvent(mnTitleIntroUpdateLogo);
     slHeapSlotRelease(HEAP_SLOT_TITLE_INTRO);
     slSynch(1);
@@ -1297,10 +1287,7 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
     REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     BgScrollWork[2].y = result;
     data              = slResourceGetTableEntry(RESOURCE_TITLE_SCREEN_PICTURE);
-    slDMAXCopy(data,
-               (void *)BG_PLTT,
-               DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4),
-               REG_DMA3);
+    slDMAXCopy(data, BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4), REG_DMA3);
     slDecompressTaggedLZ(data + LOGO_PALETTE_BYTES, RamMapMetatileBuffer);
     slDMAXCopy(RamMapMetatileBuffer,
                (void *)LOGO_TILES,
@@ -1443,13 +1430,10 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
     result            = 0;
     BgScrollWork[2].y = result;
     data              = slResourceGetTableEntry(resource);
-    slDMAXCopy(data,
-               (void *)BG_PLTT,
-               DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4),
-               REG_DMA3);
+    slDMAXCopy(data, BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4), REG_DMA3);
     slDecompressTaggedLZ(data + LOGO_PALETTE_BYTES, RamMapMetatileBuffer);
     slDMAXCopy(RamMapMetatileBuffer,
-               (void *)BG_CHAR_BLOCK(1),
+               BG_CHAR_BLOCK(1),
                DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
                REG_DMA3);
     // Pad the 30-tile picture to the hardware map's 32-tile row width.
@@ -1552,8 +1536,7 @@ Sint32 mnTitleShowCamelotLogo(void)
     // The unpacked resource: 224 colours, the map, the still tiles, then the
     // flag's four pictures.
     buf = RamMapMetatileBuffer;
-    slDMAXCopy(
-        buf, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4), REG_DMA3);
+    slDMAXCopy(buf, BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4), REG_DMA3);
     buf += LOGO_PALETTE_BYTES;
     slDMAXCopy(buf, LOGO_MAP, DMA_COPY_WORDS(BG_SCREEN_SIZE / 4), REG_DMA3);
     buf += BG_SCREEN_SIZE;
@@ -1999,9 +1982,8 @@ void mnTitlePaletteFadeInit(void)
 
     buf = slHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*buf));
     DMA_FILL32(0, buf, sizeof(*buf));
-    slDMAXCopy(
-        (void *)BG_PLTT, buf, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
-    slDMAXCopy((void *)OBJ_PLTT,
+    slDMAXCopy(BG_PLTT, buf, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
+    slDMAXCopy(OBJ_PLTT,
                &buf->palette[BG_PLTT_COLORS],
                DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
                REG_DMA3);
@@ -2087,19 +2069,19 @@ Sint32 mnTitlePaletteFadeClampShiftedChannel(Sint32 value)
 
 // Each curve maps a colour channel's level (0 to 31) to a palette fade
 // component, a level shifted up 10 bits; this one ends at 31 << 10.
-Uint16 TitlePaletteFadeChannelCurve[32] = {
+static Uint16 TitlePaletteFadeChannelCurve[32] = {
     0,     524,   1071,  1643,  2240,  2863,  3513,  4191,  4898,  5635,  6403,
     7202,  8035,  8901,  9803,  10740, 11715, 12729, 13783, 14877, 16014, 17195,
     18422, 19694, 21015, 22386, 23808, 25283, 26812, 28397, 30041, 31744};
 
 // The lighter curve, which lifts the dark and middle channels.
-Uint16 TitlePaletteFadeChannelCurveLight[32] = {
+static Uint16 TitlePaletteFadeChannelCurveLight[32] = {
     0,     613,   1247,  1902,  2580,  3281,  4005,  4753,  5526,  6324,  7148,
     7999,  8876,  9782,  10716, 11680, 12674, 13699, 14755, 15843, 16965, 18121,
     19312, 20538, 21801, 23101, 24440, 25818, 27237, 28697, 30199, 31744};
 
 // The contrast curve, which darkens the low channels and reaches full at 25.
-Uint16 TitlePaletteFadeChannelCurveContrast[32] = {
+static Uint16 TitlePaletteFadeChannelCurveContrast[32] = {
     0,     360,   759,   1201,  1689,  2226,  2817,  3466,  4178,  4957,  5808,
     6738,  7752,  8856,  10058, 11365, 12784, 14325, 15996, 17806, 19767, 21888,
     24183, 26662, 29340, 31744, 31744, 31744, 31744, 31744, 31744, 31744};

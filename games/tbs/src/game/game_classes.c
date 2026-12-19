@@ -21,7 +21,7 @@ Sint32 gmClassGetSeries(Sint32 primaryElement, Sint32 secondaryElement)
 // its preset, a character's from the Djinn set on it plus its own bonus.
 // `djinnHeld` is the unit's Djinn (UNIT.djinnHeld).
 Sint32
-gmUnitGetElementLevels(Sint32 unitId, const Uint8 *djinnHeld, Sint32 output[4])
+gmUnitGetElementLevels(Sint32 unitId, const Uint32 *djinnHeld, Sint32 output[4])
 {
     Sint32  i;
     Sint32 *cursor;
@@ -42,12 +42,16 @@ gmUnitGetElementLevels(Sint32 unitId, const Uint8 *djinnHeld, Sint32 output[4])
     }
     else
     {
-        cursor     = output;
+        const Uint8 *setCounts;
+
+        cursor = output;
         // The counts of set Djinn by element follow the Djinn bits in the unit.
-        djinnHeld += offsetof(UNIT, djinnSetCounts) - offsetof(UNIT, djinnHeld);
+        setCounts =
+            (const Uint8 *)djinnHeld
+            + (offsetof(UNIT, djinnSetCounts) - offsetof(UNIT, djinnHeld));
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
-            Uint32 count = *djinnHeld++;
+            Uint32 count = *setCounts++;
 
             *cursor++    = count * ELEMENT_LEVEL_SCALE;
         }
@@ -75,7 +79,7 @@ Sint32 gmUnitGetElementLevel(Sint32 unitId, Sint32 element)
 
     if (element < ELEMENT_COUNT)
     {
-        gmUnitGetElementLevels(unit->id, (Uint8 *)unit->djinnHeld, levels);
+        gmUnitGetElementLevels(unit->id, unit->djinnHeld, levels);
         result = levels[element] / ELEMENT_LEVEL_SCALE;
     }
     return result;
@@ -119,7 +123,7 @@ gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
 
     // Element levels in tenths: the whole level picks the table's row, the
     // tenths add to it.
-    gmUnitGetElementLevels(unit->id, (Uint8 *)unit->djinnHeld, levels);
+    gmUnitGetElementLevels(unit->id, unit->djinnHeld, levels);
     for (i = 0; i < ELEMENT_COUNT; i++)
     {
         Sint32 tenths = levels[i] % ELEMENT_LEVEL_SCALE;
@@ -140,7 +144,7 @@ gmUnitCalculateBaseElements(Sint32 unitId, BATTLE_ELEMENT_STATS *dest)
 // Returns the class a character has with these Djinn (UNIT.djinnHeld): the
 // series of its two strongest elements, and the last class of it whose
 // requirements it meets.
-Sint32 gmClassDetermine(Sint32 character, const Uint8 *djinn)
+Sint32 gmClassDetermine(Sint32 character, const Uint32 *djinn)
 {
     Sint32 levels[ELEMENT_COUNT];
     Sint32 primary;
@@ -224,7 +228,7 @@ void gmUnitUpdateClass(Sint32 unitId)
 {
     UNIT *unit    = gmUnitGet(unitId);
 
-    unit->classId = gmClassDetermine(unit->id, (Uint8 *)unit->djinnHeld);
+    unit->classId = gmClassDetermine(unit->id, unit->djinnHeld);
     gmUnitRefreshPsynergy(unitId);
     gmUnitCalculateBaseElements(unitId, unit->baseElement);
 }

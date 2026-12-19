@@ -2110,7 +2110,7 @@ void scProxMatchHousesPriority(void)
 
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     scFieldActorSetSpritePriority(ACTOR_CHILD_HIDING_FROM_THE_WIND,
-                                  ((FIELD_SPR *)actor->sprite)->priority);
+                                  actor->sprite->image.priority);
 }
 
 // Sets up the houses: on the arrival from the Mars Lighthouse after the ending,
@@ -2133,8 +2133,7 @@ void scProxInitHouses(void)
 void scProxMatchCaveHomesPriority(void)
 {
     Sint32 priority =
-        ((FIELD_SPR *)fdActorGet(MainRoutineStateWork.leaderActorId)->sprite)
-            ->priority;
+        fdActorGet(MainRoutineStateWork.leaderActorId)->sprite->image.priority;
 
     scFieldActorSetSpritePriority(ACTOR_VILLAGER_ON_PROXS_PURPOSE, priority);
     scFieldActorSetSpritePriority(ACTOR_SHOPKEEPER, priority);

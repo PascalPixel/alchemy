@@ -35,53 +35,49 @@
     (OBJ_PLTT[(palette) * PALETTE_COLORS + (color)])
 
 // Where a 15-bit colour keeps its green and blue levels, above red's five bits.
-#define RGB_GREEN_SHIFT           5
-#define RGB_BLUE_SHIFT            10
+#define RGB_GREEN_SHIFT                  5
+#define RGB_BLUE_SHIFT                   10
 // A 15-bit colour from its red, green and blue levels (0 to 31 each), as the
 // palette stores it: blue in the high bits.
-#define RGB(r, g, b)              (((b) << RGB_BLUE_SHIFT) | ((g) << RGB_GREEN_SHIFT) | (r))
+#define RGB(r, g, b)                     (((b) << RGB_BLUE_SHIFT) | ((g) << RGB_GREEN_SHIFT) | (r))
 
 // A 15-bit colour's red, green and blue levels, 0 to 31 each.
-#define RGB_RED(color)            ((color) & 0x1f)
-#define RGB_GREEN(color)          (((color) >> RGB_GREEN_SHIFT) & 0x1f)
-#define RGB_BLUE(color)           (((color) >> RGB_BLUE_SHIFT) & 0x1f)
+#define RGB_RED(color)                   ((color) & 0x1f)
+#define RGB_GREEN(color)                 (((color) >> RGB_GREEN_SHIFT) & 0x1f)
+#define RGB_BLUE(color)                  (((color) >> RGB_BLUE_SHIFT) & 0x1f)
 // A colour channel's brightest level.
-#define RGB_LEVEL_MAX             31
+#define RGB_LEVEL_MAX                    31
 // The brightest colour, every channel at its highest level.
-#define RGB_WHITE                 RGB(RGB_LEVEL_MAX, RGB_LEVEL_MAX, RGB_LEVEL_MAX)
+#define RGB_WHITE                        RGB(RGB_LEVEL_MAX, RGB_LEVEL_MAX, RGB_LEVEL_MAX)
 // A 15-bit colour's red, green and blue bits.
-#define RED_BITS                  RGB(RGB_LEVEL_MAX, 0, 0)
-#define GREEN_BITS                RGB(0, RGB_LEVEL_MAX, 0)
-#define BLUE_BITS                 RGB(0, 0, RGB_LEVEL_MAX)
+#define RED_BITS                         RGB(RGB_LEVEL_MAX, 0, 0)
+#define GREEN_BITS                       RGB(0, RGB_LEVEL_MAX, 0)
+#define BLUE_BITS                        RGB(0, 0, RGB_LEVEL_MAX)
 // Video RAM: background tiles and maps, then sprite tiles.
-#define VRAM                      0x06000000
+#define VRAM                             0x06000000
 // Bytes in a character block, 16 KB.
-#define BG_CHAR_SIZE              16384
+#define BG_CHAR_SIZE                     16384
 // Bytes in a screen block, 2 KB.
-#define BG_SCREEN_SIZE            2048
+#define BG_SCREEN_SIZE                   2048
 // Tiles in a row of a screen block, whose map is 32 tiles square.
-#define BG_SCREEN_WIDTH           32
+#define BG_SCREEN_WIDTH                  32
 // The bytes of one row of a text background map, 32 entries.
-#define MAP_ROW_BYTES             (BG_SCREEN_WIDTH * 2)
+#define MAP_ROW_BYTES                    (BG_SCREEN_WIDTH * 2)
 // The words of the same row, two entries a word.
-#define MAP_ROW_WORDS             (MAP_ROW_BYTES / 4)
+#define MAP_ROW_WORDS                    (MAP_ROW_BYTES / 4)
 // Two screen entries in a word, tiles n and n + 1 side by side, for numbering a
 // map's tiles two at a time; adding TILE_PAIR_STEP moves both on by two.
-#define TILE_PAIR(n)              ((Uint32)((n) + 1) << 16 | (n))
-#define TILE_PAIR_STEP            ((Uint32)2 << 16 | 2)
+#define TILE_PAIR(n)                     ((Uint32)((n) + 1) << 16 | (n))
+#define TILE_PAIR_STEP                   ((Uint32)2 << 16 | 2)
 // A screen block entry's 16-colour palette, in its top four bits.
-#define BG_TILE_PALETTE(n)        ((n) << 12)
+#define BG_TILE_PALETTE(n)               ((n) << 12)
 // The palette a map entry draws its tile with, 0 to 15.
-#define BG_TILE_PALETTE_OF(entry) (((entry) >> 12) & 0xf)
+#define BG_TILE_PALETTE_OF(entry)        (((entry) >> 12) & 0xf)
 // A word of eight 4-bit pixels, all colour `color`: one row of a 16-colour
 // tile.
-#define PIXELS_4BPP(color)        ((color) * 0x11111111u)
+#define PIXELS_4BPP(color)               ((color) * 0x11111111u)
 // A word of four 8-bit pixels, all colour `color`.
-#ifdef MODERN
-#    define PIXELS_8BPP(color) ((color) * 0x01010101u)
-#else
-#    define PIXELS_8BPP(color) ((color) * 0x01010101)
-#endif
+#define PIXELS_8BPP(color)               ((color) * 0x01010101u)
 
 // Background tile memory's 16 KB character block `n`, 0 to 3.
 #define BG_CHAR_BLOCK(n)                 ((Uint8 *)VRAM + (n) * BG_CHAR_SIZE)

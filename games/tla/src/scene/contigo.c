@@ -2821,8 +2821,7 @@ void scContigoKeepPriorityWithLeader(void)
     {
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-        fdActorSetSpritePriority(ACTOR_CORN,
-                                 ((FIELD_SPR *)leader->sprite)->priority);
+        fdActorSetSpritePriority(ACTOR_CORN, leader->sprite->image.priority);
     }
 }
 

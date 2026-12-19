@@ -3,30 +3,21 @@
 
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
+#include "../effect_constants.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
 #include "../effect_summons.h"
+#include "../effect_tables.h"
 #include "field/stubs.h"
 #include "sprite_ids.h"
 
-void                btEffectArmMeteorBlowPaletteDMA(void);
-
-// Meteor Blow: its pictures, waves and rings.
-extern const Uint8  MeteorBlowPictureWidths[];
-extern const Uint8  MeteorBlowPictureHeights[];
-extern const Uint16 MeteorBlowPictures[];
-extern const Uint8  MeteorBlowWaveStarts[];
-extern const Uint8  MeteorBlowWaveGrowth[];
-extern const Uint8  MeteorBlowWaveStretch[];
-extern const Uint8  MeteorBlowRingStarts[];
-extern const Uint8  MeteorBlowRingGrowth[];
-extern const Sint8  MeteorBlowRingHeights[];
+void btEffectArmMeteorBlowPaletteDMA(void);
 
 // Meteor Blow's horizontal-blank callback, the same function as
 // effects/starfield_fall.c's btEffectArmPaletteHBlankDMA: stops DMA 0,
 // then arms it to copy one BG palette word per scanline from the line table in
 // the effect state, so the backdrop's colour changes down the screen.
-void                btEffectArmMeteorBlowPaletteDMA(void)
+void btEffectArmMeteorBlowPaletteDMA(void)
 {
     BATTLE_EFFECT_STATE *state    = RamHeapSlots->battleEffect;
     volatile Uint16     *channel  = REG_DMA0;
@@ -107,8 +98,6 @@ typedef struct METEOR_STAR
     Sint32 z;
     Sint32 kind;
 } METEOR_STAR;
-
-extern const SCALE MeteorBlowDoubleScale;
 
 // The sky, drawn over the battle background's image in the map cell buffer:
 // METEOR_BLOW_STAR_COUNT stars on a sphere METEOR_BLOW_SKY_RADIUS across,

@@ -5,6 +5,7 @@
 #include "../effect_canvas.h"
 #include "../effect_models.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 
 // The rushing strike's sparks' palettes (btEffectRunRushingStrike), each named
@@ -22,11 +23,8 @@ typedef enum RUSHING_STRIKE_MODE
 
 void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
 
-// The rushing strike's streak scale, by mode.
-extern const Sint32 RushingStrikeScales[];
-
 // Abilities: Bone Charge.
-void                btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
+void btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunRushingStrike(args, RUSHING_STRIKE_STUN_MUSCLE);
 }

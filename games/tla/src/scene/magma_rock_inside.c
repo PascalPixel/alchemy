@@ -2114,7 +2114,7 @@ void scMagmaRockInsideFadeStoneAway(Sint32 x, Sint32 z)
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     scSetActorSpritePriority(actor, 0);
     fdActorSetSpriteFlags(actor, 0);
-    ((FIELD_SPR *)actor->sprite)->objectMode = OBJ_MODE_WINDOW;
+    actor->sprite->image.objectMode = OBJ_MODE_WINDOW;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
@@ -3367,11 +3367,11 @@ void scMagmaRockInsideSpawnDustRing(void)
                 slRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
             effect->velocity.z +=
                 slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-            effect->spin             = slRandomBelow(4096) - TRIG_TURN / 32;
-            effect->scaleRateX       = 0;
-            effect->scaleRateY       = 0;
-            effect->update           = scEffectAdvanceMotionAtLeaderPriority;
-            effect->sprite->priority = ((FIELD_SPR *)leader->sprite)->priority;
+            effect->spin       = slRandomBelow(4096) - TRIG_TURN / 32;
+            effect->scaleRateX = 0;
+            effect->scaleRateY = 0;
+            effect->update     = scEffectAdvanceMotionAtLeaderPriority;
+            effect->sprite->image.priority = leader->sprite->image.priority;
         }
     }
 }

@@ -15,15 +15,16 @@
 // the World Map.
 void fdPsynergyCheckCloakTile(void)
 {
-    FIELD_STATE *state;
-    ACTOR       *leader;
-    Uint8       *metatile;
-    FIXED        x;
-    FIXED        y;
+    FIELD_STATE           *state;
+    ACTOR                 *leader;
+    MAP_GRID_SCROLL_STATE *grid;
+    MAP_GRID_METATILE     *metatile;
+    FIXED                  x;
+    FIXED                  y;
 
-    state    = FieldStateWork;
-    leader   = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    metatile = MapGridState[0];
+    state  = FieldStateWork;
+    leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
+    grid   = MapGridState[0];
 
     // Whole blocks or metatiles, rounded toward zero as a division would be.
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
@@ -36,18 +37,15 @@ void fdPsynergyCheckCloakTile(void)
         ty = leader->z.fixed / toFIXED(WORLD_MAP_BLOCK_PIXELS)
            & (WORLD_MAP_BLOCKS_ACROSS - 1);
 
-        metatile = (Uint8 *)&MetatileTiles[tx + ty * WORLD_MAP_BLOCKS_ACROSS];
+        metatile = (MAP_GRID_METATILE
+                        *)&MetatileTiles[tx + ty * WORLD_MAP_BLOCKS_ACROSS];
     }
     else
     {
         if (leader->layer < MAPGRID_LAYER_COUNT)
-        {
-            metatile = (Uint8 *)((MAP_GRID_SCROLL_STATE *)metatile)
-                           ->layers[leader->layer]
-                           .metatiles;
-        }
+            metatile = grid->layers[leader->layer].metatiles;
         else
-            metatile = (Uint8 *)MapGridMetatileBuffer;
+            metatile = (MAP_GRID_METATILE *)MapGridMetatileBuffer;
 
         x = leader->x.fixed;
         {
@@ -55,15 +53,12 @@ void fdPsynergyCheckCloakTile(void)
 
             y         = leader->z.fixed;
 
-            metatile  = (Uint8 *)(metatile
-                                 + ((tx
-                                     + y / toFIXED(MAPGRID_METATILE_PIXELS)
-                                           * MAPGRID_SIZE)
-                                    << 2));
+            metatile +=
+                tx + y / toFIXED(MAPGRID_METATILE_PIXELS) * MAPGRID_SIZE;
         }
     }
 
-    if (metatile[2] != METATILE_BEHAVIOR_CLOAK)
+    if (metatile->behavior != METATILE_BEHAVIOR_CLOAK)
         state->psynergy = CLOAK_END;
 }
 

@@ -10,44 +10,14 @@
 #include "../effect_models.h"
 #include "../effect_modes.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle_effect/battle_effect_table.h"
 #include "field/actor.h"
 
-// The casting impacts: glint flips, the bite's pictures, Raiden's Wrath's and
-// Apocalypse's pictures and places, the ice chips, and Stun Jip's bands and
-// Armor Crush's waves.
-extern const Uint8      CastingImpactSquallGlintFlips[];
-extern const Uint8      CastingImpactSapGlintFlips[];
-extern const Uint8      CastingImpactBitePictures[];
-extern const Uint16     CastingImpactRaidensWrathPictures[];
-extern const Uint16     CastingImpactRaidensWrathWidths[];
-extern const Uint16     CastingImpactRaidensWrathHeights[];
-extern const Uint16     CastingImpactRaidensWrathX[];
-extern ROM_TABLE Uint16 CastingImpactRaidensWrathY[];
-extern const Uint16     CastingImpactApocalypsePictures[];
-extern const Uint16     CastingImpactApocalypseWidths[];
-extern const Uint16     CastingImpactApocalypseHeights[];
-extern const Uint16     CastingImpactApocalypseX[];
-extern ROM_TABLE Uint16 CastingImpactApocalypseY[];
-extern const Uint16     CastingImpactApocalypseBurstPictures[];
-extern const Uint8      CastingImpactApocalypseBurstWidths[];
-extern const Uint8      CastingImpactApocalypseBurstHeights[];
-extern const Uint8      CastingImpactApocalypseBurstPoints[][2];
-extern const Uint16     CastingImpactIceChipPictures[];
-extern const Uint8      CastingImpactStunBoltGlintFlips[];
-extern const Uint8      CastingImpactStunJipBandStarts[];
-extern const Uint8      CastingImpactStunJipBandGrowth[];
-extern const Sint8      CastingImpactStunJipBandHeights[];
-extern const Uint8      CastingImpactArmorCrushWaveStarts[];
-extern const Uint8      CastingImpactArmorCrushWaveGrowth[];
-extern const Uint8      CastingImpactArmorCrushWaveStretch[];
-// The casting impacts' band mesh.
-extern const Uint16     CastingImpactBandMesh[];
-
 // Steps the canvas's 64 colours, background colours 0 to 63, one level towards
 // a sheet's palette; colour 0 stays black.
-void                    btEffectStepPaletteToResource(Sint32 resourceId)
+void btEffectStepPaletteToResource(Sint32 resourceId)
 {
     Uint16  target[SHEET_PALETTE_COLORS];
     Uint16 *color = (Uint16 *)BG_PLTT;

@@ -6,23 +6,11 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
 #include "battle/battle_state.h"
 #include "battle_effect/battle_effect_table.h"
 #include "field/actor.h"
-
-// The projectile volley: the comets' heights, each mode's record (enum
-// VOLLEY_FIELD), the hit flash's pictures and spread, the pellets' pictures and
-// the glints' flips.
-extern const Uint8      ProjectileVolleyCometHeights[];
-extern ROM_TABLE Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS];
-extern ROM_TABLE Uint8  ProjectileVolleyFlashWidths[];
-extern ROM_TABLE Uint8  ProjectileVolleyFlashHeights[];
-extern const Uint8      ProjectileVolleyFlashSteps[];
-extern ROM_TABLE Uint8  ProjectileVolleyFlashRises[];
-extern ROM_TABLE Uint16 ProjectileVolleyFlashPictures[];
-extern const Uint16     ProjectileVolleyPelletPictures[];
-extern const Uint8      ProjectileVolleyGlintFlips[];
 
 // The axis each of the Djinni entrance's sparks spins on, by its number.
 typedef enum SPIN_AXIS

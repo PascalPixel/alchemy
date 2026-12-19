@@ -168,10 +168,9 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
 
         // At the leader's sprite priority, until MARS_SPARK_RISING brings it in
         // front after 3 ticks.
-        ((SPR *)effect->sprite)->image.priority =
-            (*(SPR **)&owner->sprite)->image.priority;
-        effect->flags = 0;
-        effect->age   = 0;
+        ((SPR *)effect->sprite)->image.priority = owner->sprite->image.priority;
+        effect->flags                           = 0;
+        effect->age                             = 0;
         if ((FrameCount & 1) != 0)
             slSoundPlayStub(SE_HEAVY_IMPACT);
     }

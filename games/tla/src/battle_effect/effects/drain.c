@@ -3,11 +3,8 @@
 #include "../battle_effect_internal.h"
 #include "../effect_canvas.h"
 #include "../effect_pictures.h"
+#include "../effect_tables.h"
 #include "battle/battle_actor.h"
-
-// Drain's motes: their gravities, and their size by mode.
-extern const Sint32 DrainGravities[];
-extern const Uint8  DrainMotesSizes[];
 
 // Break and Drain take the targets in turn, this many ticks apart.
 #define DRAIN_TARGET_TICKS      20

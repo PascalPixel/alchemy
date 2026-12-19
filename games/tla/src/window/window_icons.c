@@ -8,14 +8,6 @@
 #include "graphics/glyph.h"
 #include "graphics/graphics.h"
 
-// The encoded icons: the command icons' bases and the pictures drawn over them,
-// the marks an item icon may carry (equipped, broken), and the digits of its
-// count.
-extern Uint8 *IconBasePointerTable[];
-extern Uint8 *IconOverlayPointerTable[];
-extern Uint8 *IconMarkPointers[];
-extern Uint8 *IconDigitPointers[];
-
 // The ticks an icon is drawn over (IconBasePointerTable).
 typedef enum ICON_BASE_KIND
 {
@@ -365,19 +357,10 @@ UNUSED void mnIconReservedNoOperation(void)
 {
 }
 
-// The tile functions RAM_CODE_LOAD copies to RAM to run, and their sizes, as
-// these symbols' addresses.
-extern Uint8 mnTileDecompress4bppCode[];
-extern Uint8 mnTileExpandMaskedCode[];
-extern Uint8 mnTileExpandOpaqueCode[];
-extern Uint8 TileDecompress4bppCodeSize[];
-extern Uint8 TileExpandMaskedCodeSize[];
-extern Uint8 TileExpandOpaqueCodeSize[];
-
 // Decodes a compressed icon into the glyph buffer and expands it to tiles,
 // opaque for the first layer, or over what is there, its colour 0 clear, when
 // overlay is set. glyph->width and height are the icon's size in tiles.
-void         mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay)
+void mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay)
 {
     void *code;
 

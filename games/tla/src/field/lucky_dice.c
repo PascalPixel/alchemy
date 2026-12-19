@@ -360,26 +360,22 @@ void fdLuckyDiceRun(void)
 
     resourceAddr = (Sint32)slResourceGetTableEntry(RESOURCE_LUCKY_DICE_BOARD);
     slDMAXCopy((void *)resourceAddr,
-               (void *)BG_PLTT,
+               BG_PLTT,
                DMA_COPY_WORDS(DICE_BOARD_PALETTE_COLORS / 2),
                REG_DMA3);
-    slDMAXCopy((void *)BG_PLTT,
-               bgPalette,
-               DMA_COPY_WORDS(sizeof bgPalette / 4),
-               REG_DMA3);
+    slDMAXCopy(
+        BG_PLTT, bgPalette, DMA_COPY_WORDS(sizeof bgPalette / 4), REG_DMA3);
     resourceAddr += DICE_BOARD_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
-    slDMAXCopy(RamMapMetatileBuffer,
-               (void *)BG_CHAR_BLOCK(1),
-               DMA_COPY_WORDS(9600),
-               REG_DMA3);
+    slDMAXCopy(
+        RamMapMetatileBuffer, BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
     resourceAddr = (Sint32)slResourceGetTableEntry(RESOURCE_LUCKY_DICE_SPRITES);
     slDMAXCopy((void *)resourceAddr,
                spritePalette,
                DMA_COPY_WORDS(DICE_SPRITES_PALETTE_COLORS / 2),
                REG_DMA3);
     slDMAXCopy((void *)resourceAddr,
-               (void *)OBJ_PLTT,
+               OBJ_PLTT,
                DMA_COPY_WORDS(DICE_SPRITES_PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DICE_SPRITES_PALETTE_COLORS * 2;

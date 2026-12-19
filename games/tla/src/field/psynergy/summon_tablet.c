@@ -246,14 +246,11 @@ typedef enum TABLET_STAGE
     TABLET_LEADER_SQUASHED = 7
 } TABLET_STAGE;
 
-extern const Sint32 SummonTabletSquashScript[];
-extern const Sint32 MovementTypeSquashScript[];
-
 // Plays a summon tablet's reading (a CONTAINER_STONE_TABLET treasure, "examined
 // the stone tablet"): pebbles fly off the tablet as it is struck, and its runes
 // light up and fly round the leader, with their sounds, before
 // mnSummonShowLearnedMessage.
-void                fdSummonTabletPlayRunes(Sint32 targetId)
+void fdSummonTabletPlayRunes(Sint32 targetId)
 {
     SUMMON_TABLET_STATE *summonTabletState = slHeapSlotAllocate(
         HEAP_SLOT_BATTLE_EFFECT, sizeof(SUMMON_TABLET_STATE));

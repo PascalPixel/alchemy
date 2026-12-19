@@ -62,9 +62,9 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
     Sint32          targetCameraYaw;
     WORLD_MAP_VIEW *camera;
     Sint32          yawStep;
-    PLAYER_SPR     *playerSprite;
+    SPR            *playerSprite;
     ACTOR          *ripple;
-    PLAYER_SPR     *rippleSprite;
+    SPR            *rippleSprite;
     FIELD_STATE    *state;
 
     movementAnimation = ANIM_WALK;
@@ -204,13 +204,13 @@ record_step:
         terrainCollision = fdWorldMapGetCollision((WORLD_POS *)&actor->x.fixed);
         if (terrainCollision == WORLD_MAP_COLLISION_FOREST)
         {
-            playerSprite->secondLayer->priority = 1;
-            playerSprite->flags                 = 0;
+            playerSprite->entries[1]->priority = 1;
+            playerSprite->flags                = 0;
         }
         else
         {
-            playerSprite->secondLayer->priority = SPRITE_LAYER_NOT_DRAWN;
-            playerSprite->flags                 = SPRITE_FLAG_SHADOW;
+            playerSprite->entries[1]->priority = SPRITE_LAYER_NOT_DRAWN;
+            playerSprite->flags                = SPRITE_FLAG_SHADOW;
         }
         if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER
             && actor->footprintTicks == 0 && collision == 0)
@@ -229,9 +229,9 @@ record_step:
                 {
                     fdSpriteStartAnimation(rippleSprite,
                                            SPLASH_RING_ANIMATION_PALE);
-                    rippleSprite->flags      = collision;
-                    rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
-                    rippleSprite->priority   = 2;
+                    rippleSprite->flags            = collision;
+                    rippleSprite->image.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
+                    rippleSprite->image.priority   = 2;
                 }
                 actor->footprintTicks = SPLASH_RING_INTERVAL;
             }
@@ -575,7 +575,7 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
     WORLD_MAP_VIEW *camera;
     Sint32          yawStep;
     ACTOR          *ripple;
-    PLAYER_SPR     *rippleSprite;
+    SPR            *rippleSprite;
     FIELD_STATE    *state;
     FIELD_STATE    *worldState;
     Uint32          kind;
@@ -747,9 +747,9 @@ record_step:
                 {
                     fdSpriteStartAnimation(rippleSprite,
                                            SPLASH_RING_ANIMATION_BLUE);
-                    rippleSprite->flags      = 0;
-                    rippleSprite->objectMode = OBJ_MODE_NORMAL;
-                    rippleSprite->priority   = 2;
+                    rippleSprite->flags            = 0;
+                    rippleSprite->image.objectMode = OBJ_MODE_NORMAL;
+                    rippleSprite->image.priority   = 2;
                 }
                 actor->footprintTicks = SPLASH_RING_INTERVAL;
             }
@@ -782,7 +782,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     WORLD_MAP_VIEW *camera;
     Sint32          yawStep;
     ACTOR          *ripple;
-    PLAYER_SPR     *rippleSprite;
+    SPR            *rippleSprite;
     FIELD_STATE    *state;
     FIELD_STATE    *worldState;
     ACTOR          *other;
@@ -961,9 +961,10 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
                     {
                         fdSpriteStartAnimation(rippleSprite,
                                                SPLASH_RING_ANIMATION_PALE);
-                        rippleSprite->flags      = 0;
-                        rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
-                        rippleSprite->priority   = 2;
+                        rippleSprite->flags = 0;
+                        rippleSprite->image.objectMode =
+                            OBJ_MODE_SEMI_TRANSPARENT;
+                        rippleSprite->image.priority = 2;
                     }
                     actor->footprintTicks = SPLASH_RING_INTERVAL;
                 }

@@ -2,6 +2,7 @@
 #define ALCHEMY_FIELD_INTERNAL_H
 
 #include "field/field.h"
+#include "graphics/render_placement.h"
 
 // Layered-map viewport distances in 16.16 pixels. The followed point is below
 // the vertical centre; scroll bounds and camera following share this origin.
@@ -22,5 +23,18 @@ enum
 // One of the world map area's four tile sets, half a character block; they are
 // decoded one after another into BgTileBuffer.
 #define WORLD_MAP_TILE_SET_BYTES 8192
+
+// A row of SpritePictureCacheSources (sprite_sources.s): the packed resource
+// that holds an animation number's pictures, ending at number 0.
+typedef struct SPR_PICTURE_CACHE_SOURCE
+{
+    Uint16 resource;
+    Sint16 number;
+} SPR_PICTURE_CACHE_SOURCE;
+
+extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
+
+// The debug sprite viewer's ring scale (sprite_viewer_scale.c).
+extern const SPR_SCALE          SpriteViewerScale;
 
 #endif

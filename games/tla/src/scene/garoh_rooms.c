@@ -89,18 +89,18 @@ typedef enum GAROH_ROOMS_METATILE_BEHAVIOR
                                           // weapons and armor shop.
 } GAROH_ROOMS_METATILE_BEHAVIOR;
 
-extern ACTOR_PLACE    GarohRoomsNoActorPlacements[];
-extern ACTOR_PLACE    GarohRoomsHousesActorPlacements[];
-extern ACTOR_PLACE    GarohRoomsShopActorPlacements[];
-extern ACTOR_PLACE    GarohRoomsSanctumActorPlacements[];
-extern CUE            GarohRoomsDoorCues[];
-extern CUE            GarohRoomsHousesNightCues[];
-extern CUE            GarohRoomsShopNightCues[];
-extern CUE            GarohRoomsSanctumCues[];
-extern CUE            GarohRoomsHousesMorningCues[];
-extern CUE            GarohRoomsShopMorningCues[];
+static ACTOR_PLACE    GarohRoomsNoActorPlacements[];
+static ACTOR_PLACE    GarohRoomsHousesActorPlacements[];
+static ACTOR_PLACE    GarohRoomsShopActorPlacements[];
+static ACTOR_PLACE    GarohRoomsSanctumActorPlacements[];
+static CUE            GarohRoomsDoorCues[];
+static CUE            GarohRoomsHousesNightCues[];
+static CUE            GarohRoomsShopNightCues[];
+static CUE            GarohRoomsSanctumCues[];
+static CUE            GarohRoomsHousesMorningCues[];
+static CUE            GarohRoomsShopMorningCues[];
 
-void                  scGarohRoomsWakeAtInn(void);
+static void           scGarohRoomsWakeAtInn(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -148,7 +148,7 @@ enum
 // weapons and armor shop. By day, from in front of the counter, his shop opens;
 // at night he is sorry, but on nights of the full moon they only sell claws and
 // fangs.
-void scGarohRoomsTalkToWeaponsVendor(Sint32 actor)
+static void scGarohRoomsTalkToWeaponsVendor(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -175,7 +175,7 @@ void scGarohRoomsTalkToWeaponsVendor(Sint32 actor)
 // Talking to the Armor Vendor, the man with the orange beard beside the Weapons
 // Vendor. By day, from in front of the counter, his shop opens; at night he
 // only says it is unfortunate they came on a night of the full moon.
-void scGarohRoomsTalkToArmorVendor(Sint32 actor)
+static void scGarohRoomsTalkToArmorVendor(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -202,7 +202,7 @@ void scGarohRoomsTalkToArmorVendor(Sint32 actor)
 // Talking to the Item Shopkeeper, the woman with a ponytail in her house: from
 // in front of the counter her shop opens, night or day. From anywhere else she
 // talks; at night she asks whether the party came from Alhafra.
-void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
+static void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -243,7 +243,7 @@ void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
 
 // Talking to the innkeeper behind the inn's counter: from in front of it he
 // offers a night's stay, and from elsewhere he only chats.
-void scGarohRoomsTalkToInnkeeper(Sint32 actor)
+static void scGarohRoomsTalkToInnkeeper(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -269,7 +269,7 @@ void scGarohRoomsTalkToInnkeeper(Sint32 actor)
 // Talking to the priest in Garoh's sanctum: he turns to Felix, and from in
 // front of his counter offers the sanctum's services; from elsewhere he only
 // chats. He then faces south again.
-void scGarohRoomsTalkToPriest(void)
+static void scGarohRoomsTalkToPriest(void)
 {
     Sint16 facing;
 
@@ -298,7 +298,7 @@ void scGarohRoomsTalkToPriest(void)
 // Talking at night to the young werewolf's father, the man with brown hair
 // pacing his family's home: "Good evening, wanderers! Are you looking for
 // something?", and then whether they are searching for werewolves.
-void scGarohRoomsAskWhatTheWanderersSeek(Sint32 actor)
+static void scGarohRoomsAskWhatTheWanderersSeek(Sint32 actor)
 {
     Sint32 msg;
 
@@ -346,7 +346,7 @@ void scGarohRoomsAskWhatTheWanderersSeek(Sint32 actor)
 // helmets at the inn. At night, asleep in his bed, he mumbles "What a waste...
 // Just a big rock..."; by day he grumbles that the wolves were noisy again last
 // night.
-void scGarohRoomsTalkToDisappointedTraveler(void)
+static void scGarohRoomsTalkToDisappointedTraveler(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -363,7 +363,7 @@ void scGarohRoomsTalkToDisappointedTraveler(void)
 // Talking to the stubborn traveler, the other warrior in a golden helmet at the
 // inn. At night, asleep in his bed, he mumbles "Whirlwind? Wind Stone?"; by day
 // he wants to stay and try climbing Air's Rock once more.
-void scGarohRoomsTalkToStubbornTraveler(void)
+static void scGarohRoomsTalkToStubbornTraveler(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -380,7 +380,7 @@ void scGarohRoomsTalkToStubbornTraveler(void)
 // Mind Read on the disappointed traveler at the inn. At night he is bitter that
 // he climbed all over that stupid rock for nothing; by day he is scared of
 // wolves and keeps indoors at night.
-void scGarohRoomsReadDisappointedTravelersMind(void)
+static void scGarohRoomsReadDisappointedTravelersMind(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -396,7 +396,7 @@ void scGarohRoomsReadDisappointedTravelersMind(void)
 
 // Mind Read on the stubborn traveler at the inn. At night he wonders how he was
 // supposed to make so huge a rock spin; by day he thinks a lever would do it.
-void scGarohRoomsReadStubbornTravelersMind(void)
+static void scGarohRoomsReadStubbornTravelersMind(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -413,7 +413,7 @@ void scGarohRoomsReadStubbornTravelersMind(void)
 // Talking by day to the old man with a cane in the old couple's home, the first
 // time: "You... Is it true that you learned Reveal?", with an answer for Yes
 // and one for No.
-void scGarohRoomsAskAboutReveal(void)
+static void scGarohRoomsAskAboutReveal(void)
 {
     Sint32 msg = (Sint32)MsgGarohRoomsYouIsItTrueThat;
 
@@ -543,7 +543,7 @@ Sint32 scPrepareMap(void)
 // the night at the inn.", the woman at the counter says they did not sleep
 // much, and the innkeeper says Master Maha told them all about the party, the
 // bill is on them, and bids them farewell.
-void scGarohRoomsWakeAtInn(void)
+static void scGarohRoomsWakeAtInn(void)
 {
     slGameFlagSet(FLAG_GAROH_SECRET_SHARED);
     fdScriptStart();
@@ -621,11 +621,11 @@ Uint32 SceneExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE GarohRoomsNoActorPlacements[] = {
+static ACTOR_PLACE GarohRoomsNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohRoomsHousesActorPlacements[] = {
+static ACTOR_PLACE GarohRoomsHousesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         336, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -655,7 +655,7 @@ ACTOR_PLACE GarohRoomsHousesActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohRoomsShopActorPlacements[] = {
+static ACTOR_PLACE GarohRoomsShopActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BURLY_MAN_WITH_GREY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         372, 0, 406, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -667,20 +667,20 @@ ACTOR_PLACE GarohRoomsShopActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohRoomsSanctumActorPlacements[] = {
+static ACTOR_PLACE GarohRoomsSanctumActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         448, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
-CUE GarohRoomsDoorCues[] = {
+static CUE GarohRoomsDoorCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_TABLE_END},
 };
 // clang-format on
 
-CUE GarohRoomsHousesNightCues[] = {
+static CUE GarohRoomsHousesNightCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -769,7 +769,7 @@ CUE GarohRoomsHousesNightCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohRoomsShopNightCues[] = {
+static CUE GarohRoomsShopNightCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -807,7 +807,7 @@ CUE GarohRoomsShopNightCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohRoomsSanctumCues[] = {
+static CUE GarohRoomsSanctumCues[] = {
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_TALK,
      ACTOR_PRIEST, CONDITION_ALWAYS,
@@ -829,7 +829,7 @@ CUE GarohRoomsSanctumCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohRoomsHousesMorningCues[] = {
+static CUE GarohRoomsHousesMorningCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -921,7 +921,7 @@ CUE GarohRoomsHousesMorningCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohRoomsShopMorningCues[] = {
+static CUE GarohRoomsShopMorningCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},

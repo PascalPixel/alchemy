@@ -60,14 +60,14 @@
 #include "scene/kalay.h"
 #include "text/msg_ids.h"
 
-extern Sint32         HammetPalacePartyActions[];
-extern SCENE_ENTRANCE HammetPalaceEntrancesOther[];
-extern SCENE_ENTRANCE HammetPalaceEntrances[];
-extern Uint32         HammetPalaceExits[];
-extern ACTOR_PLACE    HammetPalaceActorPlacementsOther[];
-extern ACTOR_PLACE    HammetPalaceActorPlacements[];
-extern CUE            HammetPalaceCuesOther[];
-extern CUE            HammetPalaceCues[];
+static Sint32         HammetPalacePartyActions[];
+static SCENE_ENTRANCE HammetPalaceEntrancesOther[];
+static SCENE_ENTRANCE HammetPalaceEntrances[];
+static Uint32         HammetPalaceExits[];
+static ACTOR_PLACE    HammetPalaceActorPlacementsOther[];
+static ACTOR_PLACE    HammetPalaceActorPlacements[];
+static CUE            HammetPalaceCuesOther[];
+static CUE            HammetPalaceCues[];
 
 // The tileset animations that swing the palace's doors open as the leader walks
 // through one (scHammetPalaceLeaveThroughDoor runs both, whichever door it is):
@@ -155,7 +155,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return HammetPalaceEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1210,7 +1210,7 @@ static void scHammetPalaceHammetsHomecoming(void)
 }
 
 // Garet, Ivan and Mia walk into Isaac and fall in behind him.
-Sint32 HammetPalacePartyActions[] = {
+static Sint32 HammetPalacePartyActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(856, 0, 486),
     SC_SYNC,
@@ -1220,7 +1220,7 @@ Sint32 HammetPalacePartyActions[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE HammetPalaceEntrancesOther[] = {
+static SCENE_ENTRANCE HammetPalaceEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 168,
@@ -1233,7 +1233,7 @@ SCENE_ENTRANCE HammetPalaceEntrancesOther[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE HammetPalaceEntrances[] = {
+static SCENE_ENTRANCE HammetPalaceEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 168,
@@ -1351,7 +1351,7 @@ SCENE_ENTRANCE HammetPalaceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 HammetPalaceExits[] = {
+static Uint32 HammetPalaceExits[] = {
     SCENE_EXITS(HammetPalace),
     SCENE_EXIT(HAMMET_PALACE_HAMMET_PALACE_GROUNDS,
                HammetPalaceGrounds,
@@ -1398,12 +1398,12 @@ Uint32 HammetPalaceExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE HammetPalaceActorPlacementsOther[] = {
+static ACTOR_PLACE HammetPalaceActorPlacementsOther[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE HammetPalaceActorPlacements[] = {
+static ACTOR_PLACE HammetPalaceActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1431,11 +1431,11 @@ ACTOR_PLACE HammetPalaceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE HammetPalaceCuesOther[] = {
+static CUE HammetPalaceCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE HammetPalaceCues[] = {
+static CUE HammetPalaceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, HAMMET_PALACE_HAMMET_PALACE_GROUNDS },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_ENTRANCE_ROOM_WEST_WING,
       CONDITION_ALWAYS, SCRIPT_REF(scHammetPalaceLeaveThroughDoor) },

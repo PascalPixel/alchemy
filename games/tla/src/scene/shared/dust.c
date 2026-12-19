@@ -4,7 +4,7 @@ extern Uint32 DustScatterScript[];
 
 // Eight clouds of dust rise in a row across the leader, 2 pixels apart, and fly
 // out from him in eight directions when `spread` is set.
-void          scDustScatter(Sint32 spread)
+static void   scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
@@ -55,7 +55,7 @@ extern Uint32 DustBurstScript[];
 
 // Throws a ring of dust clouds out from the leader as a pillar lands, the first
 // thrown twice.
-void          scDustBurst(void)
+static void   scDustBurst(void)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;

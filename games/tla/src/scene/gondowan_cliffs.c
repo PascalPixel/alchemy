@@ -27,8 +27,8 @@
 #include "field/call.h"
 #include "macros.h"
 
-extern SCENE_ENTRANCE GondowanCliffsEntrances[];
-extern SCENE_ENTRANCE GondowanCliffsPassEntrances[];
+static SCENE_ENTRANCE GondowanCliffsEntrances[];
+static SCENE_ENTRANCE GondowanCliffsPassEntrances[];
 
 #include "shared/tile_sprite_reset.c"
 
@@ -103,7 +103,7 @@ enum
 
 // Talking to the red Djinni on the ledge near the tree stump starts the battle
 // with Kindle, a Mars Djinni, who joins Felix once beaten.
-void scGondowanCliffsFightKindle(void)
+static void scGondowanCliffsFightKindle(void)
 {
     fdRequestDjinnBattle(ACTOR_KINDLE, DJINNI_KINDLE);
 }
@@ -125,8 +125,8 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE GondowanCliffsActorPlacements[];
-extern ACTOR_PLACE GondowanCliffsPassActorPlacements[];
+static ACTOR_PLACE GondowanCliffsActorPlacements[];
+static ACTOR_PLACE GondowanCliffsPassActorPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -196,20 +196,20 @@ typedef struct GEYSER_WORK
                          // sprites of three words.
 } GEYSER_WORK;
 
-void scGondowanCliffsFreezeSecondPuddle(void);
-void scGondowanCliffsBlowAwayWeeds(void);
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
-void scGeyserStart(Sint32 unused, Sint32 firstTerrain);
+static void scGondowanCliffsFreezeSecondPuddle(void);
+static void scGondowanCliffsBlowAwayWeeds(void);
+void        scFieldEffectSpawn(Sint32                x,
+                               Sint32                y,
+                               Sint32                z,
+                               Sint32                velocityX,
+                               Sint32                velocityY,
+                               Sint32                velocityZ,
+                               Uint32                flags,
+                               const EFFECT_OPTIONS *options);
+static void scGeyserStart(Sint32 unused, Sint32 firstTerrain);
 
 // The leaping stump's update: its sprite turns a 32nd of a turn a tick.
-void scGondowanCliffsSpinStump(ACTOR *actor)
+static void scGondowanCliffsSpinStump(ACTOR *actor)
 {
     SPR *sprite       = actor->sprite;
 
@@ -217,7 +217,7 @@ void scGondowanCliffsSpinStump(ACTOR *actor)
 }
 
 // Waits until the actor has come down to height (16.16), a second at most.
-void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
+static void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 {
     Sint32 count = TICKS_PER_SECOND;
 
@@ -238,7 +238,7 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 // The Move row answers every push; only a push that leaves the stump in column
 // 76 starts the leap. The landing metatile takes the hop flag of the metatile
 // two rows north of it.
-void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
+static void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
 {
     ACTOR         *actor = fdActorGetById(id);
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
@@ -308,7 +308,7 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
 //
 // The pillar's sprite stops moving, and the puddle's metatile takes the hop
 // flag of the metatile two to its west.
-void scGondowanCliffsFreezeFirstPuddle(void)
+static void scGondowanCliffsFreezeFirstPuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_FIRST_PUDDLE);
 
@@ -324,7 +324,7 @@ void scGondowanCliffsFreezeFirstPuddle(void)
 //
 // The pillar's sprite stops moving and its height is set to 32 pixels, and the
 // puddle's metatile takes the hop flag of the metatile two to its west.
-void scGondowanCliffsFreezeSecondPuddle(void)
+static void scGondowanCliffsFreezeSecondPuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_SECOND_PUDDLE);
 
@@ -341,7 +341,7 @@ void scGondowanCliffsFreezeSecondPuddle(void)
 //
 // The leaves are Whirlwind's own; the script only sets the flag that keeps the
 // weeds gone and opens the cave's exit.
-void scGondowanCliffsBlowAwayWeeds(void)
+static void scGondowanCliffsBlowAwayWeeds(void)
 {
     slGameFlagSet(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN);
 }
@@ -353,7 +353,7 @@ void scGondowanCliffsBlowAwayWeeds(void)
 // The Scoop row runs the script every tick of the dig; at `SCOOP_DUG_TICK` it
 // redraws the dug ground from a spare metatile of the map and moves the
 // geyser's unseen point onto it.
-void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
+static void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
 {
     ACTOR *actor;
 
@@ -374,7 +374,7 @@ void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
 // "Rrruff! Rrruff!" at Felix. When Felix is facing the yellow sand beside it,
 // metatile (119, 45), the button opens the field menu instead, as it does where
 // there is nothing to talk to, so that he can choose Scoop there.
-void scGondowanCliffsTalkToDog(void)
+static void scGondowanCliffsTalkToDog(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -406,12 +406,12 @@ void scGondowanCliffsTalkToDog(void)
     }
 }
 
-extern CUE GondowanCliffsPassCues[];
-extern CUE GondowanCliffsCues[];
+static CUE  GondowanCliffsPassCues[];
+static CUE  GondowanCliffsCues[];
 
 // Grind on the tall brown boulder standing in the river channel grinds it away
 // for good, so the ship can sail on through.
-void       scGondowanCliffsGrindTheRock(Sint32 unused, Sint32 id)
+static void scGondowanCliffsGrindTheRock(Sint32 unused, Sint32 id)
 {
     fdActorSetPos(id, 0, 0);
     fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_ROCK_GROUND);
@@ -425,10 +425,10 @@ const CUE *scGetCues(void)
 }
 
 // The water's colours as the map loads them, which the shimmer turns through.
-Uint16 GondowanCliffsSavedWaterColors[WATER_COLORS] BSS_DATA;
+Uint16      GondowanCliffsSavedWaterColors[WATER_COLORS] BSS_DATA;
 
 // Makes the water shimmer: its four colours turn one step every 16 ticks.
-void   scGondowanCliffsCycleWaterColors(void)
+static void scGondowanCliffsCycleWaterColors(void)
 {
     Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(0, FIRST_WATER_COLOR);
     Uint32  phase = TickCount >> 4;
@@ -446,7 +446,7 @@ void   scGondowanCliffsCycleWaterColors(void)
 
 // Sets up the river channel: arriving aboard the ship, the party sails on, the
 // tightrope across the channel is strung and the water starts to shimmer.
-void scGondowanCliffsSetUpPass(void)
+static void scGondowanCliffsSetUpPass(void)
 {
     if (MainRoutineStateWork.entrance == ENTRANCE_PASS_BY_SHIP)
     {
@@ -469,7 +469,7 @@ void scGondowanCliffsSetUpPass(void)
 // asks "Felix! Where do you intend to go?", Jenna and Sheba side with him,
 // everyone nods, and Felix walks back out to the world map to go and help
 // Piers.
-void scGondowanCliffsTurnBackToHelpPiers(void)
+static void scGondowanCliffsTurnBackToHelpPiers(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -528,7 +528,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldScriptSetExitRequest(GONDOWAN_CLIFFS_WORLD_MAP_A);
 }
 
-GEYSER *scGeyserAdd(
+static GEYSER *scGeyserAdd(
     Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight);
 
 // Sets up the scene being entered. The river channel has its own set-up; the
@@ -610,7 +610,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-extern Sint16 GondowanCliffsCameraBoxes[];
+static Sint16 GondowanCliffsCameraBoxes[];
 
 Sint32        scPrepareMap(void)
 {
@@ -629,7 +629,7 @@ Sint32        scPrepareMap(void)
 // Makes actor id the geyser of entry slot, rising from minHeight to maxHeight
 // pixels every six seconds, starting timer ticks into its round, with an unseen
 // platform at its top for the leader.
-GEYSER *scGeyserAdd(
+static GEYSER *scGeyserAdd(
     Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight)
 {
     GEYSER_WORK *state = GEYSER_STATE;
@@ -682,15 +682,15 @@ GEYSER *scGeyserAdd(
 
 // The Gondowan Cliffs' tables, which the scene's getters return.
 
-extern Sint32    GondowanCliffsResetTileSpriteScript[];
+static Sint32           GondowanCliffsResetTileSpriteScript[];
 
-LATE_DATA Sint32 GondowanCliffsResetTileSpriteScript[] = {
+static LATE_DATA Sint32 GondowanCliffsResetTileSpriteScript[] = {
     SC_CALL(scTileSpriteReset),
     SC_END,
 };
 
 // clang-format off
-LATE_DATA SCENE_ENTRANCE GondowanCliffsEntrances[] = {
+static LATE_DATA SCENE_ENTRANCE GondowanCliffsEntrances[] = {
     {0, CONDITION_ALWAYS, 680, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {GONDOWAN_CLIFFS_WORLD_MAP_A, CONDITION_ALWAYS, 536, 0, 488, FACING_EAST,
      0, 512, 0, 2048, 864, 0},
@@ -702,7 +702,7 @@ LATE_DATA SCENE_ENTRANCE GondowanCliffsEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_ENTRANCE GondowanCliffsPassEntrances[] = {
+static LATE_DATA SCENE_ENTRANCE GondowanCliffsPassEntrances[] = {
     {0, CONDITION_ALWAYS, 168, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
@@ -723,7 +723,7 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-LATE_DATA ACTOR_PLACE GondowanCliffsActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GondowanCliffsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         728, 0, 232, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -761,7 +761,7 @@ LATE_DATA ACTOR_PLACE GondowanCliffsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GondowanCliffsPassActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GondowanCliffsPassActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)GondowanCliffsResetTileSpriteScript,
         330, 0, 79, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -779,7 +779,7 @@ LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-LATE_DATA CUE GondowanCliffsPassCues[] = {
+static LATE_DATA CUE GondowanCliffsPassCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND), ACTOR_PASS_SEA_ROCK,
@@ -787,7 +787,7 @@ LATE_DATA CUE GondowanCliffsPassCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GondowanCliffsCues[] = {
+static LATE_DATA CUE GondowanCliffsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 3, IF_FLAG_SET(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN), 3},
@@ -817,7 +817,7 @@ LATE_DATA CUE GondowanCliffsCues[] = {
 };
 
 // The parts of the cliffs the camera keeps out of, left, top, right and bottom in pixels.
-LATE_DATA Sint16 GondowanCliffsCameraBoxes[] ALIGNED(4) = {
+static LATE_DATA Sint16 GondowanCliffsCameraBoxes[] ALIGNED(4) = {
     512, 512, 1024, 864,
     1536, 0, 4096, 352,
     -1, -1, -1, -1,

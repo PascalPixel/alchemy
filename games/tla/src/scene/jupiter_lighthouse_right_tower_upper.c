@@ -13,10 +13,6 @@
 // (scJupiterLighthouseStartHovering).
 
 #include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -110,7 +106,7 @@ Sint16 LightSpritePriority   BSS_DATA;
 // The metatiles scCrackedTileStep watches, and the metatile it copies over the
 // one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
-void                         scJupiterLighthouseStopHovering(void);
+static void                  scJupiterLighthouseStopHovering(void);
 
 const SCENE_ENTRANCE        *scGetEntrances(void)
 {
@@ -134,13 +130,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // The step handlers below pass on the metatile behavior their cue hands them;
 // scCrackedTileStep finds the leader's metatile itself and never reads it.
-Bool   scCrackedTileStep();
-ACTOR *scWhirlwindSpawn(ACTOR *src);
+Bool        scCrackedTileStep();
+ACTOR      *scWhirlwindSpawn(ACTOR *src);
 
 // Nothing visible happens when Felix starts to Hover; while he floats, the
 // Hover hall's stairs down between the statues, metatile (34, 17), are walled
 // off, so that he cannot drift down them.
-void   scJupiterLighthouseStartHovering(void)
+static void scJupiterLighthouseStartHovering(void)
 {
     if (MainRoutineStateWork.movementMode == LEADER_MOVEMENT_HOVER)
         scFieldMapGridSetMetatileBehavior(toFIXED(544),
@@ -151,7 +147,7 @@ void   scJupiterLighthouseStartHovering(void)
 
 // Nothing visible happens when Felix's Hover ends; the Hover hall's stairs
 // down, metatile (34, 17), lead down again.
-void scJupiterLighthouseStopHovering(void)
+static void scJupiterLighthouseStopHovering(void)
 {
     fdMapGridSetMetatileBehavior(toFIXED(544),
                                  toFIXED(272),
@@ -165,7 +161,7 @@ void scJupiterLighthouseStopHovering(void)
 // hall, west along the first row or east along the second, and drops him
 // (fdWhirlwindCarryLeader). Nothing happens while a whirlwind is already
 // carrying him.
-void scJupiterLighthouseRaiseWhirlwind(Sint32 id)
+static void scJupiterLighthouseRaiseWhirlwind(Sint32 id)
 {
     ACTOR *actor;
 
@@ -195,7 +191,7 @@ void scJupiterLighthouseRaiseWhirlwind(Sint32 id)
 // over the line of dark cracked tiles, and it carries him off
 // (fdWhirlwindCarryLeader). Walking there without Hover, or while a whirlwind
 // is already carrying him, does nothing.
-void scJupiterLighthouseRaiseUpperWhirlwind(Sint32 id)
+static void scJupiterLighthouseRaiseUpperWhirlwind(Sint32 id)
 {
     ACTOR *actor;
     ACTOR *motion;
@@ -238,7 +234,7 @@ void scJupiterLighthouseRaiseUpperWhirlwind(Sint32 id)
 // Felix steps on a cracked tile in the Hover hall with his feet on the floor:
 // it gives way under him (a tile not yet cracked takes one step first) and the
 // party falls to the cracked hall below.
-void scJupiterLighthouseStepOnLowerCrackedTile(Sint32 metatileBehavior)
+static void scJupiterLighthouseStepOnLowerCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
 #if FIX_FUNCTION_SIGNATURES
@@ -256,7 +252,7 @@ void scJupiterLighthouseStepOnLowerCrackedTile(Sint32 metatileBehavior)
 // hall's walls, metatile (18, 34) against the east wall and metatile (8, 39)
 // against the west; on those he is drawn behind the statue's head
 // (`scFieldActorSetSpritePriority`) as he sinks through the hole.
-void scJupiterLighthouseStepOnUpperCrackedTile(Sint32 metatileBehavior)
+static void scJupiterLighthouseStepOnUpperCrackedTile(Sint32 metatileBehavior)
 {
     ACTOR *leader;
     Sint32 x;
@@ -287,7 +283,8 @@ void scJupiterLighthouseStepOnUpperCrackedTile(Sint32 metatileBehavior)
 // once and the party falls to the cracked hall below. Hovering over it at row
 // 11 or 17, in front of a statue, he is blown away as on the rows before the
 // statues (scJupiterLighthouseRaiseUpperWhirlwind).
-void scJupiterLighthouseStepOnCrackedTileOrWhirlwind(Sint32 metatileBehavior)
+static void
+scJupiterLighthouseStepOnCrackedTileOrWhirlwind(Sint32 metatileBehavior)
 {
     ACTOR *leader;
     Sint32 x;
@@ -406,12 +403,6 @@ extern Sint32 PaletteCyclePausesInScripts;
 extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
-
-#if !FIX_FUNCTION_SIGNATURES
-// These rooms read the metatile behavior back as a whole Sint32; the field
-// defines it returning a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 
 void          scFieldEffectSpawn(Sint32                x,
                                  Sint32                y,

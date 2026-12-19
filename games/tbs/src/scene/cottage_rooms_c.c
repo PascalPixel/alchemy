@@ -52,10 +52,10 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE CottageRoomsCEntrances[];
-extern Uint32         CottageRoomsCExits[];
-extern ACTOR_PLACE    CottageRoomsCActorPlacements[];
-extern CUE            CottageRoomsCTriggers[];
+static SCENE_ENTRANCE CottageRoomsCEntrances[];
+static Uint32         CottageRoomsCExits[];
+static ACTOR_PLACE    CottageRoomsCActorPlacements[];
+static CUE            CottageRoomsCTriggers[];
 
 // The head chef has shouted his string of orders once, so from then on he sends
 // the party to the waitress.
@@ -138,7 +138,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return CottageRoomsCEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -465,7 +465,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-SCENE_ENTRANCE CottageRoomsCEntrances[] = {
+static SCENE_ENTRANCE CottageRoomsCEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 176,
      0, 216,
@@ -534,7 +534,7 @@ SCENE_ENTRANCE CottageRoomsCEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 CottageRoomsCExits[] = {
+static Uint32 CottageRoomsCExits[] = {
     SCENE_EXITS(CottageRoomsC),
     SCENE_EXIT(
         COTTAGE_ROOMS_C_HOUSE_EAST_TO_BILIBIN, Bilibin, BILIBIN_HOUSE_EAST),
@@ -558,7 +558,7 @@ Uint32 CottageRoomsCExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE CottageRoomsCActorPlacements[] = {
+static ACTOR_PLACE CottageRoomsCActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         104, 0, 168, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_WANDER,
@@ -608,7 +608,7 @@ ACTOR_PLACE CottageRoomsCActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE CottageRoomsCTriggers[] = {
+static CUE CottageRoomsCTriggers[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, COTTAGE_ROOMS_C_HOUSE_EAST_TO_BILIBIN },
     { CUE_EXIT, 2, CONDITION_ALWAYS, COTTAGE_ROOMS_C_HOUSE_WEST_TO_BILIBIN },
     { CUE_EXIT, 3, CONDITION_ALWAYS, COTTAGE_ROOMS_C_HOUSE_NORTH_TO_BILIBIN },

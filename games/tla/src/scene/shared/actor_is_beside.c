@@ -1,5 +1,5 @@
 // 1 when two actors stand side by side.
-Bool fdActorIsBeside(ACTOR *a, ACTOR *b)
+static Bool fdActorIsBeside(ACTOR *a, ACTOR *b)
 {
     FIXED dy;
 

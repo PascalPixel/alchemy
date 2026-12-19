@@ -9,7 +9,7 @@
 // KNOCK_BACK_CHECK_COLLISION.
 
 // Typed as a script that returns a value, though it returns none.
-Sint32 KNOCK_BACK(void)
+static Sint32 KNOCK_BACK(void)
 {
     MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
     FLAME_HIT_STATE    *state;

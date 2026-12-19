@@ -35,12 +35,12 @@ Sint32 fdRopeLash();
 #endif
 #include "macros.h"
 
-void scGarohSinkPillar(Sint32 id, ACTOR *actor);
-void scGarohSinkFirstPillarOnMetatile(void);
-void scGarohSinkSecondPillarOnMetatile(void);
-void scGarohCheckThirdPillar(void);
-void scGarohSinkFourthPillarOnMetatile(void);
-void scGarohScatterDustRing(Sint32 id);
+static void scGarohSinkPillar(Sint32 id, ACTOR *actor);
+static void scGarohSinkFirstPillarOnMetatile(void);
+static void scGarohSinkSecondPillarOnMetatile(void);
+static void scGarohCheckThirdPillar(void);
+static void scGarohSinkFourthPillarOnMetatile(void);
+static void scGarohScatterDustRing(Sint32 id);
 #include "field/script_inline.h"
 #include "scene/exits/osenia.h"
 #include "scene/exits/world_map.h"
@@ -52,37 +52,37 @@ void scGarohScatterDustRing(Sint32 id);
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-extern ACTOR_PLACE GarohVillageDayActorPlacements[];
-extern CUE         GarohEntranceCues[];
-void               scGarohWerewolvesRevealThemselves(void);
-void               scGarohMahaTellsTheLegend(void);
-void               scGarohInitVillage(void);
-void               scGarohInitEntrance(void);
-extern Uint32      GarohWerewolfLookAroundScript[];
-Sint32             scGarohMetWerewolves();
-void               scGarohOpenDoorAndEnter(void);
-void               scGarohWerewolfPeersFromCave(void);
-void               scGarohEnterOpening(void);
-void               scGarohMeetInTheCave(void);
-void               scGarohPlaceFirstPillar(void);
-void               scGarohPlaceSecondPillar(void);
-void               scGarohPlaceThirdPillar(void);
-void               scGarohPlaceFourthPillar(void);
-void               scGarohPlacePushedPillar(void);
-void               scGarohRevealTunnelPassage(void);
-void               scGarohHideCaveEntrance(void);
-void               scGarohRestoreEntranceLight(void);
-void               scGarohHideTunnelPassage(void);
-void               scGarohHideCavePassage(void);
-void               scGarohCrossLowerTwilightLine(void);
-void               scGarohCrossUpperTwilightLine(void);
+static ACTOR_PLACE GarohVillageDayActorPlacements[];
+static CUE         GarohEntranceCues[];
+static void        scGarohWerewolvesRevealThemselves(void);
+static void        scGarohMahaTellsTheLegend(void);
+static void        scGarohInitVillage(void);
+static void        scGarohInitEntrance(void);
+static Uint32      GarohWerewolfLookAroundScript[];
+static Sint32      scGarohMetWerewolves();
+static void        scGarohOpenDoorAndEnter(void);
+static void        scGarohWerewolfPeersFromCave(void);
+static void        scGarohEnterOpening(void);
+static void        scGarohMeetInTheCave(void);
+static void        scGarohPlaceFirstPillar(void);
+static void        scGarohPlaceSecondPillar(void);
+static void        scGarohPlaceThirdPillar(void);
+static void        scGarohPlaceFourthPillar(void);
+static void        scGarohPlacePushedPillar(void);
+static void        scGarohRevealTunnelPassage(void);
+static void        scGarohHideCaveEntrance(void);
+static void        scGarohRestoreEntranceLight(void);
+static void        scGarohHideTunnelPassage(void);
+static void        scGarohHideCavePassage(void);
+static void        scGarohCrossLowerTwilightLine(void);
+static void        scGarohCrossUpperTwilightLine(void);
 extern Uint32      FieldEffectShortScript[];
 extern Uint32      FieldEffectLongScript[];
-extern Sint32      GarohWallLampScript[];
-extern Uint16      GarohHouseDoorOpening[];
-extern Uint16      GarohShopDoorOpening[];
-extern Uint16      GarohSanctumDoorOpening[];
-void               scGarohLashRope(void);
+static Sint32      GarohWallLampScript[];
+static Uint16      GarohHouseDoorOpening[];
+static Uint16      GarohShopDoorOpening[];
+static Uint16      GarohSanctumDoorOpening[];
+static void        scGarohLashRope(void);
 // BG2's horizontal offset for each screen line while the path's layer ripples
 // by night (scGarohWavePathLayer).
 Uint16 GarohWaveLines[DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
@@ -265,7 +265,7 @@ enum
 
 // By day the second map layer of the path up to the village takes the first
 // layer's scale and wrap.
-void scGarohMatchSecondLayer(void)
+static void scGarohMatchSecondLayer(void)
 {
     MAP_STATE *map  = RamHeapSlots->mapGrid;
     MAP_LAYER *to   = &map->layers[1];
@@ -279,7 +279,7 @@ void scGarohMatchSecondLayer(void)
 
 // By night the second map layer of the path up to the village ripples: each
 // line is offset by two sines of the tick count, handed to an HBlank DMA.
-void scGarohWavePathLayer(void)
+static void scGarohWavePathLayer(void)
 {
     Sint32 x;
     // slSin itself, its address read from the second word of its stub, so the
@@ -372,21 +372,20 @@ void scGarohWavePathLayer(void)
     }
 }
 
-extern Uint16 GarohPathDayColors[];
-extern Uint16 GarohPathNightColors[];
+static Uint16 GarohPathDayColors[][3];
+static Uint16 GarohPathNightColors[][3];
 
 // Writes count colours from first on, from a table of red, green and blue
 // halfwords, to the BG palette and the palette fade's source.
 #define DEFINE_GAROH_LOAD_PALETTE(name, components, first, count)              \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         PALETTE_FADE *buffers = RamHeapSlots->paletteFade;                     \
         Uint32        i;                                                       \
         for (i = 0; i < count; i++)                                            \
         {                                                                      \
-            BG_PLTT[first + i] = components[i * 3 + 2] << 10                   \
-                               | components[i * 3 + 1] << 5                    \
-                               | components[i * 3];                            \
+            BG_PLTT[first + i] = components[i][2] << 10                        \
+                               | components[i][1] << 5 | components[i][0];     \
             buffers->palette[first + i] = BG_PLTT[first + i];                  \
         }                                                                      \
     }
@@ -401,7 +400,7 @@ DEFINE_GAROH_LOAD_PALETTE(scGarohLoadPathNightColors,
                           9)
 
 // A script command that draws the wall lamp it runs on without a shadow.
-Sint32 scGarohHideScriptedShadow(ACTOR *actor)
+static Sint32 scGarohHideScriptedShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -422,14 +421,14 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE GarohActorPlacements[];
-extern ACTOR_PLACE GarohVillageActorPlacements[];
-extern ACTOR_PLACE GarohEntranceActorPlacements[];
-extern ACTOR_PLACE GarohTunnelsActorPlacements[];
-extern ACTOR_PLACE GarohPathActorPlacements[];
-extern ACTOR_PLACE GarohWerewolfCaveActorPlacements[];
+static ACTOR_PLACE GarohActorPlacements[];
+static ACTOR_PLACE GarohVillageActorPlacements[];
+static ACTOR_PLACE GarohEntranceActorPlacements[];
+static ACTOR_PLACE GarohTunnelsActorPlacements[];
+static ACTOR_PLACE GarohPathActorPlacements[];
+static ACTOR_PLACE GarohWerewolfCaveActorPlacements[];
 
-extern MAP_EDIT    GarohDoors[];
+static MAP_EDIT    GarohDoors[];
 
 // The people of the scene being entered: in the village, the hooded villagers
 // by night or their faces once Maha has shared the secret.
@@ -462,7 +461,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 //
 // The door's metatile behavior is the exit it leaves by, which also picks its
 // row of GarohDoors.
-void scGarohOpenDoorAndEnter(void)
+static void scGarohOpenDoorAndEnter(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       index;
@@ -506,7 +505,7 @@ void scGarohOpenDoorAndEnter(void)
 // Talking at night to the hooded villager outside the young werewolf's family's
 // home: "So, uh...you say you saw a werewolf?" Yes gets "Don't be ridiculous...
 // There's no such thing as werewolves!"; No gets its own reply.
-void scGarohAskIfSawWerewolf(Sint32 actor)
+static void scGarohAskIfSawWerewolf(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohSoUhYouSayYou;
 
@@ -529,7 +528,7 @@ void scGarohAskIfSawWerewolf(Sint32 actor)
 // Talking at night to the hooded villager outside the Item Shopkeeper's house:
 // "Don't you love the sight of the full moon?" Yes gets "Yes, I agree... But it
 // brings me grief."; No gets its own reply.
-void scGarohAskAboutFullMoon(Sint32 actor)
+static void scGarohAskAboutFullMoon(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohDontYouLoveTheSight;
 
@@ -553,7 +552,7 @@ void scGarohAskAboutFullMoon(Sint32 actor)
 // warned strangers off at night: "Maha said that you were the only outsiders we
 // could share our secret with...", and she asks whether it bothers them that
 // everyone here is a werewolf.
-void scGarohAskAboutSecret(Sint32 actor)
+static void scGarohAskAboutSecret(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgGarohMahaSaidThatYouWere;
 
@@ -576,7 +575,7 @@ void scGarohAskAboutSecret(Sint32 actor)
 // Talking by day to the grey-haired man west of the well, who claimed at night
 // to be calling his dog: he howls "Awoooooh!" and is glad he no longer has to
 // hide it.
-void scGarohHowlOutLoud(Sint32 actor)
+static void scGarohHowlOutLoud(Sint32 actor)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -593,7 +592,7 @@ void scGarohHowlOutLoud(Sint32 actor)
 // calling his dog. His code would cut him to the howl alone once
 // FLAG_AREA_TEMP(0x00) is set, but nothing in Garoh, its paths, tunnels, cave
 // or rooms sets that flag, so the player always hears all three lines.
-void scGarohHowlForDog(Sint32 actor)
+static void scGarohHowlForDog(Sint32 actor)
 {
     Sint32 flag;
     Sint32 msg;
@@ -622,7 +621,7 @@ void scGarohHowlForDog(Sint32 actor)
 // reading his mind the first time: "Hey, it's you guys! Thanks for last
 // night!", and he explains he was the little werewolf in the cave. Later he
 // says he is the reason the village no longer needs its hoods.
-void scGarohLittleWerewolfThanks(void)
+static void scGarohLittleWerewolfThanks(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -662,7 +661,7 @@ void scGarohLittleWerewolfThanks(void)
 // above, an old grey-maned werewolf opens it with Reveal and steps out, cries
 // "What!? Outsiders, here?" and slips back inside, the rock closing behind him.
 // Once a visit.
-void scGarohWerewolfPeersFromCave(void)
+static void scGarohWerewolfPeersFromCave(void)
 {
     Sint32 flag;
     Sint32 facing;
@@ -735,20 +734,20 @@ void scGarohWerewolfPeersFromCave(void)
     }
 }
 
-extern CUE    GarohCues[];
-extern CUE    GarohVillageCues[];
-extern CUE    GarohVillageDayCues[];
-extern CUE    GarohPathCues[];
-extern CUE    GarohTunnelsCues[];
-extern CUE    GarohWerewolfCaveCues[];
+static CUE    GarohCues[];
+static CUE    GarohVillageCues[];
+static CUE    GarohVillageDayCues[];
+static CUE    GarohPathCues[];
+static CUE    GarohTunnelsCues[];
+static CUE    GarohWerewolfCaveCues[];
 
-extern Sint32 GarohHowlTicks;
+static Sint32 GarohHowlTicks;
 
 // Walking north into an opening Reveal has shown takes the party through it:
 // the cleft at the foot of the big grey rock north-east of the sanctum,
 // metatile (22, 11), leads down into the werewolves' cave, and the passage
 // behind the round grey rock in the cave leads on.
-void          scGarohEnterOpening(void)
+static void   scGarohEnterOpening(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -763,7 +762,7 @@ void          scGarohEnterOpening(void)
 // Walking north to metatiles (19..21, 15) of the werewolves' cave, below where
 // Maha stands: the first night the werewolves surround the party, and by day
 // Maha is waiting there to tell the legend.
-void scGarohMeetInTheCave(void)
+static void scGarohMeetInTheCave(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
     {
@@ -804,7 +803,7 @@ const CUE *scGetCues(void)
 #define HOWL_PERIOD_MASK 0x3ff
 
 // A wolf howls in the distance every 1,024 ticks while it is night.
-void scGarohHowlAtNight(void)
+static void scGarohHowlAtNight(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED)
         && fdScriptGetFlag(FLAG_GAROH_NIGHT))
@@ -815,13 +814,13 @@ void scGarohHowlAtNight(void)
     }
 }
 
-void   scGarohInitPath(void);
+static void scGarohInitPath(void);
 
 // Sets up the scene being entered: the cave's lamps, and Maha once he has told
 // the legend; the village by night or day; the path up to the village; or the
 // entrance, which also makes the sanctum the place a defeat returns the party
 // to once they have reached the village.
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     FIELD_STATE *state;
 
@@ -889,7 +888,7 @@ Sint32 scPrepareMap(void)
 
 // The village: by night darkened, the wolves howling and its houses' windows
 // lit white; by day three of those windows are drawn dark, on both map layers.
-void scGarohInitVillage(void)
+static void scGarohInitVillage(void)
 {
     scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     FieldStateWork->transition = 0;
@@ -938,7 +937,7 @@ void scGarohInitVillage(void)
 // The path up to the village: the tightrope strung; by night darkened, with the
 // full moon shining in the pond below the falls and the second map layer
 // rippling; by day the pond's blue water and the falls drawn over the moon.
-void scGarohInitPath(void)
+static void scGarohInitPath(void)
 {
     slSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     fdTightropeInit();
@@ -973,11 +972,11 @@ void scGarohInitPath(void)
     }
 }
 
-extern Sint16 GarohPillars[];
+static Sint16 GarohPillars[];
 
 // The entrance from the world map: the four stone pillars where they were left,
 // in the evening's or the night's light once the party has climbed into it.
-void          scGarohInitEntrance(void)
+static void   scGarohInitEntrance(void)
 {
     scFieldSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
@@ -995,7 +994,7 @@ void          scGarohInitEntrance(void)
 // Nothing visible happens as Felix starts casting Move on one of the stone
 // pillars in the entrance; the game lifts the pillar off the map's metatiles so
 // that Move can slide it.
-void scGarohLiftPillar(void)
+static void scGarohLiftPillar(void)
 {
     fdActorLiftTargetBlock(GarohPillars);
 }
@@ -1003,14 +1002,14 @@ void scGarohLiftPillar(void)
 // Nothing visible happens as Felix starts pushing one of the stone pillars in
 // the entrance; as with Move, the game first lifts the pillar off the map's
 // metatiles so that it can slide.
-void scGarohLiftPushedPillar(void)
+static void scGarohLiftPushedPillar(void)
 {
     fdActorLiftTargetBlock(GarohPillars);
 }
 
 // A pillar set down on its slot sinks 32 pixels into the ground with a whoosh
 // and a ring of dust.
-void scGarohSinkPillar(Sint32 id, ACTOR *actor)
+static void scGarohSinkPillar(Sint32 id, ACTOR *actor)
 {
     Sint32 i;
     Sint32 saved;
@@ -1030,7 +1029,7 @@ void scGarohSinkPillar(Sint32 id, ACTOR *actor)
 // on metatile (metatileX, metatileZ), and sets flag so it sinks once.
 #define DEFINE_GAROH_SINK_PILLAR_ON_METATILE(                                  \
     name, actorId, flag, metatileX, metatileZ)                                 \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *actor = fdActorGet(actorId);                                    \
         Sint32 x     = FIELD_METATILE(actor->x.fixed);                         \
@@ -1063,7 +1062,7 @@ DEFINE_GAROH_SINK_PILLAR_ON_METATILE(scGarohSinkSecondPillarOnMetatile,
 
 // The third pillar has no slot to sink into: its check reads the pillar and the
 // rope's flag and does nothing.
-void scGarohCheckThirdPillar(void)
+static void scGarohCheckThirdPillar(void)
 {
     fdActorGet(ACTOR_THIRD_PILLAR);
     fdScriptGetFlag(FLAG_GAROH_ROPE_LASHED);
@@ -1071,7 +1070,7 @@ void scGarohCheckThirdPillar(void)
 
 // The fourth pillar sinks once it stands on metatile (15, 25), one south of
 // where it starts.
-void scGarohSinkFourthPillarOnMetatile(void)
+static void scGarohSinkFourthPillarOnMetatile(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_FOURTH_PILLAR);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -1091,7 +1090,7 @@ void scGarohSinkFourthPillarOnMetatile(void)
 // ledge onto it. From the ledge its top is a dead end: holding west or south
 // there takes him no further, and he can only step back east onto the ledge.
 // The second pillar's top is the same (scGarohPlaceSecondPillar).
-void scGarohPlaceFirstPillar(void)
+static void scGarohPlaceFirstPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohSinkFirstPillarOnMetatile();
@@ -1102,7 +1101,7 @@ void scGarohPlaceFirstPillar(void)
 // path below and sinks into the ground with a whoosh and a ring of dust until
 // its top is level with the ledge. Felix can walk east onto its top, but
 // holding east or south there takes him no further.
-void scGarohPlaceSecondPillar(void)
+static void scGarohPlaceSecondPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohSinkSecondPillarOnMetatile();
@@ -1110,7 +1109,7 @@ void scGarohPlaceSecondPillar(void)
 
 // Move on the third stone pillar, on the ledge above at metatile (10, 24): it
 // slides where Move sends it, and has no slot to sink into.
-void scGarohPlaceThirdPillar(void)
+static void scGarohPlaceThirdPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohCheckThirdPillar();
@@ -1122,7 +1121,7 @@ void scGarohPlaceThirdPillar(void)
 // with a whoosh and a ring of dust until its top is level with the ledge. Felix
 // can walk south onto its top, but like the first two it is a dead end: holding
 // south, west or east there takes him no further.
-void scGarohPlaceFourthPillar(void)
+static void scGarohPlaceFourthPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohSinkFourthPillarOnMetatile();
@@ -1133,7 +1132,7 @@ void scGarohPlaceFourthPillar(void)
 // 28), the fourth on (15, 25).
 //
 // The push rows answer only while the first pillar has not sunk.
-void scGarohPlacePushedPillar(void)
+static void scGarohPlacePushedPillar(void)
 {
     fdActorPlaceMovedBlock();
     scGarohSinkFirstPillarOnMetatile();
@@ -1144,14 +1143,14 @@ void scGarohPlacePushedPillar(void)
 
 // Reveal in the village shows the cleft at the foot of the big grey rock
 // north-east of the sanctum, metatile (22, 11), as a way in.
-void scGarohRevealCaveEntrance(void)
+static void scGarohRevealCaveEntrance(void)
 {
     fdMapGridCopyMetatilesTo(98, 8, 86, 8, 1, 2);
     fdMapGridCopyMetatileAttributes(34, 9, 1, 1, 22, 11);
 }
 
 // Reveal in the tunnels shows a hidden passage at metatiles (11, 33..35).
-void scGarohRevealTunnelPassage(void)
+static void scGarohRevealTunnelPassage(void)
 {
     fdMapGridCopyMetatilesTo(25, 47, 11, 33, 1, 3);
     fdMapGridCopyMetatileAttributes(25, 47, 1, 1, 11, 33);
@@ -1159,7 +1158,7 @@ void scGarohRevealTunnelPassage(void)
 
 // Reveal in the werewolves' cave shows a passage through the round grey rock in
 // its middle, metatiles (19..21, 5..7).
-void scGarohRevealCavePassage(void)
+static void scGarohRevealCavePassage(void)
 {
     fdMapGridCopyMetatilesTo(44, 5, 19, 5, 3, 3);
     fdMapGridCopyMetatilesTo(108, 5, 83, 5, 3, 2);
@@ -1167,7 +1166,7 @@ void scGarohRevealCavePassage(void)
 }
 
 // Reveal wearing off in the village hides the cleft in the big grey rock again.
-void scGarohHideCaveEntrance(void)
+static void scGarohHideCaveEntrance(void)
 {
     fdMapGridCopyMetatilesTo(102, 8, 86, 8, 1, 2);
     fdMapGridCopyMetatileAttributes(22, 10, 1, 1, 22, 11);
@@ -1176,14 +1175,14 @@ void scGarohHideCaveEntrance(void)
 // Reveal wearing off on the path up to the village. At night the path's dark
 // colours come back as they were without its help: it only asks whether it is
 // night in Garoh, and does nothing with the answer.
-Sint32 scGarohIsNight(void)
+static Sint32 scGarohIsNight(void)
 {
     return fdScriptGetFlag(FLAG_GAROH_NIGHT);
 }
 
 // Reveal wearing off in the entrance brings back the evening's or the night's
 // light.
-void scGarohRestoreEntranceLight(void)
+static void scGarohRestoreEntranceLight(void)
 {
     if (fdScriptGetFlag(FLAG_GAROH_NIGHT))
     {
@@ -1196,14 +1195,14 @@ void scGarohRestoreEntranceLight(void)
 }
 
 // Reveal wearing off in the tunnels hides their passage again.
-void scGarohHideTunnelPassage(void)
+static void scGarohHideTunnelPassage(void)
 {
     fdMapGridCopyMetatilesTo(8, 30, 11, 33, 1, 3);
     fdMapGridCopyMetatileAttributes(8, 30, 1, 1, 11, 33);
 }
 
 // Reveal wearing off in the werewolves' cave closes the round grey rock again.
-void scGarohHideCavePassage(void)
+static void scGarohHideCavePassage(void)
 {
     fdMapGridCopyMetatilesTo(39, 5, 19, 5, 3, 3);
     fdMapGridCopyMetatilesTo(103, 5, 83, 5, 3, 2);
@@ -1214,7 +1213,7 @@ void scGarohHideCavePassage(void)
 // secret is shared, the step onto metatile (13, 26), the lower of its two
 // lines, turns the daylight to a golden evening; coming down from the path, the
 // same step brings the daylight back. Once a visit.
-void scGarohCrossLowerTwilightLine(void)
+static void scGarohCrossLowerTwilightLine(void)
 {
     FIELD_STATE *state;
 
@@ -1243,7 +1242,7 @@ void scGarohCrossLowerTwilightLine(void)
 // the evening darkens into night; coming down from the path, the same step
 // turns the night to evening. Once a visit, before the werewolves' secret is
 // shared.
-void scGarohCrossUpperTwilightLine(void)
+static void scGarohCrossUpperTwilightLine(void)
 {
     FIELD_STATE *state;
 
@@ -1272,18 +1271,18 @@ void scGarohCrossUpperTwilightLine(void)
 
 #undef DEFINE_GAROH_LOAD_PALETTE
 #undef DEFINE_GAROH_SINK_PILLAR_ON_METATILE
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void        scFieldEffectSpawn(Sint32                x,
+                               Sint32                y,
+                               Sint32                z,
+                               Sint32                velocityX,
+                               Sint32                velocityY,
+                               Sint32                velocityZ,
+                               Uint32                flags,
+                               const EFFECT_OPTIONS *options);
 
 // A ring of puffs of dust spreads out from the actor, one every eighth of a
 // turn: nine, the first and last both to the east.
-void scGarohScatterDustRing(Sint32 id)
+static void scGarohScatterDustRing(Sint32 id)
 {
     ACTOR         *actor;
     VECTOR3        vector;
@@ -1318,11 +1317,11 @@ void scGarohScatterDustRing(Sint32 id)
     } while (angleStep <= DUST_RING_PUFFS);
 }
 
-extern Uint32 GarohQuestionMarkScript[];
+static Uint32      GarohQuestionMarkScript[];
 
 // Unused: Lash ties a rope between the third and fourth stone pillars in the
 // entrance; no cue runs it.
-void          scGarohLashRope(void)
+UNUSED static void scGarohLashRope(void)
 {
     fdRopeLash(1, ACTOR_THIRD_PILLAR, ACTOR_FOURTH_PILLAR);
     fdScriptSetFlag(FLAG_GAROH_ROPE_LASHED);
@@ -1331,7 +1330,7 @@ void          scGarohLashRope(void)
 // Until the secret is shared, whether the party has met the werewolves; after
 // it, nothing is returned. Its one caller, the end of the first night in the
 // cave, ignores the answer.
-Sint32 scGarohMetWerewolves(void)
+static Sint32 scGarohMetWerewolves(void)
 {
     if (!fdScriptGetFlag(FLAG_GAROH_SECRET_SHARED))
         return fdScriptGetFlag(FLAG_GAROH_MET_WEREWOLVES);
@@ -1341,9 +1340,9 @@ Sint32 scGarohMetWerewolves(void)
 }
 
 // Pops a "?" bubble up at (x, y, z), tilted by rotation, for the given ticks.
-void   scGarohPopQuestionMark(x, y, z, rotation, ticks) Sint32 x, y, z;
-Sint16 rotation;
-Sint32 ticks;
+static void scGarohPopQuestionMark(x, y, z, rotation, ticks) Sint32 x, y, z;
+Sint16      rotation;
+Sint32      ticks;
 {
     ACTOR *bubble;
     SPR   *sprite;
@@ -1363,7 +1362,7 @@ Sint32 ticks;
 
 // Two question marks pop up over the actor's head in turn, right and left, each
 // tilted, a third of a second apart.
-void scGarohPopQuestionMarks(Sint32 id)
+static void scGarohPopQuestionMarks(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -1386,7 +1385,7 @@ void scGarohPopQuestionMarks(Sint32 id)
 // Defines Reveal's effect played on actor at the cave's passage: the step of
 // Reveal it runs, and the passage's 3 by 3 metatiles redrawn from column fromX.
 #define DEFINE_GAROH_PLAY_EFFECT(name, handler, fromX)                         \
-    void name(Sint32 actor)                                                    \
+    static void name(Sint32 actor)                                             \
     {                                                                          \
         fdPsynergyLoadResources(ABILITY_REVEAL, 1);                            \
         fdPsynergySetupActorPair(actor, 0);                                    \
@@ -1453,7 +1452,7 @@ enum
 // werewolf howls "Gaaaroooooo!" and bounds down the path past the pond and off
 // into the village, and Kraden explains to the startled party what a werewolf
 // is.
-void scGarohWerewolfRunsPast(void)
+static void scGarohWerewolfRunsPast(void)
 {
     ACTOR  *werewolf;
     Sint32  i;
@@ -1879,7 +1878,7 @@ void scGarohWerewolfRunsPast(void)
 // metatiles (17..18, 49): a howl echoes, the little werewolf from the path
 // comes into sight, Kraden cries "Look! It's that werewolf!", and it looks
 // around and runs off deeper into the cave; Kraden wants to follow it.
-void scGarohFollowWerewolfIntoCave(void)
+static void scGarohFollowWerewolfIntoCave(void)
 {
     fdScriptSetFlag(FLAG_GAROH_FOLLOWED_WEREWOLF);
     fdScriptStart();
@@ -1984,7 +1983,7 @@ void scGarohFollowWerewolfIntoCave(void)
 // The first night in the werewolves' cave, at metatiles (19..21, 15): Kraden
 // wonders where the werewolf went, the werewolves surround the party, and their
 // elder Maha speaks with them and tells them to come back later.
-void scGarohWerewolvesRevealThemselves(void)
+static void scGarohWerewolvesRevealThemselves(void)
 {
     fdScriptSetFlag(FLAG_GAROH_MET_WEREWOLVES);
     fdScriptStart();
@@ -2574,7 +2573,7 @@ void scGarohWerewolvesRevealThemselves(void)
 // By day in the werewolves' cave, at metatiles (19..21, 15): "Ah, you came...
 // I've been waiting for you." Maha tells the werewolves' legend and of Mt.
 // Aleph, and gives the party the Jupiter Djinni Ether.
-void scGarohMahaTellsTheLegend(void)
+static void scGarohMahaTellsTheLegend(void)
 {
     Sint32 step;
     FIXED  growth;
@@ -3387,24 +3386,24 @@ void scGarohMahaTellsTheLegend(void)
     fdScriptEnd();
 }
 
-void          scGarohLittleWerewolfThanks(void);
-void          scGarohLiftPillar(void);
-void          scGarohLiftPushedPillar(void);
-void          scGarohRevealCaveEntrance(void);
-void          scGarohRevealCavePassage(void);
+static void   scGarohLittleWerewolfThanks(void);
+static void   scGarohLiftPillar(void);
+static void   scGarohLiftPushedPillar(void);
+static void   scGarohRevealCaveEntrance(void);
+static void   scGarohRevealCavePassage(void);
 
 extern Uint32 FieldEffectMediumScript[];
 
 // clang-format off
 
 // The four pillars Move pushes, ended by -1.
-Sint16 GarohPillars[] = {
+static Sint16 GarohPillars[] = {
     ACTOR_FIRST_PILLAR, ACTOR_SECOND_PILLAR, ACTOR_THIRD_PILLAR,
     ACTOR_FOURTH_PILLAR, -1,
 };
 
 // The werewolf on the path glancing from side to side as it howls (scGarohWerewolfRunsPast).
-Uint32 GarohWerewolfLookAroundScript[] = {
+static Uint32 GarohWerewolfLookAroundScript[] = {
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHWEST),
     SC_WAIT(12),
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHEAST),
@@ -3417,28 +3416,28 @@ Uint32 GarohWerewolfLookAroundScript[] = {
 };
 
 // The path's colours by night, BG palette 6's colours 1 to 9: red, green and blue, 0 to 31.
-Uint16 GarohPathNightColors[] = {
-    31, 31, 31,
-    29, 29, 30,
-    27, 28, 29,
-    25, 27, 28,
-    23, 25, 27,
-    21, 24, 26,
-    15, 18, 19,
-    10, 12, 13,
-    5, 6, 6,
+static Uint16 GarohPathNightColors[][3] = {
+    {31, 31, 31},
+    {29, 29, 30},
+    {27, 28, 29},
+    {25, 27, 28},
+    {23, 25, 27},
+    {21, 24, 26},
+    {15, 18, 19},
+    {10, 12, 13},
+    {5, 6, 6},
 };
 
 // The path's colours by day, BG palette 1's colours 8 to 15: red, green and blue, 0 to 31.
-Uint16 GarohPathDayColors[] = {
-    24, 28, 30,
-    19, 24, 27,
-    15, 20, 25,
-    11, 16, 23,
-    7, 12, 21,
-    3, 8, 19,
-    27, 27, 27,
-    16, 24, 29,
+static Uint16 GarohPathDayColors[][3] = {
+    {24, 28, 30},
+    {19, 24, 27},
+    {15, 20, 25},
+    {11, 16, 23},
+    {7, 12, 21},
+    {3, 8, 19},
+    {27, 27, 27},
+    {16, 24, 29},
 };
 
 const Sint32 *FieldEffectDurationScripts[] = {
@@ -3449,7 +3448,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // A wall lamp's actor script: the fire lowered 4 pixels, moved 6 east and shrunk to four fifths,
 // with no shadow.
-Sint32 GarohWallLampScript[] = {
+static Sint32 GarohWallLampScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(-4)),
     SC_ADD(SW_X, toFIXED(6)),
@@ -3540,11 +3539,11 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE GarohActorPlacements[] = {
+static ACTOR_PLACE GarohActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohVillageActorPlacements[] = {
+static ACTOR_PLACE GarohVillageActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HOODED_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     232, 0, 400, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_HOODED_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3580,7 +3579,7 @@ ACTOR_PLACE GarohVillageActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohVillageDayActorPlacements[] = {
+static ACTOR_PLACE GarohVillageDayActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     232, 0, 400, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3614,7 +3613,7 @@ ACTOR_PLACE GarohVillageDayActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohEntranceActorPlacements[] = {
+static ACTOR_PLACE GarohEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     184, 0, 472, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3626,7 +3625,7 @@ ACTOR_PLACE GarohEntranceActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohTunnelsActorPlacements[] = {
+static ACTOR_PLACE GarohTunnelsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
                     128, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)GarohWallLampScript,
@@ -3650,7 +3649,7 @@ ACTOR_PLACE GarohTunnelsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohPathActorPlacements[] = {
+static ACTOR_PLACE GarohPathActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WEREWOLF, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3669,7 +3668,7 @@ ACTOR_PLACE GarohPathActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
+static ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WEREWOLF, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3708,21 +3707,21 @@ ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
 };
 
 // A round house's door opening, in two steps of six ticks each.
-Uint16 GarohHouseDoorOpening[] = {
+static Uint16 GarohHouseDoorOpening[] = {
     MAP_EDIT_STEP_ROW(82, 32, 1, 2, 6),
     MAP_EDIT_STEP_ROW(80, 32, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The weapons and armor shop's door opening, under its stone lintel.
-Uint16 GarohShopDoorOpening[] = {
+static Uint16 GarohShopDoorOpening[] = {
     MAP_EDIT_STEP_ROW(82, 35, 1, 2, 6),
     MAP_EDIT_STEP_ROW(80, 35, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The sanctum's arched door opening, two metatiles wide.
-Uint16 GarohSanctumDoorOpening[] = {
+static Uint16 GarohSanctumDoorOpening[] = {
     MAP_EDIT_STEP_ROW(78, 32, 2, 2, 6),
     MAP_EDIT_STEP_ROW(78, 35, 2, 2, 6),
     MAP_EDIT_STEPS_END,
@@ -3731,7 +3730,7 @@ Uint16 GarohSanctumDoorOpening[] = {
 // The doors Felix walks into, a row for each exit from the first: the opening, and the metatile of
 // map layer 1 (64 columns east of layer 0's) where it is drawn, over the doorway's top. Exit 2's
 // cue is a plain exit, so its row is never played.
-MAP_EDIT GarohDoors[] = {
+static MAP_EDIT GarohDoors[] = {
     {GarohHouseDoorOpening, 78, 21},
     {GarohHouseDoorOpening, 0, 0},
     {GarohHouseDoorOpening, 72, 10},
@@ -3741,14 +3740,14 @@ MAP_EDIT GarohDoors[] = {
 };
 
 // The cues of a scene the overlay holds no table for: its first two exits.
-CUE GarohCues[] = {
+static CUE GarohCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_TABLE_END},
 };
 // clang-format on
 
-CUE           GarohVillageCues[] = {
+static CUE    GarohVillageCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_GAROH_ROOMS_HOUSES_SOUTH, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
@@ -3826,7 +3825,7 @@ CUE           GarohVillageCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohVillageDayCues[] = {
+static CUE GarohVillageDayCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GAROH_GAROH_ROOMS_HOUSES_SOUTH, CONDITION_ALWAYS,
      SCRIPT_REF(scGarohOpenDoorAndEnter)},
@@ -3910,7 +3909,7 @@ CUE GarohVillageDayCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohPathCues[] = {
+static CUE GarohPathCues[] = {
     {CUE_EXIT,
      GAROH_PATH_GAROH_ENTRANCE, CONDITION_ALWAYS,
      GAROH_PATH_GAROH_ENTRANCE},
@@ -3927,7 +3926,7 @@ CUE GarohPathCues[] = {
 
 // No end row: the room reads on into the tunnels' table, whose exits and Reveal
 // answer here too.
-CUE GarohEntranceCues[] = {
+static CUE GarohEntranceCues[] = {
     {CUE_EXIT,
      GAROH_ENTRANCE_WORLD_MAP, CONDITION_ALWAYS,
      GAROH_ENTRANCE_WORLD_MAP},
@@ -3973,7 +3972,7 @@ CUE GarohEntranceCues[] = {
      SCRIPT_REF(scGarohRestoreEntranceLight)},
 };
 
-CUE GarohTunnelsCues[] = {
+static CUE GarohTunnelsCues[] = {
     {CUE_EXIT,
      GAROH_TUNNELS_GAROH_WEST, CONDITION_ALWAYS,
      GAROH_TUNNELS_GAROH_WEST},
@@ -4016,7 +4015,7 @@ CUE GarohTunnelsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GarohWerewolfCaveCues[] = {
+static CUE GarohWerewolfCaveCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      GAROH_WEREWOLF_CAVE_GAROH, CONDITION_ALWAYS,
      GAROH_WEREWOLF_CAVE_GAROH},
@@ -4063,10 +4062,10 @@ CUE GarohWerewolfCaveCues[] = {
 };
 
 // The ticks counted at night; a wolf howls every 1,024.
-Sint32 GarohHowlTicks            = 0;
+static Sint32 GarohHowlTicks            = 0;
 
 // A "?" bubble's script, run once the wait scGarohPopQuestionMark gives it has
 // passed: the bubble is released.
-Uint32 GarohQuestionMarkScript[] = {
+static Uint32 GarohQuestionMarkScript[] = {
     SC_RELEASE,
 };

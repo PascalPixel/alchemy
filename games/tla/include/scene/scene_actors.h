@@ -20,10 +20,6 @@ typedef struct MAP_BITS
                            // 1
 } MAP_BITS;
 
-// Shows or hides consecutive actors starting at first
-// (shared/actors_set_hidden.c).
-void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
-
 // Plays an actor's animation and lets ticks pass before the script goes on.
 #define fdActorAnimateThenWait(id, animation, ticks)                           \
     do                                                                         \

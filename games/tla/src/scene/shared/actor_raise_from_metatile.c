@@ -4,6 +4,7 @@
 #include "field/field_engine.h"
 #include "field/map_grid.h"
 #include "field/script_inline.h"
+#include "scene/scene_effects.h"
 
 void scActorRaiseFromMetatile(Sint32 id)
 {

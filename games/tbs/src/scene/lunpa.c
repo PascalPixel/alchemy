@@ -69,15 +69,15 @@
 #include "scene/floating_nut.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE LunpaEntrances[];
-extern SCENE_ENTRANCE LunpaFortressGatesEntrances[];
-extern Uint32         LunpaExits[];
-extern Uint32         LunpaFortressGatesExits[];
-extern ACTOR_PLACE    LunpaActorPlacements[];
-extern ACTOR_PLACE    LunpaFortressGatesActorPlacements[];
-extern CUE            LunpaSealedCues[];
-extern CUE            LunpaReopenedCues[];
-extern CUE            LunpaFortressGatesCues[];
+static SCENE_ENTRANCE LunpaEntrances[];
+static SCENE_ENTRANCE LunpaFortressGatesEntrances[];
+static Uint32         LunpaExits[];
+static Uint32         LunpaFortressGatesExits[];
+static ACTOR_PLACE    LunpaActorPlacements[];
+static ACTOR_PLACE    LunpaFortressGatesActorPlacements[];
+static CUE            LunpaSealedCues[];
+static CUE            LunpaReopenedCues[];
+static CUE            LunpaFortressGatesCues[];
 
 // Unused: the exit of a third road out of the gates
 // (METATILE_BEHAVIOR_LUNPA_FORTRESS_GATES_THIRD_ROAD), which no metatile of the
@@ -249,7 +249,7 @@ enum
     TREASURE_SPOT_PSYNERGY_STONE = 102
 };
 
-extern MAP_EDIT LunpaDoors[];
+static MAP_EDIT LunpaDoors[];
 
 static void     scLunpaWatchForUncloakedParty(void);
 
@@ -298,7 +298,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LunpaEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1344,8 +1344,6 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/floating_nut.c"
-
 // An entrance of the town, with its camera free, and of the Lunpa Fortress
 // Gates, its camera kept in their bounds.
 #define LUNPA_ENTRANCE(entrance, x, z, facing)                                 \
@@ -1364,7 +1362,7 @@ Sint32 scInit(void)
      344,                                                                      \
      0}
 
-SCENE_ENTRANCE LunpaEntrances[] = {
+static SCENE_ENTRANCE LunpaEntrances[] = {
     LUNPA_ENTRANCE(ENTRANCE_DEFAULT, 172, 149, FACING_SOUTH),
     LUNPA_ENTRANCE(LUNPA_WORLD_MAP, 224, 472, FACING_NORTH),
     LUNPA_ENTRANCE(LUNPA_LUNPA_FORTRESS_GATES, 232, 32, FACING_SOUTH),
@@ -1381,7 +1379,7 @@ SCENE_ENTRANCE LunpaEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE LunpaFortressGatesEntrances[] = {
+static SCENE_ENTRANCE LunpaFortressGatesEntrances[] = {
     GATE_ENTRANCE(ENTRANCE_DEFAULT, 152, 328, FACING_NORTH),
     GATE_ENTRANCE(LUNPA_FORTRESS_GATES_LUNPA_FORTRESS_GROUND_FLOOR,
                   160,
@@ -1399,7 +1397,7 @@ SCENE_ENTRANCE LunpaFortressGatesEntrances[] = {
 // A door's exit into its room of RockRooms.
 #define ROOM_EXIT(exit) SCENE_EXIT((exit), RockRooms, ROOM_ENTRANCE(exit))
 
-Uint32 LunpaExits[] = {
+static Uint32 LunpaExits[] = {
     SCENE_EXITS(Lunpa),
     SCENE_EXIT(LUNPA_WORLD_MAP, WorldMap, WORLD_MAP_LUNPA),
     SCENE_EXIT(LUNPA_LUNPA_FORTRESS_GATES,
@@ -1418,7 +1416,7 @@ Uint32 LunpaExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 LunpaFortressGatesExits[] = {
+static Uint32 LunpaFortressGatesExits[] = {
     SCENE_EXITS(LunpaFortressGates),
     SCENE_EXIT(LUNPA_FORTRESS_GATES_LUNPA_FORTRESS_GROUND_FLOOR,
                LunpaFortressGroundFloor,
@@ -1428,7 +1426,7 @@ Uint32 LunpaFortressGatesExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LunpaActorPlacements[] = {
+static ACTOR_PLACE LunpaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
       520, 0, 520, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1458,7 +1456,7 @@ ACTOR_PLACE LunpaActorPlacements[] = {
     { SCENE_TABLE_END, CONDITION_ALWAYS },
 };
 
-ACTOR_PLACE LunpaFortressGatesActorPlacements[] = {
+static ACTOR_PLACE LunpaFortressGatesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
       144, 0, 200, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1521,7 +1519,7 @@ ACTOR_PLACE LunpaFortressGatesActorPlacements[] = {
       CONDITION_ALWAYS, SCRIPT_REF(scLunpaSearchWell) }
 // clang-format on
 
-CUE LunpaSealedCues[] = {
+static CUE LunpaSealedCues[] = {
     LUNPA_ROADS_AND_DOORS,
     TALK(ACTOR_MAN_ASKING_HOW_LONG_IN_LUNPA,
          SCRIPT_REF(scLunpaAskAboutLengthOfStay)),
@@ -1559,7 +1557,7 @@ CUE LunpaSealedCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE LunpaReopenedCues[] = {
+static CUE LunpaReopenedCues[] = {
     LUNPA_ROADS_AND_DOORS,
     TALK(ACTOR_MAN_ASKING_HOW_LONG_IN_LUNPA,
          MSGNO(MsgLunpaVillageVillagerAReopened)),
@@ -1601,7 +1599,7 @@ CUE LunpaReopenedCues[] = {
 };
 
 // clang-format off
-CUE LunpaFortressGatesCues[] = {
+static CUE LunpaFortressGatesCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_LUNPA_FORTRESS_GATES_LUNPA_ROAD, CONDITION_ALWAYS,
       LUNPA_FORTRESS_GATES_LUNPA },
     // Unused: no metatile of the gates' map has the third road's behavior.
@@ -1658,7 +1656,7 @@ Uint16 LunpaDoorSteps[DOOR_COUNT][11] = {
 
 // Each door's opening animation and the map grid metatile it plays at, by its
 // step cue from METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR.
-MAP_EDIT LunpaDoors[] = {
+static MAP_EDIT LunpaDoors[] = {
     {LunpaDoorSteps[0], 46, 9 },
     {LunpaDoorSteps[1], 52, 12},
     {LunpaDoorSteps[2], 52, 18},

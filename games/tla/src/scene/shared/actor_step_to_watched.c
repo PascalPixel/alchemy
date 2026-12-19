@@ -1,5 +1,5 @@
 // Steps an actor toward its target; 0 when it gets there.
-Sint32 scActorStepToWatched(ACTOR *actor)
+static Sint32 scActorStepToWatched(ACTOR *actor)
 {
     Uint8 left;
 

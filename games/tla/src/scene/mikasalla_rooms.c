@@ -80,15 +80,15 @@ enum
     INN_ID_MIKASALLA = 4
 };
 
-extern ACTOR_PLACE    MikasallaRoomsHousesPlacements[];
-extern ACTOR_PLACE    MikasallaRoomsSanctumPlacements[];
-extern CUE            MikasallaRoomsHousesCues[];
-extern CUE            MikasallaRoomsSanctumCues[];
+static ACTOR_PLACE    MikasallaRoomsHousesPlacements[];
+static ACTOR_PLACE    MikasallaRoomsSanctumPlacements[];
+static CUE            MikasallaRoomsHousesCues[];
+static CUE            MikasallaRoomsSanctumCues[];
 
-void                  scFadeInAndClearFlag(void);
+static void           scFadeInAndClearFlag(void);
 
-extern Sint32         MikasallaRoomsDaughterInLawPaces[];
-extern Sint32         MikasallaRoomsWorriedWifePaces[];
+static Sint32         MikasallaRoomsDaughterInLawPaces[];
+static Sint32         MikasallaRoomsWorriedWifePaces[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -114,7 +114,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Felix casts Mind Read on the counter of Mikasalla's Sanctum and reads the
 // healer behind it: "I wonder if there are werewolves beyond those in Garoh..."
-Sint32 scMikasallaRoomsReadHealersMind(void)
+static Sint32 scMikasallaRoomsReadHealersMind(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -128,7 +128,7 @@ Sint32 scMikasallaRoomsReadHealersMind(void)
 // Felix casts Mind Read on the counter of the Apojii Islands' Sanctum and reads
 // the healer behind it: "Whenever visitors come out, the islanders start to
 // complain..."
-Sint32 scMikasallaRoomsReadApojiiHealersMind(void)
+static Sint32 scMikasallaRoomsReadApojiiHealersMind(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -151,7 +151,7 @@ const CUE *scGetCues(void)
 // village's southwest door, asks Felix: "Hey, mister! Are you an explorer?"
 // Yes, and he wants to be one too someday; no, and he says his grandpa
 // travelled the whole world.
-void scMikasallaRoomsAskAreYouExplorer(void)
+static void scMikasallaRoomsAskAreYouExplorer(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -178,7 +178,7 @@ void scMikasallaRoomsAskAreYouExplorer(void)
 // Felix talks to the woman behind the counter of Mikasalla's general store:
 // facing her across it, he can shop; from elsewhere she says the shop used to
 // sell only items.
-void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
+static void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
 {
     Uint16 facing;
 
@@ -200,7 +200,7 @@ void scMikasallaRoomsTalkToGeneralStorekeeper(Sint32 speaker)
 // Felix talks to the woman in a pink apron behind the inn's counter: facing her
 // across it, he can stay the night; from elsewhere she bids the party rest its
 // feet.
-void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
+static void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
 {
     Uint16 facing;
 
@@ -224,7 +224,7 @@ void scMikasallaRoomsTalkToInnkeeper(Sint32 speaker)
 
 // Felix talks to the healer of Mikasalla's Sanctum: across the counter, he can
 // use the Sanctum; from elsewhere the healer asks whether he has been to Garoh.
-void scMikasallaRoomsTalkToHealer(Sint32 speaker)
+static void scMikasallaRoomsTalkToHealer(Sint32 speaker)
 {
     Uint16 facing;
 
@@ -263,7 +263,7 @@ void scMikasallaRoomsTalkToHealer(Sint32 speaker)
 // Felix talks to the healer of the Apojii Islands' Sanctum: across the counter,
 // he can use the Sanctum; from elsewhere the healer says the little island must
 // seem boring to him.
-void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
+static void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
 {
     Uint16 facing;
 
@@ -287,7 +287,7 @@ void scMikasallaRoomsTalkToApojiiHealer(Sint32 speaker)
 
 // Felix talks to the healer of Yallam's Sanctum: across the counter, he can use
 // the Sanctum; from elsewhere the healer talks of the far-off shores.
-void scMikasallaRoomsTalkToYallamHealer(Sint32 speaker)
+static void scMikasallaRoomsTalkToYallamHealer(Sint32 speaker)
 {
     Uint16 facing;
 
@@ -369,13 +369,13 @@ Sint32 scPrepareMap(void)
 // show no area name.
 #include "shared/scene_fade_in_and_clear_flag.c"
 
-void scMikasallaRoomsMeetGalahad(void);
+static void scMikasallaRoomsMeetGalahad(void);
 
 // Felix talks to Galahad, the warrior in a golden helmet in Mikasalla's inn in
 // a linked game: the first time, he introduces himself; after that, he thinks
 // Isaac is in the Eastern Sea if the party said it knows him, and otherwise
 // says Isaac's enemies are gathering.
-void scMikasallaRoomsTalkToGalahad(void)
+static void scMikasallaRoomsTalkToGalahad(void)
 {
     if (fdScriptGetFlag(FLAG_MIKASALLA_GALAHAD_MET))
     {
@@ -396,7 +396,7 @@ void scMikasallaRoomsTalkToGalahad(void)
 
 // Felix casts Mind Read on Galahad in Mikasalla's inn: before they have met,
 // Galahad introduces himself; after, he fears for Isaac.
-void scMikasallaRoomsMindReadGalahad(void)
+static void scMikasallaRoomsMindReadGalahad(void)
 {
     if (!fdScriptGetFlag(FLAG_MIKASALLA_GALAHAD_MET))
     {
@@ -414,7 +414,7 @@ void scMikasallaRoomsMindReadGalahad(void)
 
 // Galahad introduces himself, asks whether the party knows Isaac, and warns
 // that the three gladiators Isaac beat are seeking revenge.
-void scMikasallaRoomsMeetGalahad(void)
+static void scMikasallaRoomsMeetGalahad(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -455,7 +455,7 @@ void scMikasallaRoomsMeetGalahad(void)
 
 // clang-format off
 // The explorer's son's wife paces her house, stopping to look east.
-Sint32 MikasallaRoomsDaughterInLawPaces[] = {
+static Sint32 MikasallaRoomsDaughterInLawPaces[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.1),
     SC_SPEED(0.3),
@@ -479,7 +479,7 @@ Sint32 MikasallaRoomsDaughterInLawPaces[] = {
 };
 
 // The worried wife paces her house, stopping to look east.
-Sint32 MikasallaRoomsWorriedWifePaces[] = {
+static Sint32 MikasallaRoomsWorriedWifePaces[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.1),
     SC_SPEED(0.3),
@@ -534,7 +534,7 @@ Uint32 SceneExits[] = {
 };
 
 // Mikasalla's houses and inn (MIKASALLA_ROOMS_ACTOR_ID).
-ACTOR_PLACE MikasallaRoomsHousesPlacements[] = {
+static ACTOR_PLACE MikasallaRoomsHousesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         552, 0, 152, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MikasallaRoomsDaughterInLawPaces,
@@ -561,7 +561,7 @@ ACTOR_PLACE MikasallaRoomsHousesPlacements[] = {
 };
 
 // The three sanctums (MIKASALLA_ROOMS_SANCTUM_ACTOR_ID).
-ACTOR_PLACE MikasallaRoomsSanctumPlacements[] = {
+static ACTOR_PLACE MikasallaRoomsSanctumPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         176, 0, 147, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -582,7 +582,7 @@ ACTOR_PLACE MikasallaRoomsSanctumPlacements[] = {
 
 // clang-format off
 // The houses' and inn's talk and Mind Read, Galahad, and what is cooking.
-CUE MikasallaRoomsHousesCues[] = {
+static CUE MikasallaRoomsHousesCues[] = {
     {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_MIKASALLA_NORTHEAST, CONDITION_ALWAYS,
      MIKASALLA_ROOMS_HOUSES_MIKASALLA_NORTHEAST},
     {CUE_EXIT, MIKASALLA_ROOMS_HOUSES_MIKASALLA_NORTHWEST, CONDITION_ALWAYS,
@@ -648,7 +648,7 @@ CUE MikasallaRoomsHousesCues[] = {
 // clang-format on
 
 // The three sanctums' healers, the islanders and the counters' Mind Read.
-CUE MikasallaRoomsSanctumCues[] = {
+static CUE MikasallaRoomsSanctumCues[] = {
     {CUE_EXIT,
      MIKASALLA_ROOMS_SANCTUM_MIKASALLA, CONDITION_ALWAYS,
      MIKASALLA_ROOMS_SANCTUM_MIKASALLA},

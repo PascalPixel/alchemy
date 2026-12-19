@@ -51,14 +51,14 @@
 #include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern EFFECT_DURATION_SCRIPTS GomaCavePillarFragmentScripts;
-extern Sint32                  GomaCavePillarFragmentScriptShort[];
-extern Sint32                  GomaCavePillarFragmentScriptMedium[];
-extern Sint32                  GomaCavePillarFragmentScriptLong[];
-extern SCENE_ENTRANCE          GomaCavePillarEntrances[];
-extern Uint32                  GomaCavePillarExits[];
-extern ACTOR_PLACE             GomaCavePillarActorPlacements[];
-extern CUE                     GomaCavePillarCues[];
+static EFFECT_DURATION_SCRIPTS GomaCavePillarFragmentScripts;
+static Sint32                  GomaCavePillarFragmentScriptShort[];
+static Sint32                  GomaCavePillarFragmentScriptMedium[];
+static Sint32                  GomaCavePillarFragmentScriptLong[];
+static SCENE_ENTRANCE          GomaCavePillarEntrances[];
+static Uint32                  GomaCavePillarExits[];
+static ACTOR_PLACE             GomaCavePillarActorPlacements[];
+static CUE                     GomaCavePillarCues[];
 
 // The two axes a dust fragment moves along (scGomaCavePillarUpdateFragment).
 typedef enum GOMA_CAVE_PILLAR_FRAGMENT_PLANE
@@ -227,7 +227,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return GomaCavePillarEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -650,13 +650,13 @@ Sint32 scInit(void)
 // clang-format off
 
 // How long a fragment of dust lasts, chosen by FRAGMENT_KIND.
-EFFECT_DURATION_SCRIPTS GomaCavePillarFragmentScripts = {{
+static EFFECT_DURATION_SCRIPTS GomaCavePillarFragmentScripts = {{
     GomaCavePillarFragmentScriptShort,
     GomaCavePillarFragmentScriptMedium,
     GomaCavePillarFragmentScriptLong,
 }};
 
-Sint32 GomaCavePillarFragmentScriptShort[] = {
+static Sint32 GomaCavePillarFragmentScriptShort[] = {
     SC_WAIT(1),
     SC_LOOP(22, SC_TOP),
     SC_CALL(scGomaCavePillarFinishFragment),
@@ -664,7 +664,7 @@ Sint32 GomaCavePillarFragmentScriptShort[] = {
     SC_RELEASE,
 };
 
-Sint32 GomaCavePillarFragmentScriptMedium[] = {
+static Sint32 GomaCavePillarFragmentScriptMedium[] = {
     SC_WAIT(1),
     SC_LOOP(44, SC_TOP),
     SC_CALL(scGomaCavePillarFinishFragment),
@@ -672,7 +672,7 @@ Sint32 GomaCavePillarFragmentScriptMedium[] = {
     SC_RELEASE,
 };
 
-Sint32 GomaCavePillarFragmentScriptLong[] = {
+static Sint32 GomaCavePillarFragmentScriptLong[] = {
     SC_WAIT(1),
     SC_LOOP(126, SC_TOP),
     SC_CALL(scGomaCavePillarFinishFragment),
@@ -680,7 +680,7 @@ Sint32 GomaCavePillarFragmentScriptLong[] = {
     SC_RELEASE,
 };
 
-SCENE_ENTRANCE GomaCavePillarEntrances[] = {
+static SCENE_ENTRANCE GomaCavePillarEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { GOMA_CAVE_PILLAR_GOMA_CAVE_STREAM_WEST, CONDITION_ALWAYS, 88, 0, 184, FACING_SOUTH,
         0, 8, 8, 728, 504, 0 },
@@ -696,7 +696,7 @@ SCENE_ENTRANCE GomaCavePillarEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 GomaCavePillarExits[] = {
+static Uint32 GomaCavePillarExits[] = {
     SCENE_EXITS(GomaCavePillar),
     SCENE_EXIT(GOMA_CAVE_PILLAR_GOMA_CAVE_STREAM_WEST,
                GomaCaveStream,
@@ -716,7 +716,7 @@ Uint32 GomaCavePillarExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE GomaCavePillarActorPlacements[] = {
+static ACTOR_PLACE GomaCavePillarActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         328, 0, 104, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -732,7 +732,7 @@ ACTOR_PLACE GomaCavePillarActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE GomaCavePillarCues[] = {
+static CUE GomaCavePillarCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5,
         CONDITION_ALWAYS, GOMA_CAVE_PILLAR_GOMA_CAVE_STREAM_WEST },
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6,

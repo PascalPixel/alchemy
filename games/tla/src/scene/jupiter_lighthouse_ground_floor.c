@@ -9,12 +9,6 @@
 // entrance stays open. Cyclone on the teleporter pad at metatile (29, 47) takes
 // the party back down (scJupiterLighthouseLeaveByCyclone).
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "field/field_engine.h"
 #include "flags.h"
 #include "field/field_effect.h"
@@ -71,15 +65,10 @@ LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
-#if !FIX_FUNCTION_SIGNATURES
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
-void                  scJupiterLighthouseStepOnButton(void);
-void                  scJupiterLighthouseStepOffButton(void);
+static void                  scJupiterLighthouseStepOnButton(void);
+static void                  scJupiterLighthouseStepOffButton(void);
 
-const SCENE_ENTRANCE *scGetEntrances(void)
+const SCENE_ENTRANCE        *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -101,7 +90,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Felix casts Cyclone on the purple teleporter pad, metatile (29, 47): the
 // whirlwind takes the party back down to the basement's teleporters.
-void scJupiterLighthouseLeaveByCyclone(void)
+static void scJupiterLighthouseLeaveByCyclone(void)
 {
     scFieldScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_GROUND_FLOOR_JUPITER_LIGHTHOUSE_BASEMENT);
@@ -116,7 +105,7 @@ enum
 
 // Opens both sandstone gates: GATES_SLIDE_OPEN has them thud and slide open
 // through their half-open picture, GATES_STAND_OPEN simply shows them open.
-void scJupiterLighthouseOpenGates(Sint32 how)
+static void scJupiterLighthouseOpenGates(Sint32 how)
 {
     if (how == GATES_SLIDE_OPEN)
     {
@@ -133,7 +122,7 @@ void scJupiterLighthouseOpenGates(Sint32 how)
 
 // Slides both sandstone gates shut with a heavy thud, through their half-open
 // picture.
-void scJupiterLighthouseCloseGates(void)
+static void scJupiterLighthouseCloseGates(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(81, 20, 2, 3, 79, 29);
@@ -146,7 +135,7 @@ void scJupiterLighthouseCloseGates(void)
 }
 
 // Opens the gates for good once the stone pillar stands on the button.
-void scJupiterLighthouseCheckPillarOnButton(void)
+static void scJupiterLighthouseCheckPillarOnButton(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_GATES_PILLAR);
 
@@ -161,7 +150,7 @@ void scJupiterLighthouseCheckPillarOnButton(void)
 
 // Felix steps onto the purple button between the gates, metatile (17, 33): both
 // gates slide open with a thud, and stay open while he stands on it.
-void scJupiterLighthouseStepOnButton(void)
+static void scJupiterLighthouseStepOnButton(void)
 {
     if (!fdScriptGetFlag(FLAG_GATES_BUTTON_HELD))
     {
@@ -173,7 +162,7 @@ void scJupiterLighthouseStepOnButton(void)
 // Felix steps off the purple button onto one of the metatiles round it: the
 // gates he held open slide shut with a heavy thud. If the stone pillar has just
 // been pushed onto the button, they open for good instead.
-void scJupiterLighthouseStepOffButton(void)
+static void scJupiterLighthouseStepOffButton(void)
 {
     if (fdScriptGetFlag(FLAG_GATES_BUTTON_HELD) == 1)
     {

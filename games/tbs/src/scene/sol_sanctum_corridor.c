@@ -13,17 +13,17 @@
 #include "field/script.h"
 #include "scene/exits/sol_sanctum.h"
 
-extern SCENE_ENTRANCE SolSanctumCorridorEntrances[];
-extern Uint32         SolSanctumCorridorExits[];
-extern ACTOR_PLACE    SolSanctumCorridorActorPlacements[];
-extern CUE            SolSanctumCorridorCues[];
+static SCENE_ENTRANCE SolSanctumCorridorEntrances[];
+static Uint32         SolSanctumCorridorExits[];
+static ACTOR_PLACE    SolSanctumCorridorActorPlacements[];
+static CUE            SolSanctumCorridorCues[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SolSanctumCorridorEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -44,7 +44,7 @@ const CUE *scGetCues(void)
     return SolSanctumCorridorCues;
 }
 
-SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
+static SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,
      0, 100,
@@ -75,7 +75,7 @@ SCENE_ENTRANCE SolSanctumCorridorEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 SolSanctumCorridorExits[] = {
+static Uint32 SolSanctumCorridorExits[] = {
     SCENE_EXITS(SolSanctumCorridor),
     SCENE_EXIT(SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_EAST,
                SolSanctumReliefs,
@@ -86,11 +86,11 @@ Uint32 SolSanctumCorridorExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SolSanctumCorridorActorPlacements[] = {
+static ACTOR_PLACE SolSanctumCorridorActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE SolSanctumCorridorCues[] = {
+static CUE SolSanctumCorridorCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      SOL_SANCTUM_CORRIDOR_SOL_SANCTUM_RELIEFS_EAST},

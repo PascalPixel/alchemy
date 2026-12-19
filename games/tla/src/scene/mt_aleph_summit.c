@@ -95,9 +95,8 @@ const CUE *scGetCues(void)
 
 // Moves each of count colours one step of red, green and blue toward its target
 // colour.
-void scMtAlephSummitStepColorsToward(Uint16 *colors,
-                                     Uint16 *target,
-                                     Sint32  count)
+static void
+scMtAlephSummitStepColorsToward(Uint16 *colors, Uint16 *target, Sint32 count)
 {
     Sint32 i = 0;
 
@@ -133,7 +132,8 @@ void scMtAlephSummitStepColorsToward(Uint16 *colors,
 
 // Adds delta to each of count colours' red, green and blue, kept within 0 to
 // 31.
-void scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta)
+static void
+scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta)
 {
     Sint32 i;
     Sint32 r, g, b;
@@ -165,7 +165,7 @@ void scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta)
 // Each tick after Alex takes the power: background palette 4's colours 1 to 15
 // pulse up to two levels brighter and darker than palette 6's, once every 64
 // ticks.
-void scMtAlephSummitPulseColors(void)
+static void scMtAlephSummitPulseColors(void)
 {
     Uint16 *src   = (Uint16 *)&BG_PLTT_COLOR(6, 1);
     Uint16 *dest  = (Uint16 *)&BG_PLTT_COLOR(4, 1);
@@ -242,17 +242,17 @@ CUE SceneCues[] = {
 
 #include "../field/field_effect_advance_motion.c"
 
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
+void        scFieldEffectSpawn(Sint32                x,
+                               Sint32                y,
+                               Sint32                z,
+                               Sint32                velocityX,
+                               Sint32                velocityY,
+                               Sint32                velocityZ,
+                               Uint32                flags,
+                               const EFFECT_OPTIONS *options);
 
 // Scatters count dust puffs in a ring of radius around Alex.
-void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
+static void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
 {
     ACTOR         *actor;
     EFFECT_OPTIONS options;

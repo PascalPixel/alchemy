@@ -62,4 +62,8 @@ Sint32 mnDebugFlagEditorHandleInput(struct WINDOW *window,
                                     Sint32        *page,
                                     Sint32        *cursor);
 
+// A Mad Plant leaps at the leader (fdMadPlantLeapAtLeader, through the
+// Psynergy test room's import).
+void   slImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
+
 #endif

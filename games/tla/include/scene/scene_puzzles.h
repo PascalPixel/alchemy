@@ -27,6 +27,18 @@ typedef struct TRAP_ENTRY
     Uint16 flags;
 } TRAP_ENTRY;
 
+// A flag block: a puddle's actor and the flag set while Frost keeps it frozen
+// as an ice pillar, in a list ended by FLAG_BLOCK_LIST_END
+// (fdFlagBlockPlaceAll, fdFlagBlockPlaceAllMarkingEdges,
+// fdFlagBlockApplyFlags).
+typedef struct FLAG_BLOCK
+{
+    Uint16 actor;
+    Sint16 flag;
+} FLAG_BLOCK;
+
+#define FLAG_BLOCK_LIST_END {ACTOR_LIST_END, 0}
+
 // The metatile stampers of Air's Rock's and Magma Rock's insides keep the last
 // metatile they stamped under the leader in one word, x in the high half and z
 // in the low (scAirsRockInsideStampMetatileUnderLeader,

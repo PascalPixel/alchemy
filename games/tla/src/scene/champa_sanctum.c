@@ -34,7 +34,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Talking to the healer from across the counter, facing north: the Sanctum's
 // services.
-void scChampaSanctumServeAcrossTheCounter(Sint32 keeper)
+static void scChampaSanctumServeAcrossTheCounter(Sint32 keeper)
 {
     mnSanctumRun(keeper);
 }

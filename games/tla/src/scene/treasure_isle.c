@@ -224,30 +224,30 @@ enum
 #define WATER_FIRST_CYCLING_COLOR 2
 #define WATER_CYCLING_COLORS      4
 
-extern ACTOR_PLACE            TreasureIsleEntrancePlacements[];
-extern ACTOR_PLACE            TreasureIsleChestsPlacements[];
-extern ACTOR_PLACE            TreasureIsleSpikyRocksPlacements[];
-extern ACTOR_PLACE            TreasureIsleGalePlacements[];
-extern ACTOR_PLACE            TreasureIsleGuardianPlacements[];
-extern Uint32                 TreasureIsleRockSpray[];
+static ACTOR_PLACE            TreasureIsleEntrancePlacements[];
+static ACTOR_PLACE            TreasureIsleChestsPlacements[];
+static ACTOR_PLACE            TreasureIsleSpikyRocksPlacements[];
+static ACTOR_PLACE            TreasureIsleGalePlacements[];
+static ACTOR_PLACE            TreasureIsleGuardianPlacements[];
+static Uint32                 TreasureIsleRockSpray[];
 
-extern TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[];
-extern TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[];
-extern CUE                    TreasureIsleChestsCues[];
-extern CUE                    TreasureIsleSpikyRocksCues[];
-extern CUE                    TreasureIsleGaleCues[];
-extern CUE                    TreasureIsleGuardianCues[];
+static TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[];
+static TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[];
+static CUE                    TreasureIsleChestsCues[];
+static CUE                    TreasureIsleSpikyRocksCues[];
+static CUE                    TreasureIsleGaleCues[];
+static CUE                    TreasureIsleGuardianCues[];
 
-void          scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles,
+static void   scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles,
                                          Sint16                  index);
 
-void          scTreasureIsleCycleWaterColors(void);
+static void   scTreasureIsleCycleWaterColors(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 extern Uint32 FieldEffectLongScript[];
-extern Uint32 TreasureIslePostStill[];
-extern Uint32 TreasureIsleBoulderScale[];
+static Uint32 TreasureIslePostStill[];
+static Uint32 TreasureIsleBoulderScale[];
 
 // One palette's sixteen colours.
 typedef struct PALETTE
@@ -295,7 +295,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Draws a spiky rock risen at its metatile, blocks the metatile and sets its
 // flag.
-void scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index)
+static void scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles,
+                                       Sint16                  index)
 {
     DRAW_SPIKY_ROCK(metatiles, index, SPIKY_ROCK_RISEN);
     fdMapGridCopyMetatileAttributes(
@@ -306,8 +307,8 @@ void scTreasureIsleSetSpikyRock(TREASURE_ISLE_METATILE *metatiles, Sint16 index)
 // A spiky rock rises out of the water at a listed metatile: the camera goes to
 // it, the ground shakes, the water sprays up around it, and
 // scTreasureIsleSetSpikyRock leaves it standing.
-void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles,
-                                  Sint16                  index)
+static void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles,
+                                         Sint16                  index)
 {
     EFFECT_OPTIONS options;
 
@@ -380,7 +381,7 @@ void scTreasureIsleRaiseSpikyRock(TREASURE_ISLE_METATILE *metatiles,
 // one after another, the camera going to each as it bursts up in a spray: at
 // metatiles (7, 21), (7, 17), (12, 15) and (9, 11). A rock Grind has broken
 // rises again; one still standing is left as it is.
-void scTreasureIslePressChestsRoomButton(void)
+static void scTreasureIslePressChestsRoomButton(void)
 {
     Sint16 count = 0;
 
@@ -408,7 +409,7 @@ void scTreasureIslePressChestsRoomButton(void)
 // raises the room's three spiky rocks out of the water in a row, one after
 // another, at metatiles (41, 23), (47, 23) and (53, 23). A rock Grind has
 // broken rises again.
-void scTreasureIslePressSpikyRocksRoomButton(void)
+static void scTreasureIslePressSpikyRocksRoomButton(void)
 {
     Sint16 count = 0;
 
@@ -431,7 +432,7 @@ void scTreasureIslePressSpikyRocksRoomButton(void)
 // Stepping on the switch in the chests' room's east part, metatile (42, 41), or
 // pushing its stone pillar onto it, raises a fifth spiky rock out of the water
 // at metatile (46, 38), once.
-void scTreasureIsleRaiseLastSpikyRock(void)
+static void scTreasureIsleRaiseLastSpikyRock(void)
 {
     if (!fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4)))
     {
@@ -447,7 +448,7 @@ void scTreasureIsleRaiseLastSpikyRock(void)
 // flag, so the pillar is put back there next time; nothing more is seen. The
 // pillar in the chests' room's east part, left on its switch, metatile (42,
 // 41), raises the fifth spiky rock (scTreasureIsleRaiseLastSpikyRock).
-void scTreasureIsleSettleMovedPillar(Sint32 unused, Sint32 id)
+static void scTreasureIsleSettleMovedPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -497,7 +498,7 @@ void scTreasureIsleSettleMovedPillar(Sint32 unused, Sint32 id)
 }
 
 // Talking to Gale, the Jupiter Djinni, starts its battle.
-void scTreasureIsleFightGale(void)
+static void scTreasureIsleFightGale(void)
 {
     fdRequestDjinnBattle(ACTOR_GALE, DJINNI_GALE);
 }
@@ -506,7 +507,7 @@ void scTreasureIsleFightGale(void)
 // Magician's chamber, metatile (12, 8), makes it join the party without a
 // fight. It is one of The Broken Seal's Venus Djinn the party lacks, and is not
 // there when none is lacking.
-void scTreasureIsleVenusDjinniJoins(void)
+static void scTreasureIsleVenusDjinniJoins(void)
 {
     fdDjinnJoinParty(ACTOR_VENUS_DJINNI,
                      DJINNI_EARTH19 / DJINN_PER_ELEMENT,
@@ -516,7 +517,7 @@ void scTreasureIsleVenusDjinniJoins(void)
 // Grind on a spiky rock in the chests' or the spiky rocks' room crushes it back
 // into the water in three steps, clearing the way. Grind calls this as it
 // plays, with how far it has got in `frame`, and `id` says which rock.
-void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
+static void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
 {
     TREASURE_ISLE_METATILE *metatiles;
 
@@ -553,7 +554,7 @@ void scTreasureIsleGrindSpikyRock(Sint32 unused, Sint32 frame, Sint32 id)
 // room's north part, and while one stands Felix can jump across it from the
 // metatiles either side.
 #define DEFINE_LIFT_BOULDER(name, n)                                             \
-    void name(void)                                                              \
+    static void name(void)                                                       \
     {                                                                            \
         ACTOR *boulder                  = fdActorGet(ACTOR_FIRST_BOULDER + (n)); \
         boulder->sprite->image.priority = 1;                                     \
@@ -585,7 +586,7 @@ DEFINE_LIFT_BOULDER(scTreasureIsleLiftChestDoorwayBoulder, 7)
 // 10) to (50, 10), until it is beaten: it stirs, the screen glows warm and it
 // speaks, then it moves at Felix and the battle with it and its balls starts,
 // with no escape.
-void scTreasureIsleMeetStarMagician(void)
+static void scTreasureIsleMeetStarMagician(void)
 {
     ACTOR *leader;
 
@@ -617,7 +618,7 @@ void scTreasureIsleMeetStarMagician(void)
                                       HIDDEN_BOSS_TREASURE_ISLE);
 }
 
-extern CUE TreasureIsleEntranceCues[];
+static CUE TreasureIsleEntranceCues[];
 
 // The cues of the room the party enters.
 const CUE *scGetCues(void)
@@ -636,11 +637,11 @@ const CUE *scGetCues(void)
 }
 
 // The water colours' cycle tick, -1 until the first tick saves the palettes.
-extern Sint32 TreasureIsleColorCycleTick;
+static Sint32 TreasureIsleColorCycleTick;
 
 // An event: cycles four colours of the two water palettes every eight ticks,
 // saving both palettes the first time.
-void          scTreasureIsleCycleWaterColors(void)
+static void   scTreasureIsleCycleWaterColors(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       phase;
@@ -783,14 +784,14 @@ Sint32 scPrepareMap(void)
 // metatiles across it if there is ground to land on: in the chests' room from
 // metatile (18, 11) east, in the spiky rocks' room from metatile (43, 15) north
 // or east, and in Gale's room across a standing boulder.
-void scTreasureIsleJumpForward(void)
+static void scTreasureIsleJumpForward(void)
 {
     fdTryJumpForward();
 }
 
 // clang-format off
 
-Uint32 TreasureIsleRockSpray[] = {
+static Uint32 TreasureIsleRockSpray[] = {
     SC_ANIMATION(2),
     SC_LABEL(1),
     SC_WAIT(1),
@@ -811,14 +812,14 @@ const Sint32 *FieldEffectDurationScripts[] = {
 // The spiky rocks that rise in the chests' room and the spiky rocks' room: each rock's metatile, a
 // number no code reads (in the chests' room, one of its five sea rocks' actor ids), and the flag
 // set while it stands.
-TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[] = {
+static TREASURE_ISLE_METATILE TreasureIsleChestsSpikyRocks[] = {
     {7, 21, 12, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(0)},
     {7, 17, 13, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(1)},
     {12, 15, 14, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(2)},
     {9, 11, 15, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(3)},
     {46, 38, 16, FLAG_TREASURE_ISLE_CHESTS_ROCK_RISEN(4)},
 };
-TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[] = {
+static TREASURE_ISLE_METATILE TreasureIsleSpikyRocksRoomRocks[] = {
     {41, 23, 11, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(0)},
     {47, 23, 12, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(1)},
     {53, 23, 13, FLAG_TREASURE_ISLE_SPIKY_ROCKS_ROCK_RISEN(2)},
@@ -925,13 +926,13 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 TreasureIslePostStill[] = {
+static Uint32 TreasureIslePostStill[] = {
     SC_ANIMATION(1),
     SC_WAIT(1),
     SC_END,
 };
 
-ACTOR_PLACE TreasureIsleEntrancePlacements[] = {
+static ACTOR_PLACE TreasureIsleEntrancePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     280, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -941,7 +942,7 @@ ACTOR_PLACE TreasureIsleEntrancePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TreasureIsleChestsPlacements[] = {
+static ACTOR_PLACE TreasureIsleChestsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill,
                     600, 0, 616, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill,
@@ -963,7 +964,7 @@ ACTOR_PLACE TreasureIsleChestsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TreasureIsleSpikyRocksPlacements[] = {
+static ACTOR_PLACE TreasureIsleSpikyRocksPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill,
                     824, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)TreasureIslePostStill,
@@ -973,14 +974,14 @@ ACTOR_PLACE TreasureIsleSpikyRocksPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 TreasureIsleBoulderScale[] = {
+static Uint32 TreasureIsleBoulderScale[] = {
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
     SC_WAIT(1),
     SC_END,
 };
 
-ACTOR_PLACE TreasureIsleGalePlacements[] = {
+static ACTOR_PLACE TreasureIsleGalePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     728, 0, 600, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, (Sint32)TreasureIsleBoulderScale,
@@ -1016,7 +1017,7 @@ ACTOR_PLACE TreasureIsleGalePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TreasureIsleGuardianPlacements[] = {
+static ACTOR_PLACE TreasureIsleGuardianPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAR_MAGICIAN, FLAG_STAR_MAGICIAN_BEATEN, MOVEMENT_TYPE_STAND,
                     792, 0, 136, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_EARTH19), MOVEMENT_TYPE_STAND,
@@ -1025,7 +1026,7 @@ ACTOR_PLACE TreasureIsleGuardianPlacements[] = {
 };
 // clang-format on
 
-CUE TreasureIsleEntranceCues[] = {
+static CUE TreasureIsleEntranceCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_ENTRANCE_WORLD_MAP},
     {CUE_EXIT, HALL_WEST_DOORWAY, CONDITION_ALWAYS, HALL_WEST_DOORWAY},
     {CUE_EXIT, WEST_ALCOVE, CONDITION_ALWAYS, WEST_ALCOVE},
@@ -1051,7 +1052,7 @@ CUE TreasureIsleEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TreasureIsleChestsCues[] = {
+static CUE TreasureIsleChestsCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      TREASURE_ISLE_CHESTS_TREASURE_ISLE_ENTRANCE},
@@ -1105,7 +1106,7 @@ CUE TreasureIsleChestsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TreasureIsleSpikyRocksCues[] = {
+static CUE TreasureIsleSpikyRocksCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      TREASURE_ISLE_SPIKY_ROCKS_TREASURE_ISLE_CHESTS_EAST},
@@ -1153,7 +1154,7 @@ CUE TreasureIsleSpikyRocksCues[] = {
 // Gale's room: its exits, the jumps between the pillar tops and boulders while
 // each boulder stands, Gale, the stone pillar Move pushes and the boulders Lift
 // raises.
-CUE TreasureIsleGaleCues[] = {
+static CUE TreasureIsleGaleCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      1, CONDITION_ALWAYS,
      TREASURE_ISLE_GALE_TREASURE_ISLE_SPIKY_ROCKS},
@@ -1255,7 +1256,7 @@ CUE TreasureIsleGaleCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TreasureIsleGuardianCues[] = {
+static CUE TreasureIsleGuardianCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, TREASURE_ISLE_GUARDIAN_TREASURE_ISLE_GALE},
     {CUE_EXIT, GUARDIAN_ROOM_DOORWAY, CONDITION_ALWAYS, GUARDIAN_ROOM_DOORWAY},
     {CUE_EXIT,
@@ -1270,7 +1271,7 @@ CUE TreasureIsleGuardianCues[] = {
     {CUE_TABLE_END},
 };
 
-Sint32 TreasureIsleColorCycleTick = -1;
+static Sint32 TreasureIsleColorCycleTick = -1;
 
 #undef GALE_TALK_CUE
 #undef EFFECT_SET_MODE

@@ -7,10 +7,10 @@
 // Writes each listed background colour from its red, green and blue, keeps the
 // lists for the shimmer, and saves the palettes as the fade's source; arriving
 // by Teleport, the party then arrives on the circle.
-void scPaletteSetColorsFade(Uint16 *slots,
-                            Uint16 *colours,
-                            Uint16 *cycleColors,
-                            Uint16 *cycleSlots)
+static void scPaletteSetColorsFade(Uint16 *slots,
+                                   Uint16 *colours,
+                                   Uint16 *cycleColors,
+                                   Uint16 *cycleSlots)
 {
     PALETTE_FADE *fade = RamHeapSlots->paletteFade;
 
@@ -43,7 +43,7 @@ void scPaletteSetColorsFade(Uint16 *slots,
 
 // Starts the shimmer at its slow pace, as Teleport is cast: the first step
 // after 16 ticks, each after a tick less, down to two.
-void scTeleportStartShimmer(void)
+static void scTeleportStartShimmer(void)
 {
     PaletteCycleIndex  = 0;
     PaletteCycleLength = scListCountEntries(PaletteSlots);
@@ -54,14 +54,14 @@ void scTeleportStartShimmer(void)
 }
 
 // Stops the shimmer, leaving the next transition a backdrop fade.
-void scTeleportStopShimmer(void)
+static void scTeleportStopShimmer(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     scFieldCloseEvent(fdPaletteCycleFade);
 }
 
 // Starts the shimmer at a step every two ticks, as the party arrives.
-void scTeleportStartFastShimmer(void)
+static void scTeleportStartFastShimmer(void)
 {
     PaletteCycleIndex  = 0;
     PaletteCycleLength = scListCountEntries(PaletteSlots);
@@ -78,7 +78,7 @@ void scTeleportStartFastShimmer(void)
 
 // The party arrives by Teleport on the circle: the room fades in grey while the
 // circle shimmers and the whirl plays, then its colours come back.
-void scTeleportArriveWhirling(void)
+static void scTeleportArriveWhirling(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       saved;

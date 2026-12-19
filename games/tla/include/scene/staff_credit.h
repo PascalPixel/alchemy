@@ -53,14 +53,9 @@ enum
     GAUGE_LOW   = 200
 };
 
-extern Uint32 StaffCreditGlowColorModes[];
-void          scStaffCreditSpawnGrowingPair(struct ACTOR *actor);
-
-void          scWorldMapUpdatePlacedActors(void);
-
-void          scWorldMapStartPlacedActors(void);
-
-void          scWorldMapSpawnSparkPair(struct ACTOR *actor);
-void          scWorldMapSpawnParticle(struct ACTOR *actor);
+void scGaugeDraw(Sint32 progress);
+void scGaugeUpdate(void);
+void scGaugeInit(void);
+void scGaugeEnd(void);
 
 #endif

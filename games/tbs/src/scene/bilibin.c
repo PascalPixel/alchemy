@@ -38,25 +38,25 @@
 #include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern Sint32         BilibinFaceLeaderScript[];
-extern SCENE_ENTRANCE BilibinEntrancesOther[];
-extern SCENE_ENTRANCE BilibinEntrances[];
-extern SCENE_ENTRANCE BilibinBarricadeEntrances[];
-extern SCENE_ENTRANCE BilibinTreasuryEntrances[];
-extern Sint16         BilibinTreasuryRegions[];
-extern Uint32         BilibinExits[];
-extern ACTOR_PLACE    BilibinActorPlacementsOther[];
-extern ACTOR_PLACE    BilibinActorPlacements[];
-extern ACTOR_PLACE    BilibinBarricadeActorPlacements[];
-extern ACTOR_PLACE    BilibinTreasuryActorPlacements[];
-extern CUE            BilibinCuesOther[];
-extern CUE            BilibinCues[];
-extern CUE            BilibinBarricadeCues[];
-extern CUE            BilibinTreasuryCues[];
-extern Uint16        *BilibinDoorSteps[];
-extern Sint16         BilibinDoorMetatiles[][2];
-extern Uint8          BilibinCratesPushMetatiles[];
-extern Sint32         BilibinRippleScript[];
+static Sint32         BilibinFaceLeaderScript[];
+static SCENE_ENTRANCE BilibinEntrancesOther[];
+static SCENE_ENTRANCE BilibinEntrances[];
+static SCENE_ENTRANCE BilibinBarricadeEntrances[];
+static SCENE_ENTRANCE BilibinTreasuryEntrances[];
+static SCENE_REGION   BilibinTreasuryRegions[];
+static Uint32         BilibinExits[];
+static ACTOR_PLACE    BilibinActorPlacementsOther[];
+static ACTOR_PLACE    BilibinActorPlacements[];
+static ACTOR_PLACE    BilibinBarricadeActorPlacements[];
+static ACTOR_PLACE    BilibinTreasuryActorPlacements[];
+static CUE            BilibinCuesOther[];
+static CUE            BilibinCues[];
+static CUE            BilibinBarricadeCues[];
+static CUE            BilibinTreasuryCues[];
+static Uint16        *BilibinDoorSteps[];
+static Sint16         BilibinDoorMetatiles[][2];
+static Uint8          BilibinCratesPushMetatiles[];
+static Sint32         BilibinRippleScript[];
 
 static void           scBilibinSetUpVillage(void);
 // Move on the golden statue in front of Bilibin's weapon and armor shop slides
@@ -293,11 +293,11 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // Only the Bilibin Treasury has exit regions.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_BILIBIN_TREASURY)
     {
-        return (const SCENE_EXIT_REGION *)BilibinTreasuryRegions;
+        return BilibinTreasuryRegions;
     }
     return 0;
 }
@@ -1158,14 +1158,14 @@ static void scBilibinUpdateTreasuryStatueMetatiles(void)
                                         TREASURY_FOOT_ROW);
 }
 
-Sint32 BilibinFaceLeaderScript[] = {
+static Sint32 BilibinFaceLeaderScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // Unused: the entrances for a scene other than the three, which never loads
 // this overlay. Its one row has no SCENE_TABLE_END after it.
-SCENE_ENTRANCE BilibinEntrancesOther[] = {
+static SCENE_ENTRANCE BilibinEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 168,
@@ -1177,7 +1177,7 @@ SCENE_ENTRANCE BilibinEntrancesOther[] = {
      0},
 };
 
-SCENE_ENTRANCE BilibinEntrances[] = {
+static SCENE_ENTRANCE BilibinEntrances[] = {
     {BILIBIN_WORLD_MAP,
      CONDITION_ALWAYS, 240,
      0, 472,
@@ -1280,7 +1280,7 @@ SCENE_ENTRANCE BilibinEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BilibinBarricadeEntrances[] = {
+static SCENE_ENTRANCE BilibinBarricadeEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 168,
@@ -1307,7 +1307,7 @@ SCENE_ENTRANCE BilibinBarricadeEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BilibinTreasuryEntrances[] = {
+static SCENE_ENTRANCE BilibinTreasuryEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 232,
      0, 144,
@@ -1349,13 +1349,13 @@ SCENE_ENTRANCE BilibinTreasuryEntrances[] = {
 };
 
 // clang-format off
-Sint16 BilibinTreasuryRegions[] = {
-    66, 26, 128, 78, 38, 140, CONDITION_ALWAYS, BILIBIN_TREASURY_UPPER_LOWER,
-    290, 26, 224, 302, 38, 236, CONDITION_ALWAYS, BILIBIN_TREASURY_BILIBIN_NORTH,
-    -1, 0, 0, 0, 0, 0, 0, 0,
+static SCENE_REGION BilibinTreasuryRegions[] = {
+    { 66, 26, 128, 78, 38, 140, CONDITION_ALWAYS, BILIBIN_TREASURY_UPPER_LOWER },
+    { 290, 26, 224, 302, 38, 236, CONDITION_ALWAYS, BILIBIN_TREASURY_BILIBIN_NORTH },
+    { SCENE_TABLE_END },
 };
 
-Uint32 BilibinExits[] = {
+static Uint32 BilibinExits[] = {
     SCENE_EXITS(Bilibin),
     SCENE_EXIT(BILIBIN_WORLD_MAP, WorldMap, WORLD_MAP_BILIBIN),
     SCENE_EXIT(BILIBIN_MCCOY_PALACE_GROUNDS, McCoyPalaceGrounds,
@@ -1385,11 +1385,11 @@ Uint32 BilibinExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE BilibinActorPlacementsOther[] = {
+static ACTOR_PLACE BilibinActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BilibinActorPlacements[] = {
+static ACTOR_PLACE BilibinActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         40, 0, 140, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TREE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1421,7 +1421,7 @@ ACTOR_PLACE BilibinActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BilibinBarricadeActorPlacements[] = {
+static ACTOR_PLACE BilibinBarricadeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         136, 0, 300, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TREE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1443,7 +1443,7 @@ ACTOR_PLACE BilibinBarricadeActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BilibinTreasuryActorPlacements[] = {
+static ACTOR_PLACE BilibinTreasuryActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GOLDEN_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         232, 0, 100, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_GUST), MOVEMENT_TYPE_STAND,
@@ -1451,11 +1451,11 @@ ACTOR_PLACE BilibinTreasuryActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE BilibinCuesOther[] = {
+static CUE BilibinCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE BilibinCues[] = {
+static CUE BilibinCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_MCCOY_PALACE_GROUNDS },
     { CUE_EXIT, 10, CONDITION_ALWAYS, BILIBIN_BILIBIN_TREASURY_WEST },
@@ -1572,7 +1572,7 @@ CUE BilibinCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE BilibinBarricadeCues[] = {
+static CUE BilibinBarricadeCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_BARRICADE_TO_WORLD_MAP_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_BARRICADE_TO_WORLD_MAP_WEST },
     { CUE_TALK, ACTOR_BOTTOM_TREE, CONDITION_ALWAYS, SCRIPT_REF(scBilibinInspectHumanShapedTree) },
@@ -1636,7 +1636,7 @@ CUE BilibinBarricadeCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE BilibinTreasuryCues[] = {
+static CUE BilibinTreasuryCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_TREASURY_BILIBIN_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_TREASURY_LOWER_UPPER },
     { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_BILIBIN_TREASURY_SIGN, CONDITION_ALWAYS,
@@ -1696,7 +1696,7 @@ Uint16 BilibinHouseNorthDoorSteps[] = {
     MAP_EDIT_STEP_ROW(33, 50, 2, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-Uint16 *BilibinDoorSteps[] = {
+static Uint16 *BilibinDoorSteps[] = {
     BilibinInnDoorSteps,
     BilibinHouseEastDoorSteps,
     BilibinHouseWestDoorSteps,
@@ -1709,13 +1709,13 @@ Uint16 *BilibinDoorSteps[] = {
 // Where each door's opening is drawn on the map grid, in the order of BilibinDoorSteps. The doors
 // are drawn on map layer 1, whose metatiles begin at the map's column 32: the inn's (54, 20) is
 // that layer's (22, 20), the door just above the ground metatile (23, 22) Isaac walks into.
-Sint16 BilibinDoorMetatiles[][2] = {
+static Sint16 BilibinDoorMetatiles[][2] = {
     {54, 20}, {43, 18}, {37, 19}, {41, 11}, {35, 11}, {49, 9}, {55, 6},
 };
 
 // The ten metatiles round the crates' place at the Bilibin Barricade that push them, as column
 // and row.
-Uint8 BilibinCratesPushMetatiles[] = {
+static Uint8 BilibinCratesPushMetatiles[] = {
     8,  18, 9,  18, 10, 18, 8,  19, 9,  19,
     10, 19, 11, 19, 9,  20, 10, 20, 11, 20,
 };
@@ -1723,7 +1723,7 @@ Uint8 BilibinCratesPushMetatiles[] = {
 
 #include "shared/pushed_actor_direction_steps.c"
 
-Sint32 BilibinRippleScript[] = {
+static Sint32 BilibinRippleScript[] = {
     SC_WAIT(30),
     SC_RELEASE,
 };

@@ -120,18 +120,18 @@ typedef enum MADRA_ON_RETURN_ACTOR_ID
                                     // scare the party.
 } MADRA_ON_RETURN_ACTOR_ID;
 
-extern ACTOR_PLACE    MadraPlacements[];
-extern ACTOR_PLACE    MadraPlacementsOnReturn[];
+static ACTOR_PLACE    MadraPlacements[];
+static ACTOR_PLACE    MadraPlacementsOnReturn[];
 
-void                  scMadraGrantPassageToOsenia(void);
+static void           scMadraGrantPassageToOsenia(void);
 
-void                  scMadraMeetKarst(void);
-extern CUE            MadraCuesBeforeRaid[];
-extern CUE            MadraCuesAfterRaid[];
-extern CUE            MadraCuesOnReturn[];
+static void           scMadraMeetKarst(void);
+static CUE            MadraCuesBeforeRaid[];
+static CUE            MadraCuesAfterRaid[];
+static CUE            MadraCuesOnReturn[];
 
-extern Uint16         MadraDoorOpening[];
-extern Uint16         MadraCavernHomeDoorOpening[];
+static Uint16         MadraDoorOpening[];
+static Uint16         MadraCavernHomeDoorOpening[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -155,7 +155,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MadraPlacements;
 }
 
-extern MAP_EDIT MadraDoors[];
+static MAP_EDIT MadraDoors[];
 
 // Felix walks up to one of Madra's doors: it opens with a door's sound, he
 // steps through and the screen fades to the room inside. The doors are the left
@@ -169,7 +169,7 @@ extern MAP_EDIT MadraDoors[];
 // Each door metatile's step cue is the number of the exit it leads by, and
 // `MadraDoors` holds, at that number less one, the metatiles that redraw the
 // door open. Everyone else on the map stops while Felix walks in.
-void            scMadraEnterDoor(void)
+static void     scMadraEnterDoor(void)
 {
     FIELD_STATE *state;
     ACTOR       *actor;
@@ -219,7 +219,7 @@ enum
 // market, from across his counter opens his shop. Spoken to from any other side
 // he talks of the merchants fighting off the Champa, and later of the strange
 // weapons the Kibombo left behind.
-void scMadraTalkToWeaponMerchant(Sint32 arg)
+static void scMadraTalkToWeaponMerchant(Sint32 arg)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -243,7 +243,7 @@ void scMadraTalkToWeaponMerchant(Sint32 arg)
 // the market, from across his counter opens his shop. From any other side he
 // moans of a bone bruise from the fighting, and later talks of the pirates and
 // the Kibombo.
-void scMadraTalkToArmorMerchant(Sint32 arg)
+static void scMadraTalkToArmorMerchant(Sint32 arg)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -267,7 +267,7 @@ void scMadraTalkToArmorMerchant(Sint32 arg)
 // sister, keeping the tent, says the merchant was hurt in the Champa's attack;
 // once Briggs is caught the merchant is back, healed, and later worries about
 // her boyfriend Shin.
-void scMadraTalkToItemMerchant(Sint32 arg)
+static void scMadraTalkToItemMerchant(Sint32 arg)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -288,7 +288,7 @@ void scMadraTalkToItemMerchant(Sint32 arg)
 
 // Karst, told the party does not know her sister, shakes her head and sends it
 // off: "If you don't know my sister, then I have nothing to say to you."
-void scMadraKarstSendsPartyAway(void)
+static void scMadraKarstSendsPartyAway(void)
 {
     fdScriptSetMessageId((Sint32)MsgMadraIfYouDontKnow);
     fdActorSetAnimationAndWait(ACTOR_KARST, ANIM_SHAKE_HEAD);
@@ -301,7 +301,7 @@ void scMadraKarstSendsPartyAway(void)
 // brings Piers home: she asks whether the party has seen a girl named Menardi.
 // Answering yes, and yes again when she asks whether her sister is dead, makes
 // her threaten the party; either no sends it away.
-void scMadraKarstAsksAboutMenardi(void)
+static void scMadraKarstAsksAboutMenardi(void)
 {
     fdScriptSetMessageId((Sint32)MsgMadraHaveYouByChanceSeen);
     // "Have you by chance seen a girl named Menardi?"
@@ -334,7 +334,7 @@ void scMadraKarstAsksAboutMenardi(void)
 // Casting Mind Read on Karst outside the mayor's house: she feels it, smiles
 // and asks whether the party is too dense to be afraid, then tells it to leave
 // her to her thoughts.
-void scMadraMindReadKarst(void)
+static void scMadraMindReadKarst(void)
 {
     fdScriptSetMessageId((Sint32)MsgMadraUsingPsynergyOnMe);
     fdActorRunRepeatedMotion(ACTOR_KARST, 2);
@@ -352,7 +352,7 @@ void scMadraMindReadKarst(void)
 // 17) to (13, 19)) when Felix brings Piers home, the party hears Karst,
 // standing just east of the path, call for her sister: "Where could Menardi
 // have gone? Where are you, my sister?" She calls once a visit.
-void scMadraKarstCallsForMenardi(void)
+static void scMadraKarstCallsForMenardi(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_KARST_CALLED_FOR_MENARDI) == 0)
     {
@@ -371,7 +371,7 @@ void scMadraKarstCallsForMenardi(void)
 // brings Piers home: "Everyone here in Madra is afraid of the Kibombo now. Do
 // they scare you, too?" Either way he says their smoke signals have since
 // announced a truce.
-void scMadraAskAfraidOfKibombo(Sint32 actor)
+static void scMadraAskAfraidOfKibombo(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgMadraEveryoneHereInMadra;
 
@@ -394,7 +394,7 @@ void scMadraAskAfraidOfKibombo(Sint32 actor)
 // through here?", and whatever Felix answers, tells him nobody can come through
 // while they work and he must enter Madra through the front gates. Once told
 // yes, he says only that.
-void scMadraAskComingThroughHole(void)
+static void scMadraAskComingThroughHole(void)
 {
     Sint32 msg;
 
@@ -430,7 +430,7 @@ void scMadraAskComingThroughHole(void)
 // Once the Kibombo have raided Madra, the worker in the Champa's hole asks "Oh,
 // uh... You coming through?", and whatever Felix answers, says they are sealing
 // the hole up and sends him round to the main gates.
-void scMadraAskComingThroughSealedHole(void)
+static void scMadraAskComingThroughSealedHole(void)
 {
     Sint32 msg;
 
@@ -477,7 +477,7 @@ scMadraPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
 // catacombs. Before that, the first time on a visit, a worker pops his head up
 // out of the hole, Felix hops back out of his way, and the worker turns him
 // away (scMadraAskComingThroughHole); later steps that visit do nothing.
-void scMadraWorkerBlocksHole(void)
+static void scMadraWorkerBlocksHole(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_GATE_INSPECTED))
     {
@@ -507,7 +507,7 @@ void scMadraWorkerBlocksHole(void)
 // Felix hops back, and the worker says they are sealing it
 // (scMadraAskComingThroughSealedHole). Later steps that visit do nothing, and
 // the hole no longer leads down.
-void scMadraWorkerBlocksSealedHole(void)
+static void scMadraWorkerBlocksSealedHole(void)
 {
     if (!fdScriptGetFlag(FLAG_MADRA_WORKER_SEEN_AT_HOLE))
     {
@@ -539,7 +539,7 @@ const CUE *scGetCues(void)
 // Makes the metatiles around the Champa's hole, (45, 14) to (47, 16), plain
 // ground, copied from spare metatiles at (109, 14), so that stepping there no
 // longer runs anything.
-void scMadraSealHoleMetatiles(void)
+static void scMadraSealHoleMetatiles(void)
 {
     fdMapGridCopyMetatileAttributes(109, 14, 3, 3, 45, 14);
 }
@@ -547,7 +547,7 @@ void scMadraSealHoleMetatiles(void)
 // When Felix brings Piers home the Champa's hole is filled in: a mound of earth
 // is drawn where the ladder was, copied from spare metatiles at (51, 10), and
 // its metatiles become plain ground.
-void scMadraSealHole(void)
+static void scMadraSealHole(void)
 {
     fdMapGridCopyMetatilesLayered(51, 10, 3, 3, 45, 10);
     scMadraSealHoleMetatiles();
@@ -623,7 +623,7 @@ Sint32 scPrepareMap(void)
 // Talking to the strongman outside the jail who saw Piers raise his shaft of
 // ice: "Was I just dreaming when that shaft of ice appeared?" Told yes, he is
 // relieved; told no, he hopes Felix is joking.
-void scMadraAskAboutIceShaft(Sint32 actor)
+static void scMadraAskAboutIceShaft(Sint32 actor)
 {
     Sint32 msg;
 
@@ -659,7 +659,7 @@ void scMadraAskAboutIceShaft(Sint32 actor)
 // Talking to the boy in a blue shirt beside the round sanctum: he asks whether
 // the party came over the Dehkan Plateau and saw the boat grounded near the
 // cave, or, once Briggs is caught, whether Felix is the one who beat him up.
-void scMadraAskAboutBriggs(void)
+static void scMadraAskAboutBriggs(void)
 {
     Sint32 msg;
 
@@ -713,7 +713,7 @@ void scMadraAskAboutBriggs(void)
 // question makes him ask it aloud, as talking to him does
 // (scMadraAskAboutBriggs); while Briggs is free he starts, an exclamation mark
 // over his head, and turns to Felix first.
-void scMadraMindReadBriggsFan(void)
+static void scMadraMindReadBriggsFan(void)
 {
     Sint32 msg, x, z;
 
@@ -773,7 +773,7 @@ void scMadraMindReadBriggsFan(void)
 // she says the four weatherworn travellers with the amazing ship must have been
 // looking for them; told no, she asks him to let Jenna know Isaac is looking
 // for her, and asks again next time.
-void scMadraAskAboutJenna(void)
+static void scMadraAskAboutJenna(void)
 {
     Sint32 flags;
 
@@ -809,7 +809,7 @@ void scMadraAskAboutJenna(void)
 // Kraden asks what the trouble is, one guard walks round the party looking it
 // over, and they agree it is not the Champa, who raided the town to free
 // Briggs, and let it pass.
-void scMadraInspectPartyAtGate(void)
+static void scMadraInspectPartyAtGate(void)
 {
     ACTOR *actor;
 
@@ -966,7 +966,7 @@ void scMadraInspectPartyAtGate(void)
 // whether the party is going to Osenia and grants it passage over the
 // drawbridge. It runs once (FLAG_PIERS_INTERROGATED, then
 // FLAG_OSENIA_PASSAGE_GRANTED).
-void scMadraGrantPassageToOsenia(void)
+static void scMadraGrantPassageToOsenia(void)
 {
     if (!slGameFlagGet(FLAG_PIERS_INTERROGATED))
         return;
@@ -1155,7 +1155,7 @@ void scMadraGrantPassageToOsenia(void)
 // south gate (metatiles (29, 26) and (30, 26)) a guard cries "Hey! You lot!
 // Hold it right there!", but the other says the party could not be involved,
 // and with Kraden's answers they let it go.
-void scMadraStopPartyAfterRaid(void)
+static void scMadraStopPartyAfterRaid(void)
 {
     ACTOR *actor;
 
@@ -1333,7 +1333,7 @@ void scMadraStopPartyAfterRaid(void)
 // no room for it, the mayor sets it down beside his house to be picked up
 // later). Then Karst, hearing Felix's name, confronts the party about Menardi,
 // learns of Isaac and swears to have her revenge.
-void scMadraMeetKarst(void)
+static void scMadraMeetKarst(void)
 {
     ACTOR *actor;
     FIXED  x = toFIXED(153);
@@ -1881,7 +1881,7 @@ void scMadraMeetKarst(void)
 // (metatiles (29, 25) and (30, 25)) without having been inspected; the game
 // marks the inspection done, so that the guards do not stop him on the
 // metatiles south of it.
-void scMadraSkipGateInspection(void)
+static void scMadraSkipGateInspection(void)
 {
     slGameFlagSet(FLAG_MADRA_GATE_INSPECTED);
 }
@@ -1890,7 +1890,7 @@ void scMadraSkipGateInspection(void)
 // (metatiles (29, 25) and (30, 25)) after the Kibombo's raid without having
 // been questioned; the game marks the questioning done, so that the guards do
 // not stop him on the metatiles south of it.
-void scMadraSkipRaidQuestioning(void)
+static void scMadraSkipRaidQuestioning(void)
 {
     slGameFlagSet(FLAG_MADRA_RAID_QUESTIONING_DONE);
 }
@@ -1906,7 +1906,7 @@ enum
 // Felix, already beside a ladder top, turns north, steps onto the rungs and
 // climbs down out of sight to the catacombs' east or west ladders, by the
 // ladder top's step cue. Only the unused functions below call it.
-void scMadraClimbDownLadder(void)
+static void scMadraClimbDownLadder(void)
 {
     Sint32 next;
 
@@ -1931,7 +1931,7 @@ void scMadraClimbDownLadder(void)
 
 // Unused: Felix steps up to a ladder top from its west side and climbs down; no
 // cue runs it.
-UNUSED void scMadraStepOntoLadderFacingEast(void)
+static UNUSED void scMadraStepOntoLadderFacingEast(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1942,7 +1942,7 @@ UNUSED void scMadraStepOntoLadderFacingEast(void)
 
 // Unused: Felix steps up to a ladder top from its east side and climbs down; no
 // cue runs it.
-UNUSED void scMadraStepOntoLadderFacingWest(void)
+static UNUSED void scMadraStepOntoLadderFacingWest(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1952,7 +1952,7 @@ UNUSED void scMadraStepOntoLadderFacingWest(void)
 }
 
 // Unused: Felix turns north on the spot and climbs down; no cue runs it.
-UNUSED void scMadraTurnAndClimbDownLadder(void)
+static UNUSED void scMadraTurnAndClimbDownLadder(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1992,7 +1992,7 @@ Uint32 SceneExits[] = {
 };
 
 // The town until the party returns with Piers (MADRA_ACTOR_ID).
-ACTOR_PLACE MadraPlacements[] = {
+static ACTOR_PLACE MadraPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     136, 0, 296, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2055,7 +2055,7 @@ ACTOR_PLACE MadraPlacements[] = {
 // The town once the party returns with Piers (MADRA_ACTOR_ID, then
 
 // MADRA_ON_RETURN_ACTOR_ID).
-ACTOR_PLACE MadraPlacementsOnReturn[] = {
+static ACTOR_PLACE MadraPlacementsOnReturn[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     150, 0, 344, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2122,13 +2122,13 @@ ACTOR_PLACE MadraPlacementsOnReturn[] = {
 };
 
 // A door opening: the one metatile animation step of most of the town's doors.
-Uint16 MadraDoorOpening[] = {
+static Uint16 MadraDoorOpening[] = {
     MAP_EDIT_STEP_ROW(1, 39, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The door opening of the left cavern home's two doors, from other metatiles.
-Uint16 MadraCavernHomeDoorOpening[] = {
+static Uint16 MadraCavernHomeDoorOpening[] = {
     MAP_EDIT_STEP_ROW(3, 39, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
@@ -2136,7 +2136,7 @@ Uint16 MadraCavernHomeDoorOpening[] = {
 
 // The town's doors that open with a metatile animation as the party walks
 // through, by the exits they lead by.
-MAP_EDIT MadraDoors[] = {
+static MAP_EDIT MadraDoors[] = {
     {MadraCavernHomeDoorOpening, 20, 3 },
     {MadraDoorOpening,           13, 23},
     {MadraDoorOpening,           17, 17},
@@ -2150,7 +2150,7 @@ MAP_EDIT MadraDoors[] = {
 };
 
 // The town's doors, gate, talk and Mind Read before the Kibombo raid.
-CUE MadraCuesBeforeRaid[] = {
+static CUE MadraCuesBeforeRaid[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MADRA_MADRA_ROOMS_CAVERN_HOMES_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraEnterDoor)},
@@ -2352,7 +2352,7 @@ CUE MadraCuesBeforeRaid[] = {
 
 // The town's doors, gate, talk and Mind Read once the Kibombo have raided
 // Madra.
-CUE MadraCuesAfterRaid[] = {
+static CUE MadraCuesAfterRaid[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MADRA_MADRA_ROOMS_CAVERN_HOMES_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraEnterDoor)},
@@ -2533,7 +2533,7 @@ CUE MadraCuesAfterRaid[] = {
 
 // The town's doors, talk and Mind Read once the party returns with Piers, and
 // Karst's visit.
-CUE MadraCuesOnReturn[] = {
+static CUE MadraCuesOnReturn[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      MADRA_MADRA_ROOMS_CAVERN_HOMES_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scMadraEnterDoor)},

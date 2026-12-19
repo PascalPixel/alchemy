@@ -1,7 +1,7 @@
 // The first golden ring of a pair (scStaffCreditSpawnGrowingPair): it rises in
 // front of the actor it watches, swelling and shrinking over half a sine wave,
 // and is released after 32 ticks.
-void scActorGrowUp(ACTOR *actor)
+static void scActorGrowUp(ACTOR *actor)
 {
     ACTOR *anchor = (ACTOR *)actor->watchedActor;
     Sint32 frame  = ++actor->timer;

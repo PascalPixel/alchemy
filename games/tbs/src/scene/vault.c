@@ -68,14 +68,14 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE VaultEntrances[];
-extern Uint32         VaultExits[];
-extern ACTOR_PLACE    VaultActorPlacements[];
-extern ACTOR_PLACE    VaultActorPlacementsAfterThieves[];
-extern CUE            VaultCues[];
-extern CUE            VaultCuesAfterThieves[];
-extern Sint32         VaultDriftScriptA[];
-extern Sint32         VaultDriftScriptB[];
+static SCENE_ENTRANCE VaultEntrances[];
+static Uint32         VaultExits[];
+static ACTOR_PLACE    VaultActorPlacements[];
+static ACTOR_PLACE    VaultActorPlacementsAfterThieves[];
+static CUE            VaultCues[];
+static CUE            VaultCuesAfterThieves[];
+static Sint32         VaultDriftScriptA[];
+static Sint32         VaultDriftScriptB[];
 
 // The unit of the unused drift's random speeds: a tenth of a pixel a tick.
 enum
@@ -171,7 +171,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return VaultEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1164,7 +1164,7 @@ Sint32 VaultWomanWantingTheRoofFixedRoute[] = {
 #include "shared/vault_well_routes.c"
 
 // clang-format off
-SCENE_ENTRANCE VaultEntrances[] = {
+static SCENE_ENTRANCE VaultEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 223, 0, 135, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VAULT_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
       400, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
@@ -1188,7 +1188,7 @@ SCENE_ENTRANCE VaultEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 VaultExits[] = {
+static Uint32 VaultExits[] = {
     SCENE_EXITS(Vault),
     SCENE_EXIT(VAULT_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_VAULT_SOUTH),
     SCENE_EXIT(VAULT_TO_WORLD_MAP_NORTH, WorldMap, WORLD_MAP_VAULT_NORTH),
@@ -1209,7 +1209,7 @@ Uint32 VaultExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE VaultActorPlacements[] = {
+static ACTOR_PLACE VaultActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1251,7 +1251,7 @@ ACTOR_PLACE VaultActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VaultActorPlacementsAfterThieves[] = {
+static ACTOR_PLACE VaultActorPlacementsAfterThieves[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         381, 0, 342, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1288,7 +1288,7 @@ ACTOR_PLACE VaultActorPlacementsAfterThieves[] = {
     { SCENE_TABLE_END },
 };
 
-CUE VaultCues[] = {
+static CUE VaultCues[] = {
     { CUE_STEP,
       METATILE_BEHAVIOR_VAULT_SOUTH_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scVaultIvanStaysBehind) },
@@ -1414,7 +1414,7 @@ CUE VaultCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VaultCuesAfterThieves[] = {
+static CUE VaultCuesAfterThieves[] = {
     { CUE_STEP,
       METATILE_BEHAVIOR_VAULT_SOUTH_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scVaultIvanStaysBehind) },
@@ -1540,13 +1540,13 @@ CUE VaultCuesAfterThieves[] = {
 
 // How long an unused drifting sprite lasts before it is released: about 120
 // ticks, or about 40.
-Sint32 VaultDriftScriptA[] = {
+static Sint32 VaultDriftScriptA[] = {
     SC_WAIT(1),
     SC_LOOP(118, SC_TOP),
     SC_RELEASE,
 };
 
-Sint32 VaultDriftScriptB[] = {
+static Sint32 VaultDriftScriptB[] = {
     SC_WAIT(1),
     SC_LOOP(38, SC_TOP),
     SC_RELEASE,

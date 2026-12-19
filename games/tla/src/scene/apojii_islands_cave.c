@@ -17,7 +17,7 @@
 #define APOJII_ISLANDS_CAVE_SOUTH_FROM_NORTH 1
 #define APOJII_ISLANDS_CAVE_NORTH_FROM_SOUTH 2
 
-extern Uint32 ApojiiIslandsCaveWeedsScript[];
+static Uint32 ApojiiIslandsCaveWeedsScript[];
 
 // The four clumps of weeds on the south chamber's walls, from west to east,
 // numbering the rows of ActorPlacements.
@@ -50,7 +50,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Whirlwind on a clump of weeds scatters it for good.
-void scApojiiIslandsCaveScatterWeeds(Sint32 unused, Sint32 weeds)
+static void scApojiiIslandsCaveScatterWeeds(Sint32 unused, Sint32 weeds)
 {
     slGameFlagSet(FLAG_APOJII_CAVE_FOLIAGE_BLOWN(weeds));
 }
@@ -75,7 +75,7 @@ Sint32 scPrepareMap(void)
 // clang-format off
 // The weeds' script: each clump stands still three pixels up, on ground four pixels up, drawn half
 // as tall again.
-Uint32 ApojiiIslandsCaveWeedsScript[] = {
+static Uint32 ApojiiIslandsCaveWeedsScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_GROUND, toFIXED(4)),
     SC_SET(SW_Y, toFIXED(3)),

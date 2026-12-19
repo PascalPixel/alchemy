@@ -26,7 +26,7 @@
 
 // The sounds the song request offers, numbered from 0 in its window.
 #define SONG_REQUEST_SOUNDS 97
-extern Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
+static Uint16 LinkLobbySongRequestSounds[SONG_REQUEST_SOUNDS];
 
 // The map's tileset animation of the iron gate in the north wall, run for eight
 // ticks as the party walks to it from the diamond mark.
@@ -61,7 +61,7 @@ static inline void scFieldGameFlagSetByte(Sint32 flag, Sint32 value)
 }
 
 // Restarts the link with interrupts locked.
-void scLinkLobbyInitSerial(void)
+static void scLinkLobbyInitSerial(void)
 {
     Uint32 saved;
 
@@ -239,7 +239,7 @@ enum
 
 // Returns 1 when the partner's payload holds slot's word in slot's column, 0
 // when it does not or there is no link.
-Bool scLinkLobbyPeerSlotMatches(Sint32 slot)
+static Bool scLinkLobbyPeerSlotMatches(Sint32 slot)
 {
     Sint32 id = -1;
 
@@ -279,7 +279,7 @@ Bool scLinkLobbyPeerSlotMatches(Sint32 slot)
 
 // Publishes slot's word in its column of this console's link payload, where the
 // partner's scLinkLobbyPeerSlotMatches reads it.
-void scLinkLobbyWriteSlotValue(Sint32 slot)
+static void scLinkLobbyWriteSlotValue(Sint32 slot)
 {
     Sint32       *dest               = (Sint32 *)SerialTransfer.payload;
     const Sint32 *src                = &LinkLobbySlotValues[slot];
@@ -295,7 +295,7 @@ Sint32 LinkLobbyPromptTicks BSS_DATA;
 // the partner published after LOBBY_PEER_WAIT_TICKS of them, and raises the
 // attendant's cue when both players have applied or the link is lost. Returns
 // whether the partner has asked for a battle.
-Sint32                      scLinkLobbyPollPeerReady(void)
+static Sint32               scLinkLobbyPollPeerReady(void)
 {
     FIELD_STATE *state;
     Bool         result;
@@ -371,7 +371,7 @@ Sint32                      scLinkLobbyPollPeerReady(void)
 // Once both linked players have applied for a battle, the attendant behind the
 // left counter says, "If you want to participate, please step into the
 // circle!", and asks again if the player waits.
-Sint32 scLinkLobbyPromptToParticipate(void)
+static Sint32 scLinkLobbyPromptToParticipate(void)
 {
     Sint32 set;
 
@@ -404,7 +404,7 @@ Sint32 scLinkLobbyPromptToParticipate(void)
 }
 
 // The attendant behind the left counter says, "The link was disconnected."
-Sint32 scLinkLobbyReportLinkDisconnected(void)
+static Sint32 scLinkLobbyReportLinkDisconnected(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -448,7 +448,7 @@ Sint32 scLinkLobbyReportLinkDisconnected(void)
 // units from FIRST_ENEMY_UNIT, each name headed by "Enemy" (MsgEnemyLabel),
 // then their Djinn recovery table. Returns how many members came, not counting
 // records marked absent, or a negative result when a record fails.
-Sint32 scLinkLobbyReceivePartyRecords(void)
+static Sint32 scLinkLobbyReceivePartyRecords(void)
 {
     Uint16 namePrefix[24];
     Sint32 result;
@@ -569,7 +569,7 @@ done:
 
 // Writes the first three party members to out, ending the list with
 // PARTY_SLOT_EMPTY, and returns how many there are.
-Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
+static Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
 {
     Sint32 count = gmPartyCountMembers();
     Sint32 i;
@@ -593,7 +593,7 @@ Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
 // to three with absent ones, then the Djinn recovery table with each Djinni's
 // owner renumbered as the partner will hold it. Returns 0, or a negative result
 // when a record fails.
-Sint32 scLinkLobbySendPartyRecords(void)
+static Sint32 scLinkLobbySendPartyRecords(void)
 {
     Sint32               result;
     Uint16               memberIds[8];
@@ -754,7 +754,7 @@ static __inline__ void scLobbyResetTransferState(void)
 // On success stores the partner's party member count in FLAG_LINK_PARTY_COUNT
 // and returns it. On failure resets the transfer state and returns a negative
 // result.
-Sint32 scLinkLobbyExchangePartyRecords(void)
+static Sint32 scLinkLobbyExchangePartyRecords(void)
 {
     Sint32 result = 0;
     Sint32 receivedMemberCount;
@@ -799,7 +799,7 @@ check:
 // until the other player steps on theirs, the attendant says "Good luck!",
 // Felix walks to the door, the two parties are traded over the link and the
 // battle starts. After choosing a Monster Battle, the mark starts it at once.
-Sint32 scLinkLobbyEnterBattle(void)
+static Sint32 scLinkLobbyEnterBattle(void)
 {
     FIELD_STATE *state;
     Bool         failed;
@@ -978,7 +978,7 @@ Sint32 scLinkLobbyEnterBattle(void)
 // no other player linked, "You do not have an opponent. Would you like to
 // battle a monster?"; with one, she explains the Battle Arena the first time
 // and then asks, "Would you like to apply?"
-Sint32 scLinkLobbyChooseBattleMode(void)
+static Sint32 scLinkLobbyChooseBattleMode(void)
 {
     Sint32 answer;
     Sint32 msg;
@@ -1109,7 +1109,7 @@ Sint32 scLinkLobbyChooseBattleMode(void)
 // Felix talks to the man behind the counter right of the arched door: across
 // the counter, from the south, he tells the linked battles won in all; from any
 // other side, the most won in a row, which the board on the wall shows.
-Sint32 scLinkLobbyReportWinTallies(Sint32 actor)
+static Sint32 scLinkLobbyReportWinTallies(Sint32 actor)
 {
     Uint32 facing = fdActorGetById(ACTOR_FELIX)->facing;
     Sint32 base;
@@ -1171,7 +1171,7 @@ Sint32 scLinkLobbyReportWinTallies(Sint32 actor)
 // at the right counter answers, "The settings are made. The rest is up to
 // you.", or for a set that does not exist, "There's no such parameter. Ask Mr.
 // Sugimoto."
-Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
+static Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
 {
     WINDOW *window;
     Sint32  choice;
@@ -1257,7 +1257,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
 
 // Felix talks to the healer on the carpeted floor above the hall: she offers a
 // Sanctum's services.
-void scLinkLobbyOpenSanctum(Sint32 actor)
+static void scLinkLobbyOpenSanctum(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1268,7 +1268,7 @@ void scLinkLobbyOpenSanctum(Sint32 actor)
 // Whether owner is one of the first three party members, or the first four
 // while FLAG_LINK_BATTLE_ARRANGED is clear; a PARTY_SLOT_EMPTY entry ends the
 // list.
-Bool scLinkLobbyPartyContains(Sint32 owner)
+static Bool scLinkLobbyPartyContains(Sint32 owner)
 {
     Sint32 count = gmPartyCountMembers();
     Sint32 limit = LOBBY_UNIT_RECORD_COUNT;
@@ -1289,7 +1289,7 @@ Bool scLinkLobbyPartyContains(Sint32 owner)
 }
 
 // Unused: does nothing; nothing calls it.
-UNUSED void scLinkLobbyNoOperation(void)
+static UNUSED void scLinkLobbyNoOperation(void)
 {
 }
 
@@ -1302,7 +1302,7 @@ UNUSED void scLinkLobbyNoOperation(void)
 // been cleared. The woman in red takes requests while L or R is held
 // (scLinkLobbyTalkToVisitor); ACTOR_SONG_REQUEST_VISITOR, a strongman, stands
 // below the hall where the player cannot walk.
-void scLinkLobbyTakeSongRequest(Sint32 actor)
+static void scLinkLobbyTakeSongRequest(Sint32 actor)
 {
     WINDOW *window;
     Sint32  song;
@@ -1383,11 +1383,11 @@ void scLinkLobbyTakeSongRequest(Sint32 actor)
 
 // Leaves for an entrance of a scene (fdScriptSetDestination, through the
 // overlay's own import row).
-void   slImportScriptSetDestination(Sint32 scene, Sint32 entrance);
+void          slImportScriptSetDestination(Sint32 scene, Sint32 entrance);
 
 // Felix talks to a member of his party waiting in the hall: what they say
 // follows whether they will fight, and how the last linked battle went.
-Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
+static Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
 {
     Sint32 base = (Sint32)MsgLobbyItsOurTurnLetsGo;
     Sint32 lead = scLinkLobbyPartyContains(ACTOR_FELIX);
@@ -1443,7 +1443,7 @@ Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
 //
 // The serial handlers come off and the sound's normal reverb is loaded again
 // before the scene leaves for SCENE_CLEAR's entrance 1.
-Sint32 scLinkLobbyLeaveArena(void)
+static Sint32 scLinkLobbyLeaveArena(void)
 {
     slSerialRemoveIRQHandlers();
     slSoundLoadReverbCode(SOUND_REVERB_NORMAL);
@@ -1459,7 +1459,7 @@ Sint32 scLinkLobbyLeaveArena(void)
 // like that would really wear me out! Whew!" Once a visitor has spoken this
 // visit, she says "I'll be rooting..." instead. Talking to the woman in red
 // gives "I like my men macho", or with L or R held, a song request.
-Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
+static Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
 {
     Sint32 msg;
 
@@ -1529,7 +1529,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
 // hall: he explains that up to three allies fight in a linked battle, in words
 // that follow the party's size, and the next time, how to change the party's
 // order on the status screen.
-Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
+static Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
 {
     Sint32 msg;
 
@@ -1568,7 +1568,7 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
 // Felix talks to the old man with a cane right of the arched door: he tells the
 // most Monster Battles won in a row, or before any, "I can't wait to see how
 // many Monster Battles you win."
-Sint32 scLinkLobbyReportMonsterRecord(Sint32 actor)
+static Sint32 scLinkLobbyReportMonsterRecord(Sint32 actor)
 {
     MAIN_ROUTINE_STATE *state;
 
@@ -1603,7 +1603,7 @@ const CUE *scGetCues(void)
 }
 
 // Saves the Battle Arena's tallies: "Battle results were saved."
-Sint32 scLinkLobbySaveBattleResults(void)
+static Sint32 scLinkLobbySaveBattleResults(void)
 {
     mnSaveWriteLinkTallies();
     mnFieldMessageShow(MsgLobbyBattleResultsWereSaved, 1);
@@ -1613,7 +1613,7 @@ Sint32 scLinkLobbySaveBattleResults(void)
 }
 
 // Saves the Battle Arena's tallies: "Monster Battle results were saved."
-Sint32 scLinkLobbySaveMonsterBattleResults(void)
+static Sint32 scLinkLobbySaveMonsterBattleResults(void)
 {
     mnSaveWriteLinkTallies();
     mnFieldMessageShow(MsgLobbyMonsterBattleResultsWereSaved, 1);
@@ -1627,7 +1627,7 @@ Sint32 scLinkLobbySaveMonsterBattleResults(void)
 
 // Shows value, at most WALL_BOARD_MAX, on the wall board, as three digits from
 // right to left.
-void scLinkLobbyDrawThreeDigitValue(Sint32 value)
+static void scLinkLobbyDrawThreeDigitValue(Sint32 value)
 {
     Sint32 digit;
 
@@ -1932,7 +1932,7 @@ Uint8 LinkLobbySlotColumns[] = {
 };
 
 // The music and sounds the song request offers, numbered from 0 in its window.
-Uint16 LinkLobbySongRequestSounds[] = {
+static Uint16 LinkLobbySongRequestSounds[] = {
     MUS_TRY_YOUR_LUCK,
     MUS_THE_BROKEN_SEAL,
     MUS_THE_ADVENTURE_RESUMES,

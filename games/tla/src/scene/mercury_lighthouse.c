@@ -12,9 +12,9 @@
 #include "text/msg_ids.h"
 #include "macros.h"
 
-void                               scMercuryLighthouseHearVoices(void);
+static void                        scMercuryLighthouseHearVoices(void);
 
-extern Sint32                      MercuryLighthouseGlintScript[];
+static Sint32                      MercuryLighthouseGlintScript[];
 Uint32 MercuryLighthouseGlintTicks BSS_DATA; // ticks the glint has run
 
 enum
@@ -32,7 +32,7 @@ enum
 
 // A glint's script call: it flickers, hidden and white by turns every two
 // ticks.
-Sint32 scMercuryLighthouseFlickerGlint(ACTOR *actor)
+static Sint32 scMercuryLighthouseFlickerGlint(ACTOR *actor)
 {
     if ((MercuryLighthouseGlintTicks >> 1) & 1)
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_HIDDEN);
@@ -43,7 +43,7 @@ Sint32 scMercuryLighthouseFlickerGlint(ACTOR *actor)
 
 // An Imil villager's update while the voices talk: every 40 to 120 ticks it
 // turns between two headings, as if looking around for them.
-void scMercuryLighthouseLookAround(ACTOR *actor)
+static void scMercuryLighthouseLookAround(ACTOR *actor)
 {
     Uint8 *timer = &actor->sceneCount;
     Uint8 *state;
@@ -123,7 +123,7 @@ enum
 // The event scMercuryLighthouseHearVoices starts: every 16 ticks it starts a
 // flickering glint (SPRITE_GLINT) at a random spot in front of the lighthouse,
 // and it counts the ticks in MercuryLighthouseGlintTicks.
-void scMercuryLighthouseSpawnGlints(void)
+static void scMercuryLighthouseSpawnGlints(void)
 {
     ACTOR *actor;
 
@@ -158,7 +158,7 @@ void scMercuryLighthouseSpawnGlints(void)
 // Lighthouse hear Mia and her friends far away, each of their lines carried on
 // a Mind Read wave, until Sheba knows who sent the children there: "The... The
 // Wise One!" The party then returns to the aerie, its beacon burning.
-void scMercuryLighthouseHearVoices(void)
+static void scMercuryLighthouseHearVoices(void)
 {
     ACTOR *actor;
     Uint8  delay;
@@ -309,7 +309,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-Sint32 MercuryLighthouseGlintScript[] = {
+static Sint32 MercuryLighthouseGlintScript[] = {
     SC_ADD(SW_Y, toFIXED(-2)),
     SC_CALL(scMercuryLighthouseFlickerGlint),
     SC_WAIT(1),

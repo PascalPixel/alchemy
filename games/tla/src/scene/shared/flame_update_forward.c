@@ -3,7 +3,7 @@
 // back, passes under his feet and rises away, and raises the hit cue; on
 // reaching a slot's actor it rises away the same, unless the slot is blocked,
 // which marks the state blocked.
-void scFlameUpdateForward(ACTOR *flame)
+static void scFlameUpdateForward(ACTOR *flame)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     ACTOR           *actor = fdActorGet(MainRoutineStateWork.leaderActorId);

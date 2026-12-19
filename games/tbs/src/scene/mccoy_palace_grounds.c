@@ -44,14 +44,14 @@
 #include "scene/floating_nut.h"
 #include "text/msg_ids.h"
 
-extern Uint16         McCoyPalaceGroundsDoorOpenSteps[];
-extern Sint32         McCoyPalaceGroundsGuardWatchesParty[];
-extern SCENE_ENTRANCE McCoyPalaceGroundsEntrances[];
-extern Uint32         McCoyPalaceGroundsExits[];
-extern ACTOR_PLACE    McCoyPalaceGroundsNoActorPlacements[];
-extern ACTOR_PLACE    McCoyPalaceGroundsActorPlacements[];
-extern CUE            McCoyPalaceGroundsNoCues[];
-extern CUE            McCoyPalaceGroundsCues[];
+static Uint16         McCoyPalaceGroundsDoorOpenSteps[];
+static Sint32         McCoyPalaceGroundsGuardWatchesParty[];
+static SCENE_ENTRANCE McCoyPalaceGroundsEntrances[];
+static Uint32         McCoyPalaceGroundsExits[];
+static ACTOR_PLACE    McCoyPalaceGroundsNoActorPlacements[];
+static ACTOR_PLACE    McCoyPalaceGroundsActorPlacements[];
+static CUE            McCoyPalaceGroundsNoCues[];
+static CUE            McCoyPalaceGroundsCues[];
 
 // The placed actors, numbered in the order of
 // McCoyPalaceGroundsActorPlacements.
@@ -121,7 +121,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return McCoyPalaceGroundsEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -528,18 +528,18 @@ static void scMcCoyPalaceGroundsOpenDoor(void)
 // clang-format off
 // The door's opening, drawn in three steps of 5 ticks each from the spare metatiles at (34, 25) to
 // (36, 27).
-Uint16 McCoyPalaceGroundsDoorOpenSteps[] = {
+static Uint16 McCoyPalaceGroundsDoorOpenSteps[] = {
     MAP_EDIT_STEP_ROW(34, 25, 1, 3, 5), MAP_EDIT_STEP_ROW(35, 25, 1, 3, 5),
     MAP_EDIT_STEP_ROW(36, 25, 1, 3, 5), MAP_EDIT_STEPS_END,
 };
 
 // A guard turns to keep facing Isaac.
-Sint32 McCoyPalaceGroundsGuardWatchesParty[] = {
+static Sint32 McCoyPalaceGroundsGuardWatchesParty[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE McCoyPalaceGroundsEntrances[] = {
+static SCENE_ENTRANCE McCoyPalaceGroundsEntrances[] = {
     { MCCOY_PALACE_GROUNDS_BILIBIN, CONDITION_ALWAYS, 320, 0, 328, FACING_NORTH,
       0, -1, -1, -1, -1, 0 },
     { MCCOY_PALACE_GROUNDS_MCCOY_PALACE, CONDITION_ALWAYS, 328, 0, 272, FACING_SOUTH,
@@ -547,7 +547,7 @@ SCENE_ENTRANCE McCoyPalaceGroundsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 McCoyPalaceGroundsExits[] = {
+static Uint32 McCoyPalaceGroundsExits[] = {
     SCENE_EXITS(McCoyPalaceGrounds),
     SCENE_EXIT(MCCOY_PALACE_GROUNDS_BILIBIN, Bilibin, BILIBIN_MCCOY_PALACE_GROUNDS),
     SCENE_EXIT(MCCOY_PALACE_GROUNDS_MCCOY_PALACE,
@@ -562,11 +562,11 @@ Uint32 McCoyPalaceGroundsExits[] = {
 // Unused: the getters return it for any scene but
 
 // SceneIdMcCoyPalaceGrounds, and the overlay serves no other.
-ACTOR_PLACE McCoyPalaceGroundsNoActorPlacements[] = {
+static ACTOR_PLACE McCoyPalaceGroundsNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE McCoyPalaceGroundsActorPlacements[] = {
+static ACTOR_PLACE McCoyPalaceGroundsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_PICKAXE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         103, 0, 280, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_PICKAXE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -587,11 +587,11 @@ ACTOR_PLACE McCoyPalaceGroundsActorPlacements[] = {
 };
 
 // Unused, as McCoyPalaceGroundsNoActorPlacements is.
-CUE McCoyPalaceGroundsNoCues[] = {
+static CUE McCoyPalaceGroundsNoCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE McCoyPalaceGroundsCues[] = {
+static CUE McCoyPalaceGroundsCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, MCCOY_PALACE_GROUNDS_BILIBIN },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), MCCOY_PALACE_GROUNDS_MCCOY_PALACE, CONDITION_ALWAYS,
       SCRIPT_REF(scMcCoyPalaceGroundsEnterPalace) },

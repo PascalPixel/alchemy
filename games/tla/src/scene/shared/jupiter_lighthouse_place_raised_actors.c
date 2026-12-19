@@ -3,6 +3,7 @@
 #include "field/script_inline.h"
 #include "flags.h"
 #include "scene/jupiter_lighthouse_aerie.h"
+#include "scene/scene_effects.h"
 
 // Puts the aerie's two angels and the well's lid where the archers' arrows left
 // them (FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT and its right twin): each shot

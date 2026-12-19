@@ -130,12 +130,12 @@ typedef enum LEMURIA_PALACE_MAP_MODE
 // shows from the first and the second from the middle.
 #define MAP_BLEND_STEPS   28
 
-extern MAP_EDIT                                  LemuriaPalaceDoors[];
-extern MAP_EDIT                                  LemuriaPalaceBedroomDoor;
+static MAP_EDIT                                  LemuriaPalaceDoors[];
+static MAP_EDIT                                  LemuriaPalaceBedroomDoor;
 
-void                                             scLemuriaPalaceDrawMaps(void);
+static void                                      scLemuriaPalaceDrawMaps(void);
 
-extern Uint16                                    LemuriaPalaceDoorOpening[];
+static Uint16                                    LemuriaPalaceDoorOpening[];
 
 Sint32 LemuriaPalaceFirstMapVram                 BSS_DATA;
 Sint32 LemuriaPalaceSecondMapShown               BSS_DATA;
@@ -148,7 +148,7 @@ Sint8 LemuriaPalaceMapMode                       BSS_DATA;
 Sint32 LemuriaPalaceFirstMapShown                BSS_DATA;
 Sint32 LemuriaPalaceSecondMapVram                BSS_DATA;
 Sint32 LemuriaPalaceMapTime                      BSS_DATA;
-extern const Uint8                               LemuriaPalaceMapFadeLevels[];
+static const Uint8                               LemuriaPalaceMapFadeLevels[];
 extern const Uint8                               LemuriaPalaceFirstMapTiles[];
 extern const Uint8                               LemuriaPalaceSecondMapTiles[];
 
@@ -179,7 +179,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // dressers where an old woman stands; its east door, metatile (30, 23), to the
 // barracks with their beds and barrel; and the door in the north wall of the
 // bedroom, metatile (56, 4), to the passage up to the room with a painting.
-void scLemuriaPalaceEnterDoor(Sint32 exit)
+static void scLemuriaPalaceEnterDoor(Sint32 exit)
 {
     const MAP_EDIT *door = LemuriaPalaceDoors;
 
@@ -195,12 +195,12 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-extern Sint16 LemuriaPalaceGlowColors[];
+static Sint16 LemuriaPalaceGlowColors[];
 
 // An event: every sixth tick the glow palette's rotating colours move along by
 // one; every tick its glow colour takes the glow's step for the tick, each step
 // four ticks long.
-void          scLemuriaPalaceCycleGlowColors(void)
+static void   scLemuriaPalaceCycleGlowColors(void)
 {
     Sint32 color;
 
@@ -246,7 +246,7 @@ Sint32 scPrepareMap(void)
 
 // Hydros raises a hand and two glints fly up, as each map is called up. The
 // caller passes an actor, but the glints always come from Hydros.
-void scLemuriaPalaceCastMapSparks(Sint32 actorId)
+static void scLemuriaPalaceCastMapSparks(Sint32 actorId)
 {
     ACTOR *actor = fdActorGet(ACTOR_HYDROS);
     ACTOR *first;
@@ -284,12 +284,12 @@ void scLemuriaPalaceCastMapSparks(Sint32 actorId)
     scFieldScriptWait(30);
 }
 
-extern Uint16 LemuriaPalaceMapBlendSteps[];
+static Uint16 LemuriaPalaceMapBlendSteps[];
 
 // An event: draws the two maps floating above the throne room as they are
 // shown, blending them by LemuriaPalaceMapMode. Each time the alternation turns
 // to a map, a sound marks it.
-void          scLemuriaPalaceDrawMaps(void)
+static void   scLemuriaPalaceDrawMaps(void)
 {
     VECTOR3 pos;
     Sint8   mode = LemuriaPalaceMapMode;
@@ -346,7 +346,7 @@ void          scLemuriaPalaceDrawMaps(void)
 
 // Loads the two maps the council shows the party, the ancient world and
 // Lunpa's, and starts drawing them.
-void scLemuriaPalaceLoadMaps(void)
+static void scLemuriaPalaceLoadMaps(void)
 {
     void   *buf = slHeapCallAlternatePool(slHeapAllocate, MAP_PICTURE_BYTES);
     Sint32 *firstSlot;
@@ -396,7 +396,7 @@ void scLemuriaPalaceLoadMaps(void)
 }
 
 // Stops drawing the maps and frees their tiles.
-void scLemuriaPalaceFreeMaps(void)
+static void scLemuriaPalaceFreeMaps(void)
 {
     scFieldCloseEvent(scLemuriaPalaceDrawMaps);
     slVRAMCacheFreeEntry(LemuriaPalaceFirstMapVram);
@@ -404,7 +404,7 @@ void scLemuriaPalaceFreeMaps(void)
 }
 
 // Fades the shown map in over 16 steps of four ticks, then lets it shimmer.
-void scLemuriaPalaceFadeMapsIn(void)
+static void scLemuriaPalaceFadeMapsIn(void)
 {
     Sint32 i;
 
@@ -420,7 +420,7 @@ void scLemuriaPalaceFadeMapsIn(void)
 }
 
 // Fades the shown map out over 16 steps of three ticks.
-void scLemuriaPalaceFadeMapsOut(void)
+static void scLemuriaPalaceFadeMapsOut(void)
 {
     Sint32 i;
 
@@ -439,7 +439,7 @@ void scLemuriaPalaceFadeMapsOut(void)
 // Felix, correct?" Answered no, the guard sends the party back. Answered yes,
 // he steps aside, and King Hydros and his council receive the warriors Piers
 // spoke of.
-Sint32 scLemuriaPalaceMeetKingHydros(void)
+static Sint32 scLemuriaPalaceMeetKingHydros(void)
 {
     Sint32 answer;
     Sint32 tick;
@@ -1447,7 +1447,7 @@ ACTOR_PLACE ActorPlacements[] = {
 
 // clang-format off
 // How a palace door opens, as two ticks of metatiles copied over the closed door.
-Uint16 LemuriaPalaceDoorOpening[] = {
+static Uint16 LemuriaPalaceDoorOpening[] = {
     MAP_EDIT_STEP_ROW(1, 52, 1, 2, 6),
     MAP_EDIT_STEP_ROW(2, 52, 1, 2, 6),
     MAP_EDIT_STEPS_END,
@@ -1458,13 +1458,13 @@ Uint16 LemuriaPalaceDoorOpening[] = {
 };
 
 // The openings of the entrance hall's west and east doors, at their places on the map grid.
-MAP_EDIT LemuriaPalaceDoors[] = {
+static MAP_EDIT LemuriaPalaceDoors[] = {
     {LemuriaPalaceDoorOpening, 5, 23},
     {LemuriaPalaceDoorOpening, 30, 23},
 };
 
 // The opening of the bedroom's north door, at its place on the map grid.
-MAP_EDIT LemuriaPalaceBedroomDoor = {
+static MAP_EDIT LemuriaPalaceBedroomDoor = {
     LemuriaPalaceDoorOpening, 56, 4};
 
 CUE SceneCues[] = {
@@ -1563,7 +1563,7 @@ CUE SceneCues[] = {
 };
 
 // The glow's colours, in turn.
-Sint16 LemuriaPalaceGlowColors[] = {
+static Sint16 LemuriaPalaceGlowColors[] = {
     RGB(0, 24, 30), RGB(0, 22, 29), RGB(0, 20, 28), RGB(0, 18, 27),
     RGB(0, 16, 26), RGB(0, 14, 25), RGB(0, 12, 24), RGB(0, 14, 25),
     RGB(0, 16, 26), RGB(0, 18, 27), RGB(0, 20, 28), RGB(0, 22, 29),
@@ -1573,7 +1573,7 @@ Sint16 LemuriaPalaceGlowColors[] = {
 // clang-format off
 // How far the shown map dims as it shimmers, a step every eight ticks (scLemuriaPalaceDrawMaps).
 // Only the first MAP_FADE_STEPS are read; the closing 0 never is.
-const Uint8 LemuriaPalaceMapFadeLevels[] = {
+static const Uint8 LemuriaPalaceMapFadeLevels[] = {
     0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 2, 1,
     0,
 };
@@ -1581,7 +1581,7 @@ const Uint8 LemuriaPalaceMapFadeLevels[] = {
 
 // The blend of one turn of the two maps' alternation in the throne room, a step
 // every four ticks: the first map fades up and down, then the second.
-LATE_DATA ALIGNED(4) Uint16 LemuriaPalaceMapBlendSteps[] = {
+static LATE_DATA ALIGNED(4) Uint16 LemuriaPalaceMapBlendSteps[] = {
     BLEND_ALPHA(2, 14), BLEND_ALPHA(4, 12), BLEND_ALPHA(6, 10),
     BLEND_ALPHA(8, 8),  BLEND_ALPHA(10, 6), BLEND_ALPHA(12, 4),
     BLEND_ALPHA(16, 0), BLEND_ALPHA(16, 0), BLEND_ALPHA(12, 4),

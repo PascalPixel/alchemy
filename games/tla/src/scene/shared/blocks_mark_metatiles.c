@@ -1,7 +1,7 @@
 // For each actor of a list ended by ACTOR_LIST_END: clears its mark and, if it
 // stands on a climbable metatile, walls off the overhead layer's metatiles a
 // row north and south of where it is drawn and marks it.
-void scBlocksMarkMetatiles(Uint16 *ids)
+static void scBlocksMarkMetatiles(Uint16 *ids)
 {
     ACTOR         *actor;
     Uint8         *marked;

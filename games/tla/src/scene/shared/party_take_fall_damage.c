@@ -6,7 +6,7 @@
 // loses FALL_DAMAGE HP and the leader shows the hit; each member it brings down
 // is listed, loses their poison and raises FIELD_RAISED_CUE_PARTY_FELL, as a
 // hazard's damage does.
-void gmPartyTakeFallDamage(void)
+static void gmPartyTakeFallDamage(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     Sint32       leader = scFieldPartyGetLeaderActor();

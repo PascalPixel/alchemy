@@ -1,6 +1,6 @@
 // Eight clouds of dust rise in a row across the leader, 2 pixels apart, and fly
 // out from him in eight directions when `spread` is set.
-void scDustScatter(Sint32 spread)
+static void scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;

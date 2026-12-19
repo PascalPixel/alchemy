@@ -2,6 +2,7 @@
 // it and inside Mars Lighthouse towers, at its place in each overlay.
 #include "types.h"
 #include "flags.h"
+#include "field/field.h"
 #include "field/script.h"
 
 // Marks the party as inside Jupiter Lighthouse; once Alex has healed the party

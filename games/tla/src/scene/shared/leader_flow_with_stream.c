@@ -2,7 +2,7 @@
 // a tick, splashing, until something blocks the way; where it pours off a ledge
 // he drops with the water and lands sitting down. It runs every tick he stands
 // on the stream's metatiles; on the Moai room's dry ground it does nothing.
-void scLeaderFlowWithStream(void)
+static void scLeaderFlowWithStream(void)
 {
     ACTOR *camera;
     Sint32 id;

@@ -1,5 +1,6 @@
 // Pops a "?" bubble up at (x, y, z), tilted by `rotation`, for `ticks`.
-void scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
+static void
+scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 {
     ACTOR *mark;
     SPR   *sprite;

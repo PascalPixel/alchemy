@@ -95,28 +95,35 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern Sint32         LunpaFortressRandomPick;
-extern SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[];
-extern SCENE_ENTRANCE LunpaFortressUpperFloorEntrances[];
-extern SCENE_ENTRANCE LunpaFortressCaveEntrances[];
-extern SCENE_ENTRANCE LunpaFortressEntrancesOther[];
-extern Uint32         LunpaFortressExitsOther[];
-extern Uint32         LunpaFortressUpperFloorExits[];
-extern Uint32         LunpaFortressCaveAndToadonpaExits[];
-extern ACTOR_PLACE    LunpaFortressActorPlacementsOther[];
-extern ACTOR_PLACE    LunpaFortressUnusedWestLunpaCaveActorPlacements[];
-extern ACTOR_PLACE    LunpaFortressGroundFloorActorPlacements[];
-extern ACTOR_PLACE    LunpaFortressUpperFloorActorPlacements[];
-extern ACTOR_PLACE    LunpaFortressCaveActorPlacements[];
-extern ACTOR_PLACE    LunpaFortressToadonpaActorPlacements[];
-extern CUE            LunpaFortressGroundFloorCues[];
-extern CUE            LunpaFortressUpperFloorCues[];
-extern CUE            LunpaFortressCaveCues[];
-extern CUE            LunpaFortressCuesOther[];
-extern Uint32         LunpaFortressToadonpaDoorMetatiles[];
-extern Uint32         LunpaFortressCaveDoorMetatiles[];
-extern Uint32         LunpaFortressUpperFloorDoorMetatiles[];
-extern Uint32         LunpaFortressGroundFloorDoorMetatiles[];
+static Sint32         LunpaFortressRandomPick;
+static SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[];
+static SCENE_ENTRANCE LunpaFortressUpperFloorEntrances[];
+static SCENE_ENTRANCE LunpaFortressCaveEntrances[];
+static SCENE_ENTRANCE LunpaFortressEntrancesOther[];
+static Uint32         LunpaFortressExitsOther[];
+static Uint32         LunpaFortressUpperFloorExits[];
+static Uint32         LunpaFortressCaveAndToadonpaExits[];
+static ACTOR_PLACE    LunpaFortressActorPlacementsOther[];
+static ACTOR_PLACE    LunpaFortressUnusedWestLunpaCaveActorPlacements[];
+static ACTOR_PLACE    LunpaFortressGroundFloorActorPlacements[];
+static ACTOR_PLACE    LunpaFortressUpperFloorActorPlacements[];
+static ACTOR_PLACE    LunpaFortressCaveActorPlacements[];
+static ACTOR_PLACE    LunpaFortressToadonpaActorPlacements[];
+static CUE            LunpaFortressGroundFloorCues[];
+static CUE            LunpaFortressUpperFloorCues[];
+static CUE            LunpaFortressCaveCues[];
+static CUE            LunpaFortressCuesOther[];
+
+typedef struct LUNPA_DOOR_METATILE
+{
+    Uint32 x;
+    Uint32 y;
+} LUNPA_DOOR_METATILE;
+
+static LUNPA_DOOR_METATILE LunpaFortressToadonpaDoorMetatiles[];
+static LUNPA_DOOR_METATILE LunpaFortressCaveDoorMetatiles[];
+static LUNPA_DOOR_METATILE LunpaFortressUpperFloorDoorMetatiles[];
+static LUNPA_DOOR_METATILE LunpaFortressGroundFloorDoorMetatiles[];
 
 // The ground floor's people, numbered in the order of
 // LunpaFortressGroundFloorActorPlacements from ACTOR_FIRST_PLACED, past its
@@ -620,7 +627,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LunpaFortressEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -775,9 +782,8 @@ static void scLunpaFortressRestoreLoweredCrates(void)
 // Draws one of the cells' doors open.
 static void scLunpaFortressOpenToadonpaDoor(Sint32 doorIndex)
 {
-    Sint32 doorMetatileX = LunpaFortressToadonpaDoorMetatiles[doorIndex * 2];
-    Sint32 doorMetatileY =
-        LunpaFortressToadonpaDoorMetatiles[doorIndex * 2 + 1];
+    Sint32 doorMetatileX = LunpaFortressToadonpaDoorMetatiles[doorIndex].x;
+    Sint32 doorMetatileY = LunpaFortressToadonpaDoorMetatiles[doorIndex].y;
 
     fdMapGridCopyMetatiles(0, 77, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(1, 77, 1, 1, doorMetatileX + 1, doorMetatileY);
@@ -829,8 +835,8 @@ static void scLunpaFortressOpenCaveDoor(Sint32 doorIndex)
     Sint32 doorMetatileY;
     Sint32 attributeMetatileY;
 
-    doorMetatileX = LunpaFortressCaveDoorMetatiles[doorIndex * 2];
-    doorMetatileY = LunpaFortressCaveDoorMetatiles[doorIndex * 2 + 1];
+    doorMetatileX = LunpaFortressCaveDoorMetatiles[doorIndex].x;
+    doorMetatileY = LunpaFortressCaveDoorMetatiles[doorIndex].y;
     fdMapGridCopyMetatiles(0, 77, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(1, 77, 1, 1, doorMetatileX + 1, doorMetatileY);
     attributeMetatileY = doorMetatileY - 44;
@@ -877,9 +883,8 @@ static void scLunpaFortressUnlockCaveDoor(void)
 // Draws one of the upper floor's two cell doors open.
 static void scLunpaFortressOpenUpperFloorDoor(Sint32 doorIndex)
 {
-    Sint32 doorMetatileX = LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2];
-    Sint32 doorMetatileY =
-        LunpaFortressUpperFloorDoorMetatiles[doorIndex * 2 + 1];
+    Sint32 doorMetatileX = LunpaFortressUpperFloorDoorMetatiles[doorIndex].x;
+    Sint32 doorMetatileY = LunpaFortressUpperFloorDoorMetatiles[doorIndex].y;
 
     fdMapGridCopyMetatiles(55, 121, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(56, 121, 1, 1, doorMetatileX + 1, doorMetatileY);
@@ -920,9 +925,8 @@ static void scLunpaFortressOpenGroundFloorDoor(Sint32 doorIndex)
 {
     // BUG: the third door's cue and flag (GROUND_FLOOR_DOOR_FLAG + 2) ask for
     // index 2, past the two doors LunpaFortressGroundFloorDoorMetatiles holds.
-    Sint32 doorMetatileX = LunpaFortressGroundFloorDoorMetatiles[doorIndex * 2];
-    Sint32 doorMetatileY =
-        LunpaFortressGroundFloorDoorMetatiles[doorIndex * 2 + 1];
+    Sint32 doorMetatileX = LunpaFortressGroundFloorDoorMetatiles[doorIndex].x;
+    Sint32 doorMetatileY = LunpaFortressGroundFloorDoorMetatiles[doorIndex].y;
 
     fdMapGridCopyMetatiles(1, 80, 1, 3, doorMetatileX, doorMetatileY);
     fdMapGridCopyMetatiles(2, 80, 1, 1, doorMetatileX + 1, doorMetatileY);
@@ -4309,7 +4313,7 @@ static void scLunpaFortressRestoreToadonpaDoors(void)
 // A number below 7 drawn on every arrival: its low two bits pick which of the four challenges the
 // guards who fight greet the party with, and the whole of it the second sentry's thought under Mind
 // Read.
-Sint32 LunpaFortressRandomPick = 0;
+static Sint32 LunpaFortressRandomPick = 0;
 
 // The patrolling guards' rounds: the west hall's pair walk east and west across it in step, and
 // the east halls' guards walk theirs to and fro, the ground floor's pausing at each end.
@@ -4411,7 +4415,7 @@ Sint32 LunpaFortressHallPatrolRoute[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[] = {
+static SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { LUNPA_FORTRESS_GROUND_FLOOR_LUNPA_FORTRESS_GATES, CONDITION_ALWAYS,
       160, 0, 168, FACING_NORTH, 0, 40, 24, 296, 280, 0 },
@@ -4456,7 +4460,7 @@ SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LunpaFortressUpperFloorEntrances[] = {
+static SCENE_ENTRANCE LunpaFortressUpperFloorEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { LUNPA_FORTRESS_UPPER_FLOOR_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH, CONDITION_ALWAYS,
       136, 0, 392, FACING_SOUTH, 0, 40, 8, 308, 448, 0 },
@@ -4513,7 +4517,7 @@ SCENE_ENTRANCE LunpaFortressUpperFloorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LunpaFortressCaveEntrances[] = {
+static SCENE_ENTRANCE LunpaFortressCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { LUNPA_FORTRESS_CAVE_LUNPA_FORTRESS_GROUND_FLOOR, CONDITION_ALWAYS,
       424, 0, 584, FACING_SOUTH, 0, 200, 488, 480, 648, 0 },
@@ -4530,7 +4534,7 @@ SCENE_ENTRANCE LunpaFortressCaveEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LunpaFortressEntrancesOther[] = {
+static SCENE_ENTRANCE LunpaFortressEntrancesOther[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { LUNPA_FORTRESS_TOADONPA_LUNPA_FORTRESS_CAVE_NORTH, CONDITION_ALWAYS,
       56, 0, 328, FACING_NORTH, 0, 8, 8, 264, 424, 0 },
@@ -4545,7 +4549,7 @@ SCENE_ENTRANCE LunpaFortressEntrancesOther[] = {
 
 // The ground floor's exits. Unused: its rows first copy West Lunpa Cave's, which no scene of this
 // overlay reads.
-Uint32 LunpaFortressExitsOther[] = {
+static Uint32 LunpaFortressExitsOther[] = {
     SCENE_EXITS(WestLunpaCave),
     SCENE_EXIT(WEST_LUNPA_CAVE_WORLD_MAP, WorldMap, WORLD_MAP_WEST_LUNPA_CAVE),
     SCENE_EXIT(WEST_LUNPA_CAVE_LUNPA, Lunpa, LUNPA_WEST_LUNPA_CAVE),
@@ -4615,7 +4619,7 @@ Uint32 LunpaFortressExitsOther[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 LunpaFortressUpperFloorExits[] = {
+static Uint32 LunpaFortressUpperFloorExits[] = {
     SCENE_EXITS(LunpaFortressUpperFloor),
     SCENE_EXIT(EXIT_THROWN_OUT, LunpaFortressGates, LUNPA_FORTRESS_GATES_AFTER_CAUGHT),
     SCENE_EXIT(LUNPA_FORTRESS_UPPER_FLOOR_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH,
@@ -4693,7 +4697,7 @@ Uint32 LunpaFortressUpperFloorExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 LunpaFortressCaveAndToadonpaExits[] = {
+static Uint32 LunpaFortressCaveAndToadonpaExits[] = {
     SCENE_EXITS(LunpaFortressCave),
     SCENE_EXIT(LUNPA_FORTRESS_CAVE_LUNPA_FORTRESS_GROUND_FLOOR,
                LunpaFortressGroundFloor,
@@ -4731,13 +4735,13 @@ Uint32 LunpaFortressCaveAndToadonpaExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE LunpaFortressActorPlacementsOther[] = {
+static ACTOR_PLACE LunpaFortressActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
 // Unused: a copy of West Lunpa Cave's actor placements, taken only by a scene this overlay never
 // runs for.
-ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
+static ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         184, 0, 328, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4759,7 +4763,7 @@ ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
+static ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
     // Unused: four chests at the map's origin, the ones the unused sword pickups open
     // (ACTOR_FIRST_SWORD_CHEST).
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4794,7 +4798,7 @@ ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LunpaFortressUpperFloorActorPlacements[] = {
+static ACTOR_PLACE LunpaFortressUpperFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KEY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 856, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS,
@@ -4839,7 +4843,7 @@ ACTOR_PLACE LunpaFortressUpperFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LunpaFortressCaveActorPlacements[] = {
+static ACTOR_PLACE LunpaFortressCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 576, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4853,7 +4857,7 @@ ACTOR_PLACE LunpaFortressCaveActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LunpaFortressToadonpaActorPlacements[] = {
+static ACTOR_PLACE LunpaFortressToadonpaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         56, 0, 72, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4888,7 +4892,7 @@ CUE LunpaFortressNoCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LunpaFortressGroundFloorCues[] = {
+static CUE LunpaFortressGroundFloorCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_LUNPA_FORTRESS_GATES },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_ENTRANCE_MAIN_PASSAGE },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_ENTRANCE },
@@ -5001,7 +5005,7 @@ CUE LunpaFortressGroundFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LunpaFortressUpperFloorCues[] = {
+static CUE LunpaFortressUpperFloorCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
       1, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_LUNPA_FORTRESS_GROUND_FLOOR_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_UPPER_FLOOR_WEST_PASSAGE_NORTH_PASSAGE },
@@ -5122,7 +5126,7 @@ CUE LunpaFortressUpperFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LunpaFortressCaveCues[] = {
+static CUE LunpaFortressCaveCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
       1, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_LUNPA_FORTRESS_GROUND_FLOOR },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_CAVE_ENTRANCE_LAKE },
@@ -5178,7 +5182,7 @@ CUE LunpaFortressCaveCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LunpaFortressCuesOther[] = {
+static CUE LunpaFortressCuesOther[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LUNPA_FORTRESS_TOADONPA_LUNPA_FORTRESS_CAVE_NORTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LUNPA_FORTRESS_TOADONPA_LUNPA_FORTRESS_CAVE_NORTHEAST },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
@@ -5235,17 +5239,17 @@ CUE LunpaFortressCuesOther[] = {
 // (MAPGRID_LAYER_MIDDLE), whose cells begin at the map grid's row 48 in the cave and the cells and
 // row 64 on the two floors; the door routines name the metatile the party walks through, at the
 // door's foot.
-Uint32 LunpaFortressToadonpaDoorMetatiles[] = {
-    13, 56, 8, 56, 3, 56, 28, 85,
-    28, 65,
+static LUNPA_DOOR_METATILE LunpaFortressToadonpaDoorMetatiles[] = {
+    { 13, 56 }, { 8, 56 }, { 3, 56 }, { 28, 85 },
+    { 28, 65 },
 };
-Uint32 LunpaFortressCaveDoorMetatiles[] = {
-    31, 61, 15, 57, 6, 61,
+static LUNPA_DOOR_METATILE LunpaFortressCaveDoorMetatiles[] = {
+    { 31, 61 }, { 15, 57 }, { 6, 61 },
 };
-Uint32 LunpaFortressUpperFloorDoorMetatiles[] = {
-    16, 119, 16, 113,
+static LUNPA_DOOR_METATILE LunpaFortressUpperFloorDoorMetatiles[] = {
+    { 16, 119 }, { 16, 113 },
 };
-Uint32 LunpaFortressGroundFloorDoorMetatiles[] = {
-    28, 72, 43, 92,
+static LUNPA_DOOR_METATILE LunpaFortressGroundFloorDoorMetatiles[] = {
+    { 28, 72 }, { 43, 92 },
 };
 // clang-format on

@@ -49,8 +49,8 @@ enum
     GLOW_DEPTH = 58
 };
 
-void scAnemosInnerSanctumDullahanPlaceBlocks(void);
-void scAnemosInnerSanctumDullahanSetLightPicture(Uint16 picture);
+static void scAnemosInnerSanctumDullahanPlaceBlocks(void);
+static void scAnemosInnerSanctumDullahanSetLightPicture(Uint16 picture);
 #include "field/script_inline.h"
 #include "scene/exits/anemos_inner_sanctum.h"
 #include "scene/exits/atteka.h"
@@ -85,15 +85,15 @@ typedef enum ANEMOS_INNER_SANCTUM_DULLAHAN_ACTOR_ID
 #define EFFECT_SPRITE_PRIORITY
 #include "shared/field_effect_spawn.c"
 
-extern Sint32 AnemosInnerSanctumDullahanLightGrowsScript[];
-extern Sint32 AnemosInnerSanctumDullahanLightShrinksScript[];
-extern Sint32 AnemosInnerSanctumDullahanShadowScript[];
-extern Sint8  AnemosInnerSanctumDullahanBlockOrder[];
-void          scAnemosInnerSanctumDullahanStartLightSprites(void);
-void          scAnemosInnerSanctumDullahanSetLightPriority(Uint16 priority);
-void          scAnemosInnerSanctumDullahanOpenTheWay(void);
+static Sint32 AnemosInnerSanctumDullahanLightGrowsScript[];
+static Sint32 AnemosInnerSanctumDullahanLightShrinksScript[];
+static Sint32 AnemosInnerSanctumDullahanShadowScript[];
+static Sint8  AnemosInnerSanctumDullahanBlockOrder[];
+static void   scAnemosInnerSanctumDullahanStartLightSprites(void);
+static void   scAnemosInnerSanctumDullahanSetLightPriority(Uint16 priority);
+static void   scAnemosInnerSanctumDullahanOpenTheWay(void);
 
-extern Sint32 AnemosInnerSanctumDullahanDragonStatueScript[];
+static Sint32 AnemosInnerSanctumDullahanDragonStatueScript[];
 
 struct ACTOR;
 
@@ -114,7 +114,7 @@ UNREAD_RESULT scLightSpritesAdd(Sint32 id, Sint32 glow);
 
 // The call AnemosInnerSanctumDullahanDragonStatueScript makes: the actor's
 // shadow is no longer drawn.
-Sint32        scAnemosInnerSanctumDullahanRemoveShadow(ACTOR *actor)
+static Sint32 scAnemosInnerSanctumDullahanRemoveShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -135,8 +135,8 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanEmptyPlacements[];
-extern ACTOR_PLACE           AnemosInnerSanctumDullahanPlacements[];
+static LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanEmptyPlacements[];
+static ACTOR_PLACE           AnemosInnerSanctumDullahanPlacements[];
 
 const ACTOR_PLACE           *scGetActorPlacements(void)
 {
@@ -148,7 +148,7 @@ const ACTOR_PLACE           *scGetActorPlacements(void)
 // As the blocks set the party down before him, the shadow at the door speaks,
 // the room's colours warm, and the battle with the Dullahan starts, one the
 // party cannot run from.
-void scAnemosInnerSanctumDullahanShadowChallenges(void)
+static void scAnemosInnerSanctumDullahanShadowChallenges(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -170,7 +170,7 @@ void scAnemosInnerSanctumDullahanShadowChallenges(void)
 
 // Back from beating the Dullahan, the shadow and his light flash white, and the
 // light swells and rises over him while he shrinks away.
-void scAnemosInnerSanctumDullahanLightRises(void)
+static void scAnemosInnerSanctumDullahanLightRises(void)
 {
     ACTOR *actor       = fdActorGetById(ACTOR_LIGHT);
 
@@ -198,7 +198,7 @@ void scAnemosInnerSanctumDullahanLightRises(void)
 
 // Nothing visible: leaves the six blocks standing where they are, no longer
 // pushed.
-void scAnemosInnerSanctumDullahanPlaceBlocks(void)
+static void scAnemosInnerSanctumDullahanPlaceBlocks(void)
 {
     Sint32 i;
 
@@ -213,7 +213,7 @@ void scAnemosInnerSanctumDullahanPlaceBlocks(void)
 
 // A floating block's shadow shows on the ground while the ground is near under
 // it, and not over the gap.
-void scAnemosInnerSanctumDullahanShadowByHeight(ACTOR *actor)
+static void scAnemosInnerSanctumDullahanShadowByHeight(ACTOR *actor)
 {
     if ((actor->groundHeight =
              fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed))
@@ -223,7 +223,7 @@ void scAnemosInnerSanctumDullahanShadowByHeight(ACTOR *actor)
         fdActorSetSpriteFlags(actor, 0);
 }
 
-extern Sint8 AnemosInnerSanctumDullahanBlockSpots[];
+static Sint8 AnemosInnerSanctumDullahanBlockSpots[][2];
 
 // Felix moves one of the six symbol blocks in the last room, with Move or by
 // pushing it. Once all six stand together on the dark square in the middle of
@@ -231,12 +231,11 @@ extern Sint8 AnemosInnerSanctumDullahanBlockSpots[];
 // with a rising sound, and the blocks stay put for the rest of the visit.
 //
 // Each block has its own spot, in AnemosInnerSanctumDullahanBlockSpots.
-void         scAnemosInnerSanctumDullahanMoveBlock(Sint32 unused, Sint32 block)
+static void  scAnemosInnerSanctumDullahanMoveBlock(Sint32 unused, Sint32 block)
 {
     Sint32       i;
-
-    const Sint8 *x = AnemosInnerSanctumDullahanBlockSpots;
-    const Sint8 *z = AnemosInnerSanctumDullahanBlockSpots + 1;
+    const Sint8 *x = &AnemosInnerSanctumDullahanBlockSpots[0][0];
+    const Sint8 *z = &AnemosInnerSanctumDullahanBlockSpots[0][1];
 
     for (i = ACTOR_SYMBOL_BLOCK_A; i <= ACTOR_SYMBOL_BLOCK_F; i++)
     {
@@ -267,7 +266,7 @@ void         scAnemosInnerSanctumDullahanMoveBlock(Sint32 unused, Sint32 block)
 // (metatiles (7, 25) to (17, 30)); only up on the blocks, which he walks on as
 // platforms, or on the step at metatile (12, 25) and the landing at metatile
 // (12, 9) north of the gap, each 16 pixels down.
-void scAnemosInnerSanctumDullahanStepWhilePushing(Sint32 behavior)
+static void scAnemosInnerSanctumDullahanStepWhilePushing(Sint32 behavior)
 {
     MAIN_ROUTINE_STATE *party;
     Sint32              held = fdLeaderCanPushObjectAhead();
@@ -294,7 +293,7 @@ void scAnemosInnerSanctumDullahanStepWhilePushing(Sint32 behavior)
 // Dullahan is not yet beaten, the shadow then challenges the party
 // (scAnemosInnerSanctumDullahanShadowChallenges). Cast again on the far side,
 // it floats them back south.
-void scAnemosInnerSanctumDullahanOpenTheWay(void)
+static void scAnemosInnerSanctumDullahanOpenTheWay(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 shift = toFIXED(304);
@@ -375,12 +374,12 @@ void scAnemosInnerSanctumDullahanOpenTheWay(void)
 }
 
 // Unused: does nothing.
-void scAnemosInnerSanctumDullahanNoOperation(void)
+UNUSED static void scAnemosInnerSanctumDullahanNoOperation(void)
 {
 }
 
-extern CUE AnemosInnerSanctumDullahanEmptyCues[];
-extern CUE AnemosInnerSanctumDullahanCues[];
+static CUE AnemosInnerSanctumDullahanEmptyCues[];
+static CUE AnemosInnerSanctumDullahanCues[];
 
 const CUE *scGetCues(void)
 {
@@ -533,7 +532,7 @@ void scLightSpritesDraw(void)
 
 // Sets up the glow sprites from the field engine's cached tiles D, with no
 // picture row chosen yet.
-void scAnemosInnerSanctumDullahanStartLightSprites(void)
+static void scAnemosInnerSanctumDullahanStartLightSprites(void)
 {
     Uint8 *buf = slHeapCallAlternatePool(slHeapAllocate, 6144);
 
@@ -564,22 +563,20 @@ UNREAD_RESULT scLightSpritesAdd(Sint32 id, Sint32 glow)
 }
 
 // Sets the glow sprites' priority; -1 takes each actor's own.
-void scAnemosInnerSanctumDullahanSetLightPriority(Uint16 priority)
+static void scAnemosInnerSanctumDullahanSetLightPriority(Uint16 priority)
 {
     LightSpritePriority = priority;
 }
 
 // Chooses the glows' picture: 0 the still glow, 1 the five-tick flicker.
-void scAnemosInnerSanctumDullahanSetLightPicture(Uint16 picture)
+static void scAnemosInnerSanctumDullahanSetLightPicture(Uint16 picture)
 {
     AnemosInnerSanctumDullahanLightPicture = picture;
 }
 
 // clang-format off
-#include "shared/field_effect_duration_scripts.c"
-
 // The light's rise: it grows and climbs for 40 ticks.
-Sint32 AnemosInnerSanctumDullahanLightGrowsScript[] = {
+static Sint32 AnemosInnerSanctumDullahanLightGrowsScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 64),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 64),
     SC_ADD(SW_Y, -toFIXED(1) / 4),
@@ -589,7 +586,7 @@ Sint32 AnemosInnerSanctumDullahanLightGrowsScript[] = {
 };
 
 // The light shrinking back as it sinks, then gone.
-Sint32 AnemosInnerSanctumDullahanLightShrinksScript[] = {
+static Sint32 AnemosInnerSanctumDullahanLightShrinksScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 32),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32),
     SC_ADD(SW_Y, toFIXED(1) / 4),
@@ -601,7 +598,7 @@ Sint32 AnemosInnerSanctumDullahanLightShrinksScript[] = {
 };
 
 // The shadow shrinking away for 40 ticks, then gone.
-Sint32 AnemosInnerSanctumDullahanShadowScript[] = {
+static Sint32 AnemosInnerSanctumDullahanShadowScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 64),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),
     SC_WAIT(1),
@@ -614,11 +611,17 @@ Sint32 AnemosInnerSanctumDullahanShadowScript[] = {
 
 // The metatiles, x then z, where the six blocks must stand before Hover opens
 // the way: the dark square in the middle of the room.
-Sint8 AnemosInnerSanctumDullahanBlockSpots[] = {
-    11, 27, 11, 28, 12, 27, 12, 28, 13, 27, 13, 28};
+static Sint8 AnemosInnerSanctumDullahanBlockSpots[][2] = {
+    {11, 27},
+    {11, 28},
+    {12, 27},
+    {12, 28},
+    {13, 27},
+    {13, 28}
+};
 
 // The order the blocks hop up in when the way opens.
-Sint8 AnemosInnerSanctumDullahanBlockOrder[] = {
+static Sint8 AnemosInnerSanctumDullahanBlockOrder[] = {
     ACTOR_SYMBOL_BLOCK_D,
     ACTOR_SYMBOL_BLOCK_F,
     ACTOR_SYMBOL_BLOCK_A,
@@ -639,7 +642,7 @@ LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
 
 // The coiled dragon statues' script, from ACTOR_FIRST_DRAGON_STATUE on: hides
 // each one's sprite, then stops.
-LATE_DATA Sint32 AnemosInnerSanctumDullahanDragonStatueScript[] = {
+static LATE_DATA Sint32 AnemosInnerSanctumDullahanDragonStatueScript[] = {
     SC_CALL(scAnemosInnerSanctumDullahanRemoveShadow),
     SC_END,
 };
@@ -674,13 +677,13 @@ LATE_DATA Uint32 SceneExits[] = {
 };
 
 // The scene's other room's actors: none.
-LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanEmptyPlacements[] = {
+static LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanEmptyPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The hall's and the last room's actors, in
 // ANEMOS_INNER_SANCTUM_DULLAHAN_ACTOR_ID's order.
-LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanPlacements[] = {
+static LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_DULLAHAN,
                     FLAG_DULLAHAN_BEATEN,
                     MOVEMENT_TYPE_STAND,
@@ -883,13 +886,13 @@ LATE_DATA ACTOR_PLACE AnemosInnerSanctumDullahanPlacements[] = {
 };
 
 // The scene's other room's cues: none.
-LATE_DATA CUE AnemosInnerSanctumDullahanEmptyCues[] = {
+static LATE_DATA CUE AnemosInnerSanctumDullahanEmptyCues[] = {
     {CUE_TABLE_END},
 };
 
 // The scene's exits, the last room's floor for pushing, Move on each block and
 // Hover on the blocks' metatiles.
-LATE_DATA CUE AnemosInnerSanctumDullahanCues[] = {
+static LATE_DATA CUE AnemosInnerSanctumDullahanCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      ANEMOS_INNER_SANCTUM_DULLAHAN_CONTIGO_GEOGLYPH_NORTHEAST},

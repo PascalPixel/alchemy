@@ -5,7 +5,7 @@
 
 // Returns the placed actor drawn as SPRITE_FLOATING_PLATFORM nearest the
 // leader, within FLOATING_PLATFORM_SEARCH_DISTANCE, or 0.
-Sint32 scActorFindNearestFloatingPlatform(void)
+static Sint32 scActorFindNearestFloatingPlatform(void)
 {
     FIELD_STATE *state = FieldStateWork;
     ACTOR      **slot;

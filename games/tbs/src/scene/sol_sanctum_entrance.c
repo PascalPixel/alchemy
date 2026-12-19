@@ -74,20 +74,20 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE SolSanctumEntranceFallbackEntrances[];
-extern SCENE_ENTRANCE SolEntranceEntrances[];
-extern SCENE_ENTRANCE SolSanctumReliefsEntrances[];
-extern Uint32         SolSanctumEntranceExits[];
-extern ACTOR_PLACE    SolSanctumEntranceFallbackActorPlacements[];
-extern ACTOR_PLACE    SolSanctumReliefsActorPlacements[];
-extern ACTOR_PLACE    SolSanctumReliefsFirstReliefRoomActorPlacements[];
-extern ACTOR_PLACE    SolSanctumReliefsSecondReliefRoomActorPlacements[];
-extern ACTOR_PLACE    SolEntranceActorPlacements[];
-extern CUE            SolSanctumEntranceFallbackCues[];
-extern CUE            SolEntranceCues[];
-extern CUE            SolSanctumReliefsCues[];
-extern CUE            SolSanctumReliefsFirstReliefRoomCues[];
-extern CUE            SolSanctumReliefsSecondReliefRoomCues[];
+static SCENE_ENTRANCE SolSanctumEntranceFallbackEntrances[];
+static SCENE_ENTRANCE SolEntranceEntrances[];
+static SCENE_ENTRANCE SolSanctumReliefsEntrances[];
+static Uint32         SolSanctumEntranceExits[];
+static ACTOR_PLACE    SolSanctumEntranceFallbackActorPlacements[];
+static ACTOR_PLACE    SolSanctumReliefsActorPlacements[];
+static ACTOR_PLACE    SolSanctumReliefsFirstReliefRoomActorPlacements[];
+static ACTOR_PLACE    SolSanctumReliefsSecondReliefRoomActorPlacements[];
+static ACTOR_PLACE    SolEntranceActorPlacements[];
+static CUE            SolSanctumEntranceFallbackCues[];
+static CUE            SolEntranceCues[];
+static CUE            SolSanctumReliefsCues[];
+static CUE            SolSanctumReliefsFirstReliefRoomCues[];
+static CUE            SolSanctumReliefsSecondReliefRoomCues[];
 
 // In Sol Sanctum (SceneIdSolSanctumReliefs), Kraden follows the party; Garet
 // and Jenna, placed before him, take their own party slots.
@@ -235,7 +235,7 @@ const SCENE_ENTRANCE                *scGetEntrances(void)
     return SolSanctumEntranceFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1414,7 +1414,7 @@ static void scSolSanctumEntranceUpdateEruptionRumbles(void)
     }
 }
 
-SCENE_ENTRANCE SolSanctumEntranceFallbackEntrances[] = {
+static SCENE_ENTRANCE SolSanctumEntranceFallbackEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -1428,7 +1428,7 @@ SCENE_ENTRANCE SolSanctumEntranceFallbackEntrances[] = {
 };
 
 // clang-format off
-SCENE_ENTRANCE SolEntranceEntrances[] = {
+static SCENE_ENTRANCE SolEntranceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SOL_ENTRANCE_VALE, CONDITION_ALWAYS, 80, 0, 288, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {SOL_ENTRANCE_SOL_SANCTUM_RELIEFS, CONDITION_ALWAYS,
@@ -1437,7 +1437,7 @@ SCENE_ENTRANCE SolEntranceEntrances[] = {
 };
 
 // Each keeps the camera within the room the party arrives in.
-SCENE_ENTRANCE SolSanctumReliefsEntrances[] = {
+static SCENE_ENTRANCE SolSanctumReliefsEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SOL_SANCTUM_RELIEFS_SOL_SANCTUM_CORRIDOR_WEST, CONDITION_ALWAYS,
      280, 0, 472, FACING_NORTH, 0, 5, 0, 555, 510, 0},
@@ -1479,7 +1479,7 @@ SCENE_ENTRANCE SolSanctumReliefsEntrances[] = {
 // (SceneIdSolSanctumReliefs). Sol Entrance's way down leads to SceneIdVale
 // until the eruption, then to Vale during the eruption (SceneIdValeEruption)
 // until the party has left Vale.
-Uint32 SolSanctumEntranceExits[] = {
+static Uint32 SolSanctumEntranceExits[] = {
     SCENE_EXITS(SolEntrance),
     SCENE_EXIT_UNLESS(SOL_ENTRANCE_VALE,
                       Vale,
@@ -1563,12 +1563,12 @@ Uint32 SolSanctumEntranceExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SolSanctumEntranceFallbackActorPlacements[] = {
+static ACTOR_PLACE SolSanctumEntranceFallbackActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE SolSanctumReliefsActorPlacements[] = {
+static ACTOR_PLACE SolSanctumReliefsActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1580,7 +1580,7 @@ ACTOR_PLACE SolSanctumReliefsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SolSanctumReliefsFirstReliefRoomActorPlacements[] = {
+static ACTOR_PLACE SolSanctumReliefsFirstReliefRoomActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1612,7 +1612,7 @@ ACTOR_PLACE SolSanctumReliefsFirstReliefRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SolSanctumReliefsSecondReliefRoomActorPlacements[] = {
+static ACTOR_PLACE SolSanctumReliefsSecondReliefRoomActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1634,17 +1634,17 @@ ACTOR_PLACE SolSanctumReliefsSecondReliefRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SolEntranceActorPlacements[] = {
+static ACTOR_PLACE SolEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 
-CUE SolSanctumEntranceFallbackCues[] = {
+static CUE SolSanctumEntranceFallbackCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SolEntranceCues[] = {
+static CUE SolEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SOL_ENTRANCE_VALE },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_SOL_ENTRANCE_DOOR,
       CONDITION_ALWAYS, SCRIPT_REF(scSolSanctumEntranceOpenDoorAndEnter) },
@@ -1656,7 +1656,7 @@ CUE SolEntranceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SolSanctumReliefsCues[] = {
+static CUE SolSanctumReliefsCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_SOL_SANCTUM_CORRIDOR_WEST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_CHEST_ROOM_STATUE_HALL },
     { CUE_EXIT, 3, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_STATUE_NOOK_STATUE_HALL },
@@ -1684,7 +1684,7 @@ CUE SolSanctumReliefsCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SolSanctumReliefsFirstReliefRoomCues[] = {
+static CUE SolSanctumReliefsFirstReliefRoomCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_SOL_SANCTUM_CORRIDOR_WEST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_CHEST_ROOM_STATUE_HALL },
     { CUE_EXIT, 3, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_STATUE_NOOK_STATUE_HALL },
@@ -1717,7 +1717,7 @@ CUE SolSanctumReliefsFirstReliefRoomCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SolSanctumReliefsSecondReliefRoomCues[] = {
+static CUE SolSanctumReliefsSecondReliefRoomCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_SOL_SANCTUM_CORRIDOR_WEST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_CHEST_ROOM_STATUE_HALL },
     { CUE_EXIT, 3, CONDITION_ALWAYS, SOL_SANCTUM_RELIEFS_STATUE_NOOK_STATUE_HALL },

@@ -111,23 +111,23 @@ Sint16 HeatGaugeHeld  BSS_DATA;
 void                  scHeatGaugeStart(void);
 // The middles of the oases, where a leader stepping into one bathes: x and z of
 // each, in 16.16 fixed-point pixels.
-extern const FIXED    LamakanDesertEastOases[];
-extern const FIXED    LamakanDesertSmogOases[];
-extern const FIXED    LamakanDesertOasesOther[];
-extern SCENE_ENTRANCE LamakanDesertEntrancesOther[];
-extern SCENE_ENTRANCE LamakanDesertEastEntrances[];
-extern SCENE_ENTRANCE LamakanDesertSmogEntrances[];
-extern SCENE_ENTRANCE LamakanDesertManticoreEntrances[];
-extern SCENE_ENTRANCE LamakanDesertCaveEntrances[];
-extern Uint32         LamakanDesertExits[];
-extern ACTOR_PLACE    LamakanDesertActorPlacementsOther[];
-extern ACTOR_PLACE    LamakanDesertEastActorPlacements[];
-extern ACTOR_PLACE    LamakanDesertSmogActorPlacements[];
-extern ACTOR_PLACE    LamakanDesertManticoreActorPlacements[];
-extern CUE            LamakanDesertCues[];
-extern Sint16         HeatGaugeLevel;
-extern Sint16         HeatGaugeShown;
-extern Sint16         HeatGaugeFlash;
+static const FIXED    LamakanDesertEastOases[];
+static const FIXED    LamakanDesertSmogOases[];
+static const FIXED    LamakanDesertOasesOther[];
+static SCENE_ENTRANCE LamakanDesertEntrancesOther[];
+static SCENE_ENTRANCE LamakanDesertEastEntrances[];
+static SCENE_ENTRANCE LamakanDesertSmogEntrances[];
+static SCENE_ENTRANCE LamakanDesertManticoreEntrances[];
+static SCENE_ENTRANCE LamakanDesertCaveEntrances[];
+static Uint32         LamakanDesertExits[];
+static ACTOR_PLACE    LamakanDesertActorPlacementsOther[];
+static ACTOR_PLACE    LamakanDesertEastActorPlacements[];
+static ACTOR_PLACE    LamakanDesertSmogActorPlacements[];
+static ACTOR_PLACE    LamakanDesertManticoreActorPlacements[];
+static CUE            LamakanDesertCues[];
+static Sint16         HeatGaugeLevel;
+static Sint16         HeatGaugeShown;
+static Sint16         HeatGaugeFlash;
 
 static void           scHeatGaugeSetHeld(Uint16 held);
 
@@ -317,9 +317,6 @@ typedef enum LAMAKAN_DESERT_TREASURE_SPOT
     TREASURE_SPOT_MINT                                 // LamakanDesertManticore
 } LAMAKAN_DESERT_TREASURE_SPOT;
 
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
-
 // Talking to Smog, the Jupiter Djinni Reveal uncovers in a ring of rocks east
 // of the middle of Lamakan Desert's second scene, makes it join the party.
 static void scLamakanDesertTalkToSmog(void)
@@ -384,7 +381,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LamakanDesertEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1478,13 +1475,13 @@ static void scHeatGaugeSetHeld(Uint16 held)
 
 // clang-format off
 // Each map's oases, the middle of each as x, z pairs.
-const Sint32 LamakanDesertEastOases[] = {
+static const FIXED LamakanDesertEastOases[] = {
     toFIXED(384), toFIXED(128),
     toFIXED(288), toFIXED(688),
     toFIXED(608), toFIXED(720),
 };
 
-const Sint32 LamakanDesertSmogOases[] = {
+static const FIXED LamakanDesertSmogOases[] = {
     toFIXED(704), toFIXED(96),
     toFIXED(448), toFIXED(464),
     toFIXED(832), toFIXED(592),
@@ -1492,7 +1489,7 @@ const Sint32 LamakanDesertSmogOases[] = {
     toFIXED(464), toFIXED(896),
 };
 
-const Sint32 LamakanDesertOasesOther[] = {
+static const FIXED LamakanDesertOasesOther[] = {
     toFIXED(192), toFIXED(224),
     toFIXED(192), toFIXED(352),
 };
@@ -1503,13 +1500,13 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-SCENE_ENTRANCE LamakanDesertEntrancesOther[] = {
+static SCENE_ENTRANCE LamakanDesertEntrancesOther[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { 1, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, 0, 0, 0, 0, 0 },
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LamakanDesertEastEntrances[] = {
+static SCENE_ENTRANCE LamakanDesertEastEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { LAMAKAN_DESERT_EAST_WORLD_MAP, CONDITION_ALWAYS, 984, 0, 952, FACING_WEST, 0, 0, 0, 1016,
       1016, 0 },
@@ -1518,7 +1515,7 @@ SCENE_ENTRANCE LamakanDesertEastEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LamakanDesertSmogEntrances[] = {
+static SCENE_ENTRANCE LamakanDesertSmogEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { LAMAKAN_DESERT_SMOG_LAMAKAN_DESERT_EAST, CONDITION_ALWAYS, 912, 0, 1000, FACING_NORTH, 0,
       0, 0, 1016, 1016, 0 },
@@ -1527,7 +1524,7 @@ SCENE_ENTRANCE LamakanDesertSmogEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LamakanDesertManticoreEntrances[] = {
+static SCENE_ENTRANCE LamakanDesertManticoreEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { LAMAKAN_DESERT_MANTICORE_LAMAKAN_DESERT_SMOG, CONDITION_ALWAYS, 1511, 0, 104,
       FACING_WEST, 0, 0, 8, 1528, 504, 0 },
@@ -1542,7 +1539,7 @@ SCENE_ENTRANCE LamakanDesertManticoreEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE LamakanDesertCaveEntrances[] = {
+static SCENE_ENTRANCE LamakanDesertCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 424, 0, 824, FACING_WEST, 0, -1, -1, -1, -1, 0 },
     { LAMAKAN_DESERT_CAVE_FROM_LAMAKAN_DESERT_MANTICORE_SOUTH, CONDITION_ALWAYS, 424, 0, 968,
       FACING_NORTH, 0, 304, 560, 624, 1024, 0 },
@@ -1555,7 +1552,7 @@ SCENE_ENTRANCE LamakanDesertCaveEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 LamakanDesertExits[] = {
+static Uint32 LamakanDesertExits[] = {
     SCENE_EXITS(LamakanDesertEast),
     SCENE_EXIT(LAMAKAN_DESERT_EAST_WORLD_MAP, WorldMap, WORLD_MAP_LAMAKAN_DESERT_EAST),
     SCENE_EXIT(LAMAKAN_DESERT_EAST_LAMAKAN_DESERT_SMOG, LamakanDesertSmog,
@@ -1585,11 +1582,11 @@ Uint32 LamakanDesertExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE LamakanDesertActorPlacementsOther[] = {
+static ACTOR_PLACE LamakanDesertActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LamakanDesertEastActorPlacements[] = {
+static ACTOR_PLACE LamakanDesertEastActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MANTICORE, FLAG_LAMAKAN_MANTICORE_BEATEN, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_ANT_LION, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1597,7 +1594,7 @@ ACTOR_PLACE LamakanDesertEastActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LamakanDesertSmogActorPlacements[] = {
+static ACTOR_PLACE LamakanDesertSmogActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MANTICORE, FLAG_LAMAKAN_MANTICORE_BEATEN, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_ANT_LION, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1613,7 +1610,7 @@ ACTOR_PLACE LamakanDesertSmogActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LamakanDesertManticoreActorPlacements[] = {
+static ACTOR_PLACE LamakanDesertManticoreActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MANTICORE, FLAG_LAMAKAN_MANTICORE_BEATEN, MOVEMENT_TYPE_STAND,
         168, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_ANT_LION, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1624,7 +1621,7 @@ ACTOR_PLACE LamakanDesertManticoreActorPlacements[] = {
 // The four scenes' one cue table. Its exit rows keep their numbers: each takes the exit of that
 // number in whichever scene the party is in, which is a different way out in each
 // (LAMAKAN_DESERT_EAST_WORLD_MAP, LAMAKAN_DESERT_SMOG_LAMAKAN_DESERT_EAST and the others).
-CUE LamakanDesertCues[] = {
+static CUE LamakanDesertCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, 1 },
     { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },
     { CUE_EXIT, 3, CONDITION_ALWAYS, 3 },
@@ -1687,10 +1684,10 @@ CUE LamakanDesertCues[] = {
 // clang-format on
 
 // How full the heat gauge is, 0 to HEAT_GAUGE_LEVELS.
-Sint16 HeatGaugeLevel = 0;
+static Sint16 HeatGaugeLevel = 0;
 
 // How much of the gauge is on the screen, 0 to 2, 8 pixels a step.
-Sint16 HeatGaugeShown = 0;
+static Sint16 HeatGaugeShown = 0;
 
 // Once the heat strikes, the level the gauge drains from, 8 a tick.
-Sint16 HeatGaugeFlash = 0;
+static Sint16 HeatGaugeFlash = 0;

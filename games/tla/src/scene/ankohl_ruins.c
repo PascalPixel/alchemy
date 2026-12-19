@@ -397,14 +397,14 @@ const SCENE_ENTRANCE                           *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern Sint16       AnkohlRuinsSandStepDelay;
-extern Sint16       AnkohlRuinsSandTimer;
-extern Sint16       AnkohlRuinsSandRiseDelay;
-extern Sint32       AnkohlRuinsSandStep;
-extern Sint32       AnkohlRuinsSandRoom;
+static Sint16       AnkohlRuinsSandStepDelay;
+static Sint16       AnkohlRuinsSandTimer;
+static Sint16       AnkohlRuinsSandRiseDelay;
+static Sint32       AnkohlRuinsSandStep;
+static Sint32       AnkohlRuinsSandRoom;
 
-extern SCENE_REGION AnkohlRuinsFifthFloorExitRegions[];
-extern SCENE_REGION AnkohlRuinsLeftProngExitRegions[];
+static SCENE_REGION AnkohlRuinsFifthFloorExitRegions[];
+static SCENE_REGION AnkohlRuinsLeftProngExitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
@@ -431,7 +431,7 @@ scAnkohlRuinsJumpActorDownLedge(Sint32 id, Sint32 pose, Sint32 flags)
 // floor and jumps down it; the screen fades and he drops onto the fourth floor
 // beside the left half of the stone face, landing in a ring of dust
 // (scAnkohlRuinsLandFromFall).
-void scAnkohlRuinsJumpDownPit(void)
+static void scAnkohlRuinsJumpDownPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     scAnkohlRuinsJumpActorDownLedge(MainRoutineStateWork.leaderActorId,
@@ -454,7 +454,7 @@ void scAnkohlRuinsJumpDownPit(void)
 // Felix drops onto the fourth floor from the pit above, lands sitting in a ring
 // of dust and shakes the ground, then stands up. In every edition but the
 // Japanese.
-void scAnkohlRuinsLandFromFall(void)
+static void scAnkohlRuinsLandFromFall(void)
 {
     ACTOR         *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     EFFECT_OPTIONS options;
@@ -524,7 +524,7 @@ void scAnkohlRuinsLandFromFall(void)
 
 // The call AnkohlRuinsWeedsScript makes: clears the clump's sprite flags, draws
 // it at priority 2 and stands it four pixels lower.
-Sint32 scAnkohlRuinsSetUpWeeds(ACTOR *actor)
+static Sint32 scAnkohlRuinsSetUpWeeds(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     actor->sprite->image.priority  = 2;
@@ -534,14 +534,14 @@ Sint32 scAnkohlRuinsSetUpWeeds(ACTOR *actor)
     return 0;
 }
 
-extern ACTOR_PLACE AnkohlRuinsPlacements[];
-extern ACTOR_PLACE AnkohlRuinsFirstFloorPlacements[];
-extern ACTOR_PLACE AnkohlRuinsSecondFloorPlacements[];
-extern ACTOR_PLACE AnkohlRuinsThirdFloorPlacements[];
-extern ACTOR_PLACE AnkohlRuinsFourthFloorPlacements[];
-extern ACTOR_PLACE AnkohlRuinsFifthFloorPlacements[];
-extern ACTOR_PLACE AnkohlRuinsSandRoomsPlacements[];
-extern ACTOR_PLACE AnkohlRuinsLeftProngPlacements[];
+static ACTOR_PLACE AnkohlRuinsPlacements[];
+static ACTOR_PLACE AnkohlRuinsFirstFloorPlacements[];
+static ACTOR_PLACE AnkohlRuinsSecondFloorPlacements[];
+static ACTOR_PLACE AnkohlRuinsThirdFloorPlacements[];
+static ACTOR_PLACE AnkohlRuinsFourthFloorPlacements[];
+static ACTOR_PLACE AnkohlRuinsFifthFloorPlacements[];
+static ACTOR_PLACE AnkohlRuinsSandRoomsPlacements[];
+static ACTOR_PLACE AnkohlRuinsLeftProngPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -564,14 +564,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Felix sinks into the ground with Sand and moves on the sand layer, under the
 // ruins' blocks and pillars.
-void scAnkohlRuinsSinkIntoSand(void)
+static void scAnkohlRuinsSinkIntoSand(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_OVERHEAD;
 }
 
 // Felix comes up out of the Sand and walks on the ground again.
-void scAnkohlRuinsRiseFromSand(void)
+static void scAnkohlRuinsRiseFromSand(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_GROUND;
@@ -583,7 +583,7 @@ void scAnkohlRuinsRiseFromSand(void)
 // third floor's pillar, the fourth floor's three and the fifth floor's one. For
 // the half face beside the fifth floor's gap it copies in the gap's metatiles,
 // in every edition but the Japanese only while Reveal shows the gap.
-void scAnkohlRuinsStartMovingPillar(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsStartMovingPillar(Sint32 unused, Sint32 id)
 {
     if (MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
     {
@@ -636,7 +636,7 @@ void scAnkohlRuinsStartMovingPillar(Sint32 unused, Sint32 id)
 // Nut's chest slides east into its groove. The game fixes the metatiles the
 // pillar has left and entered, and at the track's end sets the pillar's flag,
 // so that the set-up puts it there again.
-void scAnkohlRuinsFinishMovingPillar(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -707,7 +707,7 @@ void scAnkohlRuinsFinishMovingPillar(Sint32 unused, Sint32 id)
 // Felix pushes one of the seven stone faces in the north wall of the first
 // floor south off its ledge with Move; it falls with a puff of dust and is gone
 // for good, leaving open the doorway it stood in front of.
-void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
+static void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
 {
     Sint32 id    = face;
     ACTOR *actor = fdActorGet(id);
@@ -747,7 +747,7 @@ void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
 
 // Sand pours down from above: `rows` rows of `count` grains a metatile apart,
 // each row two pixels further south, `ticks` apart.
-void scAnkohlRuinsPourSand(
+static void scAnkohlRuinsPourSand(
     Sint32 rows, Sint32 ticks, Sint32 x, Sint32 y, Sint32 startZ, Sint32 count)
 {
     EFFECT_OPTIONS options;
@@ -799,7 +799,7 @@ void scAnkohlRuinsPourSand(
 // it, row by row, into a slope. The slope is the face's metatiles copied in
 // from beside the room, a row at a time, as in
 // scAnkohlRuinsPlaceSecondFloorFaceHalf.
-void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
 {
     ACTOR *actor  = fdActorGetById(id);
     Sint32 column = FIELD_METATILE(actor->x.fixed);
@@ -862,7 +862,7 @@ void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
 // metatile (12, 5), it settles with a boom: the ground shakes, the camera looks
 // at the face, and sand pours down from it, row by row, and fills the hall
 // below it.
-void scAnkohlRuinsPlaceSecondFloorFaceHalf(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsPlaceSecondFloorFaceHalf(Sint32 unused, Sint32 id)
 {
     ACTOR *half   = fdActorGetById(id);
     Sint32 column = FIELD_METATILE(half->x.fixed);
@@ -906,7 +906,7 @@ void scAnkohlRuinsPlaceSecondFloorFaceHalf(Sint32 unused, Sint32 id)
 // it meets the face, at metatile (15, 24), it sinks into place with a thump,
 // the face is whole, and its eyes glow green. Now stepping into the face's
 // corridor sets it sliding (scAnkohlRuinsStartGreatFaceSliding).
-void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -938,7 +938,7 @@ void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
 // carries him off (scAnkohlRuinsCarriedOffLedge). It runs every tick from the
 // room's set-up, and moves him and the camera half a pixel south on metatiles
 // marked MAP_METATILE_FLOWING_SAND, unless he is under the Sand.
-void scAnkohlRuinsFlowWithSand(void)
+static void scAnkohlRuinsFlowWithSand(void)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIELD_STATE  *state  = (FIELD_STATE *)RamHeapSlots->fieldState;
@@ -982,7 +982,7 @@ void scAnkohlRuinsFlowWithSand(void)
 
 // Felix, carried by the flowing sand to the edge of a drop on the fifth floor,
 // slides over it, starts with a "!" and falls to the floor below with a thump.
-void scAnkohlRuinsCarriedOffLedge(void)
+static void scAnkohlRuinsCarriedOffLedge(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -1012,7 +1012,7 @@ void scAnkohlRuinsCarriedOffLedge(void)
 // halves going on as scAnkohlRuinsPlaceFaceHalves and the pillars as
 // scAnkohlRuinsFinishMovingPillar, as after Move. A push by Move does not come
 // here: its own rows run those two directly.
-void scAnkohlRuinsFinishPushing(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsFinishPushing(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_LEFT_FACE_HALF || id == ACTOR_RIGHT_FACE_HALF)
         scAnkohlRuinsPlaceFaceHalves(unused, id);
@@ -1026,7 +1026,7 @@ void scAnkohlRuinsFinishPushing(Sint32 unused, Sint32 id)
 // the middle of the entrance hall and the one at the upper left of the first
 // floor, over a stairway. Whirlwind itself blows the clump away; this only sets
 // its flag, so that the set-up leaves it out next time.
-void scAnkohlRuinsScatterWeeds(Sint32 unused, Sint32 id)
+static void scAnkohlRuinsScatterWeeds(Sint32 unused, Sint32 id)
 {
     if (MainRoutineStateWork.next == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
         fdScriptSetFlag(FLAG_FIRST_FLOOR_WEEDS_SCATTERED(id));
@@ -1041,7 +1041,7 @@ void scAnkohlRuinsScatterWeeds(Sint32 unused, Sint32 id)
 // sand is 32 pixels deep, and while Reveal is not up, eight sprites drawn into
 // the object window mask its edge, each moved by the level as its kind says;
 // map layer 1, the sand, is scrolled by the level over its base.
-void scAnkohlRuinsDrawSand(void)
+static void scAnkohlRuinsDrawSand(void)
 {
     MAP_STATE              *map    = RamHeapSlots->mapGrid;
     Sint32                  viewX  = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
@@ -1124,7 +1124,7 @@ void scAnkohlRuinsDrawSand(void)
 // Sets up the sand rooms' rising sand on entering one: the tile of the masks
 // that trim its edge, the window they draw into, the event that draws it, and
 // the masks for the room the entrance leads into.
-void scAnkohlRuinsInitSand(Sint32 unused)
+static void scAnkohlRuinsInitSand(Sint32 unused)
 {
     ANKOHL_RUINS_SPR_STATE *state = &AnkohlRuinsSand;
     Uint32                 *tiles = slHeapAllocate(SAND_MASK_BYTES);
@@ -1216,7 +1216,7 @@ void scAnkohlRuinsInitSand(Sint32 unused)
 
 // Counts the time to the sand's next rise after the switch; when it runs out,
 // the room's sand rises again (CUE_RAISE_FIRST_SAND or CUE_RAISE_SECOND_SAND).
-void scAnkohlRuinsCountSandTime(void)
+static void scAnkohlRuinsCountSandTime(void)
 {
     FIELD_STATE *state = (FIELD_STATE *)RamHeapSlots->fieldState;
 
@@ -1233,7 +1233,7 @@ void scAnkohlRuinsCountSandTime(void)
     }
 }
 
-extern ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[];
+static ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[];
 
 // The sand in the first sand room rises a step as the ground shakes and the
 // great stone face in the north wall pours, lifting Felix if he stands on it,
@@ -1241,7 +1241,7 @@ extern ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[];
 // step takes SAND_RISE_MOVES moves; after it the room's metatiles, read from
 // AnkohlRuinsFirstSandRows, follow the new level, and while the sand is below
 // 32 pixels the next rise is timed (scAnkohlRuinsCountSandTime).
-void                         scAnkohlRuinsRaiseFirstSand(void)
+static void                  scAnkohlRuinsRaiseFirstSand(void)
 {
     ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     MAP_STATE *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
@@ -1341,11 +1341,11 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
         fdMapGridCopyMetatileAttributes(18, 8, 1, 1, 11, 5);
 }
 
-extern ANKOHL_RUINS_SAND_ROW AnkohlRuinsSecondSandRows[];
+static ANKOHL_RUINS_SAND_ROW AnkohlRuinsSecondSandRows[];
 
 // The sand in the second sand room rises a step, as in the first
 // (scAnkohlRuinsRaiseFirstSand), the shaking harder.
-void                         scAnkohlRuinsRaiseSecondSand(void)
+static void                  scAnkohlRuinsRaiseSecondSand(void)
 {
     ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     MAP_STATE *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
@@ -1449,7 +1449,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
 // (metatile (1, 7)): the great stone face in the north wall opens its mouth and
 // pours sand, which rises a step, then slowly another and another until the
 // room is full. Saving is barred while it rises.
-void scAnkohlRuinsPressFirstSandSwitch(void)
+static void scAnkohlRuinsPressFirstSandSwitch(void)
 {
     Sint32 done = scAnkohlRuinsFlagCheck(FLAG_FIRST_SAND_SWITCH_PRESSED);
 
@@ -1480,7 +1480,7 @@ void scAnkohlRuinsPressFirstSandSwitch(void)
 // can walk through.
 #define DEFINE_SAND_DOOR_BUTTON(                                               \
     name, flag, column, pictureRow, openColumn, row)                           \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         if (scAnkohlRuinsFlagCheck(flag) == 0)                                 \
         {                                                                      \
@@ -1511,7 +1511,7 @@ DEFINE_SAND_DOOR_BUTTON(
 // Felix steps onto the grey switch on the east ledge of the second sand room
 // (metatile (12, 25)): the great stone face in the north wall pours sand, which
 // rises as in the first sand room but faster.
-void scAnkohlRuinsPressSecondSandSwitch(void)
+static void scAnkohlRuinsPressSecondSandSwitch(void)
 {
     Sint32 done = scAnkohlRuinsFlagCheck(FLAG_SECOND_SAND_SWITCH_PRESSED);
 
@@ -1555,7 +1555,7 @@ DEFINE_SAND_DOOR_BUTTON(
 // corridor opens onto the hall below, become wall: Felix cannot walk through
 // the face there, and the metatiles that set the slide off are gone with them.
 // FLAG_GREAT_FACE_AT_REST keeps them so for this visit.
-void scAnkohlRuinsSlideGreatFace(void)
+static void scAnkohlRuinsSlideGreatFace(void)
 {
     ACTOR       *camera = FieldStateWork->camera;
     ACTOR       *face   = fdActorGetById(ACTOR_GREAT_FACE);
@@ -1614,7 +1614,7 @@ void scAnkohlRuinsSlideGreatFace(void)
 // shakes, the camera looks up the corridor at the face as it starts to slide
 // down towards him, and then follows Felix again. Saving and battles are barred
 // while it slides.
-void scAnkohlRuinsStartGreatFaceSliding(void)
+static void scAnkohlRuinsStartGreatFaceSliding(void)
 {
     Sint32 z = FIELD_METATILE(fdActorGet(ACTOR_GREAT_FACE)->z.fixed);
 
@@ -1647,7 +1647,7 @@ void scAnkohlRuinsStartGreatFaceSliding(void)
 // Once the great face is whole, Felix stepping right in front of it at the top
 // of its corridor (metatile (13, 26)) sets it sliding at once, the ground
 // shaking, with no look up the corridor.
-void scAnkohlRuinsStartGreatFaceSlidingUpClose(void)
+static void scAnkohlRuinsStartGreatFaceSlidingUpClose(void)
 {
     Sint32 z = FIELD_METATILE(fdActorGet(ACTOR_GREAT_FACE)->z.fixed);
 
@@ -1668,20 +1668,20 @@ void scAnkohlRuinsStartGreatFaceSlidingUpClose(void)
     }
 }
 
-extern CUE AnkohlRuinsCues[];
-extern CUE AnkohlRuinsFirstFloorCues[];
-extern CUE AnkohlRuinsSecondFloorCues[];
-extern CUE AnkohlRuinsThirdFloorCues[];
-extern CUE AnkohlRuinsFourthFloorCues[];
-extern CUE AnkohlRuinsFifthFloorCues[];
-extern CUE AnkohlRuinsSandRoomsCues[];
-extern CUE AnkohlRuinsLeftProngCues[];
+static CUE  AnkohlRuinsCues[];
+static CUE  AnkohlRuinsFirstFloorCues[];
+static CUE  AnkohlRuinsSecondFloorCues[];
+static CUE  AnkohlRuinsThirdFloorCues[];
+static CUE  AnkohlRuinsFourthFloorCues[];
+static CUE  AnkohlRuinsFifthFloorCues[];
+static CUE  AnkohlRuinsSandRoomsCues[];
+static CUE  AnkohlRuinsLeftProngCues[];
 
 // Felix pushes the half face in the room of brown and red blocks on the fifth
 // floor into the gap Reveal shows (metatile (26, 35)): it falls in, and the
 // screen fades to the fourth floor below, where it drops in from above with a
 // thump, then back to Felix.
-void       scAnkohlRuinsPushFaceHalfIntoGap(void)
+static void scAnkohlRuinsPushFaceHalfIntoGap(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_FACE_HALF_FOR_THE_GAP);
 
@@ -1704,7 +1704,7 @@ void       scAnkohlRuinsPushFaceHalfIntoGap(void)
 
 // Reveal on the fifth floor shows a gap in the floor of the room of brown and
 // red blocks, beside the half face (metatiles (25, 34) to (27, 38)).
-void scAnkohlRuinsRevealGap(void)
+static void scAnkohlRuinsRevealGap(void)
 {
 // The Japanese edition leaves the flag alone.
 #if ANKOHL_GAP_OPENS_FOR_MOVE_ONLY_WHILE_REVEALED
@@ -1715,7 +1715,7 @@ void scAnkohlRuinsRevealGap(void)
 }
 
 // As Reveal fades, the gap in the room of brown and red blocks is hidden again.
-void scAnkohlRuinsHideGap(void)
+static void scAnkohlRuinsHideGap(void)
 {
 #if ANKOHL_GAP_OPENS_FOR_MOVE_ONLY_WHILE_REVEALED
     fdScriptClearFlag(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
@@ -1726,13 +1726,13 @@ void scAnkohlRuinsHideGap(void)
 
 // Nothing visible happens to the sand when Felix casts Reveal in the sand
 // rooms; the game stops trimming the sand's edge while Reveal is up.
-void scAnkohlRuinsStartReveal(void)
+static void scAnkohlRuinsStartReveal(void)
 {
     slGameFlagSet(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
 }
 
 // As Reveal fades in the sand rooms the sand's edge is trimmed again.
-void scAnkohlRuinsEndReveal(void)
+static void scAnkohlRuinsEndReveal(void)
 {
     slGameFlagClear(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
 }
@@ -2121,7 +2121,7 @@ Sint32 scPrepareMap(void)
 
 // The first sand room's metatile blocks, each with the sand level that covers it, ended by
 // SAND_ROWS_END.
-ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[] = {
+static ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[] = {
     {0, 15, 4, 1, 8},  {0, 3, 3, 4, 5},   {0, 6, 2, 7, 6},
     {0, 1, 1, 10, 5},  {0, 1, 1, 12, 5},  {2, 1, 1, 11, 5},
     {2, 15, 1, 1, 12}, {4, 15, 1, 1, 13}, {SAND_ROWS_END},
@@ -2129,7 +2129,7 @@ ANKOHL_RUINS_SAND_ROW AnkohlRuinsFirstSandRows[] = {
 
 // The second sand room's metatile blocks, each with the sand level that covers it, ended by
 // SAND_ROWS_END.
-ANKOHL_RUINS_SAND_ROW AnkohlRuinsSecondSandRows[] = {
+static ANKOHL_RUINS_SAND_ROW AnkohlRuinsSecondSandRows[] = {
     {0, 15, 2, 1, 28}, {0, 12, 2, 4, 26}, {0, 8, 2, 4, 24},
     {0, 2, 1, 5, 23},  {0, 2, 1, 10, 23}, {0, 1, 1, 15, 25},
     {2, 1, 1, 4, 23},  {2, 15, 1, 1, 30}, {4, 15, 1, 1, 31},
@@ -2148,14 +2148,14 @@ SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 // The fifth floor's way out onto the top of the ruins.
-SCENE_REGION AnkohlRuinsFifthFloorExitRegions[] = {
+static SCENE_REGION AnkohlRuinsFifthFloorExitRegions[] = {
     {819, 238, 852, 827, 246, 860, CONDITION_ALWAYS,
      ANKOHL_RUINS_FIFTH_FLOOR_ANKOHL_RUINS_LEFT_PRONG},
     {SCENE_TABLE_END},
 };
 
 // The way back down from the top of the ruins to the fifth floor.
-SCENE_REGION AnkohlRuinsLeftProngExitRegions[] = {
+static SCENE_REGION AnkohlRuinsLeftProngExitRegions[] = {
     {180, -26, 164, 188, -18, 172, CONDITION_ALWAYS,
      ANKOHL_RUINS_LEFT_PRONG_ANKOHL_RUINS_FIFTH_FLOOR},
     {SCENE_TABLE_END},
@@ -2399,12 +2399,12 @@ Uint32 AnkohlRuinsGreatFaceScript[] = {
 };
 
 // The forest at the ruins' doorway: no actors.
-ACTOR_PLACE AnkohlRuinsPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The first floor's actors, in ANKOHL_RUINS_FIRST_FLOOR_ACTOR_ID's order.
-ACTOR_PLACE AnkohlRuinsFirstFloorPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsFirstFloorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR,      CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     56,  0, 88,  FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER,     CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2455,7 +2455,7 @@ ACTOR_PLACE AnkohlRuinsFirstFloorPlacements[] = {
 };
 
 // The second floor's actors, in ANKOHL_RUINS_SECOND_FLOOR_ACTOR_ID's order.
-ACTOR_PLACE AnkohlRuinsSecondFloorPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsSecondFloorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_FACE_PILLAR_LEFT_HALF,
                     CONDITION_ALWAYS, (Sint32)AnkohlRuinsFaceHalfScript,
                     120, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2469,7 +2469,7 @@ ACTOR_PLACE AnkohlRuinsSecondFloorPlacements[] = {
 };
 
 // The third floor's actors, in ANKOHL_RUINS_THIRD_FLOOR_ACTOR_ID's order.
-ACTOR_PLACE AnkohlRuinsThirdFloorPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsThirdFloorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     536, 0, 104, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_FACE,   CONDITION_ALWAYS, (Sint32)AnkohlRuinsGreatFaceScript,
@@ -2481,7 +2481,7 @@ ACTOR_PLACE AnkohlRuinsThirdFloorPlacements[] = {
 };
 
 // The fourth floor's actors, in ANKOHL_RUINS_FOURTH_FLOOR_ACTOR_ID's order.
-ACTOR_PLACE AnkohlRuinsFourthFloorPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsFourthFloorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     56, 0, 776, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_FACE_PILLAR_LEFT_HALF,
@@ -2511,7 +2511,7 @@ ACTOR_PLACE AnkohlRuinsFourthFloorPlacements[] = {
 };
 
 // The fifth floor's actors, in ANKOHL_RUINS_FIFTH_FLOOR_ACTOR_ID's order.
-ACTOR_PLACE AnkohlRuinsFifthFloorPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsFifthFloorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     296, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_FACE_PILLAR_RIGHT_HALF,
@@ -2521,32 +2521,32 @@ ACTOR_PLACE AnkohlRuinsFifthFloorPlacements[] = {
 };
 
 // The sand rooms' actors: none.
-ACTOR_PLACE AnkohlRuinsSandRoomsPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsSandRoomsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The top of the ruins' actors: none.
-ACTOR_PLACE AnkohlRuinsLeftProngPlacements[] = {
+static ACTOR_PLACE AnkohlRuinsLeftProngPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // Ticks between the sand's moves as it rises.
-Sint16 AnkohlRuinsSandStepDelay = 10;
+static Sint16 AnkohlRuinsSandStepDelay = 10;
 
 // Ticks since the sand last rose.
-Sint16 AnkohlRuinsSandTimer = 0;
+static Sint16 AnkohlRuinsSandTimer = 0;
 
 // Ticks between the sand's rises.
-Sint16 AnkohlRuinsSandRiseDelay = 0;
+static Sint16 AnkohlRuinsSandRiseDelay = 0;
 
 // How far the sand rises each move, in 16.16 pixels.
-Sint32 AnkohlRuinsSandStep = toFIXED(1) / 2;
+static Sint32 AnkohlRuinsSandStep = toFIXED(1) / 2;
 
 // Which sand room's switch was pressed: 1 or 2.
-Sint32 AnkohlRuinsSandRoom = 0;
+static Sint32 AnkohlRuinsSandRoom = 0;
 
 // The forest at the ruins' doorway: its two exits.
-CUE AnkohlRuinsCues[] = {
+static CUE AnkohlRuinsCues[] = {
     {CUE_EXIT, ANKOHL_RUINS_ENTRANCE_WORLD_MAP, CONDITION_ALWAYS,
      ANKOHL_RUINS_ENTRANCE_WORLD_MAP},
     {CUE_EXIT, ANKOHL_RUINS_ENTRANCE_ANKOHL_RUINS_FIRST_FLOOR, CONDITION_ALWAYS,
@@ -2556,7 +2556,7 @@ CUE AnkohlRuinsCues[] = {
 
 // The first floor's exits and stairs, Sand, Move on the stone faces and the pillar, and Whirlwind
 // on the weeds.
-CUE AnkohlRuinsFirstFloorCues[] = {
+static CUE AnkohlRuinsFirstFloorCues[] = {
     {CUE_EXIT, ANKOHL_RUINS_FIRST_FLOOR_ANKOHL_RUINS_ENTRANCE, CONDITION_ALWAYS,
      ANKOHL_RUINS_FIRST_FLOOR_ANKOHL_RUINS_ENTRANCE},
     {CUE_EXIT, WAY_FIRST_FLOOR_ENTRY_HALL_TO_STONE_FACES, CONDITION_ALWAYS,
@@ -2682,7 +2682,7 @@ CUE AnkohlRuinsFirstFloorCues[] = {
 };
 
 // The second floor's exits and stairs, Sand, Move on the face half and Whirlwind on the weeds.
-CUE AnkohlRuinsSecondFloorCues[] = {
+static CUE AnkohlRuinsSecondFloorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      ANKOHL_RUINS_SECOND_FLOOR_ANKOHL_RUINS_FIRST_FLOOR_SOUTHWEST,
      CONDITION_ALWAYS,
@@ -2744,7 +2744,7 @@ CUE AnkohlRuinsSecondFloorCues[] = {
 
 // The third floor's exits and stairs, Sand, Move on the pillar and the great face's right half, and
 // the steps that set the face sliding.
-CUE AnkohlRuinsThirdFloorCues[] = {
+static CUE AnkohlRuinsThirdFloorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ANKOHL_RUINS_THIRD_FLOOR_ANKOHL_RUINS_FOURTH_FLOOR_NORTH,
      CONDITION_ALWAYS,
@@ -2796,7 +2796,7 @@ CUE AnkohlRuinsThirdFloorCues[] = {
 
 // The fourth floor's exits and stairs, Sand, Move on the face halves and the pillars, and Whirlwind
 // on the weeds.
-CUE AnkohlRuinsFourthFloorCues[] = {
+static CUE AnkohlRuinsFourthFloorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      ANKOHL_RUINS_FOURTH_FLOOR_ANKOHL_RUINS_THIRD_FLOOR_NORTH,
      CONDITION_ALWAYS,
@@ -2887,7 +2887,7 @@ CUE AnkohlRuinsFourthFloorCues[] = {
 
 // The fifth floor's exits and stairs, the pit, the flowing sand's drop, Sand, Move on the pillar
 // and the half face, and Reveal on the gap.
-CUE AnkohlRuinsFifthFloorCues[] = {
+static CUE AnkohlRuinsFifthFloorCues[] = {
     {CUE_EXIT, WAY_FIFTH_FLOOR_SAND_FACE_TO_SOUTHWEST, CONDITION_ALWAYS,
      WAY_FIFTH_FLOOR_SAND_FACE_TO_SOUTHWEST},
     {CUE_EXIT, WAY_FIFTH_FLOOR_SOUTHWEST_TO_SAND_FACE, CONDITION_ALWAYS,
@@ -2946,7 +2946,7 @@ CUE AnkohlRuinsFifthFloorCues[] = {
 
 // The sand rooms' exits and stairs, Sand, Reveal, the switches, the door buttons and the rising
 // sand.
-CUE AnkohlRuinsSandRoomsCues[] = {
+static CUE AnkohlRuinsSandRoomsCues[] = {
     {CUE_EXIT, ANKOHL_RUINS_SAND_ROOMS_ANKOHL_RUINS_THIRD_FLOOR, CONDITION_ALWAYS,
      ANKOHL_RUINS_SAND_ROOMS_ANKOHL_RUINS_THIRD_FLOOR},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
@@ -2985,7 +2985,7 @@ CUE AnkohlRuinsSandRoomsCues[] = {
 };
 
 // The top of the ruins' cues: none.
-CUE AnkohlRuinsLeftProngCues[] = {
+static CUE AnkohlRuinsLeftProngCues[] = {
     {CUE_TABLE_END},
 };
 #undef EFFECT_SET_MODE

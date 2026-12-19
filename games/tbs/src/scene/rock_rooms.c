@@ -222,16 +222,16 @@ const ACTOR_PLACE RockRoomsActorPlacements[] = {
 
 // clang-format on
 
-extern const CUE      RockRoomsSealedCues[];
-extern const CUE      RockRoomsReopenedCues[];
-extern const CUE      RockRoomsGateToSuhallaCues[];
+static const CUE      RockRoomsSealedCues[];
+static const CUE      RockRoomsReopenedCues[];
+static const CUE      RockRoomsGateToSuhallaCues[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return RockRoomsEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -583,7 +583,7 @@ static void scRockRoomsTalkToTravelingHealer(void)
 }
 
 // clang-format off
-const CUE RockRoomsSealedCues[] = {
+static const CUE RockRoomsSealedCues[] = {
     ROOM_DOOR(ROOM_FIRST_HOME),
     ROOM_DOOR(ROOM_SECOND_HOME),
     ROOM_DOOR(ROOM_THIRD_HOME),
@@ -666,7 +666,7 @@ const CUE RockRoomsSealedCues[] = {
     { CUE_TABLE_END },
 };
 
-const CUE RockRoomsReopenedCues[] = {
+static const CUE RockRoomsReopenedCues[] = {
     ROOM_DOOR(ROOM_FIRST_HOME),
     ROOM_DOOR(ROOM_SECOND_HOME),
     ROOM_DOOR(ROOM_THIRD_HOME),
@@ -748,7 +748,7 @@ const CUE RockRoomsReopenedCues[] = {
 };
 // clang-format on
 
-const CUE RockRoomsGateToSuhallaCues[] = {
+static const CUE RockRoomsGateToSuhallaCues[] = {
     ROOM_DOOR(ROOM_GATE_TO_SUHALLA),
     {CUE_TALK,
                             ACTOR_TRAVELING_HEALER, CONDITION_ALWAYS,

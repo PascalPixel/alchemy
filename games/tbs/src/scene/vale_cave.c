@@ -52,18 +52,24 @@
 #include "scene/field_effect_spawn.h"
 #include "scene/pushed_actor.h"
 
-extern Sint32         ValeCaveWalkTargets[][2];
-extern SCENE_ENTRANCE ValeCaveMouthEntrances[];
-extern SCENE_ENTRANCE ValeCaveKiteEntrances[];
-extern SCENE_ENTRANCE ValeCaveLogsEntrances[];
-extern Uint32         ValeCaveExits[];
-extern ACTOR_PLACE    ValeCaveMouthActorPlacements[];
-extern ACTOR_PLACE    ValeCaveKiteActorPlacements[];
-extern ACTOR_PLACE    ValeCaveLogsActorPlacements[];
-extern CUE            ValeCaveCuesOther[];
-extern CUE            ValeCaveMouthCues[];
-extern CUE            ValeCaveKiteCues[];
-extern CUE            ValeCaveLogsCues[];
+typedef struct KITE_WALK_TARGET
+{
+    Sint32 x;
+    Sint32 z;
+} KITE_WALK_TARGET;
+
+static KITE_WALK_TARGET ValeCaveWalkTargets[];
+static SCENE_ENTRANCE   ValeCaveMouthEntrances[];
+static SCENE_ENTRANCE   ValeCaveKiteEntrances[];
+static SCENE_ENTRANCE   ValeCaveLogsEntrances[];
+static Uint32           ValeCaveExits[];
+static ACTOR_PLACE      ValeCaveMouthActorPlacements[];
+static ACTOR_PLACE      ValeCaveKiteActorPlacements[];
+static ACTOR_PLACE      ValeCaveLogsActorPlacements[];
+static CUE              ValeCaveCuesOther[];
+static CUE              ValeCaveMouthCues[];
+static CUE              ValeCaveKiteCues[];
+static CUE              ValeCaveLogsCues[];
 
 // The clearing's actor placements (ValeCaveMouthActorPlacements), numbered from
 // ACTOR_FIRST_PLACED.
@@ -298,7 +304,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -609,8 +615,8 @@ static void scValeCaveKiteKeepsAway(void)
         fdActorGet(ACTOR_KITE)->acceleration =
             fdActorGet(ACTOR_PARTY_LEADER)->acceleration;
         fdActorWalkTo(ACTOR_KITE,
-                      ValeCaveWalkTargets[route][0],
-                      ValeCaveWalkTargets[route][1]);
+                      ValeCaveWalkTargets[route].x,
+                      ValeCaveWalkTargets[route].z);
     }
 }
 
@@ -1012,7 +1018,7 @@ static void scValeCaveTouchRidingLog(void)
 
 // The twelve points round Kite's mossy rocks, x then z in pixels, one for each metatile behavior
 // from METATILE_BEHAVIOR_VALE_CAVE_FIRST_KITE_ROUTE on.
-Sint32 ValeCaveWalkTargets[][2] = {
+static KITE_WALK_TARGET ValeCaveWalkTargets[] = {
     {760, 296},
     {760, 280},
     {776, 280},
@@ -1035,7 +1041,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_ENTRANCE ValeCaveMouthEntrances[] = {
+static SCENE_ENTRANCE ValeCaveMouthEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, 16, 0, 336, 368, 0 },
     { VALE_CAVE_MOUTH_VALE_KRADENS_COTTAGE_WEST, CONDITION_ALWAYS,
       104, 0, 344, FACING_NORTH, 0, 16, 0, 336, 368, 0 },
@@ -1046,7 +1052,7 @@ SCENE_ENTRANCE ValeCaveMouthEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ValeCaveKiteEntrances[] = {
+static SCENE_ENTRANCE ValeCaveKiteEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_CAVE_KITE_VALE_CAVE_MOUTH, CONDITION_ALWAYS,
       328, 0, 392, FACING_NORTH, 0, 48, 32, 544, 416, 0 },
@@ -1071,7 +1077,7 @@ SCENE_ENTRANCE ValeCaveKiteEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ValeCaveLogsEntrances[] = {
+static SCENE_ENTRANCE ValeCaveLogsEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 200, 0, 432, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_CAVE_LOGS_VALE_CAVE_KITE_WEST, CONDITION_ALWAYS,
       200, 0, 432, FACING_NORTH, 0, 64, 24, 416, 464, 0 },
@@ -1086,7 +1092,7 @@ SCENE_ENTRANCE ValeCaveLogsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ValeCaveExits[] = {
+static Uint32 ValeCaveExits[] = {
     SCENE_EXITS(ValeCaveMouth),
     SCENE_EXIT(VALE_CAVE_MOUTH_VALE_KRADENS_COTTAGE_WEST,
                ValeKradensCottage,
@@ -1131,7 +1137,7 @@ Uint32 ValeCaveExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ValeCaveMouthActorPlacements[] = {
+static ACTOR_PLACE ValeCaveMouthActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         232, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -1145,7 +1151,7 @@ ACTOR_PLACE ValeCaveMouthActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValeCaveKiteActorPlacements[] = {
+static ACTOR_PLACE ValeCaveKiteActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_KITE, MOVEMENT_TYPE_STAND,
         792, 0, 232, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_CRATES, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -1165,7 +1171,7 @@ ACTOR_PLACE ValeCaveKiteActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValeCaveLogsActorPlacements[] = {
+static ACTOR_PLACE ValeCaveLogsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_KITE, MOVEMENT_TYPE_STAND,
         792, 0, 232, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -1177,11 +1183,11 @@ ACTOR_PLACE ValeCaveLogsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ValeCaveCuesOther[] = {
+static CUE ValeCaveCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValeCaveMouthCues[] = {
+static CUE ValeCaveMouthCues[] = {
     { CUE_STEP, VALE_CAVE_MOUTH_VALE_KRADENS_COTTAGE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValeCaveLeaveRoom) },
     { CUE_STEP, VALE_CAVE_MOUTH_VALE_CAVE_KITE, CONDITION_ALWAYS,
@@ -1191,7 +1197,7 @@ CUE ValeCaveMouthCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValeCaveKiteCues[] = {
+static CUE ValeCaveKiteCues[] = {
     { CUE_EXIT, VALE_CAVE_KITE_VALE_CAVE_MOUTH, CONDITION_ALWAYS,
       VALE_CAVE_KITE_VALE_CAVE_MOUTH },
     { CUE_EXIT, VALE_CAVE_KITE_WEST_EAST, CONDITION_ALWAYS, VALE_CAVE_KITE_WEST_EAST },
@@ -1265,7 +1271,7 @@ CUE ValeCaveKiteCues[] = {
 };
 // clang-format on
 
-CUE ValeCaveLogsCues[] = {
+static CUE ValeCaveLogsCues[] = {
     {CUE_EXIT,
      VALE_CAVE_LOGS_VALE_CAVE_KITE_WEST, CONDITION_ALWAYS,
      VALE_CAVE_LOGS_VALE_CAVE_KITE_WEST},

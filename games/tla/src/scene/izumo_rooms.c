@@ -43,12 +43,12 @@ enum
     METATILE_WEST_SIDE_OF_THE_HALL
 };
 
-extern ACTOR_PLACE IzumoRoomsActorPlacements[];
-extern ACTOR_PLACE IzumoRoomsSusasHouseActorPlacements[];
-extern ACTOR_PLACE IzumoRoomsActorPlacementsOnceTheSerpentIsSlain[];
-extern CUE         IzumoRoomsCues[];
-extern CUE         IzumoRoomsSusasHouseCues[];
-extern CUE         IzumoRoomsCuesOnceTheSerpentIsSlain[];
+static ACTOR_PLACE IzumoRoomsActorPlacements[];
+static ACTOR_PLACE IzumoRoomsSusasHouseActorPlacements[];
+static ACTOR_PLACE IzumoRoomsActorPlacementsOnceTheSerpentIsSlain[];
+static CUE         IzumoRoomsCues[];
+static CUE         IzumoRoomsSusasHouseCues[];
+static CUE         IzumoRoomsCuesOnceTheSerpentIsSlain[];
 
 // The side of the hall of Susa's house Felix came up for the heroes' welcome.
 enum
@@ -57,17 +57,17 @@ enum
     HEROES_FROM_THE_WEST
 };
 
-void          scIzumoRoomsRecognizeTheHeroes(Sint32 side);
+static void   scIzumoRoomsRecognizeTheHeroes(Sint32 side);
 
-void          scIzumoRoomsShowMove(void);
-extern Sint32 IzumoRoomsFirstDancerScript[];
-extern Sint32 IzumoRoomsSecondDancerScript[];
-extern Sint32 IzumoRoomsHeavingScript[];
+static void   scIzumoRoomsShowMove(void);
+static Sint32 IzumoRoomsFirstDancerScript[];
+static Sint32 IzumoRoomsSecondDancerScript[];
+static Sint32 IzumoRoomsHeavingScript[];
 
 // Whether the other of the two women dancing in Susa's house is clear of the
 // spot by the doorway this one steps to; each one's dance waits on it.
 #define DEFINE_IZUMO_ROOMS_IS_CLEAR(name, n1, n2)                              \
-    Sint32 name(void)                                                          \
+    static Sint32 name(void)                                                   \
     {                                                                          \
         ACTOR *actor = fdActorGetById(n1);                                     \
         if ((Uint32)(actor->x.fixed - n2) <= toFIXED(8))                       \
@@ -167,7 +167,7 @@ enum
 // Talking to the priest in the Sanctum across his counter opens the Sanctum's
 // healing. From any other side he asks why the guardian spirit would demand a
 // sacrifice, or once the Serpent is slain says the island is flourishing.
-void scIzumoRoomsTalkToPriest(Sint32 actor)
+static void scIzumoRoomsTalkToPriest(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -216,7 +216,7 @@ enum
 // Talking to the innkeeper across his counter offers a night at Izumo's inn.
 // From any other side he says he never believed the legend of the Serpent, or
 // once it is slain that Briggs from Champa hasn't been by selling fish.
-void scIzumoRoomsTalkToInnkeeper(Sint32 actor)
+static void scIzumoRoomsTalkToInnkeeper(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -242,7 +242,7 @@ void scIzumoRoomsTalkToInnkeeper(Sint32 actor)
 // Talking to the shopkeeper across her counter opens Izumo's shop. From any
 // other side she speaks of the special powers of Izumo's leaders, or once the
 // Serpent is slain of the wonders the party must see on its travels.
-void scIzumoRoomsTalkToMerchant(Sint32 actor)
+static void scIzumoRoomsTalkToMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -268,7 +268,7 @@ void scIzumoRoomsTalkToMerchant(Sint32 actor)
 // time she says Susa has gone to fight the Serpent to save Kushinada, all for
 // naught since a hero will surely appear, and each time she fears she will be
 // alone if it defeats him.
-void scIzumoRoomsAskAfterSusa(void)
+static void scIzumoRoomsAskAfterSusa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -308,7 +308,7 @@ void scIzumoRoomsAskAfterSusa(void)
 
 // Mind Read on Lady Uzume before the Serpent is slain shows her prayer that the
 // guardian's anger is not aroused and that Susa will be protected.
-void scIzumoRoomsReadPrayerForSusa(void)
+static void scIzumoRoomsReadPrayerForSusa(void)
 {
     slGameFlagSet(FLAG_UZUMES_PRAYER_READ);
     fdScriptSetMessageId((Sint32)MsgIPrayThat);
@@ -320,7 +320,7 @@ void scIzumoRoomsReadPrayerForSusa(void)
 // the party to enjoy the festival, and if one of the party carries the Dancing
 // Idol the field menu opens so that it can be given to her. Once she has it,
 // she says she can explore Mt. Mikage on her own with it.
-void scIzumoRoomsTalkToUzume(void)
+static void scIzumoRoomsTalkToUzume(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -350,7 +350,7 @@ void scIzumoRoomsTalkToUzume(void)
 // slain, asks whether the party went into the mountain too: either way she
 // tells of the legend of a dancing doll of mysterious power hidden up there,
 // which Lady Uzume would love to have.
-void scIzumoRoomsAskAboutMtMikage(void)
+static void scIzumoRoomsAskAboutMtMikage(void)
 {
     Sint32 msg;
 
@@ -378,7 +378,7 @@ void scIzumoRoomsAskAboutMtMikage(void)
 // were you planning to do, once you'd read my mind, hm?"), and scolds Felix if
 // her prayer was read before; tried again, she calls him a pest who can see her
 // mind but not her heart.
-void scIzumoRoomsReadUzumesMind(void)
+static void scIzumoRoomsReadUzumesMind(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -421,7 +421,7 @@ void scIzumoRoomsReadUzumesMind(void)
 // first time she begs him not to come for her, lest she lose the courage to be
 // offered for Izumo; after that only "Susa, please... Don't try to save me."
 // Each time Felix steps back from her.
-Sint32 scIzumoRoomsKushinadaAsksSusaNotToCome(void)
+static Sint32 scIzumoRoomsKushinadaAsksSusaNotToCome(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -470,7 +470,7 @@ Sint32 scIzumoRoomsKushinadaAsksSusaNotToCome(void)
 // Felix walking up the east side of the hall (metatile (12, 35)) comes upon
 // Lady Uzume and Kushinada hearing that warriors came out of the mountain, and
 // the welcome of the heroes begins.
-void scIzumoRoomsHeroesComeFromTheEast(void)
+static void scIzumoRoomsHeroesComeFromTheEast(void)
 {
     scIzumoRoomsRecognizeTheHeroes(HEROES_FROM_THE_EAST);
 }
@@ -479,7 +479,7 @@ void scIzumoRoomsHeroesComeFromTheEast(void)
 // Felix walking up the west side of the hall (metatile (5, 35)) comes upon Lady
 // Uzume and Kushinada hearing that warriors came out of the mountain, and the
 // welcome of the heroes begins.
-void scIzumoRoomsHeroesComeFromTheWest(void)
+static void scIzumoRoomsHeroesComeFromTheWest(void)
 {
     scIzumoRoomsRecognizeTheHeroes(HEROES_FROM_THE_WEST);
 }
@@ -521,7 +521,7 @@ typedef enum SUSAS_REWARD_MESSAGE
 //
 // The party, Lady Uzume, the villager and Susa walk on the side of the hall
 // Felix came up.
-void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
+static void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
 {
     ACTOR *leader;
     Sint32 answer, msg;
@@ -1361,14 +1361,14 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
 }
 
 // Lady Uzume's Move in the welcome has nothing to move.
-Sint32 scIzumoRoomsFindNoMoveTarget(void)
+static Sint32 scIzumoRoomsFindNoMoveTarget(void)
 {
     return -1;
 }
 
 // Lady Uzume casts Move in the welcome ("Tell me, is it something
 // like...this?") with nothing to move.
-void scIzumoRoomsShowMove(void)
+static void scIzumoRoomsShowMove(void)
 {
     fdPsynergyLoadResources(ABILITY_MOVE, 1);
     fdPsynergySetupActorPair(ACTOR_UZUME, -1);
@@ -1385,7 +1385,7 @@ void scIzumoRoomsShowMove(void)
 // Using the Dancing Idol on Lady Uzume in Susa's house: Felix steps up to her,
 // she asks whether it was found at the peak of the mountain, and in thanks
 // gives the party her pet, Coal, the Mars Djinni.
-void scIzumoRoomsGiveUzumeTheDoll(void)
+static void scIzumoRoomsGiveUzumeTheDoll(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1539,12 +1539,12 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-extern Sint32 IzumoRoomsKushinadaHeavingScript[];
+static Sint32 IzumoRoomsKushinadaHeavingScript[];
 
 // The two women dancing in Susa's house before the Serpent is slain step to the
 // doorway and back with a hop, each waiting until the other is clear of the
 // spot.
-Sint32        IzumoRoomsFirstDancerScript[] = {
+static Sint32 IzumoRoomsFirstDancerScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SET(SW_GRAVITY, toFIXED(0.4)),
@@ -1593,7 +1593,7 @@ Sint32        IzumoRoomsFirstDancerScript[] = {
     -1,
 };
 
-Sint32 IzumoRoomsSecondDancerScript[] = {
+static Sint32 IzumoRoomsSecondDancerScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SET(SW_GRAVITY, toFIXED(0.4)),
@@ -1645,7 +1645,7 @@ Sint32 IzumoRoomsSecondDancerScript[] = {
 // clang-format off
 // A girl in the Sanctum heaves with sobs ("*Sniff* How could we sacrifice our beloved Kushinada?"):
 // her sprite is squashed and stretched three times, then rests.
-Sint32 IzumoRoomsHeavingScript[] = {
+static Sint32 IzumoRoomsHeavingScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ANIMATION(0),
     SC_LABEL(1),
@@ -1706,7 +1706,7 @@ Sint32 IzumoRoomsHeavingScript[] = {
 // Kushinada on her seat of stones heaves with sobs as the girl in the
 
 // Sanctum does, with longer rests.
-Sint32 IzumoRoomsKushinadaHeavingScript[] = {
+static Sint32 IzumoRoomsKushinadaHeavingScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_PUSHABLE | ACTOR_SOLID),
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
@@ -1796,7 +1796,7 @@ Uint32 SceneExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE IzumoRoomsActorPlacements[] = {
+static ACTOR_PLACE IzumoRoomsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     136, 0, 120, FACING_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1836,7 +1836,7 @@ ACTOR_PLACE IzumoRoomsActorPlacements[] = {
 // clang-format on
 
 // clang-format off
-ACTOR_PLACE IzumoRoomsSusasHouseActorPlacements[] = {
+static ACTOR_PLACE IzumoRoomsSusasHouseActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_UZUME, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     144, 0, 520, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_RED, CONDITION_ALWAYS,
@@ -1854,7 +1854,7 @@ ACTOR_PLACE IzumoRoomsSusasHouseActorPlacements[] = {
 // clang-format on
 
 // clang-format off
-ACTOR_PLACE IzumoRoomsActorPlacementsOnceTheSerpentIsSlain[] = {
+static ACTOR_PLACE IzumoRoomsActorPlacementsOnceTheSerpentIsSlain[] = {
     ACTOR_PLACEMENT(SPRITE_IZUMO_WOMAN_IN_CREAM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     136, 0, 362, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_IZUMO_MAN_WITH_TOPKNOT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1899,7 +1899,7 @@ ACTOR_PLACE IzumoRoomsActorPlacementsOnceTheSerpentIsSlain[] = {
 };
 // clang-format on
 
-CUE IzumoRoomsCues[] = {
+static CUE IzumoRoomsCues[] = {
     {CUE_EXIT,
      IZUMO_ROOMS_IZUMO_SOUTHEAST_A, CONDITION_ALWAYS,
      IZUMO_ROOMS_IZUMO_SOUTHEAST_A},
@@ -1991,7 +1991,7 @@ CUE IzumoRoomsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IzumoRoomsSusasHouseCues[] = {
+static CUE IzumoRoomsSusasHouseCues[] = {
     {CUE_EXIT,
      IZUMO_ROOMS_IZUMO_SOUTHEAST_A, CONDITION_ALWAYS,
      IZUMO_ROOMS_IZUMO_SOUTHEAST_A},
@@ -2046,7 +2046,7 @@ CUE IzumoRoomsSusasHouseCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IzumoRoomsCuesOnceTheSerpentIsSlain[] = {
+static CUE IzumoRoomsCuesOnceTheSerpentIsSlain[] = {
     {CUE_EXIT,
      IZUMO_ROOMS_IZUMO_SOUTHEAST_A, CONDITION_ALWAYS,
      IZUMO_ROOMS_IZUMO_SOUTHEAST_A},

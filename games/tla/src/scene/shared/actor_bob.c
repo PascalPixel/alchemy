@@ -7,7 +7,7 @@
 // An actor's script call that never ends: it hops three times every
 // BOB_CYCLE_TICKS ticks, at the cycle's start, at tick 16 and at tick 24, while
 // its sprite rocks from side to side, once every 16 ticks.
-Sint32 scActorBob(ACTOR *actor)
+static Sint32 scActorBob(ACTOR *actor)
 {
     Sint32 frame       = actor->sceneCount & (BOB_CYCLE_TICKS - 1);
     SPR   *sprite      = actor->sprite;

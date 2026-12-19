@@ -23,22 +23,22 @@
 #include "field/call.h"
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
-#include "scene/dehkan_plateau.h"
+#include "scene/scene_puzzles.h"
 
-void          scPillarPlace(const Uint16 *table);
-void          scAlhafranCaveTakeLeadersLayer(ACTOR *actor);
-extern Sint32 AlhafranCaveGuardStepsAsideScript[];
-extern Uint32 AlhafranCaveVisitorsLeaveScript[];
-void          scAlhafranCaveRaiseBridgeMetatiles(void);
-void          scAlhafranCaveLowerBridgeMetatiles(void);
-void          scAlhafranCaveCastSand(void);
-void          scAlhafranCaveStartMovingCrate(void);
-void          scAlhafranCaveFinishMovingCrate(void);
-void          scAlhafranCaveCycleKeyColors(ACTOR *actor);
-void          scAlhafranCaveSetUpCave(void);
-void          scAlhafranCaveSetUpJail(void);
-extern Sint16 AlhafranCavePuddles[];
-extern Uint16 AlhafranCavePoundStakes[];
+static void       scPillarPlace(const Uint16 *table);
+static void       scAlhafranCaveTakeLeadersLayer(ACTOR *actor);
+static Sint32     AlhafranCaveGuardStepsAsideScript[];
+static Uint32     AlhafranCaveVisitorsLeaveScript[];
+static void       scAlhafranCaveRaiseBridgeMetatiles(void);
+static void       scAlhafranCaveLowerBridgeMetatiles(void);
+static void       scAlhafranCaveCastSand(void);
+static void       scAlhafranCaveStartMovingCrate(void);
+static void       scAlhafranCaveFinishMovingCrate(void);
+static void       scAlhafranCaveCycleKeyColors(ACTOR *actor);
+static void       scAlhafranCaveSetUpCave(void);
+static void       scAlhafranCaveSetUpJail(void);
+static FLAG_BLOCK AlhafranCavePuddles[];
+static Uint16     AlhafranCavePoundStakes[];
 
 // Set while the ground under the cave's bridges stands at their height, so that
 // the leader walks over them rather than under.
@@ -163,10 +163,10 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE AlhafranCaveCaveActorPlacements[];
-extern ACTOR_PLACE AlhafranCaveJailActorPlacements[];
-extern CUE         AlhafranCaveCaveCues[];
-extern CUE         AlhafranCaveJailCues[];
+static ACTOR_PLACE AlhafranCaveCaveActorPlacements[];
+static ACTOR_PLACE AlhafranCaveJailActorPlacements[];
+static CUE         AlhafranCaveCaveCues[];
+static CUE         AlhafranCaveJailCues[];
 
 // The current scene's actors: the cave's or the jail's.
 const ACTOR_PLACE *scGetActorPlacements(void)
@@ -182,26 +182,26 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Felix casts Pound on the stake in the caves beyond the jail and drives it
 // into the ground.
-void scAlhafranCavePoundStake(Sint32 mode, Sint32 frame)
+static void scAlhafranCavePoundStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(AlhafranCavePoundStakes, mode, frame);
 }
 
 // Nothing more than the move itself happens as Felix starts casting Move on the
 // crate in the jail.
-void scAlhafranCaveStartMovingCrate(void)
+static void scAlhafranCaveStartMovingCrate(void)
 {
 }
 
 // Nothing more than the move itself happens once Move has set the jail's crate
 // down.
-void scAlhafranCaveFinishMovingCrate(void)
+static void scAlhafranCaveFinishMovingCrate(void)
 {
 }
 
 // Felix talks to Briggs in his cell, who asks whether he has stopped by for a
 // visit, and answers yes or no.
-void scAlhafranCaveTalkToBriggs(Sint32 id)
+static void scAlhafranCaveTalkToBriggs(Sint32 id)
 {
     scFieldScriptSetMessageId((Sint32)MsgOhStoppedBy);
     // "Oh, stopped by for a visit, did you?" Yes: "I wish that I'd met you
@@ -224,7 +224,7 @@ void scAlhafranCaveTalkToBriggs(Sint32 id)
 
 // Felix casts Frost on the puddle below the three chests in the cave, and it
 // freezes into a pillar of ice that lifts the way up to them.
-void scAlhafranCaveFreezePuddle(void)
+static void scAlhafranCaveFreezePuddle(void)
 {
     fdFlagBlockApplyFlags(AlhafranCavePuddles);
 }
@@ -240,7 +240,7 @@ void scAlhafranCaveFreezePuddle(void)
 //
 // The ground goes up four steps, and the metatile north-west of the southern
 // bridge becomes a wall so that he cannot step off its end.
-void scAlhafranCaveRaiseBridgeMetatiles(void)
+static void scAlhafranCaveRaiseBridgeMetatiles(void)
 {
     fdScriptSetFlag(FLAG_BRIDGE_METATILES_RAISED);
     scFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 4);
@@ -255,7 +255,7 @@ void scAlhafranCaveRaiseBridgeMetatiles(void)
 // Nothing visible happens as Felix walks past metatile (17, 7) or (15, 25); the
 // game lowers the ground under the bridges to the cave's floor again, so that
 // down there he walks under them.
-void scAlhafranCaveLowerBridgeMetatiles(void)
+static void scAlhafranCaveLowerBridgeMetatiles(void)
 {
     fdScriptClearFlag(FLAG_BRIDGE_METATILES_RAISED);
     scFieldMapGridSetMetatileHeight(toFIXED(400), toFIXED(304), 0, 0);
@@ -269,7 +269,7 @@ void scAlhafranCaveLowerBridgeMetatiles(void)
 // Felix casts Sand in the cave: the world turns grey and he sinks into the
 // floor as a mound of sand. The game draws the mound's sand trail at priority 2
 // here rather than the usual 3.
-void scAlhafranCaveCastSand(void)
+static void scAlhafranCaveCastSand(void)
 {
     FIELD_STATE *state       = RamHeapSlots->fieldState;
 
@@ -290,7 +290,7 @@ const CUE *scGetCues(void)
 
 // Nothing visible: each tick the game notes whether Felix stands on the cave's
 // upper level, for wading.
-void scAlhafranCaveCheckUpperLevel(void)
+static void scAlhafranCaveCheckUpperLevel(void)
 {
     FIXED y = fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed;
 
@@ -301,7 +301,7 @@ void scAlhafranCaveCheckUpperLevel(void)
 }
 
 // The jail's event: draws the crate's top where the crate stands.
-UNREAD_RESULT scAlhafranCaveDrawCrateSprite(void)
+static UNREAD_RESULT scAlhafranCaveDrawCrateSprite(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_CRATE);
 
@@ -350,7 +350,7 @@ Sint32 scInit(void)
 
 // Sets up the cave: its bridges, the broken bridge, the pillars, the puddle,
 // and the metatiles under the bridges if the leader was on the ledges.
-void scAlhafranCaveSetUpCave(void)
+static void scAlhafranCaveSetUpCave(void)
 {
     MAP_STATE_GROUND_EFFECTS *map =
         (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
@@ -434,7 +434,7 @@ void scAlhafranCaveSetUpCave(void)
 // Sets up the jail and the cave: who is held and who visits, by how far the
 // story has gone (Briggs caught, his family's visit, the mast cleared), and the
 // crate pushed aside as the party climbs up through the hole under it.
-void scAlhafranCaveSetUpJail(void)
+static void scAlhafranCaveSetUpJail(void)
 {
     EFFECT_SPR  *crate;
     FIELD_STATE *state;
@@ -562,7 +562,7 @@ Sint32 scPrepareMap(void)
 
 // An empty event, added as Eoleo starts crying and never removed; it does
 // nothing.
-void scAlhafranCaveIdleEvent(void)
+static void scAlhafranCaveIdleEvent(void)
 {
 }
 
@@ -572,7 +572,7 @@ void scAlhafranCaveIdleEvent(void)
 // guard's table with Psynergy of his own until Briggs cries out his name, then
 // bursts into tears, and Chaucha takes him home. It happens once, and not after
 // the mast is cleared.
-void scAlhafranCaveChauchaAndEoleoVisit(void)
+static void scAlhafranCaveChauchaAndEoleoVisit(void)
 {
     ACTOR *eoleo;
     ACTOR *key;
@@ -918,13 +918,13 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
 }
 
 // An actor's update: it takes the party leader's display layer.
-void scAlhafranCaveTakeLeadersLayer(ACTOR *actor)
+static void scAlhafranCaveTakeLeadersLayer(ACTOR *actor)
 {
     fdActorTakeLeaderLayer(actor);
 }
 
 // The key's update while Eoleo's Psynergy holds it: its colours cycle.
-void scAlhafranCaveCycleKeyColors(ACTOR *actor)
+static void scAlhafranCaveCycleKeyColors(ACTOR *actor)
 {
     fdActorCycleSpriteColors(actor);
 }
@@ -933,11 +933,12 @@ void scAlhafranCaveCycleKeyColors(ACTOR *actor)
 
 // clang-format off
 // The puddle Frost freezes into a pillar, and the flag set while it stands.
-Sint16 AlhafranCavePuddles[] = {
-    ACTOR_CAVE_PUDDLE, FLAG_ALHAFRAN_CAVE_PUDDLE_FROZEN, -1, 0,
+static FLAG_BLOCK AlhafranCavePuddles[] = {
+    {ACTOR_CAVE_PUDDLE, FLAG_ALHAFRAN_CAVE_PUDDLE_FROZEN},
+    FLAG_BLOCK_LIST_END,
 };
 
-Sint32 AlhafranCaveGuardStepsAsideScript[] = {
+static Sint32 AlhafranCaveGuardStepsAsideScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(16, 0, 0),
     SC_SYNC,
@@ -951,7 +952,7 @@ Sint32 AlhafranCaveGuardStepsAsideScript[] = {
     SC_END,
 };
 
-Uint32 AlhafranCaveVisitorsLeaveScript[] = {
+static Uint32 AlhafranCaveVisitorsLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(780, 0, 288),
     SC_SYNC,
@@ -967,7 +968,7 @@ Uint32 AlhafranCaveVisitorsLeaveScript[] = {
 };
 
 // The jail's stake that Pound sinks: its actor, its kind and the flag set once it is sunk.
-Uint16 AlhafranCavePoundStakes[] = {
+static Uint16 AlhafranCavePoundStakes[] = {
     ACTOR_JAIL_STAKE, 1, FLAG_JAIL_STAKE_POUNDED, ACTOR_LIST_END,
 };
 
@@ -1004,7 +1005,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AlhafranCaveCaveActorPlacements[] = {
+static ACTOR_PLACE AlhafranCaveCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PLANK_BRIDGE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
                     120, 0, 296, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PLANK_BRIDGE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -1026,7 +1027,7 @@ ACTOR_PLACE AlhafranCaveCaveActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafranCaveJailActorPlacements[] = {
+static ACTOR_PLACE AlhafranCaveJailActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TALL_CRATE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     728, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1065,7 +1066,7 @@ ACTOR_PLACE AlhafranCaveJailActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AlhafranCaveCaveCues[] = {
+static CUE AlhafranCaveCaveCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, ALHAFRAN_CAVE_ALHAFRA},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, EXIT_DOWN_THE_STAIRS},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, EXIT_UP_THE_STAIRS},
@@ -1082,7 +1083,7 @@ CUE AlhafranCaveCaveCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AlhafranCaveJailCues[] = {
+static CUE AlhafranCaveJailCues[] = {
     {CUE_EXIT, 6, CONDITION_ALWAYS, ALHAFRA_JAIL_ALHAFRAN_CAVE_WEST},
     {CUE_EXIT, 7, CONDITION_ALWAYS, ALHAFRA_JAIL_ALHAFRAN_CAVE_EAST},
     {CUE_EXIT, 8, CONDITION_ALWAYS, ALHAFRA_JAIL_ALHAFRA},

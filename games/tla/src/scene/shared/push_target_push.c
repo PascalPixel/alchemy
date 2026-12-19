@@ -1,6 +1,6 @@
 // The leader pushes the object to its resting place: the metatiles it leaves
 // are floor again and the metatiles it comes to are walls.
-void scPushTargetPush(PUSH_TARGET target)
+static void scPushTargetPush(PUSH_TARGET target)
 {
     MAP_STATE *map    = RamHeapSlots->mapGrid;
     ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

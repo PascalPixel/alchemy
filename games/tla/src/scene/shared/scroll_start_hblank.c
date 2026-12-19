@@ -6,7 +6,7 @@
 
 // Starts the split: scScrollHBlank on every line, and scLayerTrackScroll each
 // tick.
-void scScrollStartHBlank(void)
+static void scScrollStartHBlank(void)
 {
     Sint32 priority;
 

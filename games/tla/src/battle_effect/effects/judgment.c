@@ -246,7 +246,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
 
     palette = slResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_A_TILES);
-    slWordsCopy((void *)OBJ_PLTT, palette, OBJ_PLTT_SIZE);
+    slWordsCopy(OBJ_PLTT, palette, OBJ_PLTT_SIZE);
     palette += OBJ_PLTT_SIZE;
     slDecompressTaggedLZ(palette, cells);
     for (i = 0; i != JUDGMENT_FORMATION_OBJECTS; i++)
@@ -280,7 +280,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     palette = slResourceGetTableEntry(RESOURCE_BLUE_CRESCENT_SHEET);
-    slWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
 
@@ -302,7 +302,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 p->velocityY = slRandom() & TRIG_ANGLE_MASK;
             }
             palette = slResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_A_TILES);
-            slWordsCopyEntry((void *)OBJ_PLTT, palette, OBJ_PLTT_SIZE);
+            slWordsCopy(OBJ_PLTT, palette, OBJ_PLTT_SIZE);
             palette += OBJ_PLTT_SIZE;
             slDecompressTaggedLZ(palette, RamMapMetatileBuffer);
             for (i = 0; i != JUDGMENT_FORMATION_OBJECTS; i++)
@@ -412,12 +412,12 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         if (tick == JUDGMENT_SHIELD_SWING_TICK)
         {
             palette = slResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_B_TILES);
-            slWordsCopyEntry((void *)OBJ_PLTT, palette, OBJ_PLTT_SIZE);
+            slWordsCopy(OBJ_PLTT, palette, OBJ_PLTT_SIZE);
             palette += OBJ_PLTT_SIZE;
             slDecompressTaggedLZ(palette, RamMapMetatileBuffer);
             for (i = 0; i != JUDGMENT_FORMATION_OBJECTS; i++)
             {
-                IO_WRITE_QUEUE_PUSH(OBJ_TILES((SPR *)state->sprites[i]),
+                IO_WRITE_QUEUE_PUSH(OBJ_TILES(state->sprites[i]),
                                     (Uint32)(cells + i * OBJ_32X32_8BPP_BYTES),
                                     DMA_COPY_WORDS(OBJ_32X32_8BPP_BYTES / 4));
             }
@@ -425,13 +425,13 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         if (tick == JUDGMENT_SHIELD_FORWARD_TICK)
         {
             palette = slResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_C_TILES);
-            slWordsCopyEntry((void *)OBJ_PLTT, palette, OBJ_PLTT_SIZE);
+            slWordsCopy(OBJ_PLTT, palette, OBJ_PLTT_SIZE);
             palette += OBJ_PLTT_SIZE;
             slDecompressTaggedLZ(palette, RamMapMetatileBuffer);
             for (i = 0; i != JUDGMENT_SHIELD_FORWARD_OBJECTS; i++)
             {
                 IO_WRITE_QUEUE_PUSH(
-                    OBJ_TILES((SPR *)state->sprites[JudgmentShieldSprites[i]]),
+                    OBJ_TILES(state->sprites[JudgmentShieldSprites[i]]),
                     (Uint32)(cells + i * OBJ_32X32_8BPP_BYTES),
                     DMA_COPY_WORDS(OBJ_32X32_8BPP_BYTES / 4));
             }
@@ -517,7 +517,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             {
                 Uint16 *src =
                     slResourceGetTableEntry(RESOURCE_WINGED_KNIGHT_C_TILES);
-                volatile Uint16 *dest = (volatile Uint16 *)OBJ_PLTT;
+                volatile Uint16 *dest = OBJ_PLTT;
 
                 for (i = 0; i != OBJ_PLTT_COLORS; i++, src++, dest++)
                 {
@@ -619,15 +619,15 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     }
     slSynch(1);
     slPaletteLoadBasicSpriteColors();
-    slDMAXCopy((const void *)OBJ_PLTT,
-               (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
+    slDMAXCopy(OBJ_PLTT,
+               &BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     for (i = 0; i != JUDGMENT_DEBRIS_OBJECTS; i++)
     {
-        SPR *object       = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
+        SPR *object       = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
 
         state->sprites[i] = object;
         if (object)

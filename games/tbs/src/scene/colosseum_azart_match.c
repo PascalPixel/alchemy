@@ -95,12 +95,12 @@ typedef enum COLOSSEUM_AZART_MATCH_STAGE
 #include "shared/colosso_tour.c"
 
 Sint32                scInit(void);
-extern SCENE_ENTRANCE ColosseumAzartMatchEntrances[];
-extern Uint32         ColosseumAzartMatchExits[];
-extern ACTOR_PLACE    ColosseumAzartMatchActorPlacements[];
-extern Uint32         ColosseumAzartMatchBridgeTimer;
-extern CUE            ColosseumAzartMatchCues[];
-extern char           HexDigits[20];
+static SCENE_ENTRANCE ColosseumAzartMatchEntrances[];
+static Uint32         ColosseumAzartMatchExits[];
+static ACTOR_PLACE    ColosseumAzartMatchActorPlacements[];
+static Uint32         ColosseumAzartMatchBridgeTimer;
+static CUE            ColosseumAzartMatchCues[];
+static char           HexDigits[20];
 
 // UB: each of these calls a void function through an Sint32 function type, the
 // call the bytes show; UBFIX calls it as declared.
@@ -323,7 +323,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ColosseumAzartMatchEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1379,20 +1379,20 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
 
 // clang-format off
 
-char HexDigits[20] = "0123456789ABCDEF";
+static char HexDigits[20] = "0123456789ABCDEF";
 
 #include "shared/colosso_prize_scripts.c"
 
 #include "shared/pushed_actor_direction_steps.c"
 
-SCENE_ENTRANCE ColosseumAzartMatchEntrances[] = {
+static SCENE_ENTRANCE ColosseumAzartMatchEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 920, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND, CONDITION_ALWAYS,
       312, 0, 104, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
-Uint32 ColosseumAzartMatchExits[] = {
+static Uint32 ColosseumAzartMatchExits[] = {
     SCENE_EXITS(ColosseumAzartMatch),
     SCENE_EXIT(COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE,
                ColosseumAzartMatch,
@@ -1409,7 +1409,7 @@ Uint32 ColosseumAzartMatchExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ColosseumAzartMatchActorPlacements[] = {
+static ACTOR_PLACE ColosseumAzartMatchActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_PARTY_LEADER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         312, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1458,9 +1458,9 @@ ACTOR_PLACE ColosseumAzartMatchActorPlacements[] = {
 };
 
 // The ticks left in the Broken Bridge's cycle (BRIDGE_CYCLE_TICKS).
-Uint32 ColosseumAzartMatchBridgeTimer = 0;
+static Uint32 ColosseumAzartMatchBridgeTimer = 0;
 
-CUE ColosseumAzartMatchCues[] = {
+static CUE ColosseumAzartMatchCues[] = {
     { STEP_CUE_WALKING,
       METATILE_BEHAVIOR_ROCK_CHALLENGE_SQUARE_EDGE, CONDITION_ALWAYS,
       SCRIPT_REF(scColosseumAzartMatchPushRockOrHopAcross) },

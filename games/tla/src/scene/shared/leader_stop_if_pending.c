@@ -1,5 +1,5 @@
 // Stops the leader while an action waits.
-void fdLeaderStopIfPending(void)
+static void fdLeaderStopIfPending(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 

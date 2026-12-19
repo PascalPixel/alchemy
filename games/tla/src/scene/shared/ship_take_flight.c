@@ -1,6 +1,6 @@
 // The ship takes flight: it powers up for at most 20 ticks, less over a place a
 // step cue answers, then glows in flight.
-void scShipTakeFlight(void)
+UNUSED static void scShipTakeFlight(void)
 {
     ACTOR *ship = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32 i;

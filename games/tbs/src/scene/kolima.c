@@ -51,27 +51,27 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Sint32            KolimaGaretWalksIn[];
-extern Sint32            KolimaIvanWalksIn[];
-extern Sint32            KolimaMiaWalksIn[];
-extern Sint32            KolimaPsynergyFieldGrowActions[];
-extern Sint32            KolimaPsynergyFieldShrinkActions[];
-extern Sint32            KolimaGroundSparkleActions[];
-extern Sint32            KolimaDebrisScript[];
-extern Sint32            KolimaFaceLeaderScript[];
-extern Uint16            KolimaDoorMetatiles[];
-extern SCENE_ENTRANCE    KolimaEntrances[];
-extern SCENE_ENTRANCE    KolimaBridgeEntrances[];
-extern SCENE_ENTRANCE    KolimaTunnelEntrances[];
-extern SCENE_EXIT_REGION KolimaTunnelRegions[];
-extern Uint32            KolimaExits[];
-extern ACTOR_PLACE       KolimaTunnelActorPlacements[];
-extern ACTOR_PLACE       KolimaActorPlacements[];
-extern ACTOR_PLACE       KolimaMoreGroundSparklePlacements[];
-extern ACTOR_PLACE       KolimaBridgeActorPlacements[];
-extern CUE               KolimaCues[];
-extern CUE               KolimaBridgeCues[];
-extern Sint32            KolimaGoldenRingsScript[];
+static Sint32         KolimaGaretWalksIn[];
+static Sint32         KolimaIvanWalksIn[];
+static Sint32         KolimaMiaWalksIn[];
+static Sint32         KolimaPsynergyFieldGrowActions[];
+static Sint32         KolimaPsynergyFieldShrinkActions[];
+static Sint32         KolimaGroundSparkleActions[];
+static Sint32         KolimaDebrisScript[];
+static Sint32         KolimaFaceLeaderScript[];
+static Uint16         KolimaDoorMetatiles[];
+static SCENE_ENTRANCE KolimaEntrances[];
+static SCENE_ENTRANCE KolimaBridgeEntrances[];
+static SCENE_ENTRANCE KolimaTunnelEntrances[];
+static SCENE_REGION   KolimaTunnelRegions[];
+static Uint32         KolimaExits[];
+static ACTOR_PLACE    KolimaTunnelActorPlacements[];
+static ACTOR_PLACE    KolimaActorPlacements[];
+static ACTOR_PLACE    KolimaMoreGroundSparklePlacements[];
+static ACTOR_PLACE    KolimaBridgeActorPlacements[];
+static CUE            KolimaCues[];
+static CUE            KolimaBridgeCues[];
+static Sint32         KolimaGoldenRingsScript[];
 
 // The pieces the drawbridge throws out where it lands (SPRITE_DUST_PUFF).
 enum
@@ -272,7 +272,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 
 // Only Kolima Tunnel has regions: its two ways out,
 // KOLIMA_TUNNEL_LOG_ROOMS_C and KOLIMA_TUNNEL_KOLIMA.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_KOLIMA_TUNNEL)
     {
@@ -1771,7 +1771,7 @@ static void scKolimaRestoreBridgeState(void)
 
 // Where Garet, Ivan and Mia walk on into the silent village and the way each
 // turns (scKolimaWitnessForestCurse).
-Sint32 KolimaGaretWalksIn[] = {
+static Sint32 KolimaGaretWalksIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(97, 0, 221),
     SC_SYNC,
@@ -1780,7 +1780,7 @@ Sint32 KolimaGaretWalksIn[] = {
     SC_END,
 };
 
-Sint32 KolimaIvanWalksIn[] = {
+static Sint32 KolimaIvanWalksIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(101, 0, 268),
     SC_SYNC,
@@ -1789,7 +1789,7 @@ Sint32 KolimaIvanWalksIn[] = {
     SC_END,
 };
 
-Sint32 KolimaMiaWalksIn[] = {
+static Sint32 KolimaMiaWalksIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(78, 0, 247),
     SC_SYNC,
@@ -1807,7 +1807,7 @@ Sint32 KolimaSparkleSoundOn   BSS_DATA;
 // A Psynergy field grows over its character from a tenth of its size, a
 // fiftieth more each tick for 70 ticks, then flashes if a speck has burst on
 // the fields meanwhile.
-Sint32 KolimaPsynergyFieldGrowActions[] = {
+static Sint32 KolimaPsynergyFieldGrowActions[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 10),
     SC_WAIT(1),
@@ -1822,7 +1822,7 @@ Sint32 KolimaPsynergyFieldGrowActions[] = {
 
 // A Psynergy field, whole again, shrinks away over 90 ticks, drifting north,
 // then is moved off to the map's corner.
-Sint32 KolimaPsynergyFieldShrinkActions[] = {
+static Sint32 KolimaPsynergyFieldShrinkActions[] = {
     SC_ANIMATION(PSYNERGY_FIELD_ANIMATION_WHOLE),
     SC_ADD(SW_Z, -toFIXED(1) / 10),
     SC_ADD(SW_SCALE_X, -toFIXED(3) / 200),
@@ -1836,7 +1836,7 @@ Sint32 KolimaPsynergyFieldShrinkActions[] = {
 
 // The sparkles on Kolima's ground: three quarters of their size, passed
 // through, twinkling at random (scKolimaTwinkleGroundSparkle).
-Sint32 KolimaGroundSparkleActions[] = {
+static Sint32 KolimaGroundSparkleActions[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 4),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 4),
     SC_SET(SW_COLLISION, 0),
@@ -1847,20 +1847,20 @@ Sint32 KolimaGroundSparkleActions[] = {
 };
 
 // A piece thrown out where the drawbridge lands (scKolimaUpdateFallingDebris).
-Sint32 KolimaDebrisScript[] = {
+static Sint32 KolimaDebrisScript[] = {
     SC_CALL(scKolimaUpdateFallingDebris),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // Kolima Bridge's villager, once the drawbridge is down, turning to face the
 // leader.
-Sint32 KolimaFaceLeaderScript[] = {
+static Sint32 KolimaFaceLeaderScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // A door opening: two pictures of a metatile column two metatiles high.
-Uint16 KolimaDoorMetatiles[] = {
+static Uint16 KolimaDoorMetatiles[] = {
     MAP_EDIT_STEP_ROW(66, 32, 1, 2, 4),
     MAP_EDIT_STEP_ROW(67, 32, 1, 2, 4),
     MAP_EDIT_STEPS_END,
@@ -1869,7 +1869,7 @@ Uint16 KolimaDoorMetatiles[] = {
 // clang-format off
 // Kolima's entrances. No exit leads to entrances 2, 10 and 12. Entrance 10 puts the party where
 // KOLIMA_WORLD_MAP does.
-SCENE_ENTRANCE KolimaEntrances[] = {
+static SCENE_ENTRANCE KolimaEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 232, 0, 120, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_WORLD_MAP, CONDITION_ALWAYS, 44, 0, 267, FACING_EAST, 0, -1, -1, -1, -1, 0},
     {2, CONDITION_ALWAYS, 418, 0, 285, FACING_WEST, 0, -1, -1, -1, -1, 0},
@@ -1885,7 +1885,7 @@ SCENE_ENTRANCE KolimaEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KolimaBridgeEntrances[] = {
+static SCENE_ENTRANCE KolimaBridgeEntrances[] = {
     {KOLIMA_BRIDGE_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
      170, 0, 386, FACING_NORTH, 0, 0, 0, 288, 416, 0},
     {KOLIMA_BRIDGE_WORLD_MAP_NORTH, CONDITION_ALWAYS,
@@ -1893,7 +1893,7 @@ SCENE_ENTRANCE KolimaBridgeEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KolimaTunnelEntrances[] = {
+static SCENE_ENTRANCE KolimaTunnelEntrances[] = {
     {KOLIMA_TUNNEL_LOG_ROOMS_C, CONDITION_ALWAYS,
      216, 0, 320, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_TUNNEL_KOLIMA, CONDITION_ALWAYS, 312, 0, 312, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -1901,14 +1901,14 @@ SCENE_ENTRANCE KolimaTunnelEntrances[] = {
 };
 
 // The tops of Kolima Tunnel's two ladders.
-SCENE_EXIT_REGION KolimaTunnelRegions[] = {
+static SCENE_REGION KolimaTunnelRegions[] = {
     {207, 31, 311, 225, 49, 329, CONDITION_ALWAYS, KOLIMA_TUNNEL_LOG_ROOMS_C},
     {303, 31, 303, 321, 49, 321, CONDITION_ALWAYS, KOLIMA_TUNNEL_KOLIMA},
     {SCENE_TABLE_END},
 };
 
 // Kolima's exits, then Kolima Bridge's and Kolima Tunnel's.
-Uint32 KolimaExits[] = {
+static Uint32 KolimaExits[] = {
     SCENE_EXITS(Kolima),
     SCENE_EXIT(KOLIMA_WORLD_MAP, WorldMap, WORLD_MAP_KOLIMA_WEST),
     SCENE_EXIT(KOLIMA_TO_WORLD_MAP_EAST, WorldMap, WORLD_MAP_FROM_KOLIMA_EAST),
@@ -1928,14 +1928,14 @@ Uint32 KolimaExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE KolimaTunnelActorPlacements[] = {
+static ACTOR_PLACE KolimaTunnelActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
 // Kolima's people: Garet, Ivan and Mia for the curse, the nine villagers, Tret's and Laurel's
 // voices and the four domes until the curse has been seen (FLAG_KOLIMA_CURSE_WITNESSED), four
 // sparkles while it lasts, and Granite until it joins (FLAG_DJINNI(DJINNI_GRANITE)).
-ACTOR_PLACE KolimaActorPlacements[] = {
+static ACTOR_PLACE KolimaActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1986,7 +1986,7 @@ ACTOR_PLACE KolimaActorPlacements[] = {
 };
 
 // Five more sparkles, placed by scInit once the curse has been seen and kept while it lasts.
-ACTOR_PLACE KolimaMoreGroundSparklePlacements[] = {
+static ACTOR_PLACE KolimaMoreGroundSparklePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPARKLE, FLAG_KOLIMA_CURSE_LIFTED, MOVEMENT_TYPE_RESET_ACTION,
         120, 0, 424, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SPARKLE, FLAG_KOLIMA_CURSE_LIFTED, MOVEMENT_TYPE_RESET_ACTION,
@@ -2003,7 +2003,7 @@ ACTOR_PLACE KolimaMoreGroundSparklePlacements[] = {
 // Kolima Bridge's villager, as a man (ACTOR_BRIDGE_VILLAGER) and as a tree
 // (ACTOR_BRIDGE_VILLAGER_AS_TREE), in the same place. scKolimaRestoreBridgeState puts one of them
 // out of sight.
-ACTOR_PLACE KolimaBridgeActorPlacements[] = {
+static ACTOR_PLACE KolimaBridgeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BURLY_MAN_WITH_GREY_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         234, 0, 200, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_TREE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2014,7 +2014,7 @@ ACTOR_PLACE KolimaBridgeActorPlacements[] = {
 // The cues Kolima and Kolima Tunnel share: the exits and doorways, the villagers' words once the
 // curse is lifted and their thoughts before and after, the healer, Granite and two jars. Kolima
 // Tunnel, which leaves by its regions, is given the same table.
-CUE KolimaCues[] = {
+static CUE KolimaCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT, CONDITION_ALWAYS, KOLIMA_WORLD_MAP },
     { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP_EAST },
@@ -2092,7 +2092,7 @@ CUE KolimaCues[] = {
 };
 
 // Kolima Bridge's cues: its two ends, the bridge's fall and the villager.
-CUE KolimaBridgeCues[] = {
+static CUE KolimaBridgeCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_BRIDGE_WORLD_MAP_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_BRIDGE_WORLD_MAP_NORTH },
     { CUE_STEP, METATILE_BEHAVIOR_KOLIMA_BRIDGE_ROAD_END, FLAG_KOLIMA_BRIDGE_LOWERED,
@@ -2106,7 +2106,7 @@ CUE KolimaBridgeCues[] = {
 
 // A sparkle of the curse stretching as it falls, until it lands
 // (scKolimaSpawnCurseSparkle).
-Sint32 KolimaGoldenRingsScript[] = {
+static Sint32 KolimaGoldenRingsScript[] = {
     SC_CALL(scFieldEffectStretchUntilArrived),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };

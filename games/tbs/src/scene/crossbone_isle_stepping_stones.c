@@ -58,37 +58,41 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
+#include "macros.h"
 #include "sounds.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
 #include "field/map_grid.h"
 #include "field/script_inline.h"
+#include "scene/actor_step.h"
 #include "scene/exits/crossbone_isle.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern Sint32         CrossboneIsleSteppingStonesIceShineScript[];
-extern Uint16         CrossboneIsleSteppingStonesSwitchCloseSteps[];
-extern Uint16         CrossboneIsleSteppingStonesSwitchOpenSteps[];
-extern Uint16         CrossboneIsleSteppingStonesFloodgateCloseSteps[];
-extern Uint16         CrossboneIsleSteppingStonesFloodgateOpenSteps[];
-extern Uint16         CrossboneIsleSteppingStonesFloodgateFootSteps[];
-extern SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleIcePillarsEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleFloodgateEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleStackedPillarsEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleDragonStatueEntrances[];
-extern Uint32         CrossboneIsleSteppingStonesExits[];
-extern ACTOR_PLACE    CrossboneIsleSteppingStonesActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleIcePillarsActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleFloodgateActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleSteppingStonesActorPlacementsOther[];
-extern ACTOR_PLACE    CrossboneIsleDragonStatueActorPlacements[];
-extern CUE            CrossboneIsleSteppingStonesCuesOther[];
-extern CUE            CrossboneIsleSteppingStonesCues[];
-extern CUE            CrossboneIsleIcePillarsCues[];
-extern CUE            CrossboneIsleFloodgateCues[];
-extern CUE            CrossboneIsleStackedPillarsCues[];
-extern CUE            CrossboneIsleDragonStatueCues[];
+static Sint32         CrossboneIsleSteppingStonesIceShineScript[];
+static Uint16         CrossboneIsleSteppingStonesSwitchCloseSteps[];
+static Uint16         CrossboneIsleSteppingStonesSwitchOpenSteps[];
+static Uint16         CrossboneIsleSteppingStonesFloodgateCloseSteps[];
+static Uint16         CrossboneIsleSteppingStonesFloodgateOpenSteps[];
+static Uint16         CrossboneIsleSteppingStonesFloodgateFootSteps[];
+static SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[];
+static SCENE_ENTRANCE CrossboneIsleIcePillarsEntrances[];
+static SCENE_ENTRANCE CrossboneIsleFloodgateEntrances[];
+static SCENE_ENTRANCE CrossboneIsleStackedPillarsEntrances[];
+static SCENE_ENTRANCE CrossboneIsleDragonStatueEntrances[];
+static Uint32         CrossboneIsleSteppingStonesExits[];
+static ACTOR_PLACE    CrossboneIsleSteppingStonesActorPlacements[];
+static ACTOR_PLACE    CrossboneIsleIcePillarsActorPlacements[];
+static ACTOR_PLACE    CrossboneIsleFloodgateActorPlacements[];
+static ACTOR_PLACE    CrossboneIsleSteppingStonesActorPlacementsOther[];
+static ACTOR_PLACE    CrossboneIsleDragonStatueActorPlacements[];
+static CUE            CrossboneIsleSteppingStonesCuesOther[];
+static CUE            CrossboneIsleSteppingStonesCues[];
+static CUE            CrossboneIsleIcePillarsCues[];
+static CUE            CrossboneIsleFloodgateCues[];
+static CUE            CrossboneIsleStackedPillarsCues[];
+static CUE            CrossboneIsleDragonStatueCues[];
 
 // The placed actors, numbered in the order of each room's actor placements
 // (scGetActorPlacements).
@@ -306,10 +310,6 @@ STATIC_ASSERT(sizeof(CROSSBONE_ISLE_PILLAR_METATILE)
               == sizeof(MAP_GRID_METATILE));
 STATIC_ASSERT(offsetof(CROSSBONE_ISLE_PILLAR_METATILE, bits.behavior) == 2);
 STATIC_ASSERT(offsetof(CROSSBONE_ISLE_PILLAR_METATILE, bits.shape) == 3);
-
-#include "shared/field_effect_create.c"
-#include "shared/field_effect_spawn.c"
-#include "shared/pushed_actor.c"
 
 #include "shared/map_grid_panel.c"
 
@@ -843,7 +843,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -2113,11 +2113,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-#include "shared/field_effect_duration_scripts.c"
-
-#include "shared/pushed_actor_tables.c"
 // clang-format off
-
 const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectShortScript,
     FieldEffectMediumScript,
@@ -2129,7 +2125,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 // The timer carries a colour mode to
 // scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with green and blue swapped for two ticks
 // in every eight.
-Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
+static Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
     SC_SET(SW_TIMER, SPRITE_COLOR_RBG),
     SC_CALL(scCrossboneIsleSteppingStonesSetSpriteColorFromTimer),
     SC_WAIT(2),
@@ -2141,24 +2137,24 @@ Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {
 
 // The floodgate's switch flipping as scCrossboneIsleSteppingStonesFlipWaterSwitch closes the gate,
 // and flipping back as it opens it.
-Uint16 CrossboneIsleSteppingStonesSwitchCloseSteps[] = {
+static Uint16 CrossboneIsleSteppingStonesSwitchCloseSteps[] = {
     MAP_EDIT_STEP_ROW(76, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(77, 34, 1, 2, 4),
     MAP_EDIT_STEP_ROW(78, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(79, 34, 1, 2, 4),
     MAP_EDIT_STEPS_END,
 };
-Uint16 CrossboneIsleSteppingStonesSwitchOpenSteps[] = {
+static Uint16 CrossboneIsleSteppingStonesSwitchOpenSteps[] = {
     MAP_EDIT_STEP_ROW(79, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(78, 34, 1, 2, 4),
     MAP_EDIT_STEP_ROW(77, 34, 1, 2, 4), MAP_EDIT_STEP_ROW(76, 34, 1, 2, 4),
     MAP_EDIT_STEPS_END,
 };
 
 // The floodgate closing, and opening again.
-Uint16 CrossboneIsleSteppingStonesFloodgateCloseSteps[] = {
+static Uint16 CrossboneIsleSteppingStonesFloodgateCloseSteps[] = {
     MAP_EDIT_STEP_ROW(67, 34, 2, 5, 6), MAP_EDIT_STEP_ROW(69, 34, 2, 5, 6),
     MAP_EDIT_STEP_ROW(71, 34, 2, 5, 6), MAP_EDIT_STEP_ROW(73, 34, 2, 5, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 CrossboneIsleSteppingStonesFloodgateOpenSteps[] = {
+static Uint16 CrossboneIsleSteppingStonesFloodgateOpenSteps[] = {
     MAP_EDIT_STEP_ROW(71, 50, 2, 5, 6), MAP_EDIT_STEP_ROW(69, 50, 2, 5, 6),
     MAP_EDIT_STEP_ROW(67, 50, 2, 5, 6), MAP_EDIT_STEP_ROW(65, 50, 2, 5, 6),
     MAP_EDIT_STEPS_END,
@@ -2168,7 +2164,7 @@ Uint16 CrossboneIsleSteppingStonesFloodgateOpenSteps[] = {
 //
 // They show three pictures of white spray splashing up and falling, then the stream bed below the
 // gate, left almost dry (scCrossboneIsleSteppingStonesFlipWaterSwitch's render).
-Uint16 CrossboneIsleSteppingStonesFloodgateFootSteps[] = {
+static Uint16 CrossboneIsleSteppingStonesFloodgateFootSteps[] = {
     MAP_EDIT_STEP_ROW(75, 38, 2, 1, 4), MAP_EDIT_STEP_ROW(77, 38, 2, 1, 6),
     MAP_EDIT_STEP_ROW(79, 38, 2, 1, 8), MAP_EDIT_STEP_ROW(65, 53, 2, 1, 1),
     MAP_EDIT_STEPS_END,
@@ -2176,7 +2172,7 @@ Uint16 CrossboneIsleSteppingStonesFloodgateFootSteps[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[] = {
     { CROSSBONE_ISLE_STEPPING_STONES_CROSSBONE_ISLE_FIRST_FLOOR_EAST, CONDITION_ALWAYS,
       712, 0, 760, FACING_NORTH, 0, 560, 368, 992, 792, 0 },
     { CROSSBONE_ISLE_STEPPING_STONES_CROSSBONE_ISLE_FIRST_FLOOR_WEST, CONDITION_ALWAYS,
@@ -2184,7 +2180,7 @@ SCENE_ENTRANCE CrossboneIsleSteppingStonesEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleIcePillarsEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleIcePillarsEntrances[] = {
     { CROSSBONE_ISLE_ICE_PILLARS_CROSSBONE_ISLE_SECOND_FLOOR_EAST, CONDITION_ALWAYS,
       216, 0, 360, FACING_NORTH, 0, 32, 32, 384, 400, 0 },
     { CROSSBONE_ISLE_ICE_PILLARS_CROSSBONE_ISLE_SECOND_FLOOR_WEST, CONDITION_ALWAYS,
@@ -2192,7 +2188,7 @@ SCENE_ENTRANCE CrossboneIsleIcePillarsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleFloodgateEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleFloodgateEntrances[] = {
     { CROSSBONE_ISLE_FLOODGATE_CROSSBONE_ISLE_FIFTH_FLOOR_EAST, CONDITION_ALWAYS,
       184, 0, 472, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { CROSSBONE_ISLE_FLOODGATE_CROSSBONE_ISLE_FIFTH_FLOOR_WEST, CONDITION_ALWAYS,
@@ -2200,7 +2196,7 @@ SCENE_ENTRANCE CrossboneIsleFloodgateEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleStackedPillarsEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleStackedPillarsEntrances[] = {
     { CROSSBONE_ISLE_STACKED_PILLARS_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST, CONDITION_ALWAYS,
       744, 0, 520, FACING_NORTH, 0, 440, 16, 960, 544, 0 },
     { CROSSBONE_ISLE_STACKED_PILLARS_CROSSBONE_ISLE_SEVENTH_FLOOR_WEST, CONDITION_ALWAYS,
@@ -2208,7 +2204,7 @@ SCENE_ENTRANCE CrossboneIsleStackedPillarsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleDragonStatueEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleDragonStatueEntrances[] = {
     { CROSSBONE_ISLE_DRAGON_STATUE_CROSSBONE_ISLE_EIGHTH_FLOOR_EAST, CONDITION_ALWAYS,
       280, 0, 488, FACING_NORTH, 0, 16, 32, 464, 528, 0 },
     { CROSSBONE_ISLE_DRAGON_STATUE_CROSSBONE_ISLE_EIGHTH_FLOOR_WEST, CONDITION_ALWAYS,
@@ -2216,7 +2212,7 @@ SCENE_ENTRANCE CrossboneIsleDragonStatueEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 CrossboneIsleSteppingStonesExits[] = {
+static Uint32 CrossboneIsleSteppingStonesExits[] = {
     SCENE_EXITS(CrossboneIsleSteppingStones),
     SCENE_EXIT(CROSSBONE_ISLE_STEPPING_STONES_CROSSBONE_ISLE_FIRST_FLOOR_EAST,
                CrossboneIsleFirstFloor,
@@ -2260,7 +2256,7 @@ ACTOR_PLACE CrossboneIsleSteppingStonesNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleSteppingStonesActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleSteppingStonesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         744, 0, 488, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2272,7 +2268,7 @@ ACTOR_PLACE CrossboneIsleSteppingStonesActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleIcePillarsActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleIcePillarsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         144, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2286,7 +2282,7 @@ ACTOR_PLACE CrossboneIsleIcePillarsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleFloodgateActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleFloodgateActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2308,7 +2304,7 @@ ACTOR_PLACE CrossboneIsleFloodgateActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleSteppingStonesActorPlacementsOther[] = {
+static ACTOR_PLACE CrossboneIsleSteppingStonesActorPlacementsOther[] = {
     ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         648, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2320,7 +2316,7 @@ ACTOR_PLACE CrossboneIsleSteppingStonesActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleDragonStatueActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleDragonStatueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         208, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2338,11 +2334,11 @@ ACTOR_PLACE CrossboneIsleDragonStatueActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE CrossboneIsleSteppingStonesCuesOther[] = {
+static CUE CrossboneIsleSteppingStonesCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleSteppingStonesCues[] = {
+static CUE CrossboneIsleSteppingStonesCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS,
       CROSSBONE_ISLE_STEPPING_STONES_CROSSBONE_ISLE_FIRST_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS,
@@ -2364,7 +2360,7 @@ CUE CrossboneIsleSteppingStonesCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleIcePillarsCues[] = {
+static CUE CrossboneIsleIcePillarsCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS,
       CROSSBONE_ISLE_ICE_PILLARS_CROSSBONE_ISLE_SECOND_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS,
@@ -2382,7 +2378,7 @@ CUE CrossboneIsleIcePillarsCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleFloodgateCues[] = {
+static CUE CrossboneIsleFloodgateCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_FLOODGATE_CROSSBONE_ISLE_FIFTH_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_FLOODGATE_CROSSBONE_ISLE_FIFTH_FLOOR_WEST },
     { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BESIDE_PUSHED_ACTOR, CONDITION_ALWAYS,
@@ -2404,7 +2400,7 @@ CUE CrossboneIsleFloodgateCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleStackedPillarsCues[] = {
+static CUE CrossboneIsleStackedPillarsCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS,
       CROSSBONE_ISLE_STACKED_PILLARS_CROSSBONE_ISLE_SEVENTH_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS,
@@ -2457,7 +2453,7 @@ CUE CrossboneIsleStackedPillarsCues[] = {
 };
 // clang-format on
 
-CUE CrossboneIsleDragonStatueCues[] = {
+static CUE CrossboneIsleDragonStatueCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      CROSSBONE_ISLE_DRAGON_STATUE_CROSSBONE_ISLE_EIGHTH_FLOOR_EAST},

@@ -25,17 +25,17 @@
 #include "field/script.h"
 #include "scene/exits/sol_sanctum.h"
 
-extern SCENE_ENTRANCE SolSanctumMazeEntrances[];
-extern Uint32         SolSanctumMazeExits[];
-extern ACTOR_PLACE    SolSanctumMazeActorPlacements[];
-extern CUE            SolSanctumMazeCues[];
+static SCENE_ENTRANCE SolSanctumMazeEntrances[];
+static Uint32         SolSanctumMazeExits[];
+static ACTOR_PLACE    SolSanctumMazeActorPlacements[];
+static CUE            SolSanctumMazeCues[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SolSanctumMazeEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -56,7 +56,7 @@ const CUE *scGetCues(void)
     return SolSanctumMazeCues;
 }
 
-SCENE_ENTRANCE SolSanctumMazeEntrances[] = {
+static SCENE_ENTRANCE SolSanctumMazeEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,
      0, 100,
@@ -87,7 +87,7 @@ SCENE_ENTRANCE SolSanctumMazeEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 SolSanctumMazeExits[] = {
+static Uint32 SolSanctumMazeExits[] = {
     SCENE_EXITS(SolSanctumMaze),
     SCENE_EXIT(SOL_SANCTUM_MAZE_SOL_SANCTUM_RELIEFS_SOUTH,
                SolSanctumReliefs,
@@ -98,11 +98,11 @@ Uint32 SolSanctumMazeExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SolSanctumMazeActorPlacements[] = {
+static ACTOR_PLACE SolSanctumMazeActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE SolSanctumMazeCues[] = {
+static CUE SolSanctumMazeCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      SOL_SANCTUM_MAZE_SOL_SANCTUM_RELIEFS_SOUTH, CONDITION_ALWAYS,
      SOL_SANCTUM_MAZE_SOL_SANCTUM_RELIEFS_SOUTH},

@@ -60,11 +60,11 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern const SCENE_ENTRANCE WestLunpaCaveEntrances[];
-extern const Uint32         WestLunpaCaveExits[];
-extern const ACTOR_PLACE    WestLunpaCaveNoActorPlacements[];
-extern const ACTOR_PLACE    WestLunpaCaveActorPlacements[];
-extern const CUE            WestLunpaCaveCues[];
+static const SCENE_ENTRANCE WestLunpaCaveEntrances[];
+static const Uint32         WestLunpaCaveExits[];
+static const ACTOR_PLACE    WestLunpaCaveNoActorPlacements[];
+static const ACTOR_PLACE    WestLunpaCaveActorPlacements[];
+static const CUE            WestLunpaCaveCues[];
 
 // The metatiles the cave's cues answer: the two ways out, the two switches and
 // the spot where Bunza is seen.
@@ -255,7 +255,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return WestLunpaCaveEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1246,7 +1246,7 @@ Sint32 scInit(void)
 }
 
 // clang-format off
-const SCENE_ENTRANCE WestLunpaCaveEntrances[] = {
+static const SCENE_ENTRANCE WestLunpaCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 632, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { WEST_LUNPA_CAVE_WORLD_MAP, CONDITION_ALWAYS,
       168, 0, 632, FACING_NORTH, 0, 88, 56, 648, 648, 0 },
@@ -1257,7 +1257,7 @@ const SCENE_ENTRANCE WestLunpaCaveEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-const Uint32 WestLunpaCaveExits[] = {
+static const Uint32 WestLunpaCaveExits[] = {
     SCENE_EXITS(WestLunpaCave),
     SCENE_EXIT(WEST_LUNPA_CAVE_WORLD_MAP, WorldMap, WORLD_MAP_WEST_LUNPA_CAVE),
     SCENE_EXIT(WEST_LUNPA_CAVE_LUNPA, Lunpa, LUNPA_WEST_LUNPA_CAVE),
@@ -1265,11 +1265,11 @@ const Uint32 WestLunpaCaveExits[] = {
     SCENE_EXITS_END,
 };
 
-const ACTOR_PLACE WestLunpaCaveNoActorPlacements[] = {
+static const ACTOR_PLACE WestLunpaCaveNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE WestLunpaCaveActorPlacements[] = {
+static const ACTOR_PLACE WestLunpaCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
       0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1296,7 +1296,7 @@ const CUE WestLunpaCaveNoCues[] = {
     { CUE_TABLE_END },
 };
 
-const CUE WestLunpaCaveCues[] = {
+static const CUE WestLunpaCaveCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_WEST_LUNPA_CAVE_WORLD_MAP_PASSAGE, CONDITION_ALWAYS,
       WEST_LUNPA_CAVE_WORLD_MAP },
     { CUE_EXIT, METATILE_BEHAVIOR_WEST_LUNPA_CAVE_LUNPA_PASSAGE, CONDITION_ALWAYS,

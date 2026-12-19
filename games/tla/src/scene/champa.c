@@ -22,14 +22,14 @@
 #include "edition.h"
 #include "field/actor_script.h"
 
-extern ACTOR_PLACE ChampaActorPlacements[];
-extern ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[];
-extern MAP_EDIT    ChampaDoors[];
-extern CUE         ChampaCues[];
-extern CUE         ChampaCuesOnceBriggsSailed[];
-extern Uint16      ChampaNoDoor[];
-extern Uint16      ChampaSanctumDoorOpening[];
-extern Uint32      ChampaQuestionMarkScript[];
+static ACTOR_PLACE ChampaActorPlacements[];
+static ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[];
+static MAP_EDIT    ChampaDoors[];
+static CUE         ChampaCues[];
+static CUE         ChampaCuesOnceBriggsSailed[];
+static Uint16      ChampaNoDoor[];
+static Uint16      ChampaSanctumDoorOpening[];
+static Uint32      ChampaQuestionMarkScript[];
 // Closes at once the portrait window of a speaker, if one is open
 // (mnPortraitCloseWindow, through the overlay's own import row).
 Sint32             mnWindowCloseMatchingId();
@@ -183,7 +183,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Felix, each tick as he walks into the tent on one of the two rafts: he
 // shrinks by 3/128 of his size, as if going in under the canvas.
-void scChampaShrinkIntoTent(ACTOR *actor)
+static void scChampaShrinkIntoTent(ACTOR *actor)
 {
     actor->scaleX += -(toFIXED(3) / 128);
     actor->scaleY += -(toFIXED(3) / 128);
@@ -192,7 +192,8 @@ void scChampaShrinkIntoTent(ACTOR *actor)
 // Walking into a door of Champa: it opens with a sound, Felix walks in (lined
 // up on the door first when `mode` is 0, straight on when 1) and the screen
 // goes to the room behind it. The door's map edit is not played.
-void scChampaOpenDoorAndEnter(const MAP_EDIT *opening, Sint32 door, Sint32 mode)
+static void
+scChampaOpenDoorAndEnter(const MAP_EDIT *opening, Sint32 door, Sint32 mode)
 {
     Sint32 id;
 
@@ -218,7 +219,7 @@ void scChampaOpenDoorAndEnter(const MAP_EDIT *opening, Sint32 door, Sint32 mode)
 // into the tents on the two rafts Felix shrinks as he goes, the sanctum's stone
 // door swings open first (SANCTUM_DOOR_ANIMATION), and the others he simply
 // walks through.
-void scChampaEnterDoor(Sint32 door)
+static void scChampaEnterDoor(Sint32 door)
 {
     MAP_EDIT *table = ChampaDoors;
 
@@ -239,7 +240,7 @@ void scChampaEnterDoor(Sint32 door)
 // Reveal cast anywhere in Champa shows the hidden chest among the six
 // gravestones east of the path into the village, holding the Viking Helm, for
 // as long as the Psynergy lasts.
-void scChampaRevealTreasureSpot(void)
+static void scChampaRevealTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_VIKING_HELM_CHEST, toFIXED(392), toFIXED(568));
     fdActorGet(ACTOR_VIKING_HELM_CHEST)->motionFlags = 0;
@@ -247,7 +248,7 @@ void scChampaRevealTreasureSpot(void)
 }
 
 // When Reveal fades, the chest among the six gravestones is hidden again.
-void scChampaHideTreasureSpot(void)
+static void scChampaHideTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_VIKING_HELM_CHEST, 0, 0);
 }
@@ -258,7 +259,7 @@ void scChampaHideTreasureSpot(void)
 // (metatiles (12, 19) and (12, 20)) after Briggs has escaped from Alhafra: they
 // turn, "Whoa! You... You're Felix!", and yell to Briggs, who comes out, sees
 // that it is really him and runs back into the cave, the sailors after him.
-void scChampaSailorsSpotFelix(void)
+static void scChampaSailorsSpotFelix(void)
 {
     fdScriptSetFlag(FLAG_SAILORS_SPOTTED_FELIX);
     fdScriptStart();
@@ -349,7 +350,7 @@ void scChampaSailorsSpotFelix(void)
 // Talking to the boy practicing Psynergy by his small rock: he stands up
 // straight, tells of Eoleo's strange ability, and goes back to straining at the
 // rock, squashed down with the effort.
-void scChampaTalkToPracticingBoy(Sint32 actorId)
+static void scChampaTalkToPracticingBoy(Sint32 actorId)
 {
     ACTOR *actor  = fdActorGet(actorId);
 
@@ -365,7 +366,7 @@ void scChampaTalkToPracticingBoy(Sint32 actorId)
 // Talking to the woman who waited for Champa to prosper, once Briggs has
 // sailed: "Hey, you just came to Champa not too long ago, didn't you?" Either
 // way she tells how Briggs found ancient pirate treasure and fed the village.
-void scChampaTellOfBriggsTreasure(Sint32 actor)
+static void scChampaTellOfBriggsTreasure(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgChampaHeyYouJustCameTo;
 
@@ -392,7 +393,7 @@ void scChampaTellOfBriggsTreasure(Sint32 actor)
 // Talking to the old man by the old woman: he asks whether the party has been
 // to Ankohl Ruins, or, once Briggs has sailed, whether they want to know why
 // Briggs took so long to return, and answers the yes or the no.
-void scChampaAskAboutAnkohlRuins(Sint32 actor)
+static void scChampaAskAboutAnkohlRuins(Sint32 actor)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
     {
@@ -442,7 +443,7 @@ void scChampaAskAboutAnkohlRuins(Sint32 actor)
 // Talking to the sailor who speaks of the matriarch, once Briggs has sailed:
 // the first time he tells of Obaba, last of the Ankohl, and after that of how
 // she acts now that Briggs is back.
-void scChampaTellOfObaba(Sint32 actor)
+static void scChampaTellOfObaba(Sint32 actor)
 {
     if (!fdScriptGetFlag(FLAG_TOLD_OF_OBABA))
     {
@@ -460,7 +461,7 @@ void scChampaTellOfObaba(Sint32 actor)
 
 // Talking to the sailor who asks "The Champa sailors aren't...well liked
 // outside of here, are we?", and hearing his answer to the yes or the no.
-void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
+static void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgChampaTheChampaSailorsArentWell;
 
@@ -486,7 +487,7 @@ void scChampaAskIfSailorsAreWellLiked(Sint32 actor)
 
 // Talking to the charm Feizhi left on the path takes it, the Golden Ring; if
 // the party cannot carry it, it stays there for later.
-void scChampaTakeFeizhisGift(Sint32 actor)
+static void scChampaTakeFeizhisGift(Sint32 actor)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -499,7 +500,7 @@ void scChampaTakeFeizhisGift(Sint32 actor)
 
 // Feizhi's gift, the Golden Ring, shown as an item on the path where she set it
 // down, and marked as waiting to be taken.
-void scChampaFeizhiHoldsHerGift(void)
+static void scChampaFeizhiHoldsHerGift(void)
 {
     scFieldActorShowItemIconById(ACTOR_FEIZHIS_GIFT, ITEM_GOLDEN_RING);
     fdActorSetPosAndFacing(
@@ -513,7 +514,7 @@ void scChampaFeizhiHoldsHerGift(void)
 // finds he is not, is teased by Kraden, and leaves the party the good luck
 // charm she made for Isaac, the Golden Ring, before she goes home. In every
 // edition but the Japanese she no longer comes once Isaac has joined the party.
-void scChampaFeizhiArrives(void)
+static void scChampaFeizhiArrives(void)
 {
     if (!fdScriptGetFlag(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
     {
@@ -698,7 +699,7 @@ const CUE *scGetCues(void)
 // Champa's two waterfalls flow: every other tick, the bands of blues they are
 // drawn in, colours 1 to WATERFALL_LAST_COLOR of background palettes 3, 4 and
 // 5, turn one place on.
-void scChampaCycleWaterfallPalettes(void)
+static void scChampaCycleWaterfallPalettes(void)
 {
     if ((TickCount & 1) == 0)
     {
@@ -771,7 +772,7 @@ Sint32 scPrepareMap(void)
 
 // A question mark over someone's head, the emote sprite's, turned to `angle`,
 // for `ticks` ticks.
-void scChampaSpawnQuestionMark(
+static void scChampaSpawnQuestionMark(
     Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint32 ticks)
 {
     Sint16 rotation = angle;
@@ -798,7 +799,7 @@ void scChampaSpawnQuestionMark(
 // twice each, each with a chime, before they both say they do not follow him.
 // The bubble is the emote sprite's question mark, turned 22.5 degrees one way
 // or the other.
-void scChampaJennaAndShebaLookPuzzled(Sint32 firstId, Sint32 secondId)
+static void scChampaJennaAndShebaLookPuzzled(Sint32 firstId, Sint32 secondId)
 {
     ACTOR *first  = fdActorGet(firstId);
     ACTOR *second = fdActorGet(secondId);
@@ -834,17 +835,17 @@ void scChampaJennaAndShebaLookPuzzled(Sint32 firstId, Sint32 secondId)
 // fdScriptShowTwoMessagesAndWait's first half, kept in the scene: two actors
 // speak at once, the second message waiting for the first when delay is
 // nonzero; scChampaCloseTwoMessages closes them.
-void scChampaShowTwoMessages(Sint32 first,
-                             Sint32 firstX,
-                             Sint32 firstY,
-                             Sint32 firstPortraitX,
-                             Sint32 firstPortraitY,
-                             Sint32 second,
-                             Sint32 secondX,
-                             Sint32 secondY,
-                             Sint32 secondPortraitX,
-                             Sint32 secondPortraitY,
-                             Sint32 delay)
+static void scChampaShowTwoMessages(Sint32 first,
+                                    Sint32 firstX,
+                                    Sint32 firstY,
+                                    Sint32 firstPortraitX,
+                                    Sint32 firstPortraitY,
+                                    Sint32 second,
+                                    Sint32 secondX,
+                                    Sint32 secondY,
+                                    Sint32 secondPortraitX,
+                                    Sint32 secondPortraitY,
+                                    Sint32 delay)
 {
     FIELD_STATE *event        = RamHeapSlots->fieldState;
     Sint32       firstSprite  = fdActorGetSpriteById(first);
@@ -871,7 +872,7 @@ void scChampaShowTwoMessages(Sint32 first,
 }
 
 // Closes the two windows scChampaShowTwoMessages opened.
-void scChampaCloseTwoMessages(Sint32 first, Sint32 second)
+static void scChampaCloseTwoMessages(Sint32 first, Sint32 second)
 {
     Sint32 firstSprite;
     Sint32 secondSprite;
@@ -885,7 +886,7 @@ void scChampaCloseTwoMessages(Sint32 first, Sint32 second)
 // Walking up the path from the plank bridge into the village (metatiles (17,
 // 40) to (22, 40)) marks the village as entered, so that Alex meets the party
 // on the bridge on its way back out.
-void scChampaWalkIntoTheVillage(void)
+static void scChampaWalkIntoTheVillage(void)
 {
     slGameFlagSet(FLAG_WALKED_INTO_THE_VILLAGE);
 }
@@ -903,7 +904,7 @@ static inline void scChampaMessageOpen(Sint32 speaker, Sint32 flags)
 // Lighthouse, Alex tells Kraden that Lord Babi is dead, and once they have
 // gone, Kraden's hints about what he has learned leave Jenna and Sheba
 // demanding to be told.
-void scChampaMeetAlex(void)
+static void scChampaMeetAlex(void)
 {
     if (!fdScriptGetFlag(FLAG_WALKED_INTO_THE_VILLAGE))
     {
@@ -1852,7 +1853,7 @@ Uint32 SceneExits[] = {
 
 // clang-format off
 // Champa's actors, in CHAMPA_ACTOR_ID's order.
-ACTOR_PLACE ChampaActorPlacements[] = {
+static ACTOR_PLACE ChampaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1912,7 +1913,7 @@ ACTOR_PLACE ChampaActorPlacements[] = {
 
 // Champa's actors once Briggs has sailed from Alhafra: the sailors at the mouth of his cave and
 // Briggs too.
-ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[] = {
+static ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1977,12 +1978,12 @@ ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[] = {
 };
 
 // A doorway with no door: nothing to open.
-Uint16 ChampaNoDoor[] = {
+static Uint16 ChampaNoDoor[] = {
     MAP_EDIT_STEPS_END,
 };
 
 // The sanctum's door opening in two steps.
-Uint16 ChampaSanctumDoorOpening[] = {
+static Uint16 ChampaSanctumDoorOpening[] = {
     MAP_EDIT_STEP_ROW(36, 2, 2, 2, 6),
     MAP_EDIT_STEP_ROW(36, 4, 2, 2, 6),
     MAP_EDIT_STEPS_END,
@@ -1992,13 +1993,13 @@ Uint16 ChampaSanctumDoorOpening[] = {
 // The doors' map edits for scChampaOpenDoorAndEnter, which does not play them:
 // the sanctum's, then the others'. The sanctum's door opens through
 // SANCTUM_DOOR_ANIMATION instead.
-MAP_EDIT ChampaDoors[] = {
+static MAP_EDIT ChampaDoors[] = {
     {ChampaSanctumDoorOpening, 29, 9},
     {ChampaNoDoor,             0,  0},
 };
 
 // Champa's exits, doors, talks, Mind Read and Psynergy.
-CUE ChampaCues[] = {
+static CUE ChampaCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      CHAMPA_CHAMPA_ROOMS_SOUTHWEST_A, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
@@ -2127,7 +2128,7 @@ CUE ChampaCues[] = {
 };
 
 // Champa's cues once Briggs has sailed, the sailors' warning among them.
-CUE ChampaCuesOnceBriggsSailed[] = {
+static CUE ChampaCuesOnceBriggsSailed[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      CHAMPA_CHAMPA_ROOMS_SOUTHWEST_A, CONDITION_ALWAYS,
      SCRIPT_REF(scChampaEnterDoor)},
@@ -2259,6 +2260,6 @@ CUE ChampaCuesOnceBriggsSailed[] = {
 };
 
 // A question mark's script: it is released when its wait runs out.
-Uint32 ChampaQuestionMarkScript[] = {
+static Uint32 ChampaQuestionMarkScript[] = {
     SC_RELEASE,
 };

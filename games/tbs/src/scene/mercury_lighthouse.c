@@ -92,31 +92,31 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern Sint32         MercuryLighthouseRippleScript[];
-extern Sint32         GlintTwinkleScript[];
-extern Sint32         MercuryLighthouseStatueSlideWest[];
-extern Sint32         MercuryLighthouseStatueSlideSouth[];
-extern Sint32         MercuryLighthouseStatueSlideIntoHole[];
-extern Sint32         MercuryLighthouseStatueStaysPut[];
-extern Uint16         MercuryLighthouseGateMetatiles[];
-extern Uint16         MercuryLighthouseGateCloseMetatiles[];
-extern Uint16         MercuryLighthouseUpperGateMetatiles[];
-extern Uint16         MercuryLighthouseUpperGateCloseMetatiles[];
-extern Uint16         MercuryLighthouseDoorOpenMetatiles[];
-extern SCENE_ENTRANCE MercuryLighthouseLowerEntrances[];
-extern SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[];
-extern SCENE_ENTRANCE MercuryLighthouseUpperEntrances[];
-extern SCENE_ENTRANCE MercuryLighthouseExteriorEntrances[];
-extern Uint32         MercuryLighthouseExits[];
-extern ACTOR_PLACE    MercuryLighthouseNoActorPlacements[];
-extern ACTOR_PLACE    MercuryLighthouseLowerActorPlacements[];
-extern ACTOR_PLACE    MercuryLighthouseMiddleActorPlacements[];
-extern ACTOR_PLACE    MercuryLighthouseUpperActorPlacements[];
-extern ACTOR_PLACE    MercuryLighthouseExteriorActorPlacements[];
-extern CUE            MercuryLighthouseLowerCues[];
-extern CUE            MercuryLighthouseMiddleCues[];
-extern CUE            MercuryLighthouseUpperCues[];
-extern CUE            MercuryLighthouseExteriorCues[];
+static Sint32         MercuryLighthouseRippleScript[];
+static Sint32         GlintTwinkleScript[];
+static Sint32         MercuryLighthouseStatueSlideWest[];
+static Sint32         MercuryLighthouseStatueSlideSouth[];
+static Sint32         MercuryLighthouseStatueSlideIntoHole[];
+static Sint32         MercuryLighthouseStatueStaysPut[];
+static Uint16         MercuryLighthouseGateMetatiles[];
+static Uint16         MercuryLighthouseGateCloseMetatiles[];
+static Uint16         MercuryLighthouseUpperGateMetatiles[];
+static Uint16         MercuryLighthouseUpperGateCloseMetatiles[];
+static Uint16         MercuryLighthouseDoorOpenMetatiles[];
+static SCENE_ENTRANCE MercuryLighthouseLowerEntrances[];
+static SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[];
+static SCENE_ENTRANCE MercuryLighthouseUpperEntrances[];
+static SCENE_ENTRANCE MercuryLighthouseExteriorEntrances[];
+static Uint32         MercuryLighthouseExits[];
+static ACTOR_PLACE    MercuryLighthouseNoActorPlacements[];
+static ACTOR_PLACE    MercuryLighthouseLowerActorPlacements[];
+static ACTOR_PLACE    MercuryLighthouseMiddleActorPlacements[];
+static ACTOR_PLACE    MercuryLighthouseUpperActorPlacements[];
+static ACTOR_PLACE    MercuryLighthouseExteriorActorPlacements[];
+static CUE            MercuryLighthouseLowerCues[];
+static CUE            MercuryLighthouseMiddleCues[];
+static CUE            MercuryLighthouseUpperCues[];
+static CUE            MercuryLighthouseExteriorCues[];
 
 // How a spout carries Isaac back: in every edition but the Japanese the script
 // waits until he is there.
@@ -453,7 +453,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return MercuryLighthouseLowerEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -3511,7 +3511,7 @@ void scMercuryLighthouseSpawnRipple(ACTOR *src)
 
 // clang-format off
 
-Sint32 MercuryLighthouseRippleScript[] = {
+static Sint32 MercuryLighthouseRippleScript[] = {
     SC_WAIT(30),
     SC_RELEASE,
 };
@@ -3544,7 +3544,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 // The blue statue's slides in the room of jets, each three quarters of a second or a second after
 // the jet starts: JET_WESTWARD pushes it west under the falling jet's pipe end, JET_SOUTHWARD south
 // to the row of the hole, and JET_EASTWARD east into the hole.
-Sint32 MercuryLighthouseStatueSlideWest[] = {
+static Sint32 MercuryLighthouseStatueSlideWest[] = {
     SC_WAIT(45),
     SC_SPEED(0.8),
     SC_ACCELERATION(0.2),
@@ -3554,7 +3554,7 @@ Sint32 MercuryLighthouseStatueSlideWest[] = {
     SC_END,
 };
 
-Sint32 MercuryLighthouseStatueSlideSouth[] = {
+static Sint32 MercuryLighthouseStatueSlideSouth[] = {
     SC_WAIT(60),
     SC_SPEED(0.8),
     SC_ACCELERATION(0.2),
@@ -3565,7 +3565,7 @@ Sint32 MercuryLighthouseStatueSlideSouth[] = {
     SC_END,
 };
 
-Sint32 MercuryLighthouseStatueSlideIntoHole[] = {
+static Sint32 MercuryLighthouseStatueSlideIntoHole[] = {
     SC_WAIT(60),
     SC_SPEED(0.8),
     SC_ACCELERATION(0.2),
@@ -3578,7 +3578,7 @@ Sint32 MercuryLighthouseStatueSlideIntoHole[] = {
 
 // JET_WESTWARD again once the statue is under the falling jet's pipe end: the sparkles start, but
 // the statue stays where it is.
-Sint32 MercuryLighthouseStatueStaysPut[] = {
+static Sint32 MercuryLighthouseStatueStaysPut[] = {
     SC_WAIT(45),
     SC_CALL(scMercuryLighthouseStartStatueSparkles),
     SC_END,
@@ -3591,35 +3591,35 @@ Sint32 PaletteCycleBlue = 0;
 
 // The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper
 // gate room's middle arch, the same.
-Uint16 MercuryLighthouseGateMetatiles[] = {
+static Uint16 MercuryLighthouseGateMetatiles[] = {
     MAP_EDIT_STEP_ROW(15, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6),
     MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(9, 1, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 MercuryLighthouseGateCloseMetatiles[] = {
+static Uint16 MercuryLighthouseGateCloseMetatiles[] = {
     MAP_EDIT_STEP_ROW(9, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6),
     MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(15, 1, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 MercuryLighthouseUpperGateMetatiles[] = {
+static Uint16 MercuryLighthouseUpperGateMetatiles[] = {
     MAP_EDIT_STEP_ROW(16, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6),
     MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(10, 28, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 MercuryLighthouseUpperGateCloseMetatiles[] = {
+static Uint16 MercuryLighthouseUpperGateCloseMetatiles[] = {
     MAP_EDIT_STEP_ROW(10, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6),
     MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(16, 28, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The lighthouse door opening in five steps as Mia casts Ply on it.
-Uint16 MercuryLighthouseDoorOpenMetatiles[] = {
+static Uint16 MercuryLighthouseDoorOpenMetatiles[] = {
     MAP_EDIT_STEP_ROW(126, 35, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 38, 1, 2, 2),
     MAP_EDIT_STEP_ROW(126, 41, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 44, 1, 2, 2),
     MAP_EDIT_STEP_ROW(126, 47, 1, 2, 2), MAP_EDIT_STEPS_END,
 };
 
-SCENE_ENTRANCE MercuryLighthouseLowerEntrances[] = {
+static SCENE_ENTRANCE MercuryLighthouseLowerEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MERCURY_LIGHTHOUSE_LOWER_MERCURY_LIGHTHOUSE_ENTRANCE_WEST, CONDITION_ALWAYS,
       56, 0, 440, FACING_NORTH, 0, 16, 16, 496, 448, 0 },
@@ -3648,7 +3648,7 @@ SCENE_ENTRANCE MercuryLighthouseLowerEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[] = {
+static SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_SOUTH, CONDITION_ALWAYS,
       120, 0, 472, FACING_SOUTH, 0, 32, 400, 480, 848, 0 },
@@ -3673,7 +3673,7 @@ SCENE_ENTRANCE MercuryLighthouseMiddleEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE MercuryLighthouseUpperEntrances[] = {
+static SCENE_ENTRANCE MercuryLighthouseUpperEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MERCURY_LIGHTHOUSE_UPPER_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST, CONDITION_ALWAYS,
       88, 0, 184, FACING_NORTH, 0, 32, 32, 544, 208, 0 },
@@ -3710,7 +3710,7 @@ SCENE_ENTRANCE MercuryLighthouseUpperEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE MercuryLighthouseExteriorEntrances[] = {
+static SCENE_ENTRANCE MercuryLighthouseExteriorEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 344, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MERCURY_LIGHTHOUSE_EXTERIOR_MERCURY_LIGHTHOUSE_MIDDLE, CONDITION_ALWAYS,
       232, 0, 104, FACING_SOUTH, 0, 64, 32, 288, 504, 0 },
@@ -3733,7 +3733,7 @@ SCENE_ENTRANCE MercuryLighthouseExteriorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 MercuryLighthouseExits[] = {
+static Uint32 MercuryLighthouseExits[] = {
     SCENE_EXITS(MercuryLighthouseLower),
     SCENE_EXIT(MERCURY_LIGHTHOUSE_LOWER_MERCURY_LIGHTHOUSE_ENTRANCE_WEST,
                MercuryLighthouseEntrance,
@@ -3856,11 +3856,11 @@ Uint32 MercuryLighthouseExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE MercuryLighthouseNoActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MercuryLighthouseLowerActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseLowerActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3876,7 +3876,7 @@ ACTOR_PLACE MercuryLighthouseLowerActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MercuryLighthouseMiddleActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseMiddleActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PIPE_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         152, 0, 528, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PIPE_END, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -3890,7 +3890,7 @@ ACTOR_PLACE MercuryLighthouseMiddleActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MercuryLighthouseUpperActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseUpperActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLUE_STATUE, IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL),
         MOVEMENT_TYPE_STAND,
         200, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3921,7 +3921,7 @@ ACTOR_PLACE MercuryLighthouseUpperActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MercuryLighthouseExteriorActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseExteriorActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         840, 0, 664, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3956,7 +3956,7 @@ ACTOR_PLACE MercuryLighthouseExteriorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE MercuryLighthouseLowerCues[] = {
+static CUE MercuryLighthouseLowerCues[] = {
     { CUE_EXIT,
       EXIT_METATILE_BEHAVIOR_OFFSET
           + MERCURY_LIGHTHOUSE_LOWER_MERCURY_LIGHTHOUSE_ENTRANCE_WEST_NORTHWEST,
@@ -4031,7 +4031,7 @@ CUE MercuryLighthouseLowerCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE MercuryLighthouseMiddleCues[] = {
+static CUE MercuryLighthouseMiddleCues[] = {
     { CUE_EXIT, EXIT_METATILE_BEHAVIOR_OFFSET + MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES,
       CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_MIDDLE_GATE_TO_PIPES },
     { CUE_EXIT,
@@ -4107,7 +4107,7 @@ CUE MercuryLighthouseMiddleCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE MercuryLighthouseUpperCues[] = {
+static CUE MercuryLighthouseUpperCues[] = {
     { CUE_EXIT,
       EXIT_METATILE_BEHAVIOR_OFFSET
           + MERCURY_LIGHTHOUSE_UPPER_MERCURY_LIGHTHOUSE_MIDDLE_WEST_NORTHWEST,
@@ -4195,7 +4195,7 @@ CUE MercuryLighthouseUpperCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE MercuryLighthouseExteriorCues[] = {
+static CUE MercuryLighthouseExteriorCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_LIGHTHOUSE_DOOR,
       CONDITION_ALWAYS, MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_ENTRANCE },
     { CUE_EXIT, METATILE_BEHAVIOR_CAUSEWAY_FOOT,

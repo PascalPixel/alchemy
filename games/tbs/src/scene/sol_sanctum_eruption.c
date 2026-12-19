@@ -82,11 +82,17 @@ Sint32 ShardLevel      BSS_DATA;
 // Ticks until the shards next change pace.
 Sint32 ShardLevelTimer BSS_DATA;
 
-extern Sint32          EruptionRisingLightOrigins[];
-extern Uint32          SolSanctumEruptionExits[];
-extern ACTOR_PLACE     SolSanctumEruptionActorPlacements[];
-extern CUE             SolSanctumEruptionCues[];
-extern Sint32          EruptionShardScript[];
+typedef struct ERUPTION_LIGHT_ORIGIN
+{
+    FIXED x;
+    FIXED y;
+} ERUPTION_LIGHT_ORIGIN;
+
+static ERUPTION_LIGHT_ORIGIN EruptionRisingLightOrigins[];
+static Uint32                SolSanctumEruptionExits[];
+static ACTOR_PLACE           SolSanctumEruptionActorPlacements[];
+static CUE                   SolSanctumEruptionCues[];
+static Sint32                EruptionShardScript[];
 
 // The eruption's actors, numbered in the order of
 // SolSanctumEruptionActorPlacements.
@@ -202,7 +208,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SolSanctumStarRoomEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1765,8 +1771,8 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
     slSoundPlay(SE_RISING_CHIMES);
     for (lightIndex = 0; lightIndex < RISING_LIGHT_COUNT; lightIndex++)
     {
-        x = EruptionRisingLightOrigins[lightIndex * 2];
-        y = EruptionRisingLightOrigins[lightIndex * 2 + 1];
+        x = EruptionRisingLightOrigins[lightIndex].x;
+        y = EruptionRisingLightOrigins[lightIndex].y;
         z = 0;
         switch (corner)
         {
@@ -2064,29 +2070,29 @@ Sint32 SolSanctumEruptionUnusedRiseAndGrowScript[] = {
 // clang-format off
 // Where each of the ten elemental lights springs from: its x from its corner's, and its height, in
 // 16.16 fixed-point pixels.
-Sint32 EruptionRisingLightOrigins[] = {
-    -toFIXED(6), 0,
-    toFIXED(10), toFIXED(10),
-    toFIXED(8), toFIXED(25),
-    toFIXED(4), toFIXED(30),
-    -toFIXED(5), toFIXED(20),
-    toFIXED(2), toFIXED(5),
-    -toFIXED(6), toFIXED(35),
-    -toFIXED(8), toFIXED(15),
-    toFIXED(2), toFIXED(40),
-    -toFIXED(2), toFIXED(15),
+static ERUPTION_LIGHT_ORIGIN EruptionRisingLightOrigins[] = {
+    { -toFIXED(6), 0 },
+    { toFIXED(10), toFIXED(10) },
+    { toFIXED(8), toFIXED(25) },
+    { toFIXED(4), toFIXED(30) },
+    { -toFIXED(5), toFIXED(20) },
+    { toFIXED(2), toFIXED(5) },
+    { -toFIXED(6), toFIXED(35) },
+    { -toFIXED(8), toFIXED(15) },
+    { toFIXED(2), toFIXED(40) },
+    { -toFIXED(2), toFIXED(15) },
 };
 
 #include "shared/sol_sanctum_star_room_entrances.c"
 
-Uint32 SolSanctumEruptionExits[] = {
+static Uint32 SolSanctumEruptionExits[] = {
     SCENE_EXITS(SolSanctumEruption),
     SCENE_EXIT(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS, SolSanctumLunaSolRooms,
                SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION),
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SolSanctumEruptionActorPlacements[] = {
+static ACTOR_PLACE SolSanctumEruptionActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2142,13 +2148,13 @@ ACTOR_PLACE SolSanctumEruptionActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE SolSanctumEruptionCues[] = {
+static CUE SolSanctumEruptionCues[] = {
     { CUE_TABLE_END },
 };
 
 #include "shared/sol_sanctum_star_metatiles.c"
 
-Sint32 EruptionShardScript[] = {
+static Sint32 EruptionShardScript[] = {
     SC_CALL(scSolSanctumEruptionAlignShardToHeading),
     SC_END,
 };

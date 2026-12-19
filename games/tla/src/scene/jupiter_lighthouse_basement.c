@@ -10,12 +10,6 @@
 // a Psynergy Stone, and sixteen sparks rise and sway out of the dark in its
 // middle.
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "field/field_engine.h"
 #include "flags.h"
 #include "field/field_effect.h"
@@ -96,23 +90,17 @@ void                         slImportMapGridSetMetatileHeight(Sint32 x,
 
 void                         scLeaderCenterInMetatile(void);
 
-void                         scJupiterLighthouseScatterMadPlantWeeds(void);
+static void                  scJupiterLighthouseScatterMadPlantWeeds(void);
 
-void                         scJupiterLighthouseScatterFarWeeds(void);
+static void                  scJupiterLighthouseScatterFarWeeds(void);
 
-void                         scJupiterLighthouseTeleportToEntrance(void);
+static void                  scJupiterLighthouseTeleportToEntrance(void);
 
 extern Uint32                FieldEffectShortScript[];
 extern Uint32                FieldEffectMediumScript[];
 extern Uint32                FieldEffectLongScript[];
 
-#if !FIX_FUNCTION_SIGNATURES
-// These rooms read the metatile behavior back as a whole Sint32; the field
-// defines it returning a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
-
-const SCENE_ENTRANCE *scGetEntrances(void)
+const SCENE_ENTRANCE        *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -132,12 +120,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-extern CUE JupiterLighthouseBasementCues[];
-extern CUE JupiterLighthouseBasementPsynergyStoneCues[];
+static CUE  JupiterLighthouseBasementCues[];
+static CUE  JupiterLighthouseBasementPsynergyStoneCues[];
 
 // Cyclone cast in the weeds round the near teleporter in the west of the cave,
 // the one up to the grounds, scatters those within two metatiles of Felix.
-void       scJupiterLighthouseScatterNearWeeds(void)
+static void scJupiterLighthouseScatterNearWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(69, 0, 4, 4, 67, 24, 1);
 }
@@ -146,7 +134,7 @@ void       scJupiterLighthouseScatterNearWeeds(void)
 // (metatiles (25, 28) to (28, 29)) scatters those within two metatiles of
 // Felix; only from the patch's middle, metatile (26, 30), does it uncover the
 // Mad Plant.
-void scJupiterLighthouseScatterMadPlantWeeds(void)
+static void scJupiterLighthouseScatterMadPlantWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(64, 0, 4, 3, 89, 28, 1);
 }
@@ -155,7 +143,7 @@ void scJupiterLighthouseScatterMadPlantWeeds(void)
 // cave's lower right corner, scatters them, and until it is beaten a Mad Plant
 // leaps out at Felix and a battle with it begins, one the party cannot run
 // from.
-void scJupiterLighthouseUncoverMadPlant(void)
+static void scJupiterLighthouseUncoverMadPlant(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(64, 0, 4, 3, 89, 28, 1);
     if (!fdScriptGetFlag(FLAG_MAD_PLANT(3)))
@@ -171,14 +159,14 @@ void scJupiterLighthouseUncoverMadPlant(void)
 
 // Cyclone cast in the weeds round the far teleporter in the east of the cave,
 // the one up to the ground floor, scatters those within two metatiles of Felix.
-void scJupiterLighthouseScatterFarWeeds(void)
+static void scJupiterLighthouseScatterFarWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(69, 1, 4, 3, 108, 31, 1);
 }
 
 // Cyclone on the near teleporter, metatile (5, 26), lifts the party back up to
 // the grounds before the lighthouse.
-void scJupiterLighthouseTeleportToEntrance(void)
+static void scJupiterLighthouseTeleportToEntrance(void)
 {
     slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_BASEMENT_JUPITER_LIGHTHOUSE_ENTRANCE);
@@ -186,7 +174,7 @@ void scJupiterLighthouseTeleportToEntrance(void)
 
 // Cyclone on the far teleporter, metatile (46, 32), lifts the party up into the
 // lighthouse's ground floor, inside its gates.
-void scJupiterLighthouseTeleportToGroundFloor(void)
+static void scJupiterLighthouseTeleportToGroundFloor(void)
 {
     slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_BASEMENT_JUPITER_LIGHTHOUSE_GROUND_FLOOR);
@@ -203,7 +191,7 @@ const CUE *scGetCues(void)
 // Starts a spark's life again, 32 pixels below the floor at a random point 8 to
 // 40 pixels from the middle of the dark (one time in 256 it starts from where
 // it is), swelling slowly or quickly as its lifetime is long or short.
-void scJupiterLighthouseRestartSpark(ACTOR *actor)
+static void scJupiterLighthouseRestartSpark(ACTOR *actor)
 {
     if (slRandom() & 0xff)
     {
@@ -227,7 +215,7 @@ void scJupiterLighthouseRestartSpark(ACTOR *actor)
 // A spark's update: it stands still, and the room's tile animations with it,
 // while Psynergy or a menu is up; otherwise it waits out its starting delay,
 // then rises, swaying east and west, until its life starts again.
-void scJupiterLighthouseUpdateSpark(ACTOR *actor)
+static void scJupiterLighthouseUpdateSpark(ACTOR *actor)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -259,7 +247,7 @@ void scJupiterLighthouseUpdateSpark(ACTOR *actor)
 // Places the side room's sixteen sparks, each starting 64 ticks after the one
 // before and rising a sixteenth of a pixel a tick faster; every second one
 // swells slowly.
-void scJupiterLighthouseSpawnSparks(void)
+static void scJupiterLighthouseSpawnSparks(void)
 {
     Sint32 i;
     ACTOR *actor;
@@ -401,7 +389,7 @@ ACTOR_PLACE ActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE JupiterLighthouseBasementCues[] = {
+static CUE JupiterLighthouseBasementCues[] = {
     {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE,
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE},
     {CUE_EXIT, WAY_WEST_HALF_TO_EAST_HALF, CONDITION_ALWAYS, WAY_WEST_HALF_TO_EAST_HALF},
@@ -423,7 +411,7 @@ CUE JupiterLighthouseBasementCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE JupiterLighthouseBasementPsynergyStoneCues[] = {
+static CUE JupiterLighthouseBasementPsynergyStoneCues[] = {
     {CUE_EXIT, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_JUPITER_LIGHTHOUSE_BASEMENT,
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_BASEMENT_PSYNERGY_STONE_JUPITER_LIGHTHOUSE_BASEMENT},
     {CUE_TABLE_END},

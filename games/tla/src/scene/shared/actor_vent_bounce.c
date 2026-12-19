@@ -5,7 +5,7 @@
 
 // Whether puff a has reached actor b: within 12 pixels of it in x and 8 in z,
 // and above its feet by less than 16 pixels.
-Bool VentIsTouching(ACTOR *a, ACTOR *b)
+static Bool VentIsTouching(ACTOR *a, ACTOR *b)
 {
     if (DIFF(a->x.fixed, b->x.fixed) < toFIXED(12))
     {
@@ -25,7 +25,7 @@ Bool VentIsTouching(ACTOR *a, ACTOR *b)
 // gravity its y velocity and sceneWord its z velocity, all 16.16 pixels a tick;
 // speedLimit and acceleration are what its x and y scale grow by each tick, and
 // spin turns it.
-void scVentBounce(ACTOR *actor)
+static void scVentBounce(ACTOR *actor)
 {
     VENT_WORK *state     = VENT_STATE;
     ACTOR     *other     = fdActorGetById(MainRoutineStateWork.leaderActorId);

@@ -156,7 +156,7 @@ void btStatusIconCycle(BATTLE_OBJECT *slot)
                 slot->animationEntry = (SPR_ANIMATION *)handle;
                 if (handle == -1)
                     slot->animationEntry = 0;
-                icon = (SPR_ANIMATION *)slot->animationEntry;
+                icon = slot->animationEntry;
                 if (icon != 0)
                 {
                     icon->priority = LAYER_ORDER_STATUS_ICON;
@@ -198,8 +198,8 @@ void btObjectUpdatePose(Sint32 id)
         value = POSE_PARTY_HELD;
     }
 
-    fdActorSelectAnimationStub((ACTOR *)btObjectGet(id)->object, value);
-    fdActorSetAnimationSpeedStub((ACTOR *)btObjectGet(id)->object,
+    fdActorSelectAnimationStub(btObjectGet(id)->object, value);
+    fdActorSetAnimationSpeedStub(btObjectGet(id)->object,
                                  ANIM_STEP_NORMAL - 2 + (id & 3));
 }
 
@@ -308,7 +308,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
             object->recordStorageKind = ACTOR_SPRITE_GROUP;
             object->records           = records;
             slWordsClearEntry(records, ACTOR_SPRITE_GROUP_SIZE * sizeof(SPR *));
-            record = (SPR *)fdSpriteCreateStub(spriteId);
+            record = fdSpriteCreateStub(spriteId);
             if (record != 0)
             {
                 record->scale = slMulFX(record->scale, battleObject->scale);
@@ -319,7 +319,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
                 records++;
             }
             record->flags = 0;
-            record = (SPR *)fdSpriteCreateStub(spriteId + SPRITE_SECOND_PART);
+            record        = fdSpriteCreateStub(spriteId + SPRITE_SECOND_PART);
             if (record != 0)
             {
                 record->scale = slMulFX(record->scale, battleObject->scale);
@@ -329,7 +329,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
         }
         else
         {
-            record = (SPR *)fdSpriteCreateStub(battleObject->resource);
+            record = fdSpriteCreateStub(battleObject->resource);
             if (record != 0)
             {
                 object->recordStorageKind = ACTOR_SPRITE_ONE;

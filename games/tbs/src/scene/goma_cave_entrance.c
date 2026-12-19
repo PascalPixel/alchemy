@@ -38,10 +38,10 @@
 #include "scene/goma_cave.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE GomaCaveEntranceEntrances[];
-extern Uint32         GomaCaveEntranceExits[];
-extern ACTOR_PLACE    GomaCaveEntranceActorPlacements[];
-extern CUE            GomaCaveEntranceCues[];
+static SCENE_ENTRANCE GomaCaveEntranceEntrances[];
+static Uint32         GomaCaveEntranceExits[];
+static ACTOR_PLACE    GomaCaveEntranceActorPlacements[];
+static CUE            GomaCaveEntranceCues[];
 
 // The room's actors.
 //
@@ -86,7 +86,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return GomaCaveEntranceEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -648,7 +648,7 @@ Sint32 GomaCaveEntranceTallIvyScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE GomaCaveEntranceEntrances[] = {
+static SCENE_ENTRANCE GomaCaveEntranceEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 192,
      0, 197,
@@ -679,7 +679,7 @@ SCENE_ENTRANCE GomaCaveEntranceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 GomaCaveEntranceExits[] = {
+static Uint32 GomaCaveEntranceExits[] = {
     SCENE_EXITS(GomaCaveEntrance),
     SCENE_EXIT(GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM,
                GomaCaveStream,
@@ -691,7 +691,7 @@ Uint32 GomaCaveEntranceExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE GomaCaveEntranceActorPlacements[] = {
+static ACTOR_PLACE GomaCaveEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -718,7 +718,7 @@ ACTOR_PLACE GomaCaveEntranceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE GomaCaveEntranceCues[] = {
+static CUE GomaCaveEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_ENTRANCE_TO_GOMA_CAVE_STREAM },
     { CUE_EXIT, 2, CONDITION_ALWAYS, GOMA_CAVE_ENTRANCE_TO_WORLD_MAP },
     { STEP_CUE_WALKING_INTO(FACING_EAST), CUE_PUSH_WEST_PILLAR_EAST, CONDITION_ALWAYS,

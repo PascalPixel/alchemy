@@ -19,8 +19,8 @@
 #include "scene/exits/lemuria.h"
 #include "field/map_grid.h"
 
-void scAncientLemuriaStillTheStatue(Sint32 id);
-void scAncientLemuriaMeetTheLemurians(void);
+static void scAncientLemuriaStillTheStatue(Sint32 id);
+static void scAncientLemuriaMeetTheLemurians(void);
 
 #include "text/msg_ids.h"
 // The shore's water: its two background palettes, from the first, the colours
@@ -33,7 +33,7 @@ void scAncientLemuriaMeetTheLemurians(void);
 #define WATER_SHINING_COLOR       15
 #define SHINING_WATER_COLORS      12
 
-extern Sint16 AncientLemuriaShiningWaterColors[SHINING_WATER_COLORS];
+static Sint16 AncientLemuriaShiningWaterColors[SHINING_WATER_COLORS];
 
 // The ticks the statue Rime hides in takes to rock from side to side and back,
 // clicking as each rock starts.
@@ -98,7 +98,7 @@ typedef enum ANCIENT_LEMURIA_ACTOR_ID
 
 // Felix talks to Rime once Tremor has shaken it out of its statue, and it joins
 // the party.
-void scAncientLemuriaRimeJoins(void)
+static void scAncientLemuriaRimeJoins(void)
 {
     fdDjinnJoinParty(
         ACTOR_RIME, DJINNI_RIME / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_RIME));
@@ -106,7 +106,7 @@ void scAncientLemuriaRimeJoins(void)
 
 // The statue Rime hides in rocks from side to side, clicking as each rock
 // starts.
-void scAncientLemuriaRockTheStatue(ACTOR *actor)
+static void scAncientLemuriaRockTheStatue(ACTOR *actor)
 {
     SPR   *sprite    = actor->sprite;
     Sint16 time      = actor->timer++;
@@ -118,7 +118,7 @@ void scAncientLemuriaRockTheStatue(ACTOR *actor)
 }
 
 // The rocking statue stands still.
-void scAncientLemuriaStillTheStatue(Sint32 id)
+static void scAncientLemuriaStillTheStatue(Sint32 id)
 {
     ACTOR *actor     = fdActorGetById(id);
     SPR   *sprite    = actor->sprite;
@@ -153,28 +153,28 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // from the dock's south edge, the view follows him only a step or so (some 18
 // pixels) and then stays put, and he climbs the screen until he steps onto the
 // gangway; walking back south, the view comes back down with him.
-void scAncientLemuriaKeepCameraSouth(void)
+static void scAncientLemuriaKeepCameraSouth(void)
 {
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = toFIXED(750);
 }
 
 // Nothing visible happens as Felix walks over the next row, metatiles (8, 53)
 // to (12, 53); the view may scroll north over the whole shore again.
-void scAncientLemuriaLetCameraNorth(void)
+static void scAncientLemuriaLetCameraNorth(void)
 {
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = toFIXED(352);
 }
 
 // Nothing more than the move itself happens as Felix starts casting Move on the
 // blue statue by the path north.
-void scAncientLemuriaStartMovingStatue(void)
+static void scAncientLemuriaStartMovingStatue(void)
 {
 }
 
 // Felix moves the blue statue by the path north with Move. Set down on its spot
 // beside the ledge, metatile (8, 36), it stays there, and the two Lemurians
 // come out to meet the party (scAncientLemuriaMeetTheLemurians).
-void scAncientLemuriaFinishMovingStatue(Sint32 unused, Sint32 id)
+static void scAncientLemuriaFinishMovingStatue(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -198,7 +198,7 @@ static inline void Hop(Sint32 dx, Sint32 dz)
 // blow away and, the first time, Rime pops out of the ground, spinning as it
 // grows, then hops off east with Felix turning to watch it and hides in a blue
 // statue, which starts to rock.
-void scAncientLemuriaCycloneRevealsRime(void)
+static void scAncientLemuriaCycloneRevealsRime(void)
 {
     ACTOR *actor;
     Sint32 frame;
@@ -258,49 +258,49 @@ void scAncientLemuriaCycloneRevealsRime(void)
 
 // Felix casts Cyclone on the second patch of weeds (metatile (8, 9)), and they
 // blow away.
-void scAncientLemuriaCycloneSecondWeeds(void)
+static void scAncientLemuriaCycloneSecondWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 9, 2, 3, 8, 9, 0);
 }
 
 // Felix casts Cyclone on the third patch of weeds (metatile (12, 7)), and they
 // blow away.
-void scAncientLemuriaCycloneThirdWeeds(void)
+static void scAncientLemuriaCycloneThirdWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(38, 0, 5, 2, 12, 7, 0);
 }
 
 // Felix casts Cyclone on the fourth patch of weeds (metatile (14, 11)), and
 // they blow away.
-void scAncientLemuriaCycloneFourthWeeds(void)
+static void scAncientLemuriaCycloneFourthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(39, 2, 4, 3, 14, 11, 0);
 }
 
 // Felix casts Cyclone on the fifth patch of weeds (metatile (21, 9)), and they
 // blow away.
-void scAncientLemuriaCycloneFifthWeeds(void)
+static void scAncientLemuriaCycloneFifthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(39, 2, 3, 3, 21, 9, 0);
 }
 
 // Felix casts Cyclone on the sixth patch of weeds (metatile (25, 8)), and they
 // blow away.
-void scAncientLemuriaCycloneSixthWeeds(void)
+static void scAncientLemuriaCycloneSixthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(39, 0, 4, 3, 25, 8, 0);
 }
 
 // As Felix starts casting Tremor on the rocking statue Rime hides in, it stands
 // still.
-void scAncientLemuriaStartTremorOnTheStatue(void)
+static void scAncientLemuriaStartTremorOnTheStatue(void)
 {
     scAncientLemuriaStillTheStatue(ACTOR_RIMES_STATUE);
 }
 
 // Tremor on the shaking statue, once Rime hides in it: Rime is thrown out,
 // spinning as it grows back to its full size.
-void scAncientLemuriaTremorShakesOutRime(void)
+static void scAncientLemuriaTremorShakesOutRime(void)
 {
     ACTOR *actor;
     Sint32 tick;
@@ -337,7 +337,7 @@ void scAncientLemuriaTremorShakesOutRime(void)
 // Felix walks south onto the boat dock: once the Lemurians have met the party
 // and until King Hydros is met, Kraden calls him back to keep exploring;
 // otherwise the party leaves Lemuria by boat.
-void scAncientLemuriaHeadForTheDock(void)
+static void scAncientLemuriaHeadForTheDock(void)
 {
     ACTOR *actor;
 
@@ -392,7 +392,7 @@ const CUE *scGetCues(void)
 // The water's shine: every four ticks the rotating colours of both water
 // palettes move on by one, and the shining colour takes the next of
 // AncientLemuriaShiningWaterColors.
-UNREAD_RESULT scAncientLemuriaCycleWaterColors(void)
+static UNREAD_RESULT scAncientLemuriaCycleWaterColors(void)
 {
     if ((TickCount & 3) == 0)
     {
@@ -484,7 +484,7 @@ Sint32 scPrepareMap(void)
 
 // Felix walks east off the ledge beside the blue statue's spot (metatile (9,
 // 36)) and jumps across, if nothing stands in the way.
-void scAncientLemuriaJumpForward(void)
+static void scAncientLemuriaJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -492,7 +492,7 @@ void scAncientLemuriaJumpForward(void)
 // The two Lemurians who saw the Psynergy come out, wonder whether the party are
 // the ones who defeated Poseidon and, seeing Piers, hurry back into the city
 // ahead of the party.
-void scAncientLemuriaMeetTheLemurians(void)
+static void scAncientLemuriaMeetTheLemurians(void)
 {
     ACTOR *leader;
     Sint32 result;
@@ -1206,7 +1206,7 @@ CUE SceneCues[] = {
 
 // The colours the shining water takes in turn.
 // clang-format off
-Sint16 AncientLemuriaShiningWaterColors[SHINING_WATER_COLORS] = {
+static Sint16 AncientLemuriaShiningWaterColors[SHINING_WATER_COLORS] = {
     RGB(12, 24, 23), RGB(8, 22, 24), RGB(4, 20, 25),
     RGB(0, 18, 26),  RGB(0, 16, 26), RGB(0, 14, 26),
     RGB(0, 12, 26),  RGB(0, 14, 26), RGB(0, 16, 26),

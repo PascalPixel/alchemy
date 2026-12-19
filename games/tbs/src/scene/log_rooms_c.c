@@ -44,10 +44,10 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE LogRoomsCEntrances[];
-extern Uint32         LogRoomsCExits[];
-extern ACTOR_PLACE    LogRoomsCActorPlacements[];
-extern CUE            LogRoomsCCues[];
+static SCENE_ENTRANCE LogRoomsCEntrances[];
+static Uint32         LogRoomsCExits[];
+static ACTOR_PLACE    LogRoomsCActorPlacements[];
+static CUE            LogRoomsCCues[];
 
 // The metatiles the jar, the barrel and the three bookcases answer.
 typedef enum LOG_ROOMS_C_METATILE_BEHAVIOR
@@ -140,7 +140,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LogRoomsCEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -305,7 +305,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-SCENE_ENTRANCE LogRoomsCEntrances[] = {
+static SCENE_ENTRANCE LogRoomsCEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -416,7 +416,7 @@ SCENE_ENTRANCE LogRoomsCEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 LogRoomsCExits[] = {
+static Uint32 LogRoomsCExits[] = {
     SCENE_EXITS(LogRoomsC),
     SCENE_EXIT(
         LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_WEAPON_AND_ARMOR_SHOP,
@@ -459,7 +459,7 @@ Uint32 LogRoomsCExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LogRoomsCActorPlacements[] = {
+static ACTOR_PLACE LogRoomsCActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_IN_VIEW, MOVEMENT_TYPE_WANDER,
         166, 0, 184, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_WOMAN, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -493,7 +493,7 @@ ACTOR_PLACE LogRoomsCActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE LogRoomsCCues[] = {
+static CUE LogRoomsCCues[] = {
     { CUE_EXIT,
       1, CONDITION_ALWAYS,
       LOG_ROOMS_C_WEAPON_AND_ARMOR_SHOP_SECOND_FLOOR_WEAPON_AND_ARMOR_SHOP },

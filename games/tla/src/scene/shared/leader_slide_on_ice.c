@@ -1,6 +1,6 @@
 // The leader slides metatile by metatile over ice until something stops them: a
 // wall, ground more than 8 pixels up, a solid actor, or the end of the ice.
-void fdLeaderSlideOnIce(void)
+UNUSED static void fdLeaderSlideOnIce(void)
 {
     VECTOR3 probe;
     Sint32  startBehavior;

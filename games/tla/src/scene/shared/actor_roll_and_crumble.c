@@ -12,7 +12,7 @@ enum
 // carries the leader along if it hits him. Where the ground 8 pixels ahead is a
 // rounded square its path ends: it crashes, calls the function its path left in
 // watchedActor, then shrinks away in crumbs.
-void scActorRollAndCrumble(ACTOR *actor)
+static void scActorRollAndCrumble(ACTOR *actor)
 {
     VECTOR3      pos;
     FIELD_STATE *field = RamHeapSlots->fieldState;

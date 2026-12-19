@@ -9,7 +9,7 @@
 
 // Moves an orbiting actor round its centre as its circle grows, on a circle
 // squashed to half its depth; returns 0 once it has stopped.
-Bool scOrbitUpdate(ORBIT *object)
+static Bool scOrbitUpdate(ORBIT *object)
 {
     FIXED z;
 

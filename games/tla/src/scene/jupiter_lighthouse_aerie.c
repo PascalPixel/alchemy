@@ -8,7 +8,8 @@
 
 #include "fixes.h"
 #if !FIX_FUNCTION_SIGNATURES
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// shared/whirlwind_update.c declares its own form of
+// fdMapGridGetMetatileBehavior.
 #    define OWN_fdMapGridGetMetatileBehavior
 #endif
 
@@ -142,12 +143,13 @@ struct EFFECT_OPTIONS;
 struct EFFECT_SPR;
 struct LIGHT_OAM;
 
-void scLightSpritesSetPriority(Sint32 value);
+void        scLightSpritesSetPriority(Sint32 value);
 
-void scJupiterLighthouseStartBeamFlicker(ACTOR *actor);
-void scJupiterLighthouseStopBeamFlicker(ACTOR *actor);
+static void scJupiterLighthouseStartBeamFlicker(ACTOR *actor);
+static void scJupiterLighthouseStopBeamFlicker(ACTOR *actor);
 
-void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side);
+static void
+     scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side);
 void scLightSpritesInitPathGlows(void);
 void scLightSpritesAdd(Sint32 id, Sint32 value);
 
@@ -160,7 +162,7 @@ void scFieldEffectSpawn(Sint32                x,
                         Uint32                flags,
                         const EFFECT_OPTIONS *options);
 
-void scJupiterLighthouseUpdateBeam(void);
+static void   scJupiterLighthouseUpdateBeam(void);
 
 extern Uint32 FieldEffectMediumScript[];
 extern Uint32 FieldEffectLongScript[];
@@ -206,7 +208,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // A shot angel rises and tilts the lid away from its side; the second of the
 // two then lifts both angels and the lid off the well, to the puzzle's jingle.
-void scJupiterLighthouseRaiseAngels(Sint32 mode)
+static void scJupiterLighthouseRaiseAngels(Sint32 mode)
 {
     ACTOR *left   = fdActorGet(ACTOR_LEFT_ANGEL);
     ACTOR *right  = fdActorGet(ACTOR_RIGHT_ANGEL);
@@ -265,7 +267,7 @@ void scJupiterLighthouseRaiseAngels(Sint32 mode)
 
 // The left archer shoots its beam at the left angel, which rises; the second
 // angel of the two lifts the lid off.
-void scJupiterLighthouseShootAtLeftAngel(void)
+static void scJupiterLighthouseShootAtLeftAngel(void)
 {
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT);
     fdScriptStart();
@@ -296,7 +298,7 @@ void scJupiterLighthouseShootAtLeftAngel(void)
 
 // The right archer shoots its beam at the right angel, which rises; the second
 // angel of the two lifts the lid off.
-void scJupiterLighthouseShootAtRightAngel(void)
+static void scJupiterLighthouseShootAtRightAngel(void)
 {
     fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT);
     fdScriptStart();
@@ -327,7 +329,7 @@ void scJupiterLighthouseShootAtRightAngel(void)
 
 // Move (or a push) takes hold of the block on the ledge by an archer statue:
 // the metatile it leaves drops back to the ledge's height.
-void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 actorId)
+static void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 actorId)
 {
     ACTOR *actor = fdActorGet(actorId);
 
@@ -341,7 +343,7 @@ void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 actorId)
 // side of the well, which rises and lifts its half of the lid; once both angels
 // have risen the lid is off the well. Set down anywhere else, the block stands
 // in Felix's way.
-void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 i;
@@ -522,11 +524,6 @@ Sint32 scPrepareMap(void)
 
 extern Sint32 WhirlwindEndScript[];
 
-#if !FIX_FUNCTION_SIGNATURES
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
 #include "shared/actor_emit_smoke.c"
@@ -534,7 +531,7 @@ Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 // An actor's update: flickers its sprite between filled and its beam's colours,
 // a step a tick.
-void scJupiterLighthouseFlickerBeam(ACTOR *actor)
+static void scJupiterLighthouseFlickerBeam(ACTOR *actor)
 {
     Uint8 *fill  = &DecodeFillByte;
     Uint8 *step  = &actor->sceneByte;
@@ -552,14 +549,14 @@ void scJupiterLighthouseFlickerBeam(ACTOR *actor)
 }
 
 // Starts an actor's flicker (scJupiterLighthouseFlickerBeam).
-void scJupiterLighthouseStartBeamFlicker(ACTOR *actor)
+static void scJupiterLighthouseStartBeamFlicker(ACTOR *actor)
 {
     actor->sceneByte = 0;
     actor->update    = (OBJECT_UPDATE)scJupiterLighthouseFlickerBeam;
 }
 
 // Stops an actor's flicker and leaves it in its beam's colours.
-void scJupiterLighthouseStopBeamFlicker(ACTOR *actor)
+static void scJupiterLighthouseStopBeamFlicker(ACTOR *actor)
 {
     actor->update = 0;
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_GBR);
@@ -620,7 +617,7 @@ typedef enum BEAM_STEP
 // An event: one tick of an archer's beam, step by step: its sparks gather, the
 // golden trident grows and is carried to the angel, and shrinks there as the
 // angel starts to flicker.
-void scJupiterLighthouseUpdateBeam(void)
+static void scJupiterLighthouseUpdateBeam(void)
 {
     BEAM_STATE *state   = RamHeapSlots->menuState;
     ACTOR      *carrier = FieldStateWork->camera;
@@ -805,7 +802,8 @@ void scJupiterLighthouseUpdateBeam(void)
 
 // An archer shoots its beam at an angel: loads the sparks and the trident into
 // VRAM and holds the script until the beam's event has finished.
-void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
+static void
+scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
 {
     BEAM_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BEAM_STATE));
     ACTOR      *carrier = FieldStateWork->camera;

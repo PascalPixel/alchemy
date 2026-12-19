@@ -27,6 +27,7 @@
 #include "shop/shop.h"
 #include "edition.h"
 #include "text/msg_ids.h"
+#include "scene/scene_puzzles.h"
 
 void scFieldScriptWait(Sint32 ticks);
 
@@ -145,18 +146,18 @@ typedef enum DAILA_SANCTUARY_ACTOR_ID
 // Holds which of his two spots the practicing man has jumped to last.
 #define FLAG_DAILA_PRACTICE_AT_DOOR              0x200
 
-extern Uint32         DailaRoomsExitsOnceTaviIsRescued[];
-extern ACTOR_PLACE    DailaRoomsHousesPlacements[];
-extern ACTOR_PLACE    DailaRoomsSanctumPlacements[];
-extern ACTOR_PLACE    DailaRoomsHousesPlacementsOnceTaviIsRescued[];
-extern CUE            DailaRoomsSanctumCues[];
-extern CUE            DailaRoomsHousesCuesOnceTaviIsRescued[];
-extern CUE            DailaRoomsSanctumCuesOnceTaviIsRescued[];
+static Uint32         DailaRoomsExitsOnceTaviIsRescued[];
+static ACTOR_PLACE    DailaRoomsHousesPlacements[];
+static ACTOR_PLACE    DailaRoomsSanctumPlacements[];
+static ACTOR_PLACE    DailaRoomsHousesPlacementsOnceTaviIsRescued[];
+static CUE            DailaRoomsSanctumCues[];
+static CUE            DailaRoomsHousesCuesOnceTaviIsRescued[];
+static CUE            DailaRoomsSanctumCuesOnceTaviIsRescued[];
 
-extern Sint16         DailaRoomsPillarFrozenFlags[];
+static FLAG_BLOCK     DailaRoomsPillarFrozenFlags[];
 
-Sint32                scDailaRoomsGiveItem(Sint32 item, Sint32 mode);
-void                  scFadeInAndClearFlag(void);
+static Sint32         scDailaRoomsGiveItem(Sint32 item, Sint32 mode);
+static void           scFadeInAndClearFlag(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -168,7 +169,7 @@ const SCENE_REGION *scGetExitRegions(void)
     return 0;
 }
 
-extern Uint32 DailaRoomsExits[];
+static Uint32 DailaRoomsExits[];
 
 const Uint32 *scGetExits(void)
 {
@@ -187,12 +188,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Unused: does nothing.
-UNUSED void scDailaRoomsNoOperationHook(void)
+UNUSED static void scDailaRoomsNoOperationHook(void)
 {
 }
 
 // Unused: the practicing man shouts and jumps to the other of his two spots.
-UNUSED void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
+UNUSED static void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
 {
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     fdActorJump(actor, 6, 15);
@@ -220,7 +221,7 @@ UNUSED void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
 }
 
 // Unused: the practicing man turns to the leader, startled.
-UNUSED void scDailaRoomsStartleAtTheLeader(Sint32 unused, Sint32 actor)
+UNUSED static void scDailaRoomsStartleAtTheLeader(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActorById(actor, ACTOR_FELIX, 0);
     scFieldScriptWait(10);
@@ -236,7 +237,7 @@ UNUSED void scDailaRoomsStartleAtTheLeader(Sint32 unused, Sint32 actor)
 
 // Mind Read on the armor merchant behind the left-hand counter of the shop,
 // before Tavi is rescued: he thinks of the two scamps.
-Sint32 scDailaRoomsReadArmorMerchantsMind(void)
+static Sint32 scDailaRoomsReadArmorMerchantsMind(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -249,7 +250,7 @@ Sint32 scDailaRoomsReadArmorMerchantsMind(void)
 
 // Mind Read on the armor merchant once Tavi is rescued: he thinks of hidden
 // treasure.
-Sint32 scDailaRoomsReadArmorMerchantsMindAfterRescue(void)
+static Sint32 scDailaRoomsReadArmorMerchantsMindAfterRescue(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -261,14 +262,14 @@ Sint32 scDailaRoomsReadArmorMerchantsMindAfterRescue(void)
 }
 
 // Unused: starts a script and draws the leader in front of the counters.
-UNUSED void scDailaRoomsStartLeaderScript(void)
+UNUSED static void scDailaRoomsStartLeaderScript(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
 }
 
-extern CUE DailaRoomsHousesCues[];
+static CUE DailaRoomsHousesCues[];
 
 const CUE *scGetCues(void)
 {
@@ -290,7 +291,7 @@ const CUE *scGetCues(void)
 // The weapon merchant at the right-hand counter of the shop sells to Felix when
 // he talks to him from in front of it, facing north; from any other side he
 // warns of the roads south.
-void scDailaRoomsTalkToWeaponMerchant(Sint32 actor)
+static void scDailaRoomsTalkToWeaponMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -313,7 +314,7 @@ void scDailaRoomsTalkToWeaponMerchant(Sint32 actor)
 // The armor merchant at the left-hand counter of the shop sells to Felix when
 // he talks to him from in front of it, facing north; from any other side he
 // asks what brings the party to Daila.
-void scDailaRoomsTalkToArmorMerchant(Sint32 actor)
+static void scDailaRoomsTalkToArmorMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -334,7 +335,7 @@ void scDailaRoomsTalkToArmorMerchant(Sint32 actor)
 
 // The innkeeper offers a room when Felix talks to him across the counter at his
 // east side, facing west; from any other side he wonders what to cook.
-void scDailaRoomsTalkToInnkeeper(Sint32 actor)
+static void scDailaRoomsTalkToInnkeeper(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -357,7 +358,7 @@ void scDailaRoomsTalkToInnkeeper(Sint32 actor)
 // nowhere to go, and sends them to Poi at the Kandorean Temple whatever they
 // answer. After that he heals when Felix talks to him from in front of his
 // counter, facing north, and from any other side asks again.
-void scDailaRoomsTalkToHealer(Sint32 actor)
+static void scDailaRoomsTalkToHealer(Sint32 actor)
 {
     Sint32 msg;
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
@@ -421,7 +422,7 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
 // Once Tavi is rescued, the sanctuary's healer heals when Felix talks to him
 // from in front of his counter, facing north, and from any other side tells the
 // party there is nothing left for them in Daila.
-void scDailaRoomsTalkToHealerOnceTaviIsRescued(Sint32 actor)
+static void scDailaRoomsTalkToHealerOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -443,7 +444,7 @@ void scDailaRoomsTalkToHealerOnceTaviIsRescued(Sint32 actor)
 
 // Once Tavi is rescued, the weapon merchant still sells from in front of his
 // counter, and from any other side tells of Daila's pirate past.
-void scDailaRoomsTalkToWeaponMerchantOnceTaviIsRescued(Sint32 actor)
+static void scDailaRoomsTalkToWeaponMerchantOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -465,7 +466,7 @@ void scDailaRoomsTalkToWeaponMerchantOnceTaviIsRescued(Sint32 actor)
 
 // Once Tavi is rescued, the armor merchant still sells from in front of his
 // counter, and from any other side talks of how spacious the village is.
-void scDailaRoomsTalkToArmorMerchantOnceTaviIsRescued(Sint32 actor)
+static void scDailaRoomsTalkToArmorMerchantOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -487,7 +488,7 @@ void scDailaRoomsTalkToArmorMerchantOnceTaviIsRescued(Sint32 actor)
 // Once Tavi is rescued, the innkeeper still offers a room across the counter at
 // his east side, and from any other side wonders when the fishermen can put to
 // sea again.
-void scDailaRoomsTalkToInnkeeperOnceTaviIsRescued(Sint32 actor)
+static void scDailaRoomsTalkToInnkeeperOnceTaviIsRescued(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -509,7 +510,7 @@ void scDailaRoomsTalkToInnkeeperOnceTaviIsRescued(Sint32 actor)
 
 // Once Tavi is rescued, the old man in the middle house asks whether Felix is
 // going to Madra, and answers yes or no.
-void scDailaRoomsAskGoingToMadra(void)
+static void scDailaRoomsAskGoingToMadra(void)
 {
     Sint32 msg;
 
@@ -535,7 +536,7 @@ void scDailaRoomsAskGoingToMadra(void)
 
 // Once Tavi is rescued, the mayor in his house asks whether the party is
 // looking for a boat too, and answers yes or no.
-void scDailaRoomsAskLookingForBoat(void)
+static void scDailaRoomsAskLookingForBoat(void)
 {
     Sint32 msg;
 
@@ -561,7 +562,7 @@ void scDailaRoomsAskLookingForBoat(void)
 
 // Once Tavi is rescued, the woman at the inn caught practicing for the dinner
 // show hopes Felix was not watching, then explains.
-void scDailaRoomsTalkCaughtPracticing(void)
+static void scDailaRoomsTalkCaughtPracticing(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -582,7 +583,7 @@ void scDailaRoomsTalkCaughtPracticing(void)
 // (metatile (14, 12)): "Felix got the Sea God's Tear." When the party's bags
 // are full he is asked what to drop for it, and if he keeps everything the Tear
 // stays where it was.
-void scDailaRoomsTakeSeaGodsTear(void)
+static void scDailaRoomsTakeSeaGodsTear(void)
 {
     Sint32 savedGravity;
     Sint32 savedVelocityY;
@@ -643,7 +644,7 @@ void scDailaRoomsTakeSeaGodsTear(void)
 // Gives an item to the party, asking what to drop when no one has room for it;
 // returns who took it, or -1. The overlay's own copy of the field engine's
 // fdPartyInventoryGiveItem.
-Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
+static Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
 {
     FIELD_STATE *state;
     Sint32       saved;
@@ -851,17 +852,17 @@ Sint32 scPrepareMap(void)
 // Felix hops over one of the sanctuary's drained puddles when he walks into it
 // from the metatile beside it on any side, landing on the far side if the
 // ground there is clear.
-void scDailaRoomsJumpForward(void)
+static void scDailaRoomsJumpForward(void)
 {
     fdTryJumpForward();
 }
 
 // clang-format off
-Sint16 DailaRoomsPillarFrozenFlags[] = {
-    ACTOR_FIRST_PUDDLE,  FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST + 0,
-    ACTOR_SECOND_PUDDLE, FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST + 1,
-    ACTOR_THIRD_PUDDLE,  FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST + 2,
-    -1, 0,
+static FLAG_BLOCK DailaRoomsPillarFrozenFlags[] = {
+    {ACTOR_FIRST_PUDDLE,  FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST + 0},
+    {ACTOR_SECOND_PUDDLE, FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST + 1},
+    {ACTOR_THIRD_PUDDLE,  FLAG_DAILA_SANCTUARY_PUDDLE_FROZEN_FIRST + 2},
+    FLAG_BLOCK_LIST_END,
 };
 
 // Tavi's father's script: he paces his house back and forth.
@@ -971,7 +972,7 @@ Sint32 DailaRoomsLookAroundScript[] = {
 
 // clang-format off
 // Where the houses' doors lead, before Tavi is rescued, out into the flooded village.
-Uint32 DailaRoomsExits[] = {
+static Uint32 DailaRoomsExits[] = {
     SCENE_EXITS(DailaRoomsHouses),
     SCENE_EXIT_UNLESS(1, DailaFlooded, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, DailaFlooded, 2, EXIT_FLAG_NONE),
@@ -986,7 +987,7 @@ Uint32 DailaRoomsExits[] = {
 };
 
 // Where the houses' doors lead once Tavi is rescued, out into the drained village.
-Uint32 DailaRoomsExitsOnceTaviIsRescued[] = {
+static Uint32 DailaRoomsExitsOnceTaviIsRescued[] = {
     SCENE_EXITS(DailaRoomsHouses),
     SCENE_EXIT_UNLESS(1, Daila, 1, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, Daila, 2, EXIT_FLAG_NONE),
@@ -1003,7 +1004,7 @@ Uint32 DailaRoomsExitsOnceTaviIsRescued[] = {
 // The houses, shops and inn before Tavi is rescued (enum
 
 // DAILA_ROOMS_ACTOR_ID).
-ACTOR_PLACE DailaRoomsHousesPlacements[] = {
+static ACTOR_PLACE DailaRoomsHousesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     152, 0, 104, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -1048,7 +1049,7 @@ ACTOR_PLACE DailaRoomsHousesPlacements[] = {
 };
 
 // The sanctuary (DAILA_SANCTUARY_ACTOR_ID).
-ACTOR_PLACE DailaRoomsSanctumPlacements[] = {
+static ACTOR_PLACE DailaRoomsSanctumPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     232, 0, 333, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1065,7 +1066,7 @@ ACTOR_PLACE DailaRoomsSanctumPlacements[] = {
 };
 
 // The houses, shops and inn once Tavi is rescued, with Riki and Tavi home.
-ACTOR_PLACE DailaRoomsHousesPlacementsOnceTaviIsRescued[] = {
+static ACTOR_PLACE DailaRoomsHousesPlacementsOnceTaviIsRescued[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     176, 0, 120, FACING_NORTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -1117,7 +1118,7 @@ ACTOR_PLACE DailaRoomsHousesPlacementsOnceTaviIsRescued[] = {
 };
 
 // The houses' doors, talk and Mind Read before Tavi is rescued.
-CUE DailaRoomsHousesCues[] = {
+static CUE DailaRoomsHousesCues[] = {
     {CUE_EXIT, DAILA_ROOMS_HOUSES_DAILA_WEST, CONDITION_ALWAYS,
      DAILA_ROOMS_HOUSES_DAILA_WEST},
     {CUE_EXIT, DAILA_ROOMS_HOUSES_DAILA_NORTHWEST, CONDITION_ALWAYS,
@@ -1201,7 +1202,7 @@ CUE DailaRoomsHousesCues[] = {
 };
 
 // The sanctuary's doors, talk and Mind Read before Tavi is rescued.
-CUE DailaRoomsSanctumCues[] = {
+static CUE DailaRoomsSanctumCues[] = {
     {CUE_EXIT, DAILA_ROOMS_SANCTUM_DAILA, CONDITION_ALWAYS, DAILA_ROOMS_SANCTUM_DAILA},
     // Unused: the sanctuary has no metatiles for exits 2 to 6, nor exits of those numbers.
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
@@ -1216,7 +1217,7 @@ CUE DailaRoomsSanctumCues[] = {
 };
 
 // The houses' doors, talk and Mind Read once Tavi is rescued.
-CUE DailaRoomsHousesCuesOnceTaviIsRescued[] = {
+static CUE DailaRoomsHousesCuesOnceTaviIsRescued[] = {
     {CUE_EXIT, DAILA_ROOMS_HOUSES_DAILA_WEST, CONDITION_ALWAYS,
      DAILA_ROOMS_HOUSES_DAILA_WEST},
     {CUE_EXIT, DAILA_ROOMS_HOUSES_DAILA_NORTHWEST, CONDITION_ALWAYS,
@@ -1317,7 +1318,7 @@ CUE DailaRoomsHousesCuesOnceTaviIsRescued[] = {
 
 // The sanctuary once Tavi is rescued: Frost on the three puddles, the jumps between the pillars and
 // the Tear at their top.
-CUE DailaRoomsSanctumCuesOnceTaviIsRescued[] = {
+static CUE DailaRoomsSanctumCuesOnceTaviIsRescued[] = {
     {CUE_EXIT, DAILA_ROOMS_SANCTUM_DAILA, CONDITION_ALWAYS, DAILA_ROOMS_SANCTUM_DAILA},
     // Unused: the sanctuary has no metatiles for exits 2 to 6, nor exits of those numbers.
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},

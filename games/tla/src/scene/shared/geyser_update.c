@@ -1,6 +1,6 @@
 // Each tick, raises or lowers each geyser on its timer, writes its height to
 // the collision and metatile maps, and carries its platform with a bob.
-void scGeyserUpdate(void)
+static void scGeyserUpdate(void)
 {
     GEYSER_WORK  *state        = GEYSER_STATE;
     MAP_STATE    *map          = RamHeapSlots->mapGrid;

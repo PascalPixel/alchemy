@@ -66,16 +66,16 @@
 #include "scene/party_nod.h"
 #include "text/msg_ids.h"
 
-extern Sint32            KolimaForestTreeGaretApproachActions[];
-extern Sint32            KolimaForestTreeIvanApproachActions[];
-extern Sint32            KolimaForestTreeMiaApproachActions[];
-extern Sint32            KolimaForestTreeReturnToPartyActions[];
-extern SCENE_ENTRANCE    KolimaForestTreeEntrances[];
-extern SCENE_EXIT_REGION KolimaForestTreeRegions[];
-extern Uint32            KolimaForestTreeExits[];
-extern ACTOR_PLACE       KolimaForestTreeActorPlacements[];
-extern CUE               KolimaForestTreeCues[];
-extern Sint32            KolimaForestTreeRepelRingScript[];
+static Sint32         KolimaForestTreeGaretApproachActions[];
+static Sint32         KolimaForestTreeIvanApproachActions[];
+static Sint32         KolimaForestTreeMiaApproachActions[];
+static Sint32         KolimaForestTreeReturnToPartyActions[];
+static SCENE_ENTRANCE KolimaForestTreeEntrances[];
+static SCENE_REGION   KolimaForestTreeRegions[];
+static Uint32         KolimaForestTreeExits[];
+static ACTOR_PLACE    KolimaForestTreeActorPlacements[];
+static CUE            KolimaForestTreeCues[];
+static Sint32         KolimaForestTreeRepelRingScript[];
 
 // The actors, numbering KolimaForestTreeActorPlacements' rows from
 // ACTOR_FIRST_PLACED.
@@ -161,7 +161,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // The region at Tret's foot that leads into the Tret Tree.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return KolimaForestTreeRegions;
 }
@@ -1179,7 +1179,7 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
 
 // Garet, Ivan and Mia step out from the leader to stand round him before Tret
 // (scKolimaForestTreeRestoreTret), and at the end walk back into him.
-Sint32 KolimaForestTreeGaretApproachActions[] = {
+static Sint32 KolimaForestTreeGaretApproachActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(312, 0, 230),
     SC_SYNC,
@@ -1189,7 +1189,7 @@ Sint32 KolimaForestTreeGaretApproachActions[] = {
     SC_END,
 };
 
-Sint32 KolimaForestTreeIvanApproachActions[] = {
+static Sint32 KolimaForestTreeIvanApproachActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(346, 0, 224),
     SC_SYNC,
@@ -1199,7 +1199,7 @@ Sint32 KolimaForestTreeIvanApproachActions[] = {
     SC_END,
 };
 
-Sint32 KolimaForestTreeMiaApproachActions[] = {
+static Sint32 KolimaForestTreeMiaApproachActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(333, 0, 240),
     SC_SYNC,
@@ -1209,7 +1209,7 @@ Sint32 KolimaForestTreeMiaApproachActions[] = {
     SC_END,
 };
 
-Sint32 KolimaForestTreeReturnToPartyActions[] = {
+static Sint32 KolimaForestTreeReturnToPartyActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(328, 0, 212),
     SC_SYNC,
@@ -1219,7 +1219,7 @@ Sint32 KolimaForestTreeReturnToPartyActions[] = {
 };
 
 // clang-format off
-SCENE_ENTRANCE KolimaForestTreeEntrances[] = {
+static SCENE_ENTRANCE KolimaForestTreeEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, 0, 0, 512, 448, 0},
     {KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE, CONDITION_ALWAYS,
      136, 0, 424, FACING_NORTH, 0, 0, 0, 512, 448, 0},
@@ -1228,12 +1228,12 @@ SCENE_ENTRANCE KolimaForestTreeEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_EXIT_REGION KolimaForestTreeRegions[] = {
+static SCENE_REGION KolimaForestTreeRegions[] = {
     {320, 88, 176, 336, 104, 192, -1, KOLIMA_FOREST_TREE_TREE_ROOMS},
     {-1, 0, 0, 0, 0, 0, 0, 0},
 };
 
-Uint32 KolimaForestTreeExits[] = {
+static Uint32 KolimaForestTreeExits[] = {
     SCENE_EXITS(KolimaForestTree),
     SCENE_EXIT(KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE, KolimaForestFloodgate,
                KOLIMA_FOREST_FLOODGATE_KOLIMA_FOREST_TREE),
@@ -1241,7 +1241,7 @@ Uint32 KolimaForestTreeExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
+static ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TRET_GENTLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         327, 0, 192, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LAUREL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1265,7 +1265,7 @@ ACTOR_PLACE KolimaForestTreeActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE KolimaForestTreeCues[] = {
+static CUE KolimaForestTreeCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_FOREST_TREE_KOLIMA_FOREST_FLOODGATE },
     { USE_ITEM_ON_ACTOR(ITEM_HERMES_WATER), ACTOR_TRET_STAND_IN, FLAG_KOLIMA_CURSE_LIFTED,
       SCRIPT_REF(scKolimaForestTreeUseHermesWater) },
@@ -1282,7 +1282,7 @@ CUE KolimaForestTreeCues[] = {
 };
 // clang-format on
 
-Sint32 KolimaForestTreeRepelRingScript[] = {
+static Sint32 KolimaForestTreeRepelRingScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 10),
     SC_CALL(scFieldEffectStretchUntilArrived),
     SC_LOOP(SC_FOREVER, SC_TOP),

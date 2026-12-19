@@ -137,15 +137,15 @@ typedef enum MERCURY_LIGHTHOUSE_ENTRANCE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_MIMIC_CHEST                 = 101
 } MERCURY_LIGHTHOUSE_ENTRANCE_METATILE_BEHAVIOR;
 
-extern Sint32         MercuryLighthouseEntranceRippleScript[];
-extern Sint32         MercuryLighthouseEntranceLizardManStepCenter[];
-extern Sint32         MercuryLighthouseEntranceLizardManStepWest[];
-extern Sint32         MercuryLighthouseEntranceLizardManStepEast[];
-extern SCENE_ENTRANCE MercuryLighthouseEntranceEntrances[];
-extern Uint32         MercuryLighthouseEntranceExits[];
-extern ACTOR_PLACE    MercuryLighthouseEntranceActorPlacements[];
-extern CUE            MercuryLighthouseEntranceCues[];
-extern Sint32         GlintTwinkleScript[];
+static Sint32         MercuryLighthouseEntranceRippleScript[];
+static Sint32         MercuryLighthouseEntranceLizardManStepCenter[];
+static Sint32         MercuryLighthouseEntranceLizardManStepWest[];
+static Sint32         MercuryLighthouseEntranceLizardManStepEast[];
+static SCENE_ENTRANCE MercuryLighthouseEntranceEntrances[];
+static Uint32         MercuryLighthouseEntranceExits[];
+static ACTOR_PLACE    MercuryLighthouseEntranceActorPlacements[];
+static CUE            MercuryLighthouseEntranceCues[];
+static Sint32         GlintTwinkleScript[];
 
 // This floor's actors, numbering its actor placement rows from
 // ACTOR_FIRST_PLACED.
@@ -269,7 +269,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return MercuryLighthouseEntranceEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -815,7 +815,7 @@ void scMercuryLighthouseSpawnRipple(ACTOR *src)
 
 // clang-format off
 
-Sint32 MercuryLighthouseEntranceRippleScript[] = {
+static Sint32 MercuryLighthouseEntranceRippleScript[] = {
     SC_WAIT(30),
     SC_RELEASE,
 };
@@ -843,7 +843,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 MercuryLighthouseEntranceLizardManStepCenter[] = {
+static Sint32 MercuryLighthouseEntranceLizardManStepCenter[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SET(SW_STEERING, 0),
@@ -855,7 +855,7 @@ Sint32 MercuryLighthouseEntranceLizardManStepCenter[] = {
     SC_END,
 };
 
-Sint32 MercuryLighthouseEntranceLizardManStepWest[] = {
+static Sint32 MercuryLighthouseEntranceLizardManStepWest[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SET(SW_STEERING, 0),
@@ -867,7 +867,7 @@ Sint32 MercuryLighthouseEntranceLizardManStepWest[] = {
     SC_END,
 };
 
-Sint32 MercuryLighthouseEntranceLizardManStepEast[] = {
+static Sint32 MercuryLighthouseEntranceLizardManStepEast[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SET(SW_STEERING, 0),
@@ -885,7 +885,7 @@ Sint32 PaletteCycleGreen = 0;
 
 Sint32 PaletteCycleBlue = 0;
 
-SCENE_ENTRANCE MercuryLighthouseEntranceEntrances[] = {
+static SCENE_ENTRANCE MercuryLighthouseEntranceEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MERCURY_LIGHTHOUSE_ENTRANCE_MERCURY_LIGHTHOUSE_EXTERIOR,             CONDITION_ALWAYS,
       136, 0, 280, FACING_NORTH, 0, 16,  32,  256, 320, 0 },
@@ -947,7 +947,7 @@ SCENE_ENTRANCE MercuryLighthouseEntranceEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 MercuryLighthouseEntranceExits[] = {
+static Uint32 MercuryLighthouseEntranceExits[] = {
     SCENE_EXITS(MercuryLighthouseEntrance),
     SCENE_EXIT(MERCURY_LIGHTHOUSE_ENTRANCE_MERCURY_LIGHTHOUSE_EXTERIOR,
                MercuryLighthouseExterior,
@@ -1014,7 +1014,7 @@ Uint32 MercuryLighthouseEntranceExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE MercuryLighthouseEntranceActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LIZARD_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1038,7 +1038,7 @@ ACTOR_PLACE MercuryLighthouseEntranceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE MercuryLighthouseEntranceCues[] = {
+static CUE MercuryLighthouseEntranceCues[] = {
     { STEP_CUE_WALKING,
       METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_STEP,
       IF_FLAG_SET(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED),

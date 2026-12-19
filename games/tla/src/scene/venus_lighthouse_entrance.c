@@ -36,7 +36,7 @@ typedef struct SPARK_STATE
     Sint32 frame;
 } SPARK_STATE;
 
-void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id);
+static void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id);
 
 // Set as Tolbi's soldiers ambush the party; the soldiers and workmen are gone
 // from then on.
@@ -120,19 +120,17 @@ typedef enum VENUS_LIGHTHOUSE_ENTRANCE_ACTOR_ID
                           // backup.
 } VENUS_LIGHTHOUSE_ENTRANCE_ACTOR_ID;
 
-void          scVenusLighthouseEntranceEmitDust(ACTOR *actor,
-                                                Sint32 x,
-                                                Sint32 y,
-                                                Sint32 z);
-void          scVenusLighthouseEntranceStartDust(void);
-void          scVenusLighthouseEntranceStopDust(void);
-void          scVenusLighthouseEntranceUpdateBlastColumn(void);
-void          scVenusLighthouseEntranceUpdateDust(void);
-void          scVenusLighthouseEntranceBirdsFlyOff(void);
-void          scVenusLighthouseEntranceSoldiersAmbushParty(void);
-void          scVenusLighthouseEntranceRuffianWaitsForBackup(void);
-void          scVenusLighthouseEntrancePointToMeetingSpot(void);
-extern Sint32 VenusLighthouseEntranceBirdLands[];
+static void
+scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
+static void   scVenusLighthouseEntranceStartDust(void);
+static void   scVenusLighthouseEntranceStopDust(void);
+static void   scVenusLighthouseEntranceUpdateBlastColumn(void);
+static void   scVenusLighthouseEntranceUpdateDust(void);
+static void   scVenusLighthouseEntranceBirdsFlyOff(void);
+static void   scVenusLighthouseEntranceSoldiersAmbushParty(void);
+static void   scVenusLighthouseEntranceRuffianWaitsForBackup(void);
+static void   scVenusLighthouseEntrancePointToMeetingSpot(void);
+static Sint32 VenusLighthouseEntranceBirdLands[];
 
 // The birds' animations (seagull.tsv).
 enum
@@ -207,7 +205,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // side; stepping there starts the ambush, after which they are gone. Walking
 // Jenna down either side stair from the lighthouse door reaches the plaza
 // without starting it, and the bushes stop her there.
-void scVenusLighthouseEntranceBlastActorWithPsynergy(Sint32 soldierId)
+static void scVenusLighthouseEntranceBlastActorWithPsynergy(Sint32 soldierId)
 {
     fdStartColorTransition(8, RGB(4, 4, 16));
     fdBattleEffectStartArcEffect();
@@ -224,7 +222,7 @@ void scVenusLighthouseEntranceBlastActorWithPsynergy(Sint32 soldierId)
 
 // The update of a soldier or workman running off: dust kicks up at his feet,
 // with a scuff every eighth tick.
-void scVenusLighthouseEntranceKickUpDust(ACTOR *actor)
+static void scVenusLighthouseEntranceKickUpDust(ACTOR *actor)
 {
     scVenusLighthouseEntranceEmitDust(
         actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -236,7 +234,7 @@ void scVenusLighthouseEntranceKickUpDust(ACTOR *actor)
 // few steps and back again, kicking up a trail of dust with a scuffing sound.
 // The player never gets to talk to him, for the reason given at
 // scVenusLighthouseEntranceBlastActorWithPsynergy.
-void scVenusLighthouseEntranceRunAndKickUpDust(Sint32 actorId)
+static void scVenusLighthouseEntranceRunAndKickUpDust(Sint32 actorId)
 {
     ACTOR *actor = fdActorGet(actorId);
 
@@ -256,10 +254,10 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-void   scVenusLighthouseEntranceBirdsLand(void);
-void   scVenusLighthouseEntranceWakeUp(void);
+static void scVenusLighthouseEntranceBirdsLand(void);
+static void scVenusLighthouseEntranceWakeUp(void);
 
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     ACTOR *ruffian;
     ACTOR *leader;
@@ -348,7 +346,7 @@ Sint32 scPrepareMap(void)
 
 // As Jenna and Kraden first come out of the lighthouse, two birds fly down and
 // land below the door.
-void scVenusLighthouseEntranceBirdsLand(void)
+static void scVenusLighthouseEntranceBirdsLand(void)
 {
     ACTOR *westBird;
     ACTOR *eastBird;
@@ -390,11 +388,11 @@ void scVenusLighthouseEntranceBirdsLand(void)
     fdCameraWaitForArrival();
 }
 
-extern Sint32 VenusLighthouseEntranceBirdFlies[];
+static Sint32 VenusLighthouseEntranceBirdFlies[];
 
 // Walking past the lighthouse door, metatiles (17, 7) to (29, 7), the birds
 // take off and fly away.
-void          scVenusLighthouseEntranceBirdsFlyOff(void)
+static void   scVenusLighthouseEntranceBirdsFlyOff(void)
 {
     ACTOR *westBird;
     ACTOR *eastBird;
@@ -428,7 +426,7 @@ void          scVenusLighthouseEntranceBirdsFlyOff(void)
 // Kraden. Alex arrives, tells them to meet him at Idejima, throws two soldiers
 // skyward on columns of water and sends the workmen running, then follows the
 // last soldiers to Lalivero.
-void scVenusLighthouseEntranceSoldiersAmbushParty(void)
+static void scVenusLighthouseEntranceSoldiersAmbushParty(void)
 {
     ACTOR *workman;
     ACTOR *actor;
@@ -1122,7 +1120,7 @@ void scVenusLighthouseEntranceSoldiersAmbushParty(void)
 
 // On the road west, metatiles (5, 14) to (5, 18), the Ruffian left to wait for
 // backup sees that Alex is not with Jenna and Kraden, and fights them.
-void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
+static void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1180,7 +1178,7 @@ void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
 // Heading east, metatiles (28, 24) to (28, 29), Kraden jumps out from behind
 // Jenna: "Not that way, Jenna! The meeting spot is west of here." She steps
 // back.
-void scVenusLighthouseEntrancePointToMeetingSpot(void)
+static void scVenusLighthouseEntrancePointToMeetingSpot(void)
 {
     ACTOR *actor;
 
@@ -1208,7 +1206,7 @@ void scVenusLighthouseEntrancePointToMeetingSpot(void)
 
 // After a lost battle in the prologue, Jenna wakes by the door with Kraden and
 // Alex beside her; Alex leaves again for Lalivero.
-void scVenusLighthouseEntranceWakeUp(void)
+static void scVenusLighthouseEntranceWakeUp(void)
 {
     ACTOR *actor;
 
@@ -1379,7 +1377,7 @@ typedef struct BLAST_COLUMN_STATE
 
 // Each tick of the column of water: it rises, holds, hurls the soldier off the
 // top of the screen, sinks, and its puddle dries away as the ground shakes.
-void scVenusLighthouseEntranceUpdateBlastColumn(void)
+static void scVenusLighthouseEntranceUpdateBlastColumn(void)
 {
     BLAST_COLUMN_STATE *blastColumnState = RamHeapSlots->menuState;
     ACTOR              *soldier          = blastColumnState->soldier;
@@ -1545,7 +1543,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
 
 // A column of water rises under a soldier, holds him up, then hurls him off the
 // top of the screen, and the ground shakes as the column sinks.
-void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
+static void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
 {
     BLAST_COLUMN_STATE *blastColumnState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BLAST_COLUMN_STATE));
@@ -1606,7 +1604,7 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
 }
 
 // Each tick, draws and moves the dust puffs still playing.
-void scVenusLighthouseEntranceUpdateDust(void)
+static void scVenusLighthouseEntranceUpdateDust(void)
 {
     DUST_PUFF_STATE *dustPuffState = RamHeapSlots->menuState;
     SPARK_STATE     *state         = dustPuffState->states;
@@ -1630,10 +1628,8 @@ void scVenusLighthouseEntranceUpdateDust(void)
 
 // Starts the next dust puff at a random place near the given point, rising and
 // drifting outwards.
-void scVenusLighthouseEntranceEmitDust(ACTOR *actor,
-                                       Sint32 x,
-                                       Sint32 y,
-                                       Sint32 z)
+static void
+scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
 {
     DUST_PUFF_STATE *dustPuffState = RamHeapSlots->menuState;
     Sint32           angle         = slRandom();
@@ -1658,7 +1654,7 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *actor,
 }
 
 // Loads the dust puffs' pictures and starts drawing them each tick.
-void scVenusLighthouseEntranceStartDust(void)
+static void scVenusLighthouseEntranceStartDust(void)
 {
     DUST_PUFF_STATE *dustPuffState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(DUST_PUFF_STATE));
@@ -1691,7 +1687,7 @@ void scVenusLighthouseEntranceStartDust(void)
 }
 
 // Stops the dust puffs and frees their pictures and state.
-void scVenusLighthouseEntranceStopDust(void)
+static void scVenusLighthouseEntranceStopDust(void)
 {
     DUST_PUFF_STATE *state = RamHeapSlots->menuState;
 
@@ -1948,7 +1944,7 @@ CUE SceneCues[] = {
 };
 
 // clang-format off
-Sint32 VenusLighthouseEntranceBirdLands[] = {
+static Sint32 VenusLighthouseEntranceBirdLands[] = {
     SC_SYNC,
     SC_WAIT(1),
     SC_ANIMATION(ANIM_BIRD_LAND),
@@ -1959,7 +1955,7 @@ Sint32 VenusLighthouseEntranceBirdLands[] = {
     SC_END,
 };
 
-Sint32 VenusLighthouseEntranceBirdFlies[] = {
+static Sint32 VenusLighthouseEntranceBirdFlies[] = {
     SC_SYNC,
     SC_WAIT(1),
     SC_RELEASE,

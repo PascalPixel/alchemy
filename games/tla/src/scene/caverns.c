@@ -51,24 +51,24 @@ typedef enum CAVERNS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_HAURUS_DOOR  = 8
 } CAVERNS_METATILE_BEHAVIOR;
 
-extern Sint16       AngaraCavernBlocks[];
-extern SCENE_REGION OseniaCavernRegions[];
-extern ACTOR_PLACE  CavernsPlacements[];
-extern ACTOR_PLACE  IndraCavernPlacements[];
-extern ACTOR_PLACE  AngaraCavernPlacements[];
-extern CUE          OseniaCavernCues[];
-extern CUE          IndraCavernCues[];
-extern CUE          AttekaCavernCues[];
-extern CUE          AngaraCavernCues[];
+static Sint16       AngaraCavernBlocks[];
+static SCENE_REGION OseniaCavernRegions[];
+static ACTOR_PLACE  CavernsPlacements[];
+static ACTOR_PLACE  IndraCavernPlacements[];
+static ACTOR_PLACE  AngaraCavernPlacements[];
+static CUE          OseniaCavernCues[];
+static CUE          IndraCavernCues[];
+static CUE          AttekaCavernCues[];
+static CUE          AngaraCavernCues[];
 
-void                scCavernsPlaceAngaraBlocks(const Sint16 *data);
-void                scCavernsPrepareOsenia(void);
-void                scCavernsPrepareAtteka(void);
-void                scCavernsInitIndra(void);
-void                scCavernsPrepareAngara(void);
-void                scCavernsInitAngara(void);
+static void         scCavernsPlaceAngaraBlocks(const Sint16 *data);
+static void         scCavernsPrepareOsenia(void);
+static void         scCavernsPrepareAtteka(void);
+static void         scCavernsInitIndra(void);
+static void         scCavernsPrepareAngara(void);
+static void         scCavernsInitAngara(void);
 // Jumps the leader across to the position given when nothing is in the way.
-Bool                scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos);
+static Bool         scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos);
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -121,7 +121,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // where they stand. The ground under each is raised by a block's height, two
 // steps, and its metatile marked as one the leader jumps onto, so that Felix
 // can climb onto a block and stand on it.
-void scCavernsPlaceAngaraBlocks(const Sint16 *data)
+static void scCavernsPlaceAngaraBlocks(const Sint16 *data)
 {
     const Uint16 *ids    = (const Uint16 *)data;
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -188,7 +188,7 @@ static __inline__ Sint32 scActorGetPixelZ(ACTOR *actor)
 // back afterwards (-1), by eight steps: the two metatiles by the ledge while
 // the block is up on it, else the three metatiles of whichever of the two rows
 // the block is not in.
-void scCavernsShiftAngaraMetatileHeights(Sint32 offset)
+static void scCavernsShiftAngaraMetatileHeights(Sint32 offset)
 {
     ACTOR *block = FieldStateWork->movedBlock;
     Sint32 height;
@@ -229,7 +229,7 @@ void scCavernsShiftAngaraMetatileHeights(Sint32 offset)
 // spiral blocks in Angara Cavern's chamber: the game finds the block (the one
 // ahead of him, or the one the Psynergy's hand holds) and lowers the ground
 // under it back to the floor, so that the block can leave its metatile.
-void scCavernsStartMovingAngaraBlock(void)
+static void scCavernsStartMovingAngaraBlock(void)
 {
     FIXED               pos[3];
     FIELD_STATE        *state   = RamHeapSlots->fieldState;
@@ -291,7 +291,7 @@ enum
 
 // One puff of the ring of dust a fallen block throws up: each tick it drifts
 // outwards, slows, grows and spins.
-void scCavernsDriftDust(FIELD_OBJECT *object)
+static void scCavernsDriftDust(FIELD_OBJECT *object)
 {
     FIELD_EFFECT *effect      = &object->effect;
 
@@ -307,7 +307,7 @@ void scCavernsDriftDust(FIELD_OBJECT *object)
 
 // The block stacked on top of the other, each tick: Felix is drawn in front of
 // it while he stands south of it, and behind it otherwise.
-void scCavernsLayerLeaderByTopBlock(ACTOR *actor)
+static void scCavernsLayerLeaderByTopBlock(ACTOR *actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -329,7 +329,7 @@ void scCavernsLayerLeaderByTopBlock(ACTOR *actor)
 // under the block rises again so that it stands solid where it is. A block
 // dropping onto a metatile that has a behaviour sinks out of sight instead, as
 // a yellow block, and is gone.
-void scCavernsFinishMovingAngaraBlock(void)
+static void scCavernsFinishMovingAngaraBlock(void)
 {
     FIXED               velocity[3];
     EFFECT_OPTIONS      options;
@@ -508,7 +508,7 @@ typedef enum INDRA_CAVERN_ACTOR_ID
 // Indra Cavern on entry: the rope lies by its post, or runs up to the ledge
 // once Lash has tied it (FLAG_INDRA_ROPE_TIED); the stone pillar stands still,
 // and its metatile is one the leader jumps onto.
-void scCavernsInitIndra(void)
+static void scCavernsInitIndra(void)
 {
     ACTOR *actor;
 
@@ -529,7 +529,7 @@ void scCavernsInitIndra(void)
 // Move on the stone pillar at the edge of the ledge by Zagan's tablet pushes it
 // one metatile east into the gap; afterwards its new metatile is the one the
 // leader jumps onto, and the metatiles it left are plain floor again.
-void scCavernsMoveIndraPillar(Sint32 unused, Sint32 id)
+static void scCavernsMoveIndraPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor       = fdActorGetById(id);
 
@@ -543,7 +543,7 @@ void scCavernsMoveIndraPillar(Sint32 unused, Sint32 id)
                                    INDRA_PILLAR_ROW);
 }
 
-Bool scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos)
+static Bool scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos)
 {
     Sint32 saved   = actor->motionFlags;
     Sint32 blocked = fdMapGridCheckCollision(actor, pos);
@@ -581,7 +581,7 @@ Bool scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos)
 // Walking east off the ledge by Zagan's tablet in Indra Cavern (metatile (12,
 // 10)) makes Felix spring and leap two metatiles east over the gap, when
 // nothing blocks where he would land.
-void scCavernsJumpEastAcrossGap(void)
+static void scCavernsJumpEastAcrossGap(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 position[3];
@@ -603,10 +603,10 @@ typedef enum OSENIA_CAVERN_ACTOR_ID
     ACTOR_PASSAGE_MARKER = ACTOR_FIRST_PLACED
 } OSENIA_CAVERN_ACTOR_ID;
 
-void scCavernsOpenOseniaPassage(void);
+static void scCavernsOpenOseniaPassage(void);
 
 // Osenia Cavern's map: once Scoop has dug it, the second hole stays open.
-void scCavernsPrepareOsenia(void)
+static void scCavernsPrepareOsenia(void)
 {
     Sint32 scooped;
 
@@ -621,7 +621,7 @@ void scCavernsPrepareOsenia(void)
 // Digs Osenia Cavern's second hole into the map: a hole and the metatiles
 // around it, copied with their behaviours from a spare one beside the cave,
 // over the sand in the pocket of rocks (metatiles (18, 12) to (20, 14)).
-void scCavernsOpenOseniaPassage(void)
+static void scCavernsOpenOseniaPassage(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(35, 12, 18, 12, 3, 3);
     fdMapGridCopyMetatileAttributes(35, 12, 3, 3, 18, 12);
@@ -632,7 +632,7 @@ void scCavernsOpenOseniaPassage(void)
 // Felix, over one of Osenia Cavern's two holes, turns his back and climbs down
 // into it, and the screen leaves for the tunnel below: from the west hole to
 // its west end, from the hole Scoop dug to its east end.
-void scCavernsWalkIntoPassage(void)
+static void scCavernsWalkIntoPassage(void)
 {
     Sint32 value = ((FIELD_STATE *)RamHeapSlots->fieldState)->stepCue;
 
@@ -658,7 +658,7 @@ void scCavernsWalkIntoPassage(void)
 // Walking east into one of Osenia Cavern's holes in the floor (metatile (8,
 // 13), or (18, 13) once Scoop has dug the second) brings Felix round over the
 // hole, and he climbs down into it to the tunnel below.
-void scCavernsWalkEastIntoPassage(void)
+static void scCavernsWalkEastIntoPassage(void)
 {
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, 16, 0);
@@ -670,7 +670,7 @@ void scCavernsWalkEastIntoPassage(void)
 // Walking west into one of Osenia Cavern's holes in the floor (metatile (10,
 // 13), or (20, 13) once Scoop has dug the second) brings Felix round over the
 // hole, and he climbs down into it to the tunnel below.
-void scCavernsWalkWestIntoPassage(void)
+static void scCavernsWalkWestIntoPassage(void)
 {
     fdActorWalkByAndWait(ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
@@ -682,7 +682,7 @@ void scCavernsWalkWestIntoPassage(void)
 // Walking south into one of Osenia Cavern's holes in the floor (metatile (9,
 // 12), or (19, 12) once Scoop has dug the second) has Felix turn his back, as
 // on a ladder, and climb down into it to the tunnel below.
-void scCavernsWalkSouthIntoPassage(void)
+static void scCavernsWalkSouthIntoPassage(void)
 {
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
     fdScriptWait(10);
@@ -693,7 +693,7 @@ void scCavernsWalkSouthIntoPassage(void)
 // Scoop on the sand in the pocket of rocks east of Osenia Cavern's middle
 // (metatile (19, 13)) digs a second hole there for good, the tunnel's way up to
 // Megaera's side of the rocks.
-void scCavernsScoopOseniaPassage(Sint32 mode)
+static void scCavernsScoopOseniaPassage(Sint32 mode)
 {
     if (mode == SCOOP_STAGE_DUG)
     {
@@ -704,7 +704,7 @@ void scCavernsScoopOseniaPassage(Sint32 mode)
 }
 
 // Atteka Cavern's map: once Parch has dried the pool, it stays dry.
-void scCavernsPrepareAtteka(void)
+static void scCavernsPrepareAtteka(void)
 {
     Sint32 parched;
 
@@ -721,7 +721,7 @@ void scCavernsPrepareAtteka(void)
 // Parch on the green pool before Coatlicue's tablet in Atteka Cavern dries it
 // up for good in a burst of heat and a white flash, opening the way to the
 // tablet.
-void scCavernsParchAttekaWater(void)
+static void scCavernsParchAttekaWater(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -736,7 +736,7 @@ void scCavernsParchAttekaWater(void)
 // Angara Cavern's map: when the party arrives by entrance 5 or 6, the two
 // staircases at metatiles (28, 5) and (36, 5) lead on by the exits of metatiles
 // (28, 0) and (36, 0) instead of their own.
-void scCavernsPrepareAngara(void)
+static void scCavernsPrepareAngara(void)
 {
     if (MainRoutineStateWork.entrance >= 5
         && MainRoutineStateWork.entrance <= 6)
@@ -763,7 +763,7 @@ typedef enum ANGARA_CAVERN_ACTOR_ID
 // Angara Cavern on entry: the two spiral blocks stand solid where they were
 // left, are drawn over the ground's rises, and the tablet's candlesticks are
 // left out of the search for a block to push.
-void scCavernsInitAngara(void)
+static void scCavernsInitAngara(void)
 {
     scCavernsPlaceAngaraBlocks(AngaraCavernBlocks);
     fdActorGetById(ACTOR_FIRST_BLOCK)->priorityFlags |=
@@ -779,7 +779,7 @@ void scCavernsInitAngara(void)
 // Walking north into the grey stone door at the west end of the small cave room
 // in Angara Cavern (metatile (6, 32)) opens it, and the screen wipes to
 // Haurus's chamber beyond.
-void scCavernsOpenAngaraDoor(void)
+static void scCavernsOpenAngaraDoor(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -795,7 +795,7 @@ void scCavernsOpenAngaraDoor(void)
 // clang-format off
 
 // The spiral blocks of Angara Cavern's chamber, by actor id, ended by -1.
-Sint16 AngaraCavernBlocks[] = {
+static Sint16 AngaraCavernBlocks[] = {
     ACTOR_FIRST_BLOCK, ACTOR_SECOND_BLOCK, -1, 0,
 };
 
@@ -812,7 +812,7 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 // Osenia Cavern's exit regions: the tunnel's two ends, climbed up to the west hole (exit 4) and to
 // the one Scoop digs (exit 5).
-SCENE_REGION OseniaCavernRegions[] = {
+static SCENE_REGION OseniaCavernRegions[] = {
     {132, 28, 692, 140, 36, 700, CONDITION_ALWAYS, 4},
     {292, 28, 692, 300, 36, 700, CONDITION_ALWAYS, 5},
     {SCENE_TABLE_END},
@@ -855,14 +855,14 @@ Uint32 SceneExits[] = {
 };
 
 // Osenia and Atteka Caverns' actors: the passage marker.
-ACTOR_PLACE CavernsPlacements[] = {
+static ACTOR_PLACE CavernsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
                     0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 // Indra Cavern's actors, in INDRA_CAVERN_ACTOR_ID's order.
-ACTOR_PLACE IndraCavernPlacements[] = {
+static ACTOR_PLACE IndraCavernPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     328, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -873,7 +873,7 @@ ACTOR_PLACE IndraCavernPlacements[] = {
 };
 
 // Angara Cavern's actors, in ANGARA_CAVERN_ACTOR_ID's order.
-ACTOR_PLACE AngaraCavernPlacements[] = {
+static ACTOR_PLACE AngaraCavernPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     536, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -888,7 +888,7 @@ ACTOR_PLACE AngaraCavernPlacements[] = {
 // Osenia Cavern's exit, its two holes walked into from three sides, and
 
 // Scoop on the sand where the second is dug.
-CUE OseniaCavernCues[] = {
+static CUE OseniaCavernCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, OSENIA_CAVERN_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS,
      SCRIPT_REF(scCavernsWalkSouthIntoPassage)},
@@ -908,7 +908,7 @@ CUE OseniaCavernCues[] = {
 };
 
 // Indra Cavern's exit, the ledge's edge by the gap, Lash on the rope post and Move on the pillar.
-CUE IndraCavernCues[] = {
+static CUE IndraCavernCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, INDRA_CAVERN_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_GAP_EDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scCavernsJumpEastAcrossGap)},
@@ -919,7 +919,7 @@ CUE IndraCavernCues[] = {
 };
 
 // Atteka Cavern's exit and Parch on its pool.
-CUE AttekaCavernCues[] = {
+static CUE AttekaCavernCues[] = {
     {CUE_EXIT, 5, CONDITION_ALWAYS, ATTEKA_CAVERN_WORLD_MAP},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_GREEN_POOL,
      CONDITION_ALWAYS, SCRIPT_REF(scCavernsParchAttekaWater)},
@@ -928,7 +928,7 @@ CUE AttekaCavernCues[] = {
 
 // Angara Cavern's exits and stairs, its stone door, and pushing, Move and Carry on either spiral
 // block until they are stacked.
-CUE AngaraCavernCues[] = {
+static CUE AngaraCavernCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, ANGARA_CAVERN_WORLD_MAP},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},

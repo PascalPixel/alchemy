@@ -32,7 +32,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // The scene has no exit regions: its regions entry returns none.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }

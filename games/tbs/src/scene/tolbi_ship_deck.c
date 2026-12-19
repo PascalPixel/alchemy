@@ -81,47 +81,47 @@
 #include "scene/tolbi_ship.h"
 #include "text/msg_ids.h"
 
-extern const Sint32            TolbiShipDeckKajaLeavesActions[];
-extern const Sint32            TolbiShipDeckCaptainStepsAsideActions[];
-extern const Sint32            TolbiShipDeckSquashAndStretchActions[];
-extern const Sint32            TolbiShipDeckMonsterLeapsAboardActions[];
-extern const Sint32            TolbiShipDeckSeanPacesActions[];
-extern const Sint32            TolbiShipDeckOuranosPatrolsActions[];
-extern const Sint32            TolbiShipDeckHoverAndDiveAtOuranosActions[];
-extern const Sint32            TolbiShipDeckHoverAndDiveAtSeanActions[];
-extern const Sint32            TolbiShipDeckBobActions[];
-extern const Sint32            TolbiShipDeckLookAroundActions[];
-extern const Sint32            TolbiShipDeckSwellActions[];
-extern const Sint32            TolbiShipDeckMonsterGoesBelowActions[];
-extern const Sint32            TolbiShipDeckLeapAtOuranosActions[];
-extern const Sint32            TolbiShipDeckLeapAtSeanActions[];
-extern const Sint32            TolbiShipDeckHopActions[];
-extern const Sint32            TolbiShipDeckRowerLeavesActions[];
-extern const Sint32            TolbiShipDeckGoBelowActions[];
-extern const Sint32            TolbiShipDeckSeanLooksAboutActions[];
-extern const SCENE_ENTRANCE    TolbiShipDeckEntrances[];
-extern const SCENE_EXIT_REGION TolbiShipDeckRegions[];
-extern const Uint32            TolbiShipDeckExits[];
-extern const ACTOR_PLACE       TolbiShipDeckActorPlacements[];
+static const Sint32         TolbiShipDeckKajaLeavesActions[];
+static const Sint32         TolbiShipDeckCaptainStepsAsideActions[];
+static const Sint32         TolbiShipDeckSquashAndStretchActions[];
+static const Sint32         TolbiShipDeckMonsterLeapsAboardActions[];
+static const Sint32         TolbiShipDeckSeanPacesActions[];
+static const Sint32         TolbiShipDeckOuranosPatrolsActions[];
+static const Sint32         TolbiShipDeckHoverAndDiveAtOuranosActions[];
+static const Sint32         TolbiShipDeckHoverAndDiveAtSeanActions[];
+static const Sint32         TolbiShipDeckBobActions[];
+static const Sint32         TolbiShipDeckLookAroundActions[];
+static const Sint32         TolbiShipDeckSwellActions[];
+static const Sint32         TolbiShipDeckMonsterGoesBelowActions[];
+static const Sint32         TolbiShipDeckLeapAtOuranosActions[];
+static const Sint32         TolbiShipDeckLeapAtSeanActions[];
+static const Sint32         TolbiShipDeckHopActions[];
+static const Sint32         TolbiShipDeckRowerLeavesActions[];
+static const Sint32         TolbiShipDeckGoBelowActions[];
+static const Sint32         TolbiShipDeckSeanLooksAboutActions[];
+static const SCENE_ENTRANCE TolbiShipDeckEntrances[];
+static const SCENE_REGION   TolbiShipDeckRegions[];
+static const Uint32         TolbiShipDeckExits[];
+static const ACTOR_PLACE    TolbiShipDeckActorPlacements[];
 #if FIX_SHIP_DECK_CONST_TABLE_WRITTEN
-extern ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[];
+static ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[];
 #else
-extern const ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[];
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[];
 #endif
-extern const ACTOR_PLACE TolbiShipDeckActorPlacementsRowing[];
-extern const ACTOR_PLACE TolbiShipDeckActorPlacementsAtSea[];
-extern const ACTOR_PLACE TolbiShipDeckCrewActorPlacements[];
-extern const ACTOR_PLACE TolbiShipDeckTourGuideActorPlacements[];
-extern const ACTOR_PLACE TolbiShipDeckMonstersBoardActorPlacements[];
-extern const ACTOR_PLACE TolbiShipDeckSecondAttackActorPlacements[];
-extern const ACTOR_PLACE TolbiShipDeckThirdAttackActorPlacements[];
-extern const ACTOR_PLACE TolbiShipDeckKrakenActorPlacements[];
-extern const ACTOR_PLACE TolbiShipDeckActorPlacementsArrived[];
-extern const CUE         TolbiShipDeckCues[];
-extern const CUE         TolbiShipDeckCuesAtSea[];
-extern const CUE         TolbiShipDeckCuesArrived[];
-extern const CUE         TolbiShipDeckCuesAtIsland[];
-extern const Sint32      TolbiShipDeckRowerStrokes[];
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsRowing[];
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsAtSea[];
+static const ACTOR_PLACE TolbiShipDeckCrewActorPlacements[];
+static const ACTOR_PLACE TolbiShipDeckTourGuideActorPlacements[];
+static const ACTOR_PLACE TolbiShipDeckMonstersBoardActorPlacements[];
+static const ACTOR_PLACE TolbiShipDeckSecondAttackActorPlacements[];
+static const ACTOR_PLACE TolbiShipDeckThirdAttackActorPlacements[];
+static const ACTOR_PLACE TolbiShipDeckKrakenActorPlacements[];
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsArrived[];
+static const CUE         TolbiShipDeckCues[];
+static const CUE         TolbiShipDeckCuesAtSea[];
+static const CUE         TolbiShipDeckCuesArrived[];
+static const CUE         TolbiShipDeckCuesAtIsland[];
+static const Sint32      TolbiShipDeckRowerStrokes[];
 
 static void              scTolbiShipDeckConfrontCrewman(void);
 static void              scTolbiShipDeckApplyEntryState(void);
@@ -830,7 +830,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TolbiShipDeckEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return TolbiShipDeckRegions;
 }
@@ -3184,7 +3184,7 @@ static void scTolbiShipDeckPlaceLeaderOnDeck(void)
 }
 
 // At Kalay, as the crew's talk of the delay ends, Kaja walks off and is hidden.
-const Sint32 TolbiShipDeckKajaLeavesActions[] = {
+static const Sint32 TolbiShipDeckKajaLeavesActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(202, 0, 600),
     SC_SYNC,
@@ -3194,7 +3194,7 @@ const Sint32 TolbiShipDeckKajaLeavesActions[] = {
 };
 
 // At the same moment the captain steps aside and turns west.
-const Sint32 TolbiShipDeckCaptainStepsAsideActions[] = {
+static const Sint32 TolbiShipDeckCaptainStepsAsideActions[] = {
     SC_WAIT(20),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(162, 0, 666),
@@ -3207,7 +3207,7 @@ const Sint32 TolbiShipDeckCaptainStepsAsideActions[] = {
 // The crew member's and the tour guide's impatience at Kalay.
 //
 // They squash and stretch on the spot, the wait between in their timer.
-const Sint32 TolbiShipDeckSquashAndStretchActions[] = {
+static const Sint32 TolbiShipDeckSquashAndStretchActions[] = {
     SC_CALL(scSquashAndStretch),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -3216,7 +3216,7 @@ const Sint32 TolbiShipDeckSquashAndStretchActions[] = {
 // below by the carved door at the north end.
 //
 // It is used at TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_MONSTERS_BOARD.
-const Sint32 TolbiShipDeckMonsterLeapsAboardActions[] = {
+static const Sint32 TolbiShipDeckMonsterLeapsAboardActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(140, 0, 586),
     SC_SYNC,
@@ -3237,7 +3237,7 @@ const Sint32 TolbiShipDeckMonsterLeapsAboardActions[] = {
 
 // Sean on guard at sea, pacing between two spots on the deck and looking out at
 // each.
-const Sint32 TolbiShipDeckSeanPacesActions[] = {
+static const Sint32 TolbiShipDeckSeanPacesActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(228, 0, 521),
     SC_SYNC,
@@ -3259,7 +3259,7 @@ const Sint32 TolbiShipDeckSeanPacesActions[] = {
 
 // Ouranos on guard at sea, walking the four corners of a square on the deck and
 // looking out at each.
-const Sint32 TolbiShipDeckOuranosPatrolsActions[] = {
+static const Sint32 TolbiShipDeckOuranosPatrolsActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 672),
     SC_SYNC,
@@ -3299,7 +3299,7 @@ const Sint32 TolbiShipDeckOuranosPatrolsActions[] = {
 //
 // Their scratch fields are cleared, then TolbiShipDeckHoverAndDiveAtOuranos or
 // TolbiShipDeckHoverAndDiveAtSean runs each tick.
-const Sint32 TolbiShipDeckHoverAndDiveAtOuranosActions[] = {
+static const Sint32 TolbiShipDeckHoverAndDiveAtOuranosActions[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_TIMER, 0),
     SC_SET(SW_USER_VALUE, 0),
@@ -3308,7 +3308,7 @@ const Sint32 TolbiShipDeckHoverAndDiveAtOuranosActions[] = {
     SC_CALL(TolbiShipDeckHoverAndDiveAtOuranos),
 };
 
-const Sint32 TolbiShipDeckHoverAndDiveAtSeanActions[] = {
+static const Sint32 TolbiShipDeckHoverAndDiveAtSeanActions[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_TIMER, 0),
     SC_SET(SW_USER_VALUE, 0),
@@ -3319,7 +3319,7 @@ const Sint32 TolbiShipDeckHoverAndDiveAtSeanActions[] = {
 
 // The second attack's boarding monsters, bobbing in the air
 // (scTolbiShipDeckBob).
-const Sint32 TolbiShipDeckBobActions[] = {
+static const Sint32 TolbiShipDeckBobActions[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_USER_VALUE, 0),
     SC_CALL(scTolbiShipDeckBob),
@@ -3327,12 +3327,12 @@ const Sint32 TolbiShipDeckBobActions[] = {
 
 // Sean through the second attack, glancing north-north-east or north-north-west
 // now and then (scTolbiShipDeckLookAround).
-const Sint32 TolbiShipDeckLookAroundActions[] = {
+static const Sint32 TolbiShipDeckLookAroundActions[] = {
     SC_CALL(scTolbiShipDeckLookAround),
 };
 
 // ACTOR_SEA_SPLASH swells from 7/10 of its size for 24 ticks, then is hidden.
-const Sint32 TolbiShipDeckSwellActions[] = {
+static const Sint32 TolbiShipDeckSwellActions[] = {
     SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_SCALE_X, toFIXED(7) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(7) / 10),
@@ -3349,7 +3349,7 @@ const Sint32 TolbiShipDeckSwellActions[] = {
 
 // A monster on deck goes below by the carved door at the north end and is
 // hidden.
-const Sint32 TolbiShipDeckMonsterGoesBelowActions[] = {
+static const Sint32 TolbiShipDeckMonsterGoesBelowActions[] = {
     SC_MOVE(216, 0, 586),
     SC_SYNC,
     SC_POSITION(0, 0, 0),
@@ -3360,24 +3360,24 @@ const Sint32 TolbiShipDeckMonsterGoesBelowActions[] = {
 //
 // Their timer is cleared, then TolbiShipDeckLeapAtOuranos or
 // TolbiShipDeckLeapAtSean runs each tick.
-const Sint32 TolbiShipDeckLeapAtOuranosActions[] = {
+static const Sint32 TolbiShipDeckLeapAtOuranosActions[] = {
     SC_SET(SW_TIMER, 0),
     SC_CALL(TolbiShipDeckLeapAtOuranos),
 };
 
-const Sint32 TolbiShipDeckLeapAtSeanActions[] = {
+static const Sint32 TolbiShipDeckLeapAtSeanActions[] = {
     SC_SET(SW_TIMER, 0),
     SC_CALL(TolbiShipDeckLeapAtSean),
 };
 
 // The third attack's boarding monsters, hopping at random.
-const Sint32 TolbiShipDeckHopActions[] = {
+static const Sint32 TolbiShipDeckHopActions[] = {
     SC_CALL(scTolbiShipDeckRandomlyStartActorHop),
 };
 
 // At Tolbi, a passenger who rowed walks away once they have spoken, and is
 // hidden.
-const Sint32 TolbiShipDeckRowerLeavesActions[] = {
+static const Sint32 TolbiShipDeckRowerLeavesActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(82, 0, 656),
     SC_SYNC,
@@ -3388,7 +3388,7 @@ const Sint32 TolbiShipDeckRowerLeavesActions[] = {
 
 // Back from the island, Sean, Ouranos and the tour guide go below by the carved
 // door at the north end, one after another.
-const Sint32 TolbiShipDeckGoBelowActions[] = {
+static const Sint32 TolbiShipDeckGoBelowActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(186, 0, 604),
     SC_SYNC,
@@ -3403,13 +3403,13 @@ const Sint32 TolbiShipDeckGoBelowActions[] = {
 };
 
 // Sean standing by, turning now and then (scTolbiShipDeckIdleTurn).
-const Sint32 TolbiShipDeckSeanLooksAboutActions[] = {
+static const Sint32 TolbiShipDeckSeanLooksAboutActions[] = {
     SC_SET(SW_SCENE_COUNTER, 0),
     SC_CALL(scTolbiShipDeckIdleTurn),
 };
 
 // clang-format off
-const SCENE_ENTRANCE TolbiShipDeckEntrances[] = {
+static const SCENE_ENTRANCE TolbiShipDeckEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 179, 0, 653, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD, CONDITION_ALWAYS,
       216, 0, 600, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
@@ -3446,12 +3446,12 @@ const SCENE_ENTRANCE TolbiShipDeckEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-const SCENE_EXIT_REGION TolbiShipDeckRegions[] = {
+static const SCENE_REGION TolbiShipDeckRegions[] = {
     {208, 24, 634, 224, 40, 650, CONDITION_ALWAYS, TOLBI_SHIP_DECK_TO_TOLBI_SHIP_MAST},
     {SCENE_TABLE_END},
 };
 
-const Uint32 TolbiShipDeckExits[] = {
+static const Uint32 TolbiShipDeckExits[] = {
     SCENE_EXITS(TolbiShipDeck),
     SCENE_EXIT(TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD,
                ShipRooms,
@@ -3497,7 +3497,7 @@ const Uint32 TolbiShipDeckExits[] = {
     SCENE_EXITS_END,
 };
 
-const ACTOR_PLACE TolbiShipDeckActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         132, 0, 632, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3537,9 +3537,9 @@ const ACTOR_PLACE TolbiShipDeckActorPlacements[] = {
 // UB: a table the script writes (its talkFacing), defined const and kept with the constants; UBFIX
 // makes it writable.
 #if FIX_SHIP_DECK_CONST_TABLE_WRITTEN
-ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[] = {
+static ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[] = {
 #else
-const ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[] = {
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[] = {
 #endif
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         132, 0, 632, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),
@@ -3591,7 +3591,7 @@ const ACTOR_PLACE TolbiShipDeckActorPlacementsWaiting[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckActorPlacementsRowing[] = {
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsRowing[] = {
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         216, 0, 657, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3627,7 +3627,7 @@ const ACTOR_PLACE TolbiShipDeckActorPlacementsRowing[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckActorPlacementsAtSea[] = {
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsAtSea[] = {
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         132, 0, 632, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3662,7 +3662,7 @@ const ACTOR_PLACE TolbiShipDeckActorPlacementsAtSea[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckCrewActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckCrewActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KAJA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         192, 0, 512, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3674,13 +3674,13 @@ const ACTOR_PLACE TolbiShipDeckCrewActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckTourGuideActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckTourGuideActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_CARRYING_A_PACK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckMonstersBoardActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckMonstersBoardActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -3690,7 +3690,7 @@ const ACTOR_PLACE TolbiShipDeckMonstersBoardActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckSecondAttackActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckSecondAttackActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PINK_WINGED_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PINK_WINGED_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -3710,7 +3710,7 @@ const ACTOR_PLACE TolbiShipDeckSecondAttackActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckThirdAttackActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckThirdAttackActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3730,7 +3730,7 @@ const ACTOR_PLACE TolbiShipDeckThirdAttackActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckKrakenActorPlacements[] = {
+static const ACTOR_PLACE TolbiShipDeckKrakenActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3752,7 +3752,7 @@ const ACTOR_PLACE TolbiShipDeckKrakenActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE TolbiShipDeckActorPlacementsArrived[] = {
+static const ACTOR_PLACE TolbiShipDeckActorPlacementsArrived[] = {
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         132, 0, 632, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_OAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3813,7 +3813,7 @@ const ACTOR_PLACE TolbiShipDeckActorPlacementsArrived[] = {
     { SCENE_TABLE_END },
 };
 
-const CUE TolbiShipDeckCues[] = {
+static const CUE TolbiShipDeckCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD,
         CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipDeckGoBelow) },
 #if !TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP
@@ -3900,7 +3900,7 @@ const CUE TolbiShipDeckCues[] = {
     { CUE_TABLE_END },
 };
 
-const CUE TolbiShipDeckCuesAtSea[] = {
+static const CUE TolbiShipDeckCuesAtSea[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD,
         CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipDeckGoBelow) },
 #if !TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP
@@ -3927,7 +3927,7 @@ const CUE TolbiShipDeckCuesAtSea[] = {
     { CUE_TABLE_END },
 };
 
-const CUE TolbiShipDeckCuesArrived[] = {
+static const CUE TolbiShipDeckCuesArrived[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD,
         CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipDeckGoBelow) },
 #if !TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP
@@ -3955,7 +3955,7 @@ const CUE TolbiShipDeckCuesArrived[] = {
     { CUE_TABLE_END },
 };
 
-const CUE TolbiShipDeckCuesAtIsland[] = {
+static const CUE TolbiShipDeckCuesAtIsland[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD,
         CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipDeckGoBelow) },
 #if !TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP
@@ -3997,12 +3997,12 @@ const CUE TolbiShipDeckCuesAtIsland[] = {
 //
 // An empty seat's oars take OAR_STROKE_STEADY
 // (scTolbiShipDeckChooseOarStrokes).
-const Sint32 TolbiShipDeckRowerStrokes[] = {OAR_STROKE_STEADY,
-                                            OAR_STROKE_SLOW,
-                                            OAR_STROKE_STEADY,
-                                            OAR_STROKE_STILL,
-                                            OAR_STROKE_FAST,
-                                            OAR_STROKE_FAST,
-                                            OAR_STROKE_SLOW,
-                                            OAR_STROKE_STILL,
-                                            OAR_STROKE_STILL};
+static const Sint32 TolbiShipDeckRowerStrokes[] = {OAR_STROKE_STEADY,
+                                                   OAR_STROKE_SLOW,
+                                                   OAR_STROKE_STEADY,
+                                                   OAR_STROKE_STILL,
+                                                   OAR_STROKE_FAST,
+                                                   OAR_STROKE_FAST,
+                                                   OAR_STROKE_SLOW,
+                                                   OAR_STROKE_STILL,
+                                                   OAR_STROKE_STILL};

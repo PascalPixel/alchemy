@@ -2,7 +2,7 @@
 // little east or west, up by chance and south at `speed` and more, spinning,
 // blended over the room (scFlameThrowerUpdateSpark). Unlike the flames it never
 // keeps its picture out of sight.
-void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
+static void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
 {
     ACTOR *actor = scFieldActorCreate(
         SPRITE_DUST_CLOUD, pos[0], pos[1], pos[2] - toFIXED(2));

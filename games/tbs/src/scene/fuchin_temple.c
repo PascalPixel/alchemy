@@ -78,20 +78,20 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Sint32         FuchinTempleJumpingStudentScript[];
-extern Uint16         FuchinTempleTempleDoorOpens[];
-extern Uint16         FuchinTempleFehsDoorOpens[];
-extern Uint16         FuchinTempleFehsDoorCloses[];
-extern SCENE_ENTRANCE FuchinTempleGroundsEntrances[];
-extern SCENE_ENTRANCE FuchinTempleEntrancesOther[];
-extern Uint32         FuchinTempleExits[];
-extern ACTOR_PLACE    FuchinTempleGroundsActorPlacements[];
-extern ACTOR_PLACE    FuchinTempleActorPlacements[];
-extern ACTOR_PLACE    FuchinTempleActorPlacementsFromLamaTemple[];
-extern CUE            FuchinTempleGroundsCues[];
-extern CUE            FuchinTempleCues[];
-extern CUE            FuchinTempleCuesFromLamaTemple[];
-extern Sint32         FuchinTempleCrescentScript[];
+static Sint32         FuchinTempleJumpingStudentScript[];
+static Uint16         FuchinTempleTempleDoorOpens[];
+static Uint16         FuchinTempleFehsDoorOpens[];
+static Uint16         FuchinTempleFehsDoorCloses[];
+static SCENE_ENTRANCE FuchinTempleGroundsEntrances[];
+static SCENE_ENTRANCE FuchinTempleEntrancesOther[];
+static Uint32         FuchinTempleExits[];
+static ACTOR_PLACE    FuchinTempleGroundsActorPlacements[];
+static ACTOR_PLACE    FuchinTempleActorPlacements[];
+static ACTOR_PLACE    FuchinTempleActorPlacementsFromLamaTemple[];
+static CUE            FuchinTempleGroundsCues[];
+static CUE            FuchinTempleCues[];
+static CUE            FuchinTempleCuesFromLamaTemple[];
+static Sint32         FuchinTempleCrescentScript[];
 
 // The metatiles outside the temple and in its rooms that run scripts.
 enum
@@ -261,7 +261,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return FuchinTempleEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -3032,7 +3032,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The student who trains by jumping: three hops, each higher, spinning a full
 // turn in the third, then a second's rest.
-Sint32 FuchinTempleJumpingStudentScript[] = {
+static Sint32 FuchinTempleJumpingStudentScript[] = {
     SC_ANIMATION(ANIM_STILL),
     SC_SET(SW_GRAVITY, toFIXED(3) / 5),
     SC_LABEL(1),
@@ -3074,23 +3074,23 @@ Sint32 FuchinTempleHiddenSpriteScript[] = {
 // The doors' map metatiles, tick by tick: Fuchin Temple's door opening as Isaac
 // walks in (scFuchinTempleEnterTemple), and the door Feh and Feizhi come out of
 // in Master Feh's school, opening and closing behind them.
-Uint16 FuchinTempleTempleDoorOpens[] = {
+static Uint16 FuchinTempleTempleDoorOpens[] = {
     MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
     MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-Uint16 FuchinTempleFehsDoorOpens[] = {
+static Uint16 FuchinTempleFehsDoorOpens[] = {
     MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
     MAP_EDIT_STEP_ROW(64, 19, 2, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-Uint16 FuchinTempleFehsDoorCloses[] = {
+static Uint16 FuchinTempleFehsDoorCloses[] = {
     MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
     MAP_EDIT_STEP_ROW(60, 19, 2, 2, 5),
     MAP_EDIT_STEPS_END,
 };
 
-SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
+static SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 296,
      0, 488,
@@ -3139,7 +3139,7 @@ SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
+static SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 552,
@@ -3180,7 +3180,7 @@ SCENE_ENTRANCE FuchinTempleEntrancesOther[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 FuchinTempleExits[] = {
+static Uint32 FuchinTempleExits[] = {
     SCENE_EXITS(FuchinTempleGrounds),
     SCENE_EXIT(FUCHIN_TEMPLE_GROUNDS_WORLD_MAP,
                WorldMap,
@@ -3208,7 +3208,7 @@ Uint32 FuchinTempleExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE FuchinTempleGroundsActorPlacements[] = {
+static ACTOR_PLACE FuchinTempleGroundsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         296, 0, 440, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MONK_IN_WHITE_AND_ORANGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3224,7 +3224,7 @@ ACTOR_PLACE FuchinTempleGroundsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE FuchinTempleActorPlacements[] = {
+static ACTOR_PLACE FuchinTempleActorPlacements[] = {
     // Nyunpa
     ACTOR_PLACEMENT(SPRITE_NYUNPA, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         168, 0, 472, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -3259,7 +3259,7 @@ ACTOR_PLACE FuchinTempleActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE FuchinTempleActorPlacementsFromLamaTemple[] = {
+static ACTOR_PLACE FuchinTempleActorPlacementsFromLamaTemple[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3276,7 +3276,7 @@ ACTOR_PLACE FuchinTempleActorPlacementsFromLamaTemple[] = {
     { SCENE_TABLE_END },
 };
 
-CUE FuchinTempleGroundsCues[] = {
+static CUE FuchinTempleGroundsCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_ROAD, CONDITION_ALWAYS,
       FUCHIN_TEMPLE_GROUNDS_WORLD_MAP },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_DOOR, CONDITION_ALWAYS,
@@ -3351,7 +3351,7 @@ CUE FuchinTempleGroundsCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE FuchinTempleCues[] = {
+static CUE FuchinTempleCues[] = {
     { STEP_CUE_FACING(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_TEMPLE_SOUTH_DOOR, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinTempleLeaveTemple) },
     { CUE_EXIT, METATILE_BEHAVIOR_FEHS_SCHOOL_SOUTH_DOOR, CONDITION_ALWAYS,
@@ -3539,7 +3539,7 @@ CUE FuchinTempleCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE FuchinTempleCuesFromLamaTemple[] = {
+static CUE FuchinTempleCuesFromLamaTemple[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_HAMAS_ROOM_SOUTH_DOOR, CONDITION_ALWAYS,
       LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE },
     { CUE_TALK, ACTOR_HAMAS_BOY_MONK, CONDITION_ALWAYS,
@@ -3558,7 +3558,7 @@ CUE FuchinTempleCuesFromLamaTemple[] = {
 
 // One of Nyunpa's crescents (scFuchinTempleSpawnNyunpasParticles): it rises
 // facing north for 45 ticks, then is put away.
-Sint32 FuchinTempleCrescentScript[] = {
+static Sint32 FuchinTempleCrescentScript[] = {
     SC_SET(SW_FACING, FACING_NORTH),
     SC_WAIT(44),
     SC_WAIT(1),

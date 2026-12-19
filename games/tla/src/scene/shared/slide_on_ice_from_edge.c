@@ -2,7 +2,7 @@
 // in the direction the pad holds, or else from its edge toward the centre, then
 // metatile by metatile until a wall, a raised metatile or another actor stops
 // them.
-void scLeaderSlideOnIceFromEdge(void)
+UNUSED static void scLeaderSlideOnIceFromEdge(void)
 {
     ACTOR  *actor;
     Sint32  startMetatile;

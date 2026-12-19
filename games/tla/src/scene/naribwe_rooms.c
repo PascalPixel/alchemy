@@ -63,18 +63,18 @@ typedef enum NARIBWE_ROOMS_ACTOR_ID
 // high, then a crouch, over and over.
 #define ANIM_FORTUNE_TELLER_DANCE 5
 
-extern CUE NaribweRoomsCues[];
-extern CUE NaribweRoomsCuesOnReturn[];
+static CUE  NaribweRoomsCues[];
+static CUE  NaribweRoomsCuesOnReturn[];
 
-void       scNaribweRoomsReadFortune(void);
+static void scNaribweRoomsReadFortune(void);
 
-void       scNaribweRoomsReadProng(void);
+static void scNaribweRoomsReadProng(void);
 
-void       scNaribweRoomsReadWeapon(void);
+static void scNaribweRoomsReadWeapon(void);
 
-void       scNaribweRoomsReadArmor(void);
+static void scNaribweRoomsReadArmor(void);
 
-void       scNaribweRoomsReadOtherItem(void);
+static void scNaribweRoomsReadOtherItem(void);
 
 // "It costs 20 coins to hear what your future holds. Will you pay?"
 #define FORTUNE_PRICE 20
@@ -119,7 +119,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Felix casts Mind Read on the fortune-teller across his table, in his hut at
 // the top of Naribwe: "The items that one carries are filled with one's hopes
 // and desires..."
-Sint32 scNaribweRoomsMindReadFortuneTeller(void)
+static Sint32 scNaribweRoomsMindReadFortuneTeller(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -133,7 +133,7 @@ Sint32 scNaribweRoomsMindReadFortuneTeller(void)
 // Felix casts Mind Read on the fortune-teller across his table once Piers has
 // carried Gabomba's message: "Items placed before me are filled with the
 // desires of those who..."
-Sint32 scNaribweRoomsMindReadFortuneTellerOnReturn(void)
+static Sint32 scNaribweRoomsMindReadFortuneTellerOnReturn(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -177,7 +177,7 @@ enum
 // Felix talks to the weapon merchant behind the swords in Naribwe's shop:
 // across the mat, he can buy; from elsewhere the merchant advises taking a
 // weapon to the fortune-teller.
-void scNaribweRoomsTalkToWeaponMerchant(Sint32 speaker)
+static void scNaribweRoomsTalkToWeaponMerchant(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -199,7 +199,7 @@ void scNaribweRoomsTalkToWeaponMerchant(Sint32 speaker)
 // Felix talks to the weapon merchant in Naribwe's shop once Piers has carried
 // Gabomba's message: across the mat, he can buy; from elsewhere the merchant
 // sends out-of-town customers to the fortune-teller.
-void scNaribweRoomsTalkToWeaponMerchantOnReturn(Sint32 speaker)
+static void scNaribweRoomsTalkToWeaponMerchantOnReturn(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -222,7 +222,7 @@ void scNaribweRoomsTalkToWeaponMerchantOnReturn(Sint32 speaker)
 // Felix talks to the armor merchant behind the helms and shields in Naribwe's
 // shop: across the mat, he can buy; from elsewhere the merchant advises
 // visiting the fortune-teller while in the village.
-void scNaribweRoomsTalkToArmorMerchant(Sint32 speaker)
+static void scNaribweRoomsTalkToArmorMerchant(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -246,7 +246,7 @@ void scNaribweRoomsTalkToArmorMerchant(Sint32 speaker)
 // Felix talks to the armor merchant in Naribwe's shop once Piers has carried
 // Gabomba's message: across the mat, he can buy; from elsewhere the merchant
 // sends the party to the fortune-teller for anything it wishes to know.
-void scNaribweRoomsTalkToArmorMerchantOnReturn(Sint32 speaker)
+static void scNaribweRoomsTalkToArmorMerchantOnReturn(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -268,7 +268,7 @@ void scNaribweRoomsTalkToArmorMerchantOnReturn(Sint32 speaker)
 
 // Felix talks to the woman behind the counter of Naribwe's inn: across it, he
 // can stay the night; from elsewhere she talks of the village's cooking.
-void scNaribweRoomsTalkToInnkeeper(Sint32 speaker)
+static void scNaribweRoomsTalkToInnkeeper(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -291,7 +291,7 @@ void scNaribweRoomsTalkToInnkeeper(Sint32 speaker)
 // Felix talks to the innkeeper once Piers has carried Gabomba's message: across
 // the counter, he can stay the night; from elsewhere she sees too many
 // travelers to remember Piers.
-void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
+static void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -314,7 +314,7 @@ void scNaribweRoomsTalkToInnkeeperOnReturn(Sint32 speaker)
 // Felix talks to the fortune-teller across his table, in his hut at the top of
 // Naribwe: he offers a reading for 20 coins, and a No to either question ends
 // it.
-void scNaribweRoomsTalkToFortuneTeller(void)
+static void scNaribweRoomsTalkToFortuneTeller(void)
 {
     Sint32 msg;
 
@@ -356,7 +356,7 @@ void scNaribweRoomsTalkToFortuneTeller(void)
     fdScriptEnd();
 }
 
-void scNaribweRoomsReadShiningItem(void);
+static void scNaribweRoomsReadShiningItem(void);
 
 // The fortune-teller steps sideways behind his table to x, still facing the
 // party, and dances on.
@@ -369,7 +369,7 @@ void scNaribweRoomsReadShiningItem(void);
 // turns red while the fortune-teller dances, and he reads the item by its type,
 // a prong of the Trident and the Trident itself on their own, then takes his 20
 // coins.
-void scNaribweRoomsReadFortune(void)
+static void scNaribweRoomsReadFortune(void)
 {
     Sint32                 slot, unit;
     UNIT                  *unitData;
@@ -585,14 +585,14 @@ enum FORTUNE_READING
     READING_ALL_PRONGS              = 17
 };
 
-Sint32 scNaribweRoomsFoeAhead(void);
-Sint32 scNaribweRoomsNextPowerToGain(void);
-Sint32 scNaribweRoomsNextPath(void);
-Sint32 scNaribweRoomsProngToSeek(void);
-Sint32 scNaribweRoomsGetDjinniHint(void);
+static Sint32 scNaribweRoomsFoeAhead(void);
+static Sint32 scNaribweRoomsNextPowerToGain(void);
+static Sint32 scNaribweRoomsNextPath(void);
+static Sint32 scNaribweRoomsProngToSeek(void);
+static Sint32 scNaribweRoomsGetDjinniHint(void);
 
 // A weapon: the foe that lies beyond it.
-void   scNaribweRoomsReadWeapon(void)
+static void   scNaribweRoomsReadWeapon(void)
 {
     Sint32 msg = MsgNaribweRoomsBeyondWeaponYouSetDown;
 
@@ -623,7 +623,7 @@ void   scNaribweRoomsReadWeapon(void)
 
 // A Psynergy item: a power shining beyond it, and where the next power to gain
 // waits.
-void scNaribweRoomsReadShiningItem(void)
+static void scNaribweRoomsReadShiningItem(void)
 {
     Sint32 msg = MsgNaribweRoomsIFeelShiningPowerGlowing;
 
@@ -676,7 +676,7 @@ void scNaribweRoomsReadShiningItem(void)
 
 // Armor, a shield, a helm or boots: where a Djinni still to be found waits, or
 // nothing of the future once none is left.
-void scNaribweRoomsReadArmor(void)
+static void scNaribweRoomsReadArmor(void)
 {
     Sint32 msg = scNaribweRoomsGetDjinniHint();
 
@@ -699,7 +699,7 @@ void scNaribweRoomsReadArmor(void)
 }
 
 // Any other item: the path the party should follow.
-void scNaribweRoomsReadOtherItem(void)
+static void scNaribweRoomsReadOtherItem(void)
 {
     scFieldScriptSetMessageId((Sint32)MsgNaribweRoomsBeyondItemBeforeMe);
     // "Beyond the item before me, I see a path for you to follow."
@@ -753,7 +753,7 @@ void scNaribweRoomsReadOtherItem(void)
 
 // A prong of the Trident: the power it holds over a foe, and where a prong
 // still missing lies.
-void scNaribweRoomsReadProng(void)
+static void scNaribweRoomsReadProng(void)
 {
     Sint32 msg = MsgNaribweRoomsObjectYouHavePlacedBefore;
 
@@ -790,7 +790,7 @@ void scNaribweRoomsReadProng(void)
 
 // Which foe a weapon's reading names: none before Gabomba's message is carried,
 // then the foe in the misty sea, and none once Poseidon is beaten.
-Sint32 scNaribweRoomsFoeAhead(void)
+static Sint32 scNaribweRoomsFoeAhead(void)
 {
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0)
         return READING_BEFORE_GABOMBAS_MESSAGE;
@@ -801,7 +801,7 @@ Sint32 scNaribweRoomsFoeAhead(void)
 // The first power the party still lacks, for a Psynergy item's reading: three
 // Psynergy (Reveal, Sand and Parch) and two items (the Burst Brooch and the
 // Grindstone), or READING_ALL_POWERS once it has them all.
-Sint32 scNaribweRoomsNextPowerToGain(void)
+static Sint32 scNaribweRoomsNextPowerToGain(void)
 {
     if (gmPartyFindOwnerWithAction(ABILITY_REVEAL) == -1)
         return READING_SEEK_REVEAL;
@@ -818,7 +818,7 @@ Sint32 scNaribweRoomsNextPowerToGain(void)
 
 // The path an ordinary item's reading points along, by the story's flags, the
 // Trident's prongs and the Trident.
-Sint32 scNaribweRoomsNextPath(void)
+static Sint32 scNaribweRoomsNextPath(void)
 {
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0)
         return READING_BEFORE_GABOMBAS_MESSAGE;
@@ -846,7 +846,7 @@ Sint32 scNaribweRoomsNextPath(void)
 // Right Prong is missing, the moss-covered ruins while the Left Prong is, the
 // icy cape's tower while only the Center Prong is, and on once it holds all
 // three.
-Sint32 scNaribweRoomsProngToSeek(void)
+static Sint32 scNaribweRoomsProngToSeek(void)
 {
     if (scFieldPartyInventoryFindMember(ITEM_RIGHT_PRONG) == -1
         && (scFieldPartyInventoryFindMember(ITEM_CENTER_PRONG) != -1
@@ -875,7 +875,7 @@ Sint32 scNaribweRoomsProngToSeek(void)
 
 // One past the last Djinni of an element the party has found, of those this
 // game hides and the fortune-teller hints at, or -1 when it has found none.
-Sint32 scNaribweRoomsDjinniHintLimit(Sint32 group)
+static Sint32 scNaribweRoomsDjinniHintLimit(Sint32 group)
 {
     Sint32 i = DJINNI_INDEX(DJINNI_CRYSTAL);
 
@@ -904,7 +904,8 @@ Sint32 scNaribweRoomsDjinniHintLimit(Sint32 group)
 // Lists the flags of an element's Djinn still to be found, from the first
 // Djinni not carried over from Isaac's party up to the limit and skipping Echo,
 // Spring and Shade, which the fortune-teller never hints at; returns how many.
-Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
+static Sint32
+scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 {
     Sint32 count = 0;
     Sint32 i     = TRANSFERRED_DJINN_PER_ELEMENT;
@@ -946,7 +947,7 @@ Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 // A Djinni the party has passed by, one before the last of its element it has
 // found, is picked at random; when it has passed none by, the first still to be
 // found of the element it has found the fewest of.
-Sint32 scNaribweRoomsGetDjinniHint(void)
+static Sint32 scNaribweRoomsGetDjinniHint(void)
 {
 #if FIX_FUNCTION_SIGNATURES
     Sint32 *hints = (Sint32 *)slHeapSlotAllocateEWRAM(
@@ -1176,8 +1177,6 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-#include "shared/scene_entrances_default.c"
-
 Uint32 SceneExits[] = {
     SCENE_EXITS(NaribweRooms),
     SCENE_EXIT_UNLESS(NARIBWE_ROOMS_NARIBWE_NORTHWEST,
@@ -1334,7 +1333,7 @@ ACTOR_PLACE ActorPlacements[] = {
 
 // The ways out, the villagers talked to and read, and the fortune-teller's
 // table, until Gabomba's message is carried.
-CUE NaribweRoomsCues[] = {
+static CUE NaribweRoomsCues[] = {
     {CUE_EXIT,
      NARIBWE_ROOMS_NARIBWE_NORTHWEST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_NARIBWE_NORTHWEST},
@@ -1420,7 +1419,7 @@ CUE NaribweRoomsCues[] = {
 };
 
 // The same, once Gabomba's message is carried.
-CUE NaribweRoomsCuesOnReturn[] = {
+static CUE NaribweRoomsCuesOnReturn[] = {
     {CUE_EXIT,
      NARIBWE_ROOMS_NARIBWE_NORTHWEST, CONDITION_ALWAYS,
      NARIBWE_ROOMS_NARIBWE_NORTHWEST},

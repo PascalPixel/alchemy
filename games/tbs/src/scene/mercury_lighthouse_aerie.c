@@ -95,13 +95,13 @@ typedef enum MERCURY_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_PSYNERGY_STONE = 100
 } MERCURY_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR;
 
-extern SCENE_ENTRANCE MercuryLighthouseAerieEntrances[];
-extern Uint32         MercuryLighthouseAerieExits[];
-extern ACTOR_PLACE    MercuryLighthouseAerieActorPlacements[];
-extern CUE            MercuryLighthouseAerieCues[];
+static SCENE_ENTRANCE MercuryLighthouseAerieEntrances[];
+static Uint32         MercuryLighthouseAerieExits[];
+static ACTOR_PLACE    MercuryLighthouseAerieActorPlacements[];
+static CUE            MercuryLighthouseAerieCues[];
 
-Sint32                scActorFindNearestFloatingPlatform(void);
-extern Sint32         MercuryLighthouseAerieLandedPlatform;
+static Sint32         scActorFindNearestFloatingPlatform(void);
+static Sint32         MercuryLighthouseAerieLandedPlatform;
 extern Sint32         BeaconSparkScript[];
 
 // The aerie's actors.
@@ -179,7 +179,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return MercuryLighthouseAerieEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -2100,7 +2100,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-SCENE_ENTRANCE MercuryLighthouseAerieEntrances[] = {
+static SCENE_ENTRANCE MercuryLighthouseAerieEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -2135,7 +2135,7 @@ SCENE_ENTRANCE MercuryLighthouseAerieEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 MercuryLighthouseAerieExits[] = {
+static Uint32 MercuryLighthouseAerieExits[] = {
     SCENE_EXITS(MercuryLighthouseAerie),
     SCENE_EXIT(MERCURY_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EXTERIOR,
                MercuryLighthouseExterior,
@@ -2144,7 +2144,7 @@ Uint32 MercuryLighthouseAerieExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE MercuryLighthouseAerieActorPlacements[] = {
+static ACTOR_PLACE MercuryLighthouseAerieActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2191,7 +2191,7 @@ ACTOR_PLACE MercuryLighthouseAerieActorPlacements[] = {
 };
 // clang-format on
 
-CUE MercuryLighthouseAerieCues[] = {
+static CUE MercuryLighthouseAerieCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_BEACON_STAIRS, FLAG_MERCURY_LIGHTHOUSE_AERIE_ALEX_APPEARED,
      SCRIPT_REF(scMercuryLighthouseAerieConfrontSaturos)},
@@ -2220,4 +2220,4 @@ CUE MercuryLighthouseAerieCues[] = {
 };
 
 // The floating platform the leader has landed on, 0 when none.
-Sint32 MercuryLighthouseAerieLandedPlatform = 0;
+static Sint32 MercuryLighthouseAerieLandedPlatform = 0;

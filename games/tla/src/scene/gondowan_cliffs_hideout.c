@@ -22,9 +22,9 @@ typedef enum GONDOWAN_CLIFFS_HIDEOUT_ACTOR_ID
     ACTOR_WARRIOR_AWAITING_FRIENDS
 } GONDOWAN_CLIFFS_HIDEOUT_ACTOR_ID;
 
-extern ACTOR_PLACE    GondowanCliffsHideoutPlacementsAfterBriggsCaught[];
-extern ACTOR_PLACE    GondowanCliffsHideoutPlacements[];
-extern Uint32         GondowanCliffsHideoutFireMarkerScript[];
+static ACTOR_PLACE    GondowanCliffsHideoutPlacementsAfterBriggsCaught[];
+static ACTOR_PLACE    GondowanCliffsHideoutPlacements[];
+static Uint32         GondowanCliffsHideoutFireMarkerScript[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -57,7 +57,7 @@ const CUE *scGetCues(void)
 
 // Felix walks in on the four warriors: they jump, turn to him and talk over one
 // another, once.
-void scGondowanCliffsHideoutWarriorsAreFound(void)
+static void scGondowanCliffsHideoutWarriorsAreFound(void)
 {
     if (!slGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
@@ -118,7 +118,7 @@ Sint32 scPrepareMap(void)
 }
 
 // The fire marker's script: it shows its sprite sheet's blank first picture.
-Uint32 GondowanCliffsHideoutFireMarkerScript[] = {
+static Uint32 GondowanCliffsHideoutFireMarkerScript[] = {
     SC_ANIMATION(0),
     SC_END,
 };
@@ -138,7 +138,7 @@ Uint32 SceneExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE GondowanCliffsHideoutPlacements[] = {
+static ACTOR_PLACE GondowanCliffsHideoutPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE,
                     CONDITION_ALWAYS, (Sint32)GondowanCliffsHideoutFireMarkerScript,
                     216, 0, 184, FACING_SOUTH,
@@ -158,7 +158,7 @@ ACTOR_PLACE GondowanCliffsHideoutPlacements[] = {
 // clang-format on
 
 // clang-format off
-ACTOR_PLACE GondowanCliffsHideoutPlacementsAfterBriggsCaught[] = {
+static ACTOR_PLACE GondowanCliffsHideoutPlacementsAfterBriggsCaught[] = {
     ACTOR_PLACEMENT(SPRITE_EXCLAMATION_BUBBLE,
                     CONDITION_ALWAYS, (Sint32)GondowanCliffsHideoutFireMarkerScript,
                     216, 0, 184, FACING_SOUTH,

@@ -7,10 +7,10 @@
 #    define BEAM_START_RESULT void
 #endif
 
-BEAM_START_RESULT scFlameThrowersStart(Uint16 *targets,
-                                       Uint16 *stops,
-                                       Sint32  onBlocked,
-                                       Sint32  hitCue)
+UNUSED static BEAM_START_RESULT scFlameThrowersStart(Uint16 *targets,
+                                                     Uint16 *stops,
+                                                     Sint32  onBlocked,
+                                                     Sint32  hitCue)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     FLAME_THROWER   *entry = state->entries;

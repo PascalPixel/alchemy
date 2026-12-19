@@ -57,10 +57,10 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE LogRoomsBEntrances[];
-extern Uint32         LogRoomsBExits[];
-extern ACTOR_PLACE    LogRoomsBActorPlacements[];
-extern CUE            LogRoomsBCues[];
+static SCENE_ENTRANCE LogRoomsBEntrances[];
+static Uint32         LogRoomsBExits[];
+static ACTOR_PLACE    LogRoomsBActorPlacements[];
+static CUE            LogRoomsBCues[];
 
 // The townspeople, numbering the actor placement rows from ACTOR_FIRST_PLACED
 // and named by what they say on the party's return.
@@ -104,7 +104,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LogRoomsBEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -438,7 +438,7 @@ Sint32 scInit(void)
 
 #include "shared/vault_item_icon.c"
 
-SCENE_ENTRANCE LogRoomsBEntrances[] = {
+static SCENE_ENTRANCE LogRoomsBEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -507,7 +507,7 @@ SCENE_ENTRANCE LogRoomsBEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 LogRoomsBExits[] = {
+static Uint32 LogRoomsBExits[] = {
     SCENE_EXITS(LogRoomsB),
     SCENE_EXIT(LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST,
                VaultRevisit,
@@ -537,7 +537,7 @@ Uint32 LogRoomsBExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LogRoomsBActorPlacements[] = {
+static ACTOR_PLACE LogRoomsBActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, 0, MOVEMENT_TYPE_STAND,
         160, 0, 136, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, 0, MOVEMENT_TYPE_WANDER_NEAR,
@@ -573,7 +573,7 @@ ACTOR_PLACE LogRoomsBActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE LogRoomsBCues[] = {
+static CUE LogRoomsBCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_SOUTHEAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_SOUTH },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LOG_ROOMS_B_VAULT_REVISIT_SOUTHWEST },

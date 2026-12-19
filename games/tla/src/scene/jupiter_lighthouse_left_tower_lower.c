@@ -16,7 +16,8 @@
 
 #include "fixes.h"
 #if !FIX_FUNCTION_SIGNATURES
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// shared/whirlwind_update.c declares its own form of
+// fdMapGridGetMetatileBehavior.
 #    define OWN_fdMapGridGetMetatileBehavior
 #endif
 
@@ -72,10 +73,11 @@ typedef enum JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_METATILE_BEHAVIOR
 #define PILLAR_LANDING_TICKS 30
 
 struct ACTOR;
-Bool   scCrackedTileStep(void);
-void   scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
-void   scJupiterLighthousePushColumn(void);
-ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
+Bool        scCrackedTileStep(void);
+void        scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
+static void scJupiterLighthousePushColumn(void);
+static ACTOR *
+scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 extern Uint16                PushKinds[PUSH_KINDS];
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
@@ -113,13 +115,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-Bool scPushTargetFindStop(PUSH_TARGET *target);
-void scPushTargetPush(PUSH_TARGET target);
+static Bool scPushTargetFindStop(PUSH_TARGET *target);
+static void scPushTargetPush(PUSH_TARGET target);
 
 // Felix steps on a cracked tile in the room above the columns. The first step
 // only cracks it further; on the second it gives way and the party falls
 // through into the column room below.
-void scJupiterLighthouseStepOnCrackedTile(void)
+static void scJupiterLighthouseStepOnCrackedTile(void)
 {
     if (scCrackedTileStep())
         scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
@@ -127,7 +129,7 @@ void scJupiterLighthouseStepOnCrackedTile(void)
 
 // Felix walks into one of the blue fallen columns round the Blue Key and pushes
 // it: it rolls until something stops it (scPushTargetFindStop).
-void scJupiterLighthousePushColumn(void)
+static void scJupiterLighthousePushColumn(void)
 {
     PUSH_TARGET target;
 
@@ -138,7 +140,7 @@ void scJupiterLighthousePushColumn(void)
 // Nothing visible happens as Move takes hold of the standing pillar in the room
 // above the columns; unlike the other rooms with a pillar to Move, this one
 // needs no metatiles changed before the push.
-void scJupiterLighthouseStartMovingPillar(void)
+static void scJupiterLighthouseStartMovingPillar(void)
 {
 }
 
@@ -146,7 +148,7 @@ void scJupiterLighthouseStartMovingPillar(void)
 // into the gap in the floor at metatile (6, 14), drops in with a heavy thud and
 // sinks level with the floor, so that Felix can hop across the gap on top of
 // it. Moved anywhere else, it simply stands where it is put.
-void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 i;
@@ -181,13 +183,13 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-Bool   scPushTargetFillRectangle(Sint32 id);
+static Bool scPushTargetFillRectangle(Sint32 id);
 
 // Sets up the rooms as the party enters: the archer statue at three quarters
 // size, the five columns blocking their metatiles, the cracked tiles, and the
 // landing when the party has dropped through a crack, into the column room from
 // the room above it, or into that room from the cracked floor room. Returns 0.
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
@@ -271,11 +273,6 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-#if !FIX_FUNCTION_SIGNATURES
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 #include "shared/whirlwind_update.c"
 
 void scFieldEffectSpawn(Sint32                x,
@@ -306,16 +303,10 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
 #include "shared/push_target_find_stop.c"
 #include "shared/push_target_find_ahead.c"
 
-void scActorStopAtPushTarget(ACTOR *actor);
+static void scActorStopAtPushTarget(ACTOR *actor);
 
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
-
-// clang-format off
-#include "shared/push_kinds.c"
-
-#include "shared/push_leader_steps.c"
-// clang-format on
 
 void scLeaderCenterInMetatile(void);
 void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);

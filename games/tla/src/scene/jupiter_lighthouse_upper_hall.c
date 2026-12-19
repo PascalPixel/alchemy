@@ -10,7 +10,8 @@
 
 #include "fixes.h"
 #if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
+// shared/whirlwind_update.c declares its own form of
+// fdMapGridGetMetatileBehavior.
 #    define OWN_fdMapGridGetMetatileBehavior
 #endif
 
@@ -100,20 +101,21 @@ struct ACTOR;
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
 
-extern Uint32 OrbRisingScript[];
+extern Uint32            OrbRisingScript[];
 
-void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to);
+static void              scJupiterLighthouseStartSparkRing(const Sint32 *from,
+                                                           const Sint32 *to);
 
-void scJupiterLighthouseUpdateSparkRing(void);
+static void              scJupiterLighthouseUpdateSparkRing(void);
 
 // Fills an effect sprite: its OAM attributes, its tiles and its size from its
 // shape, pivoted at (pivotX, pivotY) (fdEffectSpriteInit, through the overlay's
 // own import row).
-void scJupiterLighthouseInitSparkSprite(EFFECT_SPR *sprite,
-                                        Sint32      pivotX,
-                                        Sint32      pivotY,
-                                        Uint32      attributes,
-                                        Sint32      tile);
+void                     scJupiterLighthouseInitSparkSprite(EFFECT_SPR *sprite,
+                                                            Sint32      pivotX,
+                                                            Sint32      pivotY,
+                                                            Uint32      attributes,
+                                                            Sint32      tile);
 
 // The state of the code every Jupiter Lighthouse room's overlay keeps its own
 // copy of: a whirlwind's ride (shared/whirlwind_*.c), the palette cycle
@@ -121,17 +123,17 @@ void scJupiterLighthouseInitSparkSprite(EFFECT_SPR *sprite,
 // (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c).
 // This hall has neither whirlwind nor cracked tile, but its copies of that code
 // keep their state here all the same.
-Sint32 WhirlwindRiding       BSS_DATA;
-Uint16                       PaletteCycleColors[16] BSS_DATA;
+Sint32 WhirlwindRiding   BSS_DATA;
+Uint16                   PaletteCycleColors[16] BSS_DATA;
 // Palette 13's first two colors; it is copied whole, with the unlit colors
 // after them.
-Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
-Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
-Sint16 LightSpriteTile       BSS_DATA;
-Sint16 LightSpriteCount      BSS_DATA;
-ACTOR                       *LightSpriteActors[16] BSS_DATA;
-LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
-Sint16 LightSpritesLarge     BSS_DATA;
+Uint16                   PaletteCycleUnlitPalette[2] BSS_DATA;
+Uint16                   PaletteCycleUnlitColors[14] BSS_DATA;
+Sint16 LightSpriteTile   BSS_DATA;
+Sint16 LightSpriteCount  BSS_DATA;
+ACTOR                   *LightSpriteActors[16] BSS_DATA;
+LIGHT_OAM                LightSpriteOams[16] BSS_DATA;
+Sint16 LightSpritesLarge BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
 
@@ -139,11 +141,11 @@ void                         scLeaderCenterInMetatile(void);
 
 void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-void scJupiterLighthouseHearTheVoice(void);
+static void   scJupiterLighthouseHearTheVoice(void);
 
-void scJupiterLighthouseLeaveTheCenter(void);
+static void   scJupiterLighthouseLeaveTheCenter(void);
 
-void scJupiterLighthouseAlexHealsTheParty(void);
+static void   scJupiterLighthouseAlexHealsTheParty(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
@@ -175,20 +177,20 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-extern Sint16 JupiterLighthousePushedBlocks[];
+static Sint16 JupiterLighthousePushedBlocks[];
 
 // As one of the hall's blocks is pushed or Moved: lifts it off its metatiles.
-void          scJupiterLighthouseLiftPushedBlock(void)
+static void   scJupiterLighthouseLiftPushedBlock(void)
 {
     fdActorLiftTargetBlock(JupiterLighthousePushedBlocks);
 }
 
-void scActorRaiseFromMetatile(Sint32 id);
+void        scActorRaiseFromMetatile(Sint32 id);
 
 // As a block is set down: the middle grey block, once the lighthouse is
 // activated and it sits on the empty socket, rises 32 pixels and hovers for
 // good; any other block is set on its metatiles.
-void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor;
     Sint32 frame;
@@ -219,7 +221,7 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
 
 // An actor's update while the lighthouse wakes: every other tick its sprite
 // steps through six color modes.
-void scJupiterLighthouseFlashColors(ACTOR *actor)
+static void scJupiterLighthouseFlashColors(ACTOR *actor)
 {
     Uint32 tick = TickCount;
 
@@ -228,7 +230,7 @@ void scJupiterLighthouseFlashColors(ACTOR *actor)
 }
 
 // A rising orb's update: it circles the beam of light.
-void scOrbUpdate(ACTOR *self)
+static void scOrbUpdate(ACTOR *self)
 {
     ACTOR *center = fdActorGet(ACTOR_LOWER_BEAM);
     Uint16 angle  = self->circleAngle;
@@ -250,7 +252,7 @@ void scOrbUpdate(ACTOR *self)
 // Every third tick, starts a particle circling the beam of light, up to 63
 // pixels over a point 28 below the beam's foot; with FLAG_SCENE_TEMP(0x01),
 // which nothing in the hall sets, every tick and up to 255 pixels.
-void scOrbSpawnRising(void)
+static void scOrbSpawnRising(void)
 {
     ACTOR *center;
     ACTOR *effect;
@@ -301,24 +303,24 @@ void scOrbSpawnRising(void)
     }
 }
 
-extern Sint32 JupiterLighthouseSparksPerTick;
-extern Sint32 JupiterLighthouseSparkSoundOn;
+static Sint32 JupiterLighthouseSparksPerTick;
+static Sint32 JupiterLighthouseSparkSoundOn;
 
-void          scJupiterLighthouseAddSparks(Sint32 count);
+static void   scJupiterLighthouseAddSparks(Sint32 count);
 
 // A tick event while the lighthouse wakes: adds this tick's sparks to the ring,
 // with the rising sound until the tower starts to shake.
-void          scJupiterLighthouseFeedSparkRing(void)
+static void   scJupiterLighthouseFeedSparkRing(void)
 {
     if (JupiterLighthouseSparkSoundOn != 0)
         fdScriptPlaySound(SE_ASCEND);
     scJupiterLighthouseAddSparks(JupiterLighthouseSparksPerTick);
 }
 
-extern Uint32          JupiterLighthouseBringInScript[];
-extern Sint32          JupiterLighthouseNarrowBeamScript[];
+static Uint32          JupiterLighthouseBringInScript[];
+static Sint32          JupiterLighthouseNarrowBeamScript[];
 
-void                   scJupiterLighthouseEndSparkRing(void);
+static void            scJupiterLighthouseEndSparkRing(void);
 
 // Shows one half of the beam of light, white and drawn under the actors
 // standing in it, a tenth of its width and upside down at first, and starts the
@@ -342,7 +344,7 @@ static __inline__ void scJupiterLighthouseBringInBeam(Sint32 id)
 // toward the hall's far end as the tower shakes, the beam of light rises there
 // with particles circling it, the hall's floor changes and its lights cycle,
 // and the four grey blocks over the spikes beside the ladder rise to hover.
-void scJupiterLighthouseActivateTheLighthouse(void)
+static void scJupiterLighthouseActivateTheLighthouse(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *first  = fdActorGetById(ACTOR_FIRST_RISING_BLOCK);
@@ -473,7 +475,7 @@ void          scFieldEffectSpawn(Sint32                x,
 
 // Stepping into the hall's center: the screen warms and a voice asks for the
 // power of Anemos, once until the party leaves the center.
-void          scJupiterLighthouseHearTheVoice(void)
+static void   scJupiterLighthouseHearTheVoice(void)
 {
     if (!fdScriptGetFlag(FLAG_VOICE_HEARD))
     {
@@ -495,13 +497,13 @@ void          scJupiterLighthouseHearTheVoice(void)
 }
 
 // Stepping out of the center: the voice speaks again next time.
-void scJupiterLighthouseLeaveTheCenter(void)
+static void scJupiterLighthouseLeaveTheCenter(void)
 {
     slGameFlagClear(FLAG_VOICE_HEARD);
 }
 
 // Alex appears out of a shower of rising sparks.
-void scJupiterLighthouseAlexAppears(void)
+static void scJupiterLighthouseAlexAppears(void)
 {
     EFFECT_OPTIONS params;
     ACTOR         *actor;
@@ -550,7 +552,7 @@ void scJupiterLighthouseAlexAppears(void)
 
 // The healer raises arcs of light over the target, which spins and flashes for
 // two seconds to the revival jingle and then stands facing north.
-void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
+static void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
 {
     Sint32 frame;
 
@@ -585,7 +587,7 @@ void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
 // about; Alex appears before him, asks whether he will light the beacon, tells
 // him to save his friends and heals the party. From then on there are no
 // encounters and Retreat is blocked.
-void scJupiterLighthouseAlexHealsTheParty(void)
+static void scJupiterLighthouseAlexHealsTheParty(void)
 {
     Sint32 angle;
 
@@ -764,11 +766,6 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-#if !FIX_FUNCTION_SIGNATURES
-// These rooms read the metatile behavior back as a whole Sint32; the field
-// defines it returning a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 #include "shared/whirlwind_update.c"
 #include "shared/whirlwind_spawn.c"
 
@@ -804,7 +801,7 @@ typedef struct SPARK_RING_STATE
 
 // A tick event: moves each live spark along the way between the ring's ends,
 // swinging out and back on a half sine, and draws it.
-void scJupiterLighthouseUpdateSparkRing(void)
+static void scJupiterLighthouseUpdateSparkRing(void)
 {
     SPARK_RING_STATE *state  = RamHeapSlots->menuState;
     SPARK            *spark  = state->sparks;
@@ -838,7 +835,7 @@ void scJupiterLighthouseUpdateSparkRing(void)
 
 // Sends count new sparks along the ring, each swinging up to 64 pixels out to a
 // random side (never straight down) and taking 16 to 31 ticks to arrive.
-void scJupiterLighthouseAddSparks(Sint32 count)
+static void scJupiterLighthouseAddSparks(Sint32 count)
 {
     SPARK_RING_STATE *state = RamHeapSlots->menuState;
     SPARK            *spark;
@@ -869,7 +866,8 @@ void scJupiterLighthouseAddSparks(Sint32 count)
 // Starts the spark ring between two points: loads the colored orbs' pictures,
 // readies the sparks' sprites at the leader's priority and just in front of
 // him, and starts the update event.
-void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
+static void scJupiterLighthouseStartSparkRing(const Sint32 *from,
+                                              const Sint32 *to)
 {
     SPARK_RING_STATE *state =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SPARK_RING_STATE));
@@ -913,7 +911,7 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
 }
 
 // Stops the spark ring and frees its pictures and state.
-void scJupiterLighthouseEndSparkRing(void)
+static void scJupiterLighthouseEndSparkRing(void)
 {
     SPARK_RING_STATE *state = RamHeapSlots->menuState;
 
@@ -921,12 +919,6 @@ void scJupiterLighthouseEndSparkRing(void)
     slVRAMCacheFreeEntry(state->vramEntry);
     slHeapSlotRelease(HEAP_SLOT_MENU);
 }
-
-#include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_channel_pieces.c"
-#include "shared/light_sprites_init_path_glows.c"
-#include "shared/light_sprites_init_energy_block_glow.c"
-#include "shared/light_sprites_add.c"
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
@@ -939,13 +931,13 @@ void                 scFieldEffectSpawn(Sint32                x,
                                         Uint32                flags,
                                         const EFFECT_OPTIONS *options);
 
-void                 scJupiterLighthouseLiftPushedBlock(void);
-void                 scJupiterLighthouseActivateTheLighthouse(void);
+static void          scJupiterLighthouseLiftPushedBlock(void);
+static void          scJupiterLighthouseActivateTheLighthouse(void);
 
 // clang-format off
 
 // The beam of light widens over 32 ticks.
-Uint32 JupiterLighthouseBringInScript[] = {
+static Uint32 JupiterLighthouseBringInScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
     SC_WAIT(1),
     SC_LOOP(32, SC_TOP),
@@ -953,7 +945,7 @@ Uint32 JupiterLighthouseBringInScript[] = {
 };
 
 // The beam of light narrows away over 140 ticks.
-Sint32 JupiterLighthouseNarrowBeamScript[] = {
+static Sint32 JupiterLighthouseNarrowBeamScript[] = {
     SC_ADD(SW_SCALE_X, -960),
     SC_WAIT(1),
     SC_LOOP(140, SC_TOP),
@@ -961,7 +953,7 @@ Sint32 JupiterLighthouseNarrowBeamScript[] = {
 };
 
 // The three blocks Move pushes, ended by -1.
-Sint16 JupiterLighthousePushedBlocks[] = {
+static Sint16 JupiterLighthousePushedBlocks[] = {
     ACTOR_FIRST_PUSHED_BLOCK, ACTOR_FIRST_PUSHED_BLOCK + 1, ACTOR_LAST_PUSHED_BLOCK, -1,
 };
 
@@ -1042,8 +1034,8 @@ ACTOR_PLACE ActorPlacements[] = {
 #include "shared/orb_rising_script.c"
 
 // How many sparks the ring takes each tick, and whether the rising sound plays with them.
-Sint32 JupiterLighthouseSparksPerTick = 0;
-Sint32 JupiterLighthouseSparkSoundOn = 1;
+static Sint32 JupiterLighthouseSparksPerTick = 0;
+static Sint32 JupiterLighthouseSparkSoundOn = 1;
 
 CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,

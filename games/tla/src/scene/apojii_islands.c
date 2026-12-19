@@ -133,27 +133,26 @@ typedef enum APOJII_ISLANDS_HAZE_ACTOR_ID
 #include "field/script_inline.h"
 #include "text/msg_ids.h"
 
-void          scApojiiIslandsCycleFallsColors(void);
-void          scApojiiIslandsCycleSeaColors(void);
-void          scApojiiIslandsCycleAquaStoneColors(void);
-void          scApojiiIslandsStopFlashing(ACTOR *actor);
-void          scActorFlashWhite(ACTOR *actor);
-void          scApojiiIslandsFatherSeesTheStone(void);
-void          scScrollHBlank(void);
-void          scLayerTrackScroll(void);
-void          scScrollStartHBlank(void);
-void          scApojiiIslandsInitHaze(void);
-void          scApojiiIslandsEnterSeaOfTimeIsletHouse(void);
-void          scActorSpawnWadingSplash(ACTOR *actor);
-UNREAD_RESULT scActorEmitMist(ACTOR *actor);
-void          scLeaderRiseFromWater(void);
-void          scApojiiIslandsDrawMetatileMarkers(void);
-void          scApojiiIslandsStartMetatileMarkers(void);
-void          scApojiiIslandsAddMetatileMarkers(Uint32 base,
-                                                Sint32 level,
-                                                Sint32 restLevel);
-void          fdGroundParticlesDraw(void);
-void          scGroundParticlesSetAnchor(Sint32 id);
+static void          scApojiiIslandsCycleFallsColors(void);
+static void          scApojiiIslandsCycleSeaColors(void);
+static void          scApojiiIslandsCycleAquaStoneColors(void);
+static void          scApojiiIslandsStopFlashing(ACTOR *actor);
+static void          scActorFlashWhite(ACTOR *actor);
+static void          scApojiiIslandsFatherSeesTheStone(void);
+static void          scScrollHBlank(void);
+static void          scLayerTrackScroll(void);
+static void          scScrollStartHBlank(void);
+static void          scApojiiIslandsInitHaze(void);
+static void          scApojiiIslandsEnterSeaOfTimeIsletHouse(void);
+static void          scActorSpawnWadingSplash(ACTOR *actor);
+static UNREAD_RESULT scActorEmitMist(ACTOR *actor);
+static void          scLeaderRiseFromWater(void);
+static void          scApojiiIslandsDrawMetatileMarkers(void);
+static void          scApojiiIslandsStartMetatileMarkers(void);
+static void
+scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLevel);
+void fdGroundParticlesDraw(void);
+void scGroundParticlesSetAnchor(Sint32 id);
 
 // The markers the woken Aqua Stone lays over the spring: at most this many.
 #define METATILE_MARKERS      128
@@ -285,31 +284,31 @@ enum
 #define EFFECT_SPRITE_PRIORITY
 #include "shared/field_effect_spawn.c"
 
-extern ACTOR_PLACE ApojiiIslandsPlacements[];
-extern ACTOR_PLACE ApojiiIslandsVillagePlacements[];
-extern ACTOR_PLACE ApojiiIslandsShopsPlacements[];
-extern ACTOR_PLACE ApojiiIslandsHazePlacements[];
-extern Sint32      ApojiiIslandsStoneCycleTick[];
+static ACTOR_PLACE ApojiiIslandsPlacements[];
+static ACTOR_PLACE ApojiiIslandsVillagePlacements[];
+static ACTOR_PLACE ApojiiIslandsShopsPlacements[];
+static ACTOR_PLACE ApojiiIslandsHazePlacements[];
+static Sint32      ApojiiIslandsStoneCycleTick[];
 
-extern CUE         ApojiiIslandsCues[];
-extern CUE         ApojiiIslandsVillageCues[];
-extern CUE         ApojiiIslandsShopsCues[];
-extern CUE         ApojiiIslandsHazeCues[];
-void               scApojiiIslandsSinkIntoSand(void);
-void               scApojiiIslandsRiseFromSand(void);
-void               scApojiiIslandsResumeSeaColors(void);
-void               scApojiiIslandsScatterHazeWeeds(void);
-void               scApojiiIslandsScatterWeedsOverBrambleSeed(void);
-void               scApojiiIslandsEnterDoor(void);
-void               scApojiiIslandsJumpDownLedge(void);
-void               scApojiiIslandsJumpForward(void);
+static CUE         ApojiiIslandsCues[];
+static CUE         ApojiiIslandsVillageCues[];
+static CUE         ApojiiIslandsShopsCues[];
+static CUE         ApojiiIslandsHazeCues[];
+static void        scApojiiIslandsSinkIntoSand(void);
+static void        scApojiiIslandsRiseFromSand(void);
+static void        scApojiiIslandsResumeSeaColors(void);
+static void        scApojiiIslandsScatterHazeWeeds(void);
+static void        scApojiiIslandsScatterWeedsOverBrambleSeed(void);
+static void        scApojiiIslandsEnterDoor(void);
+static void        scApojiiIslandsJumpDownLedge(void);
+static void        scApojiiIslandsJumpForward(void);
 extern Uint32      FieldEffectShortScript[];
 extern Uint32      FieldEffectMediumScript[];
 extern Uint32      FieldEffectLongScript[];
-extern Sint32      ApojiiIslandsPaceScript[];
+static Sint32      ApojiiIslandsPaceScript[];
 
 // Haze, the Jupiter Djinni on the islet, joins the party.
-void               scApojiiIslandsHazeJoinsParty(void)
+static void        scApojiiIslandsHazeJoinsParty(void)
 {
     fdDjinnJoinParty(
         ACTOR_HAZE, DJINNI_HAZE / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_HAZE));
@@ -345,24 +344,24 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Sand takes the leader into the sand (and scApojiiIslandsRiseFromSand back
 // up).
-void scApojiiIslandsSinkIntoSand(void)
+static void scApojiiIslandsSinkIntoSand(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_OVERHEAD;
 }
 
 // Sand ends: the leader is back on the ground layer.
-void scApojiiIslandsRiseFromSand(void)
+static void scApojiiIslandsRiseFromSand(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_GROUND;
 }
 
-extern Sint32 ApojiiIslandsFallsCycleTick;
+static Sint32 ApojiiIslandsFallsCycleTick;
 
 // The islet's falls and their spray cycle their last colours, held while
 // Psynergy or Reveal runs.
-void          scApojiiIslandsCycleFallsColors(void)
+static void   scApojiiIslandsCycleFallsColors(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       phase, k, offset;
@@ -409,11 +408,11 @@ void          scApojiiIslandsCycleFallsColors(void)
     ApojiiIslandsFallsCycleTick++;
 }
 
-extern Sint32 ApojiiIslandsSeaCycleTick;
+static Sint32 ApojiiIslandsSeaCycleTick;
 
 // The village's sea and shore cycle their last colours, held while Psynergy or
 // Reveal runs.
-void          scApojiiIslandsCycleSeaColors(void)
+static void   scApojiiIslandsCycleSeaColors(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       busy, phase, k, j;
@@ -458,14 +457,14 @@ void          scApojiiIslandsCycleSeaColors(void)
 }
 
 // Reveal holds the sea's colour cycle as it takes effect.
-void scApojiiIslandsPauseSeaColors(void)
+static void scApojiiIslandsPauseSeaColors(void)
 {
     slSuspendEvent(scApojiiIslandsCycleSeaColors);
     slSynch(3);
 }
 
 // The sea's colour cycle runs again as Reveal fades.
-void scApojiiIslandsResumeSeaColors(void)
+static void scApojiiIslandsResumeSeaColors(void)
 {
     slResumeEvent(scApojiiIslandsCycleSeaColors);
     slSynch(3);
@@ -473,7 +472,7 @@ void scApojiiIslandsResumeSeaColors(void)
 
 // The woken Aqua Stone's colours turn a step every other tick, in the sprite
 // palette the spring's markers take.
-void scApojiiIslandsCycleAquaStoneColors(void)
+static void scApojiiIslandsCycleAquaStoneColors(void)
 {
     Sint32 base;
     Sint32 i;
@@ -496,7 +495,7 @@ void scApojiiIslandsCycleAquaStoneColors(void)
 }
 
 // A flashing actor's last update: its sprite's colour back to normal.
-void scApojiiIslandsStopFlashing(ACTOR *actor)
+static void scApojiiIslandsStopFlashing(ACTOR *actor)
 {
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
     actor->update = 0;
@@ -510,7 +509,7 @@ void scApojiiIslandsStopFlashing(ACTOR *actor)
 // over the spring, the father starts, and the camera pans southeast before the
 // party leaves for the World Map, where sparkles carry it across the sea to
 // Aqua Rock (scWorldMapCarryPartyToAquaRock).
-void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
+static void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 i;
@@ -567,7 +566,7 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
 
 // Back in the village after Douse, the father who wished on the Aqua Stone
 // looks about him and wonders whether it heard his wishes.
-void scApojiiIslandsFatherSeesTheStone(void)
+static void scApojiiIslandsFatherSeesTheStone(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -606,7 +605,7 @@ void scApojiiIslandsFatherSeesTheStone(void)
         column, 38, width, height, column, row, 1)
 
 // Cyclone on the village's weeds scatters them.
-void scApojiiIslandsScatterWeeds(void)
+static void scApojiiIslandsScatterWeeds(void)
 {
     SCATTER_WEEDS(68, 4, 39, 24);
 }
@@ -616,7 +615,7 @@ void scApojiiIslandsScatterWeeds(void)
 // metatile east when he stands on it.
 #define DEFINE_SCATTER_WEEDS_OVER_TREASURE(                                    \
     name, column, row, width, height, flag, treasure, spotX, spotZ)            \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);        \
         SCATTER_WEEDS(column, row, width, height);                             \
@@ -668,7 +667,7 @@ DEFINE_SCATTER_WEEDS_OVER_TREASURE(scApojiiIslandsScatterWeedsOverMint,
                                    408)
 
 // Cyclone on Haze's islet's weeds scatters them.
-void scApojiiIslandsScatterHazeWeeds(void)
+static void scApojiiIslandsScatterHazeWeeds(void)
 {
     SCATTER_WEEDS(67, 8, 11, 6);
 }
@@ -691,7 +690,7 @@ DEFINE_SCATTER_WEEDS_OVER_TREASURE(scApojiiIslandsScatterWeedsOverBrambleSeed,
 // the north-east (35, 7), the inn (7, 6) or the general store (12, 5). Each
 // door's metatile behaviour is the number of the exit it leaves by, which the
 // field engine keeps as `stepCue`.
-void scApojiiIslandsEnterDoor(void)
+static void scApojiiIslandsEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -712,7 +711,7 @@ void scApojiiIslandsEnterDoor(void)
 
 // The staring man's son turns to the leader and asks why his father stares at
 // the rock, unless the leader comes at him from the west, facing east.
-Sint32 scApojiiIslandsTalkToSon(void)
+static Sint32 scApojiiIslandsTalkToSon(void)
 {
     Uint16 facing;
 
@@ -734,7 +733,7 @@ Sint32 scApojiiIslandsTalkToSon(void)
 
 // Mind Read on the staring man's son: his thought, unless the leader reads it
 // from the west, facing east.
-Sint32 scApojiiIslandsMindReadSon(void)
+static Sint32 scApojiiIslandsMindReadSon(void)
 {
     Uint16 facing;
 
@@ -753,7 +752,7 @@ Sint32 scApojiiIslandsMindReadSon(void)
 }
 
 // Walking south off Haze's ledge jumps the leader down.
-void scApojiiIslandsJumpDownLedge(void)
+static void scApojiiIslandsJumpDownLedge(void)
 {
     fdActorJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_STAND, 5);
 }
@@ -785,7 +784,7 @@ enum
 
 // The innkeeper: across the counter, the inn; from elsewhere, his words about
 // the fancy boat.
-void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
+static void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGet(MainRoutineStateWork.leaderActorId)->facing)
@@ -804,7 +803,7 @@ void scApojiiIslandsTalkToInnkeeper(Sint32 actor)
 
 // The old woman at the inn asks whether the party are the warriors who came in
 // the boat, and answers the yes or the no.
-void scApojiiIslandsAskAboutWarriors(Sint32 actor)
+static void scApojiiIslandsAskAboutWarriors(Sint32 actor)
 {
     Sint32 msg;
 
@@ -835,7 +834,7 @@ void scApojiiIslandsAskAboutWarriors(Sint32 actor)
 
 // The general storekeeper: across the counter, the store; from elsewhere, her
 // wish for imported goods.
-void scApojiiIslandsTalkToGeneralStorekeeper(Sint32 actor)
+static void scApojiiIslandsTalkToGeneralStorekeeper(Sint32 actor)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGet(MainRoutineStateWork.leaderActorId)->facing)
@@ -855,7 +854,7 @@ void scApojiiIslandsTalkToGeneralStorekeeper(Sint32 actor)
 
 // The islet's HBlank split: above ApojiiIslandsSplitLine BG1 scrolls with the
 // map and blending is off; below it, BG1 drifts and is blended.
-void scScrollHBlank(void)
+static void scScrollHBlank(void)
 {
     Uint32 value;
 
@@ -876,7 +875,7 @@ void scScrollHBlank(void)
 
 // Each tick, follows the overhead layer's scroll for the split, the water below
 // it drifting west a pixel every fourth tick.
-void scLayerTrackScroll(void)
+static void scLayerTrackScroll(void)
 {
     MAP_LAYER *layer =
         &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
@@ -931,7 +930,7 @@ Sint32 scPrepareMap(void)
 // Haze's islet on entry: the falls' colours cycle, the rope is placed, tied or
 // not, the water sounds, and the leader rises from the water when he comes up
 // from the cave.
-void scApojiiIslandsInitHaze(void)
+static void scApojiiIslandsInitHaze(void)
 {
     slSetTickEvent(scApojiiIslandsCycleFallsColors, EVENT_PASS_TICK);
     fdRopeInit();
@@ -953,7 +952,7 @@ void scApojiiIslandsInitHaze(void)
 // The Sea of Time Islet's house, drawn beside the houses, entered from that
 // islet: the window opens round the leader and the Apojii Islands' name is not
 // shown.
-void scApojiiIslandsEnterSeaOfTimeIsletHouse(void)
+static void scApojiiIslandsEnterSeaOfTimeIsletHouse(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -967,7 +966,7 @@ void scApojiiIslandsEnterSeaOfTimeIsletHouse(void)
 // anywhere in the village tries the same jump; away from the stream it starts
 // nothing: walking north into the weeds by the hut, metatile (26, 19), or at
 // (11, 16), Felix only walks on, with no jump.
-void scApojiiIslandsJumpForward(void)
+static void scApojiiIslandsJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -977,7 +976,7 @@ void scApojiiIslandsJumpForward(void)
 
 // Unused here: Aqua Rock's stream carries the leader south, splashing, and off
 // a ledge he drops with the water (scLeaderFlowWithStream).
-UNUSED void scApojiiIslandsFlowWithStream(void)
+UNUSED static void scApojiiIslandsFlowWithStream(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     Sint32       owner  = MainRoutineStateWork.leaderActorId;
@@ -1081,7 +1080,7 @@ enum
 // redraws, to sprite VRAM, and draws a sprite over each live marker in view,
 // semi-transparent in the woken Aqua Stone's turning colours, at the lowest
 // priority while it rests.
-void scApojiiIslandsDrawMetatileMarkers(void)
+static void scApojiiIslandsDrawMetatileMarkers(void)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     Sint32     viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
@@ -1150,7 +1149,7 @@ void scApojiiIslandsDrawMetatileMarkers(void)
 
 // Clears the markers, takes a free VRAM cache entry for their four pictures,
 // left empty, and starts drawing them each tick.
-void scApojiiIslandsStartMetatileMarkers(void)
+static void scApojiiIslandsStartMetatileMarkers(void)
 {
     slWordsClearEntry(&ApojiiIslandsMetatileMarkers,
                       sizeof(METATILE_MARKER_SET));
@@ -1165,9 +1164,8 @@ void scApojiiIslandsStartMetatileMarkers(void)
 // the METATILE_MARKER_KINDS from `base`, at `level` and resting at `restLevel`,
 // each in steps of 8 pixels, and gives those metatiles MAP_SHAPE_MARKED, its
 // entry set to `level`.
-void scApojiiIslandsAddMetatileMarkers(Uint32 base,
-                                       Sint32 level,
-                                       Sint32 restLevel)
+static void
+scApojiiIslandsAddMetatileMarkers(Uint32 base, Sint32 level, Sint32 restLevel)
 {
     MAP_STATE    *map = RamHeapSlots->mapGrid;
     MAP_METATILE *metatiles =
@@ -1234,7 +1232,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The cautious mother paces her house: a step east and up to the north wall, a pause, then back to
 // her place, a pause.
-Sint32 ApojiiIslandsPaceScript[] = {
+static Sint32 ApojiiIslandsPaceScript[] = {
     SC_SET(SW_COLLISION, PACER_COLLISION),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -1352,12 +1350,12 @@ Uint32 SceneExits[] = {
 };
 
 // The scene's other rooms' actors: none.
-ACTOR_PLACE ApojiiIslandsPlacements[] = {
+static ACTOR_PLACE ApojiiIslandsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The village's actors, in APOJII_ISLANDS_VILLAGE_ACTOR_ID's order.
-ACTOR_PLACE ApojiiIslandsVillagePlacements[] = {
+static ACTOR_PLACE ApojiiIslandsVillagePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     56, 0, 168, FACING_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1382,7 +1380,7 @@ ACTOR_PLACE ApojiiIslandsVillagePlacements[] = {
 };
 
 // The houses' actors, in APOJII_ISLANDS_HOUSES_ACTOR_ID's order.
-ACTOR_PLACE ApojiiIslandsShopsPlacements[] = {
+static ACTOR_PLACE ApojiiIslandsShopsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     152, 0, 152, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1411,7 +1409,7 @@ ACTOR_PLACE ApojiiIslandsShopsPlacements[] = {
 };
 
 // Haze's islet's actors, in APOJII_ISLANDS_HAZE_ACTOR_ID's order.
-ACTOR_PLACE ApojiiIslandsHazePlacements[] = {
+static ACTOR_PLACE ApojiiIslandsHazePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     264, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1422,23 +1420,23 @@ ACTOR_PLACE ApojiiIslandsHazePlacements[] = {
 };
 
 // The scene's other rooms' cues: none.
-CUE ApojiiIslandsCues[] = {
+static CUE ApojiiIslandsCues[] = {
     {CUE_TABLE_END},
 };
 
 // Ticks the falls' cycle has run; -1 until it loads the palettes.
-Sint32 ApojiiIslandsFallsCycleTick = -1;
+static Sint32 ApojiiIslandsFallsCycleTick = -1;
 
 // Ticks the sea's cycle has run; -1 until it loads the palettes.
-Sint32 ApojiiIslandsSeaCycleTick = -1;
+static Sint32 ApojiiIslandsSeaCycleTick = -1;
 
 // Ticks the Aqua Stone's cycle has run; -1 until it loads the palette.
-Sint32 ApojiiIslandsStoneCycleTick[] = {
+static Sint32 ApojiiIslandsStoneCycleTick[] = {
     -1,
 };
 
 // The village's exits, doors, talks and Psynergy.
-CUE ApojiiIslandsVillageCues[] = {
+static CUE ApojiiIslandsVillageCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, APOJII_ISLANDS_WORLD_MAP_A},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_APOJII_ISLANDS_HAZE_NORTH},
     {CUE_EXIT, 3, CONDITION_ALWAYS, APOJII_ISLANDS_APOJII_ISLANDS_HAZE_SOUTH},
@@ -1526,7 +1524,7 @@ CUE ApojiiIslandsVillageCues[] = {
 };
 
 // The houses' exits, doors, talks and Psynergy.
-CUE ApojiiIslandsShopsCues[] = {
+static CUE ApojiiIslandsShopsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_SOUTHEAST},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_SOUTHWEST},
     {CUE_EXIT, 3, CONDITION_ALWAYS, APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_EAST},
@@ -1589,7 +1587,7 @@ CUE ApojiiIslandsShopsCues[] = {
 // Haze's islet's ways into the water, its ledge, Haze, Lash on the rope and Cyclone on the weeds.
 // Each way down into the water to the cave is the metatile behaviour of the exit it leaves by,
 // which scLeaderSinkAway takes.
-CUE ApojiiIslandsHazeCues[] = {
+static CUE ApojiiIslandsHazeCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, APOJII_ISLANDS_HAZE_APOJII_ISLANDS_NORTH},
     {CUE_EXIT, 2, CONDITION_ALWAYS, APOJII_ISLANDS_HAZE_APOJII_ISLANDS_SOUTH},
     {CUE_STEP,

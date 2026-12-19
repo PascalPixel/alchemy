@@ -10,6 +10,7 @@
 #include "macros.h"
 #include "scene/dust.h"
 #include "scene/ground_effects.h"
+#include "scene/scene_effects.h"
 #include "system.h"
 
 extern Sint16 GroundParticleFrames[];

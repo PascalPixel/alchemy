@@ -152,12 +152,12 @@ typedef enum ALHAFRA_ROOMS_SAILORS_ACTOR_ID
 } ALHAFRA_ROOMS_SAILORS_ACTOR_ID;
 
 extern ACTOR_PLACE ActorPlacements[];
-extern ACTOR_PLACE AlhafraRoomsActorPlacementsOnceBriggsIsCaught[];
-extern ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[];
-extern CUE         AlhafraRoomsCues[];
-extern CUE         AlhafraRoomsCuesOnceBriggsIsCaught[];
-extern CUE         AlhafraRoomsCuesOnceTheMastIsCleared[];
-extern Uint32      AlhafraRoomsTravelersWalkOffScript[];
+static ACTOR_PLACE AlhafraRoomsActorPlacementsOnceBriggsIsCaught[];
+static ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[];
+static CUE         AlhafraRoomsCues[];
+static CUE         AlhafraRoomsCuesOnceBriggsIsCaught[];
+static CUE         AlhafraRoomsCuesOnceTheMastIsCleared[];
+static Uint32      AlhafraRoomsTravelersWalkOffScript[];
 
 // The houses' people: before Briggs is caught, after, and once the mast is
 // cleared.
@@ -173,7 +173,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // The first time Felix walks into the inn's upstairs room (metatiles (28, 19)
 // to (28, 21)), he walks up to Alex, who says the town's only boat has been
 // sold and that he too is resting here while he looks for one.
-void scAlhafraRoomsMeetAlex(void)
+static void scAlhafraRoomsMeetAlex(void)
 {
     fdScriptSetFlag(FLAG_ALHAFRA_MET_ALEX);
     fdScriptStart();
@@ -229,7 +229,7 @@ enum
 
 // Felix talks to the item merchant: across his counter, the shop opens; from
 // anywhere else he asks Felix not to mention the tidal wave.
-void scAlhafraRoomsTalkToItemMerchant(Sint32 actor)
+static void scAlhafraRoomsTalkToItemMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -248,7 +248,7 @@ void scAlhafraRoomsTalkToItemMerchant(Sint32 actor)
 
 // Felix talks to the innkeeper: across his counter, the inn; from anywhere else
 // he tells of the townsfolk who lost their homes.
-void scAlhafraRoomsTalkToInnkeeper(Sint32 actor)
+static void scAlhafraRoomsTalkToInnkeeper(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -267,7 +267,7 @@ void scAlhafraRoomsTalkToInnkeeper(Sint32 actor)
 
 // Felix talks to the priest: across his counter, the Sanctum; from anywhere
 // else he tells of a terrible village in the middle of Osenia.
-void scAlhafraRoomsTalkToPriest(Sint32 actor)
+static void scAlhafraRoomsTalkToPriest(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -285,7 +285,7 @@ void scAlhafraRoomsTalkToPriest(Sint32 actor)
 
 // Felix talks to the lady of the house, who scowls, worn out by her
 // houseguests.
-void scAlhafraRoomsTalkToHostess(Sint32 actor)
+static void scAlhafraRoomsTalkToHostess(Sint32 actor)
 {
     fdActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsAughWithAllTheseDemanding);
@@ -296,7 +296,7 @@ void scAlhafraRoomsTalkToHostess(Sint32 actor)
 // The first time Felix talks to the old houseguest, or reads his mind, he steps
 // up to the old couple, who ask the lady of the house for tea; she tells them
 // to fix it themselves.
-void scAlhafraRoomsGuestsAskForTea(void)
+static void scAlhafraRoomsGuestsAskForTea(void)
 {
     fdScriptSetFlag(FLAG_GUESTS_ASKED_FOR_TEA);
     fdScriptStart();
@@ -352,7 +352,7 @@ void scAlhafraRoomsGuestsAskForTea(void)
 
 // Felix talks to the old houseguest, who grumbles that the lady of the house is
 // no lady at all.
-void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
+static void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
 {
     fdActorFaceEachOther(actor, MainRoutineStateWork.leaderActorId, 0);
     scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsWellISayItSeems);
@@ -362,7 +362,7 @@ void scAlhafraRoomsTalkToDemandingGuest(Sint32 actor)
 }
 
 // Felix casts Mind Read on Alex, who turns to him and asks him to stop.
-void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
+static void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
 {
     fdActorFaceEachOther(actor, MainRoutineStateWork.leaderActorId, 0);
     scFieldScriptSetMessageId((Sint32)MsgAlhafraRoomsReallyIDoWishYou);
@@ -374,7 +374,7 @@ void scAlhafraRoomsReadAlexsMind(Sint32 unused, Sint32 actor)
 // The first time Felix talks to the master of the house, he tells that the town
 // has started repairing the houses, and smiles that his guests will soon be
 // gone.
-void scAlhafraRoomsHostTellsOfRepairs(Sint32 actor)
+static void scAlhafraRoomsHostTellsOfRepairs(Sint32 actor)
 {
     fdScriptSetFlag(FLAG_HOST_TOLD_OF_REPAIRS);
     scFieldScriptSetMessageId(
@@ -389,7 +389,7 @@ void scAlhafraRoomsHostTellsOfRepairs(Sint32 actor)
 
 // Felix talks to Alex after Briggs is caught, and Alex asks whether it was he
 // who caught him.
-void scAlhafraRoomsAlexHearsOfBriggs(Sint32 actor)
+static void scAlhafraRoomsAlexHearsOfBriggs(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraRoomsSoIHearYouCaught;
 
@@ -425,7 +425,7 @@ const CUE *scGetCues(void)
 // The old houseguest's update: draws his head and upper body again, 12 pixels
 // above him, over the stack of crates he stands in front of; without it the
 // crates cover him from the waist up and only his legs show.
-Sint32 scAlhafraRoomsDrawFirstGuestSprite(ACTOR *guest)
+static Sint32 scAlhafraRoomsDrawFirstGuestSprite(ACTOR *guest)
 {
     fdEffectSpriteDrawAtWorldXYZ(&AlhafraRoomsFirstGuestSprite,
                                  guest->x.fixed,
@@ -436,7 +436,7 @@ Sint32 scAlhafraRoomsDrawFirstGuestSprite(ACTOR *guest)
 
 // His wife's: the same, 8 pixels above her, so she too shows whole in front of
 // the crates.
-Sint32 scAlhafraRoomsDrawSecondGuestSprite(ACTOR *guest)
+static Sint32 scAlhafraRoomsDrawSecondGuestSprite(ACTOR *guest)
 {
     fdEffectSpriteDrawAtWorldXYZ(&AlhafraRoomsSecondGuestSprite,
                                  guest->x.fixed,
@@ -533,7 +533,7 @@ Sint32 scPrepareMap(void)
 // It runs while FLAG_ISAAC_CLEARED_CROSSBONE_ISLE is set and sets
 // FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE; outside the Japanese edition, only when
 // Felix came in from the east of the map (FLAG_ENTERED_IN_THE_EAST).
-void scAlhafraRoomsOverhearCrossboneIsleTale(void)
+static void scAlhafraRoomsOverhearCrossboneIsleTale(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_HEARD_OF_CROSSBONE_ISLE))
         return;
@@ -667,7 +667,7 @@ void scAlhafraRoomsOverhearCrossboneIsleTale(void)
 }
 
 // clang-format off
-Uint32 AlhafraRoomsTravelersWalkOffScript[] = {
+static Uint32 AlhafraRoomsTravelersWalkOffScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(520, 0, 328),
     SC_SYNC,
@@ -772,7 +772,7 @@ ACTOR_PLACE ActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafraRoomsActorPlacementsOnceBriggsIsCaught[] = {
+static ACTOR_PLACE AlhafraRoomsActorPlacementsOnceBriggsIsCaught[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -824,7 +824,7 @@ ACTOR_PLACE AlhafraRoomsActorPlacementsOnceBriggsIsCaught[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[] = {
+static ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_TEAL_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         488, 0, 88, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -879,7 +879,7 @@ ACTOR_PLACE AlhafraRoomsActorPlacementsOnceTheMastIsCleared[] = {
 };
 // clang-format on
 
-CUE AlhafraRoomsCues[] = {
+static CUE AlhafraRoomsCues[] = {
     {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
      1, CONDITION_ALWAYS,
      ALHAFRA_ROOMS_ALHAFRA_NORTH},
@@ -1081,7 +1081,7 @@ CUE AlhafraRoomsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
+static CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
     {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
      1, CONDITION_ALWAYS,
      ALHAFRA_ROOMS_ALHAFRA_NORTH},
@@ -1241,7 +1241,7 @@ CUE AlhafraRoomsCuesOnceBriggsIsCaught[] = {
     {CUE_TABLE_END},
 };
 
-CUE AlhafraRoomsCuesOnceTheMastIsCleared[] = {
+static CUE AlhafraRoomsCuesOnceTheMastIsCleared[] = {
     {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
      1, CONDITION_ALWAYS,
      ALHAFRA_ROOMS_ALHAFRA_NORTH},

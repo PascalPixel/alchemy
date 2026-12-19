@@ -26,10 +26,10 @@
 #include "scene/kolima_palette.h"
 #include "scene/pushed_actor.h"
 
-extern SCENE_ENTRANCE KolimaForestGladeEntrances[];
-extern Uint32         KolimaForestGladeExits[];
-extern ACTOR_PLACE    KolimaForestGladeActorPlacements[];
-extern CUE            KolimaForestGladeCues[];
+static SCENE_ENTRANCE KolimaForestGladeEntrances[];
+static Uint32         KolimaForestGladeExits[];
+static ACTOR_PLACE    KolimaForestGladeActorPlacements[];
+static CUE            KolimaForestGladeCues[];
 
 // Kolima Forest's actors, numbering the rows of
 // KolimaForestGladeActorPlacements.
@@ -51,7 +51,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KolimaForestGladeEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -114,7 +114,7 @@ Sint32 scInit(void)
 
 // clang-format off
 
-SCENE_ENTRANCE KolimaForestGladeEntrances[] = {
+static SCENE_ENTRANCE KolimaForestGladeEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 209, 0, 279, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { KOLIMA_FOREST_GLADE_FROM_KOLIMA_FOREST_ENTRANCE, CONDITION_ALWAYS,
       480, 0, 376, FACING_WEST, 0, -1, -1, -1, -1, 0 },
@@ -126,7 +126,7 @@ SCENE_ENTRANCE KolimaForestGladeEntrances[] = {
 // KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_CLIFF on into the forest, and
 
 // KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_ENTRANCE back.
-Uint32 KolimaForestGladeExits[] = {
+static Uint32 KolimaForestGladeExits[] = {
     SCENE_EXITS(KolimaForestGlade),
     SCENE_EXIT(KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_CLIFF,
                KolimaForestCliff,
@@ -140,7 +140,7 @@ Uint32 KolimaForestGladeExits[] = {
 // Until the third patch the Nut's actor placement tested Vale's
 
 // FLAG_VALE_NUT_CAUGHT, not the flag catching it sets.
-ACTOR_PLACE KolimaForestGladeActorPlacements[] = {
+static ACTOR_PLACE KolimaForestGladeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         360, 0, 368, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -158,7 +158,7 @@ ACTOR_PLACE KolimaForestGladeActorPlacements[] = {
 };
 // clang-format on
 
-CUE KolimaForestGladeCues[] = {
+static CUE KolimaForestGladeCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_FOREST_GLADE_TO_KOLIMA_FOREST_CLIFF},
     {CUE_EXIT,
      2, CONDITION_ALWAYS,

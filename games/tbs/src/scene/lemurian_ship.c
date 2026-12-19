@@ -35,31 +35,31 @@
 #include "text/msg_ids.h"
 
 Sint32                scInit(void);
-extern Uint16         LemurianShipGlowColors[];
-extern Sint32         LemurianShipSprayReleaseScript[];
-extern Sint16         LemurianShipRippleSine[LINE_SCROLL_WAVE_ENTRIES];
-extern SCENE_ENTRANCE LemurianShipEntrances[];
-extern Uint32         LemurianShipExits[];
-extern ACTOR_PLACE    LemurianShipActorPlacements[];
-extern CUE            LemurianShipCues[];
-extern Sint32         LemurianShipOrbGlowActive;
-extern Sint32         LemurianShipOrbGlowPhase;
-extern Sint32         LemurianShipOrbGlowStrength;
-extern Sint32         LemurianShipOrbGlowFadeTicks;
-extern Sint32         LemurianShipSprayActive;
-extern Sint32         LemurianShipSwellActive;
-extern Sint32         LemurianShipSwellPhase;
-extern Sint32         LemurianShipHullY;
-extern Sint32         LemurianShipDeckY;
-extern Sint32         LemurianShipLeaderDeckY;
-extern Sint32         LemurianShipGaretDeckY;
-extern Sint32         LemurianShipMiaDeckY;
-extern Sint32         LemurianShipIvanDeckY;
-extern Uint16         LemurianShipGlowStep;
-extern Sint32         LemurianShipLeaderBoards[];
-extern Sint32         LemurianShipGaretBoards[];
-extern Sint32         LemurianShipIvanBoards[];
-extern Sint32         LemurianShipMiaBoards[];
+static Uint16         LemurianShipGlowColors[];
+static Sint32         LemurianShipSprayReleaseScript[];
+static Sint16         LemurianShipRippleSine[LINE_SCROLL_WAVE_ENTRIES];
+static SCENE_ENTRANCE LemurianShipEntrances[];
+static Uint32         LemurianShipExits[];
+static ACTOR_PLACE    LemurianShipActorPlacements[];
+static CUE            LemurianShipCues[];
+static Sint32         LemurianShipOrbGlowActive;
+static Sint32         LemurianShipOrbGlowPhase;
+static Sint32         LemurianShipOrbGlowStrength;
+static Sint32         LemurianShipOrbGlowFadeTicks;
+static Sint32         LemurianShipSprayActive;
+static Sint32         LemurianShipSwellActive;
+static Sint32         LemurianShipSwellPhase;
+static Sint32         LemurianShipHullY;
+static Sint32         LemurianShipDeckY;
+static Sint32         LemurianShipLeaderDeckY;
+static Sint32         LemurianShipGaretDeckY;
+static Sint32         LemurianShipMiaDeckY;
+static Sint32         LemurianShipIvanDeckY;
+static Uint16         LemurianShipGlowStep;
+static Sint32         LemurianShipLeaderBoards[];
+static Sint32         LemurianShipGaretBoards[];
+static Sint32         LemurianShipIvanBoards[];
+static Sint32         LemurianShipMiaBoards[];
 
 // The glow along the risen ship's hull (scLemurianShipCycleGlow):
 // SHIP_GLOW_COLORS of LemurianShipGlowColors at a time, from a start that moves
@@ -117,7 +117,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LemurianShipEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1010,7 +1010,7 @@ static void scLemurianShipStartCurtains(void)
 //
 // scLemurianShipCycleGlow shows six of these colours at a time, from a start
 // that moves one colour every 6 ticks.
-Uint16 LemurianShipGlowColors[] = {
+static Uint16 LemurianShipGlowColors[] = {
     RGB(0, 3, 22),
     RGB(0, 14, 26),
     RGB(0, 25, 31),
@@ -1026,17 +1026,17 @@ Uint16 LemurianShipGlowColors[] = {
 };
 
 // A drop of spray, 20 ticks after it bursts: released.
-Sint32 LemurianShipSprayReleaseScript[] = {
+static Sint32 LemurianShipSprayReleaseScript[] = {
     SC_RELEASE,
 };
 
 // The ripple's sine, the line scroll's LineScrollWaveSine kept again in this
 // overlay.
-Sint16 LemurianShipRippleSine[LINE_SCROLL_WAVE_ENTRIES] = {
+static Sint16 LemurianShipRippleSine[LINE_SCROLL_WAVE_ENTRIES] = {
     LINE_SCROLL_WAVE_SINE};
 
 // clang-format off
-SCENE_ENTRANCE LemurianShipEntrances[] = {
+static SCENE_ENTRANCE LemurianShipEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 408, 0, 200, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {LEMURIAN_SHIP_TIMBER_ROOMS_C, CONDITION_ALWAYS,
      312, 0, 296, FACING_NORTH, 0, -1, -1, -1, 328, 0},
@@ -1044,7 +1044,7 @@ SCENE_ENTRANCE LemurianShipEntrances[] = {
 };
 // clang-format on
 
-Uint32 LemurianShipExits[] = {
+static Uint32 LemurianShipExits[] = {
     SCENE_EXITS(LemurianShip),
     SCENE_EXIT(LEMURIAN_SHIP_TIMBER_ROOMS_C,
                TimberRoomsC,
@@ -1053,7 +1053,7 @@ Uint32 LemurianShipExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LemurianShipActorPlacements[] = {
+static ACTOR_PLACE LemurianShipActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1068,7 +1068,7 @@ ACTOR_PLACE LemurianShipActorPlacements[] = {
 };
 // clang-format on
 
-CUE LemurianShipCues[] = {
+static CUE LemurianShipCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_LEMURIAN_SHIP_TO_SHACK, CONDITION_ALWAYS,
      SCRIPT_REF(scLemurianShipWalkBackToShack)},
@@ -1087,33 +1087,33 @@ CUE LemurianShipCues[] = {
 // The Black Orb's glow: whether it shows, its phase in ticks, its strength
 // (BLDALPHA's first weight, a step weaker every 40 ticks down to 4) and the
 // ticks into that step.
-Sint32 LemurianShipOrbGlowActive    = 0;
-Sint32 LemurianShipOrbGlowPhase     = 0;
-Sint32 LemurianShipOrbGlowStrength  = 16;
-Sint32 LemurianShipOrbGlowFadeTicks = 0;
+static Sint32 LemurianShipOrbGlowActive    = 0;
+static Sint32 LemurianShipOrbGlowPhase     = 0;
+static Sint32 LemurianShipOrbGlowStrength  = 16;
+static Sint32 LemurianShipOrbGlowFadeTicks = 0;
 
 // Set while spray flies about the rising ship.
-Sint32 LemurianShipSprayActive      = 0;
+static Sint32 LemurianShipSprayActive      = 0;
 
 // The raised ship's swell: whether it runs, its phase in ticks, the hull's and
 // deck's layer heights it rocks about, and the height on the deck of each of
 // the party (16.16 pixels), SHIP_NOT_ON_DECK for one not on it.
-Sint32 LemurianShipSwellActive      = 0;
-Sint32 LemurianShipSwellPhase       = 0;
-Sint32 LemurianShipHullY            = 0;
-Sint32 LemurianShipDeckY            = 0;
-Sint32 LemurianShipLeaderDeckY      = SHIP_NOT_ON_DECK;
-Sint32 LemurianShipGaretDeckY       = SHIP_NOT_ON_DECK;
-Sint32 LemurianShipMiaDeckY         = SHIP_NOT_ON_DECK;
-Sint32 LemurianShipIvanDeckY        = SHIP_NOT_ON_DECK;
+static Sint32 LemurianShipSwellActive      = 0;
+static Sint32 LemurianShipSwellPhase       = 0;
+static Sint32 LemurianShipHullY            = 0;
+static Sint32 LemurianShipDeckY            = 0;
+static Sint32 LemurianShipLeaderDeckY      = SHIP_NOT_ON_DECK;
+static Sint32 LemurianShipGaretDeckY       = SHIP_NOT_ON_DECK;
+static Sint32 LemurianShipMiaDeckY         = SHIP_NOT_ON_DECK;
+static Sint32 LemurianShipIvanDeckY        = SHIP_NOT_ON_DECK;
 
 // The ticks into the glow's run along the risen ship's hull,
 // SHIP_GLOW_STEP_TICKS for each of its SHIP_GLOW_COLORS colours.
-Uint16 LemurianShipGlowStep         = 0;
+static Uint16 LemurianShipGlowStep         = 0;
 
 // How each of the party boards: a few steps north along the gangway, a high
 // jump up onto the deck, a pause, and on to a place on it.
-Sint32 LemurianShipLeaderBoards[]   = {
+static Sint32 LemurianShipLeaderBoards[]   = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
@@ -1137,7 +1137,7 @@ Sint32 LemurianShipLeaderBoards[]   = {
     SC_END,
 };
 
-Sint32 LemurianShipGaretBoards[] = {
+static Sint32 LemurianShipGaretBoards[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, -32),
     SC_SYNC,
@@ -1159,7 +1159,7 @@ Sint32 LemurianShipGaretBoards[] = {
     SC_END,
 };
 
-Sint32 LemurianShipIvanBoards[] = {
+static Sint32 LemurianShipIvanBoards[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-20, 0, 0),
     SC_SYNC,
@@ -1183,7 +1183,7 @@ Sint32 LemurianShipIvanBoards[] = {
     SC_END,
 };
 
-Sint32 LemurianShipMiaBoards[] = {
+static Sint32 LemurianShipMiaBoards[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,

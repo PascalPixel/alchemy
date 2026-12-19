@@ -110,36 +110,36 @@
 #include "text/msg_ids.h"
 
 Sint32                scInit(void);
-extern Sint32         ValePlazaChargedUpStrongmanActions[];
-extern Sint32         ValePlazaSecondTravelerLeapActions[];
-extern Sint32         ValePlazaFirstTravelerLeapActions[];
-extern Sint32         ValePlazaLeaderLeapActions[];
-extern Sint32         ValePlazaStormGaretLeapActions[];
-extern Sint32         ValePlazaFirstTravelerLeapAwayActions[];
-extern Sint32         ValePlazaSecondTravelerLeapAwayActions[];
-extern Sint32         ValePlazaFaceTargetActions[];
-extern Sint32         ValePlazaFarewellDogActions[];
-extern Sint32         ValePlazaFarewellChaseActions[];
-extern Sint32         ValePlazaFarewellFirstChildActions[];
-extern Sint32         ValePlazaFarewellSecondChildActions[];
-extern Sint32         ValePlazaPartyDepartureActions[];
-extern Sint32         ValePlazaHutOwnerSearchActions[];
-extern Sint32         ValePlazaAideRunActions[];
-extern Sint32         ValePlazaLeaderStepActions[];
-extern Sint32         ValePlazaStormGaretStepActions[];
-extern SCENE_ENTRANCE ValePlazaEntrances[];
-extern Uint32         ValePlazaExits[];
-extern Uint32         ValePlazaStormExits[];
-extern ACTOR_PLACE    ValePlazaActorPlacements[];
-extern ACTOR_PLACE    ValePlazaStormActorPlacements[];
-extern ACTOR_PLACE    ValePlazaDepartureActorPlacements[];
-extern ACTOR_PLACE    ValePlazaActorPlacementsAfterKalay[];
-extern CUE            ValePlazaCues[];
-extern CUE            ValePlazaStormCues[];
-extern CUE            ValePlazaDepartureCues[];
-extern CUE            ValePlazaCuesAfterLeaving[];
-extern CUE            ValePlazaCuesAfterKalay[];
-extern Uint16         ValePlazaDoorOpens[];
+static Sint32         ValePlazaChargedUpStrongmanActions[];
+static Sint32         ValePlazaSecondTravelerLeapActions[];
+static Sint32         ValePlazaFirstTravelerLeapActions[];
+static Sint32         ValePlazaLeaderLeapActions[];
+static Sint32         ValePlazaStormGaretLeapActions[];
+static Sint32         ValePlazaFirstTravelerLeapAwayActions[];
+static Sint32         ValePlazaSecondTravelerLeapAwayActions[];
+static Sint32         ValePlazaFaceTargetActions[];
+static Sint32         ValePlazaFarewellDogActions[];
+static Sint32         ValePlazaFarewellChaseActions[];
+static Sint32         ValePlazaFarewellFirstChildActions[];
+static Sint32         ValePlazaFarewellSecondChildActions[];
+static Sint32         ValePlazaPartyDepartureActions[];
+static Sint32         ValePlazaHutOwnerSearchActions[];
+static Sint32         ValePlazaAideRunActions[];
+static Sint32         ValePlazaLeaderStepActions[];
+static Sint32         ValePlazaStormGaretStepActions[];
+static SCENE_ENTRANCE ValePlazaEntrances[];
+static Uint32         ValePlazaExits[];
+static Uint32         ValePlazaStormExits[];
+static ACTOR_PLACE    ValePlazaActorPlacements[];
+static ACTOR_PLACE    ValePlazaStormActorPlacements[];
+static ACTOR_PLACE    ValePlazaDepartureActorPlacements[];
+static ACTOR_PLACE    ValePlazaActorPlacementsAfterKalay[];
+static CUE            ValePlazaCues[];
+static CUE            ValePlazaStormCues[];
+static CUE            ValePlazaDepartureCues[];
+static CUE            ValePlazaCuesAfterLeaving[];
+static CUE            ValePlazaCuesAfterKalay[];
+static Uint16         ValePlazaDoorOpens[];
 
 // Vale's area flags, kept while the party stays in Vale's scenes. Back from
 // Kalay, a young man has welcomed Isaac home.
@@ -460,7 +460,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ValePlazaEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2242,7 +2242,7 @@ Uint8 ValePlazaUnusedPaletteSteps[] = {
     5, 5, 6, 6, 6, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5,
 };
 
-Sint32 ValePlazaChargedUpStrongmanActions[] = {
+static Sint32 ValePlazaChargedUpStrongmanActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(214, 0, 721),
     SC_SYNC,
@@ -2258,7 +2258,7 @@ Sint32 ValePlazaChargedUpStrongmanActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaSecondTravelerLeapActions[] = {
+static Sint32 ValePlazaSecondTravelerLeapActions[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SE(SE_HIGH_JUMP),
@@ -2270,7 +2270,7 @@ Sint32 ValePlazaSecondTravelerLeapActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaFirstTravelerLeapActions[] = {
+static Sint32 ValePlazaFirstTravelerLeapActions[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SE(SE_HIGH_JUMP),
@@ -2282,7 +2282,7 @@ Sint32 ValePlazaFirstTravelerLeapActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaLeaderLeapActions[] = {
+static Sint32 ValePlazaLeaderLeapActions[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SE(SE_JUMP),
@@ -2294,7 +2294,7 @@ Sint32 ValePlazaLeaderLeapActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaStormGaretLeapActions[] = {
+static Sint32 ValePlazaStormGaretLeapActions[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SE(SE_JUMP),
@@ -2306,7 +2306,7 @@ Sint32 ValePlazaStormGaretLeapActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaFirstTravelerLeapAwayActions[] = {
+static Sint32 ValePlazaFirstTravelerLeapAwayActions[] = {
     SC_ANIMATION(TRAVELER_ANIMATION_CROUCH),
     SC_WAIT(10),
     SC_ANIMATION(TRAVELER_ANIMATION_LEAP),
@@ -2334,7 +2334,7 @@ Sint32 ValePlazaFirstTravelerLeapAwayActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaSecondTravelerLeapAwayActions[] = {
+static Sint32 ValePlazaSecondTravelerLeapAwayActions[] = {
     SC_ANIMATION(TRAVELER_ANIMATION_CROUCH),
     SC_WAIT(10),
     SC_ANIMATION(TRAVELER_ANIMATION_LEAP),
@@ -2360,12 +2360,12 @@ Sint32 ValePlazaSecondTravelerLeapAwayActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaFaceTargetActions[] = {
+static Sint32 ValePlazaFaceTargetActions[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 ValePlazaFarewellDogActions[] = {
+static Sint32 ValePlazaFarewellDogActions[] = {
     SC_MOVE(132, 0, 636),
     SC_SYNC,
     SC_MOVE(171, 0, 629),
@@ -2381,7 +2381,7 @@ Sint32 ValePlazaFarewellDogActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaFarewellChaseActions[] = {
+static Sint32 ValePlazaFarewellChaseActions[] = {
     SC_MOVE(271, 0, 571),
     SC_SYNC,
     SC_MOVE(187, 0, 577),
@@ -2395,7 +2395,7 @@ Sint32 ValePlazaFarewellChaseActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaFarewellFirstChildActions[] = {
+static Sint32 ValePlazaFarewellFirstChildActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(137, 0, 639),
     SC_SYNC,
@@ -2411,7 +2411,7 @@ Sint32 ValePlazaFarewellFirstChildActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaFarewellSecondChildActions[] = {
+static Sint32 ValePlazaFarewellSecondChildActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(137, 0, 639),
     SC_SYNC,
@@ -2427,7 +2427,7 @@ Sint32 ValePlazaFarewellSecondChildActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaPartyDepartureActions[] = {
+static Sint32 ValePlazaPartyDepartureActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(216, 0, 854),
     SC_SYNC,
@@ -2437,7 +2437,7 @@ Sint32 ValePlazaPartyDepartureActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaHutOwnerSearchActions[] = {
+static Sint32 ValePlazaHutOwnerSearchActions[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.05),
     SC_SET(SW_COLLISION, ACTOR_SOLID | ACTOR_PUSHABLE),
@@ -2461,7 +2461,7 @@ Sint32 ValePlazaHutOwnerSearchActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaAideRunActions[] = {
+static Sint32 ValePlazaAideRunActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(148, 0, 758),
     SC_SYNC,
@@ -2474,7 +2474,7 @@ Sint32 ValePlazaAideRunActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaLeaderStepActions[] = {
+static Sint32 ValePlazaLeaderStepActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(196, 0, 774),
     SC_SYNC,
@@ -2482,7 +2482,7 @@ Sint32 ValePlazaLeaderStepActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaStormGaretStepActions[] = {
+static Sint32 ValePlazaStormGaretStepActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(196, 0, 790),
     SC_SYNC,
@@ -2490,7 +2490,7 @@ Sint32 ValePlazaStormGaretStepActions[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE ValePlazaEntrances[] = {
+static SCENE_ENTRANCE ValePlazaEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 295, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
       248, 0, 295, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
@@ -2519,7 +2519,7 @@ SCENE_ENTRANCE ValePlazaEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ValePlazaExits[] = {
+static Uint32 ValePlazaExits[] = {
     SCENE_EXITS(ValePlaza),
     SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_NORTH,
                CottageRoomsA,
@@ -2559,7 +2559,7 @@ Uint32 ValePlazaExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 ValePlazaStormExits[] = {
+static Uint32 ValePlazaStormExits[] = {
     SCENE_EXITS(ValePlaza),
     SCENE_EXIT(VALE_PLAZA_COTTAGE_ROOMS_A_NORTH,
                CottageRoomsA,
@@ -2587,7 +2587,7 @@ Uint32 ValePlazaStormExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ValePlazaActorPlacements[] = {
+static ACTOR_PLACE ValePlazaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         186, 0, 460, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2633,7 +2633,7 @@ ACTOR_PLACE ValePlazaActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValePlazaStormActorPlacements[] = {
+static ACTOR_PLACE ValePlazaStormActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         186, 0, 460, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2680,7 +2680,7 @@ ACTOR_PLACE ValePlazaStormActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValePlazaDepartureActorPlacements[] = {
+static ACTOR_PLACE ValePlazaDepartureActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         186, 0, 460, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2734,7 +2734,7 @@ ACTOR_PLACE ValePlazaDepartureActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValePlazaActorPlacementsAfterKalay[] = {
+static ACTOR_PLACE ValePlazaActorPlacementsAfterKalay[] = {
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         186, 0, 460, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_IVY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2766,7 +2766,7 @@ ACTOR_PLACE ValePlazaActorPlacementsAfterKalay[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ValePlazaCues[] = {
+static CUE ValePlazaCues[] = {
     { CUE_TALK, ACTOR_YOUNG_MAN_QUIET_DAY, CONDITION_ALWAYS, MSGNO(MsgValeQuietDay) },
     { CUE_TALK,
       ACTOR_WOMAN_ON_KRADENS_VISITORS, CONDITION_ALWAYS,
@@ -2826,7 +2826,7 @@ CUE ValePlazaCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValePlazaStormCues[] = {
+static CUE ValePlazaStormCues[] = {
     { CUE_TALK,
       ACTOR_STORM_CURIOUS_OLD_MAN, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaAskAboutJourney) },
@@ -2874,11 +2874,11 @@ CUE ValePlazaStormCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValePlazaDepartureCues[] = {
+static CUE ValePlazaDepartureCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValePlazaCuesAfterLeaving[] = {
+static CUE ValePlazaCuesAfterLeaving[] = {
     { CUE_TALK, ACTOR_YOUNG_MAN_QUIET_DAY, CONDITION_ALWAYS, MSGNO(MsgValeTremorsSettled) },
     { CUE_TALK, ACTOR_WOMAN_ON_KRADENS_VISITORS, CONDITION_ALWAYS, MSGNO(MsgValeRoadToVault) },
     { CUE_TALK,
@@ -2967,7 +2967,7 @@ CUE ValePlazaCuesAfterLeaving[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValePlazaCuesAfterKalay[] = {
+static CUE ValePlazaCuesAfterKalay[] = {
     { CUE_TALK,
       ACTOR_AFTER_KALAY_WELCOMING_YOUNG_MAN, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaWelcomeIsaacHome) },
@@ -3073,7 +3073,7 @@ CUE ValePlazaCuesAfterKalay[] = {
 };
 
 // A door of the plaza opening, in three pictures a tick each.
-Uint16 ValePlazaDoorOpens[] = {
+static Uint16 ValePlazaDoorOpens[] = {
     MAP_EDIT_STEP_ROW(0, 57, 2, 2, 1), MAP_EDIT_STEP_ROW(0, 59, 2, 2, 1),
     MAP_EDIT_STEP_ROW(2, 59, 2, 2, 1), MAP_EDIT_STEPS_END,
 };

@@ -1,5 +1,5 @@
 // Pushes the block ahead onto another, if nothing blocks the way.
-void scMagmaRockInsidePushBlockOnto(void)
+UNUSED static void scMagmaRockInsidePushBlockOnto(void)
 {
     POS    dest;
     ACTOR *lead;

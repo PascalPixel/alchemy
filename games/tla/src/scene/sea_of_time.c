@@ -49,27 +49,27 @@ typedef struct SAVED_COL
     Uint16 colors[14];
 } SAVED_COL;
 
-extern volatile Uint32 SeaOfTimeLastSwirlStepTick;
-extern Uint32          SeaOfTimeSwirlStepTicks;
+static volatile Uint32 SeaOfTimeLastSwirlStepTick;
+static Uint32          SeaOfTimeSwirlStepTicks;
 // The scene's view of SceneStateWork (system/globals.h): its words.
 #define SceneStateWork ((Uint32 *)SceneStateWork)
 
-void   scSetActorSpritePriority(void *actor, Sint32 priority);
+void          scSetActorSpritePriority(void *actor, Sint32 priority);
 
-void   scFieldEffectSpawn(Sint32                x,
-                          Sint32                y,
-                          Sint32                z,
-                          Sint32                velocityX,
-                          Sint32                velocityY,
-                          Sint32                velocityZ,
-                          Uint32                flags,
-                          const EFFECT_OPTIONS *options);
-Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
+void          scFieldEffectSpawn(Sint32                x,
+                                 Sint32                y,
+                                 Sint32                z,
+                                 Sint32                velocityX,
+                                 Sint32                velocityY,
+                                 Sint32                velocityZ,
+                                 Uint32                flags,
+                                 const EFFECT_OPTIONS *options);
+static Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
 Sint32
 scMapMetatileSetAttributes(Uint32 layer, Sint32 x, Sint32 y, Sint32 value);
 Sint32               scPosFlatDistance(FIXED *a, FIXED *b);
-void                 scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor);
-void                 scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor);
+static void          scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor);
+static void          scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor);
 
 // slCos, through an inline as the swirl's turn calls it.
 static inline Sint32 scSeaOfTimeCos(Sint32 angle)
@@ -82,24 +82,24 @@ static inline Sint32 scSeaOfTimeCos(Sint32 angle)
 #define EFFECT_SPRITE_PRIORITY
 #include "shared/field_effect_spawn.c"
 
-extern ACTOR_PLACE SeaOfTimePoseidonPlacements[];
-extern Uint32      SeaOfTimeLastLapTick;
+static ACTOR_PLACE SeaOfTimePoseidonPlacements[];
+static Uint32      SeaOfTimeLastLapTick;
 
-void               scSeaOfTimeTimeWaves(void);
+static void        scSeaOfTimeTimeWaves(void);
 
-extern CUE         SeaOfTimeSwirlsCues[];
+static CUE         SeaOfTimeSwirlsCues[];
 
-extern CUE         SeaOfTimeNorthPartCues[];
-extern CUE         SeaOfTimeSouthPartCues[];
-extern Sint16      SeaOfTimeRedPulseStep[1];
-void               scSeaOfTimeRideCurrent(void);
+static CUE         SeaOfTimeNorthPartCues[];
+static CUE         SeaOfTimeSouthPartCues[];
+static Sint16      SeaOfTimeRedPulseStep[1];
+static void        scSeaOfTimeRideCurrent(void);
 
-void               scSeaOfTimeCountLaps(void);
+static void        scSeaOfTimeCountLaps(void);
 
 extern Uint32      FieldEffectShortScript[];
 extern Uint32      FieldEffectMediumScript[];
 extern Uint32      FieldEffectLongScript[];
-extern Sint32      SeaOfTimeShipRests[];
+static Sint32      SeaOfTimeShipRests[];
 
 // The sea's horizontal offset for each screen line as it ripples sideways
 // (scSeaOfTimeAnimateSea).
@@ -126,7 +126,7 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE SeaOfTimeSwirlsPlacements[];
+static ACTOR_PLACE SeaOfTimeSwirlsPlacements[];
 
 // The Lemurian ship the party sails, and the rocks that rise in the last
 // stretch. The ship's row places it blank, and it wears the ship's sprite sheet
@@ -285,7 +285,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // into the very middle and spins it round there, clockwise or counterclockwise
 // as the swirl turns, until the player steers it out. Each eye is 2 by 2
 // metatiles, such as metatiles (48, 6) to (49, 7).
-void scSeaOfTimeCircleSwirl(void)
+static void scSeaOfTimeCircleSwirl(void)
 {
     ACTOR  *actor = fdActorGetById(ACTOR_SHIP);
     FIXED   cosine;
@@ -342,7 +342,7 @@ void scSeaOfTimeCircleSwirl(void)
 //
 // Each ring metatile's name says where it lies about the eye, so the eye is one
 // 32-pixel square (`SWIRL_SQUARE`) the other way.
-void scSeaOfTimeRideCurrent(void)
+static void scSeaOfTimeRideCurrent(void)
 {
     FIELD_STATE   *state = (FIELD_STATE *)RamHeapSlots->fieldState;
     ACTOR         *actor = fdActorGetById(ACTOR_SHIP);
@@ -527,7 +527,7 @@ void scSeaOfTimeRideCurrent(void)
 // water, and is carried fast along it to its end, east, south, west or north,
 // spray flying from both sides. Some channels run off the edge of the sea,
 // where it is swept out. While the waves run, the channels carry nothing.
-void scSeaOfTimeFollowChannel(void)
+static void scSeaOfTimeFollowChannel(void)
 {
     FIXED          sides[4];
     EFFECT_OPTIONS spray;
@@ -661,11 +661,11 @@ void scSeaOfTimeFollowChannel(void)
     fdScriptEnd();
 }
 
-extern Uint16 SeaOfTimeLapCount;
-extern Sint16 SeaOfTimeLapTurn;
-extern Uint16 SeaOfTimeLastLapMetatile;
-extern SPOTS  SeaOfTimeLapSpots;
-extern Uint8  SeaOfTimeLapsNeeded[];
+static Uint16 SeaOfTimeLapCount;
+static Sint16 SeaOfTimeLapTurn;
+static Uint16 SeaOfTimeLastLapMetatile;
+static SPOTS  SeaOfTimeLapSpots;
+static Uint8  SeaOfTimeLapsNeeded[];
 
 // The lap squares round each trunk, in order round it.
 #define LAP_METATILES             8
@@ -686,7 +686,7 @@ extern Uint8  SeaOfTimeLapsNeeded[];
 // from the one before, within `LAP_STEP_TICKS`; the trunks, numbered on the
 // ground layer, need `SeaOfTimeLapsNeeded` steps. The trunk on metatiles (4, 8)
 // to (9, 13), by the way to the last stretch, is one of them.
-void scSeaOfTimeCountLaps(void)
+static void scSeaOfTimeCountLaps(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGetById(ACTOR_SHIP);
@@ -794,7 +794,7 @@ void scSeaOfTimeCountLaps(void)
 // While the waves run, ends them `WAVE_TICKS` after the sea has gone still, and
 // keeps the tick it went still, the swirls' pace and the tick count in case the
 // scene is left and entered again.
-void scSeaOfTimeTimeWaves(void)
+static void scSeaOfTimeTimeWaves(void)
 {
     Uint32 *state = SceneStateWork;
 
@@ -867,7 +867,7 @@ void scSeaOfTimeTimeWaves(void)
 // The sea's colours step toward one colour (`WAVE_RED`, `WAVE_GREEN`,
 // `WAVE_BLUE`) every 10 ticks, and its colour cycle slows to a step every
 // `WAVE_COLOR_STEP_TICKS`; `scSeaOfTimeTimeWaves` ends them.
-void scSeaOfTimeStartWaves(void)
+static void scSeaOfTimeStartWaves(void)
 {
     volatile Uint16 *palette;
     Sint32           changed;
@@ -898,7 +898,7 @@ SAVED_COL SeaOfTimeSavedColors BSS_DATA;
 // water over a few seconds, and the channels carry the ship again.
 //
 // The sea's colours step back to the ones saved on arrival every 10 ticks.
-void                           scSeaOfTimeStopWaves(void)
+static void                    scSeaOfTimeStopWaves(void)
 {
     Sint32           changed;
     volatile Uint16 *palette;
@@ -928,7 +928,7 @@ void                           scSeaOfTimeStopWaves(void)
 // band along the north edge at metatiles (46, 1) to (61, 3) or the one at (18,
 // 8) to (35, 9), and the water pushes it back south a little, spray flying from
 // both sides, every time it tries.
-void scSeaOfTimePushBackInRoughWater(void)
+static void scSeaOfTimePushBackInRoughWater(void)
 {
     FIXED          sides[4];
     EFFECT_OPTIONS spray;
@@ -1027,7 +1027,7 @@ void scSeaOfTimePushBackInRoughWater(void)
 // screen fades. The first time the party finds itself back aboard the ship,
 // talking over how to find the way; after that the ship comes out on the world
 // map.
-void scSeaOfTimeSweptBack(void)
+static void scSeaOfTimeSweptBack(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1048,7 +1048,7 @@ void scSeaOfTimeSweptBack(void)
 
 // Each tick Poseidon stands over the sea, water splashes up at his feet, every
 // other tick somewhere across his width.
-void scSeaOfTimeUpdateWater(ACTOR *actor)
+static void scSeaOfTimeUpdateWater(ACTOR *actor)
 {
     EFFECT_OPTIONS splash;
     Sint32         even = TickCount & 1;
@@ -1085,7 +1085,7 @@ void scSeaOfTimeUpdateWater(ACTOR *actor)
 // shower of water bursts over the sea, faster and faster, and Poseidon rises
 // out of it. His battle starts at once, with no running away, and after it the
 // ship is back here, at `ENTRANCE_AFTER_POSEIDON`.
-void scSeaOfTimeFacePoseidon(void)
+static void scSeaOfTimeFacePoseidon(void)
 {
     volatile Uint16  fill;
     EFFECT_OPTIONS   puff;
@@ -1202,7 +1202,7 @@ void scSeaOfTimeFacePoseidon(void)
 
 // A rock Grind has broken is gone from the sea, and the ship can sail over its
 // 2 by 2 metatiles.
-void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
+static void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
 {
     Sint32 column = FIELD_METATILE(x);
     Sint32 row    = FIELD_METATILE(z);
@@ -1217,7 +1217,7 @@ void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
 // Defines what Grind on a rock does: the rock is ground away
 // (scSeaOfTimeRemoveRock) and its flag set, so it is gone for good.
 #define DEFINE_GRIND_ROCK(name, rock, flag)                                    \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *actor;                                                          \
         fdScriptStart();                                                       \
@@ -1256,7 +1256,7 @@ DEFINE_GRIND_ROCK(scSeaOfTimeGrindSouthRock,
 
 // Defines a step cue that leaves the scene by exit, the screen closing.
 #define DEFINE_LEAVE_BY_EXIT(name, exit)                                       \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         fdScriptStart();                                                       \
         fdScriptEndLastingPsynergy(0);                                         \
@@ -1291,7 +1291,7 @@ const CUE *scGetCues(void)
 //
 // The swirls' colours turn a step at the pace `SeaOfTimeSwirlStepTicks` sets
 // and the channels' every other tick.
-void scSeaOfTimeAnimateSea(void)
+static void scSeaOfTimeAnimateSea(void)
 {
     Uint16       *line  = SeaOfTimeRippleLines;
     // The rippling sea is the map's top layer, BG1.
@@ -1400,7 +1400,7 @@ void scSeaOfTimeAnimateSea(void)
 // Puts a rock in the last stretch, which the ship cannot sail through. `x` and
 // `z` count half metatiles of 8 pixels, from the map's top left, and the rock
 // covers the 2 by 2 metatiles round that point.
-void scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor)
+static void scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor)
 {
     fdActorGetById(actor)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
     fdActorSetPosFX(actor,
@@ -1420,7 +1420,7 @@ void scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor)
 
 // A rock rises out of the sea: the camera goes to it, the screen shakes with a
 // clatter, water splashes and the rock grows up out of the splash.
-void scSeaOfTimeRaiseRock(Sint32 x, Sint32 z, Sint32 actor)
+static void scSeaOfTimeRaiseRock(Sint32 x, Sint32 z, Sint32 actor)
 {
     EFFECT_OPTIONS splash;
     FIXED          rockX;
@@ -1463,7 +1463,7 @@ void scSeaOfTimeRaiseRock(Sint32 x, Sint32 z, Sint32 actor)
 // sea. Four rocks rise out of the water one by one, a shower of water bursts
 // over him until he is gone, the sea's patterns fade away for good, the music
 // comes back, and the way north to Lemuria is open.
-void scSeaOfTimeOpen(void)
+static void scSeaOfTimeOpen(void)
 {
     ACTOR           *actor;
     Uint32           i;
@@ -1679,13 +1679,13 @@ Sint32 scPrepareMap(void)
 // clang-format off
 
 // The steps round each trunk the ship must sail before the waves start.
-Uint8 SeaOfTimeLapsNeeded[] = {
+static Uint8 SeaOfTimeLapsNeeded[] = {
     2 * LAP_METATILES, 3 * LAP_METATILES, 2 * LAP_METATILES,
     3 * LAP_METATILES, 2 * LAP_METATILES, 3 * LAP_METATILES,
 };
 
 // Where the sparkles rise round each trunk as the ship's laps add up, in 16.16 pixels.
-SPOTS SeaOfTimeLapSpots = {{
+static SPOTS SeaOfTimeLapSpots = {{
     {toFIXED(672), toFIXED(704)},
     {toFIXED(896), toFIXED(320)},
     {toFIXED(512), toFIXED(192)},
@@ -1701,7 +1701,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 SeaOfTimeShipRests[] = {
+static Sint32 SeaOfTimeShipRests[] = {
     SC_CALL((Sint32)scShipDropShadow),
     SC_END,
 };
@@ -1750,7 +1750,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SeaOfTimeSwirlsPlacements[] = {
+static ACTOR_PLACE SeaOfTimeSwirlsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK,
                     CONDITION_ALWAYS,
                     (Sint32)SeaOfTimeShipRests,
@@ -1763,7 +1763,7 @@ ACTOR_PLACE SeaOfTimeSwirlsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE SeaOfTimePoseidonPlacements[] = {
+static ACTOR_PLACE SeaOfTimePoseidonPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK,
                     CONDITION_ALWAYS,
                     (Sint32)SeaOfTimeShipRests,
@@ -1825,14 +1825,14 @@ ACTOR_PLACE SeaOfTimePoseidonPlacements[] = {
 // counted, the way it turns and the tick of its last step; then the tick the
 // swirls' colours last turned a step, and the ticks between their steps (1 as
 // the sea flows, `WAVE_COLOR_STEP_TICKS` while the waves run).
-Uint16          SeaOfTimeLastLapMetatile   = 0;
-Uint16          SeaOfTimeLapCount          = 0;
-Sint16          SeaOfTimeLapTurn           = 0;
-Uint32          SeaOfTimeLastLapTick       = 0;
-volatile Uint32 SeaOfTimeLastSwirlStepTick = 0;
-Uint32          SeaOfTimeSwirlStepTicks    = 0;
+static Uint16          SeaOfTimeLastLapMetatile   = 0;
+static Uint16          SeaOfTimeLapCount          = 0;
+static Sint16          SeaOfTimeLapTurn           = 0;
+static Uint32          SeaOfTimeLastLapTick       = 0;
+static volatile Uint32 SeaOfTimeLastSwirlStepTick = 0;
+static Uint32          SeaOfTimeSwirlStepTicks    = 0;
 
-CUE             SeaOfTimeSwirlsCues[]      = {
+static CUE             SeaOfTimeSwirlsCues[]      = {
     {CUE_EXIT,
      SEA_OF_TIME_SWIRLS_WORLD_MAP, CONDITION_ALWAYS,
      SEA_OF_TIME_SWIRLS_WORLD_MAP},
@@ -1920,7 +1920,7 @@ CUE             SeaOfTimeSwirlsCues[]      = {
     {CUE_TABLE_END},
 };
 
-CUE SeaOfTimeNorthPartCues[] = {
+static CUE SeaOfTimeNorthPartCues[] = {
     {CUE_EXIT,
      SEA_OF_TIME_POSEIDON_SEA_OF_TIME_SWIRLS, CONDITION_ALWAYS,
      SEA_OF_TIME_POSEIDON_SEA_OF_TIME_SWIRLS},
@@ -1979,7 +1979,7 @@ CUE SeaOfTimeNorthPartCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE SeaOfTimeSouthPartCues[] = {
+static CUE SeaOfTimeSouthPartCues[] = {
     {CUE_STEP,
      CUE_TO_WORLD_MAP, CONDITION_ALWAYS,
      SCRIPT_REF(scSeaOfTimeLeaveForWorldMap)},
@@ -2005,7 +2005,7 @@ CUE SeaOfTimeSouthPartCues[] = {
 };
 
 // The step the sea's red pulse takes each time it brightens or dims.
-Sint16 SeaOfTimeRedPulseStep[] = {
+static Sint16 SeaOfTimeRedPulseStep[] = {
     1,
 };
 #undef EFFECT_SET_MODE

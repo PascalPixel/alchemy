@@ -14,7 +14,7 @@ static inline void scOrbiterStep(ORBITER *orbiter, ACTOR *anchor)
 // out; else, unless its radius is down to 2 pixels, it leaves a spark, closes 4
 // pixels and steps again, leaving another and closing 4 more. Returns 1 while
 // it runs.
-Bool scOrbiterSpiral(ORBITER *orbiter)
+static Bool scOrbiterSpiral(ORBITER *orbiter)
 {
     ACTOR *anchor = orbiter->anchor;
 

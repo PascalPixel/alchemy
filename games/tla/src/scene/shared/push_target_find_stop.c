@@ -9,7 +9,7 @@ static inline Sint32 scFieldActorCheckMovementCollision(ACTOR  *actor,
 // Finds where the actor ahead stops when pushed: a metatile at a time, the
 // whole of its rectangle (PushRectangles) until a wall blocks it; 1 when it
 // moves at all.
-Bool scPushTargetFindStop(PUSH_TARGET *target)
+static Bool scPushTargetFindStop(PUSH_TARGET *target)
 {
     ACTOR *actor;
     Sint32 direction;

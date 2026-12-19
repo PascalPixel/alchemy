@@ -52,18 +52,18 @@ enum
 // The tunnels' water, which Parch dries.
 #define METATILE_TUNNEL_WATER  60
 
-extern SCENE_REGION MikasallaTunnelRegions[];
-extern ACTOR_PLACE  MikasallaVillagePlacements[];
-extern ACTOR_PLACE  MikasallaTunnelPlacements[];
+static SCENE_REGION MikasallaTunnelRegions[];
+static ACTOR_PLACE  MikasallaVillagePlacements[];
+static ACTOR_PLACE  MikasallaTunnelPlacements[];
 
-extern CUE          MikasallaTunnelCues[];
+static CUE          MikasallaTunnelCues[];
 
-extern CUE          MikasallaVillageCues[];
-extern Uint16       MikasallaDoorOpening[];
-extern Uint16       MikasallaThirdDoorOpening[];
-extern Uint16       MikasallaWideDoorOpening[];
-extern Sint32       MikasallaChickenPaces[];
-extern Sint32       MikasallaSheepPaces[];
+static CUE          MikasallaVillageCues[];
+static Uint16       MikasallaDoorOpening[];
+static Uint16       MikasallaThirdDoorOpening[];
+static Uint16       MikasallaWideDoorOpening[];
+static Sint32       MikasallaChickenPaces[];
+static Sint32       MikasallaSheepPaces[];
 
 // The village's actors, numbering the rows of `MikasallaVillagePlacements`.
 typedef enum MIKASALLA_ACTOR_ID
@@ -110,9 +110,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MikasallaTunnelPlacements;
 }
 
-void            scMikasallaClimbDownLadder(void);
+static void     scMikasallaClimbDownLadder(void);
 
-extern MAP_EDIT MikasallaDoors[];
+static MAP_EDIT MikasallaDoors[];
 
 // Felix walks north into one of the village's doors: the inn's, the northeast
 // door at metatile (20, 32); the general store's, to the northwest at (13, 36);
@@ -124,7 +124,7 @@ extern MAP_EDIT MikasallaDoors[];
 // Each door's metatile carries the number of the exit it leaves by, and
 // `MikasallaDoors` holds its opening, drawn over its metatiles. The Sanctum's
 // door is entered without the walk.
-void            scMikasallaEnterDoor(void)
+static void     scMikasallaEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint32       id;
@@ -164,7 +164,7 @@ void            scMikasallaEnterDoor(void)
 
 // Felix talks to Spark, the Mars Djinni on the path behind the inn, and Spark
 // joins the party without a fight.
-void scMikasallaMeetSpark(void)
+static void scMikasallaMeetSpark(void)
 {
     fdDjinnJoinParty(ACTOR_SPARK,
                      DJINNI_SPARK / DJINN_PER_ELEMENT,
@@ -182,7 +182,7 @@ const CUE *scGetCues(void)
 
 // The woman in a white dress south of the inn asks Felix whether he is looking
 // for someone; either way, she says strangers are rare here.
-void scMikasallaAskLookingForSomeone(void)
+static void scMikasallaAskLookingForSomeone(void)
 {
     Sint32 msg;
 
@@ -211,7 +211,7 @@ void scMikasallaAskLookingForSomeone(void)
 // Felix casts Scoop in the sheep pen in the village's southwest corner,
 // metatile (5, 41), and digs up a ladder down to the tunnels under the village.
 // It stays dug on later visits.
-void scMikasallaDigUpLadder(void)
+static void scMikasallaDigUpLadder(void)
 {
     fdMapGridCopyMetatilesTo(5, 49, 5, 41, 1, 1);
     fdMapGridCopyMetatileAttributes(4, 48, 3, 2, 4, 40);
@@ -239,7 +239,7 @@ static inline void scMikasallaDryTunnels(void)
 // Felix casts Parch on the water in the tunnels under the village: the screen
 // flashes, and the water is gone, leaving bare ground to walk across. It stays
 // dry until the party leaves, and is dried again on a return.
-void scMikasallaCastParch(void)
+static void scMikasallaCastParch(void)
 {
     if (fdScriptGetFlag(FLAG_MIKASALLA_TUNNELS_PARCHED) == 0)
     {
@@ -277,7 +277,7 @@ Sint32 scPrepareMap(void)
 // Felix, at a ladder top, turns north, steps onto the rungs and climbs down out
 // of sight: down the dug ladder from the sheep pen to the tunnels, or down the
 // hole in the chamber's floor to the cave below.
-void scMikasallaClimbDownLadder(void)
+static void scMikasallaClimbDownLadder(void)
 {
     Sint32 exit;
     Sint32 drop;
@@ -318,7 +318,7 @@ void scMikasallaClimbDownLadder(void)
 // Felix walks east into the dug ladder in the sheep pen from its west side,
 // metatile (4, 41): he steps up and across onto the rungs and climbs down into
 // the tunnels.
-void scMikasallaStepOntoLadderFacingEast(void)
+static void scMikasallaStepOntoLadderFacingEast(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -330,7 +330,7 @@ void scMikasallaStepOntoLadderFacingEast(void)
 // Felix walks west into the dug ladder in the sheep pen from its east side,
 // metatile (6, 41): he steps up and across onto the rungs and climbs down into
 // the tunnels.
-void scMikasallaStepOntoLadderFacingWest(void)
+static void scMikasallaStepOntoLadderFacingWest(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -341,7 +341,7 @@ void scMikasallaStepOntoLadderFacingWest(void)
 
 // Felix walks south onto the top of the dug ladder in the sheep pen, metatile
 // (5, 40): he turns round and climbs down into the tunnels.
-void scMikasallaTurnAndClimbDownLadder(void)
+static void scMikasallaTurnAndClimbDownLadder(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -352,7 +352,7 @@ void scMikasallaTurnAndClimbDownLadder(void)
 // Felix walks north into the hole in the floor of the small chamber at the
 // tunnels' north end, metatile (26, 7): he steps onto its ladder from whichever
 // side he stands and climbs down into the cave below.
-void scMikasallaStepOntoLadderFacingNorth(void)
+static void scMikasallaStepOntoLadderFacingNorth(void)
 {
     Sint32 x = fdActorGetById(ACTOR_FELIX)->x.part[0].integer;
 
@@ -375,7 +375,7 @@ void scMikasallaStepOntoLadderFacingNorth(void)
 // Felix walks north into the hole in the floor of the small chamber at the
 // tunnels' north end, beside its ladder, metatile (25, 7) or (27, 7): he steps
 // onto the ladder and climbs down into the cave below.
-void scMikasallaStepOntoLadderAhead(void)
+static void scMikasallaStepOntoLadderAhead(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -386,17 +386,17 @@ void scMikasallaStepOntoLadderAhead(void)
 
 // The doors' openings: most doors, the east house's door with metatiles of its
 // own, and the Sanctum's wide door, two metatiles across.
-Uint16 MikasallaDoorOpening[] = {
+static Uint16 MikasallaDoorOpening[] = {
     MAP_EDIT_STEP_ROW(81, 50, 1, 2, 6),
     MAP_EDIT_STEP_ROW(80, 50, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 MikasallaThirdDoorOpening[] = {
+static Uint16 MikasallaThirdDoorOpening[] = {
     MAP_EDIT_STEP_ROW(79, 50, 1, 2, 6),
     MAP_EDIT_STEP_ROW(78, 50, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 MikasallaWideDoorOpening[] = {
+static Uint16 MikasallaWideDoorOpening[] = {
     MAP_EDIT_STEP_ROW(78, 52, 2, 2, 6),
     MAP_EDIT_STEP_ROW(78, 53, 2, 2, 6),
     MAP_EDIT_STEPS_END,
@@ -404,7 +404,7 @@ Uint16 MikasallaWideDoorOpening[] = {
 
 // The village's doors, by exit number from the first (scMikasallaEnterDoor):
 // each opening and the metatile it is drawn at.
-MAP_EDIT MikasallaDoors[] = {
+static MAP_EDIT MikasallaDoors[] = {
     {MikasallaDoorOpening,      84, 29},
     {MikasallaDoorOpening,      77, 34},
     {MikasallaThirdDoorOpening, 86, 38},
@@ -420,7 +420,7 @@ SCENE_ENTRANCE SceneEntrances[] = {
 
 // The tunnels' ways out at the tops of their ladders: up to the sheep pen, and up from the cave to
 // the chamber.
-SCENE_REGION MikasallaTunnelRegions[] = {
+static SCENE_REGION MikasallaTunnelRegions[] = {
     {68, 28, 404, 76, 36, 412, CONDITION_ALWAYS, MIKASALLA_NORTH_MIKASALLA_SOUTH},
     {244, 28, 100, 252, 36, 108, CONDITION_ALWAYS, MIKASALLA_NORTH_CAVE_LADDER},
     {SCENE_TABLE_END},
@@ -478,7 +478,7 @@ Uint32 SceneExits[] = {
         PEN_SQUASH, PEN_SQUASH, PEN_SQUASH
 
 // The chicken paces between x 72 and 120 on its row, turning at each end.
-Sint32 MikasallaChickenPaces[] = {
+static Sint32 MikasallaChickenPaces[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -496,7 +496,7 @@ Sint32 MikasallaChickenPaces[] = {
 };
 
 // The sheep paces its pen more slowly, between x 88 and 120.
-Sint32 MikasallaSheepPaces[] = {
+static Sint32 MikasallaSheepPaces[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.3),
@@ -515,7 +515,7 @@ Sint32 MikasallaSheepPaces[] = {
 // clang-format off
 
 // The village (`MIKASALLA_ACTOR_ID`).
-ACTOR_PLACE MikasallaVillagePlacements[] = {
+static ACTOR_PLACE MikasallaVillagePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 552, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -542,14 +542,14 @@ ACTOR_PLACE MikasallaVillagePlacements[] = {
 };
 
 // The tunnels under the village.
-ACTOR_PLACE MikasallaTunnelPlacements[] = {
+static ACTOR_PLACE MikasallaTunnelPlacements[] = {
     {SCENE_TABLE_END},
 };
 // clang-format on
 
 // clang-format off
 // The village's doors, talk, Mind Read, the dug ladder, and Spark.
-CUE MikasallaVillageCues[] = {
+static CUE MikasallaVillageCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), MIKASALLA_MIKASALLA_ROOMS_HOUSES_NORTHEAST,
      CONDITION_ALWAYS, SCRIPT_REF(scMikasallaEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), MIKASALLA_MIKASALLA_ROOMS_HOUSES_NORTHWEST,
@@ -618,7 +618,7 @@ CUE MikasallaVillageCues[] = {
 // The tunnels' exits, the hole in the chamber's floor, and the water Parch
 // dries. The rows for a ladder top entered from the north, west or east answer
 // no metatile of the tunnels' map: only the village's dug ladder has those.
-CUE MikasallaTunnelCues[] = {
+static CUE MikasallaTunnelCues[] = {
     {CUE_EXIT,
      MIKASALLA_NORTH_CHAMBER_HOLE, CONDITION_ALWAYS,
      MIKASALLA_NORTH_CHAMBER_HOLE},

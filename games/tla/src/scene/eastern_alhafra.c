@@ -213,7 +213,7 @@ struct ACTOR;
 struct EFFECT_SPR;
 struct VECTOR3;
 
-void               scEasternAlhafraPlaceClearedDebris(void);
+static void        scEasternAlhafraPlaceClearedDebris(void);
 
 // A party member walks to the leader and is gone, back in the party.
 static inline void scActorRejoinLeader(Sint32 id)
@@ -232,20 +232,20 @@ static inline void scActorRejoinLeader(Sint32 id)
     fdActorSetPos(id, 0, 0);
 }
 
-void          scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
+static void   scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 
-void          scEasternAlhafraStartFallingRocks(void);
+static void   scEasternAlhafraStartFallingRocks(void);
 void          scRockEndFalling(void);
 
-void          scEasternAlhafraAskIfFinished(void);
-void          scEasternAlhafraWorkersSeeBlockGone(void);
-void          scEasternAlhafraMayorFindsShipGone(void);
+static void   scEasternAlhafraAskIfFinished(void);
+static void   scEasternAlhafraWorkersSeeBlockGone(void);
+static void   scEasternAlhafraMayorFindsShipGone(void);
 
-extern Sint32 EasternAlhafraFirstWorkerCheerScript[];
-extern Sint32 EasternAlhafraSecondWorkerCheerScript[];
-extern Uint32 EasternAlhafraFirstWorkerRunScript[];
-extern Uint32 EasternAlhafraSecondWorkerRunScript[];
-extern Sint32 EasternAlhafraRunOffScript[];
+static Sint32 EasternAlhafraFirstWorkerCheerScript[];
+static Sint32 EasternAlhafraSecondWorkerCheerScript[];
+static Uint32 EasternAlhafraFirstWorkerRunScript[];
+static Uint32 EasternAlhafraSecondWorkerRunScript[];
+static Sint32 EasternAlhafraRunOffScript[];
 
 // Sets up a falling rock's width by height sprite of the given shape at its
 // first tile.
@@ -259,9 +259,10 @@ void          scParticleUpdateFalling(void);
 
 extern Uint16 PushKinds[];
 
-ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
+static ACTOR *
+scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
 
-void   scActorStopAtPushTarget(ACTOR *actor);
+static void scActorStopAtPushTarget(ACTOR *actor);
 
 void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
@@ -272,9 +273,9 @@ Sint32 scEasternAlhafraPushObjectAhead();
 // an HBlank DMA reads while the other is filled for the next tick.
 Uint16 EasternAlhafraWaveLines[2][DISPLAY_HEIGHT] BSS_DATA ALIGNED(16);
 
-extern Uint16         EasternAlhafraPoundStakes[];
-extern ACTOR_PLACE    EasternAlhafraPlacements[];
-extern ACTOR_PLACE    EasternAlhafraPlacementsAfterBriggsCaught[];
+static Uint16         EasternAlhafraPoundStakes[];
+static ACTOR_PLACE    EasternAlhafraPlacements[];
+static ACTOR_PLACE    EasternAlhafraPlacementsAfterBriggsCaught[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -302,7 +303,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // of the mast by the dock (metatile (30, 25)), and it is blasted apart. Each
 // small blast throws two chips of rock from it and the great one thirty; as the
 // blasts die down the mast is clear.
-void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
+static void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
 {
     if (frame == 0)
         scEasternAlhafraStartFallingRocks();
@@ -319,13 +320,13 @@ void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
         scRockEndFalling();
 }
 
-void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
+void        fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 
 // Felix Pounds the stake on the cliff top east of the sail: it sinks into the
 // ground, and the two ropes it held taut fall slack onto the sail's east pole.
 // The ropes are redrawn each tick, for up to a second, until both their loose
 // ends have arrived.
-void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
+static void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
 {
     ACTOR *firstEnd;
     ACTOR *secondEnd;
@@ -372,7 +373,7 @@ void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
 // dock crate, on its first two metatiles, his own metatile is walled until
 // scEasternAlhafraFinishPushing, so that a pull of Move cannot drag the crate
 // onto him.
-void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
+static void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 {
     ACTOR *leader;
     ACTOR *actor;
@@ -399,10 +400,10 @@ void scEasternAlhafraStartPushing(Sint32 unused, Sint32 id)
 
 #include "text/msg_ids.h"
 
-Bool            scPushTargetFillRectangle(Sint32 id);
-Bool            scPushTargetFindStop(PUSH_TARGET *target);
+static Bool     scPushTargetFillRectangle(Sint32 id);
+static Bool     scPushTargetFindStop(PUSH_TARGET *target);
 
-extern MAP_EDIT EasternAlhafraShipDoor;
+static MAP_EDIT EasternAlhafraShipDoor;
 
 // A crate or rock that Felix has pushed or Moved off the junk into the water
 // falls in and sinks with three splashes. Each has its own spot: the dock crate
@@ -410,7 +411,7 @@ extern MAP_EDIT EasternAlhafraShipDoor;
 // under the log at (21, 33) and the east pole's rock at (27, 33). A crate stays
 // there just under the water as a stepping stone Felix can hop across; a rock
 // is gone. Stopping anywhere else, nothing happens.
-void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
+static void     scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
     ACTOR *splashes[4];
@@ -488,7 +489,7 @@ void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
 // the sail's west pole. The game walls the metatiles on either side of the
 // pole, so that the rock can only roll along it, and opens the water at the
 // pole's south tip (metatile (21, 33)) for it to fall into.
-void scEasternAlhafraStartPushingRockUnderLog(Sint32 unused, Sint32 id)
+static void scEasternAlhafraStartPushingRockUnderLog(Sint32 unused, Sint32 id)
 {
     scEasternAlhafraStartPushing(unused, id);
     scFieldMapGridSetMetatileBehavior(
@@ -514,7 +515,7 @@ void scEasternAlhafraStartPushingRockUnderLog(Sint32 unused, Sint32 id)
 // has come off the pole's south tip into the water (metatile (21, 33)), the
 // camera turns to watch it sink and comes back to Felix. The walls beside the
 // pole come down again.
-void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
+static void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
 {
     ACTOR *actor;
     Sint32 x;
@@ -544,8 +545,8 @@ void scEasternAlhafraFinishPushingRockUnderLog(Sint32 mode, Sint32 id)
         scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
 }
 
-void scEasternAlhafraOverhearWorkers(void);
-void scPushTargetPush(PUSH_TARGET target);
+static void scEasternAlhafraOverhearWorkers(void);
+static void scPushTargetPush(PUSH_TARGET target);
 
 // Felix walks into the log lying across the sail's west pole from its west end
 // (metatiles (19, 27) to (19, 31)). Once the rock under the log has sunk,
@@ -555,7 +556,7 @@ void scPushTargetPush(PUSH_TARGET target);
 // north instead takes the ordinary push (scPushTargetPush). Nothing visible
 // happens when he walks into it, from the north or the south, before the rock
 // has sunk: the log does not move.
-void scEasternAlhafraRollLog(void)
+static void scEasternAlhafraRollLog(void)
 {
     ACTOR      *log;
     ACTOR      *rock;
@@ -627,7 +628,7 @@ void scEasternAlhafraRollLog(void)
 // pole (metatiles (21, 28) to (21, 32)), and pushes it a metatile along the
 // pole; if the log is ahead of him instead, he pushes the log
 // (scEasternAlhafraRollLog).
-void scEasternAlhafraPushAhead(Sint32 mode)
+static void scEasternAlhafraPushAhead(Sint32 mode)
 {
     Sint32 target;
 
@@ -649,7 +650,7 @@ void scEasternAlhafraPushAhead(Sint32 mode)
 // who has given up on the mast. He asks whether the party is new in town and
 // curious about the ship, and tells what a sailing ship is; Mind Read on him
 // before talking starts the same talk.
-void scEasternAlhafraTalkToSailor(void)
+static void scEasternAlhafraTalkToSailor(void)
 {
     fdScriptSetFlag(FLAG_TALKED_TO_SAILOR);
     fdScriptStart();
@@ -725,7 +726,7 @@ void scEasternAlhafraTalkToSailor(void)
 // party is finished here (scEasternAlhafraAskIfFinished). Once the block is
 // Burst, two workers see it gone (scEasternAlhafraWorkersSeeBlockGone).
 // Otherwise nothing happens.
-void scEasternAlhafraStepByCabinDoor(void)
+static void scEasternAlhafraStepByCabinDoor(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED))
     {
@@ -756,7 +757,7 @@ void scEasternAlhafraStepByCabinDoor(void)
 
 // Felix walks north into the cabin door at the north end of the ship's deck
 // (metatile (16, 23)); it opens and he goes inside, down into the ship.
-void scEasternAlhafraEnterShip(Sint32 countdown)
+static void scEasternAlhafraEnterShip(Sint32 countdown)
 {
     scLeaderOpenDoorAndEnter(&EasternAlhafraShipDoor, countdown, 0);
 }
@@ -764,14 +765,14 @@ void scEasternAlhafraEnterShip(Sint32 countdown)
 // Nothing happens when Felix walks diagonally into the log or the rock under it
 // on the sail's west pole (toward the northwest or southeast, or between those
 // and north or south); only walking straight north or south pushes them.
-void scEasternAlhafraIgnoreDiagonalStep(void)
+static void scEasternAlhafraIgnoreDiagonalStep(void)
 {
 }
 
 // Nothing visible happens when Felix steps up beside the huge block on the
 // mast's tip (metatile (30, 26)); the game only notes it, so that walking away
 // again without Burst has Jenna speak (scEasternAlhafraGiveUpOnMastBlock).
-void scEasternAlhafraReachMastBlock(void)
+static void scEasternAlhafraReachMastBlock(void)
 {
     slGameFlagSet(FLAG_REACHED_MAST_BLOCK);
 }
@@ -780,7 +781,7 @@ void scEasternAlhafraReachMastBlock(void)
 // standing beside it, while no one in the party has Burst, Jenna comes up to
 // Felix: "I don't know what we're going to do about this rock...". She says it
 // once; after that, and once anyone can Burst, nothing happens.
-void scEasternAlhafraGiveUpOnMastBlock(void)
+static void scEasternAlhafraGiveUpOnMastBlock(void)
 {
     ACTOR *leader;
 
@@ -819,12 +820,12 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-extern Uint8 EasternAlhafraWaveTableIndex[];
+static Uint8 EasternAlhafraWaveTableIndex[];
 
 // Each VBlank, starts DMA 0 copying the finished table of the water's line
 // offsets into BG1's vertical offset at each HBlank, while the other table is
 // filled for the next tick.
-void         scEasternAlhafraStartWaveDMA(void)
+static void  scEasternAlhafraStartWaveDMA(void)
 {
     Uint16 *line = EasternAlhafraWaveLines[EasternAlhafraWaveTableIndex[0] ^ 1];
     volatile Uint16 *channel;
@@ -844,7 +845,7 @@ void         scEasternAlhafraStartWaveDMA(void)
 // Fills the other table: each line of the screen takes layer 2's vertical
 // scroll plus a sine of up to 2 pixels that moves up the screen a line each
 // tick.
-void scEasternAlhafraFillWaveLines(void)
+static void scEasternAlhafraFillWaveLines(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(2);
     Uint16    *line;
@@ -866,13 +867,13 @@ void scEasternAlhafraFillWaveLines(void)
 // the background layer BG1 is shifted up or down by up to 2 pixels along a wave
 // that climbs the screen. A table of the lines is filled each tick and handed
 // to an HBlank DMA in the VBlank pass.
-void scEasternAlhafraStartWave(void)
+static void scEasternAlhafraStartWave(void)
 {
     slSetTickEvent(scEasternAlhafraFillWaveLines, EVENT_PASS_TICK);
     slSetTickEvent(scEasternAlhafraStartWaveDMA, EVENT_PASS_VBLANK);
 }
 
-void   scPillarPlace(const Uint16 *list);
+static void scPillarPlace(const Uint16 *list);
 
 // Sets up the harbour: the rippling water; once the workers have fetched the
 // mayor, the ship gone from the pier with all the junk, and until Briggs has
@@ -880,7 +881,7 @@ void   scPillarPlace(const Uint16 *list);
 // mayor finding the ship gone, when the party comes back after Briggs sails
 // off; and the junk the party has sunk, the Lashed rope, the ropes to the stake
 // and the stake.
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     ACTOR *actor;
     Sint32 flag;
@@ -1041,7 +1042,7 @@ Sint32 scPrepareMap(void)
 // Puts the log and crates the party has sunk under the water, where Felix can
 // hop across the crates, takes the sunk rocks away, and once the block is Burst
 // clears its metatiles from the mast's tip.
-void scEasternAlhafraPlaceClearedDebris(void)
+static void scEasternAlhafraPlaceClearedDebris(void)
 {
     ACTOR *actor;
 
@@ -1100,7 +1101,7 @@ void scEasternAlhafraPlaceClearedDebris(void)
 // It's no use!" They grumble that the junk has to come off the mast, the rope
 // has to be untangled and the huge rock is beyond them, and that they can do
 // nothing until Zack finishes the canoe.
-void scEasternAlhafraOverhearWorkers(void)
+static void scEasternAlhafraOverhearWorkers(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1238,7 +1239,7 @@ void scEasternAlhafraOverhearWorkers(void)
 // (metatiles (14, 26) to (18, 26)), Kraden asks: "You do plan to help with the
 // mast, right?" Sheba and Jenna talk it over, and the party agrees to get to
 // work. It happens once, and not after the mast is clear.
-void scEasternAlhafraAskToHelpWithMast(void)
+static void scEasternAlhafraAskToHelpWithMast(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) == 0)
         return;
@@ -1297,7 +1298,7 @@ void scEasternAlhafraAskToHelpWithMast(void)
 // the party has Burst, Kraden asks: "Are you finished here, Felix?" Sheba and
 // Jenna differ over giving up; without Piers, Kraden muses on asking the
 // Madrans for their ship, and the party moves on.
-void scEasternAlhafraAskIfFinished(void)
+static void scEasternAlhafraAskIfFinished(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1400,11 +1401,12 @@ void scEasternAlhafraAskIfFinished(void)
     fdScriptEnd();
 }
 
-extern Uint32 QuestionMarkScript[];
+static Uint32 QuestionMarkScript[];
 
 // Pops a "?" bubble up at (x, y, z), tilted by rotation, for the given ticks,
 // as shared/question_mark_pop.c does but on sprite priority 1.
-void scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
+static void
+scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 {
     ACTOR *mark;
     SPR   *sprite;
@@ -1429,7 +1431,7 @@ void scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 // the ship find it gone: "Hey! That block on the mast has disappeared!" They
 // run to tell the mayor, and Chaucha, brought by Eoleo, guesses the party did
 // it and goes to tell Briggs.
-void scEasternAlhafraWorkersSeeBlockGone(void)
+static void scEasternAlhafraWorkersSeeBlockGone(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1552,7 +1554,7 @@ void scEasternAlhafraWorkersSeeBlockGone(void)
 // "It's gone! That huge block is really gone!" The mayor sends the workers to
 // gather the townspeople to raise the mast and invites the party back to his
 // manor to rest, where a guard brings word that Briggs has escaped.
-void scEasternAlhafraWorkersTellMayor(void)
+static void scEasternAlhafraWorkersTellMayor(void)
 {
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0)
         return;
@@ -1870,7 +1872,7 @@ void scEasternAlhafraWorkersTellMayor(void)
 // the party from the deck ("Neener neener neener!") and sails away. The music
 // fades, and the party finds itself back on the pier with the mayor
 // (scEasternAlhafraMayorFindsShipGone).
-void scEasternAlhafraBriggsStealsShip(void)
+static void scEasternAlhafraBriggsStealsShip(void)
 {
     MAP_STATE *map;
     Sint32     ticks;
@@ -2167,7 +2169,7 @@ void scEasternAlhafraBriggsStealsShip(void)
 // let Briggs get away!", hauls the knocked-down workers to their feet, blames
 // them all, tells Felix there will be no reward and storms off to his manor.
 // Kraden thinks Briggs is heading back to Champa.
-void scEasternAlhafraMayorFindsShipGone(void)
+static void scEasternAlhafraMayorFindsShipGone(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -2515,7 +2517,7 @@ void scEasternAlhafraMayorFindsShipGone(void)
 
 // Loads the falling rocks' tiles and sprites into the menu heap slot and starts
 // their update.
-void scEasternAlhafraStartFallingRocks(void)
+static void scEasternAlhafraStartFallingRocks(void)
 {
     ROCK_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
     Sint32      entry;
@@ -2567,7 +2569,7 @@ Uint16 EasternAlhafraUnusedActorList[] = {
 };
 
 // The stake Pound sinks: its actor, its look and its flag (fdActorSetMetatileOpen).
-Uint16 EasternAlhafraPoundStakes[] = {
+static Uint16 EasternAlhafraPoundStakes[] = {
     ACTOR_STAKE, 1, FLAG_EASTERN_ALHAFRA_STAKE_POUNDED, ACTOR_LIST_END,
 };
 
@@ -2593,7 +2595,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE EasternAlhafraPlacements[] = {
+static ACTOR_PLACE EasternAlhafraPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 232,
                     FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 232,
@@ -2641,7 +2643,7 @@ ACTOR_PLACE EasternAlhafraPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE EasternAlhafraPlacementsAfterBriggsCaught[] = {
+static ACTOR_PLACE EasternAlhafraPlacementsAfterBriggsCaught[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 232,
                     FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 376, 0, 232,
@@ -2706,7 +2708,7 @@ Uint16 EasternAlhafraShipDoorOpening[] = {
 };
 
 // The ship's door opening as Felix walks into it.
-MAP_EDIT EasternAlhafraShipDoor = {
+static MAP_EDIT EasternAlhafraShipDoor = {
     .steps = EasternAlhafraShipDoorOpening, .x = 16, .y = 17,
 };
 
@@ -2802,13 +2804,13 @@ CUE SceneCues[] = {
 };
 
 // Which of EasternAlhafraWaveLines' two tables the screen reads; the other is being filled.
-Uint8 EasternAlhafraWaveTableIndex[] = {
+static Uint8 EasternAlhafraWaveTableIndex[] = {
     0,
 };
 
 // The two workers' steps about the mayor as they insist the block is gone
 // (scEasternAlhafraWorkersTellMayor), each ending facing west.
-Sint32 EasternAlhafraFirstWorkerCheerScript[] = {
+static Sint32 EasternAlhafraFirstWorkerCheerScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, 8),
     SC_SYNC,
@@ -2824,7 +2826,7 @@ Sint32 EasternAlhafraFirstWorkerCheerScript[] = {
     SC_END,
 };
 
-Sint32 EasternAlhafraSecondWorkerCheerScript[] = {
+static Sint32 EasternAlhafraSecondWorkerCheerScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(32, 0, 32),
     SC_SYNC,
@@ -2839,7 +2841,7 @@ Sint32 EasternAlhafraSecondWorkerCheerScript[] = {
 };
 
 // The two workers running ahead of the mayor to the pier's foot, each ending turned north-east.
-Uint32 EasternAlhafraFirstWorkerRunScript[] = {
+static Uint32 EasternAlhafraFirstWorkerRunScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(48, 0, 0),
     SC_SYNC,
@@ -2851,7 +2853,7 @@ Uint32 EasternAlhafraFirstWorkerRunScript[] = {
     SC_END,
 };
 
-Uint32 EasternAlhafraSecondWorkerRunScript[] = {
+static Uint32 EasternAlhafraSecondWorkerRunScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(48, 0, 0),
     SC_SYNC,
@@ -2865,7 +2867,7 @@ Uint32 EasternAlhafraSecondWorkerRunScript[] = {
 
 // The mayor, Jiya and the workers leaving the pier for town, one after another
 // (scEasternAlhafraMayorFindsShipGone).
-Sint32 EasternAlhafraRunOffScript[] = {
+static Sint32 EasternAlhafraRunOffScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 640),
     SC_SYNC,
@@ -2882,6 +2884,6 @@ Sint32 EasternAlhafraRunOffScript[] = {
 
 // The "?" bubbles scActorPopQuestionMarks pops: each frees itself once its wait
 // is over.
-Uint32 QuestionMarkScript[] = {
+static Uint32 QuestionMarkScript[] = {
     SC_RELEASE,
 };

@@ -65,17 +65,17 @@ typedef enum ATTEKA_INLET_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_NINTH_WEEDS
 } ATTEKA_INLET_METATILE_BEHAVIOR;
 
-extern ACTOR_PLACE AttekaInletActorPlacements[];
-extern ACTOR_PLACE AttekaInletHarborActorPlacements[];
-extern ACTOR_PLACE AttekaInletHarborActorPlacementsOnceWinged[];
-extern ACTOR_PLACE AttekaInletHarborActorPlacementsOnceSetOut[];
-extern ACTOR_PLACE AttekaInletHeightsActorPlacementsOnceWinged[];
-extern ACTOR_PLACE AttekaInletHeightsActorPlacements[];
-extern CUE         AttekaInletCues[];
-extern CUE         AttekaInletHeightsCues[];
-void               scAttekaInletHammetsMessengerArrives(void);
-void               scAttekaInletSetUpTheHarbor(void);
-void               scAttekaInletSetUpTheHeights(void);
+static ACTOR_PLACE AttekaInletActorPlacements[];
+static ACTOR_PLACE AttekaInletHarborActorPlacements[];
+static ACTOR_PLACE AttekaInletHarborActorPlacementsOnceWinged[];
+static ACTOR_PLACE AttekaInletHarborActorPlacementsOnceSetOut[];
+static ACTOR_PLACE AttekaInletHeightsActorPlacementsOnceWinged[];
+static ACTOR_PLACE AttekaInletHeightsActorPlacements[];
+static CUE         AttekaInletCues[];
+static CUE         AttekaInletHeightsCues[];
+static void        scAttekaInletHammetsMessengerArrives(void);
+static void        scAttekaInletSetUpTheHarbor(void);
+static void        scAttekaInletSetUpTheHeights(void);
 
 // The harbor's people, numbering AttekaInletHarborActorPlacements and the
 // tables after it.
@@ -157,7 +157,7 @@ typedef enum ATTEKA_INLET_HEIGHTS_ACTOR_ID
 // Talking to Geode, facing east towards him where Cyclone uncovered him by the
 // round boulder, makes him hop to the leader and join the party, the screen
 // washing green as he does.
-void scAttekaInletGeodeJoins(void)
+static void scAttekaInletGeodeJoins(void)
 {
     fdDjinnJoinParty(ACTOR_GEODE,
                      DJINNI_GEODE / DJINN_PER_ELEMENT,
@@ -201,7 +201,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AttekaInletActorPlacements;
 }
 
-extern CUE AttekaInletHarborCues[];
+static CUE AttekaInletHarborCues[];
 
 const CUE *scGetCues(void)
 {
@@ -219,7 +219,7 @@ const CUE *scGetCues(void)
 // "Please don't rush on my account" and walk back into the leader. Once the
 // parties have met again at Contigo, setting out takes the wings along
 // (FLAG_SHIP_FLIES, FLAG_SET_OUT_WITH_WINGS).
-void scAttekaInletAskKradenToSetSail(void)
+static void scAttekaInletAskKradenToSetSail(void)
 {
     ACTOR *actor;
 
@@ -273,7 +273,7 @@ void scAttekaInletAskKradenToSetSail(void)
 // standing in the way, so the party can only leave by the ship. Walls copied
 // onto the metatiles beside them (`fdMapCopyMetatileAttributeRect`) close the
 // path for good.
-void scAttekaInletShipwrightsStopTheParty(void)
+static void scAttekaInletShipwrightsStopTheParty(void)
 {
     if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO)
         && !slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
@@ -339,7 +339,7 @@ void scAttekaInletShipwrightsStopTheParty(void)
 // to (34, 24)), once Isaac's party has joined Felix, has Hamma greet them,
 // "I've been waiting for you, Felix", while the camera looks over the ship and
 // its new wings; she tells them to raise it with Hover and set sail.
-void scAttekaInletHammaShowsTheWings(void)
+static void scAttekaInletHammaShowsTheWings(void)
 {
     if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO))
     {
@@ -429,7 +429,7 @@ void scAttekaInletHammaShowsTheWings(void)
 // sails the ship out of the inlet onto the world map, no sends him back into
 // the party and Felix a step south, off the spot, so that Kraden asks again
 // each time he comes back to it.
-void scAttekaInletKradenAsksToSetSail(void)
+static void scAttekaInletKradenAsksToSetSail(void)
 {
     ACTOR *actor;
 
@@ -484,7 +484,7 @@ void scAttekaInletKradenAsksToSetSail(void)
 // Stepping onto the deck at the head of the gangplank (metatile (32, 20)) after
 // Hamma has shown the wings, in a game whose Broken Seal data has Dodonpa
 // locked up, brings Master Hammet's messenger running after the party, once.
-void scAttekaInletCheckForHammetsMessenger(void)
+static void scAttekaInletCheckForHammetsMessenger(void)
 {
     if (slGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP)
         && slGameFlagGet(FLAG_HAMMA_SHOWED_THE_WINGS)
@@ -496,7 +496,7 @@ void scAttekaInletCheckForHammetsMessenger(void)
 // (metatile (7, 23)), blows its leaves away and, unless the party has him
 // already, Geode hops out of it; a leader standing in the bush hops aside to
 // the west first.
-void scAttekaInletCycloneUncoversGeode(void)
+static void scAttekaInletCycloneUncoversGeode(void)
 {
     ACTOR *actor;
     Sint32 moved;
@@ -531,63 +531,63 @@ void scAttekaInletCycloneUncoversGeode(void)
 // script copies bare ground from a metatile nearby over the clump's metatiles
 // that the whirl touched; on raised ground, as all nine are, a clump is drawn
 // four rows north of the metatile it answers on.
-void scAttekaInletCycloneFirstWeeds(void)
+static void scAttekaInletCycloneFirstWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 4, 10, 0);
 }
 
 // Cyclone on the clump of weeds just north-east of the westmost one, west of
 // the two pillars on the path north (metatile (6, 13)), scatters it.
-void scAttekaInletCycloneSecondWeeds(void)
+static void scAttekaInletCycloneSecondWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 6, 9, 0);
 }
 
 // Cyclone on the clump of weeds just north-west of the west pillar on the path
 // north (metatile (6, 10)), scatters it.
-void scAttekaInletCycloneThirdWeeds(void)
+static void scAttekaInletCycloneThirdWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 6, 6, 0);
 }
 
 // Cyclone on the clump of weeds just north-east of the east pillar on the path
 // north (metatile (12, 10)), scatters it.
-void scAttekaInletCycloneFourthWeeds(void)
+static void scAttekaInletCycloneFourthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(12, 5, 1, 1, 12, 6, 0);
 }
 
 // Cyclone on the clump of weeds east of the east pillar on the path north
 // (metatile (13, 11)), scatters it.
-void scAttekaInletCycloneFifthWeeds(void)
+static void scAttekaInletCycloneFifthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 13, 7, 0);
 }
 
 // Cyclone on the clump of weeds north-east of the east pillar, by the cliff's
 // edge (metatile (14, 10)), scatters it.
-void scAttekaInletCycloneSixthWeeds(void)
+static void scAttekaInletCycloneSixthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 14, 6, 0);
 }
 
 // Cyclone on the west clump of the three on the clifftop above the house
 // (metatile (21, 10)) scatters it.
-void scAttekaInletCycloneSeventhWeeds(void)
+static void scAttekaInletCycloneSeventhWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 21, 6, 0);
 }
 
 // Cyclone on the middle clump of the three on the clifftop above the house
 // (metatile (22, 10)) scatters it.
-void scAttekaInletCycloneEighthWeeds(void)
+static void scAttekaInletCycloneEighthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 22, 6, 0);
 }
 
 // Cyclone on the east clump of the three on the clifftop above the house
 // (metatile (23, 11)) scatters it.
-void scAttekaInletCycloneNinthWeeds(void)
+static void scAttekaInletCycloneNinthWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 23, 7, 0);
 }
@@ -596,7 +596,7 @@ void scAttekaInletCycloneNinthWeeds(void)
 // down a chest with the gift he was to bring Isaac and runs off again; Hamma
 // tells how Hammet, hurt that Isaac never came back to Kalay, sent it in thanks
 // (FLAG_HAMMETS_GIFT_DELIVERED).
-void scAttekaInletHammetsMessengerArrives(void)
+static void scAttekaInletHammetsMessengerArrives(void)
 {
     Sint32 angle;
 
@@ -673,7 +673,7 @@ void scAttekaInletHammetsMessengerArrives(void)
 // two of the glowing posts are layered with the leader, so that he passes in
 // front of or behind them as he does the scenery around them. Each takes the
 // leader's sprite priority.
-void scAttekaInletShareLeadersPriority(void)
+static void scAttekaInletShareLeadersPriority(void)
 {
     Sint32 variant = fdActorGetById(MainRoutineStateWork.leaderActorId)
                          ->sprite->image.priority;
@@ -686,7 +686,7 @@ void scAttekaInletShareLeadersPriority(void)
 // Nothing visible happens: each tick on the heights, the round boulder is
 // layered with the leader, as the harbor's posts are, by taking his sprite
 // priority.
-void scAttekaInletShareLeadersPriorityWithBoulder(void)
+static void scAttekaInletShareLeadersPriorityWithBoulder(void)
 {
     fdActorSetSpritePriority(ACTOR_ROUND_BOULDER,
                              fdActorGetById(MainRoutineStateWork.leaderActorId)
@@ -695,7 +695,7 @@ void scAttekaInletShareLeadersPriorityWithBoulder(void)
 
 // Turns the blues of the band along the ship's hull and the surf's colours on
 // one step every eight ticks.
-void scAttekaInletRotateHullBandAndSurfColors(void)
+static void scAttekaInletRotateHullBandAndSurfColors(void)
 {
     if ((TickCount & 7) == 0)
     {
@@ -725,7 +725,7 @@ void scAttekaInletRotateHullBandAndSurfColors(void)
 // Walking north into the door of the cabin on the ship's main deck (metatile
 // (27, 18)) opens it; Felix walks in and the screen fades out to the cabins
 // below. The exit taken is the one the door's metatile names.
-void scAttekaInletOpenDoorAndEnter(void)
+static void scAttekaInletOpenDoorAndEnter(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -772,7 +772,7 @@ Sint32 scPrepareMap(void)
 // the surf on the beach move, Hammet's chest stays hidden until his messenger
 // brings it, and once the ship has its wings the four robed men and Hamma stand
 // watching the party until it has set out.
-void scAttekaInletSetUpTheHarbor(void)
+static void scAttekaInletSetUpTheHarbor(void)
 {
     MAP_STATE_GROUND_EFFECTS *map =
         (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
@@ -820,7 +820,7 @@ void scAttekaInletSetUpTheHarbor(void)
 // ship has flown, and until then, once they have stopped the party, the
 // shipwrights stand blocking the way west; Geode stands by the round boulder
 // once uncovered, until he joins.
-void scAttekaInletSetUpTheHeights(void)
+static void scAttekaInletSetUpTheHeights(void)
 {
     if (MainRoutineStateWork.entrance == ATTEKA_INLET_GEODE_CONTIGO_SHOPS)
         slGameFlagClear(FLAG_SHOW_AREA_NAME);
@@ -886,12 +886,12 @@ Uint32 SceneExits[] = {
 };
 
 // The scene's other rooms' actors.
-ACTOR_PLACE AttekaInletActorPlacements[] = {
+static ACTOR_PLACE AttekaInletActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The harbor's actors, in ATTEKA_INLET_HARBOR_ACTOR_ID's order.
-ACTOR_PLACE AttekaInletHarborActorPlacements[] = {
+static ACTOR_PLACE AttekaInletHarborActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GLOWING_POST,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -996,7 +996,7 @@ ACTOR_PLACE AttekaInletHarborActorPlacements[] = {
 
 // The harbor's actors once the party has met again at Contigo and the ship has
 // its wings.
-ACTOR_PLACE AttekaInletHarborActorPlacementsOnceWinged[] = {
+static ACTOR_PLACE AttekaInletHarborActorPlacementsOnceWinged[] = {
     ACTOR_PLACEMENT(SPRITE_GLOWING_POST,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -1154,7 +1154,7 @@ ACTOR_PLACE AttekaInletHarborActorPlacementsOnceWinged[] = {
 };
 
 // The harbor's actors once the ship has set out with its wings.
-ACTOR_PLACE AttekaInletHarborActorPlacementsOnceSetOut[] = {
+static ACTOR_PLACE AttekaInletHarborActorPlacementsOnceSetOut[] = {
     ACTOR_PLACEMENT(SPRITE_GLOWING_POST,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -1258,7 +1258,7 @@ ACTOR_PLACE AttekaInletHarborActorPlacementsOnceSetOut[] = {
 };
 
 // The heights' actors once the ship has its wings.
-ACTOR_PLACE AttekaInletHeightsActorPlacementsOnceWinged[] = {
+static ACTOR_PLACE AttekaInletHeightsActorPlacementsOnceWinged[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_WANDER_NEAR,
@@ -1326,7 +1326,7 @@ ACTOR_PLACE AttekaInletHeightsActorPlacementsOnceWinged[] = {
 };
 
 // The heights' actors, in ATTEKA_INLET_HEIGHTS_ACTOR_ID's order.
-ACTOR_PLACE AttekaInletHeightsActorPlacements[] = {
+static ACTOR_PLACE AttekaInletHeightsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_WANDER_NEAR,
@@ -1394,13 +1394,13 @@ ACTOR_PLACE AttekaInletHeightsActorPlacements[] = {
 };
 
 // The scene's other rooms' cues.
-CUE AttekaInletCues[] = {
+static CUE AttekaInletCues[] = {
     {CUE_TABLE_END},
 };
 
 // The harbor's exits, the cabin door, Hamma's and Kraden's spots, talks and the
 // messenger's check.
-CUE AttekaInletHarborCues[] = {
+static CUE AttekaInletHarborCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      ATTEKA_INLET_LEMURIAN_SHIP_CABINS, CONDITION_ALWAYS,
      SCRIPT_REF(scAttekaInletOpenDoorAndEnter)},
@@ -1515,7 +1515,7 @@ CUE AttekaInletHarborCues[] = {
 
 // The heights' exits, the shipwrights' spot, talks, Geode and Cyclone on its
 // weeds.
-CUE AttekaInletHeightsCues[] = {
+static CUE AttekaInletHeightsCues[] = {
     {CUE_EXIT,
      ATTEKA_INLET_GEODE_ATTEKA_INLET_SOUTH, CONDITION_ALWAYS,
      ATTEKA_INLET_GEODE_ATTEKA_INLET_SOUTH},

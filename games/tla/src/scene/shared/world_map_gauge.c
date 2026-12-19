@@ -3,10 +3,24 @@
 // PP, the event that drains it while A or B is held aloft, and its set-up and
 // end.
 
+#include "flags.h"
 #include "system.h"
+#include "field/call.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
+#include "field/script_inline.h"
+#include "field/sprite.h"
+#include "scene/staff_credit.h"
 
 // The map screen's third set of tiles (graphics/world_map/storyc.png).
 extern const Uint8 WorldMapPackedTilesC[];
+
+extern Sint16      GaugeShown;
+extern Sint16      GaugeVram;
+extern Sint16      GaugeCountdown;
+extern Uint32      GaugeSprite[3];
+extern Uint8       GaugeTiles[8][32];
+extern Uint8       GaugeSourceTiles[12][32];
 
 // The gauge's source tiles (WorldMapPackedTilesC): a bar of four tiles with its
 // PP line lit, the same bar dark, and a chequered one for no PP. The bar is

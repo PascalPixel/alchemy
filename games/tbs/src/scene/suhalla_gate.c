@@ -54,17 +54,17 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE SuhallaGateCheckpointEntrances[];
-extern SCENE_ENTRANCE SuhallaGateDewEntrances[];
-extern SCENE_ENTRANCE GatewayCaveEntrances[];
-extern Uint32         SuhallaGateExits[];
-extern ACTOR_PLACE    SuhallaGateNoActorPlacements[];
-extern ACTOR_PLACE    SuhallaGateDewActorPlacements[];
-extern ACTOR_PLACE    SuhallaGateCheckpointActorPlacements[];
-extern ACTOR_PLACE    SuhallaGateCheckpointActorPlacementsAfterColosso[];
-extern CUE            SuhallaGateCheckpointCues[];
-extern CUE            SuhallaGateDewCues[];
-extern CUE            GatewayCaveCues[];
+static SCENE_ENTRANCE SuhallaGateCheckpointEntrances[];
+static SCENE_ENTRANCE SuhallaGateDewEntrances[];
+static SCENE_ENTRANCE GatewayCaveEntrances[];
+static Uint32         SuhallaGateExits[];
+static ACTOR_PLACE    SuhallaGateNoActorPlacements[];
+static ACTOR_PLACE    SuhallaGateDewActorPlacements[];
+static ACTOR_PLACE    SuhallaGateCheckpointActorPlacements[];
+static ACTOR_PLACE    SuhallaGateCheckpointActorPlacementsAfterColosso[];
+static CUE            SuhallaGateCheckpointCues[];
+static CUE            SuhallaGateDewCues[];
+static CUE            GatewayCaveCues[];
 
 // Gateway Cave's Psynergy Stone has been found. It is an area flag, so the
 // stone is back once the party returns from another area.
@@ -159,7 +159,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SuhallaGateCheckpointEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -612,7 +612,7 @@ Sint32 SuhallaGateWoundedFlipped[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE SuhallaGateCheckpointEntrances[] = {
+static SCENE_ENTRANCE SuhallaGateCheckpointEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 152,
      0, 504,
@@ -658,7 +658,7 @@ SCENE_ENTRANCE SuhallaGateCheckpointEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE SuhallaGateDewEntrances[] = {
+static SCENE_ENTRANCE SuhallaGateDewEntrances[] = {
     {SUHALLA_GATE_DEW_SUHALLA_GATE_CHECKPOINT_WEST,
      CONDITION_ALWAYS, 40,
      0, 304,
@@ -697,7 +697,7 @@ SCENE_ENTRANCE SuhallaGateDewEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE GatewayCaveEntrances[] = {
+static SCENE_ENTRANCE GatewayCaveEntrances[] = {
     {GATEWAY_CAVE_SUHALLA_GATE_DEW,
      CONDITION_ALWAYS, 72,
      0, 264,
@@ -729,7 +729,7 @@ SCENE_ENTRANCE GatewayCaveEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 SuhallaGateExits[] = {
+static Uint32 SuhallaGateExits[] = {
     SCENE_EXITS(SuhallaGateCheckpoint),
     SCENE_EXIT(SUHALLA_GATE_CHECKPOINT_WORLD_MAP_SOUTH,
                WorldMap,
@@ -770,12 +770,12 @@ Uint32 SuhallaGateExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SuhallaGateNoActorPlacements[] = {
+static ACTOR_PLACE SuhallaGateNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE SuhallaGateDewActorPlacements[] = {
+static ACTOR_PLACE SuhallaGateDewActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         264, 0, 400, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -791,7 +791,7 @@ ACTOR_PLACE SuhallaGateDewActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SuhallaGateCheckpointActorPlacements[] = {
+static ACTOR_PLACE SuhallaGateCheckpointActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         120, 0, 384, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -799,7 +799,7 @@ ACTOR_PLACE SuhallaGateCheckpointActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SuhallaGateCheckpointActorPlacementsAfterColosso[] = {
+static ACTOR_PLACE SuhallaGateCheckpointActorPlacementsAfterColosso[] = {
 #if !SUHALLA_GATE_WOUNDED_SOLDIERS_BLOCK_BY_WALL_CELLS
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, (Sint32)SuhallaGateWoundedFlipped,
         136, 0, 408, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -820,7 +820,7 @@ ACTOR_PLACE SuhallaGateCheckpointActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE SuhallaGateCheckpointCues[] = {
+static CUE SuhallaGateCheckpointCues[] = {
     { CUE_STEP, SUHALLA_GATE_CHECKPOINT_WORLD_MAP_SOUTH,
       CONDITION_ALWAYS, SCRIPT_REF(scSuhallaGateLeaveForWorldMap) },
     { CUE_EXIT, SUHALLA_GATE_CHECKPOINT_SUHALLA_GATE_DEW_WEST,
@@ -855,7 +855,7 @@ CUE SuhallaGateCheckpointCues[] = {
 };
 // clang-format on
 
-CUE SuhallaGateDewCues[] = {
+static CUE SuhallaGateDewCues[] = {
     {CUE_EXIT,
      SUHALLA_GATE_DEW_SUHALLA_GATE_CHECKPOINT_WEST, CONDITION_ALWAYS,
      SUHALLA_GATE_DEW_SUHALLA_GATE_CHECKPOINT_WEST},
@@ -884,7 +884,7 @@ CUE SuhallaGateDewCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GatewayCaveCues[] = {
+static CUE GatewayCaveCues[] = {
     {CUE_EXIT,
      GATEWAY_CAVE_SUHALLA_GATE_DEW, CONDITION_ALWAYS,
      GATEWAY_CAVE_SUHALLA_GATE_DEW},

@@ -1,6 +1,7 @@
 // scLightSpritesAdd with the count kept in a plain global.
 #include "field/field_engine.h"
 #include "field/script_inline.h"
+#include "scene/scene_effects.h"
 
 extern Sint16 LightSpriteCount;
 extern ACTOR *LightSpriteActors[16];

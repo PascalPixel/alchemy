@@ -1,6 +1,6 @@
 // Shakes the camera round the leader: every third tick it moves a pixel
 // diagonally from him, one of the four ways at random.
-void scWorldMapJitterTransitionCamera(void)
+UNUSED static void scWorldMapJitterTransitionCamera(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 x     = actor->x.part[0].integer;

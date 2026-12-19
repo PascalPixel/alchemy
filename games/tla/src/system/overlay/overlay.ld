@@ -183,12 +183,14 @@ SCENE_SPLIT(clear,
     RODATA(graphics/clear/tilemap.list)
     RODATA(scene/clear))
 #elif defined(OVERLAY_WorldMap)
-SCENE_SPLIT(world_map,
+OVERLAY_SCENE(world_map, , TEXT(scene/shared/world_map_gauge),
+    DATA(scene/world_map)
     RODATA(graphics/world_map/story.list)
     RODATA(graphics/world_map/storyb.list)
-    RODATA(graphics/world_map/storyc.list))
+    RODATA(graphics/world_map/storyc.list)
+    */games/tla/src/scene/world_map.o(.data.late))
 #elif defined(OVERLAY_StaffCredit)
-OVERLAY_SECTIONS(scene/entry, scene/staff_credit,
+OVERLAY_SCENE(staff_credit, , TEXT(scene/shared/world_map_gauge),
     RODATA(graphics/staff_credit/graphics.list)
     */games/tla/src/scene/staff_credit.o(.data)
     RODATA(graphics/world_map/story.list)
@@ -296,7 +298,9 @@ SCENE(gondowan_cliffs_hideout)
 #elif defined(OVERLAY_Naribwe)
 SCENE(naribwe)
 #elif defined(OVERLAY_NaribweRooms)
-SCENE(naribwe_rooms)
+OVERLAY_SCENE(naribwe_rooms, , ,
+    DEFAULT_ENTRANCES_DATA
+    DATA(scene/naribwe_rooms))
 #elif defined(OVERLAY_KibomboMountains)
 SCENE(kibombo_mountains)
 #elif defined(OVERLAY_Kibombo)
@@ -356,11 +360,16 @@ OVERLAY_SCENE(izumo_ruins, , ,
     FIELD_EFFECT_DATA
     DATA(scene/izumo_ruins))
 #elif defined(OVERLAY_GaiaRock)
-SCENE(gaia_rock)
+OVERLAY_SCENE(gaia_rock, , ,
+    DATA(scene/gaia_rock)
+    DATA(scene/shared/debris_script)
+    DATA(scene/shared/stone_head_rise_script))
 #elif defined(OVERLAY_GaiaRockInside)
 OVERLAY_SCENE(gaia_rock_inside, SILHOUETTE_ACTOR_TEXT, ,
     FIELD_EFFECT_DATA
-    DATA(scene/gaia_rock_inside))
+    DATA(scene/gaia_rock_inside)
+    DATA(scene/shared/debris_script)
+    DATA(scene/shared/stone_head_rise_script))
 #elif defined(OVERLAY_Champa)
 SCENE(champa)
 #elif defined(OVERLAY_ChampaRooms)
@@ -414,6 +423,7 @@ OVERLAY_SCENE(magma_rock,
     TEXT(scene/shared/rock_end_falling),
     FIELD_EFFECT_DATA
     DATA(scene/shared/push_leader_steps)
+    DATA(scene/shared/magma_rock_ember_scripts)
     DATA(scene/magma_rock))
 #elif defined(OVERLAY_MagmaRockInside)
 OVERLAY_SCENE(magma_rock_inside,
@@ -422,11 +432,15 @@ OVERLAY_SCENE(magma_rock_inside,
     TEXT(scene/shared/rock_end_falling),
     FIELD_EFFECT_DATA
     DATA(scene/shared/push_leader_steps)
+    DATA(scene/shared/magma_rock_ember_scripts)
     DATA(scene/magma_rock_inside))
 #elif defined(OVERLAY_AttekaInlet)
 SCENE(atteka_inlet)
 #elif defined(OVERLAY_Contigo)
-SCENE(contigo)
+OVERLAY_SCENE(contigo, , ,
+    DATA(scene/shared/light_ring_tiles)
+    FIELD_EFFECT_DATA
+    DATA(scene/contigo))
 #elif defined(OVERLAY_ShamanVillageCave)
 OVERLAY_SCENE(shaman_village_cave, , ,
     DEFAULT_ENTRANCES_DATA
@@ -476,6 +490,7 @@ OVERLAY_SCENE(jupiter_lighthouse_central_room, , JUPITER_LIGHTHOUSE_LOWER_TEXT,
 OVERLAY_SCENE(jupiter_lighthouse_side_halls, ,
     LIGHT_SPRITES_TEXT(light_sprites_add)
     CRACKED_TILE_TEXT,
+    PUSH_DATA
     DATA(scene/jupiter_lighthouse_side_halls)
     CACHED_ABC
     FIELD_EFFECT_DATA
@@ -489,7 +504,7 @@ OVERLAY_SCENE(jupiter_lighthouse_locked_doors, , JUPITER_LIGHTHOUSE_UPPER_TEXT,
     DATA(scene/jupiter_lighthouse_locked_doors))
 #elif defined(OVERLAY_JupiterLighthouseUpperHall)
 OVERLAY_SCENE(jupiter_lighthouse_upper_hall, ,
-    TEXT(scene/shared/light_sprites_set_priority)
+    LIGHT_SPRITES_TEXT(light_sprites_add)
     CRACKED_TILE_TEXT,
     CACHED_ABC
     FIELD_EFFECT_DATA
@@ -527,6 +542,7 @@ OVERLAY_SCENE(jupiter_lighthouse_right_tower_lower, ,
 OVERLAY_SCENE(jupiter_lighthouse_left_tower_lower, ,
     LIGHT_SPRITES_TEXT(light_sprites_add)
     CRACKED_TILE_TEXT,
+    PUSH_DATA
     DATA(scene/jupiter_lighthouse_left_tower_lower)
     CACHED_ABC
     FIELD_EFFECT_DATA
@@ -574,7 +590,17 @@ OVERLAY_SCENE(mars_lighthouse_entrance, ,
     POUND_TARGET_TEXT,
     DATA(scene/mars_lighthouse_entrance))
 #elif defined(OVERLAY_MarsLighthouseStarRoom)
-SCENE(mars_lighthouse_star_room)
+OVERLAY_SCENE(mars_lighthouse_star_room, ,
+    TEXT(scene/shared/cracked_tile_find)
+    TEXT(scene/shared/leader_center_in_metatile)
+    TEXT(scene/shared/cracked_tile_crack)
+    TEXT(scene/shared/cracked_tile_fall)
+    TEXT(field/field_effect_advance_motion)
+    TEXT(scene/shared/cracked_tile_drop_in)
+    TEXT(scene/shared/cracked_tile_step)
+    TEXT(scene/shared/cracked_tile_place_landing),
+    DATA(scene/shared/debris_script)
+    DATA(scene/mars_lighthouse_star_room))
 #elif defined(OVERLAY_MarsLighthouseHall)
 SCENE(mars_lighthouse_hall)
 #elif defined(OVERLAY_MarsLighthouseTowers)
@@ -596,6 +622,7 @@ OVERLAY_SCENE(anemos_inner_sanctum, ,
     DATA(scene/anemos_inner_sanctum))
 #elif defined(OVERLAY_AnemosInnerSanctumDullahan)
 OVERLAY_SCENE(anemos_inner_sanctum_dullahan, SILHOUETTE_IMPORTED_ACTOR_TEXT, ,
+    FIELD_EFFECT_DATA
     DATA(scene/anemos_inner_sanctum_dullahan)
     RODATA(graphics/field/cached_a.list)
     RODATA(graphics/field/cached_d.list)

@@ -82,24 +82,24 @@
 
 struct LIGHT_WHEEL;
 
-extern struct LIGHT_WHEEL *AltmillerCaveLightWheel;
-extern SCENE_ENTRANCE      AltmillerCaveEntrances[];
-extern Uint32              AltmillerCaveExits[];
-extern ACTOR_PLACE         AltmillerCaveActorPlacementsOther[];
-extern ACTOR_PLACE         AltmillerCaveBabiActorPlacements[];
-extern ACTOR_PLACE         AltmillerCaveSquallActorPlacements[];
-extern ACTOR_PLACE         AltmillerCaveDraughtActorPlacements[];
-extern Uint32              AltmillerCavePulseScales[];
-extern Sint32              AltmillerCaveGuardsArrivePath[];
-extern Sint32              AltmillerCaveSecondGuardLeavePath[];
-extern Sint32              AltmillerCaveFirstGuardLeavePath[];
-extern Sint32              AltmillerCaveBabiLeavePath[];
-extern CUE                 AltmillerCaveCuesOther[];
-extern CUE                 AltmillerCaveBabiCues[];
-extern CUE                 AltmillerCaveVialChestCues[];
-extern CUE                 AltmillerCaveSquallCues[];
-extern CUE                 AltmillerCaveCookieChestCues[];
-extern CUE                 AltmillerCaveDraughtCues[];
+static struct LIGHT_WHEEL *AltmillerCaveLightWheel;
+static SCENE_ENTRANCE      AltmillerCaveEntrances[];
+static Uint32              AltmillerCaveExits[];
+static ACTOR_PLACE         AltmillerCaveActorPlacementsOther[];
+static ACTOR_PLACE         AltmillerCaveBabiActorPlacements[];
+static ACTOR_PLACE         AltmillerCaveSquallActorPlacements[];
+static ACTOR_PLACE         AltmillerCaveDraughtActorPlacements[];
+static Uint32              AltmillerCavePulseScales[];
+static Sint32              AltmillerCaveGuardsArrivePath[];
+static Sint32              AltmillerCaveSecondGuardLeavePath[];
+static Sint32              AltmillerCaveFirstGuardLeavePath[];
+static Sint32              AltmillerCaveBabiLeavePath[];
+static CUE                 AltmillerCaveCuesOther[];
+static CUE                 AltmillerCaveBabiCues[];
+static CUE                 AltmillerCaveVialChestCues[];
+static CUE                 AltmillerCaveSquallCues[];
+static CUE                 AltmillerCaveCookieChestCues[];
+static CUE                 AltmillerCaveDraughtCues[];
 
 // The actors of Babi's room: Babi while invisible and once seen, and the two
 // men from Tolbi who come looking for him. Garet, Ivan and Mia are placed
@@ -394,7 +394,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return AltmillerCaveEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2595,9 +2595,9 @@ static void scAltmillerCaveReleaseWallBurst(void)
 }
 
 // The ring of lights, as the cave's code reaches it.
-LIGHT_WHEEL   *AltmillerCaveLightWheel  = &AltmillerCaveLightWheelState;
+static LIGHT_WHEEL   *AltmillerCaveLightWheel  = &AltmillerCaveLightWheelState;
 
-SCENE_ENTRANCE AltmillerCaveEntrances[] = {
+static SCENE_ENTRANCE AltmillerCaveEntrances[] = {
     {0, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTMILLER_CAVE_ENTRANCE_WORLD_MAP,
      CONDITION_ALWAYS, 456,
@@ -2721,7 +2721,7 @@ SCENE_ENTRANCE AltmillerCaveEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 AltmillerCaveExits[] = {
+static Uint32 AltmillerCaveExits[] = {
     SCENE_EXITS(AltmillerCaveEntrance),
     SCENE_EXIT(ALTMILLER_CAVE_ENTRANCE_WORLD_MAP,
                WorldMap,
@@ -2782,11 +2782,11 @@ Uint32 AltmillerCaveExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AltmillerCaveActorPlacementsOther[] = {
+static ACTOR_PLACE AltmillerCaveActorPlacementsOther[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltmillerCaveBabiActorPlacements[] = {
+static ACTOR_PLACE AltmillerCaveBabiActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -2853,7 +2853,7 @@ ACTOR_PLACE AltmillerCaveBabiActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltmillerCaveSquallActorPlacements[] = {
+static ACTOR_PLACE AltmillerCaveSquallActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_RESET_ACTION,
@@ -2911,7 +2911,7 @@ ACTOR_PLACE AltmillerCaveSquallActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltmillerCaveDraughtActorPlacements[] = {
+static ACTOR_PLACE AltmillerCaveDraughtActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_RESET_ACTION,
@@ -3033,7 +3033,7 @@ ACTOR_PLACE AltmillerCaveDraughtActorPlacements[] = {
 };
 
 // The sizes the light at the top pulses through.
-Uint32 AltmillerCavePulseScales[] = {
+static Uint32 AltmillerCavePulseScales[] = {
     toFIXED(1),
     toFIXED(11) / 10,
     toFIXED(6) / 5,
@@ -3041,7 +3041,7 @@ Uint32 AltmillerCavePulseScales[] = {
 };
 
 // The two men from Tolbi walk in to Babi from the south.
-Sint32 AltmillerCaveGuardsArrivePath[] = {
+static Sint32 AltmillerCaveGuardsArrivePath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, -32),
     SC_SYNC,
@@ -3054,7 +3054,7 @@ Sint32 AltmillerCaveGuardsArrivePath[] = {
 };
 
 // Babi and the two men walk out of the room, each by his own path.
-Sint32 AltmillerCaveSecondGuardLeavePath[] = {
+static Sint32 AltmillerCaveSecondGuardLeavePath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(16, 0, 0),
     SC_SYNC,
@@ -3066,7 +3066,7 @@ Sint32 AltmillerCaveSecondGuardLeavePath[] = {
     SC_END,
 };
 
-Sint32 AltmillerCaveFirstGuardLeavePath[] = {
+static Sint32 AltmillerCaveFirstGuardLeavePath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, 16),
     SC_SYNC,
@@ -3080,7 +3080,7 @@ Sint32 AltmillerCaveFirstGuardLeavePath[] = {
     SC_END,
 };
 
-Sint32 AltmillerCaveBabiLeavePath[] = {
+static Sint32 AltmillerCaveBabiLeavePath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, 32),
     SC_SYNC,
@@ -3095,7 +3095,7 @@ Sint32 AltmillerCaveBabiLeavePath[] = {
 };
 
 // clang-format off
-CUE AltmillerCaveCuesOther[] = {
+static CUE AltmillerCaveCuesOther[] = {
     {CUE_EXIT,
      ALTMILLER_CAVE_ENTRANCE_WORLD_MAP, CONDITION_ALWAYS, ALTMILLER_CAVE_ENTRANCE_WORLD_MAP},
     {CUE_EXIT,
@@ -3134,7 +3134,7 @@ CUE AltmillerCaveCuesOther[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltmillerCaveBabiCues[] = {
+static CUE AltmillerCaveBabiCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ALTMILLER_CAVE_BABI_ALTMILLER_CAVE_ENTRANCE, CONDITION_ALWAYS,
      ALTMILLER_CAVE_BABI_ALTMILLER_CAVE_ENTRANCE},
@@ -3168,7 +3168,7 @@ CUE AltmillerCaveBabiCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltmillerCaveVialChestCues[] = {
+static CUE AltmillerCaveVialChestCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ALTMILLER_CAVE_VIAL_CHEST_ALTMILLER_CAVE_BABI, CONDITION_ALWAYS,
      ALTMILLER_CAVE_VIAL_CHEST_ALTMILLER_CAVE_BABI},
@@ -3184,7 +3184,7 @@ CUE AltmillerCaveVialChestCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltmillerCaveSquallCues[] = {
+static CUE AltmillerCaveSquallCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ALTMILLER_CAVE_SQUALL_ALTMILLER_CAVE_VIAL_CHEST, CONDITION_ALWAYS,
      ALTMILLER_CAVE_SQUALL_ALTMILLER_CAVE_VIAL_CHEST},
@@ -3221,7 +3221,7 @@ CUE AltmillerCaveSquallCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltmillerCaveCookieChestCues[] = {
+static CUE AltmillerCaveCookieChestCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ALTMILLER_CAVE_COOKIE_CHEST_ALTMILLER_CAVE_SQUALL, CONDITION_ALWAYS,
      ALTMILLER_CAVE_COOKIE_CHEST_ALTMILLER_CAVE_SQUALL},
@@ -3238,7 +3238,7 @@ CUE AltmillerCaveCookieChestCues[] = {
 };
 // clang-format on
 
-CUE AltmillerCaveDraughtCues[] = {
+static CUE AltmillerCaveDraughtCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      ALTMILLER_CAVE_DRAUGHT_ALTMILLER_CAVE_COOKIE_CHEST, CONDITION_ALWAYS,
      ALTMILLER_CAVE_DRAUGHT_ALTMILLER_CAVE_COOKIE_CHEST},

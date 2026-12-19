@@ -3,6 +3,7 @@
 #include "field/weather.h"
 #include "scene/dust.h"
 #include "scene/ground_effects.h"
+#include "scene/scene_effects.h"
 
 void scGroundParticlesSetAnchor(Sint32 id)
 {

@@ -80,19 +80,19 @@
 #define FLAG_XIAN_TREE_JUMPED          FLAG_SCENE_TEMP(0x03)
 
 Sint32                scInit(void);
-extern Sint32         XianWaterCarrierRoute[];
-extern Sint32         XianTrainingTreeJump[];
-extern Sint32         XianTreeImpactScript[];
-extern Sint32         XianTrainingParticleScript[];
-extern Uint16         XianHouseDoorOpens[];
-extern Uint16         XianNorthHouseDoorOpens[];
-extern Uint16         XianInnDoorOpens[];
-extern Uint16         XianSanctumDoorOpens[];
-extern Uint16         XianSchoolDoorOpens[];
-extern SCENE_ENTRANCE XianEntrances[];
-extern Uint32         XianExits[];
-extern ACTOR_PLACE    XianActorPlacements[];
-extern CUE            XianCues[];
+static Sint32         XianWaterCarrierRoute[];
+static Sint32         XianTrainingTreeJump[];
+static Sint32         XianTreeImpactScript[];
+static Sint32         XianTrainingParticleScript[];
+static Uint16         XianHouseDoorOpens[];
+static Uint16         XianNorthHouseDoorOpens[];
+static Uint16         XianInnDoorOpens[];
+static Uint16         XianSanctumDoorOpens[];
+static Uint16         XianSchoolDoorOpens[];
+static SCENE_ENTRANCE XianEntrances[];
+static Uint32         XianExits[];
+static ACTOR_PLACE    XianActorPlacements[];
+static CUE            XianCues[];
 
 // The actors, numbering the rows of XianActorPlacements. Each person is named
 // by what their sprite shows and what they talk of before Xian hears of Hsu.
@@ -333,7 +333,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return XianEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1030,7 +1030,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 // The water carrier's round: from the pool at the street's west end, metatile
 // (17, 14), east to metatile (26, 14), up to the east house's door and back,
 // pausing at each end.
-Sint32 XianWaterCarrierRoute[] = {
+static Sint32 XianWaterCarrierRoute[] = {
     SC_SPEED(0.4),
     SC_ACCELERATION(0.1),
     SC_WAIT(60),
@@ -1061,7 +1061,7 @@ Sint32 XianWaterCarrierRoute[] = {
 };
 
 // The struck tree jumps 32 pixels into the air and drops back.
-Sint32 XianTrainingTreeJump[] = {
+static Sint32 XianTrainingTreeJump[] = {
     SC_SET(SW_SNAP, 0),
     SC_SPEED(3),
     SC_ACCELERATION(1.5),
@@ -1076,7 +1076,7 @@ Sint32 XianTrainingTreeJump[] = {
 };
 
 // The effect at the tree's foot when the student strikes it: 18 ticks.
-Sint32 XianTreeImpactScript[] = {
+static Sint32 XianTreeImpactScript[] = {
     SC_WAIT(18),
     SC_WAIT(1),
     SC_POSITION(0, 0, 0),
@@ -1085,7 +1085,7 @@ Sint32 XianTreeImpactScript[] = {
 };
 
 // Each particle beside the leaping student, facing west: 16 ticks.
-Sint32 XianTrainingParticleScript[] = {
+static Sint32 XianTrainingParticleScript[] = {
     SC_SET(SW_FACING, FACING_WEST),
     SC_WAIT(16),
     SC_WAIT(1),
@@ -1096,33 +1096,33 @@ Sint32 XianTrainingParticleScript[] = {
 
 // Each door opening: two steps, each a rectangle of the map's stored metatiles
 // copied over the door and held for 4 ticks (fdMapGridPlayMapEdit).
-Uint16 XianHouseDoorOpens[] = {
+static Uint16 XianHouseDoorOpens[] = {
     MAP_EDIT_STEP_ROW(64, 48, 1, 2, 4),
     MAP_EDIT_STEP_ROW(63, 48, 1, 2, 4),
     MAP_EDIT_STEPS_END,
 };
-Uint16 XianNorthHouseDoorOpens[] = {
+static Uint16 XianNorthHouseDoorOpens[] = {
     MAP_EDIT_STEP_ROW(69, 50, 2, 2, 4),
     MAP_EDIT_STEP_ROW(65, 50, 2, 2, 4),
     MAP_EDIT_STEPS_END,
 };
-Uint16 XianInnDoorOpens[] = {
+static Uint16 XianInnDoorOpens[] = {
     MAP_EDIT_STEP_ROW(66, 46, 3, 2, 4),
     MAP_EDIT_STEP_ROW(63, 46, 3, 2, 4),
     MAP_EDIT_STEPS_END,
 };
-Uint16 XianSanctumDoorOpens[] = {
+static Uint16 XianSanctumDoorOpens[] = {
     MAP_EDIT_STEP_ROW(67, 50, 4, 2, 4),
     MAP_EDIT_STEP_ROW(63, 50, 4, 2, 4),
     MAP_EDIT_STEPS_END,
 };
-Uint16 XianSchoolDoorOpens[] = {
+static Uint16 XianSchoolDoorOpens[] = {
     MAP_EDIT_STEP_ROW(66, 44, 3, 2, 4),
     MAP_EDIT_STEP_ROW(63, 44, 3, 2, 4),
     MAP_EDIT_STEPS_END,
 };
 
-SCENE_ENTRANCE XianEntrances[] = {
+static SCENE_ENTRANCE XianEntrances[] = {
     {0, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {XIAN_HOUSE,
      CONDITION_ALWAYS, 376,
@@ -1199,7 +1199,7 @@ SCENE_ENTRANCE XianEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 XianExits[] = {
+static Uint32 XianExits[] = {
     SCENE_EXITS(Xian),
     SCENE_EXIT(XIAN_HOUSE, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE),
     SCENE_EXIT(XIAN_TO_HOUSE_NORTH, LacquerRoomsB, LACQUER_ROOMS_B_HOUSE_NORTH),
@@ -1218,7 +1218,7 @@ Uint32 XianExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE XianActorPlacements[] = {
+static ACTOR_PLACE XianActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_IN_BLUE_JACKET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         328, 0, 448, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1258,7 +1258,7 @@ ACTOR_PLACE XianActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE XianCues[] = {
+static CUE XianCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_HOUSE, CONDITION_ALWAYS,
       SCRIPT_REF(scXianOpenDoorAndLeave) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), XIAN_TO_HOUSE_NORTH, CONDITION_ALWAYS,

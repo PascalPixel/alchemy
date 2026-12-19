@@ -60,17 +60,17 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE AltinNoEntrances[];
-extern SCENE_ENTRANCE AltinEntrances[];
-extern SCENE_ENTRANCE CottageRoomsDEntrances[];
-extern Uint32         AltinExits[];
-extern ACTOR_PLACE    AltinNoActorPlacements[];
-extern ACTOR_PLACE    AltinActorPlacements[];
-extern ACTOR_PLACE    CottageRoomsDActorPlacements[];
-extern CUE            AltinNoCues[];
-extern CUE            AltinCues[];
-extern CUE            CottageRoomsDCues[];
-extern MAP_EDIT       AltinDoors[];
+static SCENE_ENTRANCE AltinNoEntrances[];
+static SCENE_ENTRANCE AltinEntrances[];
+static SCENE_ENTRANCE CottageRoomsDEntrances[];
+static Uint32         AltinExits[];
+static ACTOR_PLACE    AltinNoActorPlacements[];
+static ACTOR_PLACE    AltinActorPlacements[];
+static ACTOR_PLACE    CottageRoomsDActorPlacements[];
+static CUE            AltinNoCues[];
+static CUE            AltinCues[];
+static CUE            CottageRoomsDCues[];
+static MAP_EDIT       AltinDoors[];
 
 // The x of the easternmost pot the cook from Xian walks to and nods over, 4
 // pixels further west in the French, Spanish and Italian editions.
@@ -373,7 +373,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return AltinNoEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1240,12 +1240,12 @@ Sint32 CottageRoomsDCookScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-SCENE_ENTRANCE AltinNoEntrances[] = {
+static SCENE_ENTRANCE AltinNoEntrances[] = {
     {0, CONDITION_ALWAYS, 380, 0, 433, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinEntrances[] = {
+static SCENE_ENTRANCE AltinEntrances[] = {
     {0, CONDITION_ALWAYS, 380, 0, 433, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_WORLD_MAP,
      CONDITION_ALWAYS, 488,
@@ -1367,7 +1367,7 @@ SCENE_ENTRANCE AltinEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE CottageRoomsDEntrances[] = {
+static SCENE_ENTRANCE CottageRoomsDEntrances[] = {
     {0, CONDITION_ALWAYS, 200, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN,
      CONDITION_ALWAYS, 159,
@@ -1435,7 +1435,7 @@ SCENE_ENTRANCE CottageRoomsDEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 AltinExits[] = {
+static Uint32 AltinExits[] = {
     SCENE_EXITS(Altin),
     SCENE_EXIT(ALTIN_WORLD_MAP, WorldMap, WORLD_MAP_ALTIN),
     SCENE_EXIT(
@@ -1499,11 +1499,11 @@ Uint32 AltinExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AltinNoActorPlacements[] = {
+static ACTOR_PLACE AltinNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinActorPlacements[] = {
+static ACTOR_PLACE AltinActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MUSCULAR_MAN,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -1661,7 +1661,7 @@ ACTOR_PLACE AltinActorPlacements[] = {
 };
 
 // clang-format off
-ACTOR_PLACE CottageRoomsDActorPlacements[] = {
+static ACTOR_PLACE CottageRoomsDActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         104, 0, 120, FACING_EAST_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1693,11 +1693,11 @@ ACTOR_PLACE CottageRoomsDActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AltinNoCues[] = {
+static CUE AltinNoCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinCues[] = {
+static CUE AltinCues[] = {
     {STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_ALTIN_WEST_MINE_DOORWAY, CONDITION_ALWAYS,
         SCRIPT_REF(scAltinWalkIntoMine)},
     {STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_ALTIN_RAIL_TUNNEL, CONDITION_ALWAYS,
@@ -1813,7 +1813,7 @@ CUE AltinCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE CottageRoomsDCues[] = {
+static CUE CottageRoomsDCues[] = {
     {CUE_EXIT, COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN, CONDITION_ALWAYS,
         COTTAGE_ROOMS_D_EAST_HOUSE_ALTIN},
     {CUE_EXIT, COTTAGE_ROOMS_D_CLIFF_HOUSE_ALTIN, CONDITION_ALWAYS,
@@ -2015,7 +2015,7 @@ Uint16 AltinSouthHouseDoorMetatiles[] = {
 // layer 1, whose metatiles begin at the map's column 32: the inn's (41, 5) is
 // that layer's (9, 5), on the inn's door just above the ground metatile (10,
 // 13) Isaac walks into.
-MAP_EDIT AltinDoors[] = {
+static MAP_EDIT AltinDoors[] = {
     {AltinInnDoorMetatiles,                     41, 5 },
     {AltinSanctumDoorMetatiles,                 51, 6 },
     {AltinEastHouseDoorMetatiles,               57, 17},

@@ -134,49 +134,51 @@ enum
 
 struct ACTOR;
 
-void          scIsletsPushLogIntoWater(void);
+static void scIsletsPushLogIntoWater(void);
 
-void          scIsletsTalkToPengus(void);
-void          scIsletsMindReadPengus(void);
-void          scIsletsMindReadPengulina(void);
-void          scIsletsTalkToTreasureHunters(void);
+static void scIsletsTalkToPengus(void);
+static void scIsletsMindReadPengus(void);
+static void scIsletsMindReadPengulina(void);
+static void scIsletsTalkToTreasureHunters(void);
 
-void          scIsletsTradeWithBird(void);
+static void scIsletsTradeWithBird(void);
 
-void          scIsletsGiveTurtle(void);
-void          scIsletsRideBackToIsland(void);
+static void scIsletsGiveTurtle(void);
+static void scIsletsRideBackToIsland(void);
 
-void          scIsletsTalkToSailorsSon(void);
+static void scIsletsTalkToSailorsSon(void);
 
-void          scIsletsOpenFieldMenu(void);
-void          scIsletsJumpDownLedge(void);
-void          scIsletsSinkIntoSand(void);
-void          scIsletsRiseFromSand(void);
-void          scIsletsStartPushingCrate(void);
-void          scIsletsFreezePuddle(void);
-void          scIsletsStepUpOntoShore(void);
+static void scIsletsOpenFieldMenu(void);
+static void scIsletsJumpDownLedge(void);
+static void scIsletsSinkIntoSand(void);
+static void scIsletsRiseFromSand(void);
+static void scIsletsStartPushingCrate(void);
+static void scIsletsFreezePuddle(void);
+static void scIsletsStepUpOntoShore(void);
 
-void          scIsletsStepDownOntoIceberg(void);
+static void scIsletsStepDownOntoIceberg(void);
 
-void          scIsletsStartReveal(void);
-void          scIsletsEndReveal(void);
+static void scIsletsStartReveal(void);
+static void scIsletsEndReveal(void);
 
-void          scIsletsClearFirstPatch(void);
-void          scIsletsClearSecondPatch(void);
-void          scIsletsClearFourthPatch(void);
-void          scIsletsClearSixthPatch(void);
+#if CYCLONE_CLEARS_OSENIA_WEEDS
+static void scIsletsClearFirstPatch(void);
+static void scIsletsClearSecondPatch(void);
+static void scIsletsClearFourthPatch(void);
+static void scIsletsClearSixthPatch(void);
+#endif
 
-void          scIsletsOpenDoorAndEnter(void);
-void          scIsletsLeaveByStep(void);
+static void   scIsletsOpenDoorAndEnter(void);
+static void   scIsletsLeaveByStep(void);
 
-void          scIsletsSinkInSea(void);
-void          scIsletsJumpForward(void);
+static void   scIsletsSinkInSea(void);
+static void   scIsletsJumpForward(void);
 
-extern Uint32 IsletsEastTundariaWalkScript[];
-extern Uint32 IsletsBirdCirclesScript[];
-extern Uint32 IsletsPacingSonScript[];
-extern Uint16 IsletsSnowHutDoorOpening[];
-extern Uint16 IsletsNoOpening[];
+static Uint32 IsletsEastTundariaWalkScript[];
+static Uint32 IsletsBirdCirclesScript[];
+static Uint32 IsletsPacingSonScript[];
+static Uint16 IsletsSnowHutDoorOpening[];
+static Uint16 IsletsNoOpening[];
 
 void          scMapGridFillCollisionRectangle(Sint32 layer,
                                               Sint32 x,
@@ -184,9 +186,10 @@ void          scMapGridFillCollisionRectangle(Sint32 layer,
                                               Uint32 width,
                                               Uint32 height,
                                               Sint32 value);
-ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
+static ACTOR *
+scPushTargetFindAhead(Sint32 *direction, Sint32 *number, Sint32 *kind);
 
-void   scIsletsSetDeckBlocksByHeight(void);
+static void scIsletsSetDeckBlocksByHeight(void);
 
 // An actor script copied whole into the script that runs it (IsletsSpinScript).
 typedef struct ACTION_SCRIPT
@@ -194,7 +197,7 @@ typedef struct ACTION_SCRIPT
     Uint32 words[9];
 } ACTION_SCRIPT;
 
-Bool scPushTargetFillRectangle(Sint32 id);
+static Bool scPushTargetFillRectangle(Sint32 id);
 
 // The islets' people and animals, islet by islet, numbered by the rows of each
 // islet's placements. West Indra Islet: the sailor on his boat, his two sons,
@@ -295,41 +298,39 @@ const Uint32 *scGetExits(void)
 
 #include "text/msg_ids.h"
 
-void          scPaletteCycleStop(void);
+static void   scPaletteCycleStop(void);
 
-void          scIsletsStartWaveDMA(void);
-void          scIsletsFillWaveLines(void);
+static void   scIsletsStartWaveDMA(void);
+static void   scIsletsFillWaveLines(void);
 
-extern Uint32 IsletsWadingSplashScript[];
-extern CUE    IsletsCues[];
-extern CUE    IsletsWestIndraCues[];
-extern CUE    IsletsEastTundariaCues[];
-extern CUE    IsletsNorthOseniaCues[];
-extern CUE    IsletsSoutheastAngaraCues[];
-extern CUE    IsletsSeaOfTimeCues[];
+static Uint32 IsletsWadingSplashScript[];
+static CUE    IsletsCues[];
+static CUE    IsletsWestIndraCues[];
+static CUE    IsletsEastTundariaCues[];
+static CUE    IsletsNorthOseniaCues[];
+static CUE    IsletsSoutheastAngaraCues[];
+static CUE    IsletsSeaOfTimeCues[];
 // The scene's view of SceneStateWork (system/globals.h): its halfwords.
 #define SceneStateWork ((Uint16 *)SceneStateWork)
 
-void               scIsletsInitWestIndra(void);
-void               scIsletsInitEastTundaria(void);
-void               scIsletsInitNorthOsenia(void);
-void               scIsletsInitSoutheastAngara(void);
-void               scIsletsInitSeaOfTime(void);
+static void        scIsletsInitWestIndra(void);
+static void        scIsletsInitEastTundaria(void);
+static void        scIsletsInitNorthOsenia(void);
+static void        scIsletsInitSoutheastAngara(void);
+static void        scIsletsInitSeaOfTime(void);
 
-extern ACTOR_PLACE IsletsPlacements[];
-extern ACTOR_PLACE IsletsWestIndraActorPlacements[];
-extern ACTOR_PLACE IsletsEastTundariaActorPlacements[];
-extern ACTOR_PLACE IsletsNorthOseniaActorPlacements[];
-extern ACTOR_PLACE IsletsSoutheastAngaraActorPlacements[];
-extern ACTOR_PLACE IsletsSeaOfTimeActorPlacements[];
+static ACTOR_PLACE IsletsPlacements[];
+static ACTOR_PLACE IsletsWestIndraActorPlacements[];
+static ACTOR_PLACE IsletsEastTundariaActorPlacements[];
+static ACTOR_PLACE IsletsNorthOseniaActorPlacements[];
+static ACTOR_PLACE IsletsSoutheastAngaraActorPlacements[];
+static ACTOR_PLACE IsletsSeaOfTimeActorPlacements[];
 extern Sint32      LeaderWalkThroughDoorScript[];
-extern MAP_EDIT    IsletsDoors[];
+static MAP_EDIT    IsletsDoors[];
 extern Uint16      PushKinds[];
 
-void               scIsletsSetMetatileCollision(Sint32 x,
-                                                Sint32 z,
-                                                Sint32 layers,
-                                                Sint32 value);
+static void
+scIsletsSetMetatileCollision(Sint32 x, Sint32 z, Sint32 layers, Sint32 value);
 
 // The map layers scIsletsSetMetatileCollision writes: the ground the party
 // walks on, and the upper one a crate stands on when it comes down onto
@@ -341,14 +342,14 @@ enum
     ISLETS_BOTH_LAYERS  = ISLETS_GROUND_LAYER | ISLETS_UPPER_LAYER
 };
 
-void               scIsletsFinishPushingCrate(void);
-void               scIsletsSetSonsTargetedByHeight(void);
-Bool               scPushTargetFindStop(PUSH_TARGET *target);
-void               scPushTargetPush(PUSH_TARGET target);
+static void        scIsletsFinishPushingCrate(void);
+static void        scIsletsSetSonsTargetedByHeight(void);
+static Bool        scPushTargetFindStop(PUSH_TARGET *target);
+static void        scPushTargetPush(PUSH_TARGET target);
 
-void               scIsletsPlayFootsteps(void);
-void               scIsletsRideOnLonesomeGeorge(ACTOR *actor);
-void               scActorEmitWadingSplashes(ACTOR *actor);
+static void        scIsletsPlayFootsteps(void);
+static void        scIsletsRideOnLonesomeGeorge(ACTOR *actor);
+static void        scActorEmitWadingSplashes(ACTOR *actor);
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -377,7 +378,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // into the channel between Pengulina's shore and Pengus's, where it floats as a
 // bridge across. The metatiles along it are made walkable, copied from a row
 // the map keeps for the purpose, and FLAG_LOG_PUSHED_INTO_WATER keeps it there.
-void scIsletsPushLogIntoWater(void)
+static void scIsletsPushLogIntoWater(void)
 {
     PUSH_TARGET target;
     ACTOR      *actor = fdActorGet(ACTOR_LOG);
@@ -425,7 +426,7 @@ const CUE *scGetCues(void)
 // Pengulina is home he stops, cries "Pen pen!" and goes back to gazing across
 // the water at her; after, he answers "Pen pen.", or "Pen pen pen..." while he
 // chases her round the snow.
-void scIsletsTalkToPengus(void)
+static void scIsletsTalkToPengus(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -461,7 +462,7 @@ void scIsletsTalkToPengus(void)
 // Mind Read on Pengus: "My darling Pengulina hurt her leg on the far shore and
 // can't swim back." Once she is home he is happy she is all right, or, while he
 // chases her round the snow, says nothing beats playing there with her.
-void scIsletsMindReadPengus(void)
+static void scIsletsMindReadPengus(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -493,7 +494,7 @@ void scIsletsMindReadPengus(void)
 // Talking to Pengulina, the penguin with the bow: on the far shore she cries
 // "Pen pen pehnnn!"; once home, "Pen pen.", or "Pen pen pehnnnn." while Pengus
 // chases her.
-void scIsletsTalkToPengulina(void)
+static void scIsletsTalkToPengulina(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -525,7 +526,7 @@ void scIsletsTalkToPengulina(void)
 // Mind Read on Pengulina: "Ohh... My leg... I can't get back to my dearest
 // Pengus..." Once home she is glad to be back with him, or, while he chases
 // her, grumbles that he smothers her.
-void scIsletsMindReadPengulina(void)
+static void scIsletsMindReadPengulina(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -558,7 +559,7 @@ void scIsletsMindReadPengulina(void)
 // The healer on E Tundaria Islet: spoken to from in front, with Felix facing
 // north, she offers a sanctum's healing; from any other side she says she is
 // there to tend to travelers.
-void scIsletsTalkToHealer(void)
+static void scIsletsTalkToHealer(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -579,7 +580,7 @@ void scIsletsTalkToHealer(void)
 // not looking for Treasure Isle. The first time, his partner turns on him,
 // "What are you saying!? Idiot!", then hops and swears he said nothing about
 // it; after that he is too busy to talk.
-void scIsletsTalkToTreasureHunters(void)
+static void scIsletsTalkToTreasureHunters(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -618,7 +619,7 @@ void scIsletsTalkToTreasureHunters(void)
 
 // The treasure hunter's partner by the tent says how huge the Eastern Sea is,
 // and warns Felix there is no treasure in these waters.
-void scIsletsTalkToTreasureHuntersPartner(void)
+static void scIsletsTalkToTreasureHuntersPartner(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -632,7 +633,7 @@ void scIsletsTalkToTreasureHuntersPartner(void)
 
 // Talking to the orange bird on SE Angara Islet: "Chirp chirp!" Once it has
 // traded, it turns to watch Felix.
-void scIsletsTalkToBird(void)
+static void scIsletsTalkToBird(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -652,7 +653,7 @@ void scIsletsTalkToBird(void)
 // and trades its very fancy neckerchief, the Red Cloth, for it. Without the
 // stone it longs for something fancy; after the trade it asks whether it does
 // not look fancy.
-void scIsletsTradeWithBird(void)
+static void scIsletsTradeWithBird(void)
 {
     ACTOR *leader;
     ACTOR *actor;
@@ -781,7 +782,7 @@ void scIsletsTradeWithBird(void)
 // thing to moooooi?", a yes trades it for Milk; a no takes it down again, and
 // the next Mind Read asks at once. Without the cloth the cow feels low and does
 // not know why, and after the trade it praises its neckerchief.
-void scIsletsTradeWithCow(void)
+static void scIsletsTradeWithCow(void)
 {
     ACTOR *item, *leader, *given;
     Sint32 asked, noticed;
@@ -964,7 +965,7 @@ void scIsletsTradeWithCow(void)
 
 // Felix holds up his arms with an item over his head. Returns the item's actor,
 // or null.
-ACTOR *scIsletsShowItemAbove(ACTOR *actor, Sint32 itemId)
+static ACTOR *scIsletsShowItemAbove(ACTOR *actor, Sint32 itemId)
 {
     ACTOR *spawned;
 
@@ -986,7 +987,7 @@ ACTOR *scIsletsShowItemAbove(ACTOR *actor, Sint32 itemId)
 
 // An actor's update: every fourth tick a splash where it is
 // (IsletsWadingSplashScript), as it wades or swims through the shallows.
-void scActorEmitWadingSplashes(ACTOR *actor)
+static void scActorEmitWadingSplashes(ACTOR *actor)
 {
     ACTOR *spawned;
 
@@ -1005,8 +1006,8 @@ void scActorEmitWadingSplashes(ACTOR *actor)
     }
 }
 
-extern Sint32 IsletsDogHopsFacingEastScript[];
-extern Sint32 IsletsDogHopsFacingWestScript[];
+static Sint32 IsletsDogHopsFacingEastScript[];
+static Sint32 IsletsDogHopsFacingWestScript[];
 
 #define STEP(actor, x, z)                                                      \
     (fdActorGetById(actor)->steeringFlags &= ~ACTOR_FACES_MOTION,              \
@@ -1019,7 +1020,7 @@ extern Sint32 IsletsDogHopsFacingWestScript[];
 // sets the Milk down in front of it, and it trades him the Li'l Turtle it
 // caught. Without Milk it complains the water is so salty; after the trade it
 // says it is taking little laps so as not to waste it.
-void scIsletsTradeWithDog(void)
+static void scIsletsTradeWithDog(void)
 {
     ACTOR *leader, *dog, *item, *gift;
     Sint32 leaderEast;
@@ -1167,7 +1168,7 @@ void scIsletsTradeWithDog(void)
 
 // Felix's update while he rides Lonesome George: kept 16 pixels above him,
 // facing his way.
-void scIsletsRideOnLonesomeGeorge(ACTOR *actor)
+static void scIsletsRideOnLonesomeGeorge(ACTOR *actor)
 {
     ACTOR *george = fdActorGet(ACTOR_LONESOME_GEORGE);
 
@@ -1186,13 +1187,13 @@ void scIsletsRideOnLonesomeGeorge(ACTOR *actor)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE)
 #endif
 
-extern ACTION_SCRIPT IsletsSpinScript;
+static ACTION_SCRIPT IsletsSpinScript;
 
 // Lonesome George takes the Li'l Turtle: he smiles, spins round for joy and
 // cries "At long last, I have a friend!", offers to show the party his secret
 // spot, and swims off south with Felix on his back and the little turtle
 // behind, to the secret spot.
-void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
+static void          scIsletsLonesomeGeorgeThanks(ACTOR *gift)
 {
     ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR        *george = fdActorGet(ACTOR_LONESOME_GEORGE);
@@ -1291,7 +1292,7 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
 // (scIsletsLonesomeGeorgeThanks); a no takes it back, and the next Mind Read
 // asks at once. Once he has the turtle he offers to swim the party to his
 // secret spot again; before, without it, he is just very lonely.
-void scIsletsGiveTurtle(void)
+static void scIsletsGiveTurtle(void)
 {
     ACTOR *leader, *george;
     Sint32 msg;
@@ -1492,13 +1493,13 @@ void scIsletsGiveTurtle(void)
     fdScriptEnd();
 }
 
-extern Uint32 IsletsGeorgeSwimsBackScript[];
-extern Uint32 IsletsLilTurtleSwimsBackScript[];
+static Uint32 IsletsGeorgeSwimsBackScript[];
+static Uint32 IsletsLilTurtleSwimsBackScript[];
 
 // Mind Read on Lonesome George at his secret spot: "You all set to go back to
 // the island?" With a yes Felix hops on and George swims north with the Li'l
 // Turtle, back to the Sea of Time Islet; with a no he says to take your time.
-void          scIsletsRideBackToIsland(void)
+static void   scIsletsRideBackToIsland(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR *george = fdActorGet(ACTOR_LONESOME_GEORGE);
@@ -1571,7 +1572,7 @@ void          scIsletsRideBackToIsland(void)
 
 // The sailor's son on West Indra Islet's pier boasts that his pop is the best
 // sailor in all the Eastern Sea.
-void scIsletsTalkToSailorsSon(void)
+static void scIsletsTalkToSailorsSon(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1586,7 +1587,7 @@ void scIsletsTalkToSailorsSon(void)
 // Nothing visible happens when Felix talks to one of the two unseen blocks on
 // the edge of the hut's deck on the Sea of Time Islet: the menu opens, just as
 // when he talks to nothing.
-void scIsletsOpenFieldMenu(void)
+static void scIsletsOpenFieldMenu(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -1595,7 +1596,7 @@ void scIsletsOpenFieldMenu(void)
 
 // An event: while Felix is below the hut's deck (less than 40 pixels up), its
 // two unseen blocks are passed over by talk and Psynergy.
-void scIsletsSetDeckBlocksByHeight(void)
+static void scIsletsSetDeckBlocksByHeight(void)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed < toFIXED(40))
     {
@@ -1628,7 +1629,7 @@ Sint32 IsletsFirstCrateX  BSS_DATA;
 
 // Unused with scIsletsStartWave: points the HBlank DMA at the wave table filled
 // last tick, so that each line of the water's background sways.
-void                      scIsletsStartWaveDMA(void)
+static void               scIsletsStartWaveDMA(void)
 {
     Sint16          *lines = IsletsWaveLines[IsletsWaveTableIndex];
     volatile Uint16 *dma;
@@ -1647,7 +1648,7 @@ void                      scIsletsStartWaveDMA(void)
 // Unused with scIsletsStartWave: fills the next wave table with a sine wave
 // that moves each tick, swaying each line of the water up to 2 pixels either
 // way.
-void scIsletsFillWaveLines(void)
+static void scIsletsFillWaveLines(void)
 {
     MAP_LAYER   *layer = fdMapGridGetLayer(2);
     Sint16      *lines = IsletsWaveLines[IsletsWaveTableIndex ^ 1];
@@ -1666,7 +1667,7 @@ void scIsletsFillWaveLines(void)
 
 // Unused: starts the water's ripple, each line of its background swaying as
 // Lemuria's water does.
-UNUSED void scIsletsStartWave(void)
+UNUSED static void scIsletsStartWave(void)
 {
     slSetTickEvent(scIsletsFillWaveLines, EVENT_PASS_TICK);
     slSetTickEvent(scIsletsStartWaveDMA, EVENT_PASS_VBLANK);
@@ -1676,7 +1677,7 @@ UNUSED void scIsletsStartWave(void)
 // behind her (metatile (13, 10)), Pengus hops for joy, thanks him for saving
 // his sweet Pengulina and waddles over, and Felix holds up the Pretty Stone he
 // is given.
-void scIsletsPengusGivesPrettyStone(void)
+static void scIsletsPengusGivesPrettyStone(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_PENGULINA);
     ACTOR *leader;
@@ -1734,7 +1735,7 @@ void scIsletsPengusGivesPrettyStone(void)
 
 // An event: the footstep sound every 16 ticks, while the bird flies back to its
 // nest.
-void scIsletsPlayFootsteps(void)
+static void scIsletsPlayFootsteps(void)
 {
     if ((TickCount & 15) == 0)
         fdScriptPlaySound(SE_FOOTSTEP);
@@ -1743,7 +1744,7 @@ void scIsletsPlayFootsteps(void)
 // When Felix climbs up near the bird's nest on SE Angara Islet's cliff top
 // (metatile (7, 21)), the bird stops circling over the east of the islet, flies
 // across, hops onto the nest and turns to watch him.
-void scIsletsBirdReturnsToNest(void)
+static void scIsletsBirdReturnsToNest(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_BIRD);
 
@@ -1781,7 +1782,7 @@ void scIsletsBirdReturnsToNest(void)
 
 // Walking south off the east end of E Tundaria Islet's icy ledge (metatile (15,
 // 8)), Felix jumps down to the snow below.
-void scIsletsJumpDownLedge(void)
+static void scIsletsJumpDownLedge(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1797,7 +1798,7 @@ void scIsletsJumpDownLedge(void)
 // east along the cliff's foot and down the beach to the water's edge, where he
 // rises. The script only puts him on the map's upper layer, which holds the
 // ways open to Sand.
-void scIsletsSinkIntoSand(void)
+static void scIsletsSinkIntoSand(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -1806,7 +1807,7 @@ void scIsletsSinkIntoSand(void)
 
 // When Sand ends on N Osenia Islet or the Sea of Time Islet, Felix rises out of
 // the ground where he is and walks on the ground layer again.
-void scIsletsRiseFromSand(void)
+static void scIsletsRiseFromSand(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -1815,10 +1816,8 @@ void scIsletsRiseFromSand(void)
 
 // Sets the behaviour of the map metatile under a 16.16 position, on the layers
 // given (ISLETS_GROUND_LAYER, ISLETS_UPPER_LAYER or both).
-void scIsletsSetMetatileCollision(Sint32 x,
-                                  Sint32 z,
-                                  Sint32 layers,
-                                  Sint32 value)
+static void
+scIsletsSetMetatileCollision(Sint32 x, Sint32 z, Sint32 layers, Sint32 value)
 {
     MAP_STATE    *map            = RamHeapSlots->mapGrid;
     MAP_METATILE *lowerMetatiles = map->layers[0].metatiles;
@@ -1842,7 +1841,7 @@ void scIsletsSetMetatileCollision(Sint32 x,
 // ledge's edge right above the other below, (7, 28) over (7, 29) or (12, 25)
 // over (12, 26), the lower one's metatile is opened on the upper layer, so that
 // the upper crate can come down on top of it.
-void scIsletsStartPushingCrate(void)
+static void scIsletsStartPushingCrate(void)
 {
     ACTOR  *actor;
     Sint32 *firstX;
@@ -1875,7 +1874,7 @@ void scIsletsStartPushingCrate(void)
 // already stands there, the two end up stacked in that metatile for good, a
 // step Felix can hop onto. The metatiles each crate leaves are opened and those
 // it rests on walled.
-void scIsletsFinishPushingCrate(void)
+static void scIsletsFinishPushingCrate(void)
 {
     ACTOR *first   = fdActorGet(ACTOR_CRATE_A);
     ACTOR *second  = fdActorGet(ACTOR_CRATE_B);
@@ -1993,7 +1992,7 @@ void scIsletsFinishPushingCrate(void)
 // 27) on its middle one, Felix pushes the crate standing at the ledge's edge
 // over it, and it drops below (scIsletsFinishPushingCrate). When the other
 // crate already stands below, at (7, 29), this one lands on top of it.
-void scIsletsPushCrateOffLedge(void)
+static void scIsletsPushCrateOffLedge(void)
 {
     ACTOR *first       = fdActorGet(ACTOR_CRATE_A);
     ACTOR *second      = fdActorGet(ACTOR_CRATE_B);
@@ -2025,7 +2024,7 @@ void scIsletsPushCrateOffLedge(void)
 // Frost on the puddle at the foot of SE Angara Islet's west cliff (metatile (5,
 // 29)) freezes it into an ice pillar under the vine, a step Felix can hop onto
 // from the stacked crates and climb on from.
-void scIsletsFreezePuddle(void)
+static void scIsletsFreezePuddle(void)
 {
     fdMapGridCopyMetatileAttributes(5, 2, 1, 2, 5, 28);
     fdScriptSetFlag(FLAG_SOUTHEAST_ANGARA_ISLET_PUDDLE_FROZEN);
@@ -2034,7 +2033,7 @@ void scIsletsFreezePuddle(void)
 // Holding Up on the iceberg moored at the foot of E Tundaria Islet's west
 // shore, below the ladder (metatile (4, 18)), Felix steps up off it onto the
 // snow.
-void scIsletsStepUpOntoShore(void)
+static void scIsletsStepUpOntoShore(void)
 {
     ACTOR *actor;
 
@@ -2054,7 +2053,7 @@ void scIsletsStepUpOntoShore(void)
 // ladder (metatile (4, 17)), Felix steps down onto the iceberg there, but only
 // while it lies moored between its drifts (before tick 10 or after tick 210 of
 // the icebergs' round).
-void scIsletsStepDownOntoIceberg(void)
+static void scIsletsStepDownOntoIceberg(void)
 {
     ACTOR  *actor;
     Uint16 *roundTick;
@@ -2077,14 +2076,14 @@ void scIsletsStepDownOntoIceberg(void)
 
 // Nothing visible happens as Reveal takes effect on E Tundaria Islet, but the
 // icebergs hold still until it fades (scIsletsEndReveal).
-void scIsletsStartReveal(void)
+static void scIsletsStartReveal(void)
 {
     fdScriptSetFlag(FLAG_REVEAL_SHOWN);
 }
 
 // Nothing visible happens as Reveal fades on E Tundaria Islet, but the icebergs
 // drift again.
-void scIsletsEndReveal(void)
+static void scIsletsEndReveal(void)
 {
     fdScriptClearFlag(FLAG_REVEAL_SHOWN);
 }
@@ -2098,7 +2097,7 @@ void scIsletsEndReveal(void)
 // the metatiles Cyclone touched and records them
 // (scFieldTileCopiesCopyTouchedMetatiles) so that they stay cleared after a
 // battle or the menu.
-void scIsletsClearFirstPatch(void)
+static void scIsletsClearFirstPatch(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(65, 0, 4, 4, 65, 10, 1);
 }
@@ -2106,14 +2105,14 @@ void scIsletsClearFirstPatch(void)
 // Cyclone on the two weeds just east of the cow's fence, in front of N Osenia
 // Islet's house (metatiles (12, 10) and (11, 11)), blows them away for good, as
 // scIsletsClearFirstPatch does.
-void scIsletsClearSecondPatch(void)
+static void scIsletsClearSecondPatch(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(65, 0, 2, 2, 71, 10, 1);
 }
 
 // Cyclone on the weed south of the cow's yard, by its fence (metatile (8, 15)),
 // blows it away for good, as scIsletsClearFirstPatch does.
-void scIsletsClearThirdPatch(void)
+static void scIsletsClearThirdPatch(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(65, 0, 1, 1, 68, 15, 1);
 }
@@ -2121,7 +2120,7 @@ void scIsletsClearThirdPatch(void)
 // Cyclone on the weeds on N Osenia Islet's tilled field, south of the house
 // (metatiles (15, 20) to (16, 22)), blows them away for good, as
 // scIsletsClearFirstPatch does.
-void scIsletsClearFourthPatch(void)
+static void scIsletsClearFourthPatch(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(65, 0, 2, 3, 75, 20, 1);
 }
@@ -2129,14 +2128,14 @@ void scIsletsClearFourthPatch(void)
 // Cyclone on the weeds just east of N Osenia Islet's tilled field (metatiles
 // (18, 22) to (21, 22)) blows them away for good, as scIsletsClearFirstPatch
 // does.
-void scIsletsClearFifthPatch(void)
+static void scIsletsClearFifthPatch(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(65, 0, 4, 1, 78, 22, 1);
 }
 
 // Cyclone on the weed by the fence south-east of N Osenia Islet's tilled field
 // (metatile (19, 23)) blows it away for good, as scIsletsClearFirstPatch does.
-void scIsletsClearSixthPatch(void)
+static void scIsletsClearSixthPatch(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(65, 0, 1, 1, 79, 23, 1);
 }
@@ -2146,7 +2145,7 @@ void scIsletsClearSixthPatch(void)
 // (metatile (18, 12)), Felix lines up with it, it swings open and he walks
 // inside. The door's metatile behaviour is the exit he leaves by, and picks its
 // opening from IsletsDoors.
-void scIsletsOpenDoorAndEnter(void)
+static void scIsletsOpenDoorAndEnter(void)
 {
     FIELD_STATE        *state = RamHeapSlots->fieldState;
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -2188,7 +2187,7 @@ void scIsletsOpenDoorAndEnter(void)
 // World Map, and onto the door of the hut on stilts (metatile (13, 10)) takes
 // them inside. The metatile's behaviour is the exit, and the surf stops moving
 // as the screen goes.
-void scIsletsLeaveByStep(void)
+static void scIsletsLeaveByStep(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -2203,7 +2202,7 @@ void scIsletsLeaveByStep(void)
 
 // Walking north into the door of the thatched hut on stilts by West Indra
 // Islet's piers (metatile (13, 48)), Felix lines up with it and walks inside.
-void scIsletsEnterDoor(void)
+static void scIsletsEnterDoor(void)
 {
     FIELD_STATE        *state = RamHeapSlots->fieldState;
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -2236,7 +2235,7 @@ void scIsletsEnterDoor(void)
 // below the Sea of Time Islet's cliffs, the Li'l Turtle following: "Here we
 // are!" Felix hops off, and George says to let him know whenever they want to
 // go again.
-void scIsletsArriveBackAtIsland(void)
+static void scIsletsArriveBackAtIsland(void)
 {
     FIELD_STATE *state;
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -2289,15 +2288,15 @@ void scIsletsArriveBackAtIsland(void)
     fdPaletteCycleStart();
 }
 
-extern Uint32 IsletsGeorgeSwimsToSecretSpotScript[];
-extern Uint32 IsletsLilTurtleSwimsToSecretSpotScript[];
+static Uint32 IsletsGeorgeSwimsToSecretSpotScript[];
+static Uint32 IsletsLilTurtleSwimsToSecretSpotScript[];
 
 // Lonesome George swims the party round to his secret spot, the little islet
 // with the cave mouth, the Li'l Turtle following: "Well, here we are." Felix
 // hops ashore below the cave, and George says to let him know when they want to
 // go back. The screen opens in the shape the ride closed in, but in the
 // Japanese edition with the fade every islet opens with (scInit).
-void          scIsletsArriveAtSecretSpot(void)
+static void   scIsletsArriveAtSecretSpot(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR *george = fdActorGet(ACTOR_LONESOME_GEORGE);
@@ -2380,7 +2379,7 @@ Sint32 scInit(void)
 
 // An event: while Felix is down in the water among West Indra Islet's piers,
 // the sailor's two sons up on the pier are passed over by talk and Psynergy.
-void scIsletsSetSonsTargetedByHeight(void)
+static void scIsletsSetSonsTargetedByHeight(void)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed > toFIXED(8))
     {
@@ -2399,7 +2398,7 @@ void scIsletsSetSonsTargetedByHeight(void)
 // Sets up West Indra Islet: wading in its shallows, the dog, the sailor's other
 // son pacing the pier, and, once the dog has traded, the Milk left in front of
 // it.
-void scIsletsInitWestIndra(void)
+static void scIsletsInitWestIndra(void)
 {
     MAP_STATE_GROUND_EFFECTS *map =
         (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
@@ -2434,7 +2433,7 @@ void scIsletsInitWestIndra(void)
 }
 
 // Readies an iceberg to drift: a platform that moves at 0.3 pixels a tick.
-void scIsletsStartIceberg(Sint32 id)
+static void scIsletsStartIceberg(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -2450,7 +2449,7 @@ void scIsletsStartIceberg(Sint32 id)
 // Sends an iceberg drifting to the spot `column` and `row` steps of two
 // metatiles (32 pixels) from where it was placed, each -1, 0 or 1; 0 and 0 send
 // it home.
-void scIsletsMoveIceberg(Sint32 id, Sint32 column, Sint32 row)
+static void scIsletsMoveIceberg(Sint32 id, Sint32 column, Sint32 row)
 {
     ACTOR *actor = fdActorGet(id);
     FIXED  x     = toFIXED(column * 32 + actor->homeX);
@@ -2464,7 +2463,7 @@ void scIsletsMoveIceberg(Sint32 id, Sint32 column, Sint32 row)
 // (scIsletsMoveIceberg), stop at 100, head home at 130 and stop at 220. They
 // hold still while Psynergy is cast or Reveal shows (FLAG_REVEAL_SHOWN), and
 // once Felix has fallen into the sea they hold still and raise CUE_SINK_IN_SEA.
-void scIsletsDriftIcebergs(void)
+static void scIsletsDriftIcebergs(void)
 {
     Uint16      *roundTick = &SceneStateWork[0];
     FIELD_STATE *state     = RamHeapSlots->fieldState;
@@ -2532,12 +2531,12 @@ void scIsletsDriftIcebergs(void)
     } while (--*owed != 0);
 }
 
-extern Uint32 IsletsPengusChasesPengulinaScript[];
+static Uint32 IsletsPengusChasesPengulinaScript[];
 
 // Sets up E Tundaria Islet: the icebergs' drift, the log floating in the
 // channel once it is pushed, and Pengus chasing Pengulina round the snow once
 // the Pretty Stone is given.
-void          scIsletsInitEastTundaria(void)
+static void   scIsletsInitEastTundaria(void)
 {
     ACTOR  *actor;
     ACTOR  *pengus;
@@ -2605,7 +2604,7 @@ void          scIsletsInitEastTundaria(void)
 
 // Sets up N Osenia Islet: the cow, and once it has traded, the neckerchief tied
 // in the yard's tree and the cow standing below it; and the hidden blue orb.
-void scIsletsInitNorthOsenia(void)
+static void scIsletsInitNorthOsenia(void)
 {
     ACTOR *spawned;
 
@@ -2634,7 +2633,7 @@ void scIsletsInitNorthOsenia(void)
 // Sets up SE Angara Islet: the bird, the crates (stacked in one metatile once
 // both have been brought down there) and the puddle (an ice pillar once
 // frozen).
-void scIsletsInitSoutheastAngara(void)
+static void scIsletsInitSoutheastAngara(void)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     ACTOR     *actor = fdActorGet(ACTOR_BIRD);
@@ -2709,7 +2708,7 @@ enum
 
 // Sets up the Sea of Time Islet: the surf's palette cycles, Lonesome George and
 // the Li'l Turtle once given, and the ride's arrival or return by entrance.
-void scIsletsInitSeaOfTime(void)
+static void scIsletsInitSeaOfTime(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Sint32     kept;
@@ -2808,7 +2807,7 @@ void fdPaletteCycleStart(void)
 }
 
 // Stops the palette cycles' event; their queue stays for the next start.
-void scPaletteCycleStop(void)
+static void scPaletteCycleStop(void)
 {
     scFieldCloseEvent(fdPaletteCycleStep);
 }
@@ -2860,7 +2859,7 @@ void fdPaletteCycleStep(void)
 // raises this the moment his height falls below -12 pixels, that is, once he is
 // down at the sea, whose metatiles lie at -16, off the icebergs and the shore;
 // the icebergs then hold still.
-void scIsletsSinkInSea(void)
+static void scIsletsSinkInSea(void)
 {
     ACTOR *leader;
 
@@ -2884,7 +2883,7 @@ void scIsletsSinkInSea(void)
 // off the shore west of the healer (metatile (16, 16)), he jumps down onto the
 // iceberg below once it has drifted under the shore, and rides it as it drifts
 // out and back; while it is away, pushing south there does nothing.
-void scIsletsJumpForward(void)
+static void scIsletsJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -2907,7 +2906,7 @@ static __inline__ Sint32 scPushTargetCheckCollision(ACTOR   *actor,
 #include "shared/push_target_find_stop.c"
 #include "shared/push_target_find_ahead.c"
 
-void scActorStopAtPushTarget(ACTOR *actor);
+static void scActorStopAtPushTarget(ACTOR *actor);
 
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
@@ -2917,7 +2916,7 @@ void scActorStopAtPushTarget(ACTOR *actor);
 #undef ISLETS_RIDE_TRANSITION
 #undef SPAWN
 
-ACTION_SCRIPT IsletsSpinScript = {
+static ACTION_SCRIPT IsletsSpinScript = {
     {
      SC_ADD(SW_FACING, FACING_STEP),
      SC_WAIT(1),
@@ -2933,7 +2932,7 @@ ACTION_SCRIPT IsletsSpinScript = {
 
 // The man in the green vest on E Tundaria Islet paces to the south-east and
 // back; only the Japanese edition lets the party push him.
-Uint32 IsletsEastTundariaWalkScript[] = {
+static Uint32 IsletsEastTundariaWalkScript[] = {
 #if !DAILA_APOJII_TUNDARIA_PACERS_NOT_PUSHABLE
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_PUSHABLE | ACTOR_SOLID),
     SC_ACCELERATION(0.4),
@@ -2961,7 +2960,7 @@ Uint32 IsletsEastTundariaWalkScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Uint32 IsletsBirdCirclesScript[] = {
+static Uint32 IsletsBirdCirclesScript[] = {
     SC_ANIMATION(BIRD_ANIM_FLY),
     SC_SPEED(0.8),
     SC_ACCELERATION(0.2),
@@ -2988,7 +2987,7 @@ Uint32 IsletsBirdCirclesScript[] = {
 
 // A loop round the snow that Pengus and Pengulina both waddle, Pengus the
 // faster, so that he chases her.
-Uint32 IsletsPengusChasesPengulinaScript[] = {
+static Uint32 IsletsPengusChasesPengulinaScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(234, 0, 240),
     SC_SYNC,
@@ -3005,7 +3004,7 @@ Uint32 IsletsPengusChasesPengulinaScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 IsletsDogHopsFacingWestScript[] = {
+static Sint32 IsletsDogHopsFacingWestScript[] = {
     SC_ANIMATION(DOG_ANIM_HOP),
     SC_SE(SE_JUMP),
     SC_SET(SW_VELOCITY_Y, toFIXED(4)),
@@ -3034,7 +3033,7 @@ Sint32 IsletsDogHopsFacingWestScript[] = {
     SC_END,
 };
 
-Sint32 IsletsDogHopsFacingEastScript[] = {
+static Sint32 IsletsDogHopsFacingEastScript[] = {
     SC_ANIMATION(DOG_ANIM_HOP),
     SC_SE(SE_JUMP),
     SC_SET(SW_VELOCITY_Y, toFIXED(4)),
@@ -3063,14 +3062,14 @@ Sint32 IsletsDogHopsFacingEastScript[] = {
     SC_END,
 };
 
-Uint32 IsletsWadingSplashScript[] = {
+static Uint32 IsletsWadingSplashScript[] = {
     SC_WAIT(15),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
     SC_RELEASE,
 };
 
-Uint32 IsletsGeorgeSwimsToSecretSpotScript[] = {
+static Uint32 IsletsGeorgeSwimsToSecretSpotScript[] = {
     SC_MOVE(248, 0, 686),
     SC_SYNC,
     SC_MOVE(248, 0, 768),
@@ -3081,7 +3080,7 @@ Uint32 IsletsGeorgeSwimsToSecretSpotScript[] = {
     SC_END,
 };
 
-Uint32 IsletsLilTurtleSwimsToSecretSpotScript[] = {
+static Uint32 IsletsLilTurtleSwimsToSecretSpotScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(248, 0, 686),
     SC_SYNC,
@@ -3093,7 +3092,7 @@ Uint32 IsletsLilTurtleSwimsToSecretSpotScript[] = {
     SC_END,
 };
 
-Uint32 IsletsGeorgeSwimsBackScript[] = {
+static Uint32 IsletsGeorgeSwimsBackScript[] = {
     SC_MOVE(248, 0, 768),
     SC_SYNC,
     SC_MOVE(248, 0, 686),
@@ -3104,7 +3103,7 @@ Uint32 IsletsGeorgeSwimsBackScript[] = {
     SC_END,
 };
 
-Uint32 IsletsLilTurtleSwimsBackScript[] = {
+static Uint32 IsletsLilTurtleSwimsBackScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(248, 0, 768),
     SC_SYNC,
@@ -3117,7 +3116,7 @@ Uint32 IsletsLilTurtleSwimsBackScript[] = {
 };
 
 // The sailor's other son pacing West Indra Islet's pier, east and back.
-Uint32 IsletsPacingSonScript[] = {
+static Uint32 IsletsPacingSonScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(184, 0, 936),
     SC_SYNC,
@@ -3141,19 +3140,19 @@ Uint32 IsletsPacingSonScript[] = {
 
 // The snow hut's door swinging open, two steps of six ticks each, and no
 // opening at all.
-Uint16 IsletsSnowHutDoorOpening[] = {
+static Uint16 IsletsSnowHutDoorOpening[] = {
     MAP_EDIT_STEP_ROW(92, 10, 1, 2, 6),
     MAP_EDIT_STEP_ROW(92, 8, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 IsletsNoOpening[] = {
+static Uint16 IsletsNoOpening[] = {
     MAP_EDIT_STEPS_END,
 };
 
 // The doors Felix opens by walking into them (scIsletsOpenDoorAndEnter), a row
 // for each exit from the first: the opening and the metatile it plays at; only
 // the snow hut's opens.
-MAP_EDIT IsletsDoors[] = {
+static MAP_EDIT IsletsDoors[] = {
     {IsletsNoOpening,          64, 64},
     {IsletsSnowHutDoorOpening, 82, 10},
 };
@@ -3195,11 +3194,11 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE IsletsPlacements[] = {
+static ACTOR_PLACE IsletsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletsWestIndraActorPlacements[] = {
+static ACTOR_PLACE IsletsWestIndraActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_ORANGE_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     88, 0, 744, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BOY_IN_BLUE_SHIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3211,7 +3210,7 @@ ACTOR_PLACE IsletsWestIndraActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletsEastTundariaActorPlacements[] = {
+static ACTOR_PLACE IsletsEastTundariaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS,
                     (Sint32)IsletsEastTundariaWalkScript,
                     376, 0, 184, FACING_SOUTH, TALK_FACING_PARTY, 0),
@@ -3251,7 +3250,7 @@ ACTOR_PLACE IsletsEastTundariaActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletsNorthOseniaActorPlacements[] = {
+static ACTOR_PLACE IsletsNorthOseniaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     328, 0, 248, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_ORANGE_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3263,7 +3262,7 @@ ACTOR_PLACE IsletsNorthOseniaActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletsSoutheastAngaraActorPlacements[] = {
+static ACTOR_PLACE IsletsSoutheastAngaraActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     232, 0, 296, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3281,7 +3280,7 @@ ACTOR_PLACE IsletsSoutheastAngaraActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletsSeaOfTimeActorPlacements[] = {
+static ACTOR_PLACE IsletsSeaOfTimeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_COAT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
                     168, 0, 296, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TURTLE_WITH_RIDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3296,11 +3295,11 @@ ACTOR_PLACE IsletsSeaOfTimeActorPlacements[] = {
 };
 // clang-format on
 
-CUE IsletsCues[] = {
+static CUE IsletsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletsWestIndraCues[] = {
+static CUE IsletsWestIndraCues[] = {
     {CUE_EXIT,
      WEST_INDRA_ISLET_WORLD_MAP, CONDITION_ALWAYS,
      WEST_INDRA_ISLET_WORLD_MAP},
@@ -3331,7 +3330,7 @@ CUE IsletsWestIndraCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletsEastTundariaCues[] = {
+static CUE IsletsEastTundariaCues[] = {
     {CUE_EXIT,
      EAST_TUNDARIA_ISLET_WORLD_MAP, CONDITION_ALWAYS,
      EAST_TUNDARIA_ISLET_WORLD_MAP},
@@ -3390,7 +3389,7 @@ CUE IsletsEastTundariaCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletsNorthOseniaCues[] = {
+static CUE IsletsNorthOseniaCues[] = {
     {CUE_EXIT,
      NORTH_OSENIA_ISLET_WORLD_MAP_A, CONDITION_ALWAYS,
      NORTH_OSENIA_ISLET_WORLD_MAP_A},
@@ -3444,7 +3443,7 @@ CUE IsletsNorthOseniaCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletsSoutheastAngaraCues[] = {
+static CUE IsletsSoutheastAngaraCues[] = {
     {CUE_EXIT,
      SOUTHEAST_ANGARA_ISLET_WORLD_MAP, CONDITION_ALWAYS,
      SOUTHEAST_ANGARA_ISLET_WORLD_MAP},
@@ -3498,7 +3497,7 @@ CUE IsletsSoutheastAngaraCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletsSeaOfTimeCues[] = {
+static CUE IsletsSeaOfTimeCues[] = {
     {CUE_STEP,
      SEA_OF_TIME_ISLET_WORLD_MAP, CONDITION_ALWAYS,
      SCRIPT_REF(scIsletsLeaveByStep)},

@@ -1,6 +1,6 @@
 // Sets the screen to open with the window transition, and the area's name not
 // to show (FLAG_SHOW_AREA_NAME).
-void scFadeInAndClearFlag(void)
+static void scFadeInAndClearFlag(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 

@@ -1,6 +1,7 @@
 // Adds an actor to the glow list, its glow showing `frame`.
 #include "field/field_engine.h"
 #include "field/script_inline.h"
+#include "scene/scene_effects.h"
 
 extern Sint16 LightSpriteCount;
 extern ACTOR *LightSpriteActors[16];

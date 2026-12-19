@@ -2,7 +2,7 @@
 // sprite picks one of the rectangles in PushRectangles, and the metatiles' own
 // behaviors are kept in the map's spare area for when it moves. Returns 1, or 0
 // for a sprite that cannot be pushed.
-Bool scPushTargetFillRectangle(Sint32 id)
+static Bool scPushTargetFillRectangle(Sint32 id)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     ACTOR     *actor = fdActorGet(id);

@@ -34,11 +34,11 @@ Sint32 fdRopeTie();
 Sint32 fdRopeLash();
 #endif
 
-extern Uint32 OseniaCliffsPaletteCycleStep[];
+static Uint32 OseniaCliffsPaletteCycleStep[];
 
 #include "shared/field_rope_place.c"
 
-void scOseniaCliffsCyclePalette(void);
+static void scOseniaCliffsCyclePalette(void);
 
 // Set once the party has lashed the second rope, which stays tied for the
 // visit.
@@ -83,7 +83,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // flies from it up to the post on the clifftop to the north-east and ties
 // itself taut between them. Felix walks up it as a tightrope onto the clifftop,
 // on the way to the Pirate's Sword. It stays tied until the party leaves.
-void scOseniaCliffsLashRope(void)
+static void scOseniaCliffsLashRope(void)
 {
     fdRopeLash(1, ACTOR_THIRD_ROPE_POST, ACTOR_FOURTH_ROPE_POST);
     fdScriptSetFlag(FLAG_OSENIA_CLIFFS_ROPE_LASHED);
@@ -129,7 +129,7 @@ Sint32 scInit(void)
 // The sea shimmers where it meets the foot of the cliffs: every 16 ticks, four
 // of `CYCLE_SOURCE_PALETTE`'s eight colours, starting one further each time,
 // are copied to colours 1 to 4 of `SHORELINE_PALETTE`.
-void scOseniaCliffsCyclePalette(void)
+static void scOseniaCliffsCyclePalette(void)
 {
     if ((TickCount & 15) == 0)
     {
@@ -156,7 +156,7 @@ Sint32 scPrepareMap(void)
 }
 
 // The sea's shimmer, its step through the source colours.
-Uint32 OseniaCliffsPaletteCycleStep[] = {
+static Uint32 OseniaCliffsPaletteCycleStep[] = {
     0,
 };
 

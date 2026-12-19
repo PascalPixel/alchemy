@@ -68,20 +68,20 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Sint32         CottageRoomsAFaceTargetScript[];
-extern Sint32         CottageRoomsAFatherPacingScript[];
-extern Sint32         CottageRoomsAPartyLeavesScript[];
-extern Sint32         CottageRoomsASleepZScript[];
-extern SCENE_ENTRANCE CottageRoomsAEntrances[];
-extern Uint32         CottageRoomsAExits[];
-extern Uint32         CottageRoomsAStormExits[];
-extern ACTOR_PLACE    CottageRoomsAActorPlacements[];
-extern ACTOR_PLACE    CottageRoomsAActorPlacementsAfterLeaving[];
-extern ACTOR_PLACE    CottageRoomsAActorPlacementsAfterKalay[];
-extern CUE            CottageRoomsAStormCues[];
-extern CUE            CottageRoomsACues[];
-extern CUE            CottageRoomsACuesAfterLeaving[];
-extern CUE            CottageRoomsACuesAfterKalay[];
+static Sint32         CottageRoomsAFaceTargetScript[];
+static Sint32         CottageRoomsAFatherPacingScript[];
+static Sint32         CottageRoomsAPartyLeavesScript[];
+static Sint32         CottageRoomsASleepZScript[];
+static SCENE_ENTRANCE CottageRoomsAEntrances[];
+static Uint32         CottageRoomsAExits[];
+static Uint32         CottageRoomsAStormExits[];
+static ACTOR_PLACE    CottageRoomsAActorPlacements[];
+static ACTOR_PLACE    CottageRoomsAActorPlacementsAfterLeaving[];
+static ACTOR_PLACE    CottageRoomsAActorPlacementsAfterKalay[];
+static CUE            CottageRoomsAStormCues[];
+static CUE            CottageRoomsACues[];
+static CUE            CottageRoomsACuesAfterLeaving[];
+static CUE            CottageRoomsACuesAfterKalay[];
 
 // The metatiles the rooms' things answer when searched: the barrel and the four
 // jars (empty on the stormy night), and the bookcases and notebooks, by the
@@ -224,7 +224,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return CottageRoomsAEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1016,7 +1016,7 @@ static void scCottageRoomsASpawnSleepZ(void)
 }
 
 // Keeps an actor turned toward the actor it watches.
-Sint32 CottageRoomsAFaceTargetScript[] = {
+static Sint32 CottageRoomsAFaceTargetScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -1024,7 +1024,7 @@ Sint32 CottageRoomsAFaceTargetScript[] = {
 // Garet's father paces the room: he walks west, turns slowly through south to
 // face east, walks back and turns about to face west, a quarter or half turn
 // over 16 ticks.
-Sint32 CottageRoomsAFatherPacingScript[] = {
+static Sint32 CottageRoomsAFatherPacingScript[] = {
     SC_SPEED(0.6),
     SC_ACCELERATION(0.3),
     SC_ANIMATION(ANIM_WALK),
@@ -1054,7 +1054,7 @@ Sint32 CottageRoomsAFatherPacingScript[] = {
 };
 
 // Garet, Ivan and Mia walk to where Isaac stands and are taken off the stage.
-Sint32 CottageRoomsAPartyLeavesScript[] = {
+static Sint32 CottageRoomsAPartyLeavesScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 508),
     SC_SYNC,
@@ -1066,7 +1066,7 @@ Sint32 CottageRoomsAPartyLeavesScript[] = {
 
 // A Z drifts up for 60 ticks, then is taken off the stage until it is sent
 // again.
-Sint32 CottageRoomsASleepZScript[] = {
+static Sint32 CottageRoomsASleepZScript[] = {
     SC_CALL(scCottageRoomsAAdvanceSleepZ),
     SC_WAIT(1),
     SC_LOOP(60, SC_TOP),
@@ -1075,7 +1075,7 @@ Sint32 CottageRoomsASleepZScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE CottageRoomsAEntrances[] = {
+static SCENE_ENTRANCE CottageRoomsAEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,
      0, 100,
@@ -1144,7 +1144,7 @@ SCENE_ENTRANCE CottageRoomsAEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 CottageRoomsAExits[] = {
+static Uint32 CottageRoomsAExits[] = {
     SCENE_EXITS(CottageRoomsA),
     SCENE_EXIT(COTTAGE_ROOMS_A_VALE_WEST, Vale, VALE_FROM_COTTAGE_ROOMS_A_WEST),
     SCENE_EXIT(
@@ -1167,7 +1167,7 @@ Uint32 CottageRoomsAExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 CottageRoomsAStormExits[] = {
+static Uint32 CottageRoomsAStormExits[] = {
     SCENE_EXITS(CottageRoomsA),
     SCENE_EXIT(COTTAGE_ROOMS_A_VALE_WEST,
                ValePrologue,
@@ -1197,7 +1197,7 @@ Uint32 CottageRoomsAStormExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE CottageRoomsAActorPlacements[] = {
+static ACTOR_PLACE CottageRoomsAActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_WHITE_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         697, 0, 468, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_WOMAN, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -1231,7 +1231,7 @@ ACTOR_PLACE CottageRoomsAActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CottageRoomsAActorPlacementsAfterLeaving[] = {
+static ACTOR_PLACE CottageRoomsAActorPlacementsAfterLeaving[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_WHITE_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         697, 0, 468, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_WOMAN, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -1265,7 +1265,7 @@ ACTOR_PLACE CottageRoomsAActorPlacementsAfterLeaving[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CottageRoomsAActorPlacementsAfterKalay[] = {
+static ACTOR_PLACE CottageRoomsAActorPlacementsAfterKalay[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1312,7 +1312,7 @@ ACTOR_PLACE CottageRoomsAActorPlacementsAfterKalay[] = {
     { SCENE_TABLE_END },
 };
 
-CUE CottageRoomsAStormCues[] = {
+static CUE CottageRoomsAStormCues[] = {
     { CUE_STEP, COTTAGE_ROOMS_A_VALE_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsALeaveToValeWest) },
     { CUE_STEP, COTTAGE_ROOMS_A_VALE_NORTH, CONDITION_ALWAYS,
@@ -1370,7 +1370,7 @@ CUE CottageRoomsAStormCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsACues[] = {
+static CUE CottageRoomsACues[] = {
     { CUE_TALK, ACTOR_GARETS_GRANDFATHER, CONDITION_ALWAYS,
       MSGNO(MsgValeAtTheVeryLeastVisitorsShould) },
     { CUE_TALK, ACTOR_GARETS_GRANDMOTHER, CONDITION_ALWAYS,
@@ -1443,7 +1443,7 @@ CUE CottageRoomsACues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsACuesAfterLeaving[] = {
+static CUE CottageRoomsACuesAfterLeaving[] = {
     { CUE_TALK, ACTOR_GARETS_GRANDFATHER, CONDITION_ALWAYS, MSGNO(MsgValeIsaacPleaseTakeCareOfMy) },
     { CUE_TALK, ACTOR_GARETS_GRANDMOTHER, CONDITION_ALWAYS,
       MSGNO(MsgValeReceivingAQuestDirectlyFromThe) },
@@ -1546,7 +1546,7 @@ CUE CottageRoomsACuesAfterLeaving[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsACuesAfterKalay[] = {
+static CUE CottageRoomsACuesAfterKalay[] = {
     { CUE_TALK, ACTOR_GARETS_GRANDFATHER, CONDITION_ALWAYS, MSGNO(MsgValeMiaIsSuchANiceGirl) },
     { CUE_TALK, ACTOR_GARETS_GRANDMOTHER, CONDITION_ALWAYS, MSGNO(MsgValeThatIvanSeemsToBeA) },
     { CUE_TALK, ACTOR_GARETS_FATHER, CONDITION_ALWAYS, SCRIPT_REF(scCottageRoomsAAskAboutDora) },

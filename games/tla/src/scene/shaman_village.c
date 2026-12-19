@@ -241,14 +241,14 @@ Sint16 ShamanVillageLetteringScaleTick BSS_DATA   ALIGNED(4);
 // The whirlwind's swirl: a VBlank event that wavers its lines.
 void          scShamanVillageWaveWhirlwindLines(void);
 
-extern Uint32 ShamanVillageKradenStandsByRodScript[];
-extern Uint32 ShamanVillagePiersStandsByRodScript[];
-extern Uint32 ShamanVillageShebaStandsByRodScript[];
-extern Uint32 ShamanVillageMoapaLeavesHouseScript[];
-extern Uint32 ShamanVillageWestKnightLeavesHouseScript[];
-extern Uint32 ShamanVillageReturnToLeaderAtHouseScript[];
+static Uint32 ShamanVillageKradenStandsByRodScript[];
+static Uint32 ShamanVillagePiersStandsByRodScript[];
+static Uint32 ShamanVillageShebaStandsByRodScript[];
+static Uint32 ShamanVillageMoapaLeavesHouseScript[];
+static Uint32 ShamanVillageWestKnightLeavesHouseScript[];
+static Uint32 ShamanVillageReturnToLeaderAtHouseScript[];
 
-extern Sint16 ShamanVillageLetteringVramEntry[];
+static Sint16 ShamanVillageLetteringVramEntry[];
 
 // The large lettering of the race's countdown before Trial Road: 3, 2, 1 and
 // `GO`, from Colosso's pictures (games/tla/src/graphics/lettering), moved by a
@@ -312,44 +312,44 @@ typedef enum LETTERING_SHAPE
 // far from the row's centre.
 #define LETTERING_PIECE_X(i, n) ((i) * 32 - ((n) - 1) * 16)
 
-extern Sint16 ShamanVillageLetteringTitleScript[];
-extern Sint16 ShamanVillageLetteringDigitScript[];
-extern Sint16 ShamanVillageLetteringGoScript[];
-extern Sint16 ShamanVillageLetteringLoseScript[];
-extern Sint16 ShamanVillageLetteringWinScript[];
-extern Uint8  ShamanVillageLetteringPaletteOffsets[];
+static Sint16 ShamanVillageLetteringTitleScript[];
+static Sint16 ShamanVillageLetteringDigitScript[];
+static Sint16 ShamanVillageLetteringGoScript[];
+static Sint16 ShamanVillageLetteringLoseScript[];
+static Sint16 ShamanVillageLetteringWinScript[];
+static Uint8  ShamanVillageLetteringPaletteOffsets[];
 // The word of ShamanVillageLetteringTitleScript that holds the title still in
 // the middle: its second LETTERING_WAIT's ticks.
 #define LETTERING_TITLE_HOLD 15
 
-void                 scShamanVillageCastWhirlwindOnSand(void);
-extern Uint32        ShamanVillageKradenWatchesShebaScript[];
-extern Uint32        ShamanVillageLeaderWatchesShebaScript[];
-extern Uint32        ShamanVillageJennaWatchesShebaScript[];
-extern Uint32        ShamanVillagePiersWatchesShebaScript[];
-extern Uint32        ShamanVillageHeadForTrialRoadScript[];
-extern Uint32        ShamanVillageReturnToLeaderAtSandScript[];
-void                 scShamanVillageSetUpTrialGrounds(void);
-void                 scShamanVillageSetUpNorthEnd(void);
-void                 scShamanVillageSetUpVillage(void);
-void                 scShamanVillageSetUpHouses(void);
-void                 scShamanVillageSetUpSanctum(void);
-void                 scShamanVillageTalkToEastKnight(void);
-void                 scShamanVillageTellOutsidersToLeave(void);
-void                 scShamanVillageWarnOfMoapasPower(void);
-void                 scShamanVillageSendToMoapa(void);
-void                 scShamanVillageTalkToPriest(void);
-void                 scShamanVillageAskAboutOtherSide(void);
-void                 scShamanVillageTalkToMoapa(void);
-void                 scShamanVillageTalkToGeneralStorekeeper(void);
-void                 scShamanVillageTellFortune(void);
-void                 scShamanVillageOfferToGiveUp(void);
-void                 scShamanVillageChallengeMoapa(void);
-void                 scShamanVillageTakeLeftPath(void);
-void                 scShamanVillageTakeRightPath(void);
-void                 scShamanVillageDropPillar(void);
-void                 scShamanVillageMeetMoapa(void);
-void                 scShamanVillageTalkToInnkeeper(void);
+static void          scShamanVillageCastWhirlwindOnSand(void);
+static Uint32        ShamanVillageKradenWatchesShebaScript[];
+static Uint32        ShamanVillageLeaderWatchesShebaScript[];
+static Uint32        ShamanVillageJennaWatchesShebaScript[];
+static Uint32        ShamanVillagePiersWatchesShebaScript[];
+static Uint32        ShamanVillageHeadForTrialRoadScript[];
+static Uint32        ShamanVillageReturnToLeaderAtSandScript[];
+static void          scShamanVillageSetUpTrialGrounds(void);
+static void          scShamanVillageSetUpNorthEnd(void);
+static void          scShamanVillageSetUpVillage(void);
+static void          scShamanVillageSetUpHouses(void);
+static void          scShamanVillageSetUpSanctum(void);
+static void          scShamanVillageTalkToEastKnight(void);
+static void          scShamanVillageTellOutsidersToLeave(void);
+static void          scShamanVillageWarnOfMoapasPower(void);
+static void          scShamanVillageSendToMoapa(void);
+static void          scShamanVillageTalkToPriest(void);
+static void          scShamanVillageAskAboutOtherSide(void);
+static void          scShamanVillageTalkToMoapa(void);
+static void          scShamanVillageTalkToGeneralStorekeeper(void);
+static void          scShamanVillageTellFortune(void);
+static void          scShamanVillageOfferToGiveUp(void);
+static void          scShamanVillageChallengeMoapa(void);
+static void          scShamanVillageTakeLeftPath(void);
+static void          scShamanVillageTakeRightPath(void);
+static void          scShamanVillageDropPillar(void);
+static void          scShamanVillageMeetMoapa(void);
+static void          scShamanVillageTalkToInnkeeper(void);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
@@ -360,32 +360,32 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-void          scShamanVillageBlowAwaySand(void);
-void          scShamanVillageHopFortuneTeller(void);
-void          scShamanVillageStartLettering(Sint32 shape, Sint32 secondHalf);
-void          scShamanVillageLoadLettering(Sint32 picture);
-void          scShamanVillageEnterDoor(Sint32 srcX,
+static void   scShamanVillageBlowAwaySand(void);
+static void   scShamanVillageHopFortuneTeller(void);
+static void   scShamanVillageStartLettering(Sint32 shape, Sint32 secondHalf);
+static void   scShamanVillageLoadLettering(Sint32 picture);
+static void   scShamanVillageEnterDoor(Sint32 srcX,
                                        Sint32 srcY,
                                        Sint32 destX,
                                        Sint32 destY,
                                        Sint32 width,
                                        Sint32 height);
-Sint32        scShamanVillageIsFacingCounter(void);
-void          scShamanVillageExplainTrialRules(void);
-void          scShamanVillageStepBackFromTrial(void);
-void          scShamanVillageCheckTrialEntry(void);
-void          scShamanVillageCountDownToStart(void);
+static Sint32 scShamanVillageIsFacingCounter(void);
+static void   scShamanVillageExplainTrialRules(void);
+static void   scShamanVillageStepBackFromTrial(void);
+static void   scShamanVillageCheckTrialEntry(void);
+static void   scShamanVillageCountDownToStart(void);
 
 extern Sint32 LeaderWalkThroughDoorScript[];
-extern Sint32 ShamanVillageHopFortuneTellerScript[];
+static Sint32 ShamanVillageHopFortuneTellerScript[];
 extern SCENE_ENTRANCE SceneEntrances[];
-extern SCENE_ENTRANCE ShamanVillageTentsEntrances[];
-extern SCENE_ENTRANCE ShamanVillageSanctumEntrances[];
+static SCENE_ENTRANCE ShamanVillageTentsEntrances[];
+static SCENE_ENTRANCE ShamanVillageSanctumEntrances[];
 
 // Felix talks to Aroma, the Jupiter Djinni on the ledge east of the
 // fortune-teller's tent, and it joins the party: "Felix found the Jupiter
 // Djinni Aroma!"
-void                  scShamanVillageMeetAroma(void)
+static void           scShamanVillageMeetAroma(void)
 {
     fdDjinnJoinParty(ACTOR_AROMA,
                      DJINNI_AROMA / DJINN_PER_ELEMENT,
@@ -413,14 +413,14 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE ShamanVillagePlacements[];
-extern ACTOR_PLACE ShamanVillageTrialGroundsPlacements[];
-extern ACTOR_PLACE ShamanVillageNorthEndPlacements[];
+static ACTOR_PLACE ShamanVillagePlacements[];
+static ACTOR_PLACE ShamanVillageTrialGroundsPlacements[];
+static ACTOR_PLACE ShamanVillageNorthEndPlacements[];
 
-extern ACTOR_PLACE ShamanVillageVillagePlacements[];
-extern ACTOR_PLACE ShamanVillageHousesPlacements[];
-extern ACTOR_PLACE ShamanVillageTentsPlacements[];
-extern ACTOR_PLACE ShamanVillageSanctumPlacements[];
+static ACTOR_PLACE ShamanVillageVillagePlacements[];
+static ACTOR_PLACE ShamanVillageHousesPlacements[];
+static ACTOR_PLACE ShamanVillageTentsPlacements[];
+static ACTOR_PLACE ShamanVillageSanctumPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -457,7 +457,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Drifts the sand layer, the third, while Whirlwind blows: its offset moves two
 // pixels a tick, back in x and on in z, and starts again once z passes 1040.
-void scShamanVillageDriftSandLayer(void)
+static void scShamanVillageDriftSandLayer(void)
 {
     MAP_LAYER *sand  = fdMapGridGetLayer(2);
 
@@ -472,7 +472,7 @@ void scShamanVillageDriftSandLayer(void)
 }
 
 // The twister rock while Whirlwind blows: it flickers blue.
-void scShamanVillageFlickerRock(ACTOR *actor)
+static void scShamanVillageFlickerRock(ACTOR *actor)
 {
     Sint32 bit = (((Uint32)TickCount & 3) >> actor->flickerShift) & 1;
 
@@ -483,7 +483,7 @@ void scShamanVillageFlickerRock(ACTOR *actor)
 // and sceneWord (x, z), twice as wide as it is deep, its radius growing as it
 // rises by gravity a tick, a lap every 32 ticks counted in speedLimit; it
 // blinks blue every other two ticks.
-void scShamanVillageSpiralSpark(ACTOR *actor)
+static void scShamanVillageSpiralSpark(ACTOR *actor)
 {
     Sint32 radius   = actor->y.fixed;
     Sint32 step     = actor->speedLimit;
@@ -508,7 +508,7 @@ void scShamanVillageSpiralSpark(ACTOR *actor)
 // A grain of the whirlwind's sand, swung about the twister rock: left of it the
 // grain speeds up rightward and grows, right of it leftward and shrinks. It
 // takes sprite priority 1 while it moves right, 2 otherwise, and spins.
-void scShamanVillageSwirlSandGrain(ACTOR *actor)
+static void scShamanVillageSwirlSandGrain(ACTOR *actor)
 {
     actor->x.fixed += actor->bounce;
     actor->y.fixed += actor->gravity;
@@ -535,7 +535,7 @@ extern Uint32 FieldEffectMediumScript[];
 // Sheba's Whirlwind at the foot of Trial Road: the purple twister rock flickers
 // blue and sheds sparks, a whirlwind swirls up over it in a rush of wind that
 // shakes the ground, sand flies about it, and the sand is gone from the ground.
-void          scShamanVillageBlowAwaySand(void)
+static void   scShamanVillageBlowAwaySand(void)
 {
     Uint16 *buf;
     Uint16 *metatile;
@@ -788,13 +788,13 @@ void          scShamanVillageBlowAwaySand(void)
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_SAND_CLEARED);
 }
 
-extern CUE ShamanVillageCues[];
-extern CUE ShamanVillageTrialGroundsCues[];
-extern CUE ShamanVillageNorthEndCues[];
-extern CUE ShamanVillageVillageCues[];
-extern CUE ShamanVillageHousesCues[];
-extern CUE ShamanVillageTentsCues[];
-extern CUE ShamanVillageSanctumCues[];
+static CUE ShamanVillageCues[];
+static CUE ShamanVillageTrialGroundsCues[];
+static CUE ShamanVillageNorthEndCues[];
+static CUE ShamanVillageVillageCues[];
+static CUE ShamanVillageHousesCues[];
+static CUE ShamanVillageTentsCues[];
+static CUE ShamanVillageSanctumCues[];
 
 const CUE *scGetCues(void)
 {
@@ -821,7 +821,7 @@ const CUE *scGetCues(void)
 // tents, the general store in the west (metatile (13, 24)), the family's in the
 // east (metatile (17, 28)) or the fortune-teller's in the north-east: "The
 // entrance is closed. You probably shouldn't go in."
-void scShamanVillageStopAtClosedEntrance(void)
+static void scShamanVillageStopAtClosedEntrance(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -832,7 +832,7 @@ void scShamanVillageStopAtClosedEntrance(void)
 
 // Felix reads the sign at the gate of Trial Road, between its two torches:
 // "Trial Road. None may enter without permission from Moapa."
-void scShamanVillageReadTrialRoadSign(void)
+static void scShamanVillageReadTrialRoadSign(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -844,7 +844,7 @@ void scShamanVillageReadTrialRoadSign(void)
 // Talking to the east Knight at the foot of Trial Road: "Do you need to hear
 // Moapa's explanation again?" Yes, and Felix steps up to Moapa, who gives it
 // again; no, and the Knight tells the party to forget the Hover Jade.
-void scShamanVillageTalkToEastKnight(void)
+static void scShamanVillageTalkToEastKnight(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -884,7 +884,7 @@ void scShamanVillageTalkToEastKnight(void)
 // again; no, and the Knight says his people are not free while the party stays.
 // Kept apart from scShamanVillageTalkToEastKnight: its words are its own, and
 // from this side Felix walks straight to Moapa.
-void scShamanVillageTalkToWestKnight(void)
+static void scShamanVillageTalkToWestKnight(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -921,7 +921,7 @@ void scShamanVillageTalkToWestKnight(void)
 // Talking to Moapa at his door: "What's wrong? Nothing to say? Then what are
 // you standing around for? Get out of town!" The menu then opens, as if he were
 // waiting to be shown something.
-void scShamanVillageTellOutsidersToLeave(void)
+static void scShamanVillageTellOutsidersToLeave(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -937,7 +937,7 @@ void scShamanVillageTellOutsidersToLeave(void)
 // Talking to the east Knight at Moapa's door before Moapa is beaten: "If you
 // anger Moapa, you'll be in for a little taste of his awesome power", and the
 // menu opens.
-void scShamanVillageWarnOfMoapasPower(void)
+static void scShamanVillageWarnOfMoapasPower(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -953,7 +953,7 @@ void scShamanVillageWarnOfMoapasPower(void)
 // Talking to the west Knight at Moapa's door before Moapa is beaten: "If
 // there's something you want to say, say it to Moapa, not to us", and the menu
 // opens.
-void scShamanVillageSendToMoapa(void)
+static void scShamanVillageSendToMoapa(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -968,7 +968,7 @@ void scShamanVillageSendToMoapa(void)
 
 // Whether Felix faces the counter, north: the innkeeper, priest and storekeeper
 // serve only across it.
-Sint32 scShamanVillageIsFacingCounter(void)
+static Sint32 scShamanVillageIsFacingCounter(void)
 {
     Uint16 turn;
     Sint32 facing;
@@ -999,7 +999,7 @@ enum
 // the card says to leave. After, the innkeeper serves as any inn's does. From
 // beside the counter he says only "... ...", or after Moapa is beaten asks
 // whether they have traveled far.
-void scShamanVillageTalkToInnkeeper(void)
+static void scShamanVillageTalkToInnkeeper(void)
 {
     if (fdScriptGetFlag(FLAG_MOAPA_BEATEN))
     {
@@ -1069,7 +1069,7 @@ void scShamanVillageTalkToInnkeeper(void)
 // beside the counter the priest says that nobody in town will talk to them, by
 // a law of the Shaman tribe, or once Moapa is beaten: "You beat Moapa?
 // Incredible!"
-void scShamanVillageTalkToPriest(void)
+static void scShamanVillageTalkToPriest(void)
 {
     if (scShamanVillageIsFacingCounter())
     {
@@ -1092,7 +1092,7 @@ void scShamanVillageTalkToPriest(void)
 
 // Talking to the villager by the mountain: has the party looked over its other
 // side, for the spring only Hoabna could find?
-void scShamanVillageAskAboutOtherSide(void)
+static void scShamanVillageAskAboutOtherSide(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1104,7 +1104,7 @@ void scShamanVillageAskAboutOtherSide(void)
 // Talking to Moapa at home after the battle: he asks the party's names once,
 // "Felix, Jenna, Sheba, and Piers. I shall remember those names", and after
 // that greets Felix as the hero of Contigo.
-void scShamanVillageTalkToMoapa(void)
+static void scShamanVillageTalkToMoapa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1144,7 +1144,7 @@ void scShamanVillageTalkToMoapa(void)
 // Felix talks to the storekeeper across the counter in the general store's
 // tent, and the shop opens. From beside the counter: "Everyone is depressed
 // that Moapa lost his big fight. They should be glad the hero came!"
-void scShamanVillageTalkToGeneralStorekeeper(void)
+static void scShamanVillageTalkToGeneralStorekeeper(void)
 {
     if (scShamanVillageIsFacingCounter())
     {
@@ -1163,7 +1163,7 @@ void scShamanVillageTalkToGeneralStorekeeper(void)
 }
 
 // The fortune-teller hops with a splash, and the fire before her flares.
-void scShamanVillageHopFortuneTeller(void)
+static void scShamanVillageHopFortuneTeller(void)
 {
     fdActorStop(ACTOR_FORTUNE_TELLER);
     slSynch(1);
@@ -1180,7 +1180,7 @@ void scShamanVillageHopFortuneTeller(void)
 // party not to go south; once Jupiter Lighthouse is lit she chants otherwise
 // and warns against north by northeast. She tells it once a visit; after, she
 // only repeats the warning.
-void scShamanVillageTellFortune(void)
+static void scShamanVillageTellFortune(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1254,7 +1254,7 @@ void scShamanVillageTellFortune(void)
 // it, the camera looking up the road: the legend of Yegelos and Hoabna, who
 // raced to the summit and fought there, and the trial's rules (only the rules
 // when asked again). Then the Knights leave up the road and the screen fades.
-void scShamanVillageExplainTrialRules(void)
+static void scShamanVillageExplainTrialRules(void)
 {
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_EXPLANATION_AGAIN))
     {
@@ -1344,7 +1344,7 @@ void scShamanVillageExplainTrialRules(void)
 // accepted: "Have you decided to give up this foolishness once and for all?"
 // Yes, and Felix walks away and the challenge is off; no, and he is told to
 // choose a road.
-void scShamanVillageOfferToGiveUp(void)
+static void scShamanVillageOfferToGiveUp(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1389,7 +1389,7 @@ void scShamanVillageOfferToGiveUp(void)
 // "Do you want to challenge me on Trial Road?" Yes, and Moapa offers his
 // explanation again; declined, he checks the party has the Shaman's Rod and the
 // equipment the trial needs. No, and Felix steps back.
-void scShamanVillageChallengeMoapa(void)
+static void scShamanVillageChallengeMoapa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1437,8 +1437,8 @@ void scShamanVillageChallengeMoapa(void)
     fdScriptEnd();
 }
 
-extern Uint32 ShamanVillageWalkToLeftStartScript[];
-extern Uint32 ShamanVillageWalkToRightStartScript[];
+static Uint32 ShamanVillageWalkToLeftStartScript[];
+static Uint32 ShamanVillageWalkToRightStartScript[];
 
 // Felix steps onto one of the two paths up Trial Road: the Knights go to Moapa,
 // the one beside Felix's path first, "If you have chosen, then we shall take
@@ -1456,7 +1456,7 @@ extern Uint32 ShamanVillageWalkToRightStartScript[];
                                         leftRunner,                            \
                                         rightRunner,                           \
                                         exit)                                  \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *leader;                                                         \
         ACTOR *moapa;                                                          \
@@ -1565,7 +1565,7 @@ DEFINE_SHAMAN_VILLAGE_TAKE_PATH(
 // Felix moves the stone pillar on the ledge west of the fortune-teller's tent
 // into the gap beside it (metatile (32, 11)): it drops in with a thump and
 // fills the gap, so the party can walk across.
-void scShamanVillageDropPillar(void)
+static void scShamanVillageDropPillar(void)
 {
     ACTOR *actor = ((ACTOR *)fdActorGetById(ACTOR_AROMA_ROOM_PILLAR));
 
@@ -1600,7 +1600,7 @@ void scShamanVillageDropPillar(void)
 // looking for Moapa, here I am. Back up. Give me some room." Felix backs down
 // the steps; strangers are not welcome, and "If there's something you want to
 // say, hurry up and say it."
-void scShamanVillageMeetMoapa(void)
+static void scShamanVillageMeetMoapa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1677,7 +1677,7 @@ void scShamanVillageMeetMoapa(void)
 // and paths, the race's lettering, and each place's set-up and tables.
 
 // The Shaman's Rod's icon, held up over Felix's head.
-ACTOR *scShamanVillageCreateRodIcon(void)
+static ACTOR *scShamanVillageCreateRodIcon(void)
 {
     ACTOR         *actor    = ((ACTOR *)slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(120), toFIXED(64), toFIXED(264)));
@@ -1704,13 +1704,13 @@ ACTOR *scShamanVillageCreateRodIcon(void)
     return actor;
 }
 
-extern Uint32 ShamanVillageJennaStandsByRodScript[];
-extern Uint32 ShamanVillageEastKnightLeavesHouseScript[];
+static Uint32 ShamanVillageJennaStandsByRodScript[];
+static Uint32 ShamanVillageEastKnightLeavesHouseScript[];
 
 // Felix shows Moapa the Shaman's Rod at his door, holding it up: Moapa knows it
 // but will not give up the Hover Jade to the party, and at a Knight's word sets
 // them a test at the foot of Trial Road. He leaves his door open.
-void          scShamanVillageShowShamansRod(void)
+static void   scShamanVillageShowShamansRod(void)
 {
     ACTOR *rod;
     ACTOR *westKnight;
@@ -1943,7 +1943,7 @@ void          scShamanVillageShowShamansRod(void)
 
 // Felix shows Moapa any other item: "If you're here offering charity, I won't
 // have it... Or did you want to show me something?"
-void scShamanVillageShowItemToMoapa(void)
+static void scShamanVillageShowItemToMoapa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1954,7 +1954,7 @@ void scShamanVillageShowItemToMoapa(void)
 }
 
 // An item shown to the west Knight: "Did you want to sell it?"
-void scShamanVillageShowItemToWestKnight(void)
+static void scShamanVillageShowItemToWestKnight(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1965,7 +1965,7 @@ void scShamanVillageShowItemToWestKnight(void)
 }
 
 // An item shown to the east Knight: "Show it to Moapa if you must"
-void scShamanVillageShowItemToEastKnight(void)
+static void scShamanVillageShowItemToEastKnight(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1978,7 +1978,7 @@ void scShamanVillageShowItemToEastKnight(void)
 // Felix walks up to the fire before the fortune-teller's tent in the north-east
 // (metatile (37, 19)) once Moapa is beaten: she calls out "Hoolabaloo!" and
 // hops, once a visit.
-void scShamanVillageFortuneTellerCallsOut(void)
+static void scShamanVillageFortuneTellerCallsOut(void)
 {
     if (fdScriptGetFlag(FLAG_MOAPA_BEATEN))
     {
@@ -2000,14 +2000,14 @@ void scShamanVillageFortuneTellerCallsOut(void)
 
 // Felix casts Growth on the sprout north-west of the inn (metatile (2, 18)),
 // and it grows into a vine he can climb, up to the Spirit Gloves' chest.
-void scShamanVillageGrowVine(void)
+static void scShamanVillageGrowVine(void)
 {
     fdMapGridCopyMetatileAttributes(0, 0, 1, 2, 2, 17);
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_VINE_GROWN);
 }
 
 // Felix walks back from Moapa, and the challenge is off.
-void scShamanVillageStepBackFromTrial(void)
+static void scShamanVillageStepBackFromTrial(void)
 {
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
@@ -2025,7 +2025,7 @@ void scShamanVillageStepBackFromTrial(void)
 
 // Moapa takes the challenge only from a party with the Shaman's Rod and
 // TRIAL_ROAD_CHEST_ITEMS weapons, armor, shields or helms among them.
-void scShamanVillageCheckTrialEntry(void)
+static void scShamanVillageCheckTrialEntry(void)
 {
     Sint16  owners[10];
     Sint32  count;
@@ -2094,7 +2094,7 @@ void scShamanVillageCheckTrialEntry(void)
 // The lettering's event: run its script, move, scale and fade it, and draw it
 // as double-size affine sprites blended over the screen, in the shape of
 // ShamanVillageLetteringMode.
-void scShamanVillageUpdateLettering(void)
+static void scShamanVillageUpdateLettering(void)
 {
     Uint32             *write  = ShamanVillageLetteringSprites;
     // Each lettering piece is queued as a sprite part written as three words:
@@ -2320,7 +2320,7 @@ commands:
 // Starts the lettering event on the picture last loaded, laid out in shape
 // (LETTERING_SHAPE) and moved by that shape's script; secondHalf picks the
 // second half of the picture: 2 rather than 3, or LOSE rather than WIN.
-void scShamanVillageStartLettering(Sint32 shape, Sint32 secondHalf)
+static void scShamanVillageStartLettering(Sint32 shape, Sint32 secondHalf)
 {
     Sint32 script;
 
@@ -2375,7 +2375,7 @@ typedef struct LETTERING_SHEET
 
 // Loads lettering picture into the lettering's VRAM block (taken once) and its
 // palette into sprite palette LETTERING_PALETTE.
-void scShamanVillageLoadLettering(Sint32 picture)
+static void scShamanVillageLoadLettering(Sint32 picture)
 {
     // BUG: this holds seven pictures of the sprite sheet's eight, so decoding
     // the sprite sheet writes 1024 bytes past the block.
@@ -2410,7 +2410,7 @@ void scShamanVillageLoadLettering(Sint32 picture)
 
 // The count of 3, 2, 1 and `GO` before the race up Trial Road, after which the
 // race music starts.
-void scShamanVillageCountDownToStart(void)
+static void scShamanVillageCountDownToStart(void)
 {
     // The title's hold in the middle, as Colosso's third match sets it; the
     // village never shows the title.
@@ -2437,7 +2437,7 @@ void scShamanVillageCountDownToStart(void)
 
 // Moapa's first test: Sheba steps up and casts Whirlwind on the purple rock,
 // and the sand is gone.
-void scShamanVillageShebaClearsSand(void)
+static void scShamanVillageShebaClearsSand(void)
 {
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
     ACTOR *westKnight          = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
@@ -2785,7 +2785,7 @@ void scShamanVillageShebaClearsSand(void)
 }
 
 // Sheba casts Whirlwind on the twister rock and blows the sand away.
-void scShamanVillageCastWhirlwindOnSand(void)
+static void scShamanVillageCastWhirlwindOnSand(void)
 {
     fdActorSetSpritePriority(ACTOR_SHEBA, 1);
     fdScriptPlaySound(SE_PSYNERGY_SPARKLE);
@@ -2807,12 +2807,12 @@ void scShamanVillageCastWhirlwindOnSand(void)
 // Felix first steps to the middle of its metatile and faces north. He walks in,
 // the screen fades, and the party leaves by the exit whose number the metatile
 // he stood on holds.
-void scShamanVillageEnterDoor(Sint32 srcX,
-                              Sint32 srcY,
-                              Sint32 destX,
-                              Sint32 destY,
-                              Sint32 width,
-                              Sint32 height)
+static void scShamanVillageEnterDoor(Sint32 srcX,
+                                     Sint32 srcY,
+                                     Sint32 destX,
+                                     Sint32 destY,
+                                     Sint32 width,
+                                     Sint32 height)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor;
@@ -2851,14 +2851,14 @@ void scShamanVillageEnterDoor(Sint32 srcX,
 
 // Felix walks north into the inn's door, beside the INN sign in the south-west
 // of the village (metatile (8, 26)), and goes in to the innkeeper's counter.
-void scShamanVillageEnterInn(void)
+static void scShamanVillageEnterInn(void)
 {
     scShamanVillageEnterDoor(43, 40, 8, 22, 1, 2);
 }
 
 // Felix walks north into the door of the house in the far south-west of the
 // village (metatile (4, 28)) and goes in.
-void scShamanVillageEnterSouthwestHouse(void)
+static void scShamanVillageEnterSouthwestHouse(void)
 {
     scShamanVillageEnterDoor(43, 42, 4, 26, 1, 2);
 }
@@ -2866,7 +2866,7 @@ void scShamanVillageEnterSouthwestHouse(void)
 // Once Moapa is beaten, Felix walks north into the door of the lower of the two
 // houses on the village's east side (metatile (27, 25)) and goes in to a room
 // with beds. Before, the door is locked.
-void scShamanVillageEnterLowerEastHouse(void)
+static void scShamanVillageEnterLowerEastHouse(void)
 {
     scShamanVillageEnterDoor(43, 42, 27, 21, 1, 2);
 }
@@ -2875,14 +2875,14 @@ void scShamanVillageEnterLowerEastHouse(void)
 // houses on the village's east side (metatile (28, 23)) and goes in; its stairs
 // lead up and out to the north-east, on the way to Aroma. Before, the door is
 // locked.
-void scShamanVillageEnterUpperEastHouse(void)
+static void scShamanVillageEnterUpperEastHouse(void)
 {
     scShamanVillageEnterDoor(43, 40, 28, 17, 1, 2);
 }
 
 // Felix walks north into the door just east of Moapa's, by the river (metatile
 // (10, 12)), and goes in to a room with beds.
-void scShamanVillageEnterRiversideHouse(void)
+static void scShamanVillageEnterRiversideHouse(void)
 {
     scShamanVillageEnterDoor(43, 42, 10, 8, 1, 2);
 }
@@ -2890,7 +2890,7 @@ void scShamanVillageEnterRiversideHouse(void)
 // Felix walks north into Moapa's door, under the horned skull, once he has met
 // Moapa: left open since the party showed the Shaman's Rod, it is walked
 // through at once; until then it opens as the other doors do.
-void scShamanVillageEnterMoapasHouse(void)
+static void scShamanVillageEnterMoapasHouse(void)
 {
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN))
     {
@@ -2910,7 +2910,7 @@ void scShamanVillageEnterMoapasHouse(void)
 
 // Coming back down to the foot of Trial Road during the trial, Moapa offers it
 // again.
-void scShamanVillageRestartTrial(void)
+static void scShamanVillageRestartTrial(void)
 {
     Sint32 angle;
 
@@ -3004,7 +3004,7 @@ void scShamanVillageRestartTrial(void)
 
 // Coming back down to the foot of Trial Road by one way from the road, Moapa
 // says it would be wise of the party to quit, and Felix steps back.
-void scShamanVillageSuggestQuitting(void)
+static void scShamanVillageSuggestQuitting(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -3051,7 +3051,7 @@ Sint32 scPrepareMap(void)
 
 // The foot of Trial Road: the sand gone, or Moapa and his Knights waiting by
 // the twister rock.
-void scShamanVillageSetUpTrialGrounds(void)
+static void scShamanVillageSetUpTrialGrounds(void)
 {
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_SAND_CLEARED))
     {
@@ -3105,7 +3105,7 @@ void scShamanVillageSetUpTrialGrounds(void)
 // foot of Trial Road; once it is shown the gate is gone and the way north
 // between the torches is open (the three metatiles from (12, 6) take those of
 // the row above them).
-void scShamanVillageSetUpNorthEnd(void)
+static void scShamanVillageSetUpNorthEnd(void)
 {
     ACTOR *actor;
 
@@ -3154,7 +3154,7 @@ void scShamanVillageSetUpNorthEnd(void)
 // Puffs a see-through white cloud of chimney smoke at x, y, z, half its size,
 // as scSmokeSpawn does but drawn under the actors around it; scSmokeDrift moves
 // it for SMOKE_TICKS.
-void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
+static void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
 {
     ACTOR *actor = ((ACTOR *)slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z));
 
@@ -3179,7 +3179,7 @@ void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
 }
 
 // Every 64th tick, a puff of smoke from each of the village's two chimneys.
-void scShamanVillageBlowChimneySmoke(void)
+static void scShamanVillageBlowChimneySmoke(void)
 {
     if ((TickCount & 63) == 0)
     {
@@ -3191,7 +3191,7 @@ void scShamanVillageBlowChimneySmoke(void)
 // Defines an event in which two actors take the leader's sprite priority each
 // tick, so they pass behind what he passes behind.
 #define DEFINE_LEADER_PRIORITY_EVENT(name, first, second)                      \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         SPR *sprite =                                                          \
             fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;        \
@@ -3210,7 +3210,7 @@ DEFINE_LEADER_PRIORITY_EVENT(scShamanVillageLayerVillageActors,
 // Rod is shown, and the Knights alone there once he is beaten; his door left
 // open; the tents' entrances open once he is beaten; the rope, the vine, and
 // smoke from the two chimneys.
-void scShamanVillageSetUpVillage(void)
+static void scShamanVillageSetUpVillage(void)
 {
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
@@ -3254,7 +3254,7 @@ void scShamanVillageSetUpVillage(void)
 // The houses: Moapa and his household as the story leaves them. Brought back
 // from the battle with Moapa, the party wakes in a bed with its HP and PP
 // restored and Felix gets up and walks on; the first time sets Moapa beaten.
-void scShamanVillageSetUpHouses(void)
+static void scShamanVillageSetUpHouses(void)
 {
     Uint32 i;
 
@@ -3333,7 +3333,7 @@ DEFINE_LEADER_PRIORITY_EVENT(scShamanVillageLayerSanctumActors,
                              ACTOR_SANCTUM_SHAMAN_B)
 
 // The sanctum: its two villagers there only once Moapa is beaten.
-void scShamanVillageSetUpSanctum(void)
+static void scShamanVillageSetUpSanctum(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -3354,7 +3354,7 @@ void scShamanVillageSetUpSanctum(void)
 
 // A countdown digit: it shrinks from twice its size as it fades in, holds half a second and fades
 // out.
-Sint16 ShamanVillageLetteringDigitScript[] = {
+static Sint16 ShamanVillageLetteringDigitScript[] = {
     LETTERING_SCALE, 512, 1,
     LETTERING_FADE, 0, 1,
     LETTERING_SCALE, 256, 6,
@@ -3367,7 +3367,7 @@ Sint16 ShamanVillageLetteringDigitScript[] = {
 
 // Unused: the scripts of the WIN or LOSE and the match title shapes, which the village never
 // starts.
-Sint16 ShamanVillageLetteringLoseScript[] = {
+static Sint16 ShamanVillageLetteringLoseScript[] = {
     LETTERING_SCALE, 128, 1,
     LETTERING_FADE, 0, 1,
     LETTERING_SCALE, 256, 6,
@@ -3401,7 +3401,7 @@ Sint16 ShamanVillageLetteringLoseScript[] = {
 
 // The byte offset of each lettering picture's palette (LETTERING_PICTURE) among the lettering
 // palettes.
-Uint8 ShamanVillageLetteringPaletteOffsets[] = {
+static Uint8 ShamanVillageLetteringPaletteOffsets[] = {
     0, 32, 32, 32, 96, 64, 64, LETTERING_GO_PALETTE_OFFSET, 128, 0,
 };
 // clang-format on
@@ -3415,7 +3415,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Uint32 ShamanVillageWalkToLeftStartScript[] = {
+static Uint32 ShamanVillageWalkToLeftStartScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(184, 0, 216),
     SC_SYNC,
@@ -3427,7 +3427,7 @@ Uint32 ShamanVillageWalkToLeftStartScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageWalkToRightStartScript[] = {
+static Uint32 ShamanVillageWalkToRightStartScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(264, 0, 216),
     SC_SYNC,
@@ -3439,7 +3439,7 @@ Uint32 ShamanVillageWalkToRightStartScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageKradenStandsByRodScript[] = {
+static Uint32 ShamanVillageKradenStandsByRodScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(152, 0, 264),
     SC_SYNC,
@@ -3450,7 +3450,7 @@ Uint32 ShamanVillageKradenStandsByRodScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillagePiersStandsByRodScript[] = {
+static Uint32 ShamanVillagePiersStandsByRodScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(136, 0, 264),
     SC_SYNC,
@@ -3461,7 +3461,7 @@ Uint32 ShamanVillagePiersStandsByRodScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageJennaStandsByRodScript[] = {
+static Uint32 ShamanVillageJennaStandsByRodScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(104, 0, 264),
     SC_SYNC,
@@ -3472,7 +3472,7 @@ Uint32 ShamanVillageJennaStandsByRodScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageShebaStandsByRodScript[] = {
+static Uint32 ShamanVillageShebaStandsByRodScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(88, 0, 264),
     SC_SYNC,
@@ -3483,7 +3483,7 @@ Uint32 ShamanVillageShebaStandsByRodScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageMoapaLeavesHouseScript[] = {
+static Uint32 ShamanVillageMoapaLeavesHouseScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(120, 0, 252),
     SC_SYNC,
@@ -3495,7 +3495,7 @@ Uint32 ShamanVillageMoapaLeavesHouseScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageEastKnightLeavesHouseScript[] = {
+static Uint32 ShamanVillageEastKnightLeavesHouseScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(136, 0, 252),
     SC_SYNC,
@@ -3507,7 +3507,7 @@ Uint32 ShamanVillageEastKnightLeavesHouseScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageWestKnightLeavesHouseScript[] = {
+static Uint32 ShamanVillageWestKnightLeavesHouseScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(104, 0, 252),
     SC_SYNC,
@@ -3520,7 +3520,7 @@ Uint32 ShamanVillageWestKnightLeavesHouseScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageReturnToLeaderAtHouseScript[] = {
+static Uint32 ShamanVillageReturnToLeaderAtHouseScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(120, 0, 264),
     SC_SYNC,
@@ -3530,7 +3530,7 @@ Uint32 ShamanVillageReturnToLeaderAtHouseScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageKradenWatchesShebaScript[] = {
+static Uint32 ShamanVillageKradenWatchesShebaScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(136, 0, 552),
     SC_SYNC,
@@ -3541,7 +3541,7 @@ Uint32 ShamanVillageKradenWatchesShebaScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageLeaderWatchesShebaScript[] = {
+static Uint32 ShamanVillageLeaderWatchesShebaScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(184, 0, 536),
     SC_SYNC,
@@ -3552,7 +3552,7 @@ Uint32 ShamanVillageLeaderWatchesShebaScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageJennaWatchesShebaScript[] = {
+static Uint32 ShamanVillageJennaWatchesShebaScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(152, 0, 536),
     SC_SYNC,
@@ -3563,7 +3563,7 @@ Uint32 ShamanVillageJennaWatchesShebaScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillagePiersWatchesShebaScript[] = {
+static Uint32 ShamanVillagePiersWatchesShebaScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(200, 0, 552),
     SC_SYNC,
@@ -3574,7 +3574,7 @@ Uint32 ShamanVillagePiersWatchesShebaScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageHeadForTrialRoadScript[] = {
+static Uint32 ShamanVillageHeadForTrialRoadScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(216, 0, 564),
     SC_SYNC,
@@ -3589,7 +3589,7 @@ Uint32 ShamanVillageHeadForTrialRoadScript[] = {
     SC_END,
 };
 
-Uint32 ShamanVillageReturnToLeaderAtSandScript[] = {
+static Uint32 ShamanVillageReturnToLeaderAtSandScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(184, 0, 536),
     SC_SYNC,
@@ -3600,7 +3600,7 @@ Uint32 ShamanVillageReturnToLeaderAtSandScript[] = {
     SC_END,
 };
 
-Sint32 ShamanVillageHopFortuneTellerScript[] = {
+static Sint32 ShamanVillageHopFortuneTellerScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 8),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 4),
     SC_WAIT(1),
@@ -3614,7 +3614,7 @@ Sint32 ShamanVillageHopFortuneTellerScript[] = {
 };
 
 // The VRAM cache entry the lettering's picture takes; -1 for none.
-Sint16 ShamanVillageLetteringVramEntry[] = {
+static Sint16 ShamanVillageLetteringVramEntry[] = {
     -1,
 };
 
@@ -3626,7 +3626,7 @@ Sint16 ShamanVillageLetteringVramEntry[] = {
 
 // Unused: the match title, placed and faded in, set moving and stopped, then sent on after a
 // second.
-Sint16 ShamanVillageLetteringTitleScript[] = {
+static Sint16 ShamanVillageLetteringTitleScript[] = {
     LETTERING_PLACE, -188, 2048,
     LETTERING_SCALE, LETTERING_TITLE_SCALE, 1,
     LETTERING_FADE, 16, 1,
@@ -3639,7 +3639,7 @@ Sint16 ShamanVillageLetteringTitleScript[] = {
 };
 
 // GO shrinks in as it fades in, then pulses between its two sizes, fading out as it goes on.
-Sint16 ShamanVillageLetteringGoScript[] = {
+static Sint16 ShamanVillageLetteringGoScript[] = {
     LETTERING_SCALE, LETTERING_GO_START_SCALE, 1,
     LETTERING_FADE, 0, 1,
     LETTERING_SCALE, LETTERING_GO_SMALL_SCALE, 6,
@@ -3670,7 +3670,7 @@ Sint16 ShamanVillageLetteringGoScript[] = {
 
 // clang-format off
 // Unused: WIN grows in as it fades in, holds a second, then bounces between sizes.
-Sint16 ShamanVillageLetteringWinScript[] ALIGNED(4) = {
+static Sint16 ShamanVillageLetteringWinScript[] ALIGNED(4) = {
     LETTERING_SCALE, 128, 1,
     LETTERING_FADE, 0, 1,
     LETTERING_SCALE, 256, 6,
@@ -3700,14 +3700,14 @@ Sint16 ShamanVillageLetteringWinScript[] ALIGNED(4) = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_ENTRANCE ShamanVillageTentsEntrances[] = {
+static SCENE_ENTRANCE ShamanVillageTentsEntrances[] = {
     {15, CONDITION_ALWAYS, 544, 0, 680, FACING_NORTH, 0, 420, 560, 660, 720, 0},
     {16, CONDITION_ALWAYS, 752, 0, 680, FACING_NORTH, 0, 630, 560, 870, 720, 0},
     {17, CONDITION_ALWAYS, 544, 0, 904, FACING_NORTH, 0, 420, 780, 660, 940, 0},
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE ShamanVillageSanctumEntrances[] = {
+static SCENE_ENTRANCE ShamanVillageSanctumEntrances[] = {
     {6, CONDITION_ALWAYS, 720, 0, 544, FACING_NORTH, 0, 600, 380, 840, 600, 0},
     {SCENE_TABLE_END},
 };
@@ -3803,11 +3803,11 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ShamanVillagePlacements[] = {
+static ACTOR_PLACE ShamanVillagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ShamanVillageTrialGroundsPlacements[] = {
+static ACTOR_PLACE ShamanVillageTrialGroundsPlacements[] = {
     {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3839,7 +3839,7 @@ ACTOR_PLACE ShamanVillageTrialGroundsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ShamanVillageNorthEndPlacements[] = {
+static ACTOR_PLACE ShamanVillageNorthEndPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     184, 0, 120, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3865,7 +3865,7 @@ ACTOR_PLACE ShamanVillageNorthEndPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ShamanVillageVillagePlacements[] = {
+static ACTOR_PLACE ShamanVillageVillagePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     184, 0, 428, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3904,7 +3904,7 @@ ACTOR_PLACE ShamanVillageVillagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ShamanVillageHousesPlacements[] = {
+static ACTOR_PLACE ShamanVillageHousesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     112, 0, 90, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
@@ -3932,7 +3932,7 @@ ACTOR_PLACE ShamanVillageHousesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ShamanVillageTentsPlacements[] = {
+static ACTOR_PLACE ShamanVillageTentsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     568, 0, 678, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3948,7 +3948,7 @@ ACTOR_PLACE ShamanVillageTentsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ShamanVillageSanctumPlacements[] = {
+static ACTOR_PLACE ShamanVillageSanctumPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     720, 0, 466, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3959,11 +3959,11 @@ ACTOR_PLACE ShamanVillageSanctumPlacements[] = {
 };
 // clang-format on
 
-CUE ShamanVillageCues[] = {
+static CUE ShamanVillageCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ShamanVillageTrialGroundsCues[] = {
+static CUE ShamanVillageTrialGroundsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -4025,7 +4025,7 @@ CUE ShamanVillageTrialGroundsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ShamanVillageNorthEndCues[] = {
+static CUE ShamanVillageNorthEndCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -4074,7 +4074,7 @@ CUE ShamanVillageNorthEndCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ShamanVillageVillageCues[] = {
+static CUE ShamanVillageVillageCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | STEP_CUE_FLAG_WALKING | STEP_CUE_FLAG_QUICK | CUE_FLAG_FACING
          | FACING_NORTH,
@@ -4257,7 +4257,7 @@ CUE ShamanVillageVillageCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ShamanVillageHousesCues[] = {
+static CUE ShamanVillageHousesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -4380,7 +4380,7 @@ CUE ShamanVillageHousesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ShamanVillageTentsCues[] = {
+static CUE ShamanVillageTentsCues[] = {
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
     {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
@@ -4432,7 +4432,7 @@ CUE ShamanVillageTentsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ShamanVillageSanctumCues[] = {
+static CUE ShamanVillageSanctumCues[] = {
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
     {CUE_TALK,
      ACTOR_PRIEST, CONDITION_ALWAYS,

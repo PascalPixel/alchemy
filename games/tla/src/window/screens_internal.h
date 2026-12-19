@@ -118,6 +118,8 @@ extern const Uint8 NameEntryEndKeyLabel[];
 extern const Uint8           MenuTitleBobOffsets[8];
 extern const BAR_PATTERN_ROW MenuBarPatternRows[6];
 extern const Uint16          SummonAbilities[];
+extern const Uint8           WindowProgressBarRows[];
+extern const Uint8           WindowProgressBarTiles[];
 extern Uint8                 mnScanlineWindowBuildSpansCode[];
 extern const Uint8           IconBrowserItemTitle[];
 extern const Uint8           IconBrowserEnergyTitle[];

@@ -129,26 +129,26 @@ enum
 #define WATER_FIRST_COLOR               1
 #define WATER_LAST_COLOR                14
 
-extern Uint32      IzumoFirstDanceScript[];
-extern Uint32      IzumoSecondDanceScript[];
-extern Uint32      IzumoThirdDanceScript[];
-extern Uint32      IzumoFourthDanceScript[];
-extern Uint32      IzumoFifthDanceScript[];
-extern Uint32      IzumoSixthDanceScript[];
-void               scIzumoRevealTheStoneCircle(void);
+static Uint32      IzumoFirstDanceScript[];
+static Uint32      IzumoSecondDanceScript[];
+static Uint32      IzumoThirdDanceScript[];
+static Uint32      IzumoFourthDanceScript[];
+static Uint32      IzumoFifthDanceScript[];
+static Uint32      IzumoSixthDanceScript[];
+static void        scIzumoRevealTheStoneCircle(void);
 
-extern Sint16      IzumoStonesToMove[];
-extern ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[];
-extern ACTOR_PLACE IzumoActorPlacements[];
-extern CUE         IzumoCuesOnceTheSerpentIsSlain[];
-extern CUE         IzumoCues[];
+static Sint16      IzumoStonesToMove[];
+static ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[];
+static ACTOR_PLACE IzumoActorPlacements[];
+static CUE         IzumoCuesOnceTheSerpentIsSlain[];
+static CUE         IzumoCues[];
 #include "text/msg_ids.h"
 
 // Leaves Izumo by one of its exits, as fdScriptSetExitRequest does.
-void scIzumoSetExitRequest(Sint32 value);
-void scIzumoRotateWaterColors(void);
-void scIzumoStopThePartyToThankThem(void);
-void scIzumoTellTheCloudBrandLegend(void);
+void        scIzumoSetExitRequest(Sint32 value);
+static void scIzumoRotateWaterColors(void);
+static void scIzumoStopThePartyToThankThem(void);
+static void scIzumoTellTheCloudBrandLegend(void);
 
 // The ring's centre, the 3 by 3 metatiles from (22, 8) round the centre
 // metatile, redrawn from one of the map's spare copies: as Reveal shows it with
@@ -164,7 +164,7 @@ void scIzumoTellTheCloudBrandLegend(void);
 
 // Move (or a push) takes hold of the stone out of line in the ring of giant
 // stones, on the west side of the ring at metatile (19, 9).
-void scIzumoStartMovingStone(void)
+static void scIzumoStartMovingStone(void)
 {
     fdActorLiftTargetBlock(IzumoStonesToMove);
 }
@@ -177,7 +177,7 @@ void scIzumoStartMovingStone(void)
 //
 // While Reveal is showing, the way down in the ring's centre opens or closes
 // with the stone.
-void scIzumoFinishMovingStone(void)
+static void scIzumoFinishMovingStone(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_MISALIGNED_STONE);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -258,7 +258,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Cyclone cast in the weeds of the village's south-east corner, between the
 // river and the trees along the east edge (metatiles (23, 30) to (30, 38)),
 // scatters those within two metatiles of Felix.
-void scIzumoScatterSoutheastWeeds(void)
+static void scIzumoScatterSoutheastWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
 }
@@ -266,7 +266,7 @@ void scIzumoScatterSoutheastWeeds(void)
 // Cyclone cast standing on metatile (28, 36) in the south-east weeds scatters
 // them and, until it is found, uncovers an Antidote under Felix's feet: he
 // jumps a metatile west off it, and it lies in the cleared grass.
-void scIzumoScatterWeedsOverFirstAntidote(void)
+static void scIzumoScatterWeedsOverFirstAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -299,7 +299,7 @@ void scIzumoScatterWeedsOverFirstAntidote(void)
 // Cyclone cast standing on metatile (29, 34) in the south-east weeds scatters
 // them and, until it is found, uncovers the second Antidote under Felix's feet:
 // he jumps a metatile north off it, and it lies in the cleared grass.
-void scIzumoScatterWeedsOverSecondAntidote(void)
+static void scIzumoScatterWeedsOverSecondAntidote(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -334,7 +334,7 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
 // Cyclone cast in the weeds around the shop south of the inn (on the riverbank
 // west of it at metatiles (7, 32) and (7, 33), and south and east of its
 // ladder) scatters those within two metatiles of Felix.
-void scIzumoScatterWeedsByTheShop(void)
+static void scIzumoScatterWeedsByTheShop(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(44, 5, 8, 5, 7, 32, 0);
 }
@@ -342,7 +342,7 @@ void scIzumoScatterWeedsByTheShop(void)
 // Cyclone cast in the weeds on the bank where the river turns west, north-east
 // of the inn (metatiles (16, 24), (17, 24) and (19, 23)), scatters those within
 // two metatiles of Felix.
-void scIzumoScatterRiverbankWeeds(void)
+static void scIzumoScatterRiverbankWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(55, 0, 4, 2, 16, 23, 0);
 }
@@ -351,7 +351,7 @@ void scIzumoScatterRiverbankWeeds(void)
 // inn scatters those within two metatiles of Felix. The ground stands 32 pixels
 // high, so the metatiles Felix casts from, (9, 20) to (14, 21), lie two rows
 // south of where the weeds show on screen.
-void scIzumoScatterLedgeWeeds(void)
+static void scIzumoScatterLedgeWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
 }
@@ -360,7 +360,7 @@ void scIzumoScatterLedgeWeeds(void)
 // north of the inn, scatters them and, until it is found, uncovers the Lucky
 // Medal under Felix's feet: he jumps a metatile east off it, and it lies in the
 // cleared grass.
-void scIzumoScatterWeedsOverLuckyMedal(void)
+static void scIzumoScatterWeedsOverLuckyMedal(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -393,14 +393,14 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
 // Cyclone cast in the weeds by the ladder of the Sanctum, on the raised ground
 // in the east (metatiles (24, 18) to (28, 21)), scatters those within two
 // metatiles of Felix.
-void scIzumoScatterWeedsByTheSanctum(void)
+static void scIzumoScatterWeedsByTheSanctum(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(49, 0, 5, 4, 24, 16, 0);
 }
 
 // Cyclone cast in the weeds just west of the ring of giant stones (metatiles
 // (16, 11) and (20, 11)) scatters those within two metatiles of Felix.
-void scIzumoScatterStoneCircleWeeds(void)
+static void scIzumoScatterStoneCircleWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(36, 0, 5, 3, 16, 9, 0);
 }
@@ -409,7 +409,7 @@ void scIzumoScatterStoneCircleWeeds(void)
 // and goes in: the inn, the shop, the Sanctum, Kushinada's house, Susa's house
 // or one of the two houses in the east. The door's metatile names the exit, and
 // so the room.
-void scIzumoEnterDoor(void)
+static void scIzumoEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -438,7 +438,7 @@ const CUE *scGetCues(void)
 // moved it... He didn't even use his hands.", no "You're...not terribly
 // observant, are you?". Once the stone is back she only marvels at a power that
 // moves stones without touching them.
-void scIzumoTalkToStoneCircleGuard(Sint32 actor)
+static void scIzumoTalkToStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -472,7 +472,7 @@ void scIzumoTalkToStoneCircleGuard(Sint32 actor)
 // The ring's guard during the festival asks the same question about the
 // out-of-line stone, or once it is back complains "But it's a festival! Why do
 // I have to keep guarding the stone circle?"
-void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
+static void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -508,7 +508,7 @@ void scIzumoTalkToFestivalStoneCircleGuard(Sint32 actor)
 // the party that Lady Uzume and the others aren't blood relatives: yes brings
 // that their power may make them siblings after all, no that she is glad Lady
 // Uzume used her powers for the good of all.
-void scIzumoTellOfUzumesFamily(Sint32 actor)
+static void scIzumoTellOfUzumesFamily(Sint32 actor)
 {
     Sint32 msg;
 
@@ -533,7 +533,7 @@ void scIzumoTellOfUzumesFamily(Sint32 actor)
 
 // The river shimmers: every fourth tick the shifting colours of each of its
 // palettes move along by one.
-void scIzumoRotateWaterColors(void)
+static void scIzumoRotateWaterColors(void)
 {
     Sint16 saved;
     Sint32 index;
@@ -565,7 +565,7 @@ void scIzumoRotateWaterColors(void)
 // without thanks, and asks whether warriors need weapons. Yes, and he tells the
 // legend of the Cloud Brand. No, and he goes back up to his doorway and waits
 // there, blocking it.
-void scIzumoStopThePartyToThankThem(void)
+static void scIzumoStopThePartyToThankThem(void)
 {
     slGameFlagSet(FLAG_STOPPED_TO_THANK_THE_PARTY);
     fdScriptStart();
@@ -637,7 +637,7 @@ void scIzumoStopThePartyToThankThem(void)
 // Susa tells the legend of the Cloud Brand, hidden where the Serpent's tail
 // fell, says he left something for the party at the dragon, and goes back into
 // his house to Kushinada.
-void scIzumoTellTheCloudBrandLegend(void)
+static void scIzumoTellTheCloudBrandLegend(void)
 {
     fdScriptSetMessageId(MsgThisTokenIsn);
     fdActorShowEmoteById(ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
@@ -688,7 +688,7 @@ void scIzumoTellTheCloudBrandLegend(void)
 // and yes brings the legend of the Cloud Brand. Once it is told he is out of
 // reach, so his line that the legend calls it a powerful weapon for fighting
 // dragons is never shown.
-void scIzumoOfferATokenOfGratitude(void)
+static void scIzumoOfferATokenOfGratitude(void)
 {
     if (!slGameFlagGet(FLAG_TOKEN_OFFERED))
     {
@@ -780,7 +780,7 @@ Sint32 scPrepareMap(void)
 // (23, 9). It can be climbed down only while the out-of-line stone is back in
 // place; a leader standing on the centre then is set on the metatile north of
 // it.
-void scIzumoRevealTheStoneCircle(void)
+static void scIzumoRevealTheStoneCircle(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -801,7 +801,7 @@ void scIzumoRevealTheStoneCircle(void)
 }
 
 // As Reveal fades the way down in the ring's centre is hidden again.
-void scIzumoHideTheStoneCircle(void)
+static void scIzumoHideTheStoneCircle(void)
 {
     slGameFlagClear(FLAG_REVEALING);
     scIzumoHideTheWayDown();
@@ -809,7 +809,7 @@ void scIzumoHideTheStoneCircle(void)
 
 // Felix, facing north, backs into the opening in the ring's centre and climbs
 // down it as down a ladder, and the scene leaves for the Izumo Ruins.
-void scIzumoDescendIntoTheRuins(void)
+static void scIzumoDescendIntoTheRuins(void)
 {
     Sint32 value = FieldStateWork->stepCue;
 
@@ -831,7 +831,7 @@ void scIzumoDescendIntoTheRuins(void)
 
 // Felix walks into the opening in the ring from its west side, metatile (22,
 // 9): he steps round to its north side and climbs down into the ruins.
-void scIzumoEnterTheRuinsFromTheLeft(void)
+static void scIzumoEnterTheRuinsFromTheLeft(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, 16, 0);
@@ -841,7 +841,7 @@ void scIzumoEnterTheRuinsFromTheLeft(void)
 
 // Felix walks into the opening in the ring from its east side, metatile (24,
 // 9): he steps round to its north side and climbs down into the ruins.
-void scIzumoEnterTheRuinsFromTheRight(void)
+static void scIzumoEnterTheRuinsFromTheRight(void)
 {
     Call3((void (*)())fdActorWalkByAndWaitById, ACTOR_FELIX, 0, -14);
     fdActorWalkByAndWaitById(ACTOR_FELIX, -16, 0);
@@ -851,7 +851,7 @@ void scIzumoEnterTheRuinsFromTheRight(void)
 
 // Felix walks south into the opening in the ring from its north side, metatile
 // (23, 8), turns round and climbs down into the ruins.
-void scIzumoEnterTheRuins(void)
+static void scIzumoEnterTheRuins(void)
 {
     fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
     scFieldScriptWait(10);
@@ -861,7 +861,7 @@ void scIzumoEnterTheRuins(void)
 #include "text/msg_ids.h"
 
 // The stones Move can push, ended by -1: the one out of line in the ring.
-Sint16 IzumoStonesToMove[] = {
+static Sint16 IzumoStonesToMove[] = {
     ACTOR_MISALIGNED_STONE,
     -1,
 };
@@ -870,7 +870,7 @@ Sint16 IzumoStonesToMove[] = {
 // turn every 5 ticks, then stands a second and a half facing as it began, over
 // and over. They differ only in the way each starts out facing.
 // clang-format off
-Uint32 IzumoFirstDanceScript[] = {
+static Uint32 IzumoFirstDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -899,7 +899,7 @@ Uint32 IzumoFirstDanceScript[] = {
     SC_END,
 };
 
-Uint32 IzumoSecondDanceScript[] = {
+static Uint32 IzumoSecondDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -928,7 +928,7 @@ Uint32 IzumoSecondDanceScript[] = {
     SC_END,
 };
 
-Uint32 IzumoThirdDanceScript[] = {
+static Uint32 IzumoThirdDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -958,7 +958,7 @@ Uint32 IzumoThirdDanceScript[] = {
 };
 
 // The same script as IzumoFirstDanceScript, under another name.
-Uint32 IzumoFourthDanceScript[] = {
+static Uint32 IzumoFourthDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -988,7 +988,7 @@ Uint32 IzumoFourthDanceScript[] = {
 };
 
 // The same script as IzumoSecondDanceScript, under another name.
-Uint32 IzumoFifthDanceScript[] = {
+static Uint32 IzumoFifthDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SPEED(0.6),
@@ -1017,7 +1017,7 @@ Uint32 IzumoFifthDanceScript[] = {
     SC_END,
 };
 
-Uint32 IzumoSixthDanceScript[] = {
+static Uint32 IzumoSixthDanceScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.3),
     SC_SPEED(0.6),
@@ -1071,7 +1071,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE IzumoActorPlacements[] = {
+static ACTOR_PLACE IzumoActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1111,7 +1111,7 @@ ACTOR_PLACE IzumoActorPlacements[] = {
 // clang-format on
 
 // clang-format off
-ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[] = {
+static ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 120, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1166,7 +1166,7 @@ ACTOR_PLACE IzumoActorPlacementsOnceTheSerpentIsSlain[] = {
 };
 // clang-format on
 
-CUE IzumoCues[] = {
+static CUE IzumoCues[] = {
     {CUE_EXIT, IZUMO_WORLD_MAP, CONDITION_ALWAYS, IZUMO_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      IZUMO_IZUMO_ROOMS_SOUTHEAST_A, CONDITION_ALWAYS,
@@ -1292,7 +1292,7 @@ CUE IzumoCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IzumoCuesOnceTheSerpentIsSlain[] = {
+static CUE IzumoCuesOnceTheSerpentIsSlain[] = {
     {CUE_EXIT, IZUMO_WORLD_MAP, CONDITION_ALWAYS, IZUMO_WORLD_MAP},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      IZUMO_IZUMO_ROOMS_SOUTHEAST_A, CONDITION_ALWAYS,

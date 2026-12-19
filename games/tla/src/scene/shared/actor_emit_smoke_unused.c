@@ -4,6 +4,7 @@
 // to 0.9 a tick.
 #include "field/field_effect.h"
 #include "field/field_engine.h"
+#include "scene/scene_effects.h"
 
 UNUSED Sint32 scActorEmitSmokeUnused(ACTOR *actor)
 {

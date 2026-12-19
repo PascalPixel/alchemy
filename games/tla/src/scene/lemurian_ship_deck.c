@@ -30,6 +30,7 @@
 #include "field/sprite.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
+#include "scene/scene_puzzles.h"
 
 // How far the deck's bob has come round, an angle that turns TRIG_TURN / 128 a
 // tick.
@@ -106,8 +107,8 @@ typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
 #define scLemurianShipDeckHideWing()                                           \
     fdMapGridCopyMetatilesTo(60, 53, 67, 16, 7, 3)
 
-extern ACTOR_PLACE LemurianShipDeckPlacements[];
-extern ACTOR_PLACE LemurianShipDeckTillerPlacements[];
+static ACTOR_PLACE LemurianShipDeckPlacements[];
+static ACTOR_PLACE LemurianShipDeckTillerPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -124,7 +125,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 //
 // If the door is not yet open on this visit (FLAG_CABIN_DOOR_OPEN), it swings
 // open first. Every placed actor stops where it is.
-void scLemurianShipDeckEnterCabin(void)
+static void scLemurianShipDeckEnterCabin(void)
 {
     if (fdScriptGetFlag(FLAG_PIERS_BACK_ON_HIS_SHIP))
     {
@@ -160,8 +161,8 @@ void scLemurianShipDeckEnterCabin(void)
     }
 }
 
-extern CUE LemurianShipDeckCues[];
-extern CUE LemurianShipDeckMainDeckCues[];
+static CUE LemurianShipDeckCues[];
+static CUE LemurianShipDeckMainDeckCues[];
 
 const CUE *scGetCues(void)
 {
@@ -174,7 +175,7 @@ const CUE *scGetCues(void)
 
 // Felix checks the cabin door on the ship's deck, metatile (22, 25), before
 // Piers has come aboard: "The door is held closed by a powerful force."
-void scLemurianShipDeckTryHeldDoor(void)
+static void scLemurianShipDeckTryHeldDoor(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -185,7 +186,7 @@ void scLemurianShipDeckTryHeldDoor(void)
 // Defines an event that moves colours last-1 .. first of LEMURIAN_SHIP_PALETTE
 // one place up and the last round to first, every eighth tick.
 #define DEFINE_ROTATE_PALETTE_COLORS(name, last, first)                        \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         if ((TickCount & 7) == 0)                                              \
         {                                                                      \
@@ -225,7 +226,7 @@ enum
 // No exit table or script in the game names entrance 99 of the main deck: the
 // cabins' and the world map's exits lead in by entrances 1 and 2, so this
 // arrival is reached by none of them.
-void scLemurianShipDeckShowArrival(void)
+static void scLemurianShipDeckShowArrival(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -242,7 +243,7 @@ void scLemurianShipDeckShowArrival(void)
 }
 
 // An event: scrolls the waves' layer half a pixel a tick.
-void scLemurianShipDeckScrollWaves(void)
+static void scLemurianShipDeckScrollWaves(void)
 {
     MAP_LAYER *layer            = fdMapGridGetLayer(0);
     FIXED      phase            = LemurianShipDeckWaveScroll;
@@ -256,7 +257,7 @@ void scLemurianShipDeckScrollWaves(void)
 
 // An event: bobs the camera's actor and the first map layer together on a sine
 // wave, a full wave every 128 ticks.
-void scLemurianShipDeckBobDeck(void)
+static void scLemurianShipDeckBobDeck(void)
 {
     MAP_LAYER *layer          = fdMapGridGetLayer(0);
     ACTOR     *actor          = scScriptCameraGetActor();
@@ -267,14 +268,14 @@ void scLemurianShipDeckBobDeck(void)
     LemurianShipDeckBobPhase += TRIG_TURN / 128;
 }
 
-extern Sint32 LemurianShipDeckJennaLooksAround[];
-extern Sint32 LemurianShipDeckShebaLooksAround[];
-extern Sint32 LemurianShipDeckKradenLooksAround[];
-extern Sint16 LemurianShipDeckPuddles[];
-extern Uint32 LemurianShipDeckSparkleFades[];
-extern Sint32 LemurianShipDeckReturnToShipScript[];
-extern Sint32 LemurianShipDeckReachPiersShipScript[];
-extern Uint32 LemurianShipDeckSplashFades[];
+static Sint32     LemurianShipDeckJennaLooksAround[];
+static Sint32     LemurianShipDeckShebaLooksAround[];
+static Sint32     LemurianShipDeckKradenLooksAround[];
+static FLAG_BLOCK LemurianShipDeckPuddles[];
+static Uint32     LemurianShipDeckSparkleFades[];
+static Sint32     LemurianShipDeckReturnToShipScript[];
+static Sint32     LemurianShipDeckReachPiersShipScript[];
+static Uint32     LemurianShipDeckSplashFades[];
 
 // Places an actor facing an angle, the angle taken as the Uint16 an actor's
 // facing is, as Madra's and Loho's scenes also place them.
@@ -290,7 +291,7 @@ scLemurianShipDeckPlaceFacing(Sint32 id, Sint32 x, Sint32 z, Uint16 facing)
 // open sea, Felix!" The player then steers the ship on the world map.
 //
 // It runs from entrance 10 and sets FLAG_SHIP_CAN_SAIL.
-void scLemurianShipDeckTakeTheTiller(void)
+static void scLemurianShipDeckTakeTheTiller(void)
 {
     Sint32 turn;
 
@@ -459,7 +460,7 @@ static inline void scLemurianShipDeckRunToFelix(Sint32 id)
 // then run to Felix and the ship is back on the world map.
 //
 // It runs from entrance 20; the waves scroll and the deck bobs throughout.
-void scLemurianShipDeckHoldOnToTiller(void)
+static void scLemurianShipDeckHoldOnToTiller(void)
 {
 #if !BOB_DECK_DIRECT_CALLBACK
     const EVENT_FUNC bobDeck = scLemurianShipDeckBobDeck;
@@ -591,7 +592,7 @@ void scLemurianShipDeckHoldOnToTiller(void)
 
 // The deck by the tiller (SCENE_LEMURIAN_SHIP_TILLER): the surf and the band
 // along the hull shimmer, and entrances 10 and 20 play their scenes.
-void scLemurianShipDeckSetUpTillerDeck(void)
+static void scLemurianShipDeckSetUpTillerDeck(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
@@ -656,7 +657,7 @@ Sint32 scPrepareMap(void)
 //
 // Coming later, after the ceremony, only marks the ship seen
 // (FLAG_MENARDIS_SHIP_SEEN).
-void scLemurianShipDeckSightMenardisShip(void)
+static void scLemurianShipDeckSightMenardisShip(void)
 {
     Sint32 answer;
     Sint32 leader;
@@ -784,7 +785,7 @@ void scLemurianShipDeckSightMenardisShip(void)
 // Felix casts Frost on the puddle on the path west of the ship: it freezes into
 // a pillar of ice to jump across to the wooden box on the ledge, with its
 // Cookie.
-void scLemurianShipDeckFreezePuddle(void)
+static void scLemurianShipDeckFreezePuddle(void)
 {
     fdFlagBlockApplyFlags(LemurianShipDeckPuddles);
 }
@@ -799,7 +800,7 @@ void scLemurianShipDeckFreezePuddle(void)
 // A step counts only after Felix has stepped beside those metatiles
 // (scLemurianShipDeckStepBesideEastOfDoor). The scene's temporary flags count
 // the steps, and FLAG_KRADEN_WENT_TO_FIND_A_SHIP ends it for good.
-void scLemurianShipDeckKradenGoesToFindShip(void)
+static void scLemurianShipDeckKradenGoesToFindShip(void)
 {
     ACTOR *actor;
 
@@ -847,14 +848,14 @@ void scLemurianShipDeckKradenGoesToFindShip(void)
 // Nothing visible happens as Felix steps beside the metatiles east of the cabin
 // door, before Piers has come aboard; his next step back onto them counts
 // toward Kraden's going to find a ship.
-void scLemurianShipDeckStepBesideEastOfDoor(void)
+static void scLemurianShipDeckStepBesideEastOfDoor(void)
 {
     slGameFlagClear(FLAG_STANDING_EAST_OF_DOOR);
 }
 
 // An event: as Piers opens the cabin door, sparkles drift in from around the
 // Black Crystal toward it.
-void scLemurianShipDeckEmitSparkle(void)
+static void scLemurianShipDeckEmitSparkle(void)
 {
     Sint32 pos[3];
     ACTOR *actor;
@@ -875,7 +876,7 @@ void scLemurianShipDeckEmitSparkle(void)
 }
 
 // The Black Crystal, drawn from its item icon, as an actor on the deck.
-ACTOR *scLemurianShipDeckCreateBlackCrystal(void)
+static ACTOR *scLemurianShipDeckCreateBlackCrystal(void)
 {
     ACTOR *actor = (ACTOR *)slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(360), toFIXED(64), toFIXED(424));
@@ -906,7 +907,7 @@ ACTOR *scLemurianShipDeckCreateBlackCrystal(void)
 // must go down to the power chamber belowdecks."
 //
 // It sets FLAG_PIERS_BACK_ON_HIS_SHIP.
-void scLemurianShipDeckReturnToShip(void)
+static void scLemurianShipDeckReturnToShip(void)
 {
     ACTOR *crystal;
     void   (*sparkles)(void);
@@ -991,7 +992,7 @@ void scLemurianShipDeckReturnToShip(void)
 // orb back.
 //
 // It runs until the farewells in Madra and sets FLAG_PIERS_SETTING_SAIL.
-void scLemurianShipDeckReachPiersShip(void)
+static void scLemurianShipDeckReachPiersShip(void)
 {
     if (fdScriptGetFlag(FLAG_GABOMBA_MESSAGE_CARRIED) == 0)
         return;
@@ -1274,7 +1275,7 @@ void scLemurianShipDeckReachPiersShip(void)
 }
 
 // A wading splash rises at an actor's feet every eighth tick while it walks.
-void scLemurianShipDeckEmitSplash(ACTOR *actor)
+static void scLemurianShipDeckEmitSplash(ACTOR *actor)
 {
     ACTOR *spawned;
 
@@ -1297,7 +1298,7 @@ void scLemurianShipDeckEmitSplash(ACTOR *actor)
 // 28), with Piers in the party before the farewells in Madra: Piers splashes
 // out beside him, "Then let's waste no time! We should set out for Madra at
 // once!", and rejoins the party.
-void scLemurianShipDeckSetOutForMadra(void)
+static void scLemurianShipDeckSetOutForMadra(void)
 {
     if (fdScriptGetFlag(FLAG_IN_PARTY(ACTOR_PIERS)))
     {
@@ -1340,13 +1341,14 @@ void scLemurianShipDeckSetOutForMadra(void)
 
 // clang-format off
 // The puddle on the path west of the ship, by actor id and flag.
-Sint16 LemurianShipDeckPuddles[] = {
-    ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN, -1, 0,
+static FLAG_BLOCK LemurianShipDeckPuddles[] = {
+    {ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN},
+    FLAG_BLOCK_LIST_END,
 };
 
 // The party walking off across the shore, into Felix's party, once Piers has agreed to sail for
 // Lemuria.
-Sint32 LemurianShipDeckReachPiersShipScript[] = {
+static Sint32 LemurianShipDeckReachPiersShipScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(263, 0, 176),
     SC_SYNC,
@@ -1358,7 +1360,7 @@ Sint32 LemurianShipDeckReachPiersShipScript[] = {
 };
 
 // Felix stepping back from the cabin door and turning to watch Piers open it.
-Sint32 LemurianShipDeckReturnToShipScript[] = {
+static Sint32 LemurianShipDeckReturnToShipScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(368, 0, 448),
     SC_SYNC,
@@ -1374,7 +1376,7 @@ Sint32 LemurianShipDeckReturnToShipScript[] = {
 };
 
 // Jenna looking about the deck as the ship first sails.
-Sint32 LemurianShipDeckJennaLooksAround[] = {
+static Sint32 LemurianShipDeckJennaLooksAround[] = {
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(30),
     SC_SET(SW_FACING, FACING_SOUTHWEST),
@@ -1387,7 +1389,7 @@ Sint32 LemurianShipDeckJennaLooksAround[] = {
 };
 
 // Sheba looking about the deck as the ship first sails.
-Sint32 LemurianShipDeckShebaLooksAround[] = {
+static Sint32 LemurianShipDeckShebaLooksAround[] = {
     SC_SET(SW_FACING, FACING_EAST),
     SC_WAIT(50),
     SC_SET(SW_FACING, FACING_SOUTHEAST),
@@ -1396,7 +1398,7 @@ Sint32 LemurianShipDeckShebaLooksAround[] = {
 };
 
 // Kraden looking about the deck as the ship first sails.
-Sint32 LemurianShipDeckKradenLooksAround[] = {
+static Sint32 LemurianShipDeckKradenLooksAround[] = {
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(70),
     SC_SET(SW_FACING, FACING_NORTH_NORTHWEST),
@@ -1427,7 +1429,7 @@ Uint32 SceneExits[] = {
 };
 
 // The East Indra Shore's actors.
-ACTOR_PLACE LemurianShipDeckPlacements[] = {
+static ACTOR_PLACE LemurianShipDeckPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     136, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1442,7 +1444,7 @@ ACTOR_PLACE LemurianShipDeckPlacements[] = {
 };
 
 // The tiller deck's actors.
-ACTOR_PLACE LemurianShipDeckTillerPlacements[] = {
+static ACTOR_PLACE LemurianShipDeckTillerPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1457,12 +1459,12 @@ ACTOR_PLACE LemurianShipDeckTillerPlacements[] = {
 };
 
 // The tiller deck's cues: none.
-CUE LemurianShipDeckCues[] = {
+static CUE LemurianShipDeckCues[] = {
     {CUE_TABLE_END},
 };
 
 // The East Indra Shore's cues.
-CUE LemurianShipDeckMainDeckCues[] = {
+static CUE LemurianShipDeckMainDeckCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), LEMURIAN_SHIP_MAIN_DECK_LEMURIAN_SHIP_CABINS,
      CONDITION_ALWAYS, SCRIPT_REF(scLemurianShipDeckEnterCabin)},
     {CUE_EXIT, LEMURIAN_SHIP_MAIN_DECK_WORLD_MAP_NORTH, CONDITION_ALWAYS,
@@ -1487,7 +1489,7 @@ CUE LemurianShipDeckMainDeckCues[] = {
 };
 
 // A sparkle drifting in to the Black Crystal, gone as it arrives.
-Uint32 LemurianShipDeckSparkleFades[] = {
+static Uint32 LemurianShipDeckSparkleFades[] = {
     SC_WAIT(10),
     SC_SYNC,
     SC_POSITION_ORIGIN,
@@ -1496,7 +1498,7 @@ Uint32 LemurianShipDeckSparkleFades[] = {
 };
 
 // A wading splash, gone after a quarter of a second.
-Uint32 LemurianShipDeckSplashFades[] = {
+static Uint32 LemurianShipDeckSplashFades[] = {
     SC_WAIT(15),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),

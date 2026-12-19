@@ -2,7 +2,8 @@
 // returns it, with its slot, its kind (its row of PushKinds) and the leader's
 // facing in sixteenths of a turn. A log, pipe or fallen column is pushed only
 // from its side.
-ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind)
+static ACTOR *
+scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);

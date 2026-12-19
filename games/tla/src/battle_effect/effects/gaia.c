@@ -70,8 +70,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     SCALE                scale;
     FIXED                pos[4];
     Uint8               *src;
-    Uint16              *color;
-    void                *palette = (void *)BG_PLTT;
+    volatile Uint16     *color;
+    volatile void       *palette = BG_PLTT;
     Sint32               sheetIndex;
     Sint32               i;
     Sint32               j;
@@ -106,10 +106,10 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
 
     btResourceLoadAndDecompress(
         RESOURCE_EARTH_WALL_SHEET, RamMapMetatileBuffer, 1, 0);
-    slWordsCopyEntry(palette,
-                     slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_A),
-                     SHEET_PALETTE_BYTES);
-    color = (Uint16 *)&BG_PLTT_COLOR(0, 1);
+    slWordsCopy(palette,
+                slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_A),
+                SHEET_PALETTE_BYTES);
+    color = &BG_PLTT_COLOR(0, 1);
     for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++)
     {
         Sint32 c      = *color;
@@ -162,7 +162,7 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
 
     for (i = 0; i != GAIA_ROCKS; i++)
     {
-        SPR *rock         = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
+        SPR *rock         = fdSpriteCreateStub(SPRITE_BATTLE_ROCKS);
 
         state->sprites[i] = rock;
         if (rock != 0)

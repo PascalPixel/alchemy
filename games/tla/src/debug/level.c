@@ -26,10 +26,10 @@ static char        IncreaseItemAndLevelLvLabel[4];
 static char        IncreaseItemAndLevelItemPrompt[12];
 static char        IncreaseItemAndLevelItemHelp[24];
 static char        IncreaseItemAndLevelItemFull[20];
-void               dbIncreaseItemAndLevelRunMotionTest(void);
-void               dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void);
-void               dbIncreaseItemAndLevelOpenIconBrowser(void);
-void               dbIncreaseItemAndLevelOpenPortraitBrowser(void);
+static void        dbIncreaseItemAndLevelRunMotionTest(void);
+static void        dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void);
+static void        dbIncreaseItemAndLevelOpenIconBrowser(void);
+static void        dbIncreaseItemAndLevelOpenPortraitBrowser(void);
 
 // The entrances that open a room of names in place of the debug room: each has
 // its own actor placements and the cues of IncreaseItemAndLevelNameCues.
@@ -103,7 +103,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // says the message its room's list of names gives it, counted from the room's
 // first name: "Master Poi" in the first room, "Susa" in the second, "Alex" in
 // the third and "Weapons Shop" in the fourth.
-void dbIncreaseItemAndLevelShowName(Sint32 actorId)
+static void dbIncreaseItemAndLevelShowName(Sint32 actorId)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -128,7 +128,7 @@ void dbIncreaseItemAndLevelShowName(Sint32 actorId)
 // character as the message's actor argument. The list runs Isaac, Garet, Ivan,
 // Mia, Jenna, Sheba, Piers with no Felix, so from JENNA on each says the next
 // name: Jenna "Sheba", Sheba "Piers" and Piers "Alex".
-void dbIncreaseItemAndLevelShowCharacterName(Sint32 character)
+static void dbIncreaseItemAndLevelShowCharacterName(Sint32 character)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -153,14 +153,15 @@ const CUE *scGetCues(void)
 }
 
 // Raises one party member `amount` levels and works out their new stats.
-void dbIncreaseItemAndLevelRaiseMemberLevel(Sint32 ownerId, Sint32 amount)
+static void dbIncreaseItemAndLevelRaiseMemberLevel(Sint32 ownerId,
+                                                   Sint32 amount)
 {
     gmUnitLevelUpTo(ownerId, gmUnitGet(ownerId)->level + amount);
     gmUnitCalculate(ownerId);
 }
 
 // Raises every party member `amount` levels.
-void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 amount)
+static void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 amount)
 {
     Uint16 ownerIds[16];
     Sint32 ownerCount;
@@ -176,7 +177,7 @@ void dbIncreaseItemAndLevelRaisePartyLevels(Sint32 amount)
 // level; Start or Select raises the whole party five levels to the Super Lucky
 // jingle, A one level to the Lucky one. B closes the window and works out the
 // stats of Isaac, Garet, Mia and Ivan again.
-void dbIncreaseItemAndLevelRunLevelEditor(void)
+static void dbIncreaseItemAndLevelRunLevelEditor(void)
 {
     UNIT   *unit;
     WINDOW *window;
@@ -245,15 +246,15 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
 // ten, R and L thirty, passing over numbers whose item has no icon; A gives the
 // item to the first party member with room, and B, or A with every bag full,
 // closes the browser.
-void dbIncreaseItemAndLevelSelectItem(void)
+static void dbIncreaseItemAndLevelSelectItem(void)
 {
-    void  *window;
-    void  *details;
-    Sint32 selectedItemId;
-    Sint32 redraw;
-    Sint32 itemId;
-    Sint32 entryCount;
-    Sint8  seekDirection;
+    WINDOW *window;
+    WINDOW *details;
+    Sint32  selectedItemId;
+    Sint32  redraw;
+    Sint32  itemId;
+    Sint32  entryCount;
+    Sint8   seekDirection;
 
     entryCount    = ITEM_BROWSER_ITEM_COUNT;
     seekDirection = 0;
@@ -268,15 +269,14 @@ void dbIncreaseItemAndLevelSelectItem(void)
 #endif
     // Lend the highlight palette to the item icons: sprite palette 0 into it,
     // then the window background colour over its text background.
-    slDMAXCopy((const void *)OBJ_PLTT,
-               (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
+    slDMAXCopy(OBJ_PLTT,
+               &BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    slDMAXCopy(
-        (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-        (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
-        DMA_COPY_HALFWORDS(1),
-        REG_DMA3);
+    slDMAXCopy(&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+               &BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
+               DMA_COPY_HALFWORDS(1),
+               REG_DMA3);
     slSynch(1);
     while (1)
     {
@@ -1138,7 +1138,7 @@ static CUE IncreaseItemAndLevelNameCues[] = {
 
 // Unused: requests an exit through a window transition over 24 ticks; no cue
 // row names it.
-void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
+UNUSED static void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
 {
     FIELD_STATE *event     = RamHeapSlots->fieldState;
 
@@ -1166,7 +1166,7 @@ Sint32 scInit(void)
 // The motion test, Force cast at the sun disc statue: the statue takes its walk
 // and the cat shakes its head, and once the statue's animation has changed the
 // cat moves to (312, 416).
-void dbIncreaseItemAndLevelRunMotionTest(void)
+static void dbIncreaseItemAndLevelRunMotionTest(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1180,7 +1180,7 @@ void dbIncreaseItemAndLevelRunMotionTest(void)
 // Keeps Force from moving ACTOR_PORTRAIT_BROWSER: run just before Force is cast
 // at it, this sets the effect's childMode, and Force's shot then leaves its
 // target where it is.
-void dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void)
+static void dbIncreaseItemAndLevelKeepPortraitBrowserInPlace(void)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
 
@@ -1193,13 +1193,13 @@ Sint32 scPrepareMap(void)
 }
 
 // Talking to ACTOR_ICON_BROWSER: pages of item, Psynergy and status icons.
-void dbIncreaseItemAndLevelOpenIconBrowser(void)
+static void dbIncreaseItemAndLevelOpenIconBrowser(void)
 {
     mnDebugBrowserIcons();
 }
 
 // Talking to ACTOR_PORTRAIT_BROWSER: the portraits, one at a time.
-void dbIncreaseItemAndLevelOpenPortraitBrowser(void)
+static void dbIncreaseItemAndLevelOpenPortraitBrowser(void)
 {
     mnDebugBrowserPortraits();
 }

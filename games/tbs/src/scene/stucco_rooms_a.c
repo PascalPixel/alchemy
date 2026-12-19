@@ -32,18 +32,18 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE StuccoRoomsAHouseEntrances[];
-extern SCENE_ENTRANCE StuccoRoomsASanctumEntrances[];
-extern Uint32         StuccoRoomsAExits[];
-extern ACTOR_PLACE    StuccoRoomsANoActorPlacements[];
-extern ACTOR_PLACE    StuccoRoomsAHouseActorPlacements[];
-extern ACTOR_PLACE    StuccoRoomsAInnActorPlacements[];
-extern ACTOR_PLACE    StuccoRoomsASanctumActorPlacements[];
-extern CUE            StuccoRoomsANoCues[];
-extern CUE            StuccoRoomsAHouseCues[];
-extern CUE            StuccoRoomsAInnCues[];
-extern CUE            StuccoRoomsASanctumCues[];
-extern MAP_EDIT       StuccoRoomsADoorMetatiles[];
+static SCENE_ENTRANCE StuccoRoomsAHouseEntrances[];
+static SCENE_ENTRANCE StuccoRoomsASanctumEntrances[];
+static Uint32         StuccoRoomsAExits[];
+static ACTOR_PLACE    StuccoRoomsANoActorPlacements[];
+static ACTOR_PLACE    StuccoRoomsAHouseActorPlacements[];
+static ACTOR_PLACE    StuccoRoomsAInnActorPlacements[];
+static ACTOR_PLACE    StuccoRoomsASanctumActorPlacements[];
+static CUE            StuccoRoomsANoCues[];
+static CUE            StuccoRoomsAHouseCues[];
+static CUE            StuccoRoomsAInnCues[];
+static CUE            StuccoRoomsASanctumCues[];
+static MAP_EDIT       StuccoRoomsADoorMetatiles[];
 
 // The placed actors of the houses, the inn and the Kalay Sanctum, each table
 // numbered from ACTOR_FIRST_PLACED. The inn's table serves the inn, its
@@ -168,7 +168,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KalayFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -462,7 +462,7 @@ static void scStuccoRoomsAApplyRoomState(void)
 
 #include "shared/kalay_fallback_entrances.c"
 
-SCENE_ENTRANCE StuccoRoomsAHouseEntrances[] = {
+static SCENE_ENTRANCE StuccoRoomsAHouseEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 168,
@@ -608,7 +608,7 @@ SCENE_ENTRANCE StuccoRoomsAHouseEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE StuccoRoomsASanctumEntrances[] = {
+static SCENE_ENTRANCE StuccoRoomsASanctumEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 168,
      0, 168,
@@ -635,7 +635,7 @@ SCENE_ENTRANCE StuccoRoomsASanctumEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 StuccoRoomsAExits[] = {
+static Uint32 StuccoRoomsAExits[] = {
     SCENE_EXITS(StuccoRoomsA),
     SCENE_EXIT(
         STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY, Kalay, KALAY_HOUSE_NORTHWEST),
@@ -691,12 +691,12 @@ Uint32 StuccoRoomsAExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE StuccoRoomsANoActorPlacements[] = {
+static ACTOR_PLACE StuccoRoomsANoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE StuccoRoomsAHouseActorPlacements[] = {
+static ACTOR_PLACE StuccoRoomsAHouseActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         101, 0, 181, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -724,7 +724,7 @@ ACTOR_PLACE StuccoRoomsAHouseActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE StuccoRoomsAInnActorPlacements[] = {
+static ACTOR_PLACE StuccoRoomsAInnActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_DARK_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         120, 0, 627, FACING_EAST_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PINK_APRON, CONDITION_IN_VIEW, MOVEMENT_TYPE_WANDER,
@@ -752,20 +752,20 @@ ACTOR_PLACE StuccoRoomsAInnActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE StuccoRoomsASanctumActorPlacements[] = {
+static ACTOR_PLACE StuccoRoomsASanctumActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_TALL_HAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         248, 0, 106, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 
-CUE StuccoRoomsANoCues[] = {
+static CUE StuccoRoomsANoCues[] = {
     { CUE_TABLE_END },
 };
 
 // A row whose condition is a bare flag answers while that flag is clear, so a row on
 // FLAG_KALAY_COLOSSO_TOUR_LEFT is what its actor says before the tour leaves, and the row after it
 // what they say once it has gone.
-CUE StuccoRoomsAHouseCues[] = {
+static CUE StuccoRoomsAHouseCues[] = {
     { CUE_EXIT, STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY, CONDITION_ALWAYS,
       STUCCO_ROOMS_A_HOUSE_NORTHWEST_TO_KALAY },
     { CUE_EXIT, STUCCO_ROOMS_A_HOUSE_NORTHEAST_UPPER_TO_KALAY, CONDITION_ALWAYS,
@@ -863,7 +863,7 @@ CUE StuccoRoomsAHouseCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsAInnCues[] = {
+static CUE StuccoRoomsAInnCues[] = {
     { CUE_EXIT, STUCCO_ROOMS_A_INN_INN_PASSAGE, CONDITION_ALWAYS,
       STUCCO_ROOMS_A_INN_INN_PASSAGE },
     { CUE_EXIT, STUCCO_ROOMS_A_INN_TO_KALAY, CONDITION_ALWAYS, STUCCO_ROOMS_A_INN_TO_KALAY },
@@ -953,7 +953,7 @@ CUE StuccoRoomsAInnCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsASanctumCues[] = {
+static CUE StuccoRoomsASanctumCues[] = {
     { CUE_EXIT, KALAY_SANCTUM_KALAY, CONDITION_ALWAYS, KALAY_SANCTUM_KALAY },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scStuccoRoomsATalkToHealer) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
@@ -971,7 +971,7 @@ Uint16 StuccoRoomsADoorMetatileSteps[] = {
     MAP_EDIT_STEP_ROW(8, 125, 1, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-MAP_EDIT StuccoRoomsADoorMetatiles[] = {
+static MAP_EDIT StuccoRoomsADoorMetatiles[] = {
     {StuccoRoomsADoorMetatileSteps, 34, 98 },
     {StuccoRoomsADoorMetatileSteps, 39, 98 },
     {StuccoRoomsADoorMetatileSteps, 50, 96 },

@@ -121,11 +121,11 @@ typedef enum LEMURIA_METATILE_BEHAVIOR
 // (Lemuria's scene item 106).
 #define FLAG_LEMURIA_HARD_NUT            0xfbb
 
-void          scLemuriaTakeLeaderLayer(ACTOR *actor);
-extern Sint32 LemuriaSpoiledChildWalk[];
-extern Sint32 LemuriaLonelyChildWalk[];
-extern Uint16 LemuriaDoorOpening[];
-extern Uint16 LemuriaWideDoorOpening[];
+static void   scLemuriaTakeLeaderLayer(ACTOR *actor);
+static Sint32 LemuriaSpoiledChildWalk[];
+static Sint32 LemuriaLonelyChildWalk[];
+static Uint16 LemuriaDoorOpening[];
+static Uint16 LemuriaWideDoorOpening[];
 
 #include "shared/position_distance.c"
 
@@ -162,7 +162,7 @@ typedef enum LEMURIA_TREASURE_ACTOR_ID
 // An update for the two walking children: each stands while it is talked to,
 // while Mind Read shows its thoughts, or while it faces the other child or the
 // leader close by, and walks on otherwise or once the leader is right by it.
-Sint32 scLemuriaNoticeLeader(ACTOR *self)
+static Sint32 scLemuriaNoticeLeader(ACTOR *self)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint8       *paused;
@@ -206,13 +206,13 @@ Sint32 scLemuriaNoticeLeader(ACTOR *self)
     return 0;
 }
 
-extern MAP_EDIT       LemuriaUnclesDoor;
-extern MAP_EDIT       LemuriaGirlsHouseDoor;
-extern MAP_EDIT       LemuriaSenateDoor;
-extern MAP_EDIT       LemuriaLunpasWindow;
-extern MAP_EDIT       LemuriaPalaceFrontDoor;
-extern MAP_EDIT       LemuriaPalaceUpperDoor;
-extern MAP_EDIT       LemuriaLunpasDoor;
+static MAP_EDIT       LemuriaUnclesDoor;
+static MAP_EDIT       LemuriaGirlsHouseDoor;
+static MAP_EDIT       LemuriaSenateDoor;
+static MAP_EDIT       LemuriaLunpasWindow;
+static MAP_EDIT       LemuriaPalaceFrontDoor;
+static MAP_EDIT       LemuriaPalaceUpperDoor;
+static MAP_EDIT       LemuriaLunpasDoor;
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -236,7 +236,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Puts the girl who stood in for Kraden or Lunpa back in her place at the south
 // of the town, as herself.
-void scLemuriaRestoreGirl(void)
+static void scLemuriaRestoreGirl(void)
 {
     fdActorSetPos(ACTOR_KRADEN_STAND_IN, 488, 1256);
     fdActorSetFirstSpriteAnimation(fdActorGet(ACTOR_KRADEN_STAND_IN),
@@ -248,9 +248,8 @@ void scLemuriaRestoreGirl(void)
 // The door opens and Felix walks in through it as the screen closes: lined up
 // with the door first, or straight ahead through a door two metatiles wide
 // (`straight`).
-void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door,
-                               Sint32          exit,
-                               Sint32          straight)
+static void
+scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 straight)
 {
     Sint32 id;
 
@@ -281,7 +280,7 @@ void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door,
 // upper doors, metatiles (28, 20) and (28, 13). Once the party has met King
 // Hydros the Senate's door stays shut: "The door is locked... It sounds as if
 // there's a raucous caucus going on inside..."
-void scLemuriaEnterDoor(Sint32 exit)
+static void scLemuriaEnterDoor(Sint32 exit)
 {
     const MAP_EDIT *door     = &LemuriaUnclesDoor;
     Sint32          straight = 0;
@@ -338,7 +337,7 @@ void scLemuriaEnterDoor(Sint32 exit)
 // new child was born in Lemuria." Mind Read hears the child think, "Everyone
 // spoils me so much... I don't ever want to grow up!" Afterwards the child
 // faces the way it was walking again.
-void scLemuriaTalkToSpoiledChild(void)
+static void scLemuriaTalkToSpoiledChild(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *actor  = fdActorGet(ACTOR_SPOILED_CHILD);
@@ -372,7 +371,7 @@ void scLemuriaTalkToSpoiledChild(void)
 // stops and turns to him, "We are the only children in Lemuria. I often wish
 // there were other children to play with." Mind Read hears the child wonder,
 // "Are there other children in the lands beyond the Sea of Time?"
-void scLemuriaTalkToLonelyChild(void)
+static void scLemuriaTalkToLonelyChild(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *actor  = fdActorGet(ACTOR_LONELY_CHILD);
@@ -405,7 +404,7 @@ void scLemuriaTalkToLonelyChild(void)
 // Felix casts Cyclone on the lone clump of weeds at the foot of the cliff below
 // the colonnade's east end, west of the cow's pasture, metatiles (39, 71) to
 // (40, 72): leaves whirl up and the clump is gone, leaving bare grass.
-void scLemuriaCycloneLoneWeeds(void)
+static void scLemuriaCycloneLoneWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(37, 72, 2, 2, 39, 71, 2);
 }
@@ -413,14 +412,14 @@ void scLemuriaCycloneLoneWeeds(void)
 // Felix casts Cyclone on the weeds beside the tree in the cow's pasture, below
 // the cliff under Lunpa's tower, metatiles (49, 71) to (52, 73): leaves whirl
 // up and the clumps are gone, leaving bare grass.
-void scLemuriaCyclonePastureWeeds(void)
+static void scLemuriaCyclonePastureWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(59, 64, 4, 3, 49, 71, 2);
 }
 
 // Felix casts Cyclone on the clump of weeds just south of the cow in its
 // pasture, metatile (53, 69): leaves whirl up and the clump is gone.
-void scLemuriaCycloneWeedsSouthOfCow(void)
+static void scLemuriaCycloneWeedsSouthOfCow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(52, 69, 1, 1, 53, 69, 2);
 }
@@ -428,7 +427,7 @@ void scLemuriaCycloneWeedsSouthOfCow(void)
 // Felix casts Cyclone on the clump of weeds just north of the cow, at the foot
 // of the cliff the vine hangs down, metatile (52, 64): leaves whirl up and the
 // clump is gone.
-void scLemuriaCycloneWeedsNorthOfCow(void)
+static void scLemuriaCycloneWeedsNorthOfCow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(53, 64, 1, 1, 52, 64, 2);
 }
@@ -445,7 +444,7 @@ enum
 // scLemuriaCyclonePastureWeeds, and a Hard Nut lies in the grass where they
 // were until it is picked up. If Felix stands on that very spot he hops a step
 // east off it.
-void scLemuriaCycloneHardNutWeeds(void)
+static void scLemuriaCycloneHardNutWeeds(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -474,7 +473,7 @@ void scLemuriaCycloneHardNutWeeds(void)
 
 // Unused: teleports the party, with sparks and a fade, to the door of the
 // girl's house. No cue or call of the scene reaches it.
-UNUSED void scLemuriaTeleportToGirlsHouse(void)
+static UNUSED void scLemuriaTeleportToGirlsHouse(void)
 {
     MAIN_ROUTINE_STATE *party;
 
@@ -488,7 +487,7 @@ UNUSED void scLemuriaTeleportToGirlsHouse(void)
 // Felix casts Growth on the sprout at the cliff's edge below Lunpa's tower: a
 // vine grows down the cliff, and from then on Felix can climb it down to the
 // cow's pasture and back up. The vine stays grown.
-void scLemuriaGrowVine(void)
+static void scLemuriaGrowVine(void)
 {
     FIXED  x;
     FIXED  z;
@@ -510,7 +509,7 @@ void scLemuriaGrowVine(void)
 
 // Unused: Scoop digs up the Water of Life of Lemuria's first treasure spot. No
 // cue reaches it.
-UNUSED void scLemuriaScoopWaterOfLife(Sint32 id)
+static UNUSED void scLemuriaScoopWaterOfLife(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, ACTOR_BURIED_WATER_OF_LIFE, FLAG_WATER_OF_LIFE_DUG_UP);
@@ -518,14 +517,14 @@ UNUSED void scLemuriaScoopWaterOfLife(Sint32 id)
 
 // Unused: Scoop digs up the Nut of Lemuria's second treasure spot. No cue
 // reaches it.
-UNUSED void scLemuriaScoopNut(Sint32 id)
+static UNUSED void scLemuriaScoopNut(Sint32 id)
 {
     fdScriptDigUpTreasure(id, ACTOR_BURIED_NUT, FLAG_NUT_DUG_UP);
 }
 
 // Unused: Scoop digs up the Bramble Seed of Lemuria's third treasure spot. No
 // cue reaches it.
-UNUSED void scLemuriaScoopBrambleSeed(Sint32 id)
+static UNUSED void scLemuriaScoopBrambleSeed(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, ACTOR_BURIED_BRAMBLE_SEED, FLAG_BRAMBLE_SEED_DUG_UP);
@@ -533,7 +532,7 @@ UNUSED void scLemuriaScoopBrambleSeed(Sint32 id)
 
 // Felix casts Scoop on the patch of ground right of the Spring of Lemuria,
 // where a butterfly flutters, metatile (33, 61): he digs up a Lucky Medal.
-void scLemuriaScoopLuckyMedal(Sint32 id)
+static void scLemuriaScoopLuckyMedal(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, ACTOR_BURIED_LUCKY_MEDAL, FLAG_LUCKY_MEDAL_DUG_UP);
@@ -542,7 +541,7 @@ void scLemuriaScoopLuckyMedal(Sint32 id)
 // Felix casts Scoop on the patch of ground near Lunpa's tower in the east of
 // the town, where a butterfly flutters, metatile (55, 58): he digs up a Rusty
 // Sword.
-void scLemuriaScoopRustySword(Sint32 id)
+static void scLemuriaScoopRustySword(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, ACTOR_BURIED_RUSTY_SWORD, FLAG_RUSTY_SWORD_DUG_UP);
@@ -550,21 +549,21 @@ void scLemuriaScoopRustySword(Sint32 id)
 
 // Felix casts Scoop on the patch of ground near the dog, where a butterfly
 // flutters, metatile (23, 38): he digs up a Bone.
-void scLemuriaScoopBone(Sint32 id)
+static void scLemuriaScoopBone(Sint32 id)
 {
     fdScriptDigUpTreasure(id, ACTOR_BURIED_BONE, FLAG_BONE_DUG_UP);
 }
 
 // Felix casts Scoop on the patch of ground left of the palace, where a
 // butterfly flutters, metatile (18, 26): he digs up Star Dust.
-void scLemuriaScoopStarDust(Sint32 id)
+static void scLemuriaScoopStarDust(Sint32 id)
 {
     fdScriptDigUpTreasure(id, ACTOR_BURIED_STAR_DUST, FLAG_STAR_DUST_DUG_UP);
 }
 
 // Unused: Scoop digs up the Vial of Lemuria's ninth treasure spot. No cue
 // reaches it.
-UNUSED void scLemuriaScoopVial(Sint32 id)
+static UNUSED void scLemuriaScoopVial(Sint32 id)
 {
     fdScriptDigUpTreasure(id, ACTOR_BURIED_VIAL, FLAG_VIAL_DUG_UP);
 }
@@ -579,7 +578,7 @@ UNUSED void scLemuriaScoopVial(Sint32 id)
 // climb up here." From up on the tower, or once Lunpa has burst the door open,
 // the A button opens the field menu as if nothing were there. A girl of the
 // town stands in for Lunpa.
-void scLemuriaTryStuckDoor(void)
+static void scLemuriaTryStuckDoor(void)
 {
     ACTOR *actor;
 
@@ -685,7 +684,7 @@ void scLemuriaTryStuckDoor(void)
 // "Felix and the others drank of the spring. Their HP and PP were fully
 // replenished!" From up on the spring's rim the A button opens the field menu
 // instead.
-void scLemuriaDrinkFromSpring(void)
+static void scLemuriaDrinkFromSpring(void)
 {
     FIXED y = fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed;
 
@@ -706,7 +705,7 @@ void scLemuriaDrinkFromSpring(void)
 // the Spring of Lemuria?" Said no, he will take a turn himself; said yes, he
 // steps aside so that the party can walk up to the spring, and from then on he
 // only wishes the party good luck.
-void scLemuriaOfferSpringLuck(void)
+static void scLemuriaOfferSpringLuck(void)
 {
     if (fdScriptGetFlag(FLAG_LEMURIA_SPRING_LUCK_TRIED))
     {
@@ -792,7 +791,7 @@ enum
 
 // Every fourth tick rotates the colours of the streams and of their falls by
 // one place.
-void scLemuriaCycleWaterColors(void)
+static void scLemuriaCycleWaterColors(void)
 {
     if ((TickCount & 3) == 0)
     {
@@ -813,7 +812,7 @@ void scLemuriaCycleWaterColors(void)
 }
 
 // Puts the per-line BG2 horizontal scroll on an HBlank DMA.
-void scLemuriaStartRippleDMA(void)
+static void scLemuriaStartRippleDMA(void)
 {
     Sint16          *lines = LemuriaRippleLines[LemuriaRippleBuffer];
     volatile Uint16 *dma;
@@ -833,7 +832,7 @@ void scLemuriaStartRippleDMA(void)
 
 // An event: fills the back buffer of line scrolls with the water's ripple, a
 // sine of the line and the tick, and swaps the buffers.
-void scLemuriaFillRippleLines(void)
+static void scLemuriaFillRippleLines(void)
 {
     MAP_LAYER   *layer = fdMapGridGetLayer(1);
     Sint16      *lines = LemuriaRippleLines[LemuriaRippleBuffer ^ 1];
@@ -852,7 +851,7 @@ void scLemuriaFillRippleLines(void)
 
 // Starts the water's ripple: its line scrolls are worked out each tick and put
 // on the DMA each VBlank.
-void scLemuriaStartRipple(void)
+UNUSED static void scLemuriaStartRipple(void)
 {
     Sint32 priority;
 
@@ -978,7 +977,7 @@ Sint32 scPrepareMap(void)
 // Goodness!", and runs up the avenue and the stairs through the colonnade,
 // jumping for joy: "Felix! Look over here! This palace is magnificient!" Felix
 // follows him up the stairs.
-void scLemuriaAdmirePalace(Sint32 id)
+static void scLemuriaAdmirePalace(Sint32 id)
 {
     ACTOR *leader;
     Sint32 firstGlance;
@@ -1064,7 +1063,7 @@ void scLemuriaAdmirePalace(Sint32 id)
 // (29, 45), before the party has gone up to the palace: Kraden comes up behind
 // him, "Where are you going, Felix? Let's take a longer look around!", and
 // Felix steps back up.
-void scLemuriaKeepLookingAround(void)
+static void scLemuriaKeepLookingAround(void)
 {
     ACTOR *leader;
 
@@ -1101,7 +1100,7 @@ void scLemuriaKeepLookingAround(void)
 // remarkable...", and the two guards at the palace stair stop the party, "Who
 // goes there! I've not seen you in Lemuria before!", until Piers steps forward
 // and asks to see King Hydros.
-void scLemuriaMarvelAtCity(void)
+static void scLemuriaMarvelAtCity(void)
 {
     ACTOR *leader;
     Sint32 result;
@@ -1437,17 +1436,17 @@ void scLemuriaMarvelAtCity(void)
 }
 
 // An actor's per-tick hook: it is drawn on the party leader's layer.
-void scLemuriaTakeLeaderLayer(ACTOR *actor)
+static void scLemuriaTakeLeaderLayer(ACTOR *actor)
 {
     fdActorTakeLeaderLayer(actor);
 }
 
-extern Uint16 LemuriaWindowOpening[];
+static Uint16   LemuriaWindowOpening[];
 
 // clang-format off
 // The two children walk round the same square of the town's west, (40, 904) to (88, 952), from
 // opposite corners: the spoiled child's walk.
-Sint32 LemuriaSpoiledChildWalk[] = {
+static Sint32 LemuriaSpoiledChildWalk[] = {
     SC_ANIMATION(2),
     SC_SPEED(1),
     SC_ACCELERATION(1),
@@ -1464,7 +1463,7 @@ Sint32 LemuriaSpoiledChildWalk[] = {
 };
 
 // The lonely child's walk.
-Sint32 LemuriaLonelyChildWalk[] = {
+static Sint32 LemuriaLonelyChildWalk[] = {
     SC_ANIMATION(2),
     SC_SPEED(1),
     SC_ACCELERATION(1),
@@ -1567,21 +1566,21 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 // How a door opens, as two ticks of metatiles copied over the closed door.
-Uint16 LemuriaDoorOpening[] = {
+static Uint16 LemuriaDoorOpening[] = {
     MAP_EDIT_STEP_ROW(2, 1, 1, 1, 6),
     MAP_EDIT_STEP_ROW(2, 2, 1, 1, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The same for the Senate's and the palace's doors, two metatiles wide.
-Uint16 LemuriaWideDoorOpening[] = {
+static Uint16 LemuriaWideDoorOpening[] = {
     MAP_EDIT_STEP_ROW(0, 1, 2, 1, 6),
     MAP_EDIT_STEP_ROW(0, 2, 2, 1, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The window on Lunpa's balcony opens in one tick.
-Uint16 LemuriaWindowOpening[] = {
+static Uint16 LemuriaWindowOpening[] = {
     MAP_EDIT_STEP_ROW(3, 1, 1, 1, 0),
     MAP_EDIT_STEPS_END,
 };
@@ -1591,15 +1590,15 @@ Uint16 LemuriaWindowOpening[] = {
 // girl's house, the House of the Senate, the window on the middle balcony of
 // Lunpa's tower that Lunpa opened for the party, the palace's front and upper
 // doors, and the front door of Lunpa's tower.
-MAP_EDIT      LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
-MAP_EDIT      LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
-MAP_EDIT      LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
-MAP_EDIT      LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
-MAP_EDIT      LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
-MAP_EDIT      LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
-MAP_EDIT      LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
+static MAP_EDIT LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
+static MAP_EDIT LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
+static MAP_EDIT LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
+static MAP_EDIT LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
+static MAP_EDIT LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
+static MAP_EDIT LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
+static MAP_EDIT LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
 
-CUE           SceneCues[]            = {
+CUE             SceneCues[]            = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      LEMURIA_LEMURIA_ROOMS_WEST_A, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaEnterDoor)},

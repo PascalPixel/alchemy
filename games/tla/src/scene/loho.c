@@ -134,31 +134,31 @@ typedef enum LOHO_ROOMS_WAY
     WAY_HATCH_ROOM_STAIRS       // up to the house in the south west
 } LOHO_ROOMS_WAY;
 
-extern Sint32       LohoShopkeeperToEastCounter[];
-extern Sint32       LohoShopkeeperToSouthCounter[];
+static Sint32       LohoShopkeeperToEastCounter[];
+static Sint32       LohoShopkeeperToSouthCounter[];
 
-extern Sint32       LohoVillagerReturns[];
+static Sint32       LohoVillagerReturns[];
 
-void                scLohoClimbDownLadder(void);
-extern SCENE_REGION LohoRegions[];
-extern ACTOR_PLACE  LohoTownPlacements[];
-extern ACTOR_PLACE  LohoRoomsPlacements[];
-extern Sint32       LohoFirstMinerGoesToWall[];
-extern Sint32       LohoSecondMinerStepsUp[];
+static void         scLohoClimbDownLadder(void);
+static SCENE_REGION LohoRegions[];
+static ACTOR_PLACE  LohoTownPlacements[];
+static ACTOR_PLACE  LohoRoomsPlacements[];
+static Sint32       LohoFirstMinerGoesToWall[];
+static Sint32       LohoSecondMinerStepsUp[];
 
-extern Sint32       LohoThirdMinerStepsUp[];
+static Sint32       LohoThirdMinerStepsUp[];
 
-extern Sint32       LohoFirstMinerWalksBack[];
-extern Sint32       LohoFirstMinerFetchesCannon[];
-extern Sint32       LohoFirstMinerReturns[];
-extern Sint32       LohoCannonRises[];
-extern CUE          LohoCues[];
-extern CUE          LohoTownCues[];
-extern CUE          LohoRoomsCues[];
-extern MAP_EDIT     LohoSanctumDoor;
-extern Sint32       LohoVillagerPaces[];
+static Sint32       LohoFirstMinerWalksBack[];
+static Sint32       LohoFirstMinerFetchesCannon[];
+static Sint32       LohoFirstMinerReturns[];
+static Sint32       LohoCannonRises[];
+static CUE          LohoCues[];
+static CUE          LohoTownCues[];
+static CUE          LohoRoomsCues[];
+static MAP_EDIT     LohoSanctumDoor;
+static Sint32       LohoVillagerPaces[];
 
-extern Uint16       LohoDoorOpening[];
+static Uint16       LohoDoorOpening[];
 
 // How long the blast throws sparks (EXPLOSION_SPARK_COUNT of them,
 // scene/scene_effects.h), in ticks.
@@ -194,7 +194,7 @@ typedef struct LOHO_SPARK
 
 // Felix talks to Lull, the Jupiter Djinni on the roof of the Sanctum, metatile
 // (14, 15), reached once the cannon has breached the wall: it joins the party.
-void scLohoMeetLull(void)
+static void scLohoMeetLull(void)
 {
     fdDjinnJoinParty(
         ACTOR_LULL, DJINNI_LULL / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_LULL));
@@ -226,7 +226,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Draws the ancient wall north of town as the cannon left it, with a breach
 // through it.
-void scLohoDrawBrokenWall(void)
+static void scLohoDrawBrokenWall(void)
 {
     fdMapGridCopyMetatileAttributes(69, 70, 10, 12, 24, 7);
     fdMapGridCopyMetatilesLayered(69, 70, 10, 12, 24, 7);
@@ -241,7 +241,7 @@ void scLohoDrawBrokenWall(void)
 // Felix says yes, "Well, if you can figure out a way to break down this wall,
 // it's all yours."; if no, "If we can find someone to do that, we'll give 'im
 // the cannon."
-void scLohoAskWantCannon(Sint32 actor)
+static void scLohoAskWantCannon(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgLohoDidYouWantThisCannon;
 
@@ -266,7 +266,7 @@ void scLohoAskWantCannon(Sint32 actor)
 
 // Felix checks the cannon at the east end of town: "It looks like it's empty.",
 // and the field menu opens.
-void scLohoExamineCannon(void)
+static void scLohoExamineCannon(void)
 {
     // "It looks like it's empty."
     mnFieldMessageShow((Sint32)MsgLohoItLooksLikeItsEmpty, 1);
@@ -277,7 +277,7 @@ void scLohoExamineCannon(void)
 // load it and fire it at the ancient wall north of town, which is breached in a
 // blast of sparks, "Is everyone all right?", and the miners give the party the
 // cannon and carry it off to its ship.
-void scLohoFireCannon(void)
+static void scLohoFireCannon(void)
 {
     Sint32       west, north, south, z;
     ACTOR       *miner;
@@ -683,7 +683,7 @@ crewLeaves:
 // it is breached: "I saw some of the village men carrying the cannon out of
 // town...", or once the ship carries it, "Now that the wall's been breached, we
 // can get on with the mining! Good work!"
-void scLohoTalkAboutBreachedWall(void)
+static void scLohoTalkAboutBreachedWall(void)
 {
     if (fdScriptGetFlag(FLAG_SHIP_CARRIES_CANNON))
         fdScriptSetMessageId((Sint32)MsgLohoNowThatWallsBeenBreached);
@@ -696,7 +696,7 @@ void scLohoTalkAboutBreachedWall(void)
 // Felix casts Mind Read on the old man by the wall north of town, once it is
 // breached: "I don't know where they were taking it, but I'm glad the
 // cannon's...", or once the ship carries it, his other thought.
-void scLohoMindReadMiner(void)
+static void scLohoMindReadMiner(void)
 {
     if (fdScriptGetFlag(FLAG_SHIP_CARRIES_CANNON))
         fdScriptSetMessageId((Sint32)MsgLohoWeDontHaveAnything);
@@ -708,7 +708,7 @@ void scLohoMindReadMiner(void)
 
 // Felix casts Scoop on the spot below the stone wall in the south west of town,
 // metatile (14, 32): he digs up Mythril Silver.
-void scLohoScoopMythrilSilver(Sint32 id)
+static void scLohoScoopMythrilSilver(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, FIELD_TREASURE_ACTOR, FLAG_LOHO_MYTHRIL_SILVER_DUG);
@@ -716,7 +716,7 @@ void scLohoScoopMythrilSilver(Sint32 id)
 
 // Felix casts Scoop on the spot behind the breached wall north of town,
 // metatile (32, 12): he digs up a Golem Core.
-void scLohoScoopWallGolemCore(Sint32 id)
+static void scLohoScoopWallGolemCore(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, FIELD_TREASURE_ACTOR + 1, FLAG_LOHO_WALL_GOLEM_CORE_DUG);
@@ -725,7 +725,7 @@ void scLohoScoopWallGolemCore(Sint32 id)
 // Felix casts Scoop on the spot under the round boulder on the high ground in
 // the north east of town, metatile (32, 7), once Lift has raised the boulder:
 // he digs up a Golem Core.
-void scLohoScoopBoulderGolemCore(Sint32 id)
+static void scLohoScoopBoulderGolemCore(Sint32 id)
 {
     fdScriptDigUpTreasure(
         id, FIELD_TREASURE_ACTOR + 2, FLAG_LOHO_BOULDER_GOLEM_CORE_DUG);
@@ -734,7 +734,7 @@ void scLohoScoopBoulderGolemCore(Sint32 id)
 // Felix casts Lift on the round boulder on the high ground in the north east of
 // town: it rises out of the way, and the Golem Core buried under it shows until
 // he digs it up.
-void scLohoLiftBoulder(void)
+static void scLohoLiftBoulder(void)
 {
     fdScriptSetFlag(FLAG_LOHO_BOULDER_LIFTED);
     fdActorGetById(ACTOR_BOULDER)->collisionFlags &= ~ACTOR_SOLID;
@@ -754,7 +754,7 @@ const CUE *scGetCues(void)
 // Felix reads the sign by the counter in the shop and inn, from the south,
 // metatiles (9, 8) and (10, 8): "People staying at the inn can check in at the
 // counter."
-void scLohoReadInnSign(void)
+static void scLohoReadInnSign(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -782,7 +782,7 @@ enum
 //
 // It runs when Felix checks the counter, metatile (8, 9), or talks across it to
 // an unseen marker (ACTOR_INN_COUNTER) once she has come up to it.
-void scLohoTalkToInnkeeper(void)
+static void scLohoTalkToInnkeeper(void)
 {
     mnInnCheckIn(INN_ID_LOHO, ACTOR_VILLAGER_ON_COMMERCE);
 }
@@ -791,7 +791,7 @@ void scLohoTalkToInnkeeper(void)
 // up to the counter she opens the shop; otherwise "Commerce really took off
 // when we started this mining colony in Loho.", or after the wall is breached,
 // "I hear you took our cannon in exchange for knocking down that ancient wall."
-void scLohoTalkAboutCommerce(void)
+static void scLohoTalkAboutCommerce(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId);
     if (fdScriptGetFlag(FLAG_LOHO_SHOPKEEPER_AT_COUNTER))
@@ -814,7 +814,7 @@ void scLohoTalkAboutCommerce(void)
 // south, he offers a Sanctum's services; from the side, "If you're only here
 // for the cannon, you can forget about it.", or once the wall is breached, a
 // word on the splendid cannon the party has acquired.
-void scLohoTalkAboutCannon(Sint32 actor)
+static void scLohoTalkAboutCannon(Sint32 actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -841,7 +841,7 @@ void scLohoTalkAboutCannon(Sint32 actor)
 // 6) to (12, 7): the orange-haired woman comes over to the counter, and talking
 //    to her then opens
 // the shop.
-void scLohoShopkeeperComesToEastCounter(void)
+static void scLohoShopkeeperComesToEastCounter(void)
 {
     fdActorSetScript(ACTOR_VILLAGER_ON_COMMERCE, LohoShopkeeperToEastCounter);
     fdScriptSetFlag(FLAG_LOHO_SHOPKEEPER_AT_COUNTER);
@@ -850,7 +850,7 @@ void scLohoShopkeeperComesToEastCounter(void)
 // Felix walks up to the counter in the shop and inn from the south, facing
 // north, metatile (8, 9): the orange-haired woman steps up behind the counter
 // across from him, and talking to her then opens the shop.
-void scLohoShopkeeperComesToSouthCounter(void)
+static void scLohoShopkeeperComesToSouthCounter(void)
 {
     fdActorSetScript(ACTOR_VILLAGER_ON_COMMERCE, LohoShopkeeperToSouthCounter);
     fdScriptSetFlag(FLAG_LOHO_SHOPKEEPER_AT_COUNTER);
@@ -858,7 +858,7 @@ void scLohoShopkeeperComesToSouthCounter(void)
 
 // Felix steps away from the counter in the shop and inn, onto the metatiles
 // around where he stood: the orange-haired woman goes back to her place.
-void scLohoShopkeeperGoesBack(void)
+static void scLohoShopkeeperGoesBack(void)
 {
     fdScriptClearFlag(FLAG_LOHO_SHOPKEEPER_AT_COUNTER);
     fdActorSetScript(ACTOR_VILLAGER_ON_COMMERCE, LohoVillagerReturns);
@@ -875,7 +875,7 @@ scLohoAnimateMetatiles(const void *steps, Sint32 x, Sint32 y)
 // 16) and (16, 16): it swings open, he steps in, and the screen fades to the
 // Sanctum's hall with its green carpet. The town's people stop moving as he
 // goes.
-void scLohoOpenDoorAndEnter(void)
+static void scLohoOpenDoorAndEnter(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint16      *cue;
@@ -908,7 +908,7 @@ void scLohoOpenDoorAndEnter(void)
 // Felix walks north into the open doorway of one of the houses, metatiles (5,
 // 15), (5, 24), (24,
 // 26) and (36, 18), and the screen fades to the room inside.
-void scLohoEnterDoor(void)
+static void scLohoEnterDoor(void)
 {
     FIELD_STATE *state = FieldStateWork;
 
@@ -921,7 +921,7 @@ void scLohoEnterDoor(void)
 
 // Felix climbs down the ladder through the hatch on the stone platform north of
 // town into the small room below, by the exit of the metatile he stepped from.
-void scLohoClimbDownLadder(void)
+static void scLohoClimbDownLadder(void)
 {
     Sint32 cue = FieldStateWork->stepCue;
 
@@ -953,7 +953,7 @@ void scLohoClimbDownLadder(void)
 
 // Felix walks east onto the hatch on the stone platform in the north east of
 // town from metatile (35, 15), steps up to it and climbs down the ladder.
-void scLohoStepOntoLadderFacingEast(void)
+static void scLohoStepOntoLadderFacingEast(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -965,7 +965,7 @@ void scLohoStepOntoLadderFacingEast(void)
 
 // Felix walks west onto the hatch on the stone platform in the north east of
 // town from metatile (37, 15), steps up to it and climbs down the ladder.
-void scLohoStepOntoLadderFacingWest(void)
+static void scLohoStepOntoLadderFacingWest(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -977,7 +977,7 @@ void scLohoStepOntoLadderFacingWest(void)
 
 // Felix walks south onto the hatch on the stone platform in the north east of
 // town, metatile (36, 14), turns to face the ladder and climbs down.
-void scLohoTurnAndClimbDownLadder(void)
+static void scLohoTurnAndClimbDownLadder(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -987,7 +987,7 @@ void scLohoTurnAndClimbDownLadder(void)
 }
 
 // The town opens with the backdrop fade; the cannon is drawn without a shadow.
-void scLohoSetUpTown(void)
+static void scLohoSetUpTown(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), 0);
@@ -995,7 +995,7 @@ void scLohoSetUpTown(void)
 
 // The houses open with the window transition; the unseen marker on the inn
 // counter is drawn without a shadow.
-void scLohoSetUpRooms(void)
+static void scLohoSetUpRooms(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -1073,7 +1073,7 @@ Sint32 scPrepareMap(void)
 
 // clang-format off
 // The miner by the cannon walks up to the breached wall.
-Sint32 LohoFirstMinerGoesToWall[] = {
+static Sint32 LohoFirstMinerGoesToWall[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(539, 327),
     SC_SYNC,
@@ -1097,7 +1097,7 @@ Sint32 LohoFirstMinerGoesToWall[] = {
 };
 
 // The miner puzzled by the cannon steps up to look at the wall.
-Sint32 LohoSecondMinerStepsUp[] = {
+static Sint32 LohoSecondMinerStepsUp[] = {
     SC_WAIT(50),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(4, 0, -40),
@@ -1107,7 +1107,7 @@ Sint32 LohoSecondMinerStepsUp[] = {
 };
 
 // The man keeping the cannon steps up to look at the wall.
-Sint32 LohoThirdMinerStepsUp[] = {
+static Sint32 LohoThirdMinerStepsUp[] = {
     SC_WAIT(70),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, -40),
@@ -1119,7 +1119,7 @@ Sint32 LohoThirdMinerStepsUp[] = {
 };
 
 // The miner by the cannon walks back from the wall.
-Sint32 LohoFirstMinerWalksBack[] = {
+static Sint32 LohoFirstMinerWalksBack[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(570, 0, 248),
     SC_SYNC,
@@ -1133,7 +1133,7 @@ Sint32 LohoFirstMinerWalksBack[] = {
 };
 
 // The miner by the cannon goes to fetch it.
-Sint32 LohoFirstMinerFetchesCannon[] = {
+static Sint32 LohoFirstMinerFetchesCannon[] = {
     SC_POSITION(583, 0, 327),
     SC_SET(SW_MOTION, 0),
     SC_POSITION(583, 0, 300),
@@ -1146,7 +1146,7 @@ Sint32 LohoFirstMinerFetchesCannon[] = {
 };
 
 // The miner by the cannon comes back with it.
-Sint32 LohoFirstMinerReturns[] = {
+static Sint32 LohoFirstMinerReturns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(472, 331),
     SC_SYNC,
@@ -1157,7 +1157,7 @@ Sint32 LohoFirstMinerReturns[] = {
 };
 
 // Run on the cannon as the crew sets off with it: it rises two pixels off the ground.
-Sint32 LohoCannonRises[] = {
+static Sint32 LohoCannonRises[] = {
     SC_MOVE_BY(0, 2, 0),
     SC_SYNC,
     SC_END,
@@ -1172,7 +1172,7 @@ Sint32 LohoCannonRises[] = {
 };
 
 // The orange-haired woman looking about the shop and inn.
-Sint32 LohoVillagerPaces[] = {
+static Sint32 LohoVillagerPaces[] = {
     SC_LABEL(1),
     SC_WAIT(50),
     SC_SET(SW_FACING, FACING_WEST),
@@ -1187,7 +1187,7 @@ Sint32 LohoVillagerPaces[] = {
 };
 
 // The orange-haired woman going back to her place.
-Sint32 LohoVillagerReturns[] = {
+static Sint32 LohoVillagerReturns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(128, 0, 120),
     SC_SYNC,
@@ -1206,7 +1206,7 @@ Sint32 LohoVillagerReturns[] = {
 };
 
 // The orange-haired woman stepping up to the counter across from Felix at its south side.
-Sint32 LohoShopkeeperToSouthCounter[] = {
+static Sint32 LohoShopkeeperToSouthCounter[] = {
     SC_SPEED(0.9),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(128, 0, 144),
@@ -1216,7 +1216,7 @@ Sint32 LohoShopkeeperToSouthCounter[] = {
 };
 
 // The orange-haired woman stepping over to the counter by Felix at its east side.
-Sint32 LohoShopkeeperToEastCounter[] = {
+static Sint32 LohoShopkeeperToEastCounter[] = {
     SC_SPEED(0.9),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(159, 0, 128),
@@ -1228,7 +1228,7 @@ Sint32 LohoShopkeeperToEastCounter[] = {
 #include "shared/scene_entrances_default.c"
 
 // The houses' exit regions: the top of the ladder up out of the room under the hatch.
-SCENE_REGION LohoRegions[] = {
+static SCENE_REGION LohoRegions[] = {
     {452, 28, 740, 460, 36, 748, CONDITION_ALWAYS, LOHO_ROOMS_LOHO_SOUTH},
     {SCENE_TABLE_END},
 };
@@ -1270,7 +1270,7 @@ Uint32 SceneExits[] = {
 };
 
 // The town's actors, by LOHO_ACTOR_ID.
-ACTOR_PLACE LohoTownPlacements[] = {
+static ACTOR_PLACE LohoTownPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOHO_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 56, 0, 304,
                     FACING_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_LOHO_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 72, 0, 392,
@@ -1305,7 +1305,7 @@ ACTOR_PLACE LohoTownPlacements[] = {
 };
 
 // The houses' actors, by LOHO_ROOMS_ACTOR_ID.
-ACTOR_PLACE LohoRoomsPlacements[] = {
+static ACTOR_PLACE LohoRoomsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_ORANGE_HAIR, CONDITION_ALWAYS, LohoVillagerPaces, 128, 0, 120,
                     FACING_NORTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 168, 0, 120,
@@ -1316,12 +1316,12 @@ ACTOR_PLACE LohoRoomsPlacements[] = {
 };
 
 // The cues of neither the town nor the houses: none.
-CUE LohoCues[] = {
+static CUE LohoCues[] = {
     {CUE_TABLE_END},
 };
 
 // The town's cues.
-CUE LohoTownCues[] = {
+static CUE LohoTownCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), LOHO_LOHO_ROOMS_NORTHEAST, CONDITION_ALWAYS,
      SCRIPT_REF(scLohoEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), LOHO_LOHO_ROOMS_WEST, CONDITION_ALWAYS,
@@ -1443,7 +1443,7 @@ CUE LohoTownCues[] = {
 };
 
 // The houses' cues.
-CUE LohoRoomsCues[] = {
+static CUE LohoRoomsCues[] = {
     {CUE_EXIT, LOHO_ROOMS_LOHO_NORTHEAST, CONDITION_ALWAYS, LOHO_ROOMS_LOHO_NORTHEAST},
     {CUE_EXIT, LOHO_ROOMS_LOHO_WEST, CONDITION_ALWAYS, LOHO_ROOMS_LOHO_WEST},
     {CUE_EXIT, LOHO_ROOMS_LOHO_NORTHWEST, CONDITION_ALWAYS, LOHO_ROOMS_LOHO_NORTHWEST},
@@ -1483,7 +1483,7 @@ CUE LohoRoomsCues[] = {
 
 // How the Sanctum's double door swings open, as three ticks of metatiles copied over the closed
 // door.
-Uint16 LohoDoorOpening[] = {
+static Uint16 LohoDoorOpening[] = {
     MAP_EDIT_STEP_ROW(64, 50, 2, 2, 2),
     MAP_EDIT_STEP_ROW(64, 52, 2, 2, 2),
     MAP_EDIT_STEP_ROW(64, 54, 2, 2, 2),
@@ -1492,4 +1492,4 @@ Uint16 LohoDoorOpening[] = {
 // clang-format on
 
 // The Sanctum's door opening, at its place on the map grid.
-MAP_EDIT LohoSanctumDoor = {LohoDoorOpening, 79, 15};
+static MAP_EDIT LohoSanctumDoor = {LohoDoorOpening, 79, 15};

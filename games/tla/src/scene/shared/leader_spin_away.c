@@ -1,6 +1,6 @@
 // Unused: the leader spins round, sinking, with splashes at the place of Aqua
 // Rock's inside entrance's third puddle, and leaves by `entrance`.
-UNUSED void scLeaderSpinAway(Sint32 entrance)
+UNUSED static void scLeaderSpinAway(Sint32 entrance)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 i;

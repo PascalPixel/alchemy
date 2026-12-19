@@ -249,6 +249,7 @@ CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -Werror=incompatible-pointer-types -Werror=int-conversion \
           -Werror=discarded-qualifiers -Werror=cast-function-type \
           -Werror=sequence-point -Werror=uninitialized -Wno-error=maybe-uninitialized \
+          -Werror=unused-function -Werror=overflow \
           $(DEBUG_FLAG) $(INCLUDES) -D$(DEFINE)=1 -I$(BUILD)
 else
 CFLAGS_tbs := -O2 -mthumb -mthumb-interwork -nostdinc -fcall-used-r4
@@ -472,10 +473,10 @@ check-headers: $(BUILD)/text/msg_ids.h
 	printf 'test-headers: %s: %d headers: OK\n' "$(EDITION)" "$$count"
 
 # check-interfaces: compile the main image's and overlays' C with MODERN_CC
-# using -flto (-Wmissing-prototypes on main C), link with -Wlto-type-mismatch
-# to check cross-file function and object types (main-vs-main, overlay-vs-main,
-# within multi-file overlays, and the scene-entry contract), and hold main C
-# to its reviewed prototype ceiling.
+# using -flto -Wmissing-prototypes, link with -Wlto-type-mismatch to check
+# cross-file function and object types (main-vs-main, overlay-vs-main, within
+# multi-file overlays, and the scene-entry contract), and hold both main C and
+# overlays to their reviewed prototype ceilings.
 ifdef MODERN
 MAIN_C := $(filter %.c,$(foreach object,$(MAIN_OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object))))
 INTERFACE_OBJS := $(patsubst %.c,$(BUILD)/interfaces/obj/%.o,$(MAIN_C))
@@ -484,7 +485,8 @@ INTERFACE_CFLAGS := $(BASE_CFLAGS) -O0 -flto -Wmissing-prototypes
 OVERLAY_ALL_OBJS := $(sort $(foreach ovl,$(OVERLAYS),$(OVERLAY_OBJS_$(ovl))))
 OVERLAY_C := $(filter %.c,$(foreach object,$(OVERLAY_ALL_OBJS:$(BUILD)/obj/%.o=%),$(call source,$(object))))
 OVERLAY_INTERFACE_OBJS := $(patsubst %.c,$(BUILD)/interfaces/ovl/%.o,$(OVERLAY_C))
-OVERLAY_INTERFACE_CFLAGS := $(BASE_CFLAGS) -O0 -flto
+OVERLAY_INTERFACE_WARNS := $(OVERLAY_INTERFACE_OBJS:.o=.warn)
+OVERLAY_INTERFACE_CFLAGS := $(BASE_CFLAGS) -O0 -flto -Wmissing-prototypes
 -include $(INTERFACE_OBJS:.o=.d) $(OVERLAY_INTERFACE_OBJS:.o=.d)
 
 $(BUILD)/interfaces/obj/%.o: %.c $(BUILD)/text/msg_ids.h $(BUILD)/flags/interfaces $(CC_BINS)
@@ -493,7 +495,7 @@ $(BUILD)/interfaces/obj/%.o: %.c $(BUILD)/text/msg_ids.h $(BUILD)/flags/interfac
 
 $(BUILD)/interfaces/ovl/%.o: %.c $(BUILD)/text/msg_ids.h $(BUILD)/flags/interfaces $(CC_BINS)
 	@mkdir -p $(@D)
-	@$(MODERN_CC) -mthumb -mthumb-interwork $(OVERLAY_INTERFACE_CFLAGS) -MMD -MP -MF $(@:.o=.d) -c -o $@ $<
+	@$(MODERN_CC) -mthumb -mthumb-interwork $(OVERLAY_INTERFACE_CFLAGS) -MMD -MP -MF $(@:.o=.d) -c -o $@ $< 2>$(@:.o=.warn) || { cat $(@:.o=.warn) >&2; rm -f $(@:.o=.warn); exit 1; }
 
 OVL_INTRA_LOGS :=
 define OVERLAY_INTRA_RULE
@@ -577,14 +579,15 @@ check-interfaces: $(INTERFACE_OBJS) $(OVERLAY_INTERFACE_OBJS) $(OVL_INTRA_LOGS)
 	    for (i = 1; i <= k; i++) { split(pairs[i], kv, "="); lim[kv[1]] = kv[2] + 0 } \
 	  } \
 	  /\[-Wmissing-prototypes\]/ { \
-	    f = FILENAME; sub("^" build "/interfaces/obj/", "", f); \
+	    f = FILENAME; sub("^" build "/interfaces/(obj|ovl)/", "", f); \
 	    if (f ~ /^games\/common\//) subsys = "common"; \
 	    else if (match(f, /^games\/[^\/]+\/src\/[^\/]+\//)) { \
 	      subsys = substr(f, 1, RLENGTH - 1); sub(/^.*\//, "", subsys) \
 	    } else subsys = "other"; \
 	    cnt[subsys]++; total++; \
-	    lines[subsys] = lines[subsys] $$0 "\n" \
+	    lines[subsys] = lines[subsys] $$0 "\n"; next \
 	  } \
+	  /: warning: / { other++; other_lines = other_lines $$0 "\n" } \
 	  END { \
 	    bad = 0; \
 	    for (s in cnt) { \
@@ -594,9 +597,13 @@ check-interfaces: $(INTERFACE_OBJS) $(OVERLAY_INTERFACE_OBJS) $(OVL_INTRA_LOGS)
 	        printf "test-interfaces: %s: %s has %d missing prototypes (ceiling %d): FAILED\n", ed, s, cnt[s], m; bad = 1 \
 	      } \
 	    } \
-	    printf "test-interfaces: %s: %d missing prototypes across main C: %s\n", ed, total + 0, bad ? "FAILED" : "OK"; \
+	    if (other > 0) { \
+	      printf "%s", other_lines; \
+	      printf "test-interfaces: %s: %d unexpected compiler warnings across main and overlays: FAILED\n", ed, other; bad = 1 \
+	    } \
+	    printf "test-interfaces: %s: %d missing prototypes across main and overlays: %s\n", ed, total + 0, bad ? "FAILED" : "OK"; \
 	    if (bad) exit 1 \
-	  }' $(INTERFACE_WARNS)
+	  }' $(INTERFACE_WARNS) $(OVERLAY_INTERFACE_WARNS)
 endif
 
 .PHONY: rom elf
@@ -1156,8 +1163,8 @@ test-headers: tools
 	  $(MAKE) $(SERIAL) -f Makefile EDITION=$$edition MODERN=1 check-headers || exit 1; \
 	done
 
-# make test-interfaces: verify cross-file symbol types (GCC LTO) across main
-# and overlays and missing prototypes across each edition's main C program.
+# make test-interfaces: verify cross-file symbol types (GCC LTO), missing
+# prototypes, and zero unexpected warnings across main and overlays.
 INTERFACES_EDITIONS ?= tbs-en tla-en
 .PHONY: test-interfaces $(addprefix interfaces-,$(EDITIONS))
 test-interfaces: $(addprefix interfaces-,$(INTERFACES_EDITIONS))

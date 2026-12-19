@@ -1,5 +1,5 @@
 // 1 when the leader faces north, within one eighth of a turn.
-Sint32 scLeaderIsFacingNorth(void)
+static Sint32 scLeaderIsFacingNorth(void)
 {
     Uint16 turn;
     Sint32 facing;

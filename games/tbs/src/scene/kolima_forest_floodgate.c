@@ -98,14 +98,14 @@ void scKolimaForestFloodgateMarkLogMetatiles(const FLOODGATE_LOG *records,
         ((Sint32 (*)(const FLOODGATE_LOG *,                                    \
                      Sint32))scKolimaForestFloodgateMarkLogMetatiles)
 #endif
-extern FLOODGATE_LOG  KolimaForestFloodgateDefaultLogs[];
-extern Uint8          KolimaForestFloodgatePushAnimations[];
-extern Sint8          KolimaForestFloodgatePushStepX[];
-extern Sint8          KolimaForestFloodgatePushStepZ[];
-extern SCENE_ENTRANCE KolimaForestFloodgateEntrances[];
-extern Uint32         KolimaForestFloodgateExits[];
-extern ACTOR_PLACE    KolimaForestFloodgateActorPlacements[];
-extern CUE            KolimaForestFloodgateCues[];
+static FLOODGATE_LOG  KolimaForestFloodgateDefaultLogs[];
+static Uint8          KolimaForestFloodgatePushAnimations[];
+static Sint8          KolimaForestFloodgatePushStepX[];
+static Sint8          KolimaForestFloodgatePushStepZ[];
+static SCENE_ENTRANCE KolimaForestFloodgateEntrances[];
+static Uint32         KolimaForestFloodgateExits[];
+static ACTOR_PLACE    KolimaForestFloodgateActorPlacements[];
+static CUE            KolimaForestFloodgateCues[];
 
 // The actors, numbering KolimaForestFloodgateActorPlacements' rows from
 // ACTOR_FIRST_PLACED.
@@ -182,7 +182,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KolimaForestFloodgateEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -804,7 +804,7 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
 // The logs on a first visit, as FLOODGATE_LOG, each in the sprite of the way it
 // runs: one sprite for north to south, another for west to east.
 // clang-format off
-FLOODGATE_LOG KolimaForestFloodgateDefaultLogs[] = {
+static FLOODGATE_LOG KolimaForestFloodgateDefaultLogs[] = {
     {SPRITE_LOG_NORTH_SOUTH, 11, 9, 1, NULL},
     {SPRITE_LOG_WEST_EAST, 12, 12, 0, NULL},
     {SPRITE_LOG_WEST_EAST, 17, 12, 0, NULL},
@@ -815,16 +815,16 @@ FLOODGATE_LOG KolimaForestFloodgateDefaultLogs[] = {
 
 // For each quarter turn of the way a log is pushed: its rolling animation, and the leader's
 // step after it in pixels.
-Uint8 KolimaForestFloodgatePushAnimations[] = {
+static Uint8 KolimaForestFloodgatePushAnimations[] = {
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_WEST,
     LOG_ANIMATION_ROLL_WEST,
 };
-Sint8 KolimaForestFloodgatePushStepX[] = {8, 0, -8, 0};
-Sint8 KolimaForestFloodgatePushStepZ[] = {0, 8, 0, -8};
+static Sint8 KolimaForestFloodgatePushStepX[] = {8, 0, -8, 0};
+static Sint8 KolimaForestFloodgatePushStepZ[] = {0, 8, 0, -8};
 
-SCENE_ENTRANCE KolimaForestFloodgateEntrances[] = {
+static SCENE_ENTRANCE KolimaForestFloodgateEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 407, 0, 276, FACING_WEST, 0, -1, -1, -1, -1, 0 },
     { KOLIMA_FOREST_FLOODGATE_KOLIMA_FOREST_CLIFF, CONDITION_ALWAYS,
       50, 32, 369, FACING_EAST, 0, -1, -1, -1, -1, 0 },
@@ -833,7 +833,7 @@ SCENE_ENTRANCE KolimaForestFloodgateEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 KolimaForestFloodgateExits[] = {
+static Uint32 KolimaForestFloodgateExits[] = {
     SCENE_EXITS(KolimaForestFloodgate),
     SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_KOLIMA_FOREST_CLIFF,
                KolimaForestCliff,
@@ -844,7 +844,7 @@ Uint32 KolimaForestFloodgateExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE KolimaForestFloodgateActorPlacements[] = {
+static ACTOR_PLACE KolimaForestFloodgateActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         104, 0, 176, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPLASH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -855,7 +855,7 @@ ACTOR_PLACE KolimaForestFloodgateActorPlacements[] = {
 };
 // clang-format on
 
-CUE KolimaForestFloodgateCues[] = {
+static CUE KolimaForestFloodgateCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      KOLIMA_FOREST_FLOODGATE_KOLIMA_FOREST_CLIFF},

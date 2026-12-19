@@ -2,7 +2,7 @@
 // it MAP_METATILE_JUMP and MAP_METATILE_CLIMBABLE, and the metatile south of
 // it, its face, climbable; then puts the leader back on the ground if it rose
 // over him.
-void scPillarRaise(Uint16 *list)
+static void scPillarRaise(Uint16 *list)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     ACTOR     *leader;

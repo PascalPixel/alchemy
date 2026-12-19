@@ -4,7 +4,7 @@
 #include "field/map_grid.h"
 
 // Returns a metatile's collision code and attributes as a halfword.
-Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z)
+static Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Uint8     *metatile;

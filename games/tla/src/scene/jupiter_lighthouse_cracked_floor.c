@@ -10,10 +10,6 @@
 // lower rooms.
 
 #include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
 
 #include "field/field_engine.h"
 #include "flags.h"
@@ -33,13 +29,6 @@ Sint32 scCrackedTileFind(
 Bool scCrackedTileStep(void);
 #else
 Bool scCrackedTileStep();
-#endif
-
-#if !FIX_FUNCTION_SIGNATURES
-// Declared without its parameters, and read back as a whole Sint32, as these
-// rooms call it; the field defines it taking three Sint32 values and returning
-// a Uint8.
-Sint32 fdMapGridGetMetatileBehavior();
 #endif
 
 // Set while the leader stands on the button by the door, which holds it open.
@@ -101,9 +90,9 @@ enum
     DOOR_GRINDS_OPEN
 };
 
-void scJupiterLighthouseOpenDoor(Sint32 how);
-void scJupiterLighthouseCheckPillarOnButton(void);
-void scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
+static void scJupiterLighthouseOpenDoor(Sint32 how);
+static void scJupiterLighthouseCheckPillarOnButton(void);
+void        scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
 // Palette 13's first two colors; it is copied whole, with the unlit colors
@@ -119,8 +108,8 @@ Sint16 LightSpritePriority   BSS_DATA;
 // The metatiles scCrackedTileStep watches, and the metatile it copies over the
 // one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
-void                         scJupiterLighthouseStepOffButton(void);
-void                         scJupiterLighthouseFinishMovingBlock(void);
+static void                  scJupiterLighthouseStepOffButton(void);
+static void                  scJupiterLighthouseFinishMovingBlock(void);
 
 const SCENE_ENTRANCE        *scGetEntrances(void)
 {
@@ -143,14 +132,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 extern Sint32 PaletteCyclePausesInScripts;
-void          scJupiterLighthouseCloseDoor(void);
+static void   scJupiterLighthouseCloseDoor(void);
 
 // The step handlers below pass on the metatile behavior their cue hands them;
 // scCrackedTileStep finds the leader's metatile itself and never reads it.
 
 // A cracked tile of the room under a grounded leader: as it gives way the party
 // falls to the hall below.
-void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
+static void   scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
 #if FIX_FUNCTION_SIGNATURES
@@ -164,7 +153,7 @@ void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
 
 // The single cracked tile of the hall below under a grounded leader: as it
 // gives way the party falls into the left tower's lower rooms.
-void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
+static void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
 {
     if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
 #if FIX_FUNCTION_SIGNATURES
@@ -179,7 +168,7 @@ void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
 
 // Opens the door, at once or grinding open through a tick between shut and
 // open.
-void scJupiterLighthouseOpenDoor(Sint32 how)
+static void scJupiterLighthouseOpenDoor(Sint32 how)
 {
     if (how == DOOR_GRINDS_OPEN)
     {
@@ -192,7 +181,7 @@ void scJupiterLighthouseOpenDoor(Sint32 how)
 }
 
 // Closes the door with a thud.
-void scJupiterLighthouseCloseDoor(void)
+static void scJupiterLighthouseCloseDoor(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(84, 36, 2, 3, 78, 40);
@@ -202,7 +191,7 @@ void scJupiterLighthouseCloseDoor(void)
 }
 
 // The shortcut pillar moved onto the button holds the door open for good.
-void scJupiterLighthouseCheckPillarOnButton(void)
+static void scJupiterLighthouseCheckPillarOnButton(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SHORTCUT_PILLAR);
 
@@ -216,7 +205,7 @@ void scJupiterLighthouseCheckPillarOnButton(void)
 }
 
 // Stepping on the button opens the door.
-void scJupiterLighthouseStepOnButton(void)
+static void scJupiterLighthouseStepOnButton(void)
 {
     if (!fdScriptGetFlag(FLAG_DOOR_BUTTON_HELD))
     {
@@ -227,7 +216,7 @@ void scJupiterLighthouseStepOnButton(void)
 
 // Stepping off the button closes the door, unless the shortcut pillar now holds
 // it.
-void scJupiterLighthouseStepOffButton(void)
+static void scJupiterLighthouseStepOffButton(void)
 {
     if (fdScriptGetFlag(FLAG_DOOR_BUTTON_HELD) == 1)
     {

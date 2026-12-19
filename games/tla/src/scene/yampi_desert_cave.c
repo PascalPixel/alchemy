@@ -152,22 +152,22 @@ enum
 
 extern Uint16             PushKinds[];
 
-void                      scYampiDesertCaveStopLeaderAtLog(ACTOR *actor);
-void                      scTeleportArriveWhirling(void);
+static void               scYampiDesertCaveStopLeaderAtLog(ACTOR *actor);
+static void               scTeleportArriveWhirling(void);
 extern Uint16             TeleportCircleShimmerSlots[];
-void                      scYampiDesertCaveFightCrystal(void);
-void                      scYampiDesertCaveWonderAtRipple(void);
+static void               scYampiDesertCaveFightCrystal(void);
+static void               scYampiDesertCaveWonderAtRipple(void);
 
 // Walking against one of the logs lying in the inner cave or in Crystal's room
 // pushes it, and it rolls on until it meets a wall or another log.
-void                      scYampiDesertCaveTryPushLog(void);
+static void               scYampiDesertCaveTryPushLog(void);
 
-void                      scYampiDesertCaveTeleportFromNorthCircle(void);
-void                      scYampiDesertCaveTeleportFromSouthCircle(void);
-void                      scYampiDesertCaveCastSand(void);
-void                      scYampiDesertCaveEndSand(void);
+static void               scYampiDesertCaveTeleportFromNorthCircle(void);
+static void               scYampiDesertCaveTeleportFromSouthCircle(void);
+static void               scYampiDesertCaveCastSand(void);
+static void               scYampiDesertCaveEndSand(void);
 
-extern Uint32             YampiDesertCaveSettle[];
+static Uint32             YampiDesertCaveSettle[];
 
 // The Teleport circles' shimmer (shared/teleport_shimmer.c).
 Uint16 PaletteCycleBright BSS_DATA;
@@ -185,7 +185,7 @@ extern Sint8                      PushRectangles[][4];
 // Makes a log's metatiles solid where it lies: its rectangle's metatiles take
 // the raised layers' attributes and block the ground; returns 0 for an actor
 // that is no log.
-Bool                              scYampiDesertCaveSetLogMetatiles(Sint32 id)
+static Bool                       scYampiDesertCaveSetLogMetatiles(Sint32 id)
 {
     MAP_STATE *map    = RamHeapSlots->mapGrid;
     ACTOR     *actor  = fdActorGetById(id);
@@ -243,7 +243,7 @@ typedef struct LOG_ROLL
 
 // Finds the log the leader faces and can push: its kind, its actor slot and the
 // direction, or NULL.
-ACTOR *
+static ACTOR *
 scYampiDesertCaveFindPushedLog(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
 // What fdMapGridCheckCollision says of a step to a position, under the name The
@@ -257,7 +257,7 @@ static inline Sint32 scFieldActorCheckMovementCollision(ACTOR  *actor,
 // Finds how far a pushed object can roll in the leader's direction, probing its
 // rectangle metatile by metatile until fdMapGridCheckCollision reports a wall.
 // Returns 1 with the log's end position in roll, or 0 if it cannot move.
-Bool scYampiDesertCaveFindLogRoll(LOG_ROLL *roll)
+static Bool scYampiDesertCaveFindLogRoll(LOG_ROLL *roll)
 {
     FIXED  probe[3];
     Sint32 direction;
@@ -317,7 +317,7 @@ Bool scYampiDesertCaveFindLogRoll(LOG_ROLL *roll)
     }
 }
 
-ACTOR *
+static ACTOR *
 scYampiDesertCaveFindPushedLog(Sint32 *direction, Sint32 *slot, Sint32 *kind)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -374,25 +374,25 @@ scYampiDesertCaveFindPushedLog(Sint32 *direction, Sint32 *slot, Sint32 *kind)
     return NULL;
 }
 
-extern ACTOR_PLACE YampiDesertCavePlacements[];
-extern ACTOR_PLACE YampiDesertCaveGuardianPlacements[];
-extern ACTOR_PLACE YampiDesertCaveCrystalPlacements[];
-extern Uint16      YampiDesertCaveCrystalStakes[];
-extern CUE         YampiDesertCaveCues[];
-extern CUE         YampiDesertCaveGuardianCues[];
-extern CUE         YampiDesertCaveCrystalCues[];
+static ACTOR_PLACE YampiDesertCavePlacements[];
+static ACTOR_PLACE YampiDesertCaveGuardianPlacements[];
+static ACTOR_PLACE YampiDesertCaveCrystalPlacements[];
+static Uint16      YampiDesertCaveCrystalStakes[];
+static CUE         YampiDesertCaveCues[];
+static CUE         YampiDesertCaveGuardianCues[];
+static CUE         YampiDesertCaveCrystalCues[];
 
-Bool               scYampiDesertCaveFindLogRoll(LOG_ROLL *roll);
+static Bool        scYampiDesertCaveFindLogRoll(LOG_ROLL *roll);
 // The leader pushes a log to where scYampiDesertCaveFindLogRoll stopped it, and
 // its metatiles move with it.
-void               scYampiDesertCavePushLog(LOG_ROLL roll);
-void               scTeleportStartShimmer(void);
-void               scTeleportStopShimmer(void);
-Sint32             scListCountEntries(Uint16 *list);
-void               fdPaletteCycleFade(void);
+static void        scYampiDesertCavePushLog(LOG_ROLL roll);
+static void        scTeleportStartShimmer(void);
+static void        scTeleportStopShimmer(void);
+static Sint32      scListCountEntries(Uint16 *list);
+static void        fdPaletteCycleFade(void);
 void               fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 
-void               scYampiDesertCavePushLog(LOG_ROLL roll)
+static void        scYampiDesertCavePushLog(LOG_ROLL roll)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Sint32     w, h;
@@ -507,7 +507,7 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
 }
 
 // The leader's update while pushing: it stops at a wall or another log.
-void scYampiDesertCaveStopLeaderAtLog(ACTOR *actor)
+static void scYampiDesertCaveStopLeaderAtLog(ACTOR *actor)
 {
     FIXED  pos[3];
     ACTOR *hit;
@@ -552,7 +552,7 @@ void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
 // Talking to Crystal, the Venus Djinni Scoop has dug out of the sand, starts
 // its battle.
-void scYampiDesertCaveFightCrystal(void)
+static void scYampiDesertCaveFightCrystal(void)
 {
     fdScriptSetFlag(FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP);
     fdScriptRequestDjinnBattle(ACTOR_CRYSTAL, DJINNI_CRYSTAL);
@@ -560,7 +560,7 @@ void scYampiDesertCaveFightCrystal(void)
 
 // Talking to the ripple racing through the sand of Crystal's room only puts a
 // question mark over Felix's head.
-void scYampiDesertCaveWonderAtRipple(void)
+static void scYampiDesertCaveWonderAtRipple(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -594,7 +594,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return YampiDesertCavePlacements;
 }
 
-void scYampiDesertCaveTryPushLog(void)
+static void scYampiDesertCaveTryPushLog(void)
 {
     LOG_ROLL roll;
 
@@ -605,7 +605,7 @@ void scYampiDesertCaveTryPushLog(void)
 // Teleport on one of the entrance's circles: the circle shimmers and the party
 // arrives on the other, by its entrance.
 #define DEFINE_TELEPORT_FROM_CIRCLE(name, entrance)                            \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         scTeleportStartShimmer();                                              \
         fdTeleportPlaySparks();                                                \
@@ -629,7 +629,7 @@ DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromSouthCircle,
 
 // Burst breaks a pillar for good (flag) with its last and largest blast.
 #define DEFINE_BURST_PILLAR(name, flag, actorId)                               \
-    void name(Sint32 stage)                                                    \
+    static void name(Sint32 stage)                                             \
     {                                                                          \
         if (!fdScriptGetFlag(flag) && stage == BURST_STAGE_GREAT_BLAST)        \
         {                                                                      \
@@ -652,7 +652,7 @@ DEFINE_BURST_PILLAR(scYampiDesertCaveBurstCrystalRoomPillar,
 
 // Move takes a pillar: the metatiles it stood on open, as the room has them
 // without it.
-void scYampiDesertCaveStartMovingPillar(Sint32 unused, Sint32 id)
+static void scYampiDesertCaveStartMovingPillar(Sint32 unused, Sint32 id)
 {
     if (MainRoutineStateWork.next == SCENE_YAMPI_DESERT_CAVE_GUARDIAN)
     {
@@ -682,7 +682,7 @@ void scYampiDesertCaveStartMovingPillar(Sint32 unused, Sint32 id)
 
 // Move sets a pillar down: where it opens the way it stays for good, and the
 // metatiles under it close again.
-void scYampiDesertCaveFinishMovingPillar(Sint32 unused, Sint32 id)
+static void scYampiDesertCaveFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -739,7 +739,7 @@ void scYampiDesertCaveFinishMovingPillar(Sint32 unused, Sint32 id)
 
 // As Sand melts Felix into the sand, the ways only a sunk Felix can take open
 // in the entrance and in Crystal's room.
-void scYampiDesertCaveCastSand(void)
+static void scYampiDesertCaveCastSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_OVERHEAD;
@@ -760,7 +760,7 @@ void scYampiDesertCaveCastSand(void)
 }
 
 // As Sand fades and Felix rises out of the sand, those ways close again.
-void scYampiDesertCaveEndSand(void)
+static void scYampiDesertCaveEndSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_GROUND;
@@ -776,18 +776,18 @@ void scYampiDesertCaveEndSand(void)
 
 // Pound on the wooden stake in Crystal's room hammers it into the ground and
 // opens the way past it.
-void scYampiDesertCavePoundStake(Sint32 mode, Sint32 count)
+static void scYampiDesertCavePoundStake(Sint32 mode, Sint32 count)
 {
     fdPoundSinkTarget(YampiDesertCaveCrystalStakes, mode, count);
     fdMapGridCopyMetatileAttributes(47, 12, 1, 1, 46, 12);
 }
 
-extern Sint16 YampiDesertCaveRipplePath[];
+static Sint16 YampiDesertCaveRipplePath[];
 
 // Moves the ripple along its path, a row of YampiDesertCaveRipplePath for every
 // RIPPLE_STEPS_PER_POINT steps of its counter, which counts on while the player
 // has control, whether the party walks or stands.
-void          scYampiDesertCaveMoveSandRipple(void)
+static void   scYampiDesertCaveMoveSandRipple(void)
 {
     Sint32 step =
         scFieldGameFlagGetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP);
@@ -810,7 +810,7 @@ void          scYampiDesertCaveMoveSandRipple(void)
 // stops it and digs up Crystal, the Venus Djinni, who drops to the ground. The
 // ripple is stopped as the ground is dug (SCOOP_STAGE_DUG) and Crystal set down
 // as she comes up (SCOOP_STAGE_DUG_UP).
-void scYampiDesertCaveScoopDjinni(Sint32 mode)
+static void scYampiDesertCaveScoopDjinni(Sint32 mode)
 {
     Sint32 index =
         (((Sint32)slGameFlagGetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP))
@@ -866,7 +866,7 @@ void scYampiDesertCaveScoopDjinni(Sint32 mode)
 // screen glows warm as he says "I am the guardian of fire. If you want my
 // power, prove yourself in my crucible of flame.", then he comes at Felix and
 // his battle begins, one the party cannot run from.
-void scYampiDesertCaveMeetGuardianOfFire(void)
+static void scYampiDesertCaveMeetGuardianOfFire(void)
 {
     ACTOR *leader;
 
@@ -900,7 +900,7 @@ void scYampiDesertCaveMeetGuardianOfFire(void)
 // Scoop at the west end of a passage in the part of the inner cave below
 // Valukar's chamber (metatile (5, 38)) digs up the Mythril Silver: "Felix got
 // some Mythril Silver."
-void scYampiDesertCaveDigUpMythrilSilver(Sint32 mode)
+static void scYampiDesertCaveDigUpMythrilSilver(Sint32 mode)
 {
     fdScriptDigUpTreasure(mode,
                           ACTOR_MYTHRIL_SILVER,
@@ -1084,14 +1084,14 @@ Sint32 scPrepareMap(void)
 #undef DEFINE_TELEPORT_FROM_CIRCLE
 #undef DEFINE_BURST_PILLAR
 
-void        scYampiDesertCaveMeetGuardianOfFire(void);
+static void        scYampiDesertCaveMeetGuardianOfFire(void);
 
 // clang-format off
 
 // The ripple's path, a column and a row in half metatiles (8 pixels) for each
 // RIPPLE_STEPS_PER_POINT steps: it shows at four places in turn, and between them lies at the
 // origin, out of sight.
-Sint16 YampiDesertCaveRipplePath[] = {
+static Sint16 YampiDesertCaveRipplePath[] = {
     101, 39, 0, 0, 97, 35, 0, 0,
     99, 37, 0, 0, 95, 33, 0, 0,
 };
@@ -1174,13 +1174,13 @@ Uint32 SceneExits[] = {
 };
 
 // A pushed pillar or stake stands still where it was placed.
-Uint32 YampiDesertCaveSettle[] = {
+static Uint32 YampiDesertCaveSettle[] = {
     SC_SET(SW_MOTION, 0),
     SC_END,
 };
 
 // The entrance: three logs and the pillar Burst breaks.
-ACTOR_PLACE YampiDesertCavePlacements[] = {
+static ACTOR_PLACE YampiDesertCavePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
                     CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
                     888, 0, 336, FACING_SOUTH,
@@ -1196,7 +1196,7 @@ ACTOR_PLACE YampiDesertCavePlacements[] = {
 // clang-format on
 
 // Valukar's room: the pillar Move pushes, and Valukar until he is beaten.
-ACTOR_PLACE YampiDesertCaveGuardianPlacements[] = {
+static ACTOR_PLACE YampiDesertCaveGuardianPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR,
                     CONDITION_ALWAYS,
                     (Sint32)YampiDesertCaveSettle,
@@ -1219,7 +1219,7 @@ ACTOR_PLACE YampiDesertCaveGuardianPlacements[] = {
 };
 
 // Crystal's room, in YAMPI_DESERT_CAVE_CRYSTAL_ACTOR_ID order.
-ACTOR_PLACE YampiDesertCaveCrystalPlacements[] = {
+static ACTOR_PLACE YampiDesertCaveCrystalPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FALLEN_COLUMN_NORTH_SOUTH,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -1315,7 +1315,7 @@ ACTOR_PLACE YampiDesertCaveCrystalPlacements[] = {
 
 // The stake Pound sinks in Crystal's room: its actor, its kind and the flag set
 // once it is sunk, as fdPoundSinkTarget reads them.
-Uint16 YampiDesertCaveCrystalStakes[] ALIGNED(4) = {
+static Uint16 YampiDesertCaveCrystalStakes[] ALIGNED(4) = {
     ACTOR_STAKE,
     0,
     FLAG_YAMPI_DESERT_CAVE_STAKE_POUNDED,
@@ -1324,7 +1324,7 @@ Uint16 YampiDesertCaveCrystalStakes[] ALIGNED(4) = {
 
 // The entrance: its exits, the logs, the pillar, the two Teleport circles and
 // Sand.
-CUE YampiDesertCaveCues[] = {
+static CUE YampiDesertCaveCues[] = {
     {CUE_EXIT,
      YAMPI_DESERT_CAVE_ENTRANCE_YAMPI_DESERT_SAND_SLIDES, CONDITION_ALWAYS,
      YAMPI_DESERT_CAVE_ENTRANCE_YAMPI_DESERT_SAND_SLIDES},
@@ -1370,7 +1370,7 @@ CUE YampiDesertCaveCues[] = {
 
 // Valukar's room: its exits, Valukar's step, the pillar, Sand and Scoop on the
 // buried Mythril Silver.
-CUE YampiDesertCaveGuardianCues[] = {
+static CUE YampiDesertCaveGuardianCues[] = {
     {CUE_EXIT,
      YAMPI_DESERT_CAVE_GUARDIAN_YAMPI_DESERT_CAVE_ENTRANCE, CONDITION_ALWAYS,
      YAMPI_DESERT_CAVE_GUARDIAN_YAMPI_DESERT_CAVE_ENTRANCE},
@@ -1412,7 +1412,7 @@ CUE YampiDesertCaveGuardianCues[] = {
 
 // Crystal's room: its exits, the ripple and Crystal, the logs, the pillars, the
 // stake, Sand and Scoop on the ripple.
-CUE YampiDesertCaveCrystalCues[] = {
+static CUE YampiDesertCaveCrystalCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      YAMPI_DESERT_CAVE_CRYSTAL_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH, CONDITION_ALWAYS,
      YAMPI_DESERT_CAVE_CRYSTAL_YAMPI_DESERT_CAVE_ENTRANCE_SOUTH},

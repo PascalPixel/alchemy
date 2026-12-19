@@ -126,42 +126,42 @@
 #include "text/msg_ids.h"
 
 Sint32                scInit(void);
-extern Sint32         IodemActor;
-extern Sint32         CaravanFirstWagonArrives[];
-extern Sint32         CaravanFirstWagonDeparts[];
-extern Sint32         CaravanFirstWagonReturns[];
-extern Sint32         CaravanWagonHeadsNorth[];
-extern Sint32         CaravanSecondWagonArrives[];
-extern Sint32         CaravanSecondWagonDeparts[];
-extern Sint32         CaravanSecondWagonReturns[];
-extern Sint32         CaravanThirdWagonArrives[];
-extern Sint32         CaravanThirdWagonDeparts[];
-extern Sint32         CaravanThirdWagonReturns[];
-extern Sint32         CaravanFourthWagonArrives[];
-extern Sint32         CaravanFourthWagonDeparts[];
-extern Sint32         CaravanFourthWagonReturns[];
-extern Sint32         CaravanRockGuideScript[];
-extern Sint32         BlackOrbLeaderScript[];
-extern Sint32         EndingAlexWalk[];
-extern Sint32         EndingKradenWalk[];
-extern Sint32         EndingJennaWalk[];
-extern Sint32         QuakeCloudScript[];
-extern Sint32         CrossingShipSailsWest[];
-extern Sint32         CrossingShipDriftsNorth[];
-extern Sint32         IslandDriftsEast[];
-extern SCENE_ENTRANCE WorldMapEntrances[];
-extern Uint32         WorldMapExits[];
-extern ACTOR_PLACE    WorldMapActorPlacements[];
-extern ACTOR_PLACE    WorldMapActorPlacementsHammetsCaravan[];
-extern ACTOR_PLACE    WorldMapActorPlacementsFromWestLunpaCave[];
-extern ACTOR_PLACE    WorldMapActorPlacementsCrossingEnds[];
-extern ACTOR_PLACE    WorldMapActorPlacementsCrossing[];
-extern ACTOR_PLACE    WorldMapActorPlacementsFromKalayTunnelEntranceSouth[];
-extern ACTOR_PLACE    WorldMapActorPlacementsJennaAndKradenAdrift[];
-extern ACTOR_PLACE    WorldMapActorPlacementsFromClear[];
-extern ACTOR_PLACE    WorldMapActorPlacementsBeforeShebasFall[];
-extern CUE            WorldMapCues[];
-extern Sint32         IslandWakeScript[];
+static Sint32         IodemActor;
+static Sint32         CaravanFirstWagonArrives[];
+static Sint32         CaravanFirstWagonDeparts[];
+static Sint32         CaravanFirstWagonReturns[];
+static Sint32         CaravanWagonHeadsNorth[];
+static Sint32         CaravanSecondWagonArrives[];
+static Sint32         CaravanSecondWagonDeparts[];
+static Sint32         CaravanSecondWagonReturns[];
+static Sint32         CaravanThirdWagonArrives[];
+static Sint32         CaravanThirdWagonDeparts[];
+static Sint32         CaravanThirdWagonReturns[];
+static Sint32         CaravanFourthWagonArrives[];
+static Sint32         CaravanFourthWagonDeparts[];
+static Sint32         CaravanFourthWagonReturns[];
+static Sint32         CaravanRockGuideScript[];
+static Sint32         BlackOrbLeaderScript[];
+static Sint32         EndingAlexWalk[];
+static Sint32         EndingKradenWalk[];
+static Sint32         EndingJennaWalk[];
+static Sint32         QuakeCloudScript[];
+static Sint32         CrossingShipSailsWest[];
+static Sint32         CrossingShipDriftsNorth[];
+static Sint32         IslandDriftsEast[];
+static SCENE_ENTRANCE WorldMapEntrances[];
+static Uint32         WorldMapExits[];
+static ACTOR_PLACE    WorldMapActorPlacements[];
+static ACTOR_PLACE    WorldMapActorPlacementsHammetsCaravan[];
+static ACTOR_PLACE    WorldMapActorPlacementsFromWestLunpaCave[];
+static ACTOR_PLACE    WorldMapActorPlacementsCrossingEnds[];
+static ACTOR_PLACE    WorldMapActorPlacementsCrossing[];
+static ACTOR_PLACE    WorldMapActorPlacementsFromKalayTunnelEntranceSouth[];
+static ACTOR_PLACE    WorldMapActorPlacementsJennaAndKradenAdrift[];
+static ACTOR_PLACE    WorldMapActorPlacementsFromClear[];
+static ACTOR_PLACE    WorldMapActorPlacementsBeforeShebasFall[];
+static CUE            WorldMapCues[];
+static Sint32         IslandWakeScript[];
 
 // The falling rock of Hammet's caravan script has landed and shattered.
 #define FLAG_WORLD_MAP_FALLING_ROCK_LANDED   FLAG_SCENE_TEMP(0x00)
@@ -609,7 +609,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return WorldMapEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1952,11 +1952,11 @@ static void scWorldMapMeetFlint(void)
 // Neither this nor WorldMapBlendWork has a starting value, and the linker
 // orders such variables by a hash of their names: these two names keep them in
 // the ROM's order, where a WorldMap name for Iodem's actor would not.
-Sint32      IodemActor;
+static Sint32 IodemActor;
 
 // Brings Bunza's wagon to a stop and lets Isaac step down, after Hammet's
 // return home (kalay.c's scKalayHammetReturnsToPalace).
-static void scWorldMapStepDownFromBunzasWagon(void)
+static void   scWorldMapStepDownFromBunzasWagon(void)
 {
     ACTOR *actor;
 
@@ -3092,7 +3092,7 @@ UNUSED static void scWorldMapCycleColorsWithGoldenRings(ACTOR *actor)
 // Hammet's caravan outside Vault (scWorldMapShowHammetsCaravan): each of the
 // four wagons, at one and a half times its size, rolls up to the party and
 // stops in its own place.
-Sint32 CaravanFirstWagonArrives[] = {
+static Sint32 CaravanFirstWagonArrives[] = {
     SC_POSITION(5848, 0, 1576),
     SC_SET(SW_SCALE_X, toFIXED(3) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
@@ -3112,7 +3112,7 @@ Sint32 CaravanFirstWagonArrives[] = {
 
 // Each wagon rolls south for the bridge and, out of sight, is put down where it
 // waits at the broken bridge.
-Sint32 CaravanFirstWagonDeparts[] = {
+static Sint32 CaravanFirstWagonDeparts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5868, 0, 1624),
     SC_SYNC,
@@ -3124,7 +3124,7 @@ Sint32 CaravanFirstWagonDeparts[] = {
 };
 
 // Each wagon rolls back from the broken bridge and leaves the stage.
-Sint32 CaravanFirstWagonReturns[] = {
+static Sint32 CaravanFirstWagonReturns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5800, 0, 1800),
     SC_SYNC,
@@ -3134,7 +3134,7 @@ Sint32 CaravanFirstWagonReturns[] = {
 
 // Every wagon in turn: from the road south of Vault it rolls north for Lunpa
 // and leaves the stage.
-Sint32 CaravanWagonHeadsNorth[] = {
+static Sint32 CaravanWagonHeadsNorth[] = {
     SC_POSITION(5868, 0, 1704),
     SC_WAIT(1),
     SC_ANIMATION(ANIM_WALK),
@@ -3148,7 +3148,7 @@ Sint32 CaravanWagonHeadsNorth[] = {
 
 // The second to fourth wagons stop in a column 32 pixels west of the first, the
 // second southmost and each after it 16 pixels north.
-Sint32 CaravanSecondWagonArrives[] = {
+static Sint32 CaravanSecondWagonArrives[] = {
     SC_POSITION(5848, 0, 1576),
     SC_SET(SW_SCALE_X, toFIXED(3) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
@@ -3168,7 +3168,7 @@ Sint32 CaravanSecondWagonArrives[] = {
 
 // The second to fourth wagons wait side by side north of the first, west to
 // east.
-Sint32 CaravanSecondWagonDeparts[] = {
+static Sint32 CaravanSecondWagonDeparts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5863, 0, 1640),
     SC_SYNC,
@@ -3181,7 +3181,7 @@ Sint32 CaravanSecondWagonDeparts[] = {
 
 // The second to fourth wagons each roll south to the first's road and follow
 // it.
-Sint32 CaravanSecondWagonReturns[] = {
+static Sint32 CaravanSecondWagonReturns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5640, 0, 1795),
     SC_SYNC,
@@ -3191,7 +3191,7 @@ Sint32 CaravanSecondWagonReturns[] = {
     SC_END,
 };
 
-Sint32 CaravanThirdWagonArrives[] = {
+static Sint32 CaravanThirdWagonArrives[] = {
     SC_POSITION(5848, 0, 1576),
     SC_SET(SW_SCALE_X, toFIXED(3) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
@@ -3209,7 +3209,7 @@ Sint32 CaravanThirdWagonArrives[] = {
     SC_END,
 };
 
-Sint32 CaravanThirdWagonDeparts[] = {
+static Sint32 CaravanThirdWagonDeparts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5863, 0, 1624),
     SC_SYNC,
@@ -3220,7 +3220,7 @@ Sint32 CaravanThirdWagonDeparts[] = {
     SC_END,
 };
 
-Sint32 CaravanThirdWagonReturns[] = {
+static Sint32 CaravanThirdWagonReturns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5656, 0, 1795),
     SC_SYNC,
@@ -3230,7 +3230,7 @@ Sint32 CaravanThirdWagonReturns[] = {
     SC_END,
 };
 
-Sint32 CaravanFourthWagonArrives[] = {
+static Sint32 CaravanFourthWagonArrives[] = {
     SC_POSITION(5848, 0, 1576),
     SC_SET(SW_SCALE_X, toFIXED(3) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
@@ -3248,7 +3248,7 @@ Sint32 CaravanFourthWagonArrives[] = {
     SC_END,
 };
 
-Sint32 CaravanFourthWagonDeparts[] = {
+static Sint32 CaravanFourthWagonDeparts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(5863, 0, 1608),
     SC_SYNC,
@@ -3259,7 +3259,7 @@ Sint32 CaravanFourthWagonDeparts[] = {
     SC_END,
 };
 
-Sint32 CaravanFourthWagonReturns[] = {
+static Sint32 CaravanFourthWagonReturns[] = {
     // ANIM_NOD where the others take ANIM_WALK. The wagon's nod (wagon.png)
     // holds its standing picture, so this wagon glides back to the road without
     // the walk's rolling pictures.
@@ -3274,7 +3274,7 @@ Sint32 CaravanFourthWagonReturns[] = {
 
 // The invisible guide of the rock that falls beside the caravan: it grows from
 // a tenth of its size over 160 ticks as it moves to where the rock lands.
-Sint32 CaravanRockGuideScript[] = {
+static Sint32 CaravanRockGuideScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 10),
     SC_WAIT(1),
@@ -3289,7 +3289,7 @@ Sint32 CaravanRockGuideScript[] = {
 
 // The leader's walk in scWorldMapRunBlackOrbScript: SW_TIMER turns 1 when he
 // has stopped.
-Sint32 BlackOrbLeaderScript[] = {
+static Sint32 BlackOrbLeaderScript[] = {
     SC_SET(SW_TIMER, 0),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(6008, 0, 3400),
@@ -3305,7 +3305,7 @@ Sint32 BlackOrbLeaderScript[] = {
 // The walks of the ending (scWorldMapShowEndingScript): Alex, Kraden and Jenna
 // follow one path and stop side by side; Jenna's turns SW_TIMER to 1 when she
 // has stopped.
-Sint32 EndingAlexWalk[] = {
+static Sint32 EndingAlexWalk[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(7564, 0, 3476),
     SC_SYNC,
@@ -3325,7 +3325,7 @@ Sint32 EndingAlexWalk[] = {
     SC_END,
 };
 
-Sint32 EndingKradenWalk[] = {
+static Sint32 EndingKradenWalk[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(7564, 0, 3476),
     SC_SYNC,
@@ -3343,7 +3343,7 @@ Sint32 EndingKradenWalk[] = {
     SC_END,
 };
 
-Sint32 EndingJennaWalk[] = {
+static Sint32 EndingJennaWalk[] = {
     SC_SET(SW_TIMER, 0),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(7564, 0, 3476),
@@ -3365,7 +3365,7 @@ Sint32 EndingJennaWalk[] = {
 
 // A cloud of dust in the lighthouse quake (scWorldMapUpdateLighthouseQuake): it
 // lasts 16 ticks.
-Sint32 QuakeCloudScript[] = {
+static Sint32 QuakeCloudScript[] = {
     SC_WAIT(16),
     SC_RELEASE,
 };
@@ -3373,7 +3373,7 @@ Sint32 QuakeCloudScript[] = {
 // The ship crossing the sea (scWorldMapSailCrossingLeg,
 // scWorldMapSailUntilLandSighted): 8 pixels west a step for 40 steps, then
 // SW_TIMER turns 1 while it sails on two more.
-Sint32 CrossingShipSailsWest[] = {
+static Sint32 CrossingShipSailsWest[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
@@ -3387,7 +3387,7 @@ Sint32 CrossingShipSailsWest[] = {
 };
 
 // As CrossingShipSailsWest, drifting 2 pixels north with each step.
-Sint32 CrossingShipDriftsNorth[] = {
+static Sint32 CrossingShipDriftsNorth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, -2),
     SC_SYNC,
@@ -3402,7 +3402,7 @@ Sint32 CrossingShipDriftsNorth[] = {
 
 // The island drifting east (scWorldMapShowIslandDrifting): 24 pixels a step for
 // 10 steps, then SW_TIMER turns 1 while it drifts on two more.
-Sint32 IslandDriftsEast[] = {
+static Sint32 IslandDriftsEast[] = {
     SC_MOVE_BY(24, 0, 0),
     SC_SYNC,
     SC_LOOP(10, SC_TOP),
@@ -3420,7 +3420,7 @@ Sint32 WorldMapFlintScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE WorldMapEntrances[] = {
+static SCENE_ENTRANCE WorldMapEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 5656,
      0, 1256,
@@ -4134,7 +4134,7 @@ SCENE_ENTRANCE WorldMapEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 WorldMapExits[] = {
+static Uint32 WorldMapExits[] = {
     SCENE_EXITS(WorldMap),
     SCENE_EXIT(WORLD_MAP_VALE_PLAZA, ValePlaza, VALE_PLAZA_WORLD_MAP),
     SCENE_EXIT(
@@ -4328,7 +4328,7 @@ Sint32 WorldMapStormScript[] = {
 };
 
 // clang-format off
-ACTOR_PLACE WorldMapActorPlacements[] = {
+static ACTOR_PLACE WorldMapActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_VINE), (Sint32)WorldMapFlintScript,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_CORONA), MOVEMENT_TYPE_STAND,
@@ -4439,7 +4439,7 @@ ACTOR_PLACE WorldMapActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsHammetsCaravan[] = {
+static ACTOR_PLACE WorldMapActorPlacementsHammetsCaravan[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_HAMMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4463,7 +4463,7 @@ ACTOR_PLACE WorldMapActorPlacementsHammetsCaravan[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsFromWestLunpaCave[] = {
+static ACTOR_PLACE WorldMapActorPlacementsFromWestLunpaCave[] = {
     ACTOR_PLACEMENT(SPRITE_WAGON, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
         0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_VILLAGE, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
@@ -4477,7 +4477,7 @@ ACTOR_PLACE WorldMapActorPlacementsFromWestLunpaCave[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsCrossingEnds[] = {
+static ACTOR_PLACE WorldMapActorPlacementsCrossingEnds[] = {
     ACTOR_PLACEMENT(SPRITE_SHIP, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
         5384, 0, 2248, FACING_WEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_TOWN, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
@@ -4489,13 +4489,13 @@ ACTOR_PLACE WorldMapActorPlacementsCrossingEnds[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsCrossing[] = {
+static ACTOR_PLACE WorldMapActorPlacementsCrossing[] = {
     ACTOR_PLACEMENT(SPRITE_SHIP, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
         5432, 0, 2312, FACING_WEST, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsFromKalayTunnelEntranceSouth[] = {
+static ACTOR_PLACE WorldMapActorPlacementsFromKalayTunnelEntranceSouth[] = {
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_TOWN, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
         5592, 0, 2136, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_CAVE, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
@@ -4505,7 +4505,7 @@ ACTOR_PLACE WorldMapActorPlacementsFromKalayTunnelEntranceSouth[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsJennaAndKradenAdrift[] = {
+static ACTOR_PLACE WorldMapActorPlacementsJennaAndKradenAdrift[] = {
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
         7560, 0, 3512, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(ACTOR_SHEBA, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
@@ -4521,20 +4521,20 @@ ACTOR_PLACE WorldMapActorPlacementsJennaAndKradenAdrift[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsFromClear[] = {
+static ACTOR_PLACE WorldMapActorPlacementsFromClear[] = {
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_ISLAND, CONDITION_ALWAYS, (Sint32)WorldMapAlignToMapScript,
         7464, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE WorldMapActorPlacementsBeforeShebasFall[] = {
+static ACTOR_PLACE WorldMapActorPlacementsBeforeShebasFall[] = {
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_VENUS_LIGHTHOUSE, CONDITION_ALWAYS,
         (Sint32)WorldMapAlignToMapScript,
         6080, 0, 3168, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-CUE WorldMapCues[] = {
+static CUE WorldMapCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_FLINT, FLAG_DJINNI(DJINNI_FLINT),
       SCRIPT_REF(scWorldMapMeetFlint) },
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_STORM, FLAG_WORLD_MAP_STORM_GONE,
@@ -4657,7 +4657,7 @@ CUE WorldMapCues[] = {
 // A puff of the drifting island's wake (scWorldMapSpawnIslandWake): for 48
 // ticks it drifts west and south as it spreads wider and flatter, then it is
 // released.
-Sint32 IslandWakeScript[] = {
+static Sint32 IslandWakeScript[] = {
     SC_ADD(SW_X, -toFIXED(1) / 10),
     SC_ADD(SW_Z, toFIXED(1) / 10),
     SC_ADD(SW_SCALE_X, toFIXED(7) / 128),

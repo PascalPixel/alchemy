@@ -78,18 +78,18 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE SuhallaDesertEntrancesOther[];
-extern SCENE_ENTRANCE SuhallaDesertNorthEntrances[];
-extern SCENE_ENTRANCE SuhallaDesertSouthEntrances[];
-extern SCENE_ENTRANCE SuhallaDesertCavesEntrances[];
-extern Uint32         SuhallaDesertExits[];
-extern ACTOR_PLACE    SuhallaDesertActorPlacementsOther[];
-extern ACTOR_PLACE    SuhallaDesertNorthActorPlacements[];
-extern ACTOR_PLACE    SuhallaDesertSouthActorPlacements[];
-extern ACTOR_PLACE    SuhallaDesertCavesActorPlacements[];
-extern Sint32         SuhallaDesertChaseScript[];
-extern CUE            SuhallaDesertCuesOther[];
-extern CUE            SuhallaDesertCavesCues[];
+static SCENE_ENTRANCE SuhallaDesertEntrancesOther[];
+static SCENE_ENTRANCE SuhallaDesertNorthEntrances[];
+static SCENE_ENTRANCE SuhallaDesertSouthEntrances[];
+static SCENE_ENTRANCE SuhallaDesertCavesEntrances[];
+static Uint32         SuhallaDesertExits[];
+static ACTOR_PLACE    SuhallaDesertActorPlacementsOther[];
+static ACTOR_PLACE    SuhallaDesertNorthActorPlacements[];
+static ACTOR_PLACE    SuhallaDesertSouthActorPlacements[];
+static ACTOR_PLACE    SuhallaDesertCavesActorPlacements[];
+static Sint32         SuhallaDesertChaseScript[];
+static CUE            SuhallaDesertCuesOther[];
+static CUE            SuhallaDesertCavesCues[];
 
 // Storms doused in the north and south halves, one flag per storm from the
 // first.
@@ -310,7 +310,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SuhallaDesertEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1147,7 +1147,7 @@ Sint32 SuhallaDesertFourthStormScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE SuhallaDesertEntrancesOther[] = {
+static SCENE_ENTRANCE SuhallaDesertEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 256,
      0, 100,
@@ -1160,7 +1160,7 @@ SCENE_ENTRANCE SuhallaDesertEntrancesOther[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE SuhallaDesertNorthEntrances[] = {
+static SCENE_ENTRANCE SuhallaDesertNorthEntrances[] = {
     {SUHALLA_DESERT_NORTH_WORLD_MAP,
      CONDITION_ALWAYS, 264,
      0, 56,
@@ -1182,7 +1182,7 @@ SCENE_ENTRANCE SuhallaDesertNorthEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE SuhallaDesertSouthEntrances[] = {
+static SCENE_ENTRANCE SuhallaDesertSouthEntrances[] = {
     {SUHALLA_DESERT_SOUTH_SUHALLA_DESERT_NORTH,
      CONDITION_ALWAYS, 488,
      0, 456,
@@ -1222,7 +1222,7 @@ SCENE_ENTRANCE SuhallaDesertSouthEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE SuhallaDesertCavesEntrances[] = {
+static SCENE_ENTRANCE SuhallaDesertCavesEntrances[] = {
     {SUHALLA_DESERT_CAVES_SUHALLA_DESERT_SOUTH_WEST,
      CONDITION_ALWAYS, 72,
      0, 248,
@@ -1262,7 +1262,7 @@ SCENE_ENTRANCE SuhallaDesertCavesEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 SuhallaDesertExits[] = {
+static Uint32 SuhallaDesertExits[] = {
     SCENE_EXITS(SuhallaDesertNorth),
     SCENE_EXIT(SUHALLA_DESERT_NORTH_WORLD_MAP,
                WorldMap,
@@ -1299,12 +1299,12 @@ Uint32 SuhallaDesertExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SuhallaDesertActorPlacementsOther[] = {
+static ACTOR_PLACE SuhallaDesertActorPlacementsOther[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE SuhallaDesertNorthActorPlacements[] = {
+static ACTOR_PLACE SuhallaDesertNorthActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SANDSTORM, FLAG_SUHALLA_DESERT_FIRST_MAP_SANDSTORM_DOUSED,
         (Sint32)SuhallaDesertStormScript, 56, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SANDSTORM, FLAG_SUHALLA_DESERT_FIRST_MAP_SANDSTORM_DOUSED + 1,
@@ -1324,7 +1324,7 @@ ACTOR_PLACE SuhallaDesertNorthActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SuhallaDesertSouthActorPlacements[] = {
+static ACTOR_PLACE SuhallaDesertSouthActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SANDSTORM, FLAG_SUHALLA_DESERT_SECOND_MAP_SANDSTORM_DOUSED,
         (Sint32)SuhallaDesertStormScript, 216, 0, 328, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SANDSTORM, FLAG_SUHALLA_DESERT_SECOND_MAP_SANDSTORM_DOUSED + 1,
@@ -1346,11 +1346,11 @@ ACTOR_PLACE SuhallaDesertSouthActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SuhallaDesertCavesActorPlacements[] = {
+static ACTOR_PLACE SuhallaDesertCavesActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-Sint32 SuhallaDesertChaseScript[] = {
+static Sint32 SuhallaDesertChaseScript[] = {
     SC_CALL(scSuhallaDesertChaseLeader),
     SC_END,
 };
@@ -1360,7 +1360,7 @@ Sint32 SuhallaDesertChaseScript[] = {
 // Its exits keep their numbers, since each half's exit table gives them its own ways out. Exit 1 is
 // SUHALLA_DESERT_NORTH_WORLD_MAP in the north half and
 // SUHALLA_DESERT_SOUTH_SUHALLA_DESERT_NORTH in the south half.
-CUE SuhallaDesertCuesOther[] = {
+static CUE SuhallaDesertCuesOther[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, 1 },
     { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },
     { CUE_EXIT, 3, CONDITION_ALWAYS, 3 },
@@ -1467,7 +1467,7 @@ CUE SuhallaDesertCuesOther[] = {
 };
 // clang-format on
 
-CUE SuhallaDesertCavesCues[] = {
+static CUE SuhallaDesertCavesCues[] = {
     {CUE_EXIT,
      SUHALLA_DESERT_CAVES_SUHALLA_DESERT_SOUTH_WEST, CONDITION_ALWAYS,
      SUHALLA_DESERT_CAVES_SUHALLA_DESERT_SOUTH_WEST},

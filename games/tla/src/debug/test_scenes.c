@@ -17,10 +17,6 @@ typedef enum TEST_ACTOR_ID
     ACTOR_GUST
 } TEST_ACTOR_ID;
 
-void                  dbTestReceiveFizz(void);
-
-void                  dbTestReceiveForge(void);
-
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
@@ -49,22 +45,22 @@ static __inline__ void dbTestGiveDjinni(Sint32 actorId, Sint32 element)
     slGameFlagClear(FLAG_DJINN_FIRST + element * DJINN_PER_ELEMENT);
 }
 
-void dbTestReceiveFlint(void)
+static void dbTestReceiveFlint(void)
 {
     dbTestGiveDjinni(ACTOR_FLINT, ELEMENT_VENUS);
 }
 
-void dbTestReceiveFizz(void)
+static void dbTestReceiveFizz(void)
 {
     dbTestGiveDjinni(ACTOR_FIZZ, ELEMENT_MERCURY);
 }
 
-void dbTestReceiveForge(void)
+static void dbTestReceiveForge(void)
 {
     dbTestGiveDjinni(ACTOR_FORGE, ELEMENT_MARS);
 }
 
-void dbTestReceiveGust(void)
+static void dbTestReceiveGust(void)
 {
     dbTestGiveDjinni(ACTOR_GUST, ELEMENT_JUPITER);
 }
@@ -112,7 +108,7 @@ CUE SceneCues[] = {
 
 // Unused: four halfwords and an end of -1s after the room's tables; nothing
 // reads them.
-Sint16 TestScenesUnusedRow[] ALIGNED(4) = {
+UNUSED static Sint16 TestScenesUnusedRow[] ALIGNED(4) = {
     512,
     512,
     1024,

@@ -45,15 +45,15 @@
 #include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE SuhallaEntrances[];
-extern Uint32         SuhallaExits[];
-extern ACTOR_PLACE    SuhallaActorPlacements[];
-extern ACTOR_PLACE    SuhallaActorPlacementsLater[];
-extern Sint16         SuhallaDoorMetatiles[][2];
-extern Uint16         SuhallaDoorOpenSteps[];
-extern Uint16         SuhallaWideDoorOpenSteps[];
-extern CUE            SuhallaCues[];
-extern CUE            SuhallaCuesLater[];
+static SCENE_ENTRANCE SuhallaEntrances[];
+static Uint32         SuhallaExits[];
+static ACTOR_PLACE    SuhallaActorPlacements[];
+static ACTOR_PLACE    SuhallaActorPlacementsLater[];
+static Sint16         SuhallaDoorMetatiles[][2];
+static Uint16         SuhallaDoorOpenSteps[];
+static Uint16         SuhallaWideDoorOpenSteps[];
+static CUE            SuhallaCues[];
+static CUE            SuhallaCuesLater[];
 
 // Growth has grown the sprout.
 //
@@ -140,7 +140,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SuhallaEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -291,7 +291,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-SCENE_ENTRANCE SuhallaEntrances[] = {
+static SCENE_ENTRANCE SuhallaEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -367,7 +367,7 @@ SCENE_ENTRANCE SuhallaEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 SuhallaExits[] = {
+static Uint32 SuhallaExits[] = {
     SCENE_EXITS(Suhalla),
     SCENE_EXIT(SUHALLA_INN, TimberRoomsA, TIMBER_ROOMS_A_INN),
     SCENE_EXIT(SUHALLA_SANCTUM, TimberRoomsA, TIMBER_ROOMS_A_SANCTUM),
@@ -383,7 +383,7 @@ Uint32 SuhallaExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE SuhallaActorPlacements[] = {
+static ACTOR_PLACE SuhallaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         104, 0, 184, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -405,7 +405,7 @@ ACTOR_PLACE SuhallaActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SuhallaActorPlacementsLater[] = {
+static ACTOR_PLACE SuhallaActorPlacementsLater[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         104, 0, 184, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -430,19 +430,19 @@ ACTOR_PLACE SuhallaActorPlacementsLater[] = {
 // The top-left metatile each door's opening is drawn from, by its metatile behavior (the exit it
 // leads to), two metatiles above where the leader walks into it. Then a door's opening, drawn in
 // two steps, and the Sanctum's wide door's.
-Sint16 SuhallaDoorMetatiles[][2] = {
+static Sint16 SuhallaDoorMetatiles[][2] = {
     { 0, 0 }, { 8, 7 }, { 15, 5 }, { 5, 16 }, { 13, 15 }, { 18, 16 },
 };
-Uint16 SuhallaDoorOpenSteps[] = {
+static Uint16 SuhallaDoorOpenSteps[] = {
     MAP_EDIT_STEP_ROW(25, 0, 1, 2, 8), MAP_EDIT_STEP_ROW(26, 0, 1, 2, 1),
     MAP_EDIT_STEPS_END,
 };
-Uint16 SuhallaWideDoorOpenSteps[] = {
+static Uint16 SuhallaWideDoorOpenSteps[] = {
     MAP_EDIT_STEP_ROW(26, 2, 2, 2, 8), MAP_EDIT_STEP_ROW(28, 2, 2, 2, 1),
     MAP_EDIT_STEPS_END,
 };
 
-CUE SuhallaCues[] = {
+static CUE SuhallaCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), SUHALLA_INN, CONDITION_ALWAYS,
         SCRIPT_REF(scSuhallaEnterDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), SUHALLA_SANCTUM, CONDITION_ALWAYS,
@@ -493,7 +493,7 @@ CUE SuhallaCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SuhallaCuesLater[] = {
+static CUE SuhallaCuesLater[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), SUHALLA_INN, CONDITION_ALWAYS,
         SCRIPT_REF(scSuhallaEnterDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), SUHALLA_SANCTUM, CONDITION_ALWAYS,

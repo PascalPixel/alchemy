@@ -156,23 +156,23 @@ Uint8 ColosseumNavampaMatchUnusedAfterSleepTick[12] BSS_DATA;
 #include "shared/colosso_tour.c"
 
 Sint32                scInit(void);
-extern const Sint32   ColosseumNavampaMatchSidewalkLogOffBelt[];
-extern const Sint8    ColosseumNavampaMatchWallWedgeCycle[][6];
-extern const Uint16   ColosseumNavampaMatchFacingAngles[];
-extern const Sint32   ColosseumNavampaMatchSidewalkLogScript[];
-extern SCENE_ENTRANCE ColosseumNavampaMatchEntrances[];
-extern Uint32         ColosseumNavampaMatchExits[];
-extern ACTOR_PLACE    ColosseumNavampaMatchActorPlacements[];
-extern Sint32         ColosseumNavampaMatchWallWedgeStep;
-extern Uint32         ColosseumNavampaMatchWallWedgeTimer;
-extern CUE            ColosseumNavampaMatchCues[];
-extern Sint32         ColosseumNavampaMatchOpponentPantingScript[];
-extern Sint32         ColosseumNavampaMatchLeaderPantingScript[];
-extern Sint32         ColosseumNavampaMatchLeaderBreathingScript[];
-extern Sint32         ColosseumNavampaMatchLeaderSlowBreathingScript[];
-extern Sint32         ColosseumNavampaMatchLeaderStillScript[];
-extern Sint32         ColosseumNavampaMatchSleepZScript[];
-extern char           HexDigits[20];
+static const Sint32   ColosseumNavampaMatchSidewalkLogOffBelt[];
+static const Sint8    ColosseumNavampaMatchWallWedgeCycle[][6];
+static const Uint16   ColosseumNavampaMatchFacingAngles[];
+static const Sint32   ColosseumNavampaMatchSidewalkLogScript[];
+static SCENE_ENTRANCE ColosseumNavampaMatchEntrances[];
+static Uint32         ColosseumNavampaMatchExits[];
+static ACTOR_PLACE    ColosseumNavampaMatchActorPlacements[];
+static Sint32         ColosseumNavampaMatchWallWedgeStep;
+static Uint32         ColosseumNavampaMatchWallWedgeTimer;
+static CUE            ColosseumNavampaMatchCues[];
+static Sint32         ColosseumNavampaMatchOpponentPantingScript[];
+static Sint32         ColosseumNavampaMatchLeaderPantingScript[];
+static Sint32         ColosseumNavampaMatchLeaderBreathingScript[];
+static Sint32         ColosseumNavampaMatchLeaderSlowBreathingScript[];
+static Sint32         ColosseumNavampaMatchLeaderStillScript[];
+static Sint32         ColosseumNavampaMatchSleepZScript[];
+static char           HexDigits[20];
 
 // UB: this calls a void function through an Sint32 function type, the call the
 // bytes show; UBFIX calls it as declared.
@@ -349,7 +349,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ColosseumNavampaMatchEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -2168,7 +2168,7 @@ static void scColosseumNavampaMatchTalkToLogRollingAttendant(Sint32 attendant)
 
 // The Moving Sidewalk Stage's log where Force has knocked it off the belt,
 // bobbing a pixel up and down.
-const Sint32 ColosseumNavampaMatchSidewalkLogOffBelt[] = {
+static const Sint32 ColosseumNavampaMatchSidewalkLogOffBelt[] = {
     SC_SET(SW_Y, toFIXED(1)),
     SC_WAIT(10),
     SC_SET(SW_Y, 0),
@@ -2179,7 +2179,7 @@ const Sint32 ColosseumNavampaMatchSidewalkLogOffBelt[] = {
 // The Wall Wedge's cycle of four steps.
 //
 // Each holds each piston's animation, west to east, then the operator's.
-const Sint8 ColosseumNavampaMatchWallWedgeCycle[][6] = {
+static const Sint8 ColosseumNavampaMatchWallWedgeCycle[][6] = {
     {PISTON_ANIMATION_PULL_IN,
      PISTON_ANIMATION_PUSH_OUT,      PISTON_ANIMATION_PULL_IN,
      PISTON_ANIMATION_PUSH_OUT,      PISTON_ANIMATION_PULL_IN,
@@ -2200,12 +2200,12 @@ const Sint8 ColosseumNavampaMatchWallWedgeCycle[][6] = {
 
 // clang-format off
 // The way the long log rolls for each eighth of its rider's facing.
-const Uint16 ColosseumNavampaMatchFacingAngles[] = {
+static const Uint16 ColosseumNavampaMatchFacingAngles[] = {
     FACING_EAST, FACING_EAST, FACING_SOUTH, FACING_WEST,
     FACING_WEST, FACING_WEST, FACING_NORTH, FACING_EAST,
 };
 
-const Sint32 ColosseumNavampaMatchSidewalkLogScript[] = {
+static const Sint32 ColosseumNavampaMatchSidewalkLogScript[] = {
     SC_MOVE(1088, 0, 184),
     SC_SYNC,
     SC_MOVE(1130, 0, 184),
@@ -2219,13 +2219,13 @@ const Sint32 ColosseumNavampaMatchSidewalkLogScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-char HexDigits[20] = "0123456789ABCDEF";
+static char HexDigits[20] = "0123456789ABCDEF";
 
 #include "shared/colosso_prize_scripts.c"
 
 #include "shared/pushed_actor_direction_steps.c"
 
-SCENE_ENTRANCE ColosseumNavampaMatchEntrances[] = {
+static SCENE_ENTRANCE ColosseumNavampaMatchEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 88, 0, 104, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { COLOSSEUM_NAVAMPA_MATCH_RACE_FROM_LEND_A_HAND, CONDITION_ALWAYS,
       88, 0, 104, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
@@ -2238,7 +2238,7 @@ SCENE_ENTRANCE ColosseumNavampaMatchEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ColosseumNavampaMatchExits[] = {
+static Uint32 ColosseumNavampaMatchExits[] = {
     SCENE_EXITS(ColosseumNavampaMatch),
     SCENE_EXIT(COLOSSEUM_NAVAMPA_MATCH_LEND_A_HAND_TO_RACE,
                ColosseumNavampaMatch,
@@ -2255,7 +2255,7 @@ Uint32 ColosseumNavampaMatchExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ColosseumNavampaMatchActorPlacements[] = {
+static ACTOR_PLACE ColosseumNavampaMatchActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_PARTY_LEADER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         88, 0, 104, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2340,12 +2340,12 @@ ACTOR_PLACE ColosseumNavampaMatchActorPlacements[] = {
 };
 
 // The Wall Wedge's step in its four-step piston cycle.
-Sint32 ColosseumNavampaMatchWallWedgeStep = 0;
+static Sint32 ColosseumNavampaMatchWallWedgeStep = 0;
 
 // The ticks into the Wall Wedge's step, 0 to 17.
-Uint32 ColosseumNavampaMatchWallWedgeTimer = 0;
+static Uint32 ColosseumNavampaMatchWallWedgeTimer = 0;
 
-CUE ColosseumNavampaMatchCues[] = {
+static CUE ColosseumNavampaMatchCues[] = {
     { STEP_CUE_WALKING,
       METATILE_BEHAVIOR_LOG_AREA_END, CONDITION_ALWAYS,
       SCRIPT_REF(scColosseumNavampaMatchHopFromLogAreaEnd) },
@@ -2465,7 +2465,7 @@ CUE ColosseumNavampaMatchCues[] = {
 
 // Navampa panting after the last battle (scColosseumNavampaMatchPlayPostBattleReunion): his sprite
 // swells a little taller and narrower and back, a breath every 26 ticks.
-Sint32 ColosseumNavampaMatchOpponentPantingScript[] = {
+static Sint32 ColosseumNavampaMatchOpponentPantingScript[] = {
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(2),
@@ -2489,7 +2489,7 @@ Sint32 ColosseumNavampaMatchOpponentPantingScript[] = {
 };
 
 // Isaac panting, crouched after the battle, as Navampa does, a breath every 30 ticks.
-Sint32 ColosseumNavampaMatchLeaderPantingScript[] = {
+static Sint32 ColosseumNavampaMatchLeaderPantingScript[] = {
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(2),
@@ -2513,7 +2513,7 @@ Sint32 ColosseumNavampaMatchLeaderPantingScript[] = {
 };
 
 // Isaac lying where he fell, breathing: he swells a little taller and back once a second.
-Sint32 ColosseumNavampaMatchLeaderBreathingScript[] = {
+static Sint32 ColosseumNavampaMatchLeaderBreathingScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_LABEL(1),
@@ -2534,7 +2534,7 @@ Sint32 ColosseumNavampaMatchLeaderBreathingScript[] = {
 };
 
 // Isaac breathing slower as his friends call his name, once every second and a half.
-Sint32 ColosseumNavampaMatchLeaderSlowBreathingScript[] = {
+static Sint32 ColosseumNavampaMatchLeaderSlowBreathingScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_LABEL(1),
@@ -2555,13 +2555,13 @@ Sint32 ColosseumNavampaMatchLeaderSlowBreathingScript[] = {
 };
 
 // Stops Isaac's panting or breathing, at his own size.
-Sint32 ColosseumNavampaMatchLeaderStillScript[] = {
+static Sint32 ColosseumNavampaMatchLeaderStillScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_END,
 };
 
-Sint32 ColosseumNavampaMatchSleepZScript[] = {
+static Sint32 ColosseumNavampaMatchSleepZScript[] = {
     SC_CALL(scColosseumNavampaMatchAdvanceSleepZ),
     SC_WAIT(1),
     SC_LOOP(60, SC_TOP),

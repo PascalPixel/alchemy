@@ -53,20 +53,20 @@
 #include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE GondowanPassageEntrances[];
-extern SCENE_ENTRANCE GondowanCaveRiverEntrances[];
-extern SCENE_ENTRANCE GondowanCaveEntrances[];
-extern Uint32         GondowanCaveExits[];
-extern ACTOR_PLACE    GondowanCaveActorPlacementsOther[];
-extern ACTOR_PLACE    GondowanPassageActorPlacements[];
-extern ACTOR_PLACE    GondowanPassageActorPlacementsWithIodem[];
-extern ACTOR_PLACE    GondowanCaveRiverActorPlacements[];
-extern ACTOR_PLACE    GondowanCaveActorPlacements[];
-extern CUE            GondowanCaveCuesOther[];
-extern CUE            GondowanPassageCues[];
-extern CUE            GondowanPassageCuesWithIodem[];
-extern CUE            GondowanCaveRiverCues[];
-extern CUE            GondowanCaveCues[];
+static SCENE_ENTRANCE GondowanPassageEntrances[];
+static SCENE_ENTRANCE GondowanCaveRiverEntrances[];
+static SCENE_ENTRANCE GondowanCaveEntrances[];
+static Uint32         GondowanCaveExits[];
+static ACTOR_PLACE    GondowanCaveActorPlacementsOther[];
+static ACTOR_PLACE    GondowanPassageActorPlacements[];
+static ACTOR_PLACE    GondowanPassageActorPlacementsWithIodem[];
+static ACTOR_PLACE    GondowanCaveRiverActorPlacements[];
+static ACTOR_PLACE    GondowanCaveActorPlacements[];
+static CUE            GondowanCaveCuesOther[];
+static CUE            GondowanPassageCues[];
+static CUE            GondowanPassageCuesWithIodem[];
+static CUE            GondowanCaveRiverCues[];
+static CUE            GondowanCaveCues[];
 
 // The metatiles of the bridge and the cave that run scripts. The cave's way out
 // east is a step cue whose metatile is its exit's number
@@ -184,7 +184,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -641,7 +641,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_ENTRANCE GondowanPassageEntrances[] = {
+static SCENE_ENTRANCE GondowanPassageEntrances[] = {
     { GONDOWAN_PASSAGE_WORLD_MAP_NORTH, CONDITION_ALWAYS,
       152, 0, 120, FACING_SOUTH, 0, 32, 32, 272, 480, 0 },
     { GONDOWAN_PASSAGE_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
@@ -649,7 +649,7 @@ SCENE_ENTRANCE GondowanPassageEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE GondowanCaveRiverEntrances[] = {
+static SCENE_ENTRANCE GondowanCaveRiverEntrances[] = {
     { GONDOWAN_CAVE_RIVER_GONDOWAN_CAVE_NORTH, CONDITION_ALWAYS,
       728, 0, 312, FACING_NORTH, 0, 96, 48, 768, 432, 0 },
     { GONDOWAN_CAVE_RIVER_BOULDER_PASSAGE, CONDITION_ALWAYS,
@@ -661,7 +661,7 @@ SCENE_ENTRANCE GondowanCaveRiverEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE GondowanCaveEntrances[] = {
+static SCENE_ENTRANCE GondowanCaveEntrances[] = {
     { GONDOWAN_CAVE_WORLD_MAP_EAST, CONDITION_ALWAYS,
       792, 0, 456, FACING_NORTH, 0, 240, 48, 864, 464, 0 },
     { GONDOWAN_CAVE_GONDOWAN_CAVE_RIVER_NORTH, CONDITION_ALWAYS,
@@ -677,7 +677,7 @@ SCENE_ENTRANCE GondowanCaveEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 GondowanCaveExits[] = {
+static Uint32 GondowanCaveExits[] = {
     SCENE_EXITS(GondowanPassage),
     SCENE_EXIT(GONDOWAN_PASSAGE_WORLD_MAP_NORTH, WorldMap,
                WORLD_MAP_GONDOWAN_PASSAGE_NORTH),
@@ -706,11 +706,11 @@ Uint32 GondowanCaveExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE GondowanCaveActorPlacementsOther[] = {
+static ACTOR_PLACE GondowanCaveActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE GondowanPassageActorPlacements[] = {
+static ACTOR_PLACE GondowanPassageActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         144, 0, 168, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -720,7 +720,7 @@ ACTOR_PLACE GondowanPassageActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE GondowanPassageActorPlacementsWithIodem[] = {
+static ACTOR_PLACE GondowanPassageActorPlacementsWithIodem[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         104, 0, 136, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -732,7 +732,7 @@ ACTOR_PLACE GondowanPassageActorPlacementsWithIodem[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE GondowanCaveRiverActorPlacements[] = {
+static ACTOR_PLACE GondowanCaveRiverActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         504, 0, 624, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -742,7 +742,7 @@ ACTOR_PLACE GondowanCaveRiverActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE GondowanCaveActorPlacements[] = {
+static ACTOR_PLACE GondowanCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         496, 0, 304, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -756,11 +756,11 @@ ACTOR_PLACE GondowanCaveActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE GondowanCaveCuesOther[] = {
+static CUE GondowanCaveCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE GondowanPassageCues[] = {
+static CUE GondowanPassageCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, GONDOWAN_PASSAGE_WORLD_MAP_NORTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, GONDOWAN_PASSAGE_WORLD_MAP_SOUTH },
     { CUE_TALK, ACTOR_FIRST_SOLDIER, CONDITION_ALWAYS,
@@ -780,7 +780,7 @@ CUE GondowanPassageCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE GondowanPassageCuesWithIodem[] = {
+static CUE GondowanPassageCuesWithIodem[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, GONDOWAN_PASSAGE_WORLD_MAP_NORTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, GONDOWAN_PASSAGE_WORLD_MAP_SOUTH },
     { CUE_STEP, METATILE_BEHAVIOR_GONDOWAN_PASSAGE_GATE,
@@ -807,7 +807,7 @@ CUE GondowanPassageCuesWithIodem[] = {
     { CUE_TABLE_END },
 };
 
-CUE GondowanCaveRiverCues[] = {
+static CUE GondowanCaveRiverCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, GONDOWAN_CAVE_RIVER_GONDOWAN_CAVE_NORTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, GONDOWAN_CAVE_RIVER_BOULDER_PASSAGE },
     { CUE_EXIT, 3, CONDITION_ALWAYS, GONDOWAN_CAVE_RIVER_BOULDER_PASSAGE_RIVER },
@@ -821,7 +821,7 @@ CUE GondowanCaveRiverCues[] = {
 
 // Move on the tall pillar runs while FLAG_SCENE_TEMP(0x05) is clear, which is always, since nothing
 // sets it; once the pillar has dropped it stands at (0, 0), out of reach.
-CUE GondowanCaveCues[] = {
+static CUE GondowanCaveCues[] = {
     { CUE_STEP, GONDOWAN_CAVE_WORLD_MAP_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scGondowanCaveLeaveToWorldMapEast) },
     { CUE_EXIT, 2, CONDITION_ALWAYS, GONDOWAN_CAVE_GONDOWAN_CAVE_RIVER_NORTH },

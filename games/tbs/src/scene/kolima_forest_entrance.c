@@ -42,17 +42,17 @@
 #include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern Sint32         KolimaForestEntranceGaretAction[];
-extern Sint32         KolimaForestEntranceIvanAction[];
-extern Sint32         KolimaForestEntranceMiaAction[];
-extern Sint32         KolimaForestEntrancePsynergyFieldGrowAction[];
-extern Sint32         KolimaForestEntrancePsynergyFieldShrinkAction[];
-extern Sint32         KolimaForestEntranceGroundSparkleAction[];
-extern SCENE_ENTRANCE KolimaForestEntranceEntrances[];
-extern Uint32         KolimaForestEntranceExits[];
-extern ACTOR_PLACE    KolimaForestEntranceActorPlacements[];
-extern CUE            KolimaForestEntranceCues[];
-extern Sint32         KolimaForestEntranceSparkleScript[];
+static Sint32         KolimaForestEntranceGaretAction[];
+static Sint32         KolimaForestEntranceIvanAction[];
+static Sint32         KolimaForestEntranceMiaAction[];
+static Sint32         KolimaForestEntrancePsynergyFieldGrowAction[];
+static Sint32         KolimaForestEntrancePsynergyFieldShrinkAction[];
+static Sint32         KolimaForestEntranceGroundSparkleAction[];
+static SCENE_ENTRANCE KolimaForestEntranceEntrances[];
+static Uint32         KolimaForestEntranceExits[];
+static ACTOR_PLACE    KolimaForestEntranceActorPlacements[];
+static CUE            KolimaForestEntranceCues[];
+static Sint32         KolimaForestEntranceSparkleScript[];
 
 // The scene's actors after Garet's, Ivan's and Mia's party slots, numbering the
 // rows of KolimaForestEntranceActorPlacements from ACTOR_FIRST_PLACED.
@@ -125,7 +125,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KolimaForestEntranceEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1348,7 +1348,7 @@ static void scKolimaForestEntranceFlickerPsynergyFields(void)
 }
 
 // Garet, Ivan and Mia walk to their places beside the leader.
-Sint32 KolimaForestEntranceGaretAction[] = {
+static Sint32 KolimaForestEntranceGaretAction[] = {
     SC_ANIMATION(2),
     SC_MOVE(234, 0, 576),
     SC_SYNC,
@@ -1357,7 +1357,7 @@ Sint32 KolimaForestEntranceGaretAction[] = {
     SC_END,
 };
 
-Sint32 KolimaForestEntranceIvanAction[] = {
+static Sint32 KolimaForestEntranceIvanAction[] = {
     SC_ANIMATION(2),
     SC_MOVE(234, 0, 623),
     SC_SYNC,
@@ -1366,7 +1366,7 @@ Sint32 KolimaForestEntranceIvanAction[] = {
     SC_END,
 };
 
-Sint32 KolimaForestEntranceMiaAction[] = {
+static Sint32 KolimaForestEntranceMiaAction[] = {
     SC_ANIMATION(2),
     SC_MOVE(211, 0, 602),
     SC_SYNC,
@@ -1378,7 +1378,7 @@ Sint32 KolimaForestEntranceMiaAction[] = {
 #include "shared/kolima_squash.c"
 
 // A field grows from a tenth of its size over 70 ticks.
-Sint32 KolimaForestEntrancePsynergyFieldGrowAction[] = {
+static Sint32 KolimaForestEntrancePsynergyFieldGrowAction[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 10),
     SC_WAIT(1),
@@ -1392,7 +1392,7 @@ Sint32 KolimaForestEntrancePsynergyFieldGrowAction[] = {
 };
 
 // A field sinks and shrinks away over 90 ticks.
-Sint32 KolimaForestEntrancePsynergyFieldShrinkAction[] = {
+static Sint32 KolimaForestEntrancePsynergyFieldShrinkAction[] = {
     SC_ANIMATION(1),
     SC_ADD(SW_Z, -toFIXED(1) / 10),
     SC_ADD(SW_SCALE_X, -toFIXED(3) / 200),
@@ -1404,7 +1404,7 @@ Sint32 KolimaForestEntrancePsynergyFieldShrinkAction[] = {
     SC_END,
 };
 
-Sint32 KolimaForestEntranceGroundSparkleAction[] = {
+static Sint32 KolimaForestEntranceGroundSparkleAction[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 4),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 4),
     SC_SET(SW_COLLISION, 0),
@@ -1414,7 +1414,7 @@ Sint32 KolimaForestEntranceGroundSparkleAction[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE KolimaForestEntranceEntrances[] = {
+static SCENE_ENTRANCE KolimaForestEntranceEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 384,
      0, 312,
@@ -1447,7 +1447,7 @@ SCENE_ENTRANCE KolimaForestEntranceEntrances[] = {
 
 // On into the forest (SceneIdKolimaForestGlade) and out to the World Map
 // (SceneIdWorldMap), with two exits no cue uses back into this scene.
-Uint32 KolimaForestEntranceExits[] = {
+static Uint32 KolimaForestEntranceExits[] = {
     SCENE_EXITS(KolimaForestEntrance),
     SCENE_EXIT(KOLIMA_FOREST_ENTRANCE_TO_KOLIMA_FOREST_GLADE,
                KolimaForestGlade,
@@ -1467,7 +1467,7 @@ Uint32 KolimaForestEntranceExits[] = {
 // Garet, Ivan and Mia for the curse; the three logs; Tret and Laurel; the four
 // Psynergy fields; and the five ground sparkles.
 // clang-format off
-ACTOR_PLACE KolimaForestEntranceActorPlacements[] = {
+static ACTOR_PLACE KolimaForestEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1510,7 +1510,7 @@ ACTOR_PLACE KolimaForestEntranceActorPlacements[] = {
 };
 // clang-format on
 
-CUE KolimaForestEntranceCues[] = {
+static CUE KolimaForestEntranceCues[] = {
     {CUE_STEP | STEP_CUE_FLAG_WALKING,
      10, CONDITION_ALWAYS,
      SCRIPT_REF(scKolimaForestEntrancePushLog)},
@@ -1524,7 +1524,7 @@ CUE KolimaForestEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-Sint32 KolimaForestEntranceSparkleScript[] = {
+static Sint32 KolimaForestEntranceSparkleScript[] = {
     SC_CALL(scFieldEffectStretchUntilArrived),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };

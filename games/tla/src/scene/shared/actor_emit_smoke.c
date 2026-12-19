@@ -4,6 +4,7 @@
 // (scJupiterLighthouseFlashSky).
 #include "field/field_effect.h"
 #include "field/field_engine.h"
+#include "scene/scene_effects.h"
 
 Sint32 scActorEmitSmoke(ACTOR *actor)
 {

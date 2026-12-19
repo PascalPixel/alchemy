@@ -59,6 +59,10 @@
 #include "scene/exits/yampi_desert.h"
 #include "scene/scene_effects.h"
 #include "scene/staff_credit.h"
+
+static void scWorldMapStartPlacedActors(void);
+static void scWorldMapSpawnSparkPair(struct ACTOR *actor);
+static void scWorldMapSpawnParticle(struct ACTOR *actor);
 #include "text/msg_ids.h"
 
 // A coordinate as the scenes' actor views read it: FIELD_COORDINATE's layout as
@@ -125,7 +129,7 @@ typedef struct BOBBING_MARKER
 // WORLD_MAP_DEBUG_SAILING; no code of this game reads it.
 #define FLAG_DEBUG_ARRIVAL 0x11d
 
-void scWorldMapLoadTidalWave(Sint32 unused);
+static void scWorldMapLoadTidalWave(Sint32 unused);
 
 #include "scene/ship_flight.h"
 
@@ -232,21 +236,19 @@ enum
     PLACED_PROX   = 50
 };
 
-void scGaugeUpdate(void);
-void scWorldMapSelectExitByZ(Sint32 slot, Sint32 exitBefore, Sint32 exitAfter);
-void scActorSetFlightMode(ACTOR *actor, Sint32 mode);
-void scGaugeInit(void);
-void scWorldMapEndFlight(void);
-void scGaugeEnd(void);
-void scWorldMapFightBanditAndThieves(Sint32 entrance);
-void scWorldMapDeliverLohoCannon(void);
-void scWorldMapMeetEcho(void);
-void scWorldMapShowIdejimaDrifting(void);
-void scWorldMapDriftNorthOfContinent(void);
-void scWorldMapShowAirsRockFromAlhafra(void);
-void scWorldMapTakeTheTiller(void);
-void scWorldMapSailToShipDeck(void);
-void scWorldMapCarryPartyToAquaRock(void);
+static void
+scWorldMapSelectExitByZ(Sint32 slot, Sint32 exitBefore, Sint32 exitAfter);
+static void scActorSetFlightMode(ACTOR *actor, Sint32 mode);
+static void scWorldMapEndFlight(void);
+static void scWorldMapFightBanditAndThieves(Sint32 entrance);
+static void scWorldMapDeliverLohoCannon(void);
+static void scWorldMapMeetEcho(void);
+static void scWorldMapShowIdejimaDrifting(void);
+static void scWorldMapDriftNorthOfContinent(void);
+static void scWorldMapShowAirsRockFromAlhafra(void);
+static void scWorldMapTakeTheTiller(void);
+static void scWorldMapSailToShipDeck(void);
+static void scWorldMapCarryPartyToAquaRock(void);
 
 // The lighthouses scWorldMapPlayLighthouseTransition shows lit, each the row of
 // WorldMapPalettes its picture takes.
@@ -256,25 +258,25 @@ typedef enum LIGHTHOUSE_VIEW
     LIGHTHOUSE_VIEW_JUPITER = 2
 } LIGHTHOUSE_VIEW;
 
-void                 scWorldMapPlayLighthouseTransition(Sint32 lighthouse);
-void                 scWorldMapMeetSour(void);
-void                 scWorldMapMeetChill(void);
-void                 scWorldMapMeetWheeze(void);
-void                 scWorldMapMeetPetra(void);
-void                 scWorldMapMeetCore(void);
-void                 scWorldMapSetUpFlyingShip(void);
-void                 scWorldMapSetUpShip(void);
-void                 scWorldMapMoorAtAttekaInlet(void);
-void                 scWorldMapRefuseToRunAway(void);
-void                 scWorldMapGazeIntoPond(void);
-void                 scWorldMapPickUpGoldenBoots(void);
-void                 scWorldMapTakeOff(void);
+static void          scWorldMapPlayLighthouseTransition(Sint32 lighthouse);
+static void          scWorldMapMeetSour(void);
+static void          scWorldMapMeetChill(void);
+static void          scWorldMapMeetWheeze(void);
+static void          scWorldMapMeetPetra(void);
+static void          scWorldMapMeetCore(void);
+static void          scWorldMapSetUpFlyingShip(void);
+static void          scWorldMapSetUpShip(void);
+static void          scWorldMapMoorAtAttekaInlet(void);
+static void          scWorldMapRefuseToRunAway(void);
+static void          scWorldMapGazeIntoPond(void);
+static void          scWorldMapPickUpGoldenBoots(void);
+static void          scWorldMapTakeOff(void);
 
-extern Sint32        WorldMapTileSpriteScript[];
-extern Sint32        WorldMapIslandScript[];
-extern Sint32        WorldMapTidalWaveScript[];
+static Sint32        WorldMapTileSpriteScript[];
+static Sint32        WorldMapIslandScript[];
+static Sint32        WorldMapTidalWaveScript[];
 
-extern Uint32        WorldMapGlowColorModes[];
+static Uint32        WorldMapGlowColorModes[];
 
 // The party members hidden as the ship first takes off, -1 for none.
 Sint32               WorldMapHiddenMembers[8] BSS_DATA;
@@ -293,9 +295,9 @@ extern Uint8               WorldMapPackedTilesB[];
 extern Uint8               WorldMapPackedPicturesB[];
 extern Uint8               WorldMapPalettesB[];
 
-void                       scWorldMapSpawnTwinSparks(ACTOR *actor);
+static void                scWorldMapSpawnTwinSparks(ACTOR *actor);
 
-void                       scWorldMapWatchVenusLighthouseCollapse(void);
+static void                scWorldMapWatchVenusLighthouseCollapse(void);
 
 // Once the party has walked nine tenths of the encounter threshold, a coin toss
 // either requests the Djinni's battle now or makes the party walk the whole
@@ -351,42 +353,42 @@ void                       scWorldMapWatchVenusLighthouseCollapse(void);
 // down by the water, may meet the Venus Djinni Iron and start his battle, as a
 // random battle would (WORLD_MAP_TRY_ENCOUNTER); if he escapes, walking on
 // there meets him again.
-void scWorldMapMeetIron(void)
+static void scWorldMapMeetIron(void)
 {
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_IRON, DJINNI_IRON);
 }
 
 // Walking about the field between Mikasalla and Osenia Cavern may meet the
 // Mercury Djinni Sour and start his battle.
-void scWorldMapMeetSour(void)
+static void scWorldMapMeetSour(void)
 {
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_SOUR, DJINNI_SOUR);
 }
 
 // Walking about the field near the beach far south of Naribwe may meet the
 // Mercury Djinni Chill and start his battle.
-void scWorldMapMeetChill(void)
+static void scWorldMapMeetChill(void)
 {
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_CHILL, DJINNI_CHILL);
 }
 
 // Walking about the dead-end inlet south-west of Tundaria Tower may meet the
 // Jupiter Djinni Wheeze and start his battle.
-void scWorldMapMeetWheeze(void)
+static void scWorldMapMeetWheeze(void)
 {
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_WHEEZE, DJINNI_WHEEZE);
 }
 
 // Walking about the patch of ground north of Hesperia may meet the Venus Djinni
 // Petra and start her battle.
-void scWorldMapMeetPetra(void)
+static void scWorldMapMeetPetra(void)
 {
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_PETRA, DJINNI_PETRA);
 }
 
 // Walking about the clearings in the east of Atteka, the lower continent beyond
 // its western beach, may meet the Mars Djinni Core and start his battle.
-void scWorldMapMeetCore(void)
+static void scWorldMapMeetCore(void)
 {
     WORLD_MAP_TRY_ENCOUNTER(DJINN_NO_HOP | ACTOR_CORE, DJINNI_CORE);
 }
@@ -410,7 +412,7 @@ const Uint32 *scGetExits(void)
 
 // The marker blinks and bobs up and down on a circle. As The Broken Seal's
 // scWorldMapCircleEcho.
-void scWorldMapCircleEcho(BOBBING_MARKER *marker)
+static void scWorldMapCircleEcho(BOBBING_MARKER *marker)
 {
     Sint16 *angle;
     FIXED   y;
@@ -441,7 +443,7 @@ void scWorldMapCircleEcho(BOBBING_MARKER *marker)
 
 // Until the party has Echo or has learnt about Djinn, Echo circles south of
 // Daila (scWorldMapCircleEcho), at half size.
-Sint32 scWorldMapSetUpEcho(ACTOR *actor)
+static Sint32 scWorldMapSetUpEcho(ACTOR *actor)
 {
     if (fdScriptGetFlag(FLAG_DJINNI(DJINNI_ECHO)) != 0)
     {
@@ -461,7 +463,7 @@ Sint32 scWorldMapSetUpEcho(ACTOR *actor)
 }
 
 // Turns the island's sprite with the World Map's view and shows it.
-Sint32 scWorldMapSetIslandTile(ACTOR *actor)
+static Sint32 scWorldMapSetIslandTile(ACTOR *actor)
 {
     Uint16 *yaw      = &((WORLD_MAP_VIEW *)RamHeapSlots->mapGrid)->yaw;
     SPR    *sprite   = actor->sprite;
@@ -472,7 +474,7 @@ Sint32 scWorldMapSetIslandTile(ACTOR *actor)
 }
 
 // Takes the tidal wave's shadow away (its sprite flags cleared).
-Sint32 scWorldMapSetUpWave(ACTOR *actor)
+static Sint32 scWorldMapSetUpWave(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -480,7 +482,7 @@ Sint32 scWorldMapSetUpWave(ACTOR *actor)
 
 // Once the scene's first temporary flag is set, the tidal wave loses its shadow
 // and rolls slowly 30 pixels west and 8 south.
-Bool scWorldMapSendWaveIn(ACTOR *actor)
+static Bool scWorldMapSendWaveIn(ACTOR *actor)
 {
     FIXED x, z;
 
@@ -496,11 +498,11 @@ Bool scWorldMapSendWaveIn(ACTOR *actor)
     return FALSE;
 }
 
-extern ACTOR_PLACE WorldMapActorPlacements[];
-extern ACTOR_PLACE WorldMapCollapsePlacements[];
-extern ACTOR_PLACE WorldMapDriftPlacements[];
-extern ACTOR_PLACE WorldMapFirstVoyagePlacements[];
-extern ACTOR_PLACE WorldMapDriftingIdejimaPlacements[];
+static ACTOR_PLACE WorldMapActorPlacements[];
+static ACTOR_PLACE WorldMapCollapsePlacements[];
+static ACTOR_PLACE WorldMapDriftPlacements[];
+static ACTOR_PLACE WorldMapFirstVoyagePlacements[];
+static ACTOR_PLACE WorldMapDriftingIdejimaPlacements[];
 
 // The story's scenes the world map plays on arrival that no other scene's exit
 // leads to; the others it tests by scene/exits/world_map.h's names.
@@ -521,7 +523,7 @@ typedef enum WORLD_MAP_EXIT
     WORLD_MAP_TO_IDEJIMA_DRIFTING = 64
 } WORLD_MAP_EXIT;
 
-void               scShipTakeFlight(void);
+static void        scShipTakeFlight(void);
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -543,7 +545,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // When the ship takes to the air over the World Map, "Hover" is shown while it
 // rises, and the PP gauge appears, since flying uses the party's PP.
-void scWorldMapSetUpFlyingShip(void)
+static void scWorldMapSetUpFlyingShip(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *leader;
@@ -578,7 +580,7 @@ void scWorldMapSetUpFlyingShip(void)
 
 // The ship sails the map again, out of flight: the PP gauge goes, and a party
 // with no PP left at all gives the leader 1 back.
-void scWorldMapSetUpShip(void)
+static void scWorldMapSetUpShip(void)
 {
     Sint32 count;
     Sint32 pp;
@@ -600,7 +602,7 @@ void scWorldMapSetUpShip(void)
 
 // The leader jumps aboard the ship when it is the actor ahead of them or under
 // 16 pixels away.
-void scWorldMapBoardShip(void)
+static void scWorldMapBoardShip(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *leader;
@@ -653,7 +655,7 @@ void scWorldMapBoardShip(void)
 }
 
 // The leader jumps ashore from the ship, where the shore ahead lets them land.
-void scWorldMapLeaveShip(void)
+static void scWorldMapLeaveShip(void)
 {
     ACTOR       *leader   = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR       *ship     = fdActorGetById(ACTOR_SHIP);
@@ -747,7 +749,7 @@ void scWorldMapLeaveShip(void)
 // fades and the party goes ashore into the inlet, by the ship's cabins. Where
 // the ship lay is kept, to find it there again; a flying ship comes down to the
 // water first.
-void scWorldMapMoorAtAttekaInlet(void)
+static void scWorldMapMoorAtAttekaInlet(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *ship  = fdActorGet(ACTOR_SHIP);
@@ -784,7 +786,7 @@ static __inline__ void scActorJoinLeader(Sint32 actor)
 
 // Once Jupiter Lighthouse is lit and before the parties meet at Contigo, Jenna
 // stops Felix leaving by any other exit: they must go to Contigo.
-void scWorldMapRefuseToRunAway(void)
+static void scWorldMapRefuseToRunAway(void)
 {
     ACTOR *actor;
     Sint32 x;
@@ -893,7 +895,7 @@ enum
 // time in sixteen there are coins in the shallows, one in sixteen the boat
 // rocks, and otherwise one of the pond's lines. No checking message comes first
 // (CUE_SUBJECT_OWN_EFFECT).
-void scWorldMapGazeIntoPond(void)
+static void scWorldMapGazeIntoPond(void)
 {
     Sint32 roll = slRandomBelow(16);
 
@@ -952,7 +954,7 @@ void scWorldMapGazeIntoPond(void)
 }
 
 // Searching the Golden Boots picks them up.
-void scWorldMapPickUpGoldenBoots(void)
+static void scWorldMapPickUpGoldenBoots(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -966,7 +968,7 @@ void scWorldMapPickUpGoldenBoots(void)
 
 // Places the Golden Boots on the map as an item icon
 // (FLAG_GOLDEN_BOOTS_ON_MAP).
-void scWorldMapShowGoldenBoots(void)
+static void scWorldMapShowGoldenBoots(void)
 {
     ACTOR *actor;
     SPR   *sprite;
@@ -986,7 +988,7 @@ void scWorldMapShowGoldenBoots(void)
 // Walking onto Prox from the World Map: coming from the north, the party enters
 // by its northern way in (SceneIdProxNorth), and from the south by its south
 // gate. Yallam and Daila choose their way in the same way.
-void scWorldMapEnterProx(Sint32 id)
+static void scWorldMapEnterProx(Sint32 id)
 {
     scWorldMapSelectExitByZ(
         id, WORLD_MAP_PROX_NORTH, WORLD_MAP_PROX_SOUTH_GATE);
@@ -994,7 +996,7 @@ void scWorldMapEnterProx(Sint32 id)
 
 // Walking onto Yallam from the World Map: coming from the north, the party
 // enters by its north side, and from the south by its south side.
-void scWorldMapEnterYallam(Sint32 id)
+static void scWorldMapEnterYallam(Sint32 id)
 {
     scWorldMapSelectExitByZ(
         id, WORLD_MAP_TO_YALLAM_NORTH, WORLD_MAP_TO_YALLAM_SOUTH);
@@ -1002,7 +1004,7 @@ void scWorldMapEnterYallam(Sint32 id)
 
 // Walking onto Daila from the World Map: coming from the north, the party
 // enters by its north side, and from the south by its south side.
-void scWorldMapEnterDaila(Sint32 id)
+static void scWorldMapEnterDaila(Sint32 id)
 {
     scWorldMapSelectExitByZ(id, WORLD_MAP_DAILA_NORTH, WORLD_MAP_DAILA_SOUTH);
 }
@@ -1012,7 +1014,7 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-extern Sint32 WorldMapEchoScript[];
+static Sint32 WorldMapEchoScript[];
 
 Sint32        scInit(void)
 {
@@ -1149,7 +1151,7 @@ Sint32 scPrepareMap(void)
 // set it to somebody." and the Djinn menu, then "Next, I'll show you how you
 // can use us in battle." and the menu again, and a battle. With
 // FLAG_ALREADY_KNOWS_DJINN set he says the lesson's second copy of its lines.
-void scWorldMapExplainGivingDjinn(void)
+static void scWorldMapExplainGivingDjinn(void)
 {
     fdWorldMapReloadPendingAreaGraphics();
     scFieldWorldMapStartZoom(toFIXED(1), 6);
@@ -1185,7 +1187,7 @@ void scWorldMapExplainGivingDjinn(void)
 // fight. If the party wins, the thieves fear jail, offer to help and run off,
 // leaving the Golden Boots behind; if it loses, they tell it to send Isaac
 // their way, and the party goes back to its restart point.
-void scWorldMapFightBanditAndThieves(Sint32 entrance)
+static void scWorldMapFightBanditAndThieves(Sint32 entrance)
 {
     Sint32 south, north, facingSouth, thievesFacing, partyFacing;
 
@@ -1556,12 +1558,12 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
     }
 }
 
-extern Uint32 WorldMapLohoSpokesmanLeaveScript[];
-extern Uint32 WorldMapNorthLohoWorkerLeaveScript[];
-extern Uint32 WorldMapSouthLohoWorkerLeaveScript[];
+static Uint32 WorldMapLohoSpokesmanLeaveScript[];
+static Uint32 WorldMapNorthLohoWorkerLeaveScript[];
+static Uint32 WorldMapSouthLohoWorkerLeaveScript[];
 
 // Loho's men carry the cannon aboard the ship and go home.
-void          scWorldMapDeliverLohoCannon(void)
+static void   scWorldMapDeliverLohoCannon(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1624,7 +1626,7 @@ void          scWorldMapDeliverLohoCannon(void)
 }
 
 // The first Djinni, Echo, joins south of Daila, however often he is refused.
-void scWorldMapMeetEcho(void)
+static void scWorldMapMeetEcho(void)
 {
     ACTOR *djinni;
     ACTOR *leader;
@@ -1889,11 +1891,11 @@ refused:
     fdScriptClearFlag(FLAG_DJINN_LESSON_PART_B);
 }
 
-extern Uint32 WorldMapCollapseDustScript[];
+static Uint32 WorldMapCollapseDustScript[];
 
 // A cloud of dust thrown up at a random spot as the earthquake that fells Venus
 // Lighthouse shakes the land, at a random scale.
-void          scWorldMapSpawnCollapseDust(void)
+static void   scWorldMapSpawnCollapseDust(void)
 {
     ACTOR *dust;
     SPR   *sprite;
@@ -1922,7 +1924,7 @@ void          scWorldMapSpawnCollapseDust(void)
 }
 
 // Moves the actor by whole pixels.
-void scWorldMapShiftActor(Sint32 id, Sint32 dx, Sint32 dz)
+static void scWorldMapShiftActor(Sint32 id, Sint32 dx, Sint32 dz)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -1942,7 +1944,7 @@ enum
 
 // Breaks a piece of Idejima's tiles away and moves the party on it with the
 // piece.
-void scWorldMapSplitIdejima(Sint32 x, Sint32 z, Sint32 dx, Sint32 dz)
+static void scWorldMapSplitIdejima(Sint32 x, Sint32 z, Sint32 dx, Sint32 dz)
 {
     scFieldWorldMapSetWindowMetatileTileAndDraw(x, z, 48, 224);
     scWorldMapShiftActor(ACTOR_JENNA, dx, dz);
@@ -1954,7 +1956,7 @@ void scWorldMapSplitIdejima(Sint32 x, Sint32 z, Sint32 dx, Sint32 dz)
 
 // Venus Lighthouse is lit and falls; the earthquake breaks Idejima away with
 // Jenna, Kraden and Alex on it.
-void scWorldMapWatchVenusLighthouseCollapse(void)
+static void scWorldMapWatchVenusLighthouseCollapse(void)
 {
     scWorldMapPlayLighthouseTransition(LIGHTHOUSE_VIEW_VENUS);
     scFieldScriptSetMessageId((Sint32)MsgTheyVeDone);
@@ -2031,10 +2033,10 @@ void scWorldMapWatchVenusLighthouseCollapse(void)
     scFieldScriptWait(120);
 }
 
-extern Sint32 WorldMapIdejimaWakeScript[];
+static Sint32 WorldMapIdejimaWakeScript[];
 
 // Every sixteenth tick, a puff of spray behind the drifting Idejima.
-void          scWorldMapSpawnIdejimaWake(void)
+static void   scWorldMapSpawnIdejimaWake(void)
 {
     ACTOR *island;
     ACTOR *spray;
@@ -2076,10 +2078,10 @@ void          scWorldMapSpawnIdejimaWake(void)
     fdActorStartScript(spray, WorldMapIdejimaWakeScript);
 }
 
-extern Uint32 WorldMapIdejimaDriftScript[];
+static Uint32 WorldMapIdejimaDriftScript[];
 
 // The camera follows Idejima as it drifts away north.
-void          scWorldMapShowIdejimaDrifting(void)
+static void   scWorldMapShowIdejimaDrifting(void)
 {
     ACTOR *actor;
 
@@ -2115,7 +2117,7 @@ void          scWorldMapShowIdejimaDrifting(void)
 }
 
 // Idejima drifts north; a tidal wave rises behind it and carries it away.
-void scWorldMapDriftNorthOfContinent(void)
+static void scWorldMapDriftNorthOfContinent(void)
 {
     ACTOR          *island = fdActorGet(ACTOR_IDEJIMA);
     WORLD_MAP_VIEW *view   = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -2235,7 +2237,7 @@ void scWorldMapDriftNorthOfContinent(void)
 // When the man gazing out from Alhafra's manor shows Felix Air's Rock, the
 // World Map's view glides over to the rock, Felix hidden; pressing any button
 // returns him to the manor.
-void scWorldMapShowAirsRockFromAlhafra(void)
+static void scWorldMapShowAirsRockFromAlhafra(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->scaleX = 0;
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
@@ -2252,7 +2254,7 @@ void scWorldMapShowAirsRockFromAlhafra(void)
 }
 
 // The first voyage: the party takes the ship's tiller and learns to sail.
-void scWorldMapTakeTheTiller(void)
+static void scWorldMapTakeTheTiller(void)
 {
     Sint32 scale;
     Sint32 canSail = fdScriptGetFlag(FLAG_SHIP_CAN_SAIL);
@@ -2377,7 +2379,7 @@ void scWorldMapTakeTheTiller(void)
 }
 
 // The ship sails to its berth and the party goes down to the deck.
-void scWorldMapSailToShipDeck(void)
+static void scWorldMapSailToShipDeck(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -2390,7 +2392,7 @@ void scWorldMapSailToShipDeck(void)
 }
 
 // The ship's first flight once it has wings (FLAG_SHIP_TOOK_OFF).
-void scWorldMapTakeOff(void)
+static void scWorldMapTakeOff(void)
 {
     Sint32 x, z, i;
 
@@ -2531,18 +2533,18 @@ void scWorldMapTakeOff(void)
 
 // A sparkle of the party's path to Aqua Rock: each tick, one time in four, it
 // takes one of the eight colour modes at random.
-Sint32 scWorldMapChangeSparkleColor(ACTOR *actor)
+static Sint32 scWorldMapChangeSparkleColor(ACTOR *actor)
 {
     if (slRandom() < 16384)
         fdActorSetSpriteColorMode(actor, slRandomBelow(8));
     return 0;
 }
 
-extern Sint32 WorldMapAquaRockSparkleScript[];
+static Sint32 WorldMapAquaRockSparkleScript[];
 
 // The hidden leader's update as the party is carried to Aqua Rock: every eighth
 // tick it leaves a sparkle where it is, which lasts about two seconds.
-void          scWorldMapSpawnAquaRockSparkle(ACTOR *parent)
+static void   scWorldMapSpawnAquaRockSparkle(ACTOR *parent)
 {
     if ((TickCount & 7) == 0)
     {
@@ -2565,7 +2567,7 @@ void          scWorldMapSpawnAquaRockSparkle(ACTOR *parent)
 
 // The party, hidden in a trail of sparkles, is carried across the sea to Aqua
 // Rock.
-void scWorldMapCarryPartyToAquaRock(void)
+static void scWorldMapCarryPartyToAquaRock(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -2600,7 +2602,7 @@ void scWorldMapCarryPartyToAquaRock(void)
 
 // The same function as scWorldMapSetIslandTile, under another name. Turns a
 // placed actor's sprite with the World Map's view and shows it.
-Sint32 scWorldMapSetPlacedActorTile(ACTOR *actor)
+static Sint32 scWorldMapSetPlacedActorTile(ACTOR *actor)
 {
     Uint16 *yaw      = &((WORLD_MAP_VIEW *)RamHeapSlots->mapGrid)->yaw;
     SPR    *sprite   = actor->sprite;
@@ -2613,7 +2615,7 @@ Sint32 scWorldMapSetPlacedActorTile(ACTOR *actor)
 #include "shared/world_map_objects.c"
 
 // The ship's flicker and its sparks while it powers up (SHIP_POWERING_UP).
-void scWorldMapFlashPoweringUp(ACTOR *actor)
+static void scWorldMapFlashPoweringUp(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -2630,11 +2632,11 @@ void scWorldMapFlashPoweringUp(ACTOR *actor)
 }
 
 // The step through WorldMapGlowColorModes, every other tick.
-extern Sint32 WorldMapGlowColorStep;
+static Sint32 WorldMapGlowColorStep;
 
 // The ship's glow and its trail in flight (SHIP_IN_FLIGHT): the colour changes
 // every other tick, and a particle trails it every fourth.
-void          scWorldMapGlowInFlight(ACTOR *actor)
+static void   scWorldMapGlowInFlight(ACTOR *actor)
 {
     if (TickCount & 1)
     {
@@ -2650,7 +2652,7 @@ void          scWorldMapGlowInFlight(ACTOR *actor)
 
 // Gives the ship the look of its state in flight: plain once landed, flickering
 // white as it powers up, glowing once it flies.
-void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
+static void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
 {
     if (mode == SHIP_LANDED)
     {
@@ -2672,14 +2674,14 @@ void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
 #include "shared/ship_take_flight.c"
 
 // Brings the leader's ship down out of flight.
-void scWorldMapEndFlight(void)
+static void scWorldMapEndFlight(void)
 {
     scActorSetFlightMode(fdActorGetById(fdPartyGetLeaderActor()), SHIP_LANDED);
 }
 
 // Each tick of the lighthouse's view: the picture's glow flickers, its second
 // weight dropping by 4 for two ticks in every four.
-void scWorldMapUpdateTransitionBlend(void)
+static void scWorldMapUpdateTransitionBlend(void)
 {
     scQueueIOWrite16((Uint32)&REG_BLDCNT,
                      BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
@@ -2696,7 +2698,7 @@ void scWorldMapUpdateTransitionBlend(void)
 
 // The view of a lighthouse lit, seen from the World Map; Jupiter's beacon also
 // rumbles and shakes the ground. lighthouse is a LIGHTHOUSE_VIEW.
-void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
+static void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
 {
     Uint8 *buf;
 
@@ -2808,7 +2810,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
 
 // Loads the tidal wave's tiles, pictures and palette and sets its background
 // up.
-void scWorldMapLoadTidalWave(Sint32 unused)
+static void scWorldMapLoadTidalWave(Sint32 unused)
 {
     Uint8 *buf = slHeapAllocateEWRAM(16384);
     Uint8 *pictures;
@@ -2879,7 +2881,7 @@ void scWorldMapLoadTidalWave(Sint32 unused)
 
 // Unused: the actor flashes white, with a pair of golden rings every sixteenth
 // tick.
-UNUSED void scWorldMapFlashWithSparks(ACTOR *actor)
+static UNUSED void scWorldMapFlashWithSparks(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -2898,7 +2900,7 @@ UNUSED void scWorldMapFlashWithSparks(ACTOR *actor)
 // Unused: steps an actor's sprite through the six colour swaps,
 // SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG, one every two ticks, with a pair of
 // golden rings every sixteenth tick.
-UNUSED void scActorAnimateAndEmit(ACTOR *actor)
+static UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 {
     Uint32 tick = TickCount;
 
@@ -2915,7 +2917,7 @@ UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 // Two golden rings rise from the actor, one in front of it and one upside down
 // behind it, each swelling and shrinking away over 32 ticks; only the two
 // unused updates above call it.
-void scWorldMapSpawnTwinSparks(ACTOR *parent)
+static void scWorldMapSpawnTwinSparks(ACTOR *parent)
 {
     ACTOR               *pair[2];
     ACTOR               *child;
@@ -2971,11 +2973,9 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
     }
 }
 
-#include "shared/world_map_gauge.c"
-
 // clang-format off
 // Loho's men walk off home once the cannon is aboard.
-Uint32 WorldMapLohoSpokesmanLeaveScript[] = {
+static Uint32 WorldMapLohoSpokesmanLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8961, 5837),
     SC_SYNC,
@@ -2983,7 +2983,7 @@ Uint32 WorldMapLohoSpokesmanLeaveScript[] = {
     SC_END,
 };
 
-Uint32 WorldMapNorthLohoWorkerLeaveScript[] = {
+static Uint32 WorldMapNorthLohoWorkerLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8945, 5853),
     SC_SYNC,
@@ -2994,7 +2994,7 @@ Uint32 WorldMapNorthLohoWorkerLeaveScript[] = {
 };
 
 // The same script as WorldMapNorthLohoWorkerLeaveScript, under another name.
-Uint32 WorldMapSouthLohoWorkerLeaveScript[] = {
+static Uint32 WorldMapSouthLohoWorkerLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8945, 5853),
     SC_SYNC,
@@ -3005,7 +3005,7 @@ Uint32 WorldMapSouthLohoWorkerLeaveScript[] = {
 };
 
 // Idejima drifts on, 24 pixels a step.
-Uint32 WorldMapIdejimaDriftScript[] = {
+static Uint32 WorldMapIdejimaDriftScript[] = {
     SC_MOVE_BY(24, 0, 0),
     SC_SYNC,
     SC_LOOP(10, SC_TOP),
@@ -3018,7 +3018,7 @@ Uint32 WorldMapIdejimaDriftScript[] = {
 };
 
 // A puff of the drifting Idejima's spray, swelling as it drifts, gone after 48 ticks.
-Sint32 WorldMapIdejimaWakeScript[] = {
+static Sint32 WorldMapIdejimaWakeScript[] = {
     SC_ADD(SW_X, -toFIXED(0.1)),
     SC_ADD(SW_Z, toFIXED(0.1)),
     SC_ADD(SW_SCALE_X, toFIXED(7) / 128),
@@ -3031,7 +3031,7 @@ Sint32 WorldMapIdejimaWakeScript[] = {
 };
 
 // A sparkle of the path to Aqua Rock, changing colour, gone after 120 ticks.
-Sint32 WorldMapAquaRockSparkleScript[] = {
+static Sint32 WorldMapAquaRockSparkleScript[] = {
     SC_CALL(scWorldMapChangeSparkleColor),
     SC_WAIT(1),
     SC_LOOP(120, SC_TOP),
@@ -3046,7 +3046,7 @@ Sint32 WorldMapSparkScript[] = {
 #include "shared/world_map_particle_script.c"
 
 // The colour modes the ship's glow steps through, one every other tick.
-Uint32 WorldMapGlowColorModes[] = {
+static Uint32 WorldMapGlowColorModes[] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_BLUE_TINT,
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_GREY,
 };
@@ -3056,9 +3056,9 @@ Uint32 WorldMapGlowColorModes[] = {
 #undef TUTORIAL_SET_MESSAGE
 #undef TUTORIAL_MESSAGE
 
-void scWorldMapMeetIron(void);
-void scWorldMapBoardShip(void);
-void scWorldMapLeaveShip(void);
+static void scWorldMapMeetIron(void);
+static void scWorldMapBoardShip(void);
+static void scWorldMapLeaveShip(void);
 
 // One of the World Map's ways in: where the leader stands on arrival, in
 // pixels, and the way he faces; none needs a flag or bounds the camera.
@@ -3389,19 +3389,19 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-LATE_DATA Sint32 WorldMapTileSpriteScript[] = {
+static LATE_DATA Sint32 WorldMapTileSpriteScript[] = {
     SC_CALL(scTileSpriteReset),
     SC_END,
 };
 
-LATE_DATA Sint32 WorldMapEchoScript[] = {
+static LATE_DATA Sint32 WorldMapEchoScript[] = {
     SC_CALL(scWorldMapSetUpEcho),
     SC_END,
 };
 
 // clang-format off
 // The World Map in play, in WORLD_MAP_ACTOR_ID order, with Jenna and Piers.
-LATE_DATA ACTOR_PLACE WorldMapActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE WorldMapActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)WorldMapTileSpriteScript, 10640, 0,
         9075, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_ECHO), MOVEMENT_TYPE_STAND, 0, 0, 0,
@@ -3443,7 +3443,7 @@ LATE_DATA ACTOR_PLACE WorldMapActorPlacements[] = {
 
 // Venus Lighthouse's collapse: Kraden, Jenna and Alex on Idejima, and the piece of it that breaks
 // away.
-LATE_DATA ACTOR_PLACE WorldMapCollapsePlacements[] = {
+static LATE_DATA ACTOR_PLACE WorldMapCollapsePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1968, 0, 7488,
         FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1936, 0, 7472,
@@ -3455,12 +3455,12 @@ LATE_DATA ACTOR_PLACE WorldMapCollapsePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA Sint32 WorldMapIslandScript[] = {
+static LATE_DATA Sint32 WorldMapIslandScript[] = {
     SC_CALL(scWorldMapSetIslandTile),
     SC_END,
 };
 
-LATE_DATA Sint32 WorldMapTidalWaveScript[] = {
+static LATE_DATA Sint32 WorldMapTidalWaveScript[] = {
     SC_CALL(scWorldMapSetUpWave),
     SC_CALL(scWorldMapSendWaveIn),
     SC_END,
@@ -3468,7 +3468,7 @@ LATE_DATA Sint32 WorldMapTidalWaveScript[] = {
 
 // Idejima drifting north of the continent: the party on it, the island, the tidal wave (a line of
 // spray), and a piece of the map's tiles where the party is seen last.
-LATE_DATA ACTOR_PLACE WorldMapDriftPlacements[] = {
+static LATE_DATA ACTOR_PLACE WorldMapDriftPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 11000, 0, 7500,
         FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10000, 0, 7500,
@@ -3501,7 +3501,7 @@ LATE_DATA ACTOR_PLACE WorldMapDriftPlacements[] = {
 };
 
 // The first voyage: the ship, Kraden, Jenna, Piers and Sheba.
-LATE_DATA ACTOR_PLACE WorldMapFirstVoyagePlacements[] = {
+static LATE_DATA ACTOR_PLACE WorldMapFirstVoyagePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WINGED_SHIP_SMALL, CONDITION_ALWAYS, (Sint32)WorldMapTileSpriteScript,
         10640, 0, 9075, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10550, 0, 8682,
@@ -3516,7 +3516,7 @@ LATE_DATA ACTOR_PLACE WorldMapFirstVoyagePlacements[] = {
 };
 
 // Idejima alone, drifting away north.
-LATE_DATA ACTOR_PLACE WorldMapDriftingIdejimaPlacements[] = {
+static LATE_DATA ACTOR_PLACE WorldMapDriftingIdejimaPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WORLD_MAP_ISLAND, CONDITION_ALWAYS, (Sint32)WorldMapIslandScript, 12096,
         0, 8325, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
@@ -3642,7 +3642,7 @@ LATE_DATA CUE SceneCues[] = {
 // clang-format on
 
 // A cloud of dust as the earthquake shakes the land, gone after 16 ticks.
-LATE_DATA Uint32 WorldMapCollapseDustScript[] = {
+static LATE_DATA Uint32 WorldMapCollapseDustScript[] = {
     SC_WAIT(16),
     SC_RELEASE,
 };
@@ -3653,4 +3653,4 @@ LATE_DATA Sint32 WorldMapPlacedActorScript[] = {
     0,
 };
 
-LATE_DATA Sint32 WorldMapGlowColorStep = 0;
+static LATE_DATA Sint32 WorldMapGlowColorStep = 0;

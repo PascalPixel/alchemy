@@ -1,3 +1,5 @@
+#include "scene/falling_rocks.h"
+
 // A falling rock's flight, in ticks.
 #define FALLING_ROCK_TICKS 20
 

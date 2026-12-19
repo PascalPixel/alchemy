@@ -34,12 +34,12 @@
 #include "scene/exits/vault.h"
 #include "text/msg_ids.h"
 
-extern const SCENE_ENTRANCE StoneRoomsEntrances[];
-extern const Uint32         StoneRoomsExits[];
-extern const ACTOR_PLACE    StoneRoomsThiefActorPlacements[];
-extern const ACTOR_PLACE    StoneRoomsPrisonerActorPlacements[];
-extern const CUE            StoneRoomsThiefCues[];
-extern const CUE            StoneRoomsPrisonerCues[];
+static const SCENE_ENTRANCE StoneRoomsEntrances[];
+static const Uint32         StoneRoomsExits[];
+static const ACTOR_PLACE    StoneRoomsThiefActorPlacements[];
+static const ACTOR_PLACE    StoneRoomsPrisonerActorPlacements[];
+static const CUE            StoneRoomsThiefCues[];
+static const CUE            StoneRoomsPrisonerCues[];
 
 // The metatile behaviors the jail's cues answer.
 typedef enum STONE_ROOMS_METATILE_BEHAVIOR
@@ -86,7 +86,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return StoneRoomsEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -249,7 +249,7 @@ Sint32 scInit(void)
 }
 
 // clang-format off
-const SCENE_ENTRANCE StoneRoomsEntrances[] = {
+static const SCENE_ENTRANCE StoneRoomsEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { STONE_ROOMS_VAULT, CONDITION_ALWAYS, 80, 0, 232, FACING_NORTH, 0, 16, 48, 304, 256, 0 },
     { STONE_ROOMS_FROM_LUNPA, CONDITION_ALWAYS, 544, 0, 280, FACING_NORTH,
@@ -259,7 +259,7 @@ const SCENE_ENTRANCE StoneRoomsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-const Uint32 StoneRoomsExits[] = {
+static const Uint32 StoneRoomsExits[] = {
     SCENE_EXITS(StoneRooms),
     SCENE_EXIT(STONE_ROOMS_VAULT, Vault, VAULT_STONE_ROOMS),
     SCENE_EXIT(STONE_ROOMS_TO_VAULT_REVISIT, VaultRevisit, VAULT_REVISIT_STONE_ROOMS),
@@ -267,7 +267,7 @@ const Uint32 StoneRoomsExits[] = {
     SCENE_EXITS_END,
 };
 
-const ACTOR_PLACE StoneRoomsThiefActorPlacements[] = {
+static const ACTOR_PLACE StoneRoomsThiefActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_LONG_DARK_HAIR, IF_FLAG_SET(FLAG_VAULT_THIEVES_JAILED),
         MOVEMENT_TYPE_STAND, 168, 0, 144, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PERSON_IN_PURPLE, IF_FLAG_SET(FLAG_VAULT_THIEVES_JAILED),
@@ -277,13 +277,13 @@ const ACTOR_PLACE StoneRoomsThiefActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE StoneRoomsPrisonerActorPlacements[] = {
+static const ACTOR_PLACE StoneRoomsPrisonerActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
       168, 0, 144, FACING_SOUTH, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 
-const CUE StoneRoomsThiefCues[] = {
+static const CUE StoneRoomsThiefCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_VAULT_JAIL_DOOR,
         CONDITION_ALWAYS, SCRIPT_REF(scStoneRoomsLeaveForVault) },
     { CUE_EXIT, METATILE_BEHAVIOR_LUNPA_HIDDEN_ROOM_DOOR, CONDITION_ALWAYS, STONE_ROOMS_TO_LUNPA },
@@ -315,7 +315,7 @@ const CUE StoneRoomsThiefCues[] = {
 };
 // clang-format on
 
-const CUE StoneRoomsPrisonerCues[] = {
+static const CUE StoneRoomsPrisonerCues[] = {
     {CUE_EXIT,
      METATILE_BEHAVIOR_VAULT_JAIL_DOOR, CONDITION_ALWAYS,
      STONE_ROOMS_TO_VAULT_REVISIT},

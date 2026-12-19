@@ -103,32 +103,32 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern Sint32         ValeAlephGuardPatrolRoute[];
-extern Sint32         ValeLeaderHammers[];
-extern Sint32         ValeGaretWalksToTheHouse[];
-extern Sint32         ValeUnusedWaterGrows[];
-extern Sint32         ValeSparkleScript[];
-extern SCENE_ENTRANCE ValeEntrances[];
-extern Uint32         ValeExits[];
-extern ACTOR_PLACE    ValeActorPlacements[];
-extern ACTOR_PLACE    ValeActorPlacementsAfterLeaving[];
-extern ACTOR_PLACE    ValeActorPlacementsAfterKalay[];
-extern ACTOR_PLACE    ValeRepairActorPlacements[];
-extern CUE            ValeCues[];
-extern CUE            ValeCuesAfterLeaving[];
-extern Uint16         ValeSanctumDoorOpens[];
-extern Uint16         ValeIsaacsDoorOpens[];
-extern Uint16         ValeGrandparentsDoorOpens[];
-extern Uint16         ValeWestHouseDoorOpens[];
-extern Sint32         ValeFirstWarningLeaderPath[];
-extern Sint32         ValeFirstWarningGuardPath[];
-extern Sint32         ValeLeaderRunsBackFromThePath[];
-extern Sint32         ValeGuardComesDownThePath[];
-extern Sint32         ValeLeaderRunsBackBeforeTheDoor[];
-extern Sint32         ValeGuardStepsBeforeTheDoor[];
+static Sint32         ValeAlephGuardPatrolRoute[];
+static Sint32         ValeLeaderHammers[];
+static Sint32         ValeGaretWalksToTheHouse[];
+static Sint32         ValeUnusedWaterGrows[];
+static Sint32         ValeSparkleScript[];
+static SCENE_ENTRANCE ValeEntrances[];
+static Uint32         ValeExits[];
+static ACTOR_PLACE    ValeActorPlacements[];
+static ACTOR_PLACE    ValeActorPlacementsAfterLeaving[];
+static ACTOR_PLACE    ValeActorPlacementsAfterKalay[];
+static ACTOR_PLACE    ValeRepairActorPlacements[];
+static CUE            ValeCues[];
+static CUE            ValeCuesAfterLeaving[];
+static Uint16         ValeSanctumDoorOpens[];
+static Uint16         ValeIsaacsDoorOpens[];
+static Uint16         ValeGrandparentsDoorOpens[];
+static Uint16         ValeWestHouseDoorOpens[];
+static Sint32         ValeFirstWarningLeaderPath[];
+static Sint32         ValeFirstWarningGuardPath[];
+static Sint32         ValeLeaderRunsBackFromThePath[];
+static Sint32         ValeGuardComesDownThePath[];
+static Sint32         ValeLeaderRunsBackBeforeTheDoor[];
+static Sint32         ValeGuardStepsBeforeTheDoor[];
 
-extern CUE            ValeCuesAfterKalay[];
-extern Sint32         ValeJennaWalksToTheHouse[];
+static CUE            ValeCuesAfterKalay[];
+static Sint32         ValeJennaWalksToTheHouse[];
 
 // Where Garet lands after his jump once Dora has gone in, at the roof's end
 // (scValeRoofMended): two pixels further south in the German, Spanish, French
@@ -466,7 +466,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ValeEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -3795,7 +3795,7 @@ static void scValeCycleActorPalette(ACTOR *actor)
 // The beat the man guarding Mt. Aleph walks once he has warned Isaac, looking about at each stop:
 // east along the front of the Sanctum and up behind it, back before its door, then west and up the
 // path along its west side, and back. SW_TIMER says which stretch of it he is on (VALE_GUARD_BEAT).
-Sint32 ValeAlephGuardPatrolRoute[] = {
+static Sint32 ValeAlephGuardPatrolRoute[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.25),
     SC_SET(SW_TIMER, GUARD_BEFORE_THE_SANCTUM),
@@ -3885,7 +3885,7 @@ Sint32 ValeAlephGuardPatrolRoute[] = {
 };
 
 // Isaac on the roof, his sprite stretching and settling with each blow of the hammer.
-Sint32 ValeLeaderHammers[] = {
+static Sint32 ValeLeaderHammers[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_Y, toFIXED(3) / 100),
     SC_WAIT(12),
@@ -3897,7 +3897,7 @@ Sint32 ValeLeaderHammers[] = {
 
 // Garet and Jenna walk to the front of Isaac's house to watch him on the roof.
 
-Sint32 ValeGaretWalksToTheHouse[] = {
+static Sint32 ValeGaretWalksToTheHouse[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(300, 0, 880),
     SC_SYNC,
@@ -3908,7 +3908,7 @@ Sint32 ValeGaretWalksToTheHouse[] = {
     SC_END,
 };
 
-Sint32 ValeJennaWalksToTheHouse[] = {
+static Sint32 ValeJennaWalksToTheHouse[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(300, 0, 904),
     SC_SYNC,
@@ -3921,7 +3921,7 @@ Sint32 ValeJennaWalksToTheHouse[] = {
 
 // A spout of water grows from a tenth of its size north of the strongman by the river and vanishes
 // (scValeUnusedWaterBurstsByTheRiver).
-Sint32 ValeUnusedWaterGrows[] = {
+static Sint32 ValeUnusedWaterGrows[] = {
     SC_ANIMATION(ANIM_STAND),
     SC_POSITION(266, 0, 1230),
     SC_SET(SW_SCALE_X, toFIXED(1) / 10),
@@ -3939,7 +3939,7 @@ Sint32 ValeUnusedWaterGrows[] = {
 
 // A sparkle falls and vanishes after 10 ticks. The burst's sparkles start at its second word, past
 // the first SC_RELEASE.
-Sint32 ValeSparkleScript[] = {
+static Sint32 ValeSparkleScript[] = {
     SC_RELEASE,
     SC_SYNC,
     SC_SPEED(0.0625),
@@ -3948,7 +3948,7 @@ Sint32 ValeSparkleScript[] = {
     SC_RELEASE,
 };
 
-SCENE_ENTRANCE ValeEntrances[] = {
+static SCENE_ENTRANCE ValeEntrances[] = {
     { 0, CONDITION_ALWAYS, 167, 0, 1281, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_FROM_SANCTUM, CONDITION_ALWAYS, 256, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_FROM_SOL_ENTRANCE, CONDITION_ALWAYS, 113, 0, 303, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
@@ -3974,7 +3974,7 @@ SCENE_ENTRANCE ValeEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ValeExits[] = {
+static Uint32 ValeExits[] = {
     SCENE_EXITS(Vale),
     SCENE_EXIT(VALE_TO_SOL_ENTRANCE, SolEntrance, SOL_ENTRANCE_VALE),
     SCENE_EXIT(VALE_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_VALE),
@@ -3997,7 +3997,7 @@ Uint32 ValeExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ValeActorPlacements[] = {
+static ACTOR_PLACE ValeActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4043,7 +4043,7 @@ ACTOR_PLACE ValeActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValeActorPlacementsAfterLeaving[] = {
+static ACTOR_PLACE ValeActorPlacementsAfterLeaving[] = {
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4089,7 +4089,7 @@ ACTOR_PLACE ValeActorPlacementsAfterLeaving[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValeActorPlacementsAfterKalay[] = {
+static ACTOR_PLACE ValeActorPlacementsAfterKalay[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_ORANGE_PONYTAIL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4123,7 +4123,7 @@ ACTOR_PLACE ValeActorPlacementsAfterKalay[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValeRepairActorPlacements[] = {
+static ACTOR_PLACE ValeRepairActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         409, 0, 1134, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4145,7 +4145,7 @@ ACTOR_PLACE ValeRepairActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ValeCues[] = {
+static CUE ValeCues[] = {
     { CUE_TALK, ACTOR_OLD_WOMAN_ADMIRING_MT_ALEPH, CONDITION_ALWAYS,
         MSGNO(MsgValeMtAlephLooksBeautifulTodayIts) },
     { CUE_TALK, ACTOR_WOMAN_ON_ALEPHS_PURITY, CONDITION_ALWAYS,
@@ -4219,7 +4219,7 @@ CUE ValeCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValeCuesAfterLeaving[] = {
+static CUE ValeCuesAfterLeaving[] = {
     { CUE_TALK, ACTOR_OLD_WOMAN_ADMIRING_MT_ALEPH, CONDITION_ALWAYS,
         MSGNO(MsgValeValeIsSavedThanksToThe) },
     { CUE_TALK, ACTOR_WOMAN_ON_ALEPHS_PURITY, CONDITION_ALWAYS,
@@ -4313,7 +4313,7 @@ CUE ValeCuesAfterLeaving[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValeCuesAfterKalay[] = {
+static CUE ValeCuesAfterKalay[] = {
     { CUE_TALK, ACTOR_GARETS_SISTER_AFTER_KALAY, FLAG_VALE_GARET_MET_SISTER,
         SCRIPT_REF(scValeGaretMeetsHisSister) },
     { CUE_TALK, ACTOR_GARETS_SISTER_AFTER_KALAY, CONDITION_ALWAYS,
@@ -4411,22 +4411,22 @@ CUE ValeCuesAfterKalay[] = {
 // kinds. Each table takes the name of a door it opens. The two of Jenna's
 // grandparents' kind and the west house's show their one open picture twice,
 // where the stormy night's show two.
-Uint16 ValeSanctumDoorOpens[] = {
+static Uint16 ValeSanctumDoorOpens[] = {
     MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
     MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
     MAP_EDIT_STEPS_END,
 };
-Uint16 ValeIsaacsDoorOpens[] = {
+static Uint16 ValeIsaacsDoorOpens[] = {
     MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
     MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
     MAP_EDIT_STEPS_END,
 };
-Uint16 ValeGrandparentsDoorOpens[] = {
+static Uint16 ValeGrandparentsDoorOpens[] = {
     MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
     MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
     MAP_EDIT_STEPS_END,
 };
-Uint16 ValeWestHouseDoorOpens[] = {
+static Uint16 ValeWestHouseDoorOpens[] = {
     MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
     MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
     MAP_EDIT_STEPS_END,
@@ -4436,7 +4436,7 @@ Uint16 ValeWestHouseDoorOpens[] = {
 // door: at the first warning (scValeWarnAgainstSneakingUpMtAleph), and each
 // time he catches him on it again (scValeAskAboutSneakingToAleph).
 
-Sint32 ValeFirstWarningLeaderPath[] = {
+static Sint32 ValeFirstWarningLeaderPath[] = {
     SC_ANIMATION(ANIM_LEADER_RUN),
     SC_MOVE(199, 0, 446),
     SC_SYNC,
@@ -4448,7 +4448,7 @@ Sint32 ValeFirstWarningLeaderPath[] = {
     SC_END,
 };
 
-Sint32 ValeFirstWarningGuardPath[] = {
+static Sint32 ValeFirstWarningGuardPath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(199, 0, 446),
     SC_SYNC,
@@ -4460,7 +4460,7 @@ Sint32 ValeFirstWarningGuardPath[] = {
     SC_END,
 };
 
-Sint32 ValeLeaderRunsBackFromThePath[] = {
+static Sint32 ValeLeaderRunsBackFromThePath[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_ANIMATION(ANIM_LEADER_RUN),
@@ -4478,7 +4478,7 @@ Sint32 ValeLeaderRunsBackFromThePath[] = {
     SC_END,
 };
 
-Sint32 ValeGuardComesDownThePath[] = {
+static Sint32 ValeGuardComesDownThePath[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_ANIMATION(ANIM_WALK),
@@ -4494,7 +4494,7 @@ Sint32 ValeGuardComesDownThePath[] = {
     SC_END,
 };
 
-Sint32 ValeLeaderRunsBackBeforeTheDoor[] = {
+static Sint32 ValeLeaderRunsBackBeforeTheDoor[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_ANIMATION(ANIM_LEADER_RUN),
@@ -4510,7 +4510,7 @@ Sint32 ValeLeaderRunsBackBeforeTheDoor[] = {
     SC_END,
 };
 
-Sint32 ValeGuardStepsBeforeTheDoor[] = {
+static Sint32 ValeGuardStepsBeforeTheDoor[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_ANIMATION(ANIM_WALK),

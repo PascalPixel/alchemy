@@ -87,57 +87,57 @@ Sint16 AltinPeakPaletteHold   BSS_DATA;
 // The next byte of AltinPeakPaletteScript; 0 again at its -1.
 Sint16 AltinPeakPaletteStep BSS_DATA ALIGNED(4);
 
-extern Sint8                         AltinPeakPaletteScript[];
-extern Sint32                        AltinPeakFaceLeaderScript[];
-extern Sint32                        AltinPeakPuddleGrowScript[];
-extern Sint32                        AltinPeakBoulderPath[];
-extern Sint32                        AltinPeakLeaderFleePath[];
-extern Sint32                        AltinPeakDebrisScript[];
-extern Sint32                        AltinPeakGaretScript[];
-extern Sint32                        AltinPeakIvanScript[];
-extern Sint32                        AltinPeakMiaScript[];
-extern Sint32                        AltinPeakStatueSinkScript[];
-extern Sint32                        AltinPeakRejoinScript[];
-extern SCENE_ENTRANCE                AltinPeakEntrancesOther[];
-extern SCENE_ENTRANCE                AltinPeakFirstWaterBeastEntrances[];
-extern SCENE_ENTRANCE                AltinPeakRailTunnelEntrances[];
-extern SCENE_ENTRANCE                AltinPeakSecondWaterBeastEntrances[];
-extern SCENE_ENTRANCE                AltinPeakSouthEntranceEntrances[];
-extern SCENE_ENTRANCE                AltinPeakThirdWaterBeastEntrances[];
-extern SCENE_ENTRANCE                AltinPeakPoolEntrances[];
-extern SCENE_ENTRANCE                AltinPeakSpritzEntrances[];
-extern SCENE_ENTRANCE                AltinPeakJunctionEntrances[];
-extern SCENE_ENTRANCE                AltinPeakFallingRocksEntrances[];
-extern SCENE_ENTRANCE                AltinPeakHydrosStatueEntrances[];
-extern SCENE_ENTRANCE                AltinPeakWestExitEntrances[];
-extern SCENE_EXIT_REGION             AltinPeakFallingRocksRegions[];
-extern SCENE_EXIT_REGION             AltinPeakHydrosStatueRegions[];
-extern Uint32                        AltinPeakExits[];
-extern ACTOR_PLACE                   AltinPeakActorPlacementsOther[];
-extern ACTOR_PLACE                   AltinPeakFirstWaterBeastActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakSecondWaterBeastActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakThirdWaterBeastActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakPoolActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakSpritzActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakJunctionActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakFallingRocksActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakHydrosStatueActorPlacements[];
-extern ACTOR_PLACE                   AltinPeakWestExitActorPlacements[];
-extern CUE                           AltinPeakCuesOther[];
-extern CUE                           AltinPeakFirstWaterBeastCues[];
-extern CUE                           AltinPeakFirstWaterBeastCuesDrained[];
-extern CUE                           AltinPeakRailTunnelCues[];
-extern CUE                           AltinPeakSecondWaterBeastCues[];
-extern CUE                           AltinPeakSouthEntranceCues[];
-extern CUE                           AltinPeakThirdWaterBeastCues[];
-extern CUE                           AltinPeakPoolCues[];
-extern CUE                           AltinPeakSpritzCues[];
-extern CUE                           AltinPeakJunctionCues[];
-extern CUE                           AltinPeakFallingRocksCues[];
-extern CUE                           AltinPeakHydrosStatueCues[];
-extern CUE                           AltinPeakWestExitCues[];
-extern Sint32                        AltinPeakRumbleTicks;
-extern FIXED                         AltinPeakCartSpeeds[];
+static Sint8                         AltinPeakPaletteScript[];
+static Sint32                        AltinPeakFaceLeaderScript[];
+static Sint32                        AltinPeakPuddleGrowScript[];
+static Sint32                        AltinPeakBoulderPath[];
+static Sint32                        AltinPeakLeaderFleePath[];
+static Sint32                        AltinPeakDebrisScript[];
+static Sint32                        AltinPeakGaretScript[];
+static Sint32                        AltinPeakIvanScript[];
+static Sint32                        AltinPeakMiaScript[];
+static Sint32                        AltinPeakStatueSinkScript[];
+static Sint32                        AltinPeakRejoinScript[];
+static SCENE_ENTRANCE                AltinPeakEntrancesOther[];
+static SCENE_ENTRANCE                AltinPeakFirstWaterBeastEntrances[];
+static SCENE_ENTRANCE                AltinPeakRailTunnelEntrances[];
+static SCENE_ENTRANCE                AltinPeakSecondWaterBeastEntrances[];
+static SCENE_ENTRANCE                AltinPeakSouthEntranceEntrances[];
+static SCENE_ENTRANCE                AltinPeakThirdWaterBeastEntrances[];
+static SCENE_ENTRANCE                AltinPeakPoolEntrances[];
+static SCENE_ENTRANCE                AltinPeakSpritzEntrances[];
+static SCENE_ENTRANCE                AltinPeakJunctionEntrances[];
+static SCENE_ENTRANCE                AltinPeakFallingRocksEntrances[];
+static SCENE_ENTRANCE                AltinPeakHydrosStatueEntrances[];
+static SCENE_ENTRANCE                AltinPeakWestExitEntrances[];
+static SCENE_REGION                  AltinPeakFallingRocksRegions[];
+static SCENE_REGION                  AltinPeakHydrosStatueRegions[];
+static Uint32                        AltinPeakExits[];
+static ACTOR_PLACE                   AltinPeakActorPlacementsOther[];
+static ACTOR_PLACE                   AltinPeakFirstWaterBeastActorPlacements[];
+static ACTOR_PLACE                   AltinPeakSecondWaterBeastActorPlacements[];
+static ACTOR_PLACE                   AltinPeakThirdWaterBeastActorPlacements[];
+static ACTOR_PLACE                   AltinPeakPoolActorPlacements[];
+static ACTOR_PLACE                   AltinPeakSpritzActorPlacements[];
+static ACTOR_PLACE                   AltinPeakJunctionActorPlacements[];
+static ACTOR_PLACE                   AltinPeakFallingRocksActorPlacements[];
+static ACTOR_PLACE                   AltinPeakHydrosStatueActorPlacements[];
+static ACTOR_PLACE                   AltinPeakWestExitActorPlacements[];
+static CUE                           AltinPeakCuesOther[];
+static CUE                           AltinPeakFirstWaterBeastCues[];
+static CUE                           AltinPeakFirstWaterBeastCuesDrained[];
+static CUE                           AltinPeakRailTunnelCues[];
+static CUE                           AltinPeakSecondWaterBeastCues[];
+static CUE                           AltinPeakSouthEntranceCues[];
+static CUE                           AltinPeakThirdWaterBeastCues[];
+static CUE                           AltinPeakPoolCues[];
+static CUE                           AltinPeakSpritzCues[];
+static CUE                           AltinPeakJunctionCues[];
+static CUE                           AltinPeakFallingRocksCues[];
+static CUE                           AltinPeakHydrosStatueCues[];
+static CUE                           AltinPeakWestExitCues[];
+static Sint32                        AltinPeakRumbleTicks;
+static FIXED                         AltinPeakCartSpeeds[];
 
 // The rail switches by the forks, each set once flipped from its first
 // position; they are area temp flags, kept until the party leaves the mine.
@@ -495,7 +495,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 
 // The falling-rocks passage and the Hydros statue's room have exit regions,
 // round the ladder between them.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     Sint16 sceneId = MainRoutineStateWork.next;
 
@@ -3045,7 +3045,7 @@ static void scAltinPeakStartPaletteAnimation(void)
 // clang-format off
 // The water's palette cycle: pairs of a colour offset and the ticks it holds, repeating from the
 // top at -1.
-Sint8 AltinPeakPaletteScript[] = {
+static Sint8 AltinPeakPaletteScript[] = {
     3, 16,
     2, 32,
     1, 64,
@@ -3054,14 +3054,14 @@ Sint8 AltinPeakPaletteScript[] = {
 };
 
 // The first water beast keeps turning to face Isaac.
-Sint32 AltinPeakFaceLeaderScript[] = {
+static Sint32 AltinPeakFaceLeaderScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // The puddle that appears by the west ladder as the first drain lowers the water grows from a tenth
 // of its size to nearly full, by a 120th a tick over 108 ticks.
-Sint32 AltinPeakPuddleGrowScript[] = {
+static Sint32 AltinPeakPuddleGrowScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 120),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 120),
     SC_WAIT(1),
@@ -3071,7 +3071,7 @@ Sint32 AltinPeakPuddleGrowScript[] = {
 
 // The falling boulder rolls straight down the passage, over the bends Isaac runs round, and marks
 // its arrival.
-Sint32 AltinPeakBoulderPath[] = {
+static Sint32 AltinPeakBoulderPath[] = {
     SC_MOVE(786, 0, 220),
     SC_SYNC,
     SC_MOVE(786, 0, 326),
@@ -3088,7 +3088,7 @@ Sint32 AltinPeakBoulderPath[] = {
 
 // The party leader flees down the winding path ahead of the boulder, marks the arrival, steps aside
 // and turns round.
-Sint32 AltinPeakLeaderFleePath[] = {
+static Sint32 AltinPeakLeaderFleePath[] = {
     SC_ANIMATION(ANIM_LEADER_RUN),
     SC_MOVE(804, 0, 140),
     SC_SYNC,
@@ -3149,7 +3149,7 @@ Sint32 AltinPeakLeaderFleePath[] = {
 };
 
 // A piece of debris flies for 60 ticks and is released.
-Sint32 AltinPeakDebrisScript[] = {
+static Sint32 AltinPeakDebrisScript[] = {
     SC_CALL(scAltinPeakFlyDebris),
     SC_WAIT(1),
     SC_LOOP(60, SC_TOP),
@@ -3159,7 +3159,7 @@ Sint32 AltinPeakDebrisScript[] = {
 };
 
 // Garet, Ivan and Mia step out beside the leader after the Hydros battle.
-Sint32 AltinPeakGaretScript[] = {
+static Sint32 AltinPeakGaretScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(314, 0, 126),
     SC_SYNC,
@@ -3168,7 +3168,7 @@ Sint32 AltinPeakGaretScript[] = {
     SC_END,
 };
 
-Sint32 AltinPeakIvanScript[] = {
+static Sint32 AltinPeakIvanScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(346, 0, 126),
     SC_SYNC,
@@ -3177,7 +3177,7 @@ Sint32 AltinPeakIvanScript[] = {
     SC_END,
 };
 
-Sint32 AltinPeakMiaScript[] = {
+static Sint32 AltinPeakMiaScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(328, 0, 138),
     SC_SYNC,
@@ -3188,7 +3188,7 @@ Sint32 AltinPeakMiaScript[] = {
 
 // The Hydros statue and its shadow flatten into the floor: over 60 ticks they squash to a sixteenth
 // of their height and spread an eighth wider, then move to (0, 0, 0).
-Sint32 AltinPeakStatueSinkScript[] = {
+static Sint32 AltinPeakStatueSinkScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 512),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),
     SC_WAIT(1),
@@ -3199,7 +3199,7 @@ Sint32 AltinPeakStatueSinkScript[] = {
 };
 
 // Garet, Ivan and Mia walk back to the leader and rejoin the party.
-Sint32 AltinPeakRejoinScript[] = {
+static Sint32 AltinPeakRejoinScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(328, 0, 118),
     SC_SYNC,
@@ -3208,12 +3208,12 @@ Sint32 AltinPeakRejoinScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE AltinPeakEntrancesOther[] = {
+static SCENE_ENTRANCE AltinPeakEntrancesOther[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakFirstWaterBeastEntrances[] = {
+static SCENE_ENTRANCE AltinPeakFirstWaterBeastEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN, CONDITION_ALWAYS,
      456, 0, 520, FACING_NORTH, 0, 0, 56, 506, 530, 0},
@@ -3222,7 +3222,7 @@ SCENE_ENTRANCE AltinPeakFirstWaterBeastEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakRailTunnelEntrances[] = {
+static SCENE_ENTRANCE AltinPeakRailTunnelEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_RAIL_TUNNEL_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
      248, 0, 464, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -3231,7 +3231,7 @@ SCENE_ENTRANCE AltinPeakRailTunnelEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakSecondWaterBeastEntrances[] = {
+static SCENE_ENTRANCE AltinPeakSecondWaterBeastEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SECOND_WATER_BEAST_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
      488, 0, 560, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -3244,7 +3244,7 @@ SCENE_ENTRANCE AltinPeakSecondWaterBeastEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakSouthEntranceEntrances[] = {
+static SCENE_ENTRANCE AltinPeakSouthEntranceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SOUTH_ENTRANCE_ALTIN, CONDITION_ALWAYS,
      248, 0, 498, FACING_NORTH, 0, 24, 0, 648, 560, 0},
@@ -3263,7 +3263,7 @@ SCENE_ENTRANCE AltinPeakSouthEntranceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakThirdWaterBeastEntrances[] = {
+static SCENE_ENTRANCE AltinPeakThirdWaterBeastEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_THIRD_WATER_BEAST_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
      585, 0, 501, FACING_NORTH, 0, 0, 0, 798, 530, 0},
@@ -3272,7 +3272,7 @@ SCENE_ENTRANCE AltinPeakThirdWaterBeastEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakPoolEntrances[] = {
+static SCENE_ENTRANCE AltinPeakPoolEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_POOL_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
      568, 0, 348, FACING_NORTH, 0, 0, 0, 798, 530, 0},
@@ -3289,7 +3289,7 @@ SCENE_ENTRANCE AltinPeakPoolEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakSpritzEntrances[] = {
+static SCENE_ENTRANCE AltinPeakSpritzEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SPRITZ_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
      72, 0, 502, FACING_NORTH, 0, 0, 0, 820, 568, 0},
@@ -3300,7 +3300,7 @@ SCENE_ENTRANCE AltinPeakSpritzEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakJunctionEntrances[] = {
+static SCENE_ENTRANCE AltinPeakJunctionEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_JUNCTION_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
      392, 0, 116, FACING_SOUTH, 0, 0, 0, 830, 564, 0},
@@ -3315,7 +3315,7 @@ SCENE_ENTRANCE AltinPeakJunctionEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakFallingRocksEntrances[] = {
+static SCENE_ENTRANCE AltinPeakFallingRocksEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_FALLING_ROCKS_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
      361, 0, 309, FACING_NORTH, 0, 0, 0, 524, 816, 0},
@@ -3332,7 +3332,7 @@ SCENE_ENTRANCE AltinPeakFallingRocksEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakHydrosStatueEntrances[] = {
+static SCENE_ENTRANCE AltinPeakHydrosStatueEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_HYDROS_STATUE_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
      88, 4, 424, FACING_SOUTH, 0, 0, 0, 448, 524, 0},
@@ -3341,7 +3341,7 @@ SCENE_ENTRANCE AltinPeakHydrosStatueEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AltinPeakWestExitEntrances[] = {
+static SCENE_ENTRANCE AltinPeakWestExitEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_WEST_EXIT_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
      408, 0, 517, FACING_NORTH, 0, 0, 0, 540, 590, 0},
@@ -3354,7 +3354,7 @@ SCENE_ENTRANCE AltinPeakWestExitEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_EXIT_REGION AltinPeakFallingRocksRegions[] = {
+static SCENE_REGION AltinPeakFallingRocksRegions[] = {
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
     {790, -106, 575, 794, -102, 579, CONDITION_ALWAYS,
      ALTIN_PEAK_FALLING_ROCKS_ALTIN_PEAK_HYDROS_STATUE},
@@ -3367,7 +3367,7 @@ SCENE_EXIT_REGION AltinPeakFallingRocksRegions[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_EXIT_REGION AltinPeakHydrosStatueRegions[] = {
+static SCENE_REGION AltinPeakHydrosStatueRegions[] = {
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
     {84, 38, 420, 92, 46, 428, CONDITION_ALWAYS,
      ALTIN_PEAK_HYDROS_STATUE_ALTIN_PEAK_FALLING_ROCKS},
@@ -3378,7 +3378,7 @@ SCENE_EXIT_REGION AltinPeakHydrosStatueRegions[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 AltinPeakExits[] = {
+static Uint32 AltinPeakExits[] = {
     SCENE_EXITS(AltinPeakFirstWaterBeast),
     SCENE_EXIT(ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN,
                Altin,
@@ -3502,11 +3502,11 @@ Uint32 AltinPeakExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AltinPeakActorPlacementsOther[] = {
+static ACTOR_PLACE AltinPeakActorPlacementsOther[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakFirstWaterBeastActorPlacements[] = {
+static ACTOR_PLACE AltinPeakFirstWaterBeastActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3516,7 +3516,7 @@ ACTOR_PLACE AltinPeakFirstWaterBeastActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakSecondWaterBeastActorPlacements[] = {
+static ACTOR_PLACE AltinPeakSecondWaterBeastActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         216, 0, 312, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WATER_BEAST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3526,7 +3526,7 @@ ACTOR_PLACE AltinPeakSecondWaterBeastActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakThirdWaterBeastActorPlacements[] = {
+static ACTOR_PLACE AltinPeakThirdWaterBeastActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         536, 0, 296, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3536,7 +3536,7 @@ ACTOR_PLACE AltinPeakThirdWaterBeastActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakPoolActorPlacements[] = {
+static ACTOR_PLACE AltinPeakPoolActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         712, 0, 184, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3544,7 +3544,7 @@ ACTOR_PLACE AltinPeakPoolActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakSpritzActorPlacements[] = {
+static ACTOR_PLACE AltinPeakSpritzActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MINE_CART, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 408, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3562,13 +3562,13 @@ ACTOR_PLACE AltinPeakSpritzActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakJunctionActorPlacements[] = {
+static ACTOR_PLACE AltinPeakJunctionActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         536, 0, 636, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakFallingRocksActorPlacements[] = {
+static ACTOR_PLACE AltinPeakFallingRocksActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         784, 0, 80, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLANK_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -3584,7 +3584,7 @@ ACTOR_PLACE AltinPeakFallingRocksActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakHydrosStatueActorPlacements[] = {
+static ACTOR_PLACE AltinPeakHydrosStatueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HYDROS_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         328, 0, 84, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLANK_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3598,7 +3598,7 @@ ACTOR_PLACE AltinPeakHydrosStatueActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AltinPeakWestExitActorPlacements[] = {
+static ACTOR_PLACE AltinPeakWestExitActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         312, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3606,11 +3606,11 @@ ACTOR_PLACE AltinPeakWestExitActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AltinPeakCuesOther[] = {
+static CUE AltinPeakCuesOther[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakFirstWaterBeastCues[] = {
+static CUE AltinPeakFirstWaterBeastCues[] = {
     {CUE_EXIT, ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN, CONDITION_ALWAYS,
      ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN},
     {CUE_STEP, METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_FIRST_BEAST,
@@ -3624,7 +3624,7 @@ CUE AltinPeakFirstWaterBeastCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakFirstWaterBeastCuesDrained[] = {
+static CUE AltinPeakFirstWaterBeastCuesDrained[] = {
     {CUE_EXIT, ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN, CONDITION_ALWAYS,
      ALTIN_PEAK_FIRST_WATER_BEAST_ALTIN},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE,
@@ -3635,7 +3635,7 @@ CUE AltinPeakFirstWaterBeastCuesDrained[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakRailTunnelCues[] = {
+static CUE AltinPeakRailTunnelCues[] = {
     {CUE_EXIT, ALTIN_PEAK_RAIL_TUNNEL_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
      ALTIN_PEAK_RAIL_TUNNEL_ALTIN_PEAK_SOUTH_ENTRANCE},
     {CUE_EXIT, ALTIN_PEAK_RAIL_TUNNEL_ALTIN_PEAK_SECOND_WATER_BEAST, CONDITION_ALWAYS,
@@ -3643,7 +3643,7 @@ CUE AltinPeakRailTunnelCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakSecondWaterBeastCues[] = {
+static CUE AltinPeakSecondWaterBeastCues[] = {
     {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
      ALTIN_PEAK_SECOND_WATER_BEAST_ALTIN_PEAK_RAIL_TUNNEL},
     {CUE_EXIT, ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_CHEST_ROOM, CONDITION_ALWAYS,
@@ -3671,7 +3671,7 @@ CUE AltinPeakSecondWaterBeastCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakSouthEntranceCues[] = {
+static CUE AltinPeakSouthEntranceCues[] = {
     {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_ALTIN, CONDITION_ALWAYS,
      ALTIN_PEAK_SOUTH_ENTRANCE_ALTIN},
     {CUE_EXIT, ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_FLOODED_CHAMBER, CONDITION_ALWAYS,
@@ -3689,7 +3689,7 @@ CUE AltinPeakSouthEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakThirdWaterBeastCues[] = {
+static CUE AltinPeakThirdWaterBeastCues[] = {
     {CUE_EXIT, ALTIN_PEAK_THIRD_WATER_BEAST_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
      ALTIN_PEAK_THIRD_WATER_BEAST_ALTIN_PEAK_POOL},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE,
@@ -3711,7 +3711,7 @@ CUE AltinPeakThirdWaterBeastCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakPoolCues[] = {
+static CUE AltinPeakPoolCues[] = {
     {CUE_EXIT, ALTIN_PEAK_POOL_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
      ALTIN_PEAK_POOL_ALTIN_PEAK_SOUTH_ENTRANCE},
     {CUE_EXIT, ALTIN_PEAK_POOL_NORTH_SOUTHWEST, CONDITION_ALWAYS,
@@ -3735,7 +3735,7 @@ CUE AltinPeakPoolCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakSpritzCues[] = {
+static CUE AltinPeakSpritzCues[] = {
     {CUE_EXIT, ALTIN_PEAK_SPRITZ_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
      ALTIN_PEAK_SPRITZ_ALTIN_PEAK_JUNCTION},
     {CUE_EXIT, ALTIN_PEAK_SPRITZ_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
@@ -3765,7 +3765,7 @@ CUE AltinPeakSpritzCues[] = {
 };
 // clang-format on
 
-CUE AltinPeakJunctionCues[] = {
+static CUE AltinPeakJunctionCues[] = {
     {CUE_EXIT,
      ALTIN_PEAK_JUNCTION_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
      ALTIN_PEAK_JUNCTION_ALTIN_PEAK_SPRITZ},
@@ -3790,7 +3790,7 @@ CUE AltinPeakJunctionCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakFallingRocksCues[] = {
+static CUE AltinPeakFallingRocksCues[] = {
     {CUE_EXIT,
      ALTIN_PEAK_FALLING_ROCKS_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
      ALTIN_PEAK_FALLING_ROCKS_ALTIN_PEAK_SPRITZ},
@@ -3815,7 +3815,7 @@ CUE AltinPeakFallingRocksCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakHydrosStatueCues[] = {
+static CUE AltinPeakHydrosStatueCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_ALTIN_PEAK_BEFORE_HYDROS_STATUE, FLAG_HYDROS_STATUES_DEFEATED,
      SCRIPT_REF(scAltinPeakStartHydrosBattle)},
@@ -3825,7 +3825,7 @@ CUE AltinPeakHydrosStatueCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AltinPeakWestExitCues[] = {
+static CUE AltinPeakWestExitCues[] = {
     {CUE_EXIT,
      ALTIN_PEAK_WEST_EXIT_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
      ALTIN_PEAK_WEST_EXIT_ALTIN_PEAK_JUNCTION},
@@ -3851,12 +3851,12 @@ CUE AltinPeakWestExitCues[] = {
 };
 
 // Ticks since the statue's last rumble.
-Sint32 AltinPeakRumbleTicks  = 0;
+static Sint32 AltinPeakRumbleTicks  = 0;
 
 // The cart's speed by its height against where it set off, of which it rolls
 // three quarters a tick: 2 at that height, doubling for each 16 pixels lower
 // and halving for each 16 higher. Entry i is about 2 to the power i / 16.
-FIXED  AltinPeakCartSpeeds[] = {
+static FIXED  AltinPeakCartSpeeds[] = {
     toFIXED(1),       toFIXED(1.04427), toFIXED(1.0905),  toFIXED(1.13878),
     toFIXED(1.1892),  toFIXED(1.24186), toFIXED(1.29683), toFIXED(1.35425),
     toFIXED(1.4142),  toFIXED(1.47683), toFIXED(1.54221), toFIXED(1.6105),

@@ -23,6 +23,7 @@
 
 #include "text/msg_ids.h"
 #include "shop/shop.h"
+#include "scene/scene_puzzles.h"
 
 // How the pirate's scene starts: the leader stepping past him, or reading his
 // mind, which lets the party question him before he runs.
@@ -32,19 +33,19 @@ typedef enum ALHAFRA_PIRATE_SCENE
     PIRATE_READ_BY_MIND_READ
 } ALHAFRA_PIRATE_SCENE;
 
-void                  scAlhafraPirateSeesMadrasMayor(Sint32 how);
-void                  scAlhafraTalkToHungryBoy(Sint32 id);
-void                  scAlhafraTakeLeadersLayer(ACTOR *actor);
-void                  scAlhafraReadPiratesMind(void);
-void                  scAlhafraDrawPirateBehind(void);
-void                  scAlhafraDrawPirateInFront(void);
-void                  scAlhafraSailorToldToWork(void);
-void                  scAlhafraRevealTreasureSpot(void);
-void                  scAlhafraHideTreasureSpot(void);
-extern Uint32         AlhafraLookAroundScript[];
-extern Uint16         AlhafraNoDoor[];
-extern Uint16         AlhafraDoorOpening[];
-extern Uint16         AlhafraSecondDoorOpening[];
+static void           scAlhafraPirateSeesMadrasMayor(Sint32 how);
+static void           scAlhafraTalkToHungryBoy(Sint32 id);
+static void           scAlhafraTakeLeadersLayer(ACTOR *actor);
+static void           scAlhafraReadPiratesMind(void);
+static void           scAlhafraDrawPirateBehind(void);
+static void           scAlhafraDrawPirateInFront(void);
+static void           scAlhafraSailorToldToWork(void);
+static void           scAlhafraRevealTreasureSpot(void);
+static void           scAlhafraHideTreasureSpot(void);
+static Uint32         AlhafraLookAroundScript[];
+static Uint16         AlhafraNoDoor[];
+static Uint16         AlhafraDoorOpening[];
+static Uint16         AlhafraSecondDoorOpening[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -223,11 +224,11 @@ typedef enum ALHAFRA_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID
                                                    // to catch the fish..."
 } ALHAFRA_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID;
 
-extern ACTOR_PLACE AlhafraActorPlacements[];
-extern ACTOR_PLACE AlhafraActorPlacementsOnceBriggsIsCaught[];
-extern ACTOR_PLACE AlhafraActorPlacementsOnceTheShipIsStolen[];
-extern ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[];
-extern MAP_EDIT    AlhafraDoors[];
+static ACTOR_PLACE AlhafraActorPlacements[];
+static ACTOR_PLACE AlhafraActorPlacementsOnceBriggsIsCaught[];
+static ACTOR_PLACE AlhafraActorPlacementsOnceTheShipIsStolen[];
+static ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[];
+static MAP_EDIT    AlhafraDoors[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -245,7 +246,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // A door of the town opens as Felix walks into it, he walks through, and the
 // screen wipes to the room behind it (AlhafraRooms, the jail, the cave or the
 // manor, by the exit given).
-void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
+static void
+scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -270,7 +272,7 @@ void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
 //
 // Each door's metatile behaviour is the number of the exit it leads by, and of
 // its row of AlhafraDoors.
-void scAlhafraEnterDoor(Sint32 index)
+static void scAlhafraEnterDoor(Sint32 index)
 {
     MAP_EDIT *table = AlhafraDoors;
 
@@ -298,20 +300,20 @@ typedef enum ALHAFRA_METATILE_BEHAVIOR
 } ALHAFRA_METATILE_BEHAVIOR;
 
 // Felix talks to the weapon merchant across his counter, and the shop opens.
-void scAlhafraOpenWeaponShop(Sint32 keeperId)
+static void scAlhafraOpenWeaponShop(Sint32 keeperId)
 {
     mnShopRun(SHOP_ALHAFRA_WEAPONS, keeperId);
 }
 
 // Felix talks to the armor merchant across his counter, and the shop opens.
-void scAlhafraOpenArmorShop(Sint32 keeperId)
+static void scAlhafraOpenArmorShop(Sint32 keeperId)
 {
     mnShopRun(SHOP_ALHAFRA_ARMOR, keeperId);
 }
 
 // A townsman asks whether the tidal wave really knocked Indra into Osenia; a
 // yes is remembered, and after it he only marvels that it is true.
-void scAlhafraAskWhetherIndraMoved(Sint32 actor)
+static void scAlhafraAskWhetherIndraMoved(Sint32 actor)
 {
     Sint32 msg;
 
@@ -342,7 +344,7 @@ void scAlhafraAskWhetherIndraMoved(Sint32 actor)
 
 // The man finishing a canoe guesses the party wants to buy one; yes or no, he
 // is too backlogged with preorders to make it.
-void scAlhafraBackloggedWithCanoes(Sint32 actor)
+static void scAlhafraBackloggedWithCanoes(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraLetMeGuessYoureHere;
 
@@ -366,7 +368,7 @@ void scAlhafraBackloggedWithCanoes(Sint32 actor)
 
 // The manor's guard asks whether the party wants to see the mayor, who is in a
 // meeting.
-void scAlhafraMayorInAMeeting(Sint32 actor)
+static void scAlhafraMayorInAMeeting(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraDidYouWantToSee;
 
@@ -391,14 +393,14 @@ void scAlhafraMayorInAMeeting(Sint32 actor)
 
 // Mind Read on the pirate: he sees the mayor of Madra, and the party can
 // question him before he runs to warn the crew.
-void scAlhafraReadPiratesMind(void)
+static void scAlhafraReadPiratesMind(void)
 {
     scAlhafraPirateSeesMadrasMayor(PIRATE_READ_BY_MIND_READ);
 }
 
 // Stepping past the pirate: he sees the mayor of Madra and runs to warn the
 // crew.
-void scAlhafraPirateRunsToWarnTheCrew(void)
+static void scAlhafraPirateRunsToWarnTheCrew(void)
 {
     scAlhafraPirateSeesMadrasMayor(PIRATE_STEPPED_PAST);
 }
@@ -406,7 +408,7 @@ void scAlhafraPirateRunsToWarnTheCrew(void)
 // Nothing visible happens as Felix walks past the wall where Briggs's pirate
 // keeps watch (metatiles (10, 44) to (11, 45)); the game sets the pirate to be
 // drawn behind the wall from where Felix now stands.
-void scAlhafraDrawPirateBehind(void)
+static void scAlhafraDrawPirateBehind(void)
 {
     scFieldActorSetSpritePriority(ACTOR_PIRATE, 2);
 }
@@ -415,16 +417,16 @@ void scAlhafraDrawPirateBehind(void)
 // it (metatiles (12,
 // 46) and (12, 47)); the game sets the pirate to be drawn in front of the wall
 //     again.
-void scAlhafraDrawPirateInFront(void)
+static void scAlhafraDrawPirateInFront(void)
 {
     scFieldActorSetSpritePriority(ACTOR_PIRATE, 3);
 }
 
-extern Sint16 AlhafraPuddles[];
+static FLAG_BLOCK AlhafraPuddles[];
 
 // Felix casts Frost on one of the three puddles of seawater the tidal wave left
 // in town, and it freezes into a pillar of ice.
-void          scAlhafraFreezePuddle(Sint32 unused, Sint32 actorId)
+static void       scAlhafraFreezePuddle(Sint32 unused, Sint32 actorId)
 {
     fdFlagBlockApplyFlags(AlhafraPuddles);
     fdActorGetById(actorId)->priorityFlags = 0;
@@ -432,7 +434,7 @@ void          scAlhafraFreezePuddle(Sint32 unused, Sint32 actorId)
 
 // The sailor building houses grumbles, and the woman beside him tells him to
 // get back to work.
-void scAlhafraSailorToldToWork(void)
+static void scAlhafraSailorToldToWork(void)
 {
     fdScriptSetMessageId((Sint32)MsgAlhafraWhatDoesASailorLike);
     // "What does a sailor like me know about building houses, anyway?"
@@ -460,7 +462,7 @@ void scAlhafraSailorToldToWork(void)
 
 // Giving the hungry boy Large Bread: he eats it, jumps up full of energy and
 // talks to the party.
-void scAlhafraGiveBreadToHungryBoy(void)
+static void scAlhafraGiveBreadToHungryBoy(void)
 {
     slGameFlagSet(FLAG_HUNGRY_BOY_FED);
     gmPartyInventoryRemove(ITEM_LARGE_BREAD);
@@ -487,7 +489,7 @@ void scAlhafraGiveBreadToHungryBoy(void)
 
 // The hungry boy: too hungry to move until fed, then he tells the party of the
 // caves under the mayor's manor if they like adventures.
-void scAlhafraTalkToHungryBoy(Sint32 id)
+static void scAlhafraTalkToHungryBoy(Sint32 id)
 {
     if (!slGameFlagGet(FLAG_HUNGRY_BOY_FED))
     {
@@ -536,7 +538,7 @@ void scAlhafraTalkToHungryBoy(Sint32 id)
 
 // Stepping by the family on the step: the mother finds five gold coins, and her
 // husband and child cheer.
-void scAlhafraFindGoldCoins(void)
+static void scAlhafraFindGoldCoins(void)
 {
     slGameFlagSet(FLAG_GOLD_COINS_FOUND);
     fdScriptStart();
@@ -606,7 +608,7 @@ void scAlhafraFindGoldCoins(void)
 // The hungry boy's father, by the way into the cave under the mayor's manor:
 // once the boy is fed he asks whether the party wants to see the cave, and a
 // yes has him step aside for good.
-void scAlhafraFatherLetsPartyToCave(Sint32 actor)
+static void scAlhafraFatherLetsPartyToCave(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraYoureTheOneWhoGave;
 
@@ -661,22 +663,22 @@ void scAlhafraFatherLetsPartyToCave(Sint32 actor)
 // Felix casts Reveal in town: in the grey world Reveal shows, a red treasure
 // chest stands in the middle of the six gravestones by the cliff, the hidden
 // Psy Crystal chest, which can be opened while it lasts.
-void scAlhafraRevealTreasureSpot(void)
+static void scAlhafraRevealTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_PSY_CRYSTAL_CHEST, toFIXED(184), toFIXED(552));
 }
 
 // Nothing visible: as Reveal fades, the Psy Crystal chest's spot is hidden
 // again.
-void scAlhafraHideTreasureSpot(void)
+static void scAlhafraHideTreasureSpot(void)
 {
     fdTreasureSpotSetPos(ACTOR_PSY_CRYSTAL_CHEST, -1, -1);
 }
 
-extern CUE AlhafraCues[];
-extern CUE AlhafraCuesOnceBriggsIsCaught[];
-extern CUE AlhafraCuesOnceTheShipIsStolen[];
-extern CUE AlhafraCuesOnceTheMastIsCleared[];
+static CUE AlhafraCues[];
+static CUE AlhafraCuesOnceBriggsIsCaught[];
+static CUE AlhafraCuesOnceTheShipIsStolen[];
+static CUE AlhafraCuesOnceTheMastIsCleared[];
 
 const CUE *scGetCues(void)
 {
@@ -822,33 +824,33 @@ Sint32 scPrepareMap(void)
 
 // An actor's update: it takes the party leader's display layer, so it is drawn
 // over or under what the leader is.
-void scAlhafraTakeLeadersLayer(ACTOR *actor)
+static void scAlhafraTakeLeadersLayer(ACTOR *actor)
 {
     fdActorTakeLeaderLayer(actor);
 }
 
-extern Sint32 AlhafraElderStepsBackScript[];
-extern Uint32 AlhafraWomanWalksOffScript[];
-extern Uint32 AlhafraAlhafranLeadsBesideFelixScript[];
-extern Uint32 AlhafraElderFollowsBesideFelixScript[];
-extern Uint32 AlhafraWaitingMadranFollowsBesideFelixScript[];
-extern Uint32 AlhafraMayorFollowsBesideFelixScript[];
-extern Uint32 AlhafraSecondSoldierFollowsBesideFelixScript[];
-extern Uint32 AlhafraFirstSoldierFollowsBesideFelixScript[];
-extern Uint32 AlhafraWearyMadranFollowsBesideFelixScript[];
-extern Uint32 AlhafraSilentMadranFollowsBesideFelixScript[];
-extern Sint32 AlhafraAlhafranLeadsBehindFelixScript[];
-extern Uint32 AlhafraElderFollowsBehindFelixScript[];
-extern Uint32 AlhafraWaitingMadranFollowsBehindFelixScript[];
-extern Uint32 AlhafraMayorFollowsBehindFelixScript[];
-extern Uint32 AlhafraWearyMadranFollowsBehindFelixScript[];
-extern Uint32 AlhafraFirstSoldierFollowsBehindFelixScript[];
-extern Sint32 AlhafraSilentMadranFollowsBehindFelixScript[];
-extern Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[];
+static Sint32 AlhafraElderStepsBackScript[];
+static Uint32 AlhafraWomanWalksOffScript[];
+static Uint32 AlhafraAlhafranLeadsBesideFelixScript[];
+static Uint32 AlhafraElderFollowsBesideFelixScript[];
+static Uint32 AlhafraWaitingMadranFollowsBesideFelixScript[];
+static Uint32 AlhafraMayorFollowsBesideFelixScript[];
+static Uint32 AlhafraSecondSoldierFollowsBesideFelixScript[];
+static Uint32 AlhafraFirstSoldierFollowsBesideFelixScript[];
+static Uint32 AlhafraWearyMadranFollowsBesideFelixScript[];
+static Uint32 AlhafraSilentMadranFollowsBesideFelixScript[];
+static Sint32 AlhafraAlhafranLeadsBehindFelixScript[];
+static Uint32 AlhafraElderFollowsBehindFelixScript[];
+static Uint32 AlhafraWaitingMadranFollowsBehindFelixScript[];
+static Uint32 AlhafraMayorFollowsBehindFelixScript[];
+static Uint32 AlhafraWearyMadranFollowsBehindFelixScript[];
+static Uint32 AlhafraFirstSoldierFollowsBehindFelixScript[];
+static Sint32 AlhafraSilentMadranFollowsBehindFelixScript[];
+static Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[];
 
 // The mayor and elder of Madra arrive with their soldiers and townsfolk, ask
 // the way to Alhafra's mayor and follow an Alhafran to the manor.
-void          scAlhafraMadransArrive(Sint32 metatileBehavior)
+static void   scAlhafraMadransArrive(Sint32 metatileBehavior)
 {
     slGameFlagSet(FLAG_ALHAFRA_MADRANS_ARRIVED);
     fdScriptStart();
@@ -1337,7 +1339,7 @@ void          scAlhafraMadransArrive(Sint32 metatileBehavior)
 
 // The pirate recognizes the mayor of Madra and runs to warn Briggs's crew,
 // after answering the party if they read his mind.
-void scAlhafraPirateSeesMadrasMayor(Sint32 how)
+static void scAlhafraPirateSeesMadrasMayor(Sint32 how)
 {
     fdScriptSetFlag(FLAG_PIRATE_LEFT);
     fdScriptStart();
@@ -1430,12 +1432,14 @@ void scAlhafraPirateSeesMadrasMayor(Sint32 how)
 // clang-format off
 // The three puddles Frost freezes into pillars, each with the flag set while it stands
 // (fdFlagBlockPlaceAll).
-Sint16 AlhafraPuddles[] = {
-    ACTOR_PUDDLE_A, FLAG_PUDDLE_A_FROZEN, ACTOR_PUDDLE_B, FLAG_PUDDLE_B_FROZEN,
-    ACTOR_PUDDLE_C, FLAG_PUDDLE_C_FROZEN, -1, 0,
+static FLAG_BLOCK AlhafraPuddles[] = {
+    {ACTOR_PUDDLE_A, FLAG_PUDDLE_A_FROZEN},
+    {ACTOR_PUDDLE_B, FLAG_PUDDLE_B_FROZEN},
+    {ACTOR_PUDDLE_C, FLAG_PUDDLE_C_FROZEN},
+    FLAG_BLOCK_LIST_END,
 };
 
-Uint32 AlhafraLookAroundScript[] = {
+static Uint32 AlhafraLookAroundScript[] = {
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(40),
     SC_SET(SW_FACING, FACING_NORTH_NORTHWEST),
@@ -1464,7 +1468,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AlhafraActorPlacements[] = {
+static ACTOR_PLACE AlhafraActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WEAPON_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         456, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_ARMOR_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1524,7 +1528,7 @@ ACTOR_PLACE AlhafraActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafraActorPlacementsOnceBriggsIsCaught[] = {
+static ACTOR_PLACE AlhafraActorPlacementsOnceBriggsIsCaught[] = {
     ACTOR_PLACEMENT(SPRITE_WEAPON_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         456, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_ARMOR_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1576,7 +1580,7 @@ ACTOR_PLACE AlhafraActorPlacementsOnceBriggsIsCaught[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafraActorPlacementsOnceTheShipIsStolen[] = {
+static ACTOR_PLACE AlhafraActorPlacementsOnceTheShipIsStolen[] = {
     ACTOR_PLACEMENT(SPRITE_WEAPON_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         456, 0, 544, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_ARMOR_MERCHANT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1628,7 +1632,7 @@ ACTOR_PLACE AlhafraActorPlacementsOnceTheShipIsStolen[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[] = {
+static ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         680, 0, 552, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1668,18 +1672,18 @@ ACTOR_PLACE AlhafraActorPlacementsOnceTheMastIsCleared[] = {
 };
 
 // A doorway with no door: nothing to open.
-Uint16 AlhafraNoDoor[] = {
+static Uint16 AlhafraNoDoor[] = {
     MAP_EDIT_STEPS_END,
 };
 
 // A door opening: one step of metatiles copied over it.
-Uint16 AlhafraDoorOpening[] = {
+static Uint16 AlhafraDoorOpening[] = {
     MAP_EDIT_STEP_ROW(63, 2, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The other shape of door's opening, from the metatiles beside the first's.
-Uint16 AlhafraSecondDoorOpening[] = {
+static Uint16 AlhafraSecondDoorOpening[] = {
     MAP_EDIT_STEP_ROW(62, 2, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
@@ -1687,7 +1691,7 @@ Uint16 AlhafraSecondDoorOpening[] = {
 // The doors Felix opens by walking into them, a row for each exit number
 
 // (scAlhafraEnterDoor): the door's opening and its metatile; a row with none opens nothing.
-MAP_EDIT AlhafraDoors[] = {
+static MAP_EDIT AlhafraDoors[] = {
     {NULL, 0, 0},
     {AlhafraDoorOpening, 27, 37},
     {AlhafraDoorOpening, 27, 43},
@@ -1705,7 +1709,7 @@ MAP_EDIT AlhafraDoors[] = {
     {AlhafraDoorOpening, 16, 9},
 };
 
-CUE AlhafraCues[] = {
+static CUE AlhafraCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 2, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 5, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
@@ -1810,7 +1814,7 @@ CUE AlhafraCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AlhafraCuesOnceBriggsIsCaught[] = {
+static CUE AlhafraCuesOnceBriggsIsCaught[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 2, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 5, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
@@ -1938,7 +1942,7 @@ CUE AlhafraCuesOnceBriggsIsCaught[] = {
     {CUE_TABLE_END},
 };
 
-CUE AlhafraCuesOnceTheShipIsStolen[] = {
+static CUE AlhafraCuesOnceTheShipIsStolen[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 2, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 5, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
@@ -2046,7 +2050,7 @@ CUE AlhafraCuesOnceTheShipIsStolen[] = {
     {CUE_TABLE_END},
 };
 
-CUE AlhafraCuesOnceTheMastIsCleared[] = {
+static CUE AlhafraCuesOnceTheMastIsCleared[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 2, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 5, CONDITION_ALWAYS, SCRIPT_REF(scAlhafraEnterDoor)},
@@ -2129,7 +2133,7 @@ CUE AlhafraCuesOnceTheMastIsCleared[] = {
     {CUE_TABLE_END},
 };
 
-Sint32 AlhafraElderStepsBackScript[] = {
+static Sint32 AlhafraElderStepsBackScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(0, 0, -8),
     SC_SYNC,
@@ -2142,7 +2146,7 @@ Sint32 AlhafraElderStepsBackScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraWomanWalksOffScript[] = {
+static Uint32 AlhafraWomanWalksOffScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(552, 0, 808),
     SC_SYNC,
@@ -2152,7 +2156,7 @@ Uint32 AlhafraWomanWalksOffScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraAlhafranLeadsBesideFelixScript[] = {
+static Uint32 AlhafraAlhafranLeadsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(440, 0, 800),
     SC_SYNC,
@@ -2171,7 +2175,7 @@ Uint32 AlhafraAlhafranLeadsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraMayorFollowsBesideFelixScript[] = {
+static Uint32 AlhafraMayorFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(424, 0, 792),
     SC_SYNC,
@@ -2188,7 +2192,7 @@ Uint32 AlhafraMayorFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraElderFollowsBesideFelixScript[] = {
+static Uint32 AlhafraElderFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(440, 0, 808),
     SC_SYNC,
@@ -2207,7 +2211,7 @@ Uint32 AlhafraElderFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraWaitingMadranFollowsBesideFelixScript[] = {
+static Uint32 AlhafraWaitingMadranFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(440, 0, 808),
     SC_SYNC,
@@ -2224,7 +2228,7 @@ Uint32 AlhafraWaitingMadranFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraFirstSoldierFollowsBesideFelixScript[] = {
+static Uint32 AlhafraFirstSoldierFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(408, 0, 760),
     SC_SYNC,
@@ -2237,7 +2241,7 @@ Uint32 AlhafraFirstSoldierFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraWearyMadranFollowsBesideFelixScript[] = {
+static Uint32 AlhafraWearyMadranFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(408, 0, 760),
     SC_SYNC,
@@ -2254,7 +2258,7 @@ Uint32 AlhafraWearyMadranFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraSecondSoldierFollowsBesideFelixScript[] = {
+static Uint32 AlhafraSecondSoldierFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(16, 0, 0),
     SC_SYNC,
@@ -2275,7 +2279,7 @@ Uint32 AlhafraSecondSoldierFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraSilentMadranFollowsBesideFelixScript[] = {
+static Uint32 AlhafraSilentMadranFollowsBesideFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(408, 0, 760),
     SC_SYNC,
@@ -2294,7 +2298,7 @@ Uint32 AlhafraSilentMadranFollowsBesideFelixScript[] = {
     SC_END,
 };
 
-Sint32 AlhafraAlhafranLeadsBehindFelixScript[] = {
+static Sint32 AlhafraAlhafranLeadsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(0, 0, -16),
     SC_SYNC,
@@ -2311,7 +2315,7 @@ Sint32 AlhafraAlhafranLeadsBehindFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraMayorFollowsBehindFelixScript[] = {
+static Uint32 AlhafraMayorFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(328, 0, 808),
     SC_SYNC,
@@ -2324,7 +2328,7 @@ Uint32 AlhafraMayorFollowsBehindFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraElderFollowsBehindFelixScript[] = {
+static Uint32 AlhafraElderFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(328, 0, 808),
     SC_SYNC,
@@ -2337,7 +2341,7 @@ Uint32 AlhafraElderFollowsBehindFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraWaitingMadranFollowsBehindFelixScript[] = {
+static Uint32 AlhafraWaitingMadranFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(328, 0, 808),
     SC_SYNC,
@@ -2350,7 +2354,7 @@ Uint32 AlhafraWaitingMadranFollowsBehindFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraWearyMadranFollowsBehindFelixScript[] = {
+static Uint32 AlhafraWearyMadranFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(0, 0, 16),
     SC_SYNC,
@@ -2365,7 +2369,7 @@ Uint32 AlhafraWearyMadranFollowsBehindFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[] = {
+static Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(0, 0, 16),
     SC_SYNC,
@@ -2380,7 +2384,7 @@ Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[] = {
     SC_END,
 };
 
-Uint32 AlhafraFirstSoldierFollowsBehindFelixScript[] = {
+static Uint32 AlhafraFirstSoldierFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(0, 0, 32),
     SC_SYNC,
@@ -2395,7 +2399,7 @@ Uint32 AlhafraFirstSoldierFollowsBehindFelixScript[] = {
     SC_END,
 };
 
-Sint32 AlhafraSilentMadranFollowsBehindFelixScript[] = {
+static Sint32 AlhafraSilentMadranFollowsBehindFelixScript[] = {
     SC_ANIMATION(2),
     SC_MOVE_BY(-20, 0, 32),
     SC_SYNC,

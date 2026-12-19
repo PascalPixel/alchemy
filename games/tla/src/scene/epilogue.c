@@ -79,7 +79,7 @@ const CUE *scGetCues(void)
 }
 
 // Each tick while a portrait is shown, draws the border round it.
-void scEpiloguePlacePortraitFrame(void)
+static void scEpiloguePlacePortraitFrame(void)
 {
     if (EpiloguePortraitShown != 0)
     {
@@ -104,7 +104,7 @@ CUE SceneCues[] = {
 // Loads the portraits' border, a grey and white window border round a green
 // panel (RESOURCE_GREEN_PANEL) in the portrait palette, and starts drawing it
 // each tick.
-void scEpilogueLoadPortraitFrame(void)
+static void scEpilogueLoadPortraitFrame(void)
 {
     void       *buf = slHeapCallAlternatePool(slHeapAllocate, 64 * 64 / 2);
     EFFECT_SPR *sprite;
@@ -151,13 +151,13 @@ void scEpilogueLoadPortraitFrame(void)
 // portraitY) with its border round it, the window lowered in mode
 // EPILOGUE_TALL_LINE_AT_FOOT. Then it waits for the text, closes both windows
 // and waits the given ticks.
-void scEpilogueShowLineAt(Sint32 speaker,
-                          Sint32 x,
-                          Sint32 y,
-                          Sint32 portraitX,
-                          Sint32 portraitY,
-                          Sint32 ticks,
-                          Sint32 mode)
+static void scEpilogueShowLineAt(Sint32 speaker,
+                                 Sint32 x,
+                                 Sint32 y,
+                                 Sint32 portraitX,
+                                 Sint32 portraitY,
+                                 Sint32 ticks,
+                                 Sint32 mode)
 {
     Sint32  noPortrait;
     WINDOW *window;
@@ -217,7 +217,7 @@ typedef enum EPILOGUE_LINE_POS
 // Shows the epilogue's next line, spoken by speaker (a sprite, whose portrait
 // and voice it takes), at the given position, centred across the screen or,
 // beside a portrait, across the columns right of it; then holds it ticks more.
-void scEpilogueShowLine(Sint32 speaker, Sint32 pos, Sint32 ticks)
+static void scEpilogueShowLine(Sint32 speaker, Sint32 pos, Sint32 ticks)
 {
     Sint32 x;
     Sint32 y;

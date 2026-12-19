@@ -66,7 +66,7 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern Sint16 TreeRoomsMapPatches[];
+static Sint16 TreeRoomsMapPatches[];
 
 // The columns of a row of TreeRoomsMapPatches, six halfwords, whose rows run on
 // until a flag of -1.
@@ -81,19 +81,19 @@ enum
     MAP_PATCH_ROW_LENGTH
 };
 
-extern Sint32            TreeRoomsLeaderGathersActions[];
-extern Sint32            TreeRoomsGaretGathersActions[];
-extern Sint32            TreeRoomsIvanGathersActions[];
-extern Sint32            TreeRoomsMiaGathersActions[];
-extern Sint32            TreeRoomsFaceSinksActions[];
-extern Sint32            TreeRoomsWalkBackToLeaderScript[];
-extern Uint32            TreeRoomsTintSteps[];
-extern SCENE_ENTRANCE    TreeRoomsEntrances[];
-extern SCENE_EXIT_REGION TreeRoomsRegions[];
-extern Uint32            TreeRoomsExits[];
-extern ACTOR_PLACE       TreeRoomsActorPlacements[];
-extern CUE               TreeRoomsCues[];
-extern Sint32            TreeRoomsTintIndex;
+static Sint32         TreeRoomsLeaderGathersActions[];
+static Sint32         TreeRoomsGaretGathersActions[];
+static Sint32         TreeRoomsIvanGathersActions[];
+static Sint32         TreeRoomsMiaGathersActions[];
+static Sint32         TreeRoomsFaceSinksActions[];
+static Sint32         TreeRoomsWalkBackToLeaderScript[];
+static Uint32         TreeRoomsTintSteps[];
+static SCENE_ENTRANCE TreeRoomsEntrances[];
+static SCENE_REGION   TreeRoomsRegions[];
+static Uint32         TreeRoomsExits[];
+static ACTOR_PLACE    TreeRoomsActorPlacements[];
+static CUE            TreeRoomsCues[];
+static Sint32         TreeRoomsTintIndex;
 
 // Tret's face in the north wall of his room (SPRITE_TRET), the first actor
 // placed after the party, and a second Tret actor (SPRITE_TRET_GENTLE) placed
@@ -243,7 +243,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 // entrance room to the second floor, from the third floor to the fourth, and,
 // once Tret is beaten, from Tret's room to the entrance room. Climbing to
 // between 28 and 36 pixels up one of them takes Isaac through.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return TreeRoomsRegions;
 }
@@ -1348,7 +1348,7 @@ static void scTreeRoomsLandFromFall(void)
 // is redrawn (0 for the four the map draws torn), the torn picture's metatile
 // x/y on the spare row and the leaf's metatile x/y in the map's upper layer.
 // clang-format off
-Sint16 TreeRoomsMapPatches[] = {
+static Sint16 TreeRoomsMapPatches[] = {
     FLAG_TRET_TREE_SECOND_FLOOR_LEAF_A_TORN, 1, 64, 35, 113, 6,
     FLAG_TRET_TREE_SECOND_FLOOR_LEAF_B_TORN, 0, 65, 35, 115, 6,
     FLAG_TRET_TREE_SECOND_FLOOR_LEAF_C_TORN, 1, 66, 35, 110, 8,
@@ -1381,7 +1381,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The party gather in front of Tret before the battle (scTreeRoomsFightTret), each walking to a
 // place of their own.
-Sint32 TreeRoomsLeaderGathersActions[] = {
+static Sint32 TreeRoomsLeaderGathersActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 80),
     SC_SYNC,
@@ -1389,7 +1389,7 @@ Sint32 TreeRoomsLeaderGathersActions[] = {
     SC_END,
 };
 
-Sint32 TreeRoomsGaretGathersActions[] = {
+static Sint32 TreeRoomsGaretGathersActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(148, 0, 90),
     SC_SYNC,
@@ -1397,7 +1397,7 @@ Sint32 TreeRoomsGaretGathersActions[] = {
     SC_END,
 };
 
-Sint32 TreeRoomsIvanGathersActions[] = {
+static Sint32 TreeRoomsIvanGathersActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(182, 0, 90),
     SC_SYNC,
@@ -1405,7 +1405,7 @@ Sint32 TreeRoomsIvanGathersActions[] = {
     SC_END,
 };
 
-Sint32 TreeRoomsMiaGathersActions[] = {
+static Sint32 TreeRoomsMiaGathersActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 104),
     SC_SYNC,
@@ -1416,7 +1416,7 @@ Sint32 TreeRoomsMiaGathersActions[] = {
 // Tret's face sinks into the wall at the end of the conversation after the battle. Eight times it
 // rises 80 pixels for 4 ticks and drops back 78, a sixteenth smaller each time, and then it is put
 // away.
-Sint32 TreeRoomsFaceSinksActions[] = {
+static Sint32 TreeRoomsFaceSinksActions[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(80)),
     SC_WAIT(4),
@@ -1432,7 +1432,7 @@ Sint32 TreeRoomsFaceSinksActions[] = {
 
 // Garet, Ivan and Mia walk back into Isaac at the end of the conversation after the battle, and
 // are put away.
-Sint32 TreeRoomsWalkBackToLeaderScript[] = {
+static Sint32 TreeRoomsWalkBackToLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(166, 0, 80),
     SC_SYNC,
@@ -1442,7 +1442,7 @@ Sint32 TreeRoomsWalkBackToLeaderScript[] = {
 };
 
 // The tint's steps of red, green and blue, three to an entry: a ramp from 0 up to 4 and back.
-Uint32 TreeRoomsTintSteps[] = {
+static Uint32 TreeRoomsTintSteps[] = {
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
@@ -1500,7 +1500,7 @@ Uint32 TreeRoomsTintSteps[] = {
     99, 99, 99,
 };
 
-SCENE_ENTRANCE TreeRoomsEntrances[] = {
+static SCENE_ENTRANCE TreeRoomsEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 136, 0, 136, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { TREE_ROOMS_KOLIMA_FOREST_TREE, CONDITION_ALWAYS,
       488, 0, 248, FACING_NORTH, 0, 352, 0, 640, 272, 0 },
@@ -1586,7 +1586,7 @@ SCENE_ENTRANCE TreeRoomsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_EXIT_REGION TreeRoomsRegions[] = {
+static SCENE_REGION TreeRoomsRegions[] = {
     { 420, 28, 68, 428, 36, 76, -1, TREE_ROOMS_ENTRANCE_TO_SECOND_FLOOR },
     { 228, 28, 338, 236, 36, 346, -1, TREE_ROOMS_THIRD_FLOOR_TO_FOURTH_FLOOR },
 #if !ALTIN_LADDER_AND_TRET_VINE_EXITS_ENLARGED
@@ -1597,7 +1597,7 @@ SCENE_EXIT_REGION TreeRoomsRegions[] = {
     { -1, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-Uint32 TreeRoomsExits[] = {
+static Uint32 TreeRoomsExits[] = {
     SCENE_EXITS(TreeRooms),
     SCENE_EXIT(TREE_ROOMS_KOLIMA_FOREST_TREE,
                KolimaForestTree,
@@ -1643,7 +1643,7 @@ Uint32 TreeRoomsExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE TreeRoomsActorPlacements[] = {
+static ACTOR_PLACE TreeRoomsActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1658,7 +1658,7 @@ ACTOR_PLACE TreeRoomsActorPlacements[] = {
 };
 // clang-format on
 
-CUE TreeRoomsCues[] = {
+static CUE TreeRoomsCues[] = {
     {CUE_EXIT | CUE_FLAG_FACING | FACING_SOUTH,
      TREE_ROOMS_KOLIMA_FOREST_TREE, CONDITION_ALWAYS,
      TREE_ROOMS_KOLIMA_FOREST_TREE},
@@ -1841,4 +1841,4 @@ CUE TreeRoomsCues[] = {
 
 // Where in TreeRoomsTintSteps the tint is, a random number of entries on each
 // time.
-Sint32 TreeRoomsTintIndex = 0;
+static Sint32 TreeRoomsTintIndex = 0;

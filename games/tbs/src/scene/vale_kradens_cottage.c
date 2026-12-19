@@ -157,16 +157,16 @@ typedef enum VALE_KRADENS_COTTAGE_METATILE_BEHAVIOR
 } VALE_KRADENS_COTTAGE_METATILE_BEHAVIOR;
 
 Sint32                scInit(void);
-extern Sint32         ValeKradensCottageRockslideSurvivorEscapeActions[];
-extern Sint32         ValeKradensCottageRockslideSurvivorSquashes[];
-extern Sint32         ValeKradensCottageFaceTargetActions[];
-extern SCENE_ENTRANCE ValeKradensCottageEntrances[];
-extern Uint32         ValeKradensCottageExits[];
-extern ACTOR_PLACE    ValeKradensCottageActorPlacements[];
-extern CUE            ValeKradensCottageCues[];
-extern CUE            ValeKradensCottageStormCues[];
-extern CUE            ValeKradensCottageCuesAfterKalay[];
-extern Uint16         ValeKradensCottageDoorOpens[];
+static Sint32         ValeKradensCottageRockslideSurvivorEscapeActions[];
+static Sint32         ValeKradensCottageRockslideSurvivorSquashes[];
+static Sint32         ValeKradensCottageFaceTargetActions[];
+static SCENE_ENTRANCE ValeKradensCottageEntrances[];
+static Uint32         ValeKradensCottageExits[];
+static ACTOR_PLACE    ValeKradensCottageActorPlacements[];
+static CUE            ValeKradensCottageCues[];
+static CUE            ValeKradensCottageStormCues[];
+static CUE            ValeKradensCottageCuesAfterKalay[];
+static Uint16         ValeKradensCottageDoorOpens[];
 
 // The placed actors, numbered in the order of
 // ValeKradensCottageActorPlacements. Garet and Jenna, placed between Kraden and
@@ -215,7 +215,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ValeKradensCottageEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1284,7 +1284,7 @@ static void scValeKradensCottageTalkToCottageVisitor(void)
 }
 
 // Leads the party away from the broken fence, then leaves the scene.
-Sint32 ValeKradensCottageRockslideSurvivorEscapeActions[] = {
+static Sint32 ValeKradensCottageRockslideSurvivorEscapeActions[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(72, 0, 294),
     SC_SYNC,
@@ -1298,7 +1298,7 @@ Sint32 ValeKradensCottageRockslideSurvivorEscapeActions[] = {
 
 // The survivor squashes flat and recovers every 68 ticks as he lies by the
 // fence.
-Sint32 ValeKradensCottageRockslideSurvivorSquashes[] = {
+static Sint32 ValeKradensCottageRockslideSurvivorSquashes[] = {
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16),
     SC_ADD(SW_SCALE_X, toFIXED(1) / 32),
     SC_WAIT(2),
@@ -1318,12 +1318,12 @@ Sint32 ValeKradensCottageRockslideSurvivorSquashes[] = {
 };
 
 // Keeps a watched actor facing its current target.
-Sint32 ValeKradensCottageFaceTargetActions[] = {
+static Sint32 ValeKradensCottageFaceTargetActions[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE ValeKradensCottageEntrances[] = {
+static SCENE_ENTRANCE ValeKradensCottageEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 228,
      0, 172,
@@ -1390,7 +1390,7 @@ SCENE_ENTRANCE ValeKradensCottageEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 ValeKradensCottageExits[] = {
+static Uint32 ValeKradensCottageExits[] = {
     SCENE_EXITS(ValeKradensCottage),
     SCENE_EXIT(
         VALE_KRADENS_COTTAGE_VALE_NORTH, Vale, VALE_VALE_KRADENS_COTTAGE_NORTH),
@@ -1418,7 +1418,7 @@ Uint32 ValeKradensCottageExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE ValeKradensCottageActorPlacements[] = {
+static ACTOR_PLACE ValeKradensCottageActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         72, 0, 256, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1445,7 +1445,7 @@ ACTOR_PLACE ValeKradensCottageActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ValeKradensCottageCues[] = {
+static CUE ValeKradensCottageCues[] = {
     { CUE_TALK, ACTOR_KRADEN, CONDITION_ALWAYS,
       SCRIPT_REF(scValeKradensCottageKradenPlansSanctumVisit) },
     { CUE_TALK, ACTOR_BOY_BY_THE_FENCE, CONDITION_ALWAYS,
@@ -1474,7 +1474,7 @@ CUE ValeKradensCottageCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValeKradensCottageStormCues[] = {
+static CUE ValeKradensCottageStormCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_KRADENS_COTTAGE_NORTH_WAY_TO_VALE, CONDITION_ALWAYS,
       VALE_KRADENS_COTTAGE_TO_VALE_PROLOGUE_NORTH },
     { CUE_EXIT, METATILE_BEHAVIOR_KRADENS_COTTAGE_SOUTH_WAY_TO_VALE, CONDITION_ALWAYS,
@@ -1494,7 +1494,7 @@ CUE ValeKradensCottageStormCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ValeKradensCottageCuesAfterKalay[] = {
+static CUE ValeKradensCottageCuesAfterKalay[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_KRADENS_COTTAGE_NORTH_WAY_TO_VALE, CONDITION_ALWAYS,
       VALE_KRADENS_COTTAGE_VALE_NORTH },
     { CUE_EXIT, METATILE_BEHAVIOR_KRADENS_COTTAGE_SOUTH_WAY_TO_VALE, CONDITION_ALWAYS,
@@ -1523,7 +1523,7 @@ CUE ValeKradensCottageCuesAfterKalay[] = {
 
 // The cottage's arched front door opening. It is two pictures from the layout's
 // metatiles below the village, drawn over the closed door on the middle layer.
-Uint16 ValeKradensCottageDoorOpens[] = {
+static Uint16 ValeKradensCottageDoorOpens[] = {
     MAP_EDIT_STEP_ROW(2, 36, 2, 2, 1),
     MAP_EDIT_STEP_ROW(4, 36, 2, 2, 1),
     MAP_EDIT_STEPS_END,

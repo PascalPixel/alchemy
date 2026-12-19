@@ -16,10 +16,10 @@
 #include "field/script.h"
 #include "scene/exits/sol_sanctum.h"
 
-extern SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[];
-extern Uint32         SolSanctumPsynergyStoneExits[];
-extern ACTOR_PLACE    SolSanctumPsynergyStoneActorPlacements[];
-extern CUE            SolSanctumPsynergyStoneCues[];
+static SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[];
+static Uint32         SolSanctumPsynergyStoneExits[];
+static ACTOR_PLACE    SolSanctumPsynergyStoneActorPlacements[];
+static CUE            SolSanctumPsynergyStoneCues[];
 
 // Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another
 // area, and other areas use the numbers for their own.
@@ -30,7 +30,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SolSanctumPsynergyStoneEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -70,7 +70,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[] = {
+static SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 87,
      0, 142,
@@ -92,7 +92,7 @@ SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 SolSanctumPsynergyStoneExits[] = {
+static Uint32 SolSanctumPsynergyStoneExits[] = {
     SCENE_EXITS(SolSanctumPsynergyStone),
     SCENE_EXIT(SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE,
                SolSanctumStatue,
@@ -100,11 +100,11 @@ Uint32 SolSanctumPsynergyStoneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SolSanctumPsynergyStoneActorPlacements[] = {
+static ACTOR_PLACE SolSanctumPsynergyStoneActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE SolSanctumPsynergyStoneCues[] = {
+static CUE SolSanctumPsynergyStoneCues[] = {
     {CUE_EXIT,
      SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE, CONDITION_ALWAYS,
      SOL_SANCTUM_PSYNERGY_STONE_SOL_SANCTUM_STATUE},

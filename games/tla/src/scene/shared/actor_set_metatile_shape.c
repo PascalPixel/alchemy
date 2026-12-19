@@ -1,7 +1,7 @@
 // Gives the metatile of `layer` under an actor the shape of the ground there,
 // `level` steps of 8 pixels (METATILE_HEIGHT_STEPS) higher, or lower when
 // negative, as a crumbling pillar sinks 4.
-void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id)
+static void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Uint8 *shape =

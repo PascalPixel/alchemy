@@ -23,10 +23,10 @@
 #include "scene/exits/goma_cave.h"
 #include "scene/goma_cave.h"
 
-extern SCENE_ENTRANCE GomaCavePondEntrances[];
-extern Uint32         GomaCavePondExits[];
-extern ACTOR_PLACE    GomaCavePondActorPlacements[];
-extern CUE            GomaCavePondCues[];
+static SCENE_ENTRANCE GomaCavePondEntrances[];
+static Uint32         GomaCavePondExits[];
+static ACTOR_PLACE    GomaCavePondActorPlacements[];
+static CUE            GomaCavePondCues[];
 
 // The room's one placed actor.
 typedef enum GOMA_CAVE_POND_ACTOR_ID
@@ -40,7 +40,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return GomaCavePondEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -82,7 +82,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-SCENE_ENTRANCE GomaCavePondEntrances[] = {
+static SCENE_ENTRANCE GomaCavePondEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -116,7 +116,7 @@ SCENE_ENTRANCE GomaCavePondEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 GomaCavePondExits[] = {
+static Uint32 GomaCavePondExits[] = {
     SCENE_EXITS(GomaCavePond),
     SCENE_EXIT(GOMA_CAVE_POND_GOMA_CAVE_PILLAR_WEST,
                GomaCavePillar,
@@ -131,14 +131,14 @@ Uint32 GomaCavePondExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE GomaCavePondActorPlacements[] = {
+static ACTOR_PLACE GomaCavePondActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 // clang-format on
 
-CUE GomaCavePondCues[] = {
+static CUE GomaCavePondCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      5, CONDITION_ALWAYS,
      GOMA_CAVE_POND_GOMA_CAVE_PILLAR_WEST},

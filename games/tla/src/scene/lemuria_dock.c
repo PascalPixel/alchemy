@@ -27,13 +27,14 @@ enum
 };
 
 #include "text/msg_ids.h"
-extern Uint32   LemuriaDockExits[];
-extern Uint32   LemuriaDockExitsToOtherWayIn[];
-extern MAP_EDIT LemuriaDockCabinDoor;
-extern Uint16   LemuriaDockCabinDoorOpening[];
+static Uint32   LemuriaDockExits[];
+static Uint32   LemuriaDockExitsToOtherWayIn[];
+static MAP_EDIT LemuriaDockCabinDoor;
+static Uint16   LemuriaDockCabinDoorOpening[];
 
-void scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode);
-void scLemuriaDockCyclePalette(void);
+static void
+scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode);
+static void           scLemuriaDockCyclePalette(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -63,7 +64,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Lemuria, where Kraden is not already on the dock he steps out from the leader
 // and walks to his place by the ship; where he is, he walks back into the
 // leader.
-void scLemuriaDockMoveKraden(void)
+static void scLemuriaDockMoveKraden(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -105,7 +106,7 @@ void scLemuriaDockMoveKraden(void)
 // Kraden asks whether the party is ready to sail (to Mind Read he starts and
 // turns to the leader first). At yes the leader walks up beside him and the
 // party sets sail.
-void scLemuriaDockAskSettingOff(void)
+static void scLemuriaDockAskSettingOff(void)
 {
     MAIN_ROUTINE_STATE *party;
     Sint32              id;
@@ -157,7 +158,8 @@ void scLemuriaDockAskSettingOff(void)
 
 // The door opens and the leader walks in through it, lined up with it first
 // (`mode` 0) or straight ahead (`mode` 1), leaving by `exit`.
-void scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
+static void
+scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 {
     Sint32 id;
 
@@ -183,7 +185,7 @@ void scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 
 // Felix walks north into the door on the ship's deck: it opens and he goes down
 // into the cabins.
-void scLemuriaDockEnterCabins(Sint32 exit)
+static void scLemuriaDockEnterCabins(Sint32 exit)
 {
     scLemuriaDockEnterDoor(&LemuriaDockCabinDoor, exit, 0);
 }
@@ -196,7 +198,7 @@ const CUE *scGetCues(void)
 // A palette event: every eighth tick it turns both runs of
 // LEMURIAN_SHIP_PALETTE's colours round by one, as the Lemurian Ship's deck
 // turns its own: the blues of the band along the ship's hull, and the surf.
-void scLemuriaDockCyclePalette(void)
+static void scLemuriaDockCyclePalette(void)
 {
     if ((TickCount & 7) == 0)
     {
@@ -257,7 +259,7 @@ SCENE_ENTRANCE SceneEntrances[] = {
 // clang-format off
 // The dock's ways out: back to Lemuria's harbour, up to the shore of Ancient Lemuria, and down into
 // the ship's cabins.
-Uint32 LemuriaDockExits[] = {
+static Uint32 LemuriaDockExits[] = {
     SCENE_EXITS(LemuriaDock),
     SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
                       LEMURIA_ENTRANCE_LEMURIA_DOCK_NORTH, EXIT_FLAG_NONE),
@@ -270,7 +272,7 @@ Uint32 LemuriaDockExits[] = {
 
 // The same ways out once the party came by Lemuria's other way in, which bring it back to the
 // harbour's and the shore's other sides.
-Uint32 LemuriaDockExitsToOtherWayIn[] = {
+static Uint32 LemuriaDockExitsToOtherWayIn[] = {
     SCENE_EXITS(LemuriaDock),
     SCENE_EXIT_UNLESS(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH, LemuriaEntrance,
                       LEMURIA_ENTRANCE_LEMURIA_DOCK_SOUTH, EXIT_FLAG_NONE),
@@ -292,16 +294,16 @@ ACTOR_PLACE ActorPlacements[] = {
 };
 
 // The cabin door's opening, one tick of metatiles copied over the shut door.
-Uint16 LemuriaDockCabinDoorOpening[] = {
+static Uint16 LemuriaDockCabinDoorOpening[] = {
     MAP_EDIT_STEP_ROW(51, 38, 1, 1, 6),
     MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The cabin door's opening, at its place on the map grid.
-MAP_EDIT LemuriaDockCabinDoor = {LemuriaDockCabinDoorOpening, 70, 22};
+static MAP_EDIT LemuriaDockCabinDoor = {LemuriaDockCabinDoorOpening, 70, 22};
 
-CUE      SceneCues[]          = {
+CUE             SceneCues[]          = {
     {CUE_EXIT,
      LEMURIA_DOCK_ANCIENT_LEMURIA_EAST_A, CONDITION_ALWAYS,
      LEMURIA_DOCK_ANCIENT_LEMURIA_EAST_A},

@@ -41,14 +41,14 @@
 #include "scene/exits/sol_sanctum.h"
 #include "text/msg_ids.h"
 
-extern Sint32         ValeEruptionLeaderWalksDown[];
-extern Sint32         ValeEruptionGaretWalksDown[];
-extern Sint32         ValeEruptionEnterSanctum[];
-extern SCENE_ENTRANCE ValeEruptionEntrances[];
-extern Uint32         ValeEruptionExits[];
-extern ACTOR_PLACE    ValeEruptionActorPlacements[];
-extern CUE            ValeEruptionCues[];
-extern Uint16         ValeEruptionSanctumDoorOpens[];
+static Sint32         ValeEruptionLeaderWalksDown[];
+static Sint32         ValeEruptionGaretWalksDown[];
+static Sint32         ValeEruptionEnterSanctum[];
+static SCENE_ENTRANCE ValeEruptionEntrances[];
+static Uint32         ValeEruptionExits[];
+static ACTOR_PLACE    ValeEruptionActorPlacements[];
+static CUE            ValeEruptionCues[];
+static Uint16         ValeEruptionSanctumDoorOpens[];
 
 // The placed actors, numbered in the order of ValeEruptionActorPlacements.
 // Garet's row places the party's Garet and takes no number.
@@ -121,7 +121,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ValeEruptionEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -529,7 +529,7 @@ static void scValeEruptionReturnFromMtAleph(void)
 }
 
 // Isaac walks down from the path to the villagers before the sanctum.
-Sint32 ValeEruptionLeaderWalksDown[] = {
+static Sint32 ValeEruptionLeaderWalksDown[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(128, 0, 378),
     SC_SYNC,
@@ -544,7 +544,7 @@ Sint32 ValeEruptionLeaderWalksDown[] = {
 };
 
 // Garet follows him, stopping a little above.
-Sint32 ValeEruptionGaretWalksDown[] = {
+static Sint32 ValeEruptionGaretWalksDown[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(128, 0, 378),
     SC_SYNC,
@@ -557,7 +557,7 @@ Sint32 ValeEruptionGaretWalksDown[] = {
 };
 
 // Isaac, then Garet, walk through the sanctum's door.
-Sint32 ValeEruptionEnterSanctum[] = {
+static Sint32 ValeEruptionEnterSanctum[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(255, 0, 452),
     SC_SYNC,
@@ -567,7 +567,7 @@ Sint32 ValeEruptionEnterSanctum[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE ValeEruptionEntrances[] = {
+static SCENE_ENTRANCE ValeEruptionEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 110,
      0, 270,
@@ -589,14 +589,14 @@ SCENE_ENTRANCE ValeEruptionEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 ValeEruptionExits[] = {
+static Uint32 ValeEruptionExits[] = {
     SCENE_EXITS(ValeEruption),
     SCENE_EXIT(VALE_ERUPTION_TO_SANCTUM, Sanctum, SANCTUM_FROM_VALE_ERUPTION),
     SCENE_EXITS_END,
 };
 
 // clang-format off
-ACTOR_PLACE ValeEruptionActorPlacements[] = {
+static ACTOR_PLACE ValeEruptionActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         104, 0, 258, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_IN_TALL_HAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -627,12 +627,12 @@ ACTOR_PLACE ValeEruptionActorPlacements[] = {
 };
 // clang-format on
 
-CUE ValeEruptionCues[] = {
+static CUE ValeEruptionCues[] = {
     {CUE_TABLE_END},
 };
 
 // The sanctum's door, two metatiles wide, opening in two steps.
-Uint16 ValeEruptionSanctumDoorOpens[] = {
+static Uint16 ValeEruptionSanctumDoorOpens[] = {
     MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
     MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
     MAP_EDIT_STEPS_END,

@@ -1,6 +1,6 @@
 // Sets stone head `id` out of the wall at the hold under (x, y, z), in 16.16
 // pixels, and makes that hold solid rock.
-void scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z)
+static void scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z)
 {
     ACTOR        *actor    = fdActorGet(id);
     MAP_METATILE *metatile = ((MAP_STATE *)RamHeapSlots->mapGrid)

@@ -9,12 +9,6 @@
 // Weeds also grow in three patches along the path under the front wall, and
 // Cyclone there uncovers a Mint (scJupiterLighthouseScatterWeedsOverMint).
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "field/field_engine.h"
 #include "flags.h"
 #include "field/field_effect.h"
@@ -48,11 +42,11 @@ void                         scFieldEffectSpawn(Sint32                x,
                                                 Sint32                velocityZ,
                                                 Uint32                flags,
                                                 const EFFECT_OPTIONS *options);
-void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void);
-void scJupiterLighthouseScatterWeedsBelowTheStairs(void);
-void scJupiterLighthouseScatterEastWeeds(void);
-void scJupiterLighthouseScatterWeedsOverMint(void);
-void scJupiterLighthouseTeleportToBasement(void);
+static void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void);
+static void scJupiterLighthouseScatterWeedsBelowTheStairs(void);
+static void scJupiterLighthouseScatterEastWeeds(void);
+static void scJupiterLighthouseScatterWeedsOverMint(void);
+static void scJupiterLighthouseTeleportToBasement(void);
 
 // The grounds' map metatiles that answer Cyclone: the weeds round the
 // teleporter pad and under the front wall, the pad itself, and the weeds over
@@ -91,7 +85,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Cyclone cast in the weeds just north of the teleporter pad in the west dead
 // end (metatiles (9, 19), (6, 20) and (7, 20)) scatters those within two
 // metatiles of Felix.
-void scJupiterLighthouseScatterWeedsNorthOfTheTeleporter(void)
+static void scJupiterLighthouseScatterWeedsNorthOfTheTeleporter(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 4, 2, 70, 19, 1);
 }
@@ -99,7 +93,7 @@ void scJupiterLighthouseScatterWeedsNorthOfTheTeleporter(void)
 // Cyclone cast in the weeds just south of the teleporter pad in the west dead
 // end (metatiles (5,
 // 22) to (8, 23)) scatters those within two metatiles of Felix.
-void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void)
+static void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 4, 2, 69, 22, 1);
 }
@@ -107,7 +101,7 @@ void scJupiterLighthouseScatterWeedsSouthOfTheTeleporter(void)
 // Cyclone cast in the weeds under the west end of the lighthouse's front wall
 // (metatiles (15, 25) to (17, 27)) scatters those within two metatiles of
 // Felix.
-void scJupiterLighthouseScatterWestWeeds(void)
+static void scJupiterLighthouseScatterWestWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 3, 3, 79, 25, 1);
 }
@@ -115,7 +109,7 @@ void scJupiterLighthouseScatterWestWeeds(void)
 // Cyclone cast in the weeds below the stairs in the middle of the lighthouse's
 // front (metatiles (21, 26) to (25, 28)) scatters those within two metatiles of
 // Felix.
-void scJupiterLighthouseScatterWeedsBelowTheStairs(void)
+static void scJupiterLighthouseScatterWeedsBelowTheStairs(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 5, 3, 85, 26, 1);
 }
@@ -123,7 +117,7 @@ void scJupiterLighthouseScatterWeedsBelowTheStairs(void)
 // Cyclone cast in the weeds under the east part of the lighthouse's front
 // (metatiles (30, 26) to (34, 28)) scatters those within two metatiles of
 // Felix.
-void scJupiterLighthouseScatterEastWeeds(void)
+static void scJupiterLighthouseScatterEastWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(56, 0, 5, 3, 94, 26, 1);
 }
@@ -137,7 +131,7 @@ void scJupiterLighthouseScatterEastWeeds(void)
 // of the lighthouse's front wall, scatters them and, until it is found,
 // uncovers a Mint under Felix's feet: he jumps a metatile west off it, and its
 // green leaf lies in the cleared sand.
-void scJupiterLighthouseScatterWeedsOverMint(void)
+static void scJupiterLighthouseScatterWeedsOverMint(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -167,7 +161,7 @@ void scJupiterLighthouseScatterWeedsOverMint(void)
 // Cyclone on the purple teleporter pad in the west dead end, metatile (7, 21):
 // the whirlwind lifts Felix up off the screen, and he drops onto the near
 // teleporter in the cave beneath the lighthouse.
-void scJupiterLighthouseTeleportToBasement(void)
+static void scJupiterLighthouseTeleportToBasement(void)
 {
     slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_ENTRANCE_JUPITER_LIGHTHOUSE_BASEMENT);
@@ -210,12 +204,6 @@ extern Sint32 PaletteCyclePausesInScripts;
 extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
-
-#if !FIX_FUNCTION_SIGNATURES
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 
 // Unused: nothing in the entrance sets scActorEmitSmoke as an update.
 

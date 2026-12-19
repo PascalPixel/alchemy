@@ -143,44 +143,44 @@ typedef struct LOG_ROOMS_A_STOP
 STATIC_ASSERT(sizeof(LOG_ROOMS_A_STOP_CONNECTION) == 4);
 STATIC_ASSERT(sizeof(LOG_ROOMS_A_STOP) == 16);
 
-extern LOG_ROOMS_A_STOP  LogRoomsAStops[LOG_STOP_COUNT];
-extern Sint32            LogRoomsABeatenThiefGasps[];
-extern Sint32            LogRoomsAFirstThiefComesIn[];
-extern Sint32            LogRoomsASecondThiefComesIn[];
-extern Sint32            LogRoomsAVillagerLeavesLoft[];
-extern Sint32            LogRoomsATiedThiefLeavesLoft[];
-extern Sint32            LogRoomsAToSecondChest[];
-extern Sint32            LogRoomsAToFirstChest[];
-extern Sint32            LogRoomsABackFromChests[];
-extern Sint32            LogRoomsASuspectToWestBedHead[];
-extern Sint32            LogRoomsASuspectRoundToWestBedHead[];
-extern Sint32            LogRoomsASuspectToMiddleBedHead[];
-extern Sint32            LogRoomsASuspectToEastBedHead[];
-extern Sint32            LogRoomsASuspectRoundToEastBedHead[];
-extern Sint32            LogRoomsASuspectToWestBedFoot[];
-extern Sint32            LogRoomsASuspectRoundToWestBedFoot[];
-extern Sint32            LogRoomsASuspectToMiddleBedFoot[];
-extern Sint32            LogRoomsASuspectToEastBedFoot[];
-extern Sint32            LogRoomsASuspectRoundToEastBedFoot[];
-extern Sint32            LogRoomsASuspectAcrossToWestOfBeds[];
-extern Sint32            LogRoomsASuspectToWestOfBeds[];
-extern Sint32            LogRoomsASuspectAcrossToEastOfBeds[];
-extern Sint32            LogRoomsASuspectToEastOfBeds[];
-extern Sint32            LogRoomsASuspectToSouthWestCorner[];
-extern Sint32            LogRoomsASuspectAlongToSouthWestCorner[];
-extern Sint32            LogRoomsASuspectToSouthEastCorner[];
-extern Sint32            LogRoomsASuspectAlongToSouthEastCorner[];
-extern SCENE_ENTRANCE    LogRoomsAEntrances[];
-extern SCENE_EXIT_REGION LogRoomsARegions[];
-extern Uint32            LogRoomsAExits[];
-extern ACTOR_PLACE       LogRoomsAActorPlacements[];
-extern ACTOR_PLACE       LogRoomsALoftActorPlacements[];
-extern CUE               LogRoomsACues[];
-extern CUE               LogRoomsALoftCues[];
-extern CUE               LogRoomsACuesAfterThieves[];
-extern Sint32           *LogRoomsALeaderRunsOn[];
-extern Sint32           *LogRoomsALeaderRunsBack[];
-extern Sint32           *LogRoomsAThiefRuns[];
+static LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT];
+static Sint32           LogRoomsABeatenThiefGasps[];
+static Sint32           LogRoomsAFirstThiefComesIn[];
+static Sint32           LogRoomsASecondThiefComesIn[];
+static Sint32           LogRoomsAVillagerLeavesLoft[];
+static Sint32           LogRoomsATiedThiefLeavesLoft[];
+static Sint32           LogRoomsAToSecondChest[];
+static Sint32           LogRoomsAToFirstChest[];
+static Sint32           LogRoomsABackFromChests[];
+static Sint32           LogRoomsASuspectToWestBedHead[];
+static Sint32           LogRoomsASuspectRoundToWestBedHead[];
+static Sint32           LogRoomsASuspectToMiddleBedHead[];
+static Sint32           LogRoomsASuspectToEastBedHead[];
+static Sint32           LogRoomsASuspectRoundToEastBedHead[];
+static Sint32           LogRoomsASuspectToWestBedFoot[];
+static Sint32           LogRoomsASuspectRoundToWestBedFoot[];
+static Sint32           LogRoomsASuspectToMiddleBedFoot[];
+static Sint32           LogRoomsASuspectToEastBedFoot[];
+static Sint32           LogRoomsASuspectRoundToEastBedFoot[];
+static Sint32           LogRoomsASuspectAcrossToWestOfBeds[];
+static Sint32           LogRoomsASuspectToWestOfBeds[];
+static Sint32           LogRoomsASuspectAcrossToEastOfBeds[];
+static Sint32           LogRoomsASuspectToEastOfBeds[];
+static Sint32           LogRoomsASuspectToSouthWestCorner[];
+static Sint32           LogRoomsASuspectAlongToSouthWestCorner[];
+static Sint32           LogRoomsASuspectToSouthEastCorner[];
+static Sint32           LogRoomsASuspectAlongToSouthEastCorner[];
+static SCENE_ENTRANCE   LogRoomsAEntrances[];
+static SCENE_REGION     LogRoomsARegions[];
+static Uint32           LogRoomsAExits[];
+static ACTOR_PLACE      LogRoomsAActorPlacements[];
+static ACTOR_PLACE      LogRoomsALoftActorPlacements[];
+static CUE              LogRoomsACues[];
+static CUE              LogRoomsALoftCues[];
+static CUE              LogRoomsACuesAfterThieves[];
+static Sint32          *LogRoomsALeaderRunsOn[];
+static Sint32          *LogRoomsALeaderRunsBack[];
+static Sint32          *LogRoomsAThiefRuns[];
 
 // Where the mayor stands once the thieves are jailed: a step south of his place
 // by the east wall, where the French, Spanish and Italian editions leave him.
@@ -381,7 +381,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 
 // Returns the one exit region: the box around (648, 416) in the room with the
 // crate, which takes LOG_ROOMS_A_VAULT_WEST back out to Vault.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return LogRoomsARegions;
 }
@@ -3834,7 +3834,7 @@ static void scLogRoomsASpreadOutToCornerSuspects(void)
         {0, 0}                      \
     }
 // The route network's stops, each with its links to the others.
-LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT] = {
+static LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT] = {
     {4, 0, {0},
      {CONNECTION(1, FACING_EAST), CONNECTION(30, FACING_WEST), NO_CONNECTION}},
     {6, 0, {0},
@@ -3916,7 +3916,7 @@ LOG_ROOMS_A_STOP LogRoomsAStops[LOG_STOP_COUNT] = {
 
 // A beaten thief lying on the floor gasps twice, his sprite squashed and let go, then lies still
 // for three seconds, over and over.
-Sint32 LogRoomsABeatenThiefGasps[] = {
+static Sint32 LogRoomsABeatenThiefGasps[] = {
     SC_ADD(SW_SCALE_Y, (-toFIXED(1) / 16)),
     SC_ADD(SW_SCALE_X, (-toFIXED(1) / 256)),
     SC_WAIT(2),
@@ -3939,7 +3939,7 @@ Sint32 LogRoomsABeatenThiefGasps[] = {
 };
 
 // The leader's two men come in from the attic behind him and take their places beside him.
-Sint32 LogRoomsAFirstThiefComesIn[] = {
+static Sint32 LogRoomsAFirstThiefComesIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
     SC_SYNC,
@@ -3953,7 +3953,7 @@ Sint32 LogRoomsAFirstThiefComesIn[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASecondThiefComesIn[] = {
+static Sint32 LogRoomsASecondThiefComesIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
     SC_SYNC,
@@ -3968,7 +3968,7 @@ Sint32 LogRoomsASecondThiefComesIn[] = {
 // The loft's walks once the thieves are beaten: the freed villager, and the thieves bound, go down
 // the way to the room with the crate and are gone; the strongman and the mayor go round to the
 // second and the first chest and come back from them.
-Sint32 LogRoomsAVillagerLeavesLoft[] = {
+static Sint32 LogRoomsAVillagerLeavesLoft[] = {
     SC_SPEED(0.8),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
@@ -3980,7 +3980,7 @@ Sint32 LogRoomsAVillagerLeavesLoft[] = {
     SC_END,
 };
 
-Sint32 LogRoomsATiedThiefLeavesLoft[] = {
+static Sint32 LogRoomsATiedThiefLeavesLoft[] = {
     SC_SPEED(0.8),
     SC_ANIMATION(ANIM_THIEF_TIED_UP_WALK),
     SC_MOVE(776, 0, 408),
@@ -3992,7 +3992,7 @@ Sint32 LogRoomsATiedThiefLeavesLoft[] = {
     SC_END,
 };
 
-Sint32 LogRoomsAToSecondChest[] = {
+static Sint32 LogRoomsAToSecondChest[] = {
     SC_SPEED(0.8),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(792, 0, 408),
@@ -4011,7 +4011,7 @@ Sint32 LogRoomsAToSecondChest[] = {
     SC_END,
 };
 
-Sint32 LogRoomsAToFirstChest[] = {
+static Sint32 LogRoomsAToFirstChest[] = {
     SC_SPEED(0.8),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 408),
@@ -4028,7 +4028,7 @@ Sint32 LogRoomsAToFirstChest[] = {
     SC_END,
 };
 
-Sint32 LogRoomsABackFromChests[] = {
+static Sint32 LogRoomsABackFromChests[] = {
     SC_SPEED(0.8),
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(840, 0, 456),
@@ -4047,7 +4047,7 @@ Sint32 LogRoomsABackFromChests[] = {
 // beds: the head of each bed (z 632), its foot (z 696), beside the outer beds (x 72 and 264, z 648)
 // and the room's two south corners. A Round run goes about the end of the outer bed, an Across run
 // over the beds' row, an Along run past the feet of the beds.
-Sint32 LogRoomsASuspectToWestBedHead[] = {
+static Sint32 LogRoomsASuspectToWestBedHead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(104, 0, 632),
     SC_SYNC,
@@ -4055,7 +4055,7 @@ Sint32 LogRoomsASuspectToWestBedHead[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectRoundToWestBedHead[] = {
+static Sint32 LogRoomsASuspectRoundToWestBedHead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(72, 0, 696),
     SC_SYNC,
@@ -4067,7 +4067,7 @@ Sint32 LogRoomsASuspectRoundToWestBedHead[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToMiddleBedHead[] = {
+static Sint32 LogRoomsASuspectToMiddleBedHead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 632),
     SC_SYNC,
@@ -4075,7 +4075,7 @@ Sint32 LogRoomsASuspectToMiddleBedHead[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToEastBedHead[] = {
+static Sint32 LogRoomsASuspectToEastBedHead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(232, 0, 632),
     SC_SYNC,
@@ -4083,7 +4083,7 @@ Sint32 LogRoomsASuspectToEastBedHead[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectRoundToEastBedHead[] = {
+static Sint32 LogRoomsASuspectRoundToEastBedHead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(264, 0, 696),
     SC_SYNC,
@@ -4095,7 +4095,7 @@ Sint32 LogRoomsASuspectRoundToEastBedHead[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToWestBedFoot[] = {
+static Sint32 LogRoomsASuspectToWestBedFoot[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(104, 0, 696),
     SC_SYNC,
@@ -4103,7 +4103,7 @@ Sint32 LogRoomsASuspectToWestBedFoot[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectRoundToWestBedFoot[] = {
+static Sint32 LogRoomsASuspectRoundToWestBedFoot[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(80, 0, 640),
     SC_SYNC,
@@ -4115,7 +4115,7 @@ Sint32 LogRoomsASuspectRoundToWestBedFoot[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToMiddleBedFoot[] = {
+static Sint32 LogRoomsASuspectToMiddleBedFoot[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 696),
     SC_SYNC,
@@ -4123,7 +4123,7 @@ Sint32 LogRoomsASuspectToMiddleBedFoot[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToEastBedFoot[] = {
+static Sint32 LogRoomsASuspectToEastBedFoot[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(232, 0, 696),
     SC_SYNC,
@@ -4131,7 +4131,7 @@ Sint32 LogRoomsASuspectToEastBedFoot[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectRoundToEastBedFoot[] = {
+static Sint32 LogRoomsASuspectRoundToEastBedFoot[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(264, 0, 632),
     SC_SYNC,
@@ -4143,7 +4143,7 @@ Sint32 LogRoomsASuspectRoundToEastBedFoot[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectAcrossToWestOfBeds[] = {
+static Sint32 LogRoomsASuspectAcrossToWestOfBeds[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 648),
     SC_SYNC,
@@ -4153,7 +4153,7 @@ Sint32 LogRoomsASuspectAcrossToWestOfBeds[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToWestOfBeds[] = {
+static Sint32 LogRoomsASuspectToWestOfBeds[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(72, 0, 648),
     SC_SYNC,
@@ -4161,7 +4161,7 @@ Sint32 LogRoomsASuspectToWestOfBeds[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectAcrossToEastOfBeds[] = {
+static Sint32 LogRoomsASuspectAcrossToEastOfBeds[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 648),
     SC_SYNC,
@@ -4171,7 +4171,7 @@ Sint32 LogRoomsASuspectAcrossToEastOfBeds[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToEastOfBeds[] = {
+static Sint32 LogRoomsASuspectToEastOfBeds[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(264, 0, 648),
     SC_SYNC,
@@ -4179,7 +4179,7 @@ Sint32 LogRoomsASuspectToEastOfBeds[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToSouthWestCorner[] = {
+static Sint32 LogRoomsASuspectToSouthWestCorner[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(72, 0, 696),
     SC_SYNC,
@@ -4187,7 +4187,7 @@ Sint32 LogRoomsASuspectToSouthWestCorner[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectAlongToSouthWestCorner[] = {
+static Sint32 LogRoomsASuspectAlongToSouthWestCorner[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(120, 0, 696),
     SC_SYNC,
@@ -4197,7 +4197,7 @@ Sint32 LogRoomsASuspectAlongToSouthWestCorner[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectToSouthEastCorner[] = {
+static Sint32 LogRoomsASuspectToSouthEastCorner[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(264, 0, 696),
     SC_SYNC,
@@ -4205,7 +4205,7 @@ Sint32 LogRoomsASuspectToSouthEastCorner[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASuspectAlongToSouthEastCorner[] = {
+static Sint32 LogRoomsASuspectAlongToSouthEastCorner[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 696),
     SC_SYNC,
@@ -4215,7 +4215,7 @@ Sint32 LogRoomsASuspectAlongToSouthEastCorner[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE LogRoomsAEntrances[] = {
+static SCENE_ENTRANCE LogRoomsAEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { LOG_ROOMS_A_VAULT_EAST_SOUTHEAST, CONDITION_ALWAYS,
       192, 0, 220, FACING_NORTH, 0, 32, 0, 272, 240, 0 },
@@ -4246,12 +4246,12 @@ SCENE_ENTRANCE LogRoomsAEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_EXIT_REGION LogRoomsARegions[] = {
+static SCENE_REGION LogRoomsARegions[] = {
     {639, 33, 407, 657, 51, 425, CONDITION_ALWAYS, LOG_ROOMS_A_VAULT_WEST},
     {SCENE_TABLE_END},
 };
 
-Uint32 LogRoomsAExits[] = {
+static Uint32 LogRoomsAExits[] = {
     SCENE_EXITS(LogRoomsA),
     SCENE_EXIT(LOG_ROOMS_A_VAULT_EAST_SOUTHEAST, Vault, VAULT_LOG_ROOMS_A_EAST_SOUTHEAST),
     SCENE_EXIT(LOG_ROOMS_A_VAULT_SOUTHEAST, Vault, VAULT_LOG_ROOMS_A_SOUTHEAST),
@@ -4268,7 +4268,7 @@ Uint32 LogRoomsAExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE LogRoomsAActorPlacements[] = {
+static ACTOR_PLACE LogRoomsAActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4315,7 +4315,7 @@ ACTOR_PLACE LogRoomsAActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LogRoomsALoftActorPlacements[] = {
+static ACTOR_PLACE LogRoomsALoftActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4347,7 +4347,7 @@ ACTOR_PLACE LogRoomsALoftActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE LogRoomsACues[] = {
+static CUE LogRoomsACues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LOG_ROOMS_A_VAULT_EAST_SOUTHEAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LOG_ROOMS_A_VAULT_SOUTHEAST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LOG_ROOMS_A_VAULT_SOUTHWEST },
@@ -4493,7 +4493,7 @@ CUE LogRoomsACues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LogRoomsALoftCues[] = {
+static CUE LogRoomsALoftCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_LOG_ROOMS_A_LOFT_WAY_OUT, CONDITION_ALWAYS,
       SCRIPT_REF(scLogRoomsALeaveLoft) },
     { CUE_TALK, ACTOR_TIED_UP_VILLAGER, CONDITION_ALWAYS,
@@ -4506,7 +4506,7 @@ CUE LogRoomsALoftCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LogRoomsACuesAfterThieves[] = {
+static CUE LogRoomsACuesAfterThieves[] = {
     { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_LOG_ROOMS_A_INN_BARREL, CONDITION_ALWAYS,
       SCRIPT_REF(scVaultFindBone) },
     { CUE_EXIT, 1, CONDITION_ALWAYS, LOG_ROOMS_A_VAULT_EAST_SOUTHEAST },
@@ -4595,7 +4595,7 @@ CUE LogRoomsACuesAfterThieves[] = {
 
 // The suspected leader's runs when the party talks to him, by his routeSpot: on
 // round the beds, from the heads' row eastward, or back the other way.
-Sint32 *LogRoomsALeaderRunsOn[] = {
+static Sint32 *LogRoomsALeaderRunsOn[] = {
     LogRoomsASuspectToMiddleBedHead,
     LogRoomsASuspectToEastBedHead,
     LogRoomsASuspectRoundToEastBedFoot,
@@ -4603,7 +4603,7 @@ Sint32 *LogRoomsALeaderRunsOn[] = {
     LogRoomsASuspectToWestBedFoot,
     LogRoomsASuspectRoundToWestBedHead,
 };
-Sint32 *LogRoomsALeaderRunsBack[] = {
+static Sint32 *LogRoomsALeaderRunsBack[] = {
     LogRoomsASuspectRoundToWestBedFoot,
     LogRoomsASuspectToWestBedHead,
     LogRoomsASuspectToMiddleBedHead,
@@ -4615,7 +4615,7 @@ Sint32 *LogRoomsALeaderRunsBack[] = {
 // The suspected thief's runs when the party talks to him, four to a row:
 // scLogRoomsASuspectedThiefDodges picks the row by which way he is pushed and
 // the run by his routeSpot.
-Sint32 *LogRoomsAThiefRuns[] = {
+static Sint32 *LogRoomsAThiefRuns[] = {
     LogRoomsASuspectAcrossToEastOfBeds,
     LogRoomsASuspectToSouthEastCorner,
     LogRoomsASuspectAlongToSouthWestCorner,

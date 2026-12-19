@@ -7,14 +7,14 @@
 #include "actor_set_metatile_open.c"
 #include "scene/pillar_stand_in.h"
 
-void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
+static void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
 
 // Places each crumbling pillar of an (actor, flag) list: one that has given way
 // is moved out of sight; the others stand as their metatile's ground, 32 pixels
 // above the floor, which the leader jumps onto (MAP_METATILE_JUMP), and a
 // cracked one shows its cracks. A leader below the ground where he stands is
 // raised onto it.
-void scCrumblingPillarPlace(Uint16 *list)
+UNUSED static void scCrumblingPillarPlace(Uint16 *list)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     ACTOR     *leader;
@@ -69,7 +69,7 @@ void scCrumblingPillarPlace(Uint16 *list)
 
 // Stepping onto a crumbling pillar: the first time it cracks, the second time
 // it gives way with the leader.
-void scCrumblingPillarStep(Uint16 *list)
+UNUSED static void scCrumblingPillarStep(Uint16 *list)
 {
     ACTOR *leader;
     ACTOR *pillar;
@@ -145,7 +145,7 @@ void scCrumblingPillarStep(Uint16 *list)
 
 // A crumbling pillar named in an (actor, flag) list gives way with a shake,
 // dust and a thump.
-void scCrumblingPillarCollapse(const void *data, Sint32 id)
+UNUSED static void scCrumblingPillarCollapse(const void *data, Sint32 id)
 {
     const TRAP_ENTRY *entry = data;
     ACTOR            *actor = fdActorGet(id);
@@ -189,7 +189,7 @@ void scCrumblingPillarCollapse(const void *data, Sint32 id)
 
 // Keeps an actor's sprite picture loaded even out of sight, and stops it
 // moving, colliding and showing (fdActorDisableById).
-void scCrumblingPillarPrepare(Sint32 id)
+static void scCrumblingPillarPrepare(Sint32 id)
 {
     fdActorGet(id)->retainSpriteCache =
         ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
@@ -200,7 +200,7 @@ void scCrumblingPillarPrepare(Sint32 id)
 // loads the stand-in's and the two pictures' sprites beside the leader, the
 // cracked one showing its cracks, then puts them out of sight; a cracked pillar
 // takes the cracked picture.
-void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
+UNUSED static void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Uint8     *grid;
@@ -267,7 +267,7 @@ void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
 // As scCrumblingPillarStep, in a room whose pillars share one sprite: the
 // stand-in takes the pillar's place to crack or give way, and a cracked pillar
 // takes the cracked picture.
-void scCrumblingPillarStepWithStandIn(Uint16 *list)
+UNUSED static void scCrumblingPillarStepWithStandIn(Uint16 *list)
 {
     ACTOR *leader;
     ACTOR *standIn;

@@ -1,6 +1,6 @@
 // Runs the room's hook, then steps the vents: each active one puffs every ten
 // ticks.
-void scVentUpdate(void)
+static void scVentUpdate(void)
 {
     VENT_WORK  *state = VENT_STATE;
     VENT_ENTRY *entry = state->entries;

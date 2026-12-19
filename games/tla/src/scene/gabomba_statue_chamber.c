@@ -144,32 +144,32 @@ typedef enum GABOMBA_STATUE_CHAMBER_METATILE_BEHAVIOR
                                           // (24, 5).
 } GABOMBA_STATUE_CHAMBER_METATILE_BEHAVIOR;
 
-extern ACTOR_PLACE    GabombaStatueChamberIdolActorPlacements[];
-extern ACTOR_PLACE    GabombaStatueChamberWitchDoctorActorPlacements[];
-extern ACTOR_PLACE    GabombaStatueChamberPlacements[];
-extern CUE            GabombaStatueChamberIdolCues[];
-extern CUE            GabombaStatueChamberLiftCues[];
-extern CUE            GabombaStatueChamberWitchDoctorCues[];
-extern CUE            GabombaStatueChamberCues[];
-extern SCENE_REGION   GabombaStatueChamberIdolExitRegions[];
-extern Sint32         GabombaStatueChamberMirroredScript[];
-extern Uint32         GabombaStatueChamberSpinScript[];
-extern Sint32         GabombaStatueChamberChestDescendsScript[];
-extern Uint32         GabombaStatueChamberChestRisesScript[];
-extern Uint32         GabombaStatueChamberPartyLeavesScript[];
-extern Uint32         GabombaStatueChamberWalkOffScript[];
-extern Uint32         GabombaStatueChamberRejoinLeaderScript[];
+static ACTOR_PLACE    GabombaStatueChamberIdolActorPlacements[];
+static ACTOR_PLACE    GabombaStatueChamberWitchDoctorActorPlacements[];
+static ACTOR_PLACE    GabombaStatueChamberPlacements[];
+static CUE            GabombaStatueChamberIdolCues[];
+static CUE            GabombaStatueChamberLiftCues[];
+static CUE            GabombaStatueChamberWitchDoctorCues[];
+static CUE            GabombaStatueChamberCues[];
+static SCENE_REGION   GabombaStatueChamberIdolExitRegions[];
+static Sint32         GabombaStatueChamberMirroredScript[];
+static Uint32         GabombaStatueChamberSpinScript[];
+static Sint32         GabombaStatueChamberChestDescendsScript[];
+static Uint32         GabombaStatueChamberChestRisesScript[];
+static Uint32         GabombaStatueChamberPartyLeavesScript[];
+static Uint32         GabombaStatueChamberWalkOffScript[];
+static Uint32         GabombaStatueChamberRejoinLeaderScript[];
 
 // The item shown on the idol, while it is there: the Dragon's Eye in the small
 // idol's chamber, the black orb in the final chamber.
-extern ACTOR         *GabombaStatueChamberShownItem;
+static ACTOR         *GabombaStatueChamberShownItem;
 
-void                  scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z);
-void                  scGabombaStatueChamberOpenSecondHole(void);
-void                  scGabombaStatueChamberKeepItemWithIdol();
-void                  scGabombaStatueChamberInitIdol(void);
-void                  scGabombaStatueChamberInitLift(void);
-void                  scGabombaStatueChamberInitWitchDoctor(void);
+static void           scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z);
+static void           scGabombaStatueChamberOpenSecondHole(void);
+static void           scGabombaStatueChamberKeepItemWithIdol();
+static void           scGabombaStatueChamberInitIdol(void);
+static void           scGabombaStatueChamberInitLift(void);
+static void           scGabombaStatueChamberInitWitchDoctor(void);
 // Counts one more weird answer Felix gives (fdScriptCountAnswer, through the
 // overlay's stub).
 void                  scGabombaStatueChamberCountAnswer();
@@ -220,7 +220,7 @@ const CUE *scGetCues(void)
 // The Great Gabomba speaks a line through the seated idol: the idol glows gold,
 // and its words appear in white across the middle of the screen, with no
 // window.
-void scGabombaStatueChamberStatueSpeaks(void)
+static void scGabombaStatueChamberStatueSpeaks(void)
 {
     volatile Uint16 *color = (volatile Uint16 *)&CENTERED_TEXT_COLOR;
     FIELD_STATE     *state;
@@ -254,7 +254,7 @@ void scGabombaStatueChamberStatueSpeaks(void)
 // voice says it will pass the magic on to no one yet. The second hole is
 // scGabombaStatueChamberOpenSecondHole, drawn while ACTOR_HOLE_COVER whitens
 // its metatile. Kraden's two yes-or-no questions only choose his replies.
-void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
+static void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
 {
     ACTOR *actor, *leader;
     Uint32 i;
@@ -632,7 +632,7 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
 // Felix walks to the hole at (x, z), in pixels, turns north and climbs down its
 // ladder out of sight, and the screen goes dark. He leaves by the exit whose
 // number the hole's metatiles hold.
-void scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z)
+static void scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -662,7 +662,7 @@ void scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z)
 // Felix walks north into the hole in the small idol's chamber, in the narrow
 // alcove west of the idol (metatile (19, 10)), and climbs down its ladder to
 // the room of pinions below.
-void scGabombaStatueChamberStepIntoFirstHole(void)
+static void scGabombaStatueChamberStepIntoFirstHole(void)
 {
     scGabombaStatueChamberDropIntoHole(312, 144);
 }
@@ -671,7 +671,7 @@ void scGabombaStatueChamberStepIntoFirstHole(void)
 // chamber's idol (metatile (26, 6)) and climbs down its ladder to the Gabomba
 // Catacombs. The four metatiles beside the hole answer only while he presses
 // toward it, so that he can walk round it without falling in.
-void scGabombaStatueChamberStepIntoSecondHole(void)
+static void scGabombaStatueChamberStepIntoSecondHole(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
@@ -702,7 +702,7 @@ void scGabombaStatueChamberStepIntoSecondHole(void)
 //
 // The ride is the descent played backwards: the map's layers start LIFT_TRAVEL
 // pixels on and come back a pixel a tick.
-void scGabombaStatueChamberRideLiftBackUp(void)
+static void scGabombaStatueChamberRideLiftBackUp(void)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     MAP_LAYER *lower = &map->layers[0];
@@ -768,7 +768,7 @@ void scGabombaStatueChamberRideLiftBackUp(void)
 //
 // The lift never moves on screen; both map layers scroll LIFT_TRAVEL pixels,
 // and Felix is put on the lower floor's layer at the end.
-void scGabombaStatueChamberRideLiftDown(void)
+static void scGabombaStatueChamberRideLiftDown(void)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     MAP_LAYER *lower = &map->layers[0];
@@ -814,7 +814,7 @@ void scGabombaStatueChamberRideLiftDown(void)
 // Nothing visible happens when Felix steps off the lift at the top onto the
 // corridor south of it (metatiles (19, 12) to (21, 12)). The game notes that he
 // has left it, so that stepping back on carries him down again.
-void scGabombaStatueChamberStepOffLift(void)
+static void scGabombaStatueChamberStepOffLift(void)
 {
     slGameFlagClear(FLAG_LEADER_ON_LIFT);
 }
@@ -823,7 +823,7 @@ void scGabombaStatueChamberStepOffLift(void)
 // (23, 11) to (25, 11)), the view moves up to Akafubu standing before it, who
 // says he has followed Oeia's instructions to this chamber but does not know
 // what he must do here to become witch doctor. It plays once.
-void scGabombaStatueChamberAkafubuReachesChamber(void)
+static void scGabombaStatueChamberAkafubuReachesChamber(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -851,14 +851,14 @@ void scGabombaStatueChamberAkafubuReachesChamber(void)
 
 // Each tick, keeps the item shown on the idol with the idol, so that the
 // Dragon's Eye slides aside with it.
-void scGabombaStatueChamberKeepItemWithIdol(ACTOR *actor)
+static void scGabombaStatueChamberKeepItemWithIdol(ACTOR *actor)
 {
     actor->x.fixed = fdActorGetById(ACTOR_SEATED_IDOL)->x.fixed;
 }
 
 // Shows an item's icon resting on the idol, carried with it as it moves.
 #define DEFINE_GABOMBA_STATUE_CHAMBER_SHOW_ITEM(name, itemId)                  \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *idol = fdActorGetById(ACTOR_SEATED_IDOL);                       \
         Sint32 x    = idol->x.fixed;                                           \
@@ -906,7 +906,7 @@ DEFINE_GABOMBA_STATUE_CHAMBER_SHOW_ITEM(scGabombaStatueChamberShowBlackCrystal,
 // Unrolls the statue's tongue in the map: the orange roll between the two pink
 // drums becomes a tongue running south out of the small idol's chamber, its end
 // (metatiles (23, 21) to (25, 21)) the way out to the statue grounds.
-void scGabombaStatueChamberUnrollTongue(void)
+static void scGabombaStatueChamberUnrollTongue(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(85, 78, 22, 79, 5, 11);
     fdMapGridCopyMetatileAttributes(85, 78, 5, 11, 22, 15);
@@ -917,7 +917,7 @@ void scGabombaStatueChamberUnrollTongue(void)
 // Moves the small idol's place in the map with it as it slides east: its old
 // metatile (24, 9), in front of the passage north, is freed and metatile (26,
 // 9) blocked.
-void scGabombaStatueChamberUncoverPassage(void)
+static void scGabombaStatueChamberUncoverPassage(void)
 {
     fdMapCopyMetatileAttributeRect(23, 1, 3, 1, 23, 9);
     fdMapCopyMetatileAttributeRect(23, 0, 3, 1, 25, 9);
@@ -926,7 +926,7 @@ void scGabombaStatueChamberUncoverPassage(void)
 // Opens the hole east of the final chamber's idol in the map, its ladder the
 // way down to the Gabomba Catacombs: the hole at metatile (26, 6) and the four
 // metatiles around it that lead in.
-void scGabombaStatueChamberOpenSecondHole(void)
+static void scGabombaStatueChamberOpenSecondHole(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(0, 1, 26, 6, 1, 1);
     fdMapGridCopyMetatileTilesIndicesRect(0, 65, 26, 70, 1, 1);
@@ -943,7 +943,7 @@ void scGabombaStatueChamberOpenSecondHole(void)
 // It plays on arriving from the ceremony by
 // GABOMBA_STATUE_CHAMBER_IDOL_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH. The
 // question "Are you Kibombo!?" only chooses Akafubu's reply.
-void scGabombaStatueChamberWhereIsTheOrb(void)
+static void scGabombaStatueChamberWhereIsTheOrb(void)
 {
     ACTOR *crystal = fdActorGetById(ACTOR_BLACK_CRYSTAL);
     SPR   *sprite;
@@ -1167,7 +1167,7 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
 // It plays on arriving from the room of the arrow panels by
 // GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_WEST. Answering No to
 // Jenna's question counts as one of Felix's weird answers.
-void scGabombaStatueChamberAkafubuOffersToHelp(void)
+static void scGabombaStatueChamberAkafubuOffersToHelp(void)
 {
     HEAP_SLOTS *heap;
     fdScriptStart();
@@ -1318,7 +1318,7 @@ Sint32 scPrepareMap(void)
 // it; before that, arriving from the ceremony or from the arrow panels plays
 // his two scenes. Coming in by the tongue makes Retreat in the final chamber
 // lead back to it.
-void scGabombaStatueChamberInitIdol(void)
+static void scGabombaStatueChamberInitIdol(void)
 {
     fdActorDisableById(ACTOR_SEATED_IDOL);
     fdActorDisableById(ACTOR_LEFT_DRUM);
@@ -1365,7 +1365,7 @@ void scGabombaStatueChamberInitIdol(void)
 // Sets up the corridor with the lift: with the lift at the foot of the shaft if
 // the party left it there, or riding back up if the party arrives from the
 // final chamber.
-void scGabombaStatueChamberInitLift(void)
+static void scGabombaStatueChamberInitLift(void)
 {
     if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
@@ -1407,7 +1407,7 @@ void scGabombaStatueChamberInitLift(void)
 // open and Akafubu gone; before that, the black orb rests in the idol's hands.
 // Climbing up from the Gabomba Catacombs, Retreat leads back to where the party
 // came into the statue: the room of pinions, or the tongue.
-void scGabombaStatueChamberInitWitchDoctor(void)
+static void scGabombaStatueChamberInitWitchDoctor(void)
 {
     Uint32 i;
 
@@ -1448,7 +1448,7 @@ void scGabombaStatueChamberInitWitchDoctor(void)
 
 // clang-format off
 // Jenna, then Akafubu, walks east out of the small idol's chamber.
-Uint32 GabombaStatueChamberWalkOffScript[] = {
+static Uint32 GabombaStatueChamberWalkOffScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(428, 0, 234),
     SC_SYNC,
@@ -1458,7 +1458,7 @@ Uint32 GabombaStatueChamberWalkOffScript[] = {
 };
 
 // A companion walks to Felix's place and is put away, as the party follows Akafubu.
-Uint32 GabombaStatueChamberRejoinLeaderScript[] = {
+static Uint32 GabombaStatueChamberRejoinLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(360, 0, 216),
     SC_SYNC,
@@ -1468,7 +1468,7 @@ Uint32 GabombaStatueChamberRejoinLeaderScript[] = {
 };
 
 // The new witch doctor spins round once, a 32nd of a turn a tick.
-Uint32 GabombaStatueChamberSpinScript[] = {
+static Uint32 GabombaStatueChamberSpinScript[] = {
     SC_ADD(SW_FACING, TRIG_TURN / 32),
     SC_WAIT(1),
     SC_LOOP(32, SC_TOP),
@@ -1476,7 +1476,7 @@ Uint32 GabombaStatueChamberSpinScript[] = {
 };
 
 // The chest appears 64 pixels above the floor before the idol and sinks to it, a pixel a tick.
-Sint32 GabombaStatueChamberChestDescendsScript[] = {
+static Sint32 GabombaStatueChamberChestDescendsScript[] = {
     SC_POSITION(392, 64, 124),
     SC_WAIT(1),
     SC_LABEL(1),
@@ -1488,7 +1488,7 @@ Sint32 GabombaStatueChamberChestDescendsScript[] = {
 };
 
 // The chest rises away, two pixels a tick for 80 ticks, and is put away.
-Uint32 GabombaStatueChamberChestRisesScript[] = {
+static Uint32 GabombaStatueChamberChestRisesScript[] = {
     SC_ADD(SW_Y, toFIXED(2)),
     SC_WAIT(1),
     SC_LOOP(80, SC_TOP),
@@ -1498,7 +1498,7 @@ Uint32 GabombaStatueChamberChestRisesScript[] = {
 
 // Kraden, then Felix, walks to the path below the idol and down it, south, out of the final
 // chamber.
-Uint32 GabombaStatueChamberPartyLeavesScript[] = {
+static Uint32 GabombaStatueChamberPartyLeavesScript[] = {
     SC_ANIMATION(ANIM_WALK), SC_MOVE(392, 0, 148),
     SC_SYNC,   SC_MOVE(392, 0, 236),
     SC_SYNC,   SC_ANIMATION(ANIM_STAND),
@@ -1506,19 +1506,19 @@ Uint32 GabombaStatueChamberPartyLeavesScript[] = {
 };
 
 // Turns a stone door half the other way: the halves east of the path.
-Sint32 GabombaStatueChamberMirroredScript[] = {
+static Sint32 GabombaStatueChamberMirroredScript[] = {
     SC_SET(SW_SCALE_X, -toFIXED(1)),
     SC_END,
 };
 
-ACTOR *GabombaStatueChamberShownItem = NULL;
+static ACTOR *GabombaStatueChamberShownItem = NULL;
 
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 392, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION GabombaStatueChamberIdolExitRegions[] = {
+static SCENE_REGION GabombaStatueChamberIdolExitRegions[] = {
     {464, 16, 144, 480, 32, 160, CONDITION_ALWAYS,
      GABOMBA_STATUE_CHAMBER_IDOL_GABOMBA_STATUE_EYES_EAST},
     {SCENE_TABLE_END},
@@ -1562,7 +1562,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE GabombaStatueChamberIdolActorPlacements[] = {
+static ACTOR_PLACE GabombaStatueChamberIdolActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SEATED_IDOL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         392, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PINK_DRUM, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1584,7 +1584,7 @@ ACTOR_PLACE GabombaStatueChamberIdolActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GabombaStatueChamberWitchDoctorActorPlacements[] = {
+static ACTOR_PLACE GabombaStatueChamberWitchDoctorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SEATED_IDOL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         392, 0, 88, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1647,12 +1647,12 @@ ACTOR_PLACE GabombaStatueChamberWitchDoctorActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GabombaStatueChamberPlacements[] = {
+static ACTOR_PLACE GabombaStatueChamberPlacements[] = {
     {SCENE_TABLE_END},
 };
 // clang-format on
 
-CUE GabombaStatueChamberIdolCues[] = {
+static CUE GabombaStatueChamberIdolCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      GABOMBA_STATUE_CHAMBER_IDOL_GABOMBA_STATUE_UPPER_COGS, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueChamberStepIntoFirstHole)},
@@ -1665,7 +1665,7 @@ CUE GabombaStatueChamberIdolCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GabombaStatueChamberLiftCues[] = {
+static CUE GabombaStatueChamberLiftCues[] = {
     {CUE_EXIT,
      GABOMBA_STATUE_CHAMBER_LIFT_GABOMBA_STATUE_CHAMBER_IDOL, CONDITION_ALWAYS,
      GABOMBA_STATUE_CHAMBER_LIFT_GABOMBA_STATUE_CHAMBER_IDOL},
@@ -1681,7 +1681,7 @@ CUE GabombaStatueChamberLiftCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GabombaStatueChamberWitchDoctorCues[] = {
+static CUE GabombaStatueChamberWitchDoctorCues[] = {
     {CUE_EXIT,
      GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_GABOMBA_STATUE_CHAMBER_LIFT, CONDITION_ALWAYS,
      GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_GABOMBA_STATUE_CHAMBER_LIFT},
@@ -1701,6 +1701,6 @@ CUE GabombaStatueChamberWitchDoctorCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GabombaStatueChamberCues[] = {
+static CUE GabombaStatueChamberCues[] = {
     {CUE_TABLE_END},
 };

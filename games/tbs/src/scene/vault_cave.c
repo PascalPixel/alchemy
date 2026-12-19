@@ -61,33 +61,33 @@
 #include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern const Sint32      VaultCaveSplashScript[];
-extern SCENE_ENTRANCE    VaultCavePassageEntrances[];
-extern SCENE_ENTRANCE    VaultCaveVambraceEntrances[];
-extern SCENE_ENTRANCE    VaultCaveMouthEntrances[];
-extern SCENE_EXIT_REGION VaultCaveRegions[];
-extern Uint32            VaultCaveFallbackExits[];
-extern Uint32            VaultCavePassageExits[];
-extern Uint32            VaultCaveVambraceExits[];
-extern Uint32            VaultCaveMouthExits[];
-extern ACTOR_PLACE       VaultCaveFallbackActorPlacements[];
-extern ACTOR_PLACE       VaultCavePassageActorPlacements[];
-extern ACTOR_PLACE       VaultCaveVambraceActorPlacements[];
-extern ACTOR_PLACE       VaultCaveMouthActorPlacements[];
-extern CUE               VaultCaveFallbackCues[];
-extern CUE               VaultCavePassageCues[];
-extern CUE               VaultCaveVambraceCues[];
-extern CUE               VaultCaveMouthCues[];
-extern Uint32            VaultCaveScheduleTicks[];
-extern Sint32            VaultCaveScheduleTimer;
-extern Sint32            VaultCaveScheduleIndex;
-extern Sint32            VaultCaveDropTicks;
-extern Sint32            VaultCaveSelectedDrop;
+static const Sint32   VaultCaveSplashScript[];
+static SCENE_ENTRANCE VaultCavePassageEntrances[];
+static SCENE_ENTRANCE VaultCaveVambraceEntrances[];
+static SCENE_ENTRANCE VaultCaveMouthEntrances[];
+static SCENE_REGION   VaultCaveRegions[];
+static Uint32         VaultCaveFallbackExits[];
+static Uint32         VaultCavePassageExits[];
+static Uint32         VaultCaveVambraceExits[];
+static Uint32         VaultCaveMouthExits[];
+static ACTOR_PLACE    VaultCaveFallbackActorPlacements[];
+static ACTOR_PLACE    VaultCavePassageActorPlacements[];
+static ACTOR_PLACE    VaultCaveVambraceActorPlacements[];
+static ACTOR_PLACE    VaultCaveMouthActorPlacements[];
+static CUE            VaultCaveFallbackCues[];
+static CUE            VaultCavePassageCues[];
+static CUE            VaultCaveVambraceCues[];
+static CUE            VaultCaveMouthCues[];
+static Uint32         VaultCaveScheduleTicks[];
+static Sint32         VaultCaveScheduleTimer;
+static Sint32         VaultCaveScheduleIndex;
+static Sint32         VaultCaveDropTicks;
+static Sint32         VaultCaveSelectedDrop;
 
-static void              scVaultCaveApplySouthernSwitchMetatiles(void);
-static void              scVaultCaveUseUnderfootFrostPriorities(void);
-static void              scVaultCaveUseAutomaticFrostPriorities(void);
-static void              scVaultCaveSpawnSplash(ACTOR *src);
+static void           scVaultCaveApplySouthernSwitchMetatiles(void);
+static void           scVaultCaveUseUnderfootFrostPriorities(void);
+static void           scVaultCaveUseAutomaticFrostPriorities(void);
+static void           scVaultCaveSpawnSplash(ACTOR *src);
 
 // The map metatile a 16.16 coordinate lies in, by division: the same as
 // FIELD_METATILE's shift but for a coordinate below 0, which it rounds toward
@@ -215,7 +215,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return VaultCaveRegions;
 }
@@ -1197,12 +1197,12 @@ Sint32 scInit(void)
 // are not const: the pushes read the step again after each call.
 // clang-format off
 
-const Sint32 VaultCaveSplashScript[] = {
+static const Sint32 VaultCaveSplashScript[] = {
     SC_RELEASE,
 };
 
 
-SCENE_ENTRANCE VaultCavePassageEntrances[] = {
+static SCENE_ENTRANCE VaultCavePassageEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VAULT_CAVE_PASSAGE_VAULT_CAVE_MOUTH, CONDITION_ALWAYS,
       424, 0, 216, FACING_SOUTH, 0, 72, 8, 480, 320, 0 },
@@ -1233,7 +1233,7 @@ SCENE_ENTRANCE VaultCavePassageEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VaultCaveVambraceEntrances[] = {
+static SCENE_ENTRANCE VaultCaveVambraceEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VAULT_CAVE_VAMBRACE_VAULT_CAVE_PASSAGE_NORTH, CONDITION_ALWAYS,
       136, 0, 104, FACING_SOUTH, 0, 40, 8, 400, 328, 0 },
@@ -1264,7 +1264,7 @@ SCENE_ENTRANCE VaultCaveVambraceEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VaultCaveMouthEntrances[] = {
+static SCENE_ENTRANCE VaultCaveMouthEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VAULT_CAVE_MOUTH_VAULT_REVISIT, CONDITION_ALWAYS,
       312, 0, 664, FACING_NORTH, 0, 200, 520, 440, 680, 0 },
@@ -1281,16 +1281,16 @@ SCENE_ENTRANCE VaultCaveMouthEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_EXIT_REGION VaultCaveRegions[] = {
+static SCENE_REGION VaultCaveRegions[] = {
     { 447, 47, 783, 463, 63, 799, -1, VAULT_CAVE_PASSAGE_VAULT_REVISIT },
     { -1, 0, 0, 0, 0, 0, 0, 0 },
 };
 
-Uint32 VaultCaveFallbackExits[] = {
+static Uint32 VaultCaveFallbackExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 VaultCavePassageExits[] = {
+static Uint32 VaultCavePassageExits[] = {
     SCENE_EXITS(VaultCavePassage),
     SCENE_EXIT(VAULT_CAVE_PASSAGE_VAULT_CAVE_MOUTH,
                VaultCaveMouth,
@@ -1338,7 +1338,7 @@ Uint32 VaultCavePassageExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 VaultCaveVambraceExits[] = {
+static Uint32 VaultCaveVambraceExits[] = {
     SCENE_EXITS(VaultCaveVambrace),
     SCENE_EXIT(VAULT_CAVE_VAMBRACE_VAULT_CAVE_PASSAGE_NORTH,
                VaultCavePassage,
@@ -1382,7 +1382,7 @@ Uint32 VaultCaveVambraceExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 VaultCaveMouthExits[] = {
+static Uint32 VaultCaveMouthExits[] = {
     SCENE_EXITS(VaultCaveMouth),
     SCENE_EXIT(VAULT_CAVE_MOUTH_VAULT_REVISIT,
                VaultRevisit,
@@ -1401,15 +1401,15 @@ Uint32 VaultCaveMouthExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE VaultCaveFallbackActorPlacements[] = {
+static ACTOR_PLACE VaultCaveFallbackActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VaultCavePassageActorPlacements[] = {
+static ACTOR_PLACE VaultCavePassageActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VaultCaveVambraceActorPlacements[] = {
+static ACTOR_PLACE VaultCaveVambraceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLAME_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 876, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_FLAME_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1443,7 +1443,7 @@ ACTOR_PLACE VaultCaveVambraceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VaultCaveMouthActorPlacements[] = {
+static ACTOR_PLACE VaultCaveMouthActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLAME_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         296, 0, 204, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_FLAME_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1461,11 +1461,11 @@ ACTOR_PLACE VaultCaveMouthActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE VaultCaveFallbackCues[] = {
+static CUE VaultCaveFallbackCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VaultCavePassageCues[] = {
+static CUE VaultCavePassageCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS,
       VAULT_CAVE_PASSAGE_VAULT_CAVE_MOUTH },
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS,
@@ -1492,7 +1492,7 @@ CUE VaultCavePassageCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VaultCaveVambraceCues[] = {
+static CUE VaultCaveVambraceCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS,
       VAULT_CAVE_VAMBRACE_VAULT_CAVE_PASSAGE_NORTH },
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS,
@@ -1537,7 +1537,7 @@ CUE VaultCaveVambraceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VaultCaveMouthCues[] = {
+static CUE VaultCaveMouthCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, VAULT_CAVE_MOUTH_VAULT_REVISIT },
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS,
       VAULT_CAVE_MOUTH_VAULT_CAVE_PASSAGE },
@@ -1559,17 +1559,17 @@ CUE VaultCaveMouthCues[] = {
 };
 
 // The tick of the 191-tick beat at which each timed drop falls.
-Uint32 VaultCaveScheduleTicks[] = {
+static Uint32 VaultCaveScheduleTicks[] = {
     20, 80, 115, 170,
 };
 // clang-format on
 
 // The tick of the drops' 191-tick beat, and the timed drop that falls next when
 // it reaches that drop's tick in VaultCaveScheduleTicks.
-Sint32 VaultCaveScheduleTimer = 0;
-Sint32 VaultCaveScheduleIndex = 0;
+static Sint32 VaultCaveScheduleTimer = 0;
+static Sint32 VaultCaveScheduleIndex = 0;
 
 // The ticks counted for the random drops, one picked every 64 ticks, and the
 // one picked, from the first of the six.
-Sint32 VaultCaveDropTicks     = 0;
-Sint32 VaultCaveSelectedDrop  = 0;
+static Sint32 VaultCaveDropTicks     = 0;
+static Sint32 VaultCaveSelectedDrop  = 0;

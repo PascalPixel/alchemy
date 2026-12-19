@@ -16,6 +16,7 @@
 // reaches (scChampaCliffCavesRevealPath).
 
 #include "field/field_engine.h"
+#include "field/map_grid.h"
 #include "field/script_inline.h"
 #include "item_ids.h"
 #include "field/actor_script.h"
@@ -214,47 +215,38 @@ typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 #include "macros.h"
 #include "text/msg_ids.h"
 
-void scChampaCliffCavesLightForge(const VECTOR3 *origin);
-void scChampaCliffCavesRaiseColumn(const VECTOR3 *glow);
-void scChampaCliffCavesStartForgeFire(const VECTOR3 *pos);
+static void               scChampaCliffCavesLightForge(const VECTOR3 *origin);
+static void               scChampaCliffCavesRaiseColumn(const VECTOR3 *glow);
+static void               scChampaCliffCavesStartForgeFire(const VECTOR3 *pos);
 
-// Obaba's door opening or closing: the map edit that draws it and the metatile
-// it plays at.
-typedef struct DOOR_EDIT
-{
-    const Sint16 *ticks;
-    Uint16        x;
-    Uint16        z;
-} DOOR_EDIT;
+static LATE_DATA MAP_EDIT ChampaCliffCavesOpenDoor;
+static LATE_DATA MAP_EDIT ChampaCliffCavesCloseDoor;
 
-extern LATE_DATA DOOR_EDIT ChampaCliffCavesOpenDoor;
-extern LATE_DATA DOOR_EDIT ChampaCliffCavesCloseDoor;
+static void        scChampaCliffCavesOpenDoorAndEnter(const MAP_EDIT *edit,
+                                                      Sint32          door,
+                                                      Sint32          mode);
 
-void               scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
-                                                      Sint32           door,
-                                                      Sint32           mode);
+static ACTOR_PLACE ChampaCliffCavesLowerPlacements[];
+static ACTOR_PLACE ChampaCliffCavesMiddlePlacements[];
+static ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[];
+static ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[];
+static ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[];
+static ACTOR_PLACE ChampaCliffCavesLowerPlacementsAfterAvimander[];
+static ACTOR_PLACE ChampaCliffCavesMiddlePlacementsAfterAvimander[];
+static ACTOR_PLACE ChampaCliffCavesUpperPlacementsAfterAvimander[];
+static CUE         ChampaCliffCavesMiddleCues[];
+static CUE         ChampaCliffCavesUpperCues[];
+static CUE         ChampaCliffCavesForgeCues[];
 
-extern ACTOR_PLACE ChampaCliffCavesLowerPlacements[];
-extern ACTOR_PLACE ChampaCliffCavesMiddlePlacements[];
-extern ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesLowerPlacementsAfterAvimander[];
-extern ACTOR_PLACE ChampaCliffCavesMiddlePlacementsAfterAvimander[];
-extern ACTOR_PLACE ChampaCliffCavesUpperPlacementsAfterAvimander[];
-extern CUE         ChampaCliffCavesMiddleCues[];
-extern CUE         ChampaCliffCavesUpperCues[];
-extern CUE         ChampaCliffCavesForgeCues[];
+static void        scChampaCliffCavesAskIfBriggsLearned(void);
+static void        scChampaCliffCavesObabaMournsSalamander(void);
+static void        scChampaCliffCavesHandPieceToObaba(Sint32 value);
+static void        scChampaCliffCavesObabaStepsForward(Sint32 mode);
 
-void               scChampaCliffCavesAskIfBriggsLearned(void);
-void               scChampaCliffCavesObabaMournsSalamander(void);
-void               scChampaCliffCavesHandPieceToObaba(Sint32 value);
-void               scChampaCliffCavesObabaStepsForward(Sint32 mode);
-
-void               scChampaCliffCavesFlareAndDieDown(void);
-void               scChampaCliffCavesObabaSeesAWeapon(Sint32 item);
-void               scChampaCliffCavesObabaAsksForSecondPiece(Sint32 item);
-void               scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode);
+static void        scChampaCliffCavesFlareAndDieDown(void);
+static void        scChampaCliffCavesObabaSeesAWeapon(Sint32 item);
+static void        scChampaCliffCavesObabaAsksForSecondPiece(Sint32 item);
+static void        scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode);
 
 // The state of the fire over Obaba's forge (heap slot HEAP_SLOT_MENU): the
 // pictures of the glow, a glowing disc, and the column of fire, their sprites
@@ -300,17 +292,17 @@ enum
 #define PIXEL_PALETTE_ROW_MASK 0xf0
 #define PIXEL_ROW_COLOR_MASK   0xf
 
-void          scChampaCliffCavesLoadGlow(void);
-void          scChampaCliffCavesDrawForgeFire(void);
-void          scChampaCliffCavesLoadColumn(void);
+static void   scChampaCliffCavesLoadGlow(void);
+static void   scChampaCliffCavesDrawForgeFire(void);
+static void   scChampaCliffCavesLoadColumn(void);
 
-extern Sint16 ChampaCliffCavesOpenDoorFrames[];
-extern Sint16 ChampaCliffCavesCloseDoorFrames[];
+static Uint16 ChampaCliffCavesOpenDoorFrames[];
+static Uint16 ChampaCliffCavesCloseDoorFrames[];
 
 // Defines an update that grows an actor by step (a 16.16 scale) a tick until it
 // is full size.
 #define DEFINE_CHAMPA_CLIFF_CAVES_GROW(name, step)                             \
-    void name(ACTOR *actor)                                                    \
+    static void name(ACTOR *actor)                                             \
     {                                                                          \
         actor->scaleX += step;                                                 \
         if (actor->scaleX >= toFIXED(1))                                       \
@@ -340,10 +332,10 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE ChampaCliffCavesUpperPlacements[];
-extern ACTOR_PLACE ChampaCliffCavesForgePlacements[];
-extern ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[];
-extern ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[];
+static ACTOR_PLACE ChampaCliffCavesUpperPlacements[];
+static ACTOR_PLACE ChampaCliffCavesForgePlacements[];
+static ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[];
+static ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -394,16 +386,16 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Walking into a door in the cliff caves: it opens with a sound, Felix walks
 // through (lined up on the door first when `mode` is 0, straight on when 1) and
 // the screen goes to the room behind it.
-void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
-                                        Sint32           door,
-                                        Sint32           mode)
+static void scChampaCliffCavesOpenDoorAndEnter(const MAP_EDIT *edit,
+                                               Sint32          door,
+                                               Sint32          mode)
 {
     Sint32 id;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     slSoundPlay(SE_DOOR_OPEN);
-    fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
+    fdMapGridPlayMapEdit(edit->steps, edit->x, edit->y);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags =
         ACTOR_FALLS;
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
@@ -422,7 +414,7 @@ void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
 
 // Walking north into Obaba's door (metatile (11, 26)) once Avimander is beaten
 // opens it, and Felix walks into the home behind it, where Briggs lies in bed.
-void scChampaCliffCavesEnterDoor(Sint32 door)
+static void scChampaCliffCavesEnterDoor(Sint32 door)
 {
     scChampaCliffCavesOpenDoorAndEnter(&ChampaCliffCavesOpenDoor, door, 0);
 }
@@ -432,17 +424,17 @@ void scChampaCliffCavesEnterDoor(Sint32 door)
 // beside it and she opens it, asks "Has my grandson returned? Has my Briggs
 // come home?", answers the yes ("You lie!") or the no, and shuts herself in
 // again.
-void scChampaCliffCavesObabaAsksForBriggs(void)
+static void scChampaCliffCavesObabaAsksForBriggs(void)
 {
-    const DOOR_EDIT *edit;
-    Sint32           msg;
+    const MAP_EDIT *edit;
+    Sint32          msg;
 
     edit = &ChampaCliffCavesOpenDoor;
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 168, 424);
     fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
                                        FACING_EAST);
     slSoundPlay(SE_DOOR_OPEN);
-    fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
+    fdMapGridPlayMapEdit(edit->steps, edit->x, edit->y);
     fdActorGetById(ACTOR_OBABA)->motionFlags = 0;
     fdActorSetPos(ACTOR_OBABA, 184, 408);
     fdActorSetSpeed(ACTOR_OBABA, 1.8);
@@ -469,14 +461,14 @@ void scChampaCliffCavesObabaAsksForBriggs(void)
     fdActorWalkByAndWait(ACTOR_OBABA, 0, -14);
     fdActorSetPos(ACTOR_OBABA, 0, 0);
     edit = &ChampaCliffCavesCloseDoor;
-    fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
+    fdMapGridPlayMapEdit(edit->steps, edit->x, edit->y);
     slSoundPlay(SE_DOOR_OPEN);
 }
 
 // Talking to the woman standing in the doorway of her home at the west end of
 // the lowest caves, once Briggs is back: "What, you want to come in?" A yes
 // gets "As if! I'm a nice girl...", a no "You're wasting my time."
-void scChampaCliffCavesAskToComeIn(Sint32 actor)
+static void scChampaCliffCavesAskToComeIn(Sint32 actor)
 {
     fdScriptSetMessageId((Sint32)MsgWhatYouWant);
     // "What, you want to come in?" Yes: "As if! I'm a nice girl..." No: "Yeah?
@@ -498,7 +490,7 @@ void scChampaCliffCavesAskToComeIn(Sint32 actor)
 // Talking to the second of the two sailors on the east side of the lowest
 // caves, once Briggs is back: he gives in ("I'll go back to Alhafra...but only
 // if Briggs is going") and keeps his eyes on Felix.
-void scChampaCliffCavesSailorSurrenders(Sint32 actorId)
+static void scChampaCliffCavesSailorSurrenders(Sint32 actorId)
 {
     ACTOR *actor;
 
@@ -513,7 +505,7 @@ void scChampaCliffCavesSailorSurrenders(Sint32 actorId)
 // Talking to the sailor in Obaba's forge room, once Briggs is back: "Aw, come
 // on! I'm not doing anything! Leave me alone!", and he turns his back on the
 // party, squashing and stretching from then on (MOVEMENT_TYPE_SQUASH).
-void scChampaCliffCavesSailorTurnsAway(Sint32 actor)
+static void scChampaCliffCavesSailorTurnsAway(Sint32 actor)
 {
     fdScriptSetMessageId((Sint32)MsgAwComeOn);
     // "Aw, come on! I'm not doing anything! Leave me alone!"
@@ -525,7 +517,7 @@ void scChampaCliffCavesSailorTurnsAway(Sint32 actor)
 // Reveal in Obaba's forge room shows a path hidden across the forge pit, north
 // to the forged Trident floating over it. The path's metatiles, kept further
 // down the map, are copied there with their behaviours.
-void scChampaCliffCavesRevealPath(void)
+static void scChampaCliffCavesRevealPath(void)
 {
     fdMapGridCopyDrawnPicturesRect(
         41, 97, 1, FORGE_PATH_METATILES, FORGE_PATH_METATILE_X, 77);
@@ -539,7 +531,7 @@ void scChampaCliffCavesRevealPath(void)
 
 // When Reveal wears off, the pit's own metatiles cover the path again, and a
 // leader standing on it is set down on the pit's south rim.
-void scChampaCliffCavesHidePath(void)
+static void scChampaCliffCavesHidePath(void)
 {
     ACTOR *actor;
     Sint32 x;
@@ -564,11 +556,11 @@ void scChampaCliffCavesHidePath(void)
         fdActorSetPos(MainRoutineStateWork.leaderActorId, 664, 280);
 }
 
-extern CUE ChampaCliffCavesLowerCues[];
+static CUE  ChampaCliffCavesLowerCues[];
 
 // Talking to the forged Trident floating over Obaba's forge pit, reached by the
 // path Reveal shows, takes it.
-void       scChampaCliffCavesPickUpTrident(Sint32 a)
+static void scChampaCliffCavesPickUpTrident(Sint32 a)
 {
     fdScriptPickUpItem(a, ITEM_TRIDENT, FLAG_TRIDENT_TAKEN);
 }
@@ -641,7 +633,7 @@ Sint32 scPrepareMap(void)
 
 // Felix walks up to Obaba's counter, holds the prong up over it, leaves it
 // there and steps back.
-void scChampaCliffCavesHandPieceToObaba(Sint32 actor)
+static void scChampaCliffCavesHandPieceToObaba(Sint32 actor)
 {
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 648, 200);
     fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
@@ -665,7 +657,7 @@ void scChampaCliffCavesHandPieceToObaba(Sint32 actor)
 
 // Obaba steps up to her counter and takes the prong from it, and unless she is
 // to forge it at once steps back.
-void scChampaCliffCavesObabaStepsForward(Sint32 value)
+static void scChampaCliffCavesObabaStepsForward(Sint32 value)
 {
     fdActorSetSpeed(ACTOR_OBABA, 0.8);
     fdActorGetById(ACTOR_OBABA)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -691,7 +683,7 @@ void scChampaCliffCavesObabaStepsForward(Sint32 value)
 
 // The forge pit's glow changes colour, its five colours fading from one set to
 // another over the given number of ticks, a step a tick.
-void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
+static void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
 {
     Sint32 step;
 
@@ -727,7 +719,7 @@ void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
 
 // Obaba is handed the first prong: she knows it for part of the trident of
 // Ankohl and offers to keep it until the party brings the other two.
-void scChampaCliffCavesObabaSeesAWeapon(Sint32 actor)
+static void scChampaCliffCavesObabaSeesAWeapon(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -789,7 +781,7 @@ void scChampaCliffCavesObabaSeesAWeapon(Sint32 actor)
 }
 
 // Obaba is handed the second prong and keeps it with the first.
-void scChampaCliffCavesObabaAsksForSecondPiece(Sint32 actor)
+static void scChampaCliffCavesObabaAsksForSecondPiece(Sint32 actor)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -825,12 +817,12 @@ typedef struct TRIDENT_PRONGS
     Sint32 items[3];
 } TRIDENT_PRONGS;
 
-extern TRIDENT_PRONGS ChampaCliffCavesProngs;
+static TRIDENT_PRONGS ChampaCliffCavesProngs;
 
 // Obaba is handed the last prong and throws the three into her forge, whose pit
 // flashes pale at each, then flares, shakes the room and lifts out the Trident
 // to float over it.
-void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
+static void           scChampaCliffCavesObabaForgesTrident(Sint32 value)
 {
     ACTOR  *thrown = fdActorGetById(ACTOR_HELD_ITEM);
     Uint16  dark[FORGE_COLORS];
@@ -1017,7 +1009,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
 // Talking to Obaba at her counter: she takes the next prong the party carries,
 // right, left then center, or talks of the trident when it has none. From east
 // of the forge path's column the field menu opens instead.
-void scChampaCliffCavesObabaOffersHelp(Sint32 actor)
+static void scChampaCliffCavesObabaOffersHelp(Sint32 actor)
 {
     Sint32 item;
     // DEAD: each owner is stored and never read; the ROM keeps the copies of
@@ -1106,7 +1098,7 @@ DEFINE_CHAMPA_CLIFF_CAVES_GROW(ChampaCliffCavesGrowThrownSlowly,
 // better leave; if he will not, she throws her salamander into the forge, whose
 // pit turns fiery, and it climbs out grown into Avimander to fight. Coming back
 // after a defeat, Briggs greets the party with "Back for more?".
-void scChampaCliffCavesFightAvimander(void)
+static void scChampaCliffCavesFightAvimander(void)
 {
     Uint16        dark[FORGE_COLORS];
     Uint16        fiery[FORGE_COLORS];
@@ -1342,7 +1334,7 @@ void scChampaCliffCavesFightAvimander(void)
 // Coming to after losing to Avimander, in the forge room: Briggs asks Felix
 // whether he has learned his lesson, Obaba scolds, and the party is sent back
 // down the passage.
-void scChampaCliffCavesAskIfBriggsLearned(void)
+static void scChampaCliffCavesAskIfBriggsLearned(void)
 {
     FIELD_STATE *state;
 
@@ -1377,17 +1369,17 @@ void scChampaCliffCavesAskIfBriggsLearned(void)
                            (Sint16)MainRoutineStateWork.restartEntrance);
 }
 
-extern Uint32 ChampaCliffCavesChaseToNorthScript[];
-extern Uint32 ChampaCliffCavesChaseToEastScript[];
-extern Uint32 ChampaCliffCavesChaseToWestScript[];
-extern Uint32 ChampaCliffCavesChaseToSouthScript[];
+static Uint32 ChampaCliffCavesChaseToNorthScript[];
+static Uint32 ChampaCliffCavesChaseToEastScript[];
+static Uint32 ChampaCliffCavesChaseToWestScript[];
+static Uint32 ChampaCliffCavesChaseToSouthScript[];
 
 // After the party beats Avimander, in the forge room: Obaba mourns her
 // salamander ("My salamander! You... beat my salamander...") and leaves Briggs
 // to fight for himself, the party tells her he is a pirate, Chaucha comes to
 // tell why he did it, and Briggs and Chaucha go home
 // (FLAG_CHAMPA_AVIMANDER_BEATEN).
-void          scChampaCliffCavesObabaMournsSalamander(void)
+static void   scChampaCliffCavesObabaMournsSalamander(void)
 {
     const Uint32 *scriptA, *scriptB, *scriptC, *scriptD;
     ACTOR        *leader;
@@ -1983,7 +1975,7 @@ enum
 // Someone or something vanishes in a burst: it spins (`mode` 0) or not, is
 // hidden, and the burst plays over it, twice the size in mode 1; then it is
 // taken off the map.
-void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
+static void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
 {
     FLASH_STATE *state =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(FLASH_STATE));
@@ -2058,7 +2050,7 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
 
 // Loads the forge's glow, a glowing disc, into the fire's state, its picture
 // moved onto the colours the fire cycles, and sets its sprite at no size.
-void scChampaCliffCavesLoadGlow(void)
+static void scChampaCliffCavesLoadGlow(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *state = RamHeapSlots->menuState;
     EFFECT_SPR               *sprite;
@@ -2092,7 +2084,7 @@ void scChampaCliffCavesLoadGlow(void)
 
 // Loads the forge's column of fire into the fire's state as
 // scChampaCliffCavesLoadGlow loads the glow.
-void scChampaCliffCavesLoadColumn(void)
+static void scChampaCliffCavesLoadColumn(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *state = RamHeapSlots->menuState;
     EFFECT_SPR               *sprite;
@@ -2134,7 +2126,7 @@ void scChampaCliffCavesLoadColumn(void)
 // 224); the glow's and the column's sprites are placed at the fire's spot at
 // their sizes; and each one's height is set to trail its width
 // (FIRE_HEIGHT_SCALE).
-void scChampaCliffCavesDrawForgeFire(void)
+static void scChampaCliffCavesDrawForgeFire(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *state = RamHeapSlots->menuState;
     Sint32                    pos[3];
@@ -2193,7 +2185,7 @@ void scChampaCliffCavesDrawForgeFire(void)
 
 // The forge's fire at a spot: the glow grows, holds, and the column rises
 // through it, while the room shakes.
-void scChampaCliffCavesStartForgeFire(const VECTOR3 *pos)
+static void scChampaCliffCavesStartForgeFire(const VECTOR3 *pos)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
@@ -2255,7 +2247,7 @@ void scChampaCliffCavesStartForgeFire(const VECTOR3 *pos)
 
 // Unused: puts out the forge's fire: the column and then the glow shrink away
 // and the fire's state is released.
-UNUSED void scChampaCliffCavesPutOutForgeFire(void)
+UNUSED static void scChampaCliffCavesPutOutForgeFire(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState = RamHeapSlots->menuState;
     UNUSED FIXED              pos[3];
@@ -2303,7 +2295,7 @@ UNUSED void scChampaCliffCavesPutOutForgeFire(void)
 }
 
 // The forge lights at a spot: the glow alone grows to full size.
-void scChampaCliffCavesLightForge(const VECTOR3 *origin)
+static void scChampaCliffCavesLightForge(const VECTOR3 *origin)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
@@ -2335,7 +2327,7 @@ void scChampaCliffCavesLightForge(const VECTOR3 *origin)
 }
 
 // The column of fire rises through the glow already burning.
-void scChampaCliffCavesRaiseColumn(const VECTOR3 *glow)
+static void scChampaCliffCavesRaiseColumn(const VECTOR3 *glow)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
@@ -2372,7 +2364,7 @@ void scChampaCliffCavesRaiseColumn(const VECTOR3 *glow)
 
 // The forge's last flare: the column flares to twice its size, then it and the
 // glow die away and the fire's state is released.
-void scChampaCliffCavesFlareAndDieDown(void)
+static void scChampaCliffCavesFlareAndDieDown(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState = RamHeapSlots->menuState;
     Sint32                    state                 = 0;
@@ -2425,7 +2417,7 @@ void scChampaCliffCavesFlareAndDieDown(void)
 }
 
 // The three prongs Obaba throws into her forge, in turn.
-TRIDENT_PRONGS ChampaCliffCavesProngs = {
+static TRIDENT_PRONGS ChampaCliffCavesProngs = {
     {ITEM_RIGHT_PRONG, ITEM_LEFT_PRONG, ITEM_CENTER_PRONG}
 };
 
@@ -2477,7 +2469,7 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacements[] = {
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     312, 0, 568, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -2485,7 +2477,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacements[] = {
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND, 192, 0, 184, FACING_SOUTH_SOUTHEAST,
                     TALK_FACING_PARTY_AND_BACK, 0),
@@ -2500,7 +2492,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacements[] = {
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56,
                     FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
@@ -2509,7 +2501,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacements[] = {
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -56, 0, -56,
                     FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
@@ -2518,7 +2510,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[] =
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[] =
     {
         ACTOR_PLACEMENT(SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS,
                         MOVEMENT_TYPE_STAND, 344, 0, 552, FACING_WEST,
@@ -2530,7 +2522,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesLowerPlacementsBriggsHome[] =
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[] =
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[] =
     {
         ACTOR_PLACEMENT(
             SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312,
@@ -2548,7 +2540,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesMiddlePlacementsBriggsHome[] =
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[] =
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[] =
     {
         ACTOR_PLACEMENT(
             SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520,
@@ -2559,7 +2551,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesUpperPlacementsBriggsHome[] =
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[] = {
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     736, 0, 248, FACING_WEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_SQUASH,
@@ -2585,7 +2577,7 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsBriggsHome[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE
+static LATE_DATA ACTOR_PLACE
     ChampaCliffCavesLowerPlacementsAfterAvimander[] = {
         ACTOR_PLACEMENT(SPRITE_WOMAN_IN_PURPLE_SKIRT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                         312, 0, 568, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
@@ -2606,7 +2598,7 @@ LATE_DATA ACTOR_PLACE
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE
+static LATE_DATA ACTOR_PLACE
     ChampaCliffCavesMiddlePlacementsAfterAvimander[] = {
         ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS,
                         MOVEMENT_TYPE_STAND, 192, 0, 184,
@@ -2622,7 +2614,7 @@ LATE_DATA ACTOR_PLACE
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE
+static LATE_DATA ACTOR_PLACE
     ChampaCliffCavesUpperPlacementsAfterAvimander[] = {
         ACTOR_PLACEMENT(SPRITE_BRIGGS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                         560, 0, 704, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -2637,7 +2629,7 @@ LATE_DATA ACTOR_PLACE
         {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[] = {
+static LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[] = {
     ACTOR_PLACEMENT(SPRITE_OBABA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     648, 0, 188, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2647,21 +2639,25 @@ LATE_DATA ACTOR_PLACE ChampaCliffCavesForgePlacementsAfterAvimander[] = {
     {SCENE_TABLE_END},
 };
 
-// Obaba's door opening and closing, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each.
-LATE_DATA Sint16 ChampaCliffCavesOpenDoorFrames[] = {
-    1, 64, 1, 2, 6, 2, 64, 1, 2, 6, -1,
+// Obaba's door opening and closing: two steps of six ticks each.
+static LATE_DATA Uint16 ChampaCliffCavesOpenDoorFrames[] = {
+    MAP_EDIT_STEP_ROW(1, 64, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(2, 64, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
-LATE_DATA Sint16 ChampaCliffCavesCloseDoorFrames[] = {
-    1, 64, 1, 2, 6, 0, 64, 1, 2, 6, -1,
+static LATE_DATA Uint16 ChampaCliffCavesCloseDoorFrames[] = {
+    MAP_EDIT_STEP_ROW(1, 64, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(0, 64, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // Obaba's door opening and closing.
-LATE_DATA DOOR_EDIT ChampaCliffCavesOpenDoor = {
+static LATE_DATA MAP_EDIT ChampaCliffCavesOpenDoor = {
     ChampaCliffCavesOpenDoorFrames, 11, 88};
-LATE_DATA DOOR_EDIT ChampaCliffCavesCloseDoor = {
+static LATE_DATA MAP_EDIT ChampaCliffCavesCloseDoor = {
     ChampaCliffCavesCloseDoorFrames, 11, 88};
 
-LATE_DATA CUE ChampaCliffCavesLowerCues[] = {
+static LATE_DATA CUE ChampaCliffCavesLowerCues[] = {
     {CUE_EXIT, CHAMPA_CLIFF_CAVES_LOWER_CHAMPA, CONDITION_ALWAYS,
      CHAMPA_CLIFF_CAVES_LOWER_CHAMPA},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, CHAMPA_CLIFF_CAVES_LOWER_CHAMPA_CLIFF_CAVES_MIDDLE,
@@ -2715,7 +2711,7 @@ LATE_DATA CUE ChampaCliffCavesLowerCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE ChampaCliffCavesMiddleCues[] = {
+static LATE_DATA CUE ChampaCliffCavesMiddleCues[] = {
     {CUE_EXIT, CHAMPA_CLIFF_CAVES_MIDDLE_CHAMPA, CONDITION_ALWAYS,
      CHAMPA_CLIFF_CAVES_MIDDLE_CHAMPA},
     {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
@@ -2773,7 +2769,7 @@ LATE_DATA CUE ChampaCliffCavesMiddleCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE ChampaCliffCavesUpperCues[] = {
+static LATE_DATA CUE ChampaCliffCavesUpperCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_OBABAS_DOOR,
      IF_FLAG_SET(FLAG_CHAMPA_AVIMANDER_BEATEN),
      SCRIPT_REF(scChampaCliffCavesEnterDoor)},
@@ -2816,7 +2812,7 @@ LATE_DATA CUE ChampaCliffCavesUpperCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE ChampaCliffCavesForgeCues[] = {
+static LATE_DATA CUE ChampaCliffCavesForgeCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, CHAMPA_CLIFF_CAVES_FORGE_CHAMPA_CLIFF_CAVES_UPPER,
      CONDITION_ALWAYS, CHAMPA_CLIFF_CAVES_FORGE_CHAMPA_CLIFF_CAVES_UPPER},
     {CUE_EXIT, 22, CONDITION_ALWAYS, 22},
@@ -2853,7 +2849,7 @@ LATE_DATA CUE ChampaCliffCavesForgeCues[] = {
 };
 
 // Obaba chasing Briggs round her forge: the four quarters of the way round, each walked to its end.
-LATE_DATA Uint32 ChampaCliffCavesChaseToNorthScript[] = {
+static LATE_DATA Uint32 ChampaCliffCavesChaseToNorthScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(616, 0, 220),
     SC_SYNC,
@@ -2868,7 +2864,7 @@ LATE_DATA Uint32 ChampaCliffCavesChaseToNorthScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 ChampaCliffCavesChaseToEastScript[] = {
+static LATE_DATA Uint32 ChampaCliffCavesChaseToEastScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(680, 0, 200),
     SC_SYNC,
@@ -2885,7 +2881,7 @@ LATE_DATA Uint32 ChampaCliffCavesChaseToEastScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 ChampaCliffCavesChaseToSouthScript[] = {
+static LATE_DATA Uint32 ChampaCliffCavesChaseToSouthScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(710, 0, 264),
     SC_SYNC,
@@ -2898,7 +2894,7 @@ LATE_DATA Uint32 ChampaCliffCavesChaseToSouthScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 ChampaCliffCavesChaseToWestScript[] = {
+static LATE_DATA Uint32 ChampaCliffCavesChaseToWestScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(632, 0, 280),
     SC_SYNC,

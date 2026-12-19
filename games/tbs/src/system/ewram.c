@@ -95,7 +95,7 @@ EWRAM_DATA u16            FlashSavedIme                                  = 0;
 // OverlayArea holds the active scene overlay (32 KB, up to
 // MapGridMetatileBuffer); MapGridMetatileBuffer's 64 KB run on through
 // ActorSpriteSlots (16 KB) and DecodeBuffer (16 KB).
-EWRAM_DATA                ALIGNED(32768) SCENE_ENTRY_POINTS OverlayArea  = {0};
+EWRAM_DATA                ALIGNED(32768) SCENE_ENTRY_TABLE OverlayArea   = {0};
 EWRAM_DATA        ALIGNED(32768) Uint32 MapGridMetatileBuffer[32768 / 4] = {0};
 EWRAM_DATA Uint8  ActorSpriteSlots[16384]                                = {0};
 EWRAM_DATA Uint8  DecodeBuffer[16384]                                    = {0};

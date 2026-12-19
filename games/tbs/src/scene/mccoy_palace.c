@@ -54,14 +54,14 @@
 #include "scene/exits/bilibin.h"
 #include "text/msg_ids.h"
 
-extern Sint32         McCoyPalaceTurnTowardWatched[];
-extern Sint32         McCoyPalaceCaptainStepsBesideMcCoy[];
-extern SCENE_ENTRANCE McCoyPalaceEntrances[];
-extern Uint32         McCoyPalaceExits[];
-extern ACTOR_PLACE    McCoyPalaceNoActorPlacements[];
-extern ACTOR_PLACE    McCoyPalaceActorPlacements[];
-extern CUE            McCoyPalaceNoCues[];
-extern CUE            McCoyPalaceCues[];
+static Sint32         McCoyPalaceTurnTowardWatched[];
+static Sint32         McCoyPalaceCaptainStepsBesideMcCoy[];
+static SCENE_ENTRANCE McCoyPalaceEntrances[];
+static Uint32         McCoyPalaceExits[];
+static ACTOR_PLACE    McCoyPalaceNoActorPlacements[];
+static ACTOR_PLACE    McCoyPalaceActorPlacements[];
+static CUE            McCoyPalaceNoCues[];
+static CUE            McCoyPalaceCues[];
 
 // The palace's people and the treasure room's chests, numbering
 // McCoyPalaceActorPlacements' rows from ACTOR_FIRST_PLACED. Each note gives
@@ -246,7 +246,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return McCoyPalaceEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1848,13 +1848,13 @@ static void scMcCoyPalacePresentRewardChests(void)
 }
 
 // Keeps turning the actor toward the one it watches.
-Sint32 McCoyPalaceTurnTowardWatched[] = {
+static Sint32 McCoyPalaceTurnTowardWatched[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // The captain walks up beside McCoy and turns south.
-Sint32 McCoyPalaceCaptainStepsBesideMcCoy[] = {
+static Sint32 McCoyPalaceCaptainStepsBesideMcCoy[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(842, 0, 696),
     SC_SYNC,
@@ -1868,7 +1868,7 @@ Sint32 McCoyPalaceCaptainStepsBesideMcCoy[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE McCoyPalaceEntrances[] = {
+static SCENE_ENTRANCE McCoyPalaceEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 256,
      0, 808,
@@ -2084,7 +2084,7 @@ SCENE_ENTRANCE McCoyPalaceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 McCoyPalaceExits[] = {
+static Uint32 McCoyPalaceExits[] = {
     SCENE_EXITS(McCoyPalace),
     SCENE_EXIT(MCCOY_PALACE_MCCOY_PALACE_GROUNDS_WEST,
                McCoyPalaceGrounds,
@@ -2178,12 +2178,12 @@ Uint32 McCoyPalaceExits[] = {
 
 // Unused: the getters return it for any scene but SceneIdMcCoyPalace, and the
 // overlay serves no other.
-ACTOR_PLACE McCoyPalaceNoActorPlacements[] = {
+static ACTOR_PLACE McCoyPalaceNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE McCoyPalaceActorPlacements[] = {
+static ACTOR_PLACE McCoyPalaceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BURLY_MAN_WITH_GREY_HAIR, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         265, 0, 702, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_DRESS, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -2251,11 +2251,11 @@ ACTOR_PLACE McCoyPalaceActorPlacements[] = {
 };
 
 // Unused, as McCoyPalaceNoActorPlacements is.
-CUE McCoyPalaceNoCues[] = {
+static CUE McCoyPalaceNoCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE McCoyPalaceCues[] = {
+static CUE McCoyPalaceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, MCCOY_PALACE_MCCOY_PALACE_GROUNDS_WEST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, MCCOY_PALACE_ENTRANCE_ROOM_SOUTHWEST_LANDING },
     { CUE_EXIT, 3, CONDITION_ALWAYS, MCCOY_PALACE_ENTRANCE_ROOM_SOUTHEAST_LANDING },

@@ -2,6 +2,7 @@
 #include "field/field.h"
 #include "field/field_engine.h"
 #include "field/field_script.h"
+#include "scene/scene_effects.h"
 
 ACTOR *scCreateImportedActor(Sint32 x, Sint32 y, Sint32 z, Sint32 type)
 {

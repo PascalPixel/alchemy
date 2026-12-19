@@ -1,5 +1,5 @@
 // Steps a palette cycle that fades as it slows.
-void fdPaletteCycleFade(void)
+static void fdPaletteCycleFade(void)
 {
     Sint32           step;
     Uint32           i;

@@ -52,21 +52,21 @@
 #include "text/msg_ids.h"
 
 Sint32                      scInit(void);
-extern const SCENE_ENTRANCE TolbiSpringEntrances[];
-extern const Uint32         TolbiSpringExits[];
-extern const ACTOR_PLACE    TolbiSpringActorPlacements[];
-extern const ACTOR_PLACE    StuccoRoomsCActorPlacements[];
-extern const CUE            StuccoRoomsCCues[];
-extern const CUE            TolbiSpringCues[];
-extern const Uint16         TolbiSpringAlphaSteps[];
-extern const Uint32         TolbiSpringPrizeItems[];
-extern const Uint16         TolbiSpringCoinPrizes[];
-extern const Uint32         StuccoRoomsCLuckyWheelsPrizeItems[];
-extern const Uint8          TolbiSpringCrabColors[];
-extern const Uint8          TolbiSpringTurtleColors[];
-extern const Uint8          TolbiSpringObstacleStartX[];
-extern const Uint8          TolbiSpringObstacleStartZ[];
-extern const Uint16         TolbiSpringObstacleStartHeadings[];
+static const SCENE_ENTRANCE TolbiSpringEntrances[];
+static const Uint32         TolbiSpringExits[];
+static const ACTOR_PLACE    TolbiSpringActorPlacements[];
+static const ACTOR_PLACE    StuccoRoomsCActorPlacements[];
+static const CUE            StuccoRoomsCCues[];
+static const CUE            TolbiSpringCues[];
+static const Uint16         TolbiSpringAlphaSteps[];
+static const Uint32         TolbiSpringPrizeItems[];
+static const Uint16         TolbiSpringCoinPrizes[];
+static const Uint32         StuccoRoomsCLuckyWheelsPrizeItems[];
+static const Uint8          TolbiSpringCrabColors[];
+static const Uint8          TolbiSpringTurtleColors[];
+static const Uint8          TolbiSpringObstacleStartX[];
+static const Uint8          TolbiSpringObstacleStartZ[];
+static const Uint16         TolbiSpringObstacleStartHeadings[];
 
 // The spring's water has sunk and faded away this visit.
 #define FLAG_TOLBI_SPRING_DRAINED FLAG_SCENE_TEMP(0x00)
@@ -376,7 +376,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TolbiSpringEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2062,7 +2062,7 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
     return TossResult;
 }
 
-const SCENE_ENTRANCE TolbiSpringEntrances[] = {
+static const SCENE_ENTRANCE TolbiSpringEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,
      0, 152,
@@ -2114,7 +2114,7 @@ const SCENE_ENTRANCE TolbiSpringEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-const Uint32 TolbiSpringExits[] = {
+static const Uint32 TolbiSpringExits[] = {
     SCENE_EXITS(TolbiSpring),
     SCENE_EXIT_UNLESS(
         TOLBI_SPRING_TOLBI, Tolbi, TOLBI_FROM_TOLBI_SPRING, EXIT_FLAG_NONE),
@@ -2131,7 +2131,7 @@ const Uint32 TolbiSpringExits[] = {
 };
 
 // clang-format off
-const ACTOR_PLACE TolbiSpringActorPlacements[] = {
+static const ACTOR_PLACE TolbiSpringActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPRING_COIN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SPRING_COIN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2177,7 +2177,7 @@ const ACTOR_PLACE TolbiSpringActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const ACTOR_PLACE StuccoRoomsCActorPlacements[] = {
+static const ACTOR_PLACE StuccoRoomsCActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_WOMAN_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         144, 0, 360, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2203,7 +2203,7 @@ const ACTOR_PLACE StuccoRoomsCActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const CUE StuccoRoomsCCues[] = {
+static const CUE StuccoRoomsCCues[] = {
     { CUE_EXIT, STUCCO_ROOMS_C_LUCKY_DICE_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_C_LUCKY_DICE_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_C_LUCKY_WHEELS_TO_TOLBI, CONDITION_ALWAYS,
@@ -2251,7 +2251,7 @@ const CUE StuccoRoomsCCues[] = {
     { CUE_TABLE_END },
 };
 
-const CUE TolbiSpringCues[] = {
+static const CUE TolbiSpringCues[] = {
     { CUE_EXIT, TOLBI_SPRING_TOLBI, CONDITION_ALWAYS, TOLBI_SPRING_TOLBI },
     // Unused: an exit cue for metatile behavior 2, which no metatile of the spring's map carries on
     // any of its layers, to an exit 2 that TolbiSpringExits does not have.
@@ -2276,14 +2276,14 @@ const CUE TolbiSpringCues[] = {
 };
 
 // The water's fade as the spring drains, from mostly water to none, one step every eighth tick.
-const Uint16 TolbiSpringAlphaSteps[] = {
+static const Uint16 TolbiSpringAlphaSteps[] = {
     BLEND_ALPHA(10, 9), BLEND_ALPHA(8, 10), BLEND_ALPHA(6, 11), BLEND_ALPHA(4, 12),
     BLEND_ALPHA(3, 13), BLEND_ALPHA(2, 14), BLEND_ALPHA(1, 15), BLEND_ALPHA(0, 16),
 };
 
 // The prizes a Lucky Medal can win, SPRING_MEDAL_PRIZES_PER_RING to a ring, one drawn by its
 // weight.
-const Uint32 TolbiSpringPrizeItems[] = {
+static const Uint32 TolbiSpringPrizeItems[] = {
     ITEM_ASSASSIN_BLADE, ITEM_EARTH_SHIELD, ITEM_SPIRIT_ARMOR, ITEM_ADEPTS_HELM, ITEM_BURNING_AXE,
     ITEM_COCKTAIL_DRESS, ITEM_GLITTERING_TIARA, ITEM_GUARDIAN_ARMLET, ITEM_GRIEVOUS_MACE,
     ITEM_NINJA_HOOD, ITEM_BATTLE_GLOVES, ITEM_KIMONO, ITEM_POTION, ITEM_PSY_CRYSTAL,
@@ -2291,12 +2291,12 @@ const Uint32 TolbiSpringPrizeItems[] = {
 };
 
 // The coins a tossed coin wins, by the ring it rests in.
-const Uint16 TolbiSpringCoinPrizes[] = {
+static const Uint16 TolbiSpringCoinPrizes[] = {
     20, 10, 2, 1, 0, 0,
 };
 
 // What Lucky Wheels wins, three items to each of its LUCKY_WHEELS_KINDS kinds.
-const Uint32 StuccoRoomsCLuckyWheelsPrizeItems[] = {
+static const Uint32 StuccoRoomsCLuckyWheelsPrizeItems[] = {
     ITEM_MYTHRIL_SHIRT, ITEM_SILK_SHIRT, ITEM_RUNNING_SHIRT,
     ITEM_HYPER_BOOTS, ITEM_QUICK_BOOTS, ITEM_FUR_BOOTS,
     ITEM_ADEPT_RING, ITEM_WAR_RING, ITEM_SLEEP_RING,
@@ -2305,21 +2305,21 @@ const Uint32 StuccoRoomsCLuckyWheelsPrizeItems[] = {
 };
 
 // The crabs' colours at each speed, and the turtles'.
-const Uint8 TolbiSpringCrabColors[] = {
+static const Uint8 TolbiSpringCrabColors[] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_GRB, SPRITE_COLOR_BLUE_TINT,
 };
-const Uint8 TolbiSpringTurtleColors[] = {
+static const Uint8 TolbiSpringTurtleColors[] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_BGR, SPRITE_COLOR_GBR,
 };
 
 // Where each obstacle starts, in pixels, and its heading.
-const Uint8 TolbiSpringObstacleStartX[] = {
+static const Uint8 TolbiSpringObstacleStartX[] = {
     80, 160, 80, 72,
 };
-const Uint8 TolbiSpringObstacleStartZ[] = {
+static const Uint8 TolbiSpringObstacleStartZ[] = {
     32, 104, 68, 72,
 };
-const Uint16 TolbiSpringObstacleStartHeadings[] = {
+static const Uint16 TolbiSpringObstacleStartHeadings[] = {
     CRAB_HEADING_EAST, CRAB_HEADING_WEST, FACING_EAST, FACING_WEST,
 };
 // clang-format on

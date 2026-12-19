@@ -78,11 +78,11 @@ typedef enum NORTHERN_REACHES_ACTOR_ID
     ACTOR_KRADEN
 } NORTHERN_REACHES_ACTOR_ID;
 
-void          scNorthernReachesShatterIceWall(FIXED *blast,
+static void   scNorthernReachesShatterIceWall(FIXED *blast,
                                               FIXED *pos,
                                               void   (*callback)(void));
 
-extern Sint32 NorthernReachesShipAtRest[];
+static Sint32 NorthernReachesShipAtRest[];
 
 // One of the ice wall's shards: its place and speed in 16.16 pixels, as a
 // PARTICLE has them, and how many ticks it has flown, counted unsigned.
@@ -148,7 +148,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Draws the ice wall gone, as the Magma Ball leaves it and on every later
 // visit.
-void scNorthernReachesClearIceWall(void)
+static void scNorthernReachesClearIceWall(void)
 {
     fdMapGridCopyMetatilesLayered(47, 9, 9, 4, 25, 9);
     fdMapGridCopyMetatilesLayered(47, 69, 9, 10, 25, 69);
@@ -159,7 +159,7 @@ void scNorthernReachesClearIceWall(void)
 // carries the cannon: Jenna calls "Kraden, come look at this... There's a huge
 // ice wall blocking our path," and Kraden says they will go no farther unless
 // they do something about it. Once a visit.
-void scNorthernReachesSightIceWall(void)
+static void scNorthernReachesSightIceWall(void)
 {
     if (fdScriptGetFlag(FLAG_ICE_WALL_SIGHTED) != 0)
         return;
@@ -181,7 +181,7 @@ void scNorthernReachesSightIceWall(void)
 // (89, 15) to (91, 15): the view turns to the wall, and Kraden says to use the
 // cannon they got in Loho and to take the ship between the two blocks of ice
 // before it for shelter. Only once.
-void scNorthernReachesDiscussIceWall(void)
+static void scNorthernReachesDiscussIceWall(void)
 {
     if (fdScriptGetFlag(FLAG_ICE_WALL_DISCUSSED) != 0)
         return;
@@ -233,7 +233,7 @@ void scNorthernReachesDiscussIceWall(void)
 // flies into the wall, which bursts in flames and white light and is gone, and
 // after the crew's cheers the ship sails off north. With a No it pulls back to
 // try again.
-void scNorthernReachesFireMagmaBall(void)
+static void scNorthernReachesFireMagmaBall(void)
 {
     FIXED  from[3];
     ACTOR *ship;
@@ -424,9 +424,9 @@ Sint32 scPrepareMap(void)
 // The caller passes where the ball struck as `blast`, but nothing reads it: the
 // sparks burst at random over a fixed stretch of the screen, 52 to 179 pixels
 // across and 16 to 79 down, wherever the ball landed.
-void scNorthernReachesShatterIceWall(FIXED *blast,
-                                     FIXED *pos,
-                                     void   (*callback)(void))
+static void scNorthernReachesShatterIceWall(FIXED *blast,
+                                            FIXED *pos,
+                                            void   (*callback)(void))
 {
     ICE_WALL_STATE  *state;
     ICE_SHARD       *shard;
@@ -560,7 +560,7 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
 }
 
 // The ship at rest on the sea, without its shadow, on the middle layer.
-Sint32 NorthernReachesShipAtRest[] = {
+static Sint32 NorthernReachesShipAtRest[] = {
     SC_CALL((Sint32)scShipDropShadow),
     SC_ANIMATION(7),
     SC_END,

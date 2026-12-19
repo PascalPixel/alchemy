@@ -24,6 +24,8 @@
 #include "scene/scene_effects.h"
 #include "scene/scene_puzzles.h"
 #include "field/field_effect.h"
+#include "field/script_inline.h"
+#include "scene_ids.h"
 #include "window/window.h"
 #include "text/msg_ids.h"
 
@@ -156,7 +158,59 @@ typedef enum TRIAL_ROAD_METATILE
 // Set once the stages' order has been dealt from the leader's name.
 #define FLAG_STAGE_ORDER_DEALT                FLAG_AREA_TEMP(0x80)
 
-#include "scene/trial_road.h"
+// The left and right paths use different puzzles at each stage. The
+// low three bits select a pattern in the placement, cue and replay tables.
+#define TRIAL_STAGES                          4
+#define TRIAL_PATTERNS                        (2 * TRIAL_STAGES)
+#define TRIAL_PATTERN_MASK                    (TRIAL_PATTERNS - 1)
+
+// Trial Road's progress, kept in the inventory snapshot while the trial runs.
+typedef struct TRIAL_ROAD_STATE
+{
+    Sint16 order[TRIAL_PATTERNS]; // the dealt stage patterns, two to a stage
+    Sint16 pattern;
+    Sint16 mirrored;
+    Sint16 rivalTimer; // ticks the rival has spent at its current chest
+    Sint16 stage[2];   // the stages the leader (0) and the rival (1) are on
+    Sint16 leaderBest; // the furthest stage the leader has reached
+    Sint16 rivalBest;  // the furthest stage the rival has reached
+} TRIAL_ROAD_STATE;
+
+// TrialRoadStateWork's place in InventorySnapshot, past what
+// gmInventorySnapshotSave keeps of Felix's party: the sentinel, the four
+// inventories, the shortcuts and the party order.
+#define INVENTORY_SNAPSHOT_TRIAL_ROAD 136
+#define TrialRoadStateWork                                                     \
+    ((TRIAL_ROAD_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_TRIAL_ROAD))
+
+// Cyclone scatters the bushes or weeds it touches
+// (fdCycloneCopyTouchedMetatiles, through the overlay's own import row).
+void scTrialRoadCopyTouchedMetatiles(Sint32 x,
+                                     Sint32 z,
+                                     Sint32 layerIndex,
+                                     Sint32 width,
+                                     Sint32 height,
+                                     Sint32 toX,
+                                     Sint32 toZ);
+// A Mad Plant springs out of the cleared bushes and leaps at the leader
+// (fdMadPlantLeapAtLeader, through the overlay's own import row).
+void slImportMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
+
+// Cyclone scatters the bushes or weeds it touches
+// (fdCycloneCopyTouchedMetatiles): script_inline.h's
+// scFieldCycloneCopyTouchedMetatiles, through the import this scene calls the
+// function by.
+static inline void
+scTrialRoadFieldCycloneCopyTouchedMetatiles(Sint32 x,
+                                            Sint32 z,
+                                            Sint32 layerIndex,
+                                            Sint32 width,
+                                            Sint32 height,
+                                            Sint32 toX,
+                                            Sint32 toZ)
+{
+    scTrialRoadCopyTouchedMetatiles(x, z, layerIndex, width, height, toX, toZ);
+}
 
 // The actors every stage room places first, numbering the rows of each stage's
 // table: Moapa, the four blue chests (two on the left path, two on the right,
@@ -362,7 +416,7 @@ enum
 #define PILLAR_HEIGHT              16
 
 // Talking to Gasp starts his battle.
-void scTrialRoadFightGasp(void)
+static void scTrialRoadFightGasp(void)
 {
     fdRequestDjinnBattle(ACTOR_GASP, DJINNI_GASP);
 }
@@ -382,15 +436,15 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE TrialRoadPlacements[];
-extern ACTOR_PLACE TrialRoadCavePlacements[];
-extern ACTOR_PLACE TrialRoadGaspPlacements[];
-extern ACTOR_PLACE TrialRoadSummitPlacements[];
-extern Sint32      TrialRoadStagesPlacements[];
+static ACTOR_PLACE TrialRoadPlacements[];
+static ACTOR_PLACE TrialRoadCavePlacements[];
+static ACTOR_PLACE TrialRoadGaspPlacements[];
+static ACTOR_PLACE TrialRoadSummitPlacements[];
+static Sint32      TrialRoadStagesPlacements[];
 
 // The script of each clump of weeds: it sits on the ground at the foot of its
 // pillar or cliff, drawn half again as tall as its picture.
-Sint32             scTrialRoadSettleOnGround(ACTOR *actor)
+static Sint32      scTrialRoadSettleOnGround(ACTOR *actor)
 {
     Sint32 height =
         fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed) + toFIXED(2);
@@ -421,7 +475,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Whether Moapa is ahead in the race: by the stages each has cleared, then by
 // who reached the switch at the top of this stage first; on a tie, fallback.
-Sint32 scTrialRoadRivalIsAhead(Sint32 fallback)
+static Sint32 scTrialRoadRivalIsAhead(Sint32 fallback)
 {
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
 
@@ -436,13 +490,13 @@ Sint32 scTrialRoadRivalIsAhead(Sint32 fallback)
     return fallback;
 }
 
-Bool scTrialRoadOfferToGiveUp(void);
+static Bool scTrialRoadOfferToGiveUp(void);
 
 // Walking down the stairs at the foot of a stage, or through the open door at
 // its top. Down from the first stage during the race, Felix is asked whether he
 // gives up, and stays if he does not; up through the fourth door, he climbs to
 // the summit.
-void scTrialRoadTakeStairs(Sint32 direction)
+static void scTrialRoadTakeStairs(Sint32 direction)
 {
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
 
@@ -590,122 +644,120 @@ typedef struct TRIAL_ROAD_LINK_STATE
                                             // them
 } TRIAL_ROAD_LINK_STATE;
 
-Sint32 scTrialRoadIsMirrored(void);
-void   scTrialRoadSetJumpMetatileUnder(Sint32 id);
-void   scTrialRoadClearJumpMetatileUnder(Sint32 id);
-void   scTrialRoadAddPillarTop(Sint32 id);
-void   scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value);
-void   scTrialRoadOpenVentMetatile(Sint32 id);
-void   scTrialRoadCheckLeaderOnPillars(void);
-void   scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 id);
-void   scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame);
-void   scTrialRoadStepOntoStake(Sint32 id,
-                                Sint32 other,
-                                Sint32 flag,
-                                Sint32 side);
-void   scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies);
-void   scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame);
-void   scLeaderCheckCrumblingStep(const Uint16 *table);
-void   scTrialRoadCrumblePillar(const void *data, Sint32 id);
-void   scTrialRoadClearGiveUpAsked(void);
-void   scTrialRoadBlowAwayPillarStageWeeds(void);
-void   scTrialRoadJumpAcrossGap(void);
-void   scTrialRoadJumpMeltedPuddle(void);
-void   scTrialRoadStepOntoWestStake(void);
-void   scTrialRoadStepOntoInnerWestStake(void);
-void   scTrialRoadStepOntoInnerEastStake(void);
-void   scTrialRoadStepOntoEastStake(void);
-void   scTrialRoadLandOnPillar(void);
-void   scTrialRoadCheckCrumblingPillars(void);
-void   scTrialRoadPushUpperLogWest(void);
-void   scTrialRoadPushUpperLogEast(void);
-void   scTrialRoadPushLowerLogWest(void);
-void   scTrialRoadPushLowerLogEast(void);
-void   scTrialRoadPushEastLogNorth(void);
-void   scTrialRoadPushEastLogSouth(void);
-void   scTrialRoadPushEastLogSouthOrClimbDown(void);
-void   scTrialRoadStartSand(void);
-void   scTrialRoadEndSand(void);
-void   scTrialRoadBlowAwaySandStageWeeds(void);
-void   scTrialRoadDriftWithStream(void);
-void   scTrialRoadLiftCaveRock(void);
-void   scTrialRoadScatterWeeds(void);
-void   scTrialRoadScatterWeedsHidingMadPlant(void);
-void   scTrialRoadRevealPoolTiles(void);
-void   scTrialRoadHidePoolTiles(void);
-void   scTrialRoadChallengeMoapa(void);
-extern ACTOR_PLACE TrialRoadPillarStagePlacements[];
-extern ACTOR_PLACE TrialRoadTorchStagePlacements[];
-extern ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[];
-extern ACTOR_PLACE TrialRoadPoundStagePlacements[];
-extern ACTOR_PLACE TrialRoadCrumblingStagePlacements[];
-extern ACTOR_PLACE TrialRoadLogStagePlacements[];
-extern ACTOR_PLACE TrialRoadFountainStagePlacements[];
-extern ACTOR_PLACE TrialRoadSandStagePlacements[];
-extern CUE         TrialRoadPillarStageCues[];
-extern CUE         TrialRoadTorchStageCues[];
-extern CUE         TrialRoadWeedsPillarStageCues[];
-extern CUE         TrialRoadPoundStageCues[];
-extern CUE         TrialRoadCrumblingStageCues[];
-extern CUE         TrialRoadLogStageCues[];
-extern CUE         TrialRoadFountainStageCues[];
-extern CUE         TrialRoadSandStageCues[];
+static Sint32 scTrialRoadIsMirrored(void);
+static void   scTrialRoadSetJumpMetatileUnder(Sint32 id);
+static void   scTrialRoadClearJumpMetatileUnder(Sint32 id);
+static void   scTrialRoadAddPillarTop(Sint32 id);
+static void   scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value);
+static void   scTrialRoadOpenVentMetatile(Sint32 id);
+static void   scTrialRoadCheckLeaderOnPillars(void);
+static void   scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 id);
+static void   scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame);
+static void
+scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side);
+static void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies);
+static void scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame);
+static void scLeaderCheckCrumblingStep(const Uint16 *table);
+static void scTrialRoadCrumblePillar(const void *data, Sint32 id);
+static void scTrialRoadClearGiveUpAsked(void);
+static void scTrialRoadBlowAwayPillarStageWeeds(void);
+static void scTrialRoadJumpAcrossGap(void);
+static void scTrialRoadJumpMeltedPuddle(void);
+static void scTrialRoadStepOntoWestStake(void);
+static void scTrialRoadStepOntoInnerWestStake(void);
+static void scTrialRoadStepOntoInnerEastStake(void);
+static void scTrialRoadStepOntoEastStake(void);
+static void scTrialRoadLandOnPillar(void);
+static void scTrialRoadCheckCrumblingPillars(void);
+static void scTrialRoadPushUpperLogWest(void);
+static void scTrialRoadPushUpperLogEast(void);
+static void scTrialRoadPushLowerLogWest(void);
+static void scTrialRoadPushLowerLogEast(void);
+static void scTrialRoadPushEastLogNorth(void);
+static void scTrialRoadPushEastLogSouth(void);
+static void scTrialRoadPushEastLogSouthOrClimbDown(void);
+static void scTrialRoadStartSand(void);
+static void scTrialRoadEndSand(void);
+static void scTrialRoadBlowAwaySandStageWeeds(void);
+static void scTrialRoadDriftWithStream(void);
+static void scTrialRoadLiftCaveRock(void);
+static void scTrialRoadScatterWeeds(void);
+static void scTrialRoadScatterWeedsHidingMadPlant(void);
+static void scTrialRoadRevealPoolTiles(void);
+static void scTrialRoadHidePoolTiles(void);
+static void scTrialRoadChallengeMoapa(void);
+static ACTOR_PLACE TrialRoadPillarStagePlacements[];
+static ACTOR_PLACE TrialRoadTorchStagePlacements[];
+static ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[];
+static ACTOR_PLACE TrialRoadPoundStagePlacements[];
+static ACTOR_PLACE TrialRoadCrumblingStagePlacements[];
+static ACTOR_PLACE TrialRoadLogStagePlacements[];
+static ACTOR_PLACE TrialRoadFountainStagePlacements[];
+static ACTOR_PLACE TrialRoadSandStagePlacements[];
+static CUE         TrialRoadPillarStageCues[];
+static CUE         TrialRoadTorchStageCues[];
+static CUE         TrialRoadWeedsPillarStageCues[];
+static CUE         TrialRoadPoundStageCues[];
+static CUE         TrialRoadCrumblingStageCues[];
+static CUE         TrialRoadLogStageCues[];
+static CUE         TrialRoadFountainStageCues[];
+static CUE         TrialRoadSandStageCues[];
 
-void               scTrialRoadIdle(void);
-extern Sint16      TrialRoadCrumblingPillars[];
+static void        scTrialRoadIdle(void);
+static Sint16      TrialRoadCrumblingPillars[];
 
-void               scTrialRoadReachPeakFirst(void);
-void               scTrialRoadReachPeakSecond(void);
-void               scTrialRoadLowerStake(Sint32 id);
-void               scTrialRoadRaiseStake(Sint32 id);
-void               scTrialRoadBlockLogs(void);
-void               scTrialRoadStartFountains(Sint32 unused, Sint32 shape);
-extern Uint32      TrialRoadGaspHopScript[];
+static void        scTrialRoadReachPeakFirst(void);
+static void        scTrialRoadReachPeakSecond(void);
+static void        scTrialRoadLowerStake(Sint32 id);
+static void        scTrialRoadRaiseStake(Sint32 id);
+static void        scTrialRoadBlockLogs(void);
+static void        scTrialRoadStartFountains(Sint32 unused, Sint32 shape);
+static Uint32      TrialRoadGaspHopScript[];
 
 // The background palette of the summit's purples, and its colours as the cycle
 // loads them (scTrialRoadStartPaletteCycle).
 #define SUMMIT_PURPLE_PALETTE 5
 Uint16        TrialRoadPaletteCycleColors[16] BSS_DATA;
 
-void          scTrialRoadStepPaletteCycle(void);
-void          scTrialRoadShutSummitDoorway(Sint32 sound);
-void          scTrialRoadPlaceMoapaAtPeak(void);
-void          scTrialRoadBeatMoapa(void);
-void          scTrialRoadLoseToMoapa(void);
-void          scTrialRoadShowTraps(void);
-void          scTrialRoadSetUpCave(void);
-void          scTrialRoadSetUpPoolRoom(void);
-extern Uint32 TrialRoadRivalRecordings[];
-Sint32        scTrialRoadRivalIsWaiting(void);
-void          scTrialRoadPlayRivalRecording(Sint32 resource);
-void          scTrialRoadDealStageOrder(Uint32 seed);
-void          scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId);
-void          scTrialRoadOpenLeaderDoor(Sint32 side, Sint32 stage);
-extern Uint32 TrialRoadLeftKnightEntersScript[];
-extern Uint32 TrialRoadRightKnightEntersScript[];
-extern Uint32 TrialRoadLeftKnightToChestScript[];
-extern Uint32 TrialRoadRightKnightToChestsScript[];
-extern Uint32 TrialRoadRightKnightLeavesScript[];
+static void   scTrialRoadStepPaletteCycle(void);
+static void   scTrialRoadShutSummitDoorway(Sint32 sound);
+static void   scTrialRoadPlaceMoapaAtPeak(void);
+static void   scTrialRoadBeatMoapa(void);
+static void   scTrialRoadLoseToMoapa(void);
+static void   scTrialRoadShowTraps(void);
+static void   scTrialRoadSetUpCave(void);
+static void   scTrialRoadSetUpPoolRoom(void);
+static Uint32 TrialRoadRivalRecordings[];
+static Sint32 scTrialRoadRivalIsWaiting(void);
+static void   scTrialRoadPlayRivalRecording(Sint32 resource);
+static void   scTrialRoadDealStageOrder(Uint32 seed);
+static void   scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId);
+static void   scTrialRoadOpenLeaderDoor(Sint32 side, Sint32 stage);
+static Uint32 TrialRoadLeftKnightEntersScript[];
+static Uint32 TrialRoadRightKnightEntersScript[];
+static Uint32 TrialRoadLeftKnightToChestScript[];
+static Uint32 TrialRoadRightKnightToChestsScript[];
+static Uint32 TrialRoadRightKnightLeavesScript[];
 
-void          scDustScatter(Sint32 spread);
-void          fdLeaderSetMetatileShapeAt(Sint32 offset, Sint32 layer);
+static void   scDustScatter(Sint32 spread);
+static void   fdLeaderSetMetatileShapeAt(Sint32 offset, Sint32 layer);
 void          scMagmaRockInsideSpawnDustRing(void);
-void          fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
-void          scTrialRoadDriftDust(FIELD_OBJECT *object);
+static void   fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
+static void   scTrialRoadDriftDust(FIELD_OBJECT *object);
 
 // The race map's colours.
 extern const Uint16 TrialRoadRaceMapPalette[];
 
-void                scTrialRoadMoveRival(void);
-void                scTrialRoadSetUpPillarStage(void);
-void                scTrialRoadSetUpTorchStage(void);
-void                scTrialRoadSetUpWeedsPillarStage(void);
-void                scTrialRoadSetUpPoundStage(void);
-void                scTrialRoadSetUpCrumblingStage(void);
-void                scTrialRoadSetUpLogStage(void);
-void                scTrialRoadSetUpFountainStage(void);
-void                scTrialRoadSetUpSandStage(void);
-void                scTrialRoadUpdateFountains(void);
+static void         scTrialRoadMoveRival(void);
+static void         scTrialRoadSetUpPillarStage(void);
+static void         scTrialRoadSetUpTorchStage(void);
+static void         scTrialRoadSetUpWeedsPillarStage(void);
+static void         scTrialRoadSetUpPoundStage(void);
+static void         scTrialRoadSetUpCrumblingStage(void);
+static void         scTrialRoadSetUpLogStage(void);
+static void         scTrialRoadSetUpFountainStage(void);
+static void         scTrialRoadSetUpSandStage(void);
+static void         scTrialRoadUpdateFountains(void);
 
 // Defines a function that opens a stage's door at the top: on the left path
 // (side 0) the door at column leftX, on the right the one at rightX, redrawn
@@ -715,7 +767,7 @@ void                scTrialRoadUpdateFountains(void);
 // 3 is redrawn too.
 #define DEFINE_TRIAL_ROAD_OPEN_DOOR(                                           \
     name, leftX, upperLeftX, groundLeftX, rightX, upperRightX, groundRightX)   \
-    void name(Sint32 side, Sint32 stage)                                       \
+    static void name(Sint32 side, Sint32 stage)                                \
     {                                                                          \
         if (side == 0)                                                         \
         {                                                                      \
@@ -747,7 +799,7 @@ DEFINE_TRIAL_ROAD_OPEN_DOOR(scTrialRoadOpenRivalDoor, 28, 62, 1, 4, 38, 0)
 // to give up?". Felix walks onto the button's middle and faces south; answering
 // Yes, he leans back with a drop of sweat, gets the party's equipment back and
 // is sent down to the Shaman Village's trial grounds.
-Bool scTrialRoadOfferToGiveUp(void)
+static Bool scTrialRoadOfferToGiveUp(void)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -795,7 +847,7 @@ Bool scTrialRoadOfferToGiveUp(void)
 
 // Stepping off the give-up button lets it ask again next time Felix steps on
 // it.
-void scTrialRoadClearGiveUpAsked(void)
+static void scTrialRoadClearGiveUpAsked(void)
 {
     slGameFlagClear(FLAG_GIVE_UP_ASKED);
 }
@@ -804,7 +856,7 @@ void scTrialRoadClearGiveUpAsked(void)
 // (22, 9) on the left path, (10, 9) on the right) opens the blue chest beside
 // the door, and the second chest too when Moapa got there first ("it will take
 // twice the weight to open the doors").
-void scTrialRoadOpenChests(void)
+static void scTrialRoadOpenChests(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
@@ -848,7 +900,7 @@ void scTrialRoadOpenChests(void)
 // message names its owner and the item ("Felix put ...'s ... in the chest.").
 // The chest shuts, and once every open chest is shut the door beside them
 // opens. The item is taken from its owner's inventory.
-void scTrialRoadPutItemInChest(Sint32 item, Sint32 owner, Sint32 slot)
+static void scTrialRoadPutItemInChest(Sint32 item, Sint32 owner, Sint32 slot)
 {
     Sint32            chest = fdFindNearbyTalkTarget(fdPartyGetLeaderActor());
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
@@ -879,7 +931,7 @@ void scTrialRoadPutItemInChest(Sint32 item, Sint32 owner, Sint32 slot)
 // Searching a blue chest before the switch has opened it says "The chest won't
 // open. There's something keeping it shut tight." Once it stands open, Felix is
 // asked "Place this item in the chest?", and Yes opens the item menu.
-void scTrialRoadExamineChest(Sint32 id)
+static void scTrialRoadExamineChest(Sint32 id)
 {
     Sint32 flag;
 
@@ -909,13 +961,13 @@ void scTrialRoadExamineChest(Sint32 id)
 }
 
 // Walking around the switch once the chests have opened does nothing.
-void scTrialRoadStepOffSwitch(void)
+static void scTrialRoadStepOffSwitch(void)
 {
 }
 
 // Lets Felix jump onto the top of the pillar standing at the actor's metatile
 // (MAP_METATILE_JUMP).
-void scTrialRoadSetJumpMetatileUnder(Sint32 id)
+static void scTrialRoadSetJumpMetatileUnder(Sint32 id)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     ACTOR     *actor = fdActorGetById(id);
@@ -934,7 +986,7 @@ void scTrialRoadSetJumpMetatileUnder(Sint32 id)
 }
 
 // Stops Felix jumping onto the metatile the actor is leaving.
-void scTrialRoadClearJumpMetatileUnder(Sint32 id)
+static void scTrialRoadClearJumpMetatileUnder(Sint32 id)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     ACTOR     *actor = fdActorGetById(id);
@@ -952,7 +1004,7 @@ void scTrialRoadClearJumpMetatileUnder(Sint32 id)
 }
 
 // Keeps an invisible pillar top on its pillar, so many pixels above it.
-Sint32 scTrialRoadFollowPillar(ACTOR *actor)
+static Sint32 scTrialRoadFollowPillar(ACTOR *actor)
 {
     ACTOR *owner = &actor->watchedActor->actor;
 
@@ -964,10 +1016,10 @@ Sint32 scTrialRoadFollowPillar(ACTOR *actor)
     return 1;
 }
 
-extern Sint32 TrialRoadPillarTopScript[];
+static Sint32 TrialRoadPillarTopScript[];
 
 // Puts an invisible top on the pillar for Felix to stand on.
-void          scTrialRoadAddPillarTop(Sint32 id)
+static void   scTrialRoadAddPillarTop(Sint32 id)
 {
     ACTOR *owner = fdActorGetById(id);
     ACTOR *actor;
@@ -993,7 +1045,7 @@ void          scTrialRoadAddPillarTop(Sint32 id)
 }
 
 // Sets how many pixels above the pillar its top stands.
-void scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value)
+static void scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1008,7 +1060,7 @@ void scTrialRoadSetPillarTopLift(Sint32 id, Sint32 value)
 // Defines a push or Move cue's script that, while the leader is on foot, calls
 // onFoot with the pushed actor.
 #define DEFINE_TRIAL_ROAD_ON_FOOT(name, onFoot)                                \
-    void name(Sint32 unused, Sint32 id)                                        \
+    static void name(Sint32 unused, Sint32 id)                                 \
     {                                                                          \
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;                     \
         Uint8               movement;                                          \
@@ -1029,7 +1081,7 @@ DEFINE_TRIAL_ROAD_ON_FOOT(TrialRoadSetJumpUnderPushedPillar,
 
 // Whirlwind on the weeds at the foot of the pillar stage's overgrown pillar, at
 // metatile (15, 24), blows it away, and the pillar can then be pushed.
-void scTrialRoadBlowAwayPillarStageWeeds(void)
+static void scTrialRoadBlowAwayPillarStageWeeds(void)
 {
     PUSH_BLOCKED(fdActorGetById(ACTOR_PILLAR_C)) = 0;
     fdScriptSetFlag(FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY);
@@ -1037,13 +1089,13 @@ void scTrialRoadBlowAwayPillarStageWeeds(void)
 
 // Walking off the edge of a ledge or pillar top toward another one jumps Felix
 // across, when there is somewhere to land.
-void scTrialRoadJumpForward(void)
+static void scTrialRoadJumpForward(void)
 {
     fdTryJumpForward();
 }
 
 // Lets Felix walk into the vent where the actor stands, now that it is dug out.
-void scTrialRoadOpenVentMetatile(Sint32 id)
+static void scTrialRoadOpenVentMetatile(Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1058,7 +1110,7 @@ void scTrialRoadOpenVentMetatile(Sint32 id)
 
 // Keeps note, each tick, of whether Felix is up on the pillar stage's upper
 // ledge or a pillar's top, 32 pixels up (FLAG_LEADER_ON_PILLARS).
-void scTrialRoadCheckLeaderOnPillars(void)
+static void scTrialRoadCheckLeaderOnPillars(void)
 {
     FIXED y = fdActorGetById(MainRoutineStateWork.leaderActorId)->y.fixed;
 
@@ -1071,7 +1123,7 @@ void scTrialRoadCheckLeaderOnPillars(void)
 // Walking south off the pillar stage's upper ledge, beside the vine, jumps
 // Felix across the gap when the pillar beneath has been pushed into it (row 23
 // of the map); otherwise he hops down to the ground in a puff of dust.
-void scTrialRoadJumpAcrossGap(void)
+static void scTrialRoadJumpAcrossGap(void)
 {
     if (FIELD_METATILE(fdActorGetById(ACTOR_PILLAR_B)->z.fixed) == 23)
         fdTryJumpForward();
@@ -1082,7 +1134,7 @@ void scTrialRoadJumpAcrossGap(void)
 
 // As one of the torch stage's two stone pillars starts to slide, Felix can no
 // longer jump onto the place it is leaving.
-void scTrialRoadClearJumpUnderTorchStagePillar(Sint32 unused, Sint32 id)
+static void scTrialRoadClearJumpUnderTorchStagePillar(Sint32 unused, Sint32 id)
 {
     if ((Uint32)(id - ACTOR_PILLAR_A) <= ACTOR_PILLAR_B - ACTOR_PILLAR_A)
         scTrialRoadClearJumpMetatileUnder(id);
@@ -1093,7 +1145,7 @@ void scTrialRoadClearJumpUnderTorchStagePillar(Sint32 unused, Sint32 id)
 // jump across (columns 15 and 17 would be D's and E's, which are not on the
 // stage). A stone pillar pushed in the torch stage can be jumped onto where it
 // stops.
-void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
+static void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
 {
     ACTOR *actor;
     Sint32 x;
@@ -1133,7 +1185,7 @@ void scTrialRoadMeltIceBesideTorch(Sint32 unused, Sint32 id)
 
 // Walking north or south into a melted puddle in the torch stage jumps Felix
 // across it; a frozen one stops him.
-void scTrialRoadJumpMeltedPuddle(void)
+static void scTrialRoadJumpMeltedPuddle(void)
 {
     if (fdScriptGetFlag(
             fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId)
@@ -1143,7 +1195,7 @@ void scTrialRoadJumpMeltedPuddle(void)
 
 // Frost on a melted puddle in the torch stage freezes it into a pillar of ice
 // again, which Felix can stand on.
-void scTrialRoadFreezePuddle(Sint32 unused, Sint32 id)
+static void scTrialRoadFreezePuddle(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1155,14 +1207,14 @@ void scTrialRoadFreezePuddle(Sint32 unused, Sint32 id)
 
 // Whirlwind on the weeds at the foot of one of the two overgrown pillars in the
 // weeds stage blows it away, and the pillar can then be pushed or Moved.
-void scTrialRoadBlowAwayWeeds(Sint32 unused, Sint32 id)
+static void scTrialRoadBlowAwayWeeds(Sint32 unused, Sint32 id)
 {
     PUSH_BLOCKED(fdActorGetById(id - (ACTOR_WEEDS_A - ACTOR_PILLAR_A))) = 0;
     fdScriptSetFlag(id + FLAG_WEEDS_BLOWN_AWAY_BASE);
 }
 
 // Sinks a stake into the ground, so that Felix walks over it.
-void scTrialRoadLowerStake(Sint32 id)
+static void scTrialRoadLowerStake(Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1176,7 +1228,7 @@ void scTrialRoadLowerStake(Sint32 id)
 }
 
 // Raises a stake out of the ground, solid, its top 16 pixels up.
-void scTrialRoadRaiseStake(Sint32 id)
+static void scTrialRoadRaiseStake(Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1191,7 +1243,7 @@ void scTrialRoadRaiseStake(Sint32 id)
 
 // Whirlwind on the weeds at the foot of the Pound stage's middle pillar, at
 // metatile (16, 28), blows it away, and the pillar can then be pushed.
-void scTrialRoadBlowAwayPoundStageWeeds(void)
+static void scTrialRoadBlowAwayPoundStageWeeds(void)
 {
     PUSH_BLOCKED(fdActorGetById(ACTOR_PILLAR_B)) = 0;
     fdScriptSetFlag(FLAG_POUND_STAGE_WEEDS_BLOWN_AWAY);
@@ -1199,12 +1251,12 @@ void scTrialRoadBlowAwayPoundStageWeeds(void)
 
 // The stake each of the pound stage's four stakes raises when it is pounded
 // down: they go in pairs.
-extern Sint8 TrialRoadPoundPartners[4];
+static Sint8 TrialRoadPoundPartners[4];
 
 // After Move or a push, notes each stake whose partner has a pillar standing on
 // it: stepping on that stake can no longer raise the partner
 // (scTrialRoadStepOntoStake).
-void         scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 pushedId)
+static void  scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 pushedId)
 {
     Sint32 id;
 
@@ -1234,7 +1286,7 @@ void         scTrialRoadCheckStakesCovered(Sint32 unused, Sint32 pushedId)
 // Pound on a raised stake in the Pound stage squashes it into the ground and
 // pops its partner up (TrialRoadPoundPartners); Felix, standing where the
 // partner rises, is thrown up onto it.
-void scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame)
+static void scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame)
 {
     Sint32 other   = TrialRoadPoundPartners[(id - ACTOR_WEST_STAKE) & 3];
     ACTOR *actor   = fdActorGetById(id);
@@ -1285,28 +1337,28 @@ void scTrialRoadPoundStake(Sint32 id, Sint32 phase, Sint32 frame)
 
 // Pound on the west stake, metatile (13, 26), drives it down and raises the
 // inner west stake.
-void scTrialRoadPoundWestStake(Sint32 phase, Sint32 frame)
+static void scTrialRoadPoundWestStake(Sint32 phase, Sint32 frame)
 {
     scTrialRoadPoundStake(ACTOR_WEST_STAKE, phase, frame);
 }
 
 // Pound on the inner west stake, metatile (15, 26), drives it down and raises
 // the west stake.
-void scTrialRoadPoundInnerWestStake(Sint32 phase, Sint32 frame)
+static void scTrialRoadPoundInnerWestStake(Sint32 phase, Sint32 frame)
 {
     scTrialRoadPoundStake(ACTOR_INNER_WEST_STAKE, phase, frame);
 }
 
 // Pound on the inner east stake, metatile (17, 26), drives it down and raises
 // the east stake.
-void scTrialRoadPoundInnerEastStake(Sint32 phase, Sint32 frame)
+static void scTrialRoadPoundInnerEastStake(Sint32 phase, Sint32 frame)
 {
     scTrialRoadPoundStake(ACTOR_INNER_EAST_STAKE, phase, frame);
 }
 
 // Pound on the east stake, metatile (19, 26), drives it down and raises the
 // inner east stake.
-void scTrialRoadPoundEastStake(Sint32 phase, Sint32 frame)
+static void scTrialRoadPoundEastStake(Sint32 phase, Sint32 frame)
 {
     scTrialRoadPoundStake(ACTOR_EAST_STAKE, phase, frame);
 }
@@ -1314,7 +1366,8 @@ void scTrialRoadPoundEastStake(Sint32 phase, Sint32 frame)
 // Stepping onto a raised stake in the Pound stage sinks it slowly under Felix's
 // weight while its partner grows out of the ground, unless a pillar stands on
 // the partner.
-void scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side)
+static void
+scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side)
 {
     ACTOR *actor   = fdActorGetById(id);
     ACTOR *partner = fdActorGetById(other);
@@ -1348,7 +1401,7 @@ void scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side)
 }
 
 // Stepping onto the west stake sinks it and raises the inner west one.
-void scTrialRoadStepOntoWestStake(void)
+static void scTrialRoadStepOntoWestStake(void)
 {
     scTrialRoadStepOntoStake(ACTOR_WEST_STAKE,
                              ACTOR_INNER_WEST_STAKE,
@@ -1357,7 +1410,7 @@ void scTrialRoadStepOntoWestStake(void)
 }
 
 // Stepping onto the inner west stake sinks it and raises the west one.
-void scTrialRoadStepOntoInnerWestStake(void)
+static void scTrialRoadStepOntoInnerWestStake(void)
 {
     scTrialRoadStepOntoStake(ACTOR_INNER_WEST_STAKE,
                              ACTOR_WEST_STAKE,
@@ -1366,14 +1419,14 @@ void scTrialRoadStepOntoInnerWestStake(void)
 }
 
 // Stepping onto the inner east stake sinks it and raises the east one.
-void scTrialRoadStepOntoInnerEastStake(void)
+static void scTrialRoadStepOntoInnerEastStake(void)
 {
     scTrialRoadStepOntoStake(
         ACTOR_INNER_EAST_STAKE, ACTOR_EAST_STAKE, FLAG_EAST_STAKE_RAISED, 1);
 }
 
 // Stepping onto the east stake sinks it and raises the inner east one.
-void scTrialRoadStepOntoEastStake(void)
+static void scTrialRoadStepOntoEastStake(void)
 {
     scTrialRoadStepOntoStake(
         ACTOR_EAST_STAKE, ACTOR_INNER_EAST_STAKE, FLAG_EAST_STAKE_RAISED, 0);
@@ -1381,7 +1434,7 @@ void scTrialRoadStepOntoEastStake(void)
 
 // Walking into a pillar or stake in the Pound stage: from a raised top Felix
 // jumps onto it, and from the ground he pushes it, if it can be pushed.
-void scTrialRoadLandOnPillar(void)
+static void scTrialRoadLandOnPillar(void)
 {
     FIXED y = fdActorGetById(MainRoutineStateWork.leaderActorId)->y.fixed;
 
@@ -1399,13 +1452,13 @@ void scTrialRoadLandOnPillar(void)
 // Hopping onto one of the crumbling stage's two cracked pillars, from the east
 // or the west: the first time it flashes, and the second time it crumbles under
 // Felix and drops him to the ground.
-void scTrialRoadCheckCrumblingPillars(void)
+static void scTrialRoadCheckCrumblingPillars(void)
 {
     scLeaderCheckCrumblingStep(TrialRoadCrumblingPillars);
 }
 
 // Burst on the crumbling stage's west cracked pillar crumbles it away.
-void scTrialRoadCrumbleWestPillar(Sint32 stage)
+static void scTrialRoadCrumbleWestPillar(Sint32 stage)
 {
     if (stage == BURST_STAGE_GREAT_BLAST)
         scTrialRoadCrumblePillar(TrialRoadCrumblingPillars,
@@ -1413,7 +1466,7 @@ void scTrialRoadCrumbleWestPillar(Sint32 stage)
 }
 
 // Burst on the crumbling stage's east cracked pillar crumbles it away.
-void scTrialRoadCrumbleEastPillar(Sint32 stage)
+static void scTrialRoadCrumbleEastPillar(Sint32 stage)
 {
     if (stage == BURST_STAGE_GREAT_BLAST)
         scTrialRoadCrumblePillar(TrialRoadCrumblingPillars,
@@ -1430,7 +1483,7 @@ enum
 
 // Makes a log solid where it lies: its own metatile and the two beside it along
 // its length (METATILE_BEHAVIOR_WALL on the ground and the upper level).
-void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 lies)
+static void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 lies)
 {
     MAP_STATE    *map   = RamHeapSlots->mapGrid;
     ACTOR        *actor = fdActorGetById(id);
@@ -1466,7 +1519,7 @@ void scTrialRoadBlockLogMetatiles(Sint32 id, Sint32 lies)
 
 // Makes the three logs solid where they lie, and lets Felix jump east across a
 // log that has fallen into the water.
-void scTrialRoadBlockLogs(void)
+static void scTrialRoadBlockLogs(void)
 {
     fdMapGridCopyMetatileAttributes(11, 64, 11, 8, 11, 22);
     fdMapGridCopyMetatileAttributes(79, 64, 11, 8, 79, 22);
@@ -1481,7 +1534,7 @@ void scTrialRoadBlockLogs(void)
 
 // Whether a log rolling into the metatile is stopped there by the block or a
 // wall.
-Sint32 scTrialRoadIsLogBlocked(Sint32 x, Sint32 z)
+static Sint32 scTrialRoadIsLogBlocked(Sint32 x, Sint32 z)
 {
     ACTOR     *actor = fdActorGetById(ACTOR_PILLAR_A);
     MAP_STATE *map   = RamHeapSlots->mapGrid;
@@ -1502,7 +1555,7 @@ Sint32 scTrialRoadIsLogBlocked(Sint32 x, Sint32 z)
 // until the block or a wall stops it. Rolled east past column 17 of the map, it
 // rolls on to the edge and falls into the water, where it stays and Felix can
 // jump across it.
-void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
+static void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
 {
     ACTOR         *actor  = fdActorGetById(id);
     ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1604,44 +1657,44 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
 }
 
 // Walking west into the upper log rolls it west.
-void scTrialRoadPushUpperLogWest(void)
+static void scTrialRoadPushUpperLogWest(void)
 {
     scTrialRoadPushLog(ACTOR_UPPER_LOG, -1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking east into the upper log rolls it east.
-void scTrialRoadPushUpperLogEast(void)
+static void scTrialRoadPushUpperLogEast(void)
 {
     scTrialRoadPushLog(ACTOR_UPPER_LOG, 1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking west into the lower log rolls it west.
-void scTrialRoadPushLowerLogWest(void)
+static void scTrialRoadPushLowerLogWest(void)
 {
     scTrialRoadPushLog(ACTOR_LOWER_LOG, -1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking east into the lower log rolls it east.
-void scTrialRoadPushLowerLogEast(void)
+static void scTrialRoadPushLowerLogEast(void)
 {
     scTrialRoadPushLog(ACTOR_LOWER_LOG, 1, 0, LOG_LIES_NORTH_SOUTH);
 }
 
 // Walking north into the east log rolls it north.
-void scTrialRoadPushEastLogNorth(void)
+static void scTrialRoadPushEastLogNorth(void)
 {
     scTrialRoadPushLog(ACTOR_EAST_LOG, 0, -1, LOG_LIES_EAST_WEST);
 }
 
 // Walking south into the east log rolls it south.
-void scTrialRoadPushEastLogSouth(void)
+static void scTrialRoadPushEastLogSouth(void)
 {
     scTrialRoadPushLog(ACTOR_EAST_LOG, 0, 1, LOG_LIES_EAST_WEST);
 }
 
 // Pressing south at the north end of the east log's track: if Felix is climbing
 // there he climbs down, and on foot he rolls the east log south.
-void scTrialRoadPushEastLogSouthOrClimbDown(void)
+static void scTrialRoadPushEastLogSouthOrClimbDown(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -1654,7 +1707,7 @@ void scTrialRoadPushEastLogSouthOrClimbDown(void)
 // Scoop over one of the fountain stage's three buried vents, at metatiles (13,
 // 23), (16, 23) and (19, 23), digs it out: the vent shows in the ground, Felix
 // can step onto it, and its fountain rises and falls with the others.
-void scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame)
+static void scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame)
 {
     if (frame == 30)
     {
@@ -1672,26 +1725,26 @@ void scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame)
 }
 
 // Scoop over the west vent digs it out.
-void scTrialRoadUncoverWestVent(Sint32 phase, Sint32 frame)
+static void scTrialRoadUncoverWestVent(Sint32 phase, Sint32 frame)
 {
     scTrialRoadUncoverVent(ACTOR_WEST_VENT, phase, frame);
 }
 
 // Scoop over the middle vent digs it out.
-void scTrialRoadUncoverMiddleVent(Sint32 phase, Sint32 frame)
+static void scTrialRoadUncoverMiddleVent(Sint32 phase, Sint32 frame)
 {
     scTrialRoadUncoverVent(ACTOR_MIDDLE_VENT, phase, frame);
 }
 
 // Scoop over the east vent digs it out.
-void scTrialRoadUncoverEastVent(Sint32 phase, Sint32 frame)
+static void scTrialRoadUncoverEastVent(Sint32 phase, Sint32 frame)
 {
     scTrialRoadUncoverVent(ACTOR_EAST_VENT, phase, frame);
 }
 
 // Stepping onto the fountain stage's block from above leaves Felix standing on
 // its top, 32 pixels up, rather than inside it.
-void scTrialRoadStandOnBlock(void)
+static void scTrialRoadStandOnBlock(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *block  = fdActorGetById(ACTOR_PILLAR_A);
@@ -1709,7 +1762,7 @@ void scTrialRoadStandOnBlock(void)
 // Sand at the sand stage lets Felix, sunk into the ground, go up the stream
 // that would otherwise carry him back. The game moves him onto the map's upper
 // level for as long as he stays sunk.
-void scTrialRoadStartSand(void)
+static void scTrialRoadStartSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_OVERHEAD;
@@ -1717,7 +1770,7 @@ void scTrialRoadStartSand(void)
 
 // When Felix rises out of the sand at the sand stage, he walks on the ground
 // level again.
-void scTrialRoadEndSand(void)
+static void scTrialRoadEndSand(void)
 {
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_GROUND;
@@ -1725,7 +1778,7 @@ void scTrialRoadEndSand(void)
 
 // Whirlwind on the weeds on the sand stage's cliff blows it away and uncovers
 // the vine behind it, metatile (19, 21), which Felix can then climb.
-void scTrialRoadBlowAwaySandStageWeeds(void)
+static void scTrialRoadBlowAwaySandStageWeeds(void)
 {
     fdMapGridCopyMetatileAttributes(12, 21, 1, 1, 19, 21);
     fdScriptSetFlag(FLAG_SAND_STAGE_WEEDS_BLOWN_AWAY);
@@ -1750,7 +1803,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 // Walking in the sand stage's stream carries Felix south a pixel a tick,
 // throwing up spray, unless he is crossing the tightrope above it.
-void scTrialRoadDriftWithStream(void)
+static void scTrialRoadDriftWithStream(void)
 {
     ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     EFFECT_OPTIONS options;
@@ -1783,14 +1836,14 @@ void scTrialRoadDriftWithStream(void)
 
 // Lift on the rock in the cave beyond the summit raises it out of the way to
 // Gasp's pool.
-void scTrialRoadLiftCaveRock(void)
+static void scTrialRoadLiftCaveRock(void)
 {
     slGameFlagSet(FLAG_CAVE_ROCK_LIFTED);
 }
 
 // Cyclone on the clumps of weeds around Gasp's pool scatters the ones it
 // touches.
-void scTrialRoadScatterWeeds(void)
+static void scTrialRoadScatterWeeds(void)
 {
     scTrialRoadFieldCycloneCopyTouchedMetatiles(
         68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
@@ -1798,7 +1851,7 @@ void scTrialRoadScatterWeeds(void)
 
 // Cyclone on the left-hand weeds by the entrance of Gasp's pool, metatile (4,
 // 9), scatters them, and the Mad Plant hiding there leaps out and attacks.
-void scTrialRoadScatterWeedsHidingMadPlant(void)
+static void scTrialRoadScatterWeedsHidingMadPlant(void)
 {
     scTrialRoadFieldCycloneCopyTouchedMetatiles(
         68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
@@ -1814,7 +1867,7 @@ void scTrialRoadScatterWeedsHidingMadPlant(void)
 }
 
 // Unused: always 1.
-UNUSED Sint32 scTrialRoadReturnTrue(void)
+static UNUSED Sint32 scTrialRoadReturnTrue(void)
 {
     return 1;
 }
@@ -1823,7 +1876,7 @@ UNUSED Sint32 scTrialRoadReturnTrue(void)
 // (10, 11), (18, 7) and (18, 15), to the metatile at column groundX of row 30,
 // and the upper layer's to the one at upperX.
 #define DEFINE_TRIAL_ROAD_SET_POOL_TILES(name, groundX, upperX)                \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         fdMapGridCopyMetatiles(groundX, 30, 1, 1, 10, 11);                     \
         fdMapCopyMetatilesRect(groundX, 30, 1, 1, 18, 7);                      \
@@ -1848,7 +1901,7 @@ DEFINE_TRIAL_ROAD_SET_POOL_TILES(scTrialRoadHidePoolTiles, 34, 36)
 // metatile, (77, 18) or (82, 18), takes the walking rules of the one beside it.
 // Coming back to the summit while the race is on, the door is shut again,
 // without the sound.
-void scTrialRoadShutSummitDoorway(Sint32 sound)
+static void scTrialRoadShutSummitDoorway(Sint32 sound)
 {
     if (fdScriptGetFlag(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT))
     {
@@ -1874,7 +1927,7 @@ void scTrialRoadShutSummitDoorway(Sint32 sound)
 // arrived first, and the battle with him and his knights begins, chosen by how
 // many doors he reached first. (The doorways below, metatiles (13, 19) and (18,
 // 19), are the two dark openings in the cliff under the top.)
-void scTrialRoadChallengeMoapa(void)
+static void scTrialRoadChallengeMoapa(void)
 {
     Sint32 count  = fdScriptGetFlag(FLAG_RIVAL_FIRST_AT_DOOR_BASE);
 
@@ -1895,7 +1948,7 @@ void scTrialRoadChallengeMoapa(void)
 
 // Moving or pushing the summit's stone pillar, at metatile (7, 20), one
 // metatile east into column 8 settles it there for good.
-void scTrialRoadSetSummitPillar(Sint32 unused, Sint32 id)
+static void scTrialRoadSetSummitPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1907,11 +1960,11 @@ void scTrialRoadSetSummitPillar(Sint32 unused, Sint32 id)
     }
 }
 
-extern CUE    TrialRoadCues[];
-extern CUE    TrialRoadCaveCues[];
-extern CUE    TrialRoadGaspCues[];
-extern CUE    TrialRoadSummitCues[];
-extern Sint32 TrialRoadStagesCues[];
+static CUE    TrialRoadCues[];
+static CUE    TrialRoadCaveCues[];
+static CUE    TrialRoadGaspCues[];
+static CUE    TrialRoadSummitCues[];
+static Sint32 TrialRoadStagesCues[];
 
 const CUE    *scGetCues(void)
 {
@@ -1930,7 +1983,7 @@ const CUE    *scGetCues(void)
 
 // Readies the pillar stage: the middle pillar cannot be pushed until Whirlwind
 // blows its weeds off, and Felix can jump between the pillars' tops.
-void scTrialRoadSetUpPillarStage(void)
+static void scTrialRoadSetUpPillarStage(void)
 {
     if (!fdScriptGetFlag(FLAG_PILLAR_STAGE_WEEDS_BLOWN_AWAY))
         PUSH_BLOCKED(fdActorGetById(ACTOR_PILLAR_C)) = 1;
@@ -1950,7 +2003,7 @@ void scTrialRoadSetUpPillarStage(void)
 
 // Readies the torch stage: its pillars of ice cannot be pushed, and those
 // already melted stay puddles.
-void scTrialRoadSetUpTorchStage(void)
+static void scTrialRoadSetUpTorchStage(void)
 {
     scTrialRoadAddPillarTop(ACTOR_PILLAR_A);
     scTrialRoadAddPillarTop(ACTOR_PILLAR_B);
@@ -1988,7 +2041,7 @@ void scTrialRoadSetUpTorchStage(void)
 
 // Readies the weeds stage: its two overgrown pillars cannot be pushed until
 // Whirlwind blows their weeds off.
-void scTrialRoadSetUpWeedsPillarStage(void)
+static void scTrialRoadSetUpWeedsPillarStage(void)
 {
     if (!fdScriptGetFlag(FLAG_WEEDS_BLOWN_AWAY_BASE + ACTOR_WEEDS_A))
         PUSH_BLOCKED(fdActorGetById(ACTOR_PILLAR_A)) = 1;
@@ -2013,7 +2066,7 @@ void scTrialRoadSetUpWeedsPillarStage(void)
 // Readies the Pound stage: its four stakes cannot be pushed, one of each pair
 // stands raised, and the overgrown pillar cannot be pushed until Whirlwind
 // blows its weeds off.
-void scTrialRoadSetUpPoundStage(void)
+static void scTrialRoadSetUpPoundStage(void)
 {
     PUSH_BLOCKED(fdActorGetById(ACTOR_WEST_STAKE))       = 1;
     PUSH_BLOCKED(fdActorGetById(ACTOR_INNER_WEST_STAKE)) = 1;
@@ -2055,10 +2108,10 @@ void scTrialRoadSetUpPoundStage(void)
     }
 }
 
-void scMagmaRockInsideRestoreCrumblingPillars(const Uint16 *table);
+static void scMagmaRockInsideRestoreCrumblingPillars(const Uint16 *table);
 
 // Readies the crumbling stage: the cracked pillars already crumbled stay gone.
-void scTrialRoadSetUpCrumblingStage(void)
+static void scTrialRoadSetUpCrumblingStage(void)
 {
     scMagmaRockInsideRestoreCrumblingPillars(TrialRoadCrumblingPillars);
 }
@@ -2066,7 +2119,7 @@ void scTrialRoadSetUpCrumblingStage(void)
 // Readies the log stage: the logs roll by their own scripts rather than sliding
 // like blocks, their metatiles are walls (scTrialRoadBlockLogs), and Felix can
 // jump onto the block.
-void scTrialRoadSetUpLogStage(void)
+static void scTrialRoadSetUpLogStage(void)
 {
     fdMapGridCopyMetatileAttributes(11, 22, 11, 8, 11, 64);
     fdMapGridCopyMetatileAttributes(79, 22, 11, 8, 79, 64);
@@ -2126,7 +2179,7 @@ typedef struct TRIAL_ROAD_FOUNTAINS_STATE
     ((TRIAL_ROAD_FOUNTAINS_STATE *)(InventorySnapshot                          \
                                     + INVENTORY_SNAPSHOT_SPARE))
 
-TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
+static TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
     Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high);
 
 // How far the fountain stage's northern three fountains rise, and its southern
@@ -2137,7 +2190,7 @@ TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
 // Readies the fountain stage: its five vents' fountains rise and fall together,
 // the northern three buried until Scoop digs them out; Felix rides a risen
 // fountain as a step up, and can jump onto the block.
-void scTrialRoadSetUpFountainStage(void)
+static void scTrialRoadSetUpFountainStage(void)
 {
     TRIAL_ROAD_FOUNTAIN *fountain;
 
@@ -2186,7 +2239,7 @@ void scTrialRoadSetUpFountainStage(void)
 
 // Readies the sand stage: its tightrope between two posts, and the vine on the
 // cliff, climbable once Whirlwind has blown its weeds away.
-void scTrialRoadSetUpSandStage(void)
+static void scTrialRoadSetUpSandStage(void)
 {
     fdTightropeInit();
     fdTightropePlace(0, ACTOR_WEST_POST, ACTOR_EAST_POST);
@@ -2197,7 +2250,7 @@ void scTrialRoadSetUpSandStage(void)
 }
 
 // The cave beyond the summit needs no setting up.
-void scTrialRoadSetUpCave(void)
+static void scTrialRoadSetUpCave(void)
 {
 }
 
@@ -2205,7 +2258,7 @@ void scTrialRoadSetUpCave(void)
 // whatever way Felix steps, Gasp steps the other. Once Felix stands on that
 // tile, Gasp cries out and hops away to metatile (21, 16), there to be talked
 // to.
-void scTrialRoadGaspFlees(void)
+static void scTrialRoadGaspFlees(void)
 {
     ACTOR *gasp   = fdActorGetById(ACTOR_GASP);
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -2243,12 +2296,12 @@ void scTrialRoadGaspFlees(void)
 }
 
 // Whether the summit's colour cycle runs.
-extern Sint32 TrialRoadPaletteCycleRunning;
+static Sint32 TrialRoadPaletteCycleRunning;
 
 // Readies Gasp's pool room, unless Gasp has joined the party: he floats over
 // the water until he first hops away, and stands on the ground after; each tick
 // he mirrors Felix (scTrialRoadGaspFlees).
-void          scTrialRoadSetUpPoolRoom(void)
+static void   scTrialRoadSetUpPoolRoom(void)
 {
     if (!fdScriptGetFlag(FLAG_DJINNI(DJINNI_GASP)))
     {
@@ -2271,12 +2324,12 @@ void          scTrialRoadSetUpPoolRoom(void)
 }
 
 // Starts or stops the summit's colour cycle.
-void scTrialRoadSetPaletteCycleRunning(Sint32 value)
+UNUSED static void scTrialRoadSetPaletteCycleRunning(Sint32 value)
 {
     TrialRoadPaletteCycleRunning = value;
 }
 
-extern Sint32      TrialRoadPaletteCycleTick;
+static Sint32      TrialRoadPaletteCycleTick;
 
 // Sets the colour cycle's tick counter, as the Jupiter and Mars Lighthouse
 // rooms' palette cycles, which this one copies, do.
@@ -2288,7 +2341,7 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 // Each tick: turns the summit's five purples over by one every four ticks and
 // writes the first four of them to SUMMIT_PURPLE_PALETTE's colours 2 to 5; it
 // pauses while a Psynergy other than Hover, Reveal or the menu is up.
-void scTrialRoadStepPaletteCycle(void)
+static void scTrialRoadStepPaletteCycle(void)
 {
     Uint16  colors[16];
     Sint32  phase = (TrialRoadPaletteCycleTick / 4) % 5;
@@ -2344,7 +2397,7 @@ enum
 // round purple Hover pad at their foot, shimmer: their five shades of purple
 // turn over every four ticks, so the light seems to pulse along the channels
 // and ripple in the pad's rings.
-void scTrialRoadStartPaletteCycle(Sint32 mode)
+static void scTrialRoadStartPaletteCycle(Sint32 mode)
 {
     TrialRoadPaletteCycleRunning = 1;
     if (mode != PALETTE_CYCLE_KEEP_COLORS)
@@ -2358,12 +2411,12 @@ void scTrialRoadStartPaletteCycle(Sint32 mode)
     }
 }
 
-void scTrialRoadLeaveMoapaWaiting(void);
+static void scTrialRoadLeaveMoapaWaiting(void);
 
 // Readies the summit: after the battle, Moapa's surrender or his scorn; during
 // the race, Moapa and his knights waiting at the top if they got there first,
 // or nobody yet.
-void scTrialRoadSetUpPeak(void)
+static void scTrialRoadSetUpPeak(void)
 {
     Sint32 entrance = MainRoutineStateWork.entrance;
 
@@ -2397,7 +2450,7 @@ void scTrialRoadSetUpPeak(void)
 }
 
 // Each stage pattern's set-up, by the pattern's low three bits.
-extern void (*TrialRoadStageSetUps[])(void);
+static void (*TrialRoadStageSetUps[])(void);
 
 // Sets up the room being entered: in the race a stage's puzzle by its pattern,
 // while Moapa explains the rules the course he tours, Gasp's pool room, and the
@@ -2441,12 +2494,12 @@ Sint32      scInit(void)
 
 // Copies a rectangle of map metatiles and their shapes, last row first, so that
 // overlapping rectangles copy whole.
-void scTrialRoadCopyMetatilesBackward(Sint32 srcX,
-                                      Sint32 srcY,
-                                      Sint32 width,
-                                      Sint32 height,
-                                      Sint32 destX,
-                                      Sint32 destY)
+static void scTrialRoadCopyMetatilesBackward(Sint32 srcX,
+                                             Sint32 srcY,
+                                             Sint32 width,
+                                             Sint32 height,
+                                             Sint32 destX,
+                                             Sint32 destY)
 {
     Uint32 *metatiles     = (Uint32 *)RamMapMetatileBuffer;
     Sint32  dest          = (destY << 7) + destX;
@@ -2475,7 +2528,7 @@ void scTrialRoadCopyMetatilesBackward(Sint32 srcX,
     }
 }
 
-void scTrialRoadOpenRivalDoor(Sint32 mirrored, Sint32 stage);
+static void scTrialRoadOpenRivalDoor(Sint32 mirrored, Sint32 stage);
 
 // Moapa's ticks at the chests (TRIAL_ROAD_STATE.rivalTimer): with one chest to
 // fill he opens it at RIVAL_ONE_CHEST_OPEN, closes it and opens his door; with
@@ -2500,7 +2553,7 @@ enum
 
 // Each tick of the race, moves Moapa's party on by its recording, and opens his
 // door when he reaches it.
-void scTrialRoadUpdateRival(void)
+static void scTrialRoadUpdateRival(void)
 {
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
     Sint32            side;
@@ -2608,11 +2661,11 @@ void scTrialRoadUpdateRival(void)
     state->rivalTimer++;
 }
 
-extern Sint16 TrialRoadStageMapMetatiles[][2];
-extern Sint8  TrialRoadRulesTreasureStages[];
-extern Sint8  TrialRoadTreasureStages[];
+static Sint16 TrialRoadStageMapMetatiles[][2];
+static Sint8  TrialRoadRulesTreasureStages[];
+static Sint8  TrialRoadTreasureStages[];
 
-void          scTrialRoadStartRival(Sint32 mirrored);
+static void   scTrialRoadStartRival(Sint32 mirrored);
 
 // Points `layer` at the copy of the room that starts `column` metatiles east in
 // the map, and sets start to that column: its offset, its metatiles and shapes
@@ -2908,7 +2961,7 @@ Sint32 scPrepareMap(void)
 #undef SET_LAYER
 #undef DEAL_STAGE_ORDER
 
-extern Sint8 TrialRoadKeyStages[];
+static Sint8 TrialRoadKeyStages[];
 
 // Only the first four entries in TrialRoadKeyStages count. Each path
 // needs one of those puzzles. The left path takes even slots and the
@@ -2916,7 +2969,7 @@ extern Sint8 TrialRoadKeyStages[];
 // the course without changing the next random draw in the field.
 #define TRIAL_KEY_PATTERNS 4
 
-void scTrialRoadDealStageOrder(Uint32 seed)
+static void scTrialRoadDealStageOrder(Uint32 seed)
 {
     Sint16 *order = TrialRoadStateWork->order;
     Uint32  saved = RandWork;
@@ -2955,7 +3008,7 @@ void scTrialRoadDealStageOrder(Uint32 seed)
 }
 
 // The stage a side of the race has reached: 0 the leader's, 1 Moapa's.
-Sint32 scTrialRoadGetStage(Sint32 side)
+static Sint32 scTrialRoadGetStage(Sint32 side)
 {
     TRIAL_ROAD_STATE *state;
 
@@ -2964,13 +3017,13 @@ Sint32 scTrialRoadGetStage(Sint32 side)
 }
 
 // Whether the leader took the right path, on which the road is mirrored.
-Sint32 scTrialRoadIsMirrored(void)
+static Sint32 scTrialRoadIsMirrored(void)
 {
     return TrialRoadStateWork->mirrored;
 }
 
 // A pixel x on the mirrored road, the right path's, when the leader took it.
-Sint32 scTrialRoadMirrorX(Sint32 x)
+static Sint32 scTrialRoadMirrorX(Sint32 x)
 {
     if (scTrialRoadIsMirrored())
         return 512 - x;
@@ -2978,7 +3031,7 @@ Sint32 scTrialRoadMirrorX(Sint32 x)
 }
 
 // A metatile x, in pixels, on the mirrored road when the leader took it.
-Sint32 scTrialRoadMirrorMetatileX(Sint32 x)
+static Sint32 scTrialRoadMirrorMetatileX(Sint32 x)
 {
     if (scTrialRoadIsMirrored())
         return (64 - x) << 3;
@@ -2987,7 +3040,7 @@ Sint32 scTrialRoadMirrorMetatileX(Sint32 x)
 
 // An x offset of so many 8-pixel steps, in pixels, turned round on the mirrored
 // road.
-Sint32 scTrialRoadMirrorOffset(Sint32 x)
+static Sint32 scTrialRoadMirrorOffset(Sint32 x)
 {
     if (scTrialRoadIsMirrored())
         return -x << 3;
@@ -2995,7 +3048,7 @@ Sint32 scTrialRoadMirrorOffset(Sint32 x)
 }
 
 // An angle on the mirrored road, turned round when it is.
-Sint32 scTrialRoadMirrorAngle(Sint32 angle)
+static Sint32 scTrialRoadMirrorAngle(Sint32 angle)
 {
     if (scTrialRoadIsMirrored())
         return (DEGtoANG(180) - angle) & TRIG_ANGLE_MASK;
@@ -3004,7 +3057,7 @@ Sint32 scTrialRoadMirrorAngle(Sint32 angle)
 
 // Places an actor at a pixel position and facing, mirrored when the leader took
 // the right path.
-void scTrialRoadPlaceActor(Sint32 id, Sint32 x, Sint32 z, Sint32 angle)
+static void scTrialRoadPlaceActor(Sint32 id, Sint32 x, Sint32 z, Sint32 angle)
 {
     fdActorSetPosAndFacing(id,
                            toFIXED(scTrialRoadMirrorX(x)),
@@ -3014,12 +3067,12 @@ void scTrialRoadPlaceActor(Sint32 id, Sint32 x, Sint32 z, Sint32 angle)
 
 // Felix got to the summit first, so Moapa is not placed yet; he arrives when
 // Felix walks up (scTrialRoadReachPeakFirst).
-void scTrialRoadLeaveMoapaWaiting(void)
+static void scTrialRoadLeaveMoapaWaiting(void)
 {
 }
 
 // Places Moapa and his two knights at the summit, waiting for the party.
-void scTrialRoadPlaceMoapaAtPeak(void)
+static void scTrialRoadPlaceMoapaAtPeak(void)
 {
     scTrialRoadPlaceActor(ACTOR_MOAPA, 288, 264, FACING_WEST);
     scTrialRoadPlaceActor(ACTOR_LEFT_KNIGHT, 296, 248, FACING_WEST);
@@ -3086,7 +3139,7 @@ static inline void scTrialRoadGatherAtPeak(void)
 
 // The party gathers at the summit first, and Moapa and his knights arrive after
 // them: "You were quite swift! You may prove a challenge yet!"
-void scTrialRoadReachPeakFirst(void)
+static void scTrialRoadReachPeakFirst(void)
 {
     ACTOR *actor;
 
@@ -3162,7 +3215,7 @@ void scTrialRoadReachPeakFirst(void)
 
 // Moapa and his knights are already waiting when the party reaches the summit:
 // "You may have been slow, but you made it through Trial Road".
-void scTrialRoadReachPeakSecond(void)
+static void scTrialRoadReachPeakSecond(void)
 {
     scTrialRoadGatherAtPeak();
     fdScriptSetMessageId((Sint32)MsgTrialRoadSlowArrival);
@@ -3183,7 +3236,7 @@ void scTrialRoadReachPeakSecond(void)
 // After the party beats Moapa at the summit, he admits their strength and gives
 // them the Hover Jade for the Shaman's Rod, and the party goes back to the
 // Shaman Village to rest.
-void scTrialRoadBeatMoapa(void)
+static void scTrialRoadBeatMoapa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -3279,7 +3332,7 @@ void scTrialRoadBeatMoapa(void)
 
 // After the party loses to Moapa at the summit: "You've lost. Now leave Shaman
 // village."
-void scTrialRoadLoseToMoapa(void)
+static void scTrialRoadLoseToMoapa(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -3317,12 +3370,12 @@ void scTrialRoadLoseToMoapa(void)
     fdScriptWait(15);
 }
 
-extern Uint32 TrialRoadLeftKnightLeavesScript[];
+static Uint32 TrialRoadLeftKnightLeavesScript[];
 
 // While Moapa explains the trial, the camera tours a stage: its traps, the four
 // doors, a knight showing how the switch opens the blue chests and how filling
 // them opens the door, and the give-up button.
-void          scTrialRoadShowTraps(void)
+static void   scTrialRoadShowTraps(void)
 {
     Sint32 i;
 
@@ -3480,7 +3533,7 @@ void          scTrialRoadShowTraps(void)
 // request. Its metatile's collision height follows it; while it is up the
 // metatile is water to wade in, and while it also stands still a gap to jump
 // onto; its top bobs on the water.
-void scTrialRoadUpdateFountains(void)
+static void scTrialRoadUpdateFountains(void)
 {
     TRIAL_ROAD_FOUNTAINS_STATE *state     = TRIAL_ROAD_FOUNTAINS;
     TRIAL_ROAD_FOUNTAIN        *fountain  = state->fountains;
@@ -3579,7 +3632,7 @@ void scTrialRoadUpdateFountains(void)
 
 // Queues the fountains' sprites each tick: each risen fountain's column of
 // water, in 16-pixel segments up from its vent, and its spout bobbing on top.
-void scTrialRoadDrawFountains(void)
+static void scTrialRoadDrawFountains(void)
 {
     TRIAL_ROAD_FOUNTAINS_STATE *base     = TRIAL_ROAD_FOUNTAINS;
     TRIAL_ROAD_FOUNTAIN        *fountain = base->fountains;
@@ -3682,7 +3735,7 @@ static __inline__ void *scTrialRoadAllocateTileBuffer(Sint32 size)
 }
 
 // Starts the fountains' state and their event.
-void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
+static void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
 {
     TRIAL_ROAD_FOUNTAINS_STATE *state = TRIAL_ROAD_FOUNTAINS;
     void                       *buf;
@@ -3704,7 +3757,7 @@ void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
 }
 
 // Sets up one fountain on its vent, with its timer and height.
-TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
+static TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
     Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high)
 {
     TRIAL_ROAD_FOUNTAINS_STATE *state    = TRIAL_ROAD_FOUNTAINS;
@@ -3757,7 +3810,7 @@ TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
 
 // A cracked pillar in the crumbling stage shakes, crumbles and falls away, as
 // Magma Rock's do.
-void scTrialRoadCrumblePillar(const void *data, Sint32 id)
+static void scTrialRoadCrumblePillar(const void *data, Sint32 id)
 {
     const TRAP_ENTRY *entry = data;
     ACTOR            *actor = fdActorGetById(id);
@@ -3808,7 +3861,7 @@ void scTrialRoadCrumblePillar(const void *data, Sint32 id)
 // stepped on flashes the first time and gives way under Felix the second, with
 // Moapa's actor standing in for the trap's picture. The crumbling stage uses
 // scLeaderCheckCrumblingStep instead.
-UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
+static UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
 {
     ACTOR *leader;
     ACTOR *partner;
@@ -3903,7 +3956,7 @@ UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
 
 // The dust's motion each tick, as scEffectAdvanceMotionAtLeaderPriority's: it
 // drifts, slows, grows and spins, drawn at the leader's sprite priority.
-void scTrialRoadDriftDust(FIELD_OBJECT *object)
+static void scTrialRoadDriftDust(FIELD_OBJECT *object)
 {
     FIELD_EFFECT       *effect    = &object->effect;
     Sint32              velocityX = effect->velocity.x;
@@ -3942,7 +3995,7 @@ extern Uint32 DustScatterScript[];
 
 // Eight clouds of dust puff up in a row across the leader's feet; with spread
 // set they fly out all round.
-void          scDustScatter(Sint32 spread)
+static void   scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
@@ -4044,11 +4097,11 @@ void scMagmaRockInsideSpawnDustRing(void)
 #include "shared/actor_set_metatile_shape.c"
 #include "shared/leader_set_metatile_shape.c"
 
-extern Uint32 TrialRoadHexDigits[];
+static Uint32      TrialRoadHexDigits[];
 
 // Unused: writes value as eight hexadecimal digits (TrialRoadHexDigits) and a
 // terminating null.
-UNUSED void   scStringWriteU32AsHex(Uint8 *text, Uint32 value)
+static UNUSED void scStringWriteU32AsHex(Uint8 *text, Uint32 value)
 {
     Sint32       i;
     const Uint8 *digits  = (const Uint8 *)TrialRoadHexDigits;
@@ -4065,18 +4118,18 @@ UNUSED void   scStringWriteU32AsHex(Uint8 *text, Uint32 value)
 }
 
 // Does nothing.
-void scTrialRoadIdle(void)
+static void scTrialRoadIdle(void)
 {
 }
 
 // Stops Moapa's party where it stands, as at the end of its recording.
-void scTrialRoadStopRival(void)
+UNUSED static void scTrialRoadStopRival(void)
 {
     ((TRIAL_ROAD_REPLAY *)SceneStateWork)->activity = RIVAL_WAITING;
 }
 
 // Waits until Moapa's party has finished its recording.
-void scTrialRoadWaitForRival(void)
+UNUSED static void scTrialRoadWaitForRival(void)
 {
     TRIAL_ROAD_REPLAY *state = (TRIAL_ROAD_REPLAY *)SceneStateWork;
 
@@ -4102,7 +4155,7 @@ void scTrialRoadWaitForRival(void)
 // the arena beside the leader's. The top and the foot north and south of it are
 // mirrored between the paths: as the race starts, Moapa stands at the foot's
 // other stairs, beside the leader.
-void scTrialRoadMoveRival(void)
+static void scTrialRoadMoveRival(void)
 {
     TRIAL_ROAD_LINK_STATE *trialRoadLinkState =
         (TRIAL_ROAD_LINK_STATE *)RamHeapSlots->trialRoadLink;
@@ -4325,7 +4378,7 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
 // Psynergy is open. Each side shows the road's stages one above the other, and
 // on eleven ticks of sixteen a marker shows where each party is: "1P" for the
 // leader's, "2P" for Moapa's.
-void scTrialRoadDrawRaceMap(void)
+static void scTrialRoadDrawRaceMap(void)
 {
     TRIAL_ROAD_LINK_STATE *state     = RamHeapSlots->trialRoadLink;
     Uint32                *cursor    = (Uint32 *)state;
@@ -4424,7 +4477,7 @@ void scTrialRoadDrawRaceMap(void)
 #undef MARKER
 
 // Shows the race map for both sides.
-void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
+static void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
 {
     TRIAL_ROAD_LINK_STATE *state = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_TRIAL_ROAD_LINK, sizeof(TRIAL_ROAD_LINK_STATE));
@@ -4455,7 +4508,7 @@ void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
 }
 
 // Starts Moapa's party on its recording, mirrored when the leader went right.
-void scTrialRoadStartRival(Sint32 mirrored)
+static void scTrialRoadStartRival(Sint32 mirrored)
 {
     TRIAL_ROAD_LINK_STATE *trialRoadLinkState = RamHeapSlots->trialRoadLink;
     TRIAL_ROAD_REPLAY     *state = (TRIAL_ROAD_REPLAY *)SceneStateWork;
@@ -4470,7 +4523,7 @@ void scTrialRoadStartRival(Sint32 mirrored)
 }
 
 // Plays Moapa's recording from the given resource.
-void scTrialRoadPlayRivalRecording(Sint32 resource)
+static void scTrialRoadPlayRivalRecording(Sint32 resource)
 {
     TRIAL_ROAD_REPLAY *state = (TRIAL_ROAD_REPLAY *)SceneStateWork;
 
@@ -4482,7 +4535,7 @@ void scTrialRoadPlayRivalRecording(Sint32 resource)
 }
 
 // Whether Moapa's party is waiting.
-Sint32 scTrialRoadRivalIsWaiting(void)
+static Sint32 scTrialRoadRivalIsWaiting(void)
 {
     Sint32 activity = ((TRIAL_ROAD_REPLAY *)SceneStateWork)->activity;
 
@@ -4490,7 +4543,7 @@ Sint32 scTrialRoadRivalIsWaiting(void)
 }
 
 // Unused: does nothing.
-UNUSED void scTrialRoadNoOperation(void)
+static UNUSED void scTrialRoadNoOperation(void)
 {
 }
 
@@ -4499,15 +4552,15 @@ Sint32 TrialRoadSettleScript[] = {
     SC_END,
 };
 
-Sint32 TrialRoadPillarTopScript[] = {
+static Sint32 TrialRoadPillarTopScript[] = {
     SC_CALL((Sint32)scTrialRoadFollowPillar),
     SC_END,
 };
 
-Sint8 TrialRoadPoundPartners[4] ALIGNED(4) = {ACTOR_INNER_WEST_STAKE,
-                                              ACTOR_WEST_STAKE,
-                                              ACTOR_EAST_STAKE,
-                                              ACTOR_INNER_EAST_STAKE};
+static Sint8 TrialRoadPoundPartners[4] ALIGNED(4) = {ACTOR_INNER_WEST_STAKE,
+                                                     ACTOR_WEST_STAKE,
+                                                     ACTOR_EAST_STAKE,
+                                                     ACTOR_INNER_EAST_STAKE};
 
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
@@ -4517,13 +4570,13 @@ Uint32 TrialRoadEmptyScript[] = {
     SC_END,
 };
 
-Uint32 TrialRoadGaspHopScript[] = {
+static Uint32 TrialRoadGaspHopScript[] = {
     SC_ADD(SW_FACING, FACING_EAST_SOUTHEAST),
     SC_WAIT(1),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-void (*TrialRoadStageSetUps[])(void) = {
+static void (*TrialRoadStageSetUps[])(void) = {
     scTrialRoadSetUpPillarStage,
     scTrialRoadSetUpTorchStage,
     scTrialRoadSetUpWeedsPillarStage,
@@ -4537,7 +4590,7 @@ void (*TrialRoadStageSetUps[])(void) = {
 // The recordings Moapa's party runs by, as resource ids: one for each stage pattern, in
 // TrialRoadStageSetUps' order, then his run at the blue chests when he reached the stage's switch
 // first and when Felix did.
-Uint32 TrialRoadRivalRecordings[] = {
+static Uint32 TrialRoadRivalRecordings[] = {
     RESOURCE_TRIAL_ROAD_PILLAR_RECORDING,
     RESOURCE_TRIAL_ROAD_TORCH_RECORDING,
     RESOURCE_TRIAL_ROAD_WEEDS_RECORDING,
@@ -4551,31 +4604,31 @@ Uint32 TrialRoadRivalRecordings[] = {
 };
 
 // Each stage's place in the map, in metatiles.
-Sint16 TrialRoadStageMapMetatiles[][2] = {
+static Sint16 TrialRoadStageMapMetatiles[][2] = {
     {1, 48}, {15, 48}, {29, 48}, {1, 70},
     {15, 70}, {29, 70}, {1, 92}, {15, 92},
 };
 
 // The stage pattern each of the ten treasures belongs to: as a stage is laid, the treasures of the
 // others are put aside at (0, 0).
-Sint8 TrialRoadRulesTreasureStages[] = {
+static Sint8 TrialRoadRulesTreasureStages[] = {
     0, 1, 2, 3, 4, 4, 4, 5,
     6, 7,
 };
 
 // The same table as TrialRoadRulesTreasureStages, under another name.
-Sint8 TrialRoadTreasureStages[] = {
+static Sint8 TrialRoadTreasureStages[] = {
     0, 1, 2, 3, 4, 4, 4, 5,
     6, 7,
 };
 
 // The stages each path's order must hold at least one of: the pillar, weeds pillar, Pound and sand
 // stages. scTrialRoadDealStageOrder reads only these first four.
-Sint8 TrialRoadKeyStages[] = {
+static Sint8 TrialRoadKeyStages[] = {
     0, 2, 3, 7, 1, 4, 5, 6,
 };
 
-Uint32 TrialRoadRightKnightEntersScript[] = {
+static Uint32 TrialRoadRightKnightEntersScript[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_SET(SW_X, toFIXED(312)),
@@ -4594,7 +4647,7 @@ Uint32 TrialRoadRightKnightEntersScript[] = {
     SC_END,
 };
 
-Uint32 TrialRoadLeftKnightEntersScript[] = {
+static Uint32 TrialRoadLeftKnightEntersScript[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_SET(SW_X, toFIXED(232)),
@@ -4613,7 +4666,7 @@ Uint32 TrialRoadLeftKnightEntersScript[] = {
     SC_END,
 };
 
-Uint32 TrialRoadLeftKnightToChestScript[] = {
+static Uint32 TrialRoadLeftKnightToChestScript[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_SET(SW_X, toFIXED(120)),
@@ -4632,7 +4685,7 @@ Uint32 TrialRoadLeftKnightToChestScript[] = {
     SC_END,
 };
 
-Uint32 TrialRoadLeftKnightLeavesScript[] = {
+static Uint32 TrialRoadLeftKnightLeavesScript[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_ANIMATION(5),
@@ -4647,7 +4700,7 @@ Uint32 TrialRoadLeftKnightLeavesScript[] = {
     SC_END,
 };
 
-Uint32 TrialRoadRightKnightToChestsScript[] = {
+static Uint32 TrialRoadRightKnightToChestsScript[] = {
     SC_SPEED(1),
     SC_ACCELERATION(0.5),
     SC_SET(SW_X, toFIXED(344)),
@@ -4665,7 +4718,7 @@ Uint32 TrialRoadRightKnightToChestsScript[] = {
     SC_END,
 };
 
-Uint32 TrialRoadRightKnightLeavesScript[] = {
+static Uint32 TrialRoadRightKnightLeavesScript[] = {
     SC_SPEED(1.5),
     SC_ACCELERATION(1),
     SC_ANIMATION(5),
@@ -4694,7 +4747,7 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
 
 // Unused: the digits 0 to 9 and A to F, four to a word.
 // clang-format off
-LAST_DATA Uint32 TrialRoadHexDigits[] = {
+static LAST_DATA Uint32 TrialRoadHexDigits[] = {
     0x33323130, 0x37363534, 0x42413938, 0x46454443, 0,
 };
 
@@ -4764,7 +4817,7 @@ LAST_DATA Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadPlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadPlacements[] = {
     {SCENE_TABLE_END},
 };
 
@@ -4787,7 +4840,7 @@ LAST_DATA ACTOR_PLACE TrialRoadPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SHAMAN_VILLAGER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, \
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0)
 
-LAST_DATA ACTOR_PLACE TrialRoadPillarStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadPillarStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 344, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4804,7 +4857,7 @@ LAST_DATA ACTOR_PLACE TrialRoadPillarStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadTorchStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadTorchStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         248, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4825,7 +4878,7 @@ LAST_DATA ACTOR_PLACE TrialRoadTorchStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         232, 0, 424, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4844,7 +4897,7 @@ LAST_DATA ACTOR_PLACE TrialRoadWeedsPillarStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadPoundStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadPoundStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 456, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4865,7 +4918,7 @@ LAST_DATA ACTOR_PLACE TrialRoadPoundStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadCrumblingStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadCrumblingStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_BURST_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         232, 0, 440, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4874,7 +4927,7 @@ LAST_DATA ACTOR_PLACE TrialRoadCrumblingStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadLogStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadLogStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 392, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4887,7 +4940,7 @@ LAST_DATA ACTOR_PLACE TrialRoadLogStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadFountainStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadFountainStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_YELLOW_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 472, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4904,7 +4957,7 @@ LAST_DATA ACTOR_PLACE TrialRoadFountainStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadSandStagePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadSandStagePlacements[] = {
     TRIAL_ROAD_STAGE_RACERS,
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 408, FACING_EAST, TALK_FACING_KEEP, 0),
@@ -4915,19 +4968,19 @@ LAST_DATA ACTOR_PLACE TrialRoadSandStagePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadCavePlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadCavePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 280, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadGaspPlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadGaspPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_GASP), MOVEMENT_TYPE_STAND,
         344, 0, 264, FACING_SOUTH, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
-LAST_DATA ACTOR_PLACE TrialRoadSummitPlacements[] = {
+static LAST_DATA ACTOR_PLACE TrialRoadSummitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FELIX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4954,7 +5007,7 @@ LAST_DATA ACTOR_PLACE TrialRoadSummitPlacements[] = {
 };
 
 // Each stage pattern's actor placements.
-LAST_DATA Sint32 TrialRoadStagesPlacements[] = {
+static LAST_DATA Sint32 TrialRoadStagesPlacements[] = {
     (Sint32)TrialRoadPillarStagePlacements,
     (Sint32)TrialRoadTorchStagePlacements,
     (Sint32)TrialRoadWeedsPillarStagePlacements,
@@ -5014,11 +5067,11 @@ LAST_DATA Sint32 TrialRoadStagesPlacements[] = {
     {CUE_TALK, ACTOR_RIGHT_OUTER_CHEST, CONDITION_ALWAYS,                                          \
      SCRIPT_REF(scTrialRoadExamineChest)}
 
-LAST_DATA CUE TrialRoadCues[] = {
+static LAST_DATA CUE TrialRoadCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadPillarStageCues[] = {
+static LAST_DATA CUE TrialRoadPillarStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
      METATILE_PILLAR_STAGE_GAP, IF_FLAG_SET(FLAG_LEADER_ON_PILLARS),
@@ -5064,7 +5117,7 @@ LAST_DATA CUE TrialRoadPillarStageCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadTorchStageCues[] = {
+static LAST_DATA CUE TrialRoadTorchStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      METATILE_ICE_PILLAR_SIDE, CONDITION_ALWAYS,
@@ -5113,7 +5166,7 @@ LAST_DATA CUE TrialRoadTorchStageCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadWeedsPillarStageCues[] = {
+static LAST_DATA CUE TrialRoadWeedsPillarStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
      METATILE_WEEDS_STAGE_LEDGE, CONDITION_ALWAYS,
@@ -5159,7 +5212,7 @@ LAST_DATA CUE TrialRoadWeedsPillarStageCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadPoundStageCues[] = {
+static LAST_DATA CUE TrialRoadPoundStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING, METATILE_WEST_STAKE, CONDITION_ALWAYS, SCRIPT_REF(scTrialRoadLandOnPillar)},
     {STEP_CUE_WALKING,
@@ -5213,14 +5266,14 @@ LAST_DATA CUE TrialRoadPoundStageCues[] = {
 
 // The crumbling stage's two cracked pillars, west and east, each with the flag that remembers its
 // first step (scLeaderCheckCrumblingStep), ended by -1.
-LAST_DATA Sint16 TrialRoadCrumblingPillars[] = {
+static LAST_DATA Sint16 TrialRoadCrumblingPillars[] = {
     ACTOR_WEST_CRUMBLING_PILLAR, FLAG_WEST_CRUMBLING_PILLAR_STEPPED_ON,
     ACTOR_EAST_CRUMBLING_PILLAR, FLAG_EAST_CRUMBLING_PILLAR_STEPPED_ON,
     -1, 0,
 };
 // clang-format on
 
-LAST_DATA CUE TrialRoadCrumblingStageCues[] = {
+static LAST_DATA CUE TrialRoadCrumblingStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
       METATILE_CRUMBLING_STAGE_LEDGE, CONDITION_ALWAYS,
@@ -5249,7 +5302,7 @@ LAST_DATA CUE TrialRoadCrumblingStageCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadLogStageCues[] = {
+static LAST_DATA CUE TrialRoadLogStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {STEP_CUE_WALKING_INTO(FACING_EAST),
       METATILE_LOG_STAGE_LEDGE, CONDITION_ALWAYS,
@@ -5305,7 +5358,7 @@ LAST_DATA CUE TrialRoadLogStageCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadFountainStageCues[] = {
+static LAST_DATA CUE TrialRoadFountainStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {CUE_STEP,
       METATILE_BLOCK_TRACK, CONDITION_ALWAYS,
@@ -5340,7 +5393,7 @@ LAST_DATA const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-LAST_DATA CUE TrialRoadSandStageCues[] = {
+static LAST_DATA CUE TrialRoadSandStageCues[] = {
     TRIAL_ROAD_RACE_CUES,
     {CUE_STEP,
       METATILE_STREAM, CONDITION_ALWAYS,
@@ -5357,7 +5410,7 @@ LAST_DATA CUE TrialRoadSandStageCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadCaveCues[] = {
+static LAST_DATA CUE TrialRoadCaveCues[] = {
     {CUE_EXIT,
      TRIAL_ROAD_CAVE_TO_EAST_PASSAGE, CONDITION_ALWAYS,
      TRIAL_ROAD_CAVE_TO_EAST_PASSAGE},
@@ -5376,7 +5429,7 @@ LAST_DATA CUE TrialRoadCaveCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadGaspCues[] = {
+static LAST_DATA CUE TrialRoadGaspCues[] = {
     {CUE_EXIT,
      TRIAL_ROAD_GASP_TRIAL_ROAD_CAVE, CONDITION_ALWAYS,
      TRIAL_ROAD_GASP_TRIAL_ROAD_CAVE},
@@ -5396,7 +5449,7 @@ LAST_DATA CUE TrialRoadGaspCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA CUE TrialRoadSummitCues[] = {
+static LAST_DATA CUE TrialRoadSummitCues[] = {
     {CUE_STEP,
      METATILE_SUMMIT_DOORWAY, FLAG_SUMMIT_DOORWAY_SHUT,
      SCRIPT_REF(scTrialRoadShutSummitDoorway)},
@@ -5424,7 +5477,7 @@ LAST_DATA CUE TrialRoadSummitCues[] = {
     {CUE_TABLE_END},
 };
 
-LAST_DATA Sint32 TrialRoadStagesCues[] = {
+static LAST_DATA Sint32 TrialRoadStagesCues[] = {
     (Sint32)TrialRoadPillarStageCues,
     (Sint32)TrialRoadTorchStageCues,
     (Sint32)TrialRoadWeedsPillarStageCues,
@@ -5436,6 +5489,6 @@ LAST_DATA Sint32 TrialRoadStagesCues[] = {
 };
 
 // The summit's colour cycle, in ticks; -1 before it starts.
-LAST_DATA Sint32 TrialRoadPaletteCycleTick    = -1;
+static LAST_DATA Sint32 TrialRoadPaletteCycleTick    = -1;
 
-LAST_DATA Sint32 TrialRoadPaletteCycleRunning = 1;
+static LAST_DATA Sint32 TrialRoadPaletteCycleRunning = 1;

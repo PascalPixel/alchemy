@@ -1,5 +1,5 @@
 // Draws (`show` 1) or stops drawing `count` actors, from `first` on.
-void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count)
+static void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count)
 {
     Uint32 i;
 

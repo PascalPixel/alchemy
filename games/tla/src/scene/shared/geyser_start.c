@@ -1,6 +1,6 @@
 // Starts the geysers: clears their state unless the party keeps its place,
 // loads the column's tiles and starts scGeyserUpdate and btGeyserDraw.
-void scGeyserStart(Sint32 unused, Sint32 firstTerrain)
+static void scGeyserStart(Sint32 unused, Sint32 firstTerrain)
 {
     GEYSER_WORK *state = GEYSER_STATE;
     void        *buf;

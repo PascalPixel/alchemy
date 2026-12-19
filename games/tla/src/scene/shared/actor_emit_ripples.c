@@ -2,7 +2,7 @@
 // Water Stone is doused: every sixteenth tick a blue ring (SPRITE_SPLASH_RING's
 // animation 2) widens from 7.5 pixels under it, rising a quarter of a pixel a
 // tick for 31 ticks (RippleScript).
-void scActorEmitRipples(ACTOR *actor)
+UNUSED static void scActorEmitRipples(ACTOR *actor)
 {
     Sint32 phase = TickCount & 15;
 

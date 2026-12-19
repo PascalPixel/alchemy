@@ -4,6 +4,7 @@
 
 #include "ability_ids.h"
 #include "field/field_engine.h"
+#include "scene/script_psynergy.h"
 
 // Prepares the effect state and spark tiles of Move (ABILITY_MOVE) for the
 // script's Psynergy.

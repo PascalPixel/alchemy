@@ -48,22 +48,22 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Uint16            BabiPalaceDoorMetatiles[];
-extern Sint32            BabiPalaceIndigestionScript[];
-extern SCENE_ENTRANCE    BabiPalaceEntrances[];
-extern SCENE_ENTRANCE    BabiPalaceOutsideEntrances[];
-extern SCENE_EXIT_REGION BabiPalaceRegions[];
-extern Uint32            BabiPalaceExits[];
-extern ACTOR_PLACE       BabiPalaceOutsideActorPlacements[];
-extern ACTOR_PLACE       BabiPalaceActorPlacementsBabiMissing[];
-extern ACTOR_PLACE       BabiPalaceActorPlacementsFinals[];
-extern ACTOR_PLACE       BabiPalaceActorPlacementsAfterColosso[];
-extern CUE               BabiPalaceCuesBabiMissing[];
-extern CUE               BabiPalaceCuesFinals[];
-extern CUE               BabiPalaceCuesAfterColosso[];
-extern CUE               BabiPalaceOutsideCuesBabiMissing[];
-extern CUE               BabiPalaceOutsideCuesFinals[];
-extern CUE               BabiPalaceOutsideCuesAfterColosso[];
+static Uint16         BabiPalaceDoorMetatiles[];
+static Sint32         BabiPalaceIndigestionScript[];
+static SCENE_ENTRANCE BabiPalaceEntrances[];
+static SCENE_ENTRANCE BabiPalaceOutsideEntrances[];
+static SCENE_REGION   BabiPalaceRegions[];
+static Uint32         BabiPalaceExits[];
+static ACTOR_PLACE    BabiPalaceOutsideActorPlacements[];
+static ACTOR_PLACE    BabiPalaceActorPlacementsBabiMissing[];
+static ACTOR_PLACE    BabiPalaceActorPlacementsFinals[];
+static ACTOR_PLACE    BabiPalaceActorPlacementsAfterColosso[];
+static CUE            BabiPalaceCuesBabiMissing[];
+static CUE            BabiPalaceCuesFinals[];
+static CUE            BabiPalaceCuesAfterColosso[];
+static CUE            BabiPalaceOutsideCuesBabiMissing[];
+static CUE            BabiPalaceOutsideCuesFinals[];
+static CUE            BabiPalaceOutsideCuesAfterColosso[];
 
 // The palace's actors are placed by one of three tables, as the story goes on.
 //
@@ -358,7 +358,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // The palace has no exit regions, so the table is empty.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return BabiPalaceRegions;
 }
@@ -2964,12 +2964,12 @@ Sint32 scInit(void)
 
 // clang-format off
 // The palace door between the two guards opening, a column of three metatiles at a time.
-Uint16 BabiPalaceDoorMetatiles[] = {
+static Uint16 BabiPalaceDoorMetatiles[] = {
     MAP_EDIT_STEP_ROW(25, 28, 1, 3, 5), MAP_EDIT_STEP_ROW(26, 28, 1, 3, 5),
     MAP_EDIT_STEP_ROW(27, 28, 1, 3, 5), MAP_EDIT_STEPS_END,
 };
 
-Sint32 BabiPalaceIndigestionScript[] = {
+static Sint32 BabiPalaceIndigestionScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
@@ -2987,7 +2987,7 @@ Sint32 BabiPalaceIndigestionScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE BabiPalaceEntrances[] = {
+static SCENE_ENTRANCE BabiPalaceEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { BABI_PALACE_BABI_PALACE_ENTRANCE, CONDITION_ALWAYS, 768, 0, 200, FACING_NORTH,
       0, 512, 0, 1024, 224, 0 },
@@ -3074,7 +3074,7 @@ SCENE_ENTRANCE BabiPalaceEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE BabiPalaceOutsideEntrances[] = {
+static SCENE_ENTRANCE BabiPalaceOutsideEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 264, 0, 440, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { BABI_PALACE_ENTRANCE_TOLBI, CONDITION_ALWAYS, 264, 0, 424, FACING_NORTH,
       0, -1, -1, -1, -1, 0 },
@@ -3083,11 +3083,11 @@ SCENE_ENTRANCE BabiPalaceOutsideEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_EXIT_REGION BabiPalaceRegions[] = {
+static SCENE_REGION BabiPalaceRegions[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 BabiPalaceExits[] = {
+static Uint32 BabiPalaceExits[] = {
     SCENE_EXITS(BabiPalace),
     SCENE_EXIT(BABI_PALACE_BABI_PALACE_ENTRANCE,
                BabiPalaceEntrance,
@@ -3210,7 +3210,7 @@ Uint32 BabiPalaceExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE BabiPalaceOutsideActorPlacements[] = {
+static ACTOR_PLACE BabiPalaceOutsideActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         232, 0, 248, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3218,7 +3218,7 @@ ACTOR_PLACE BabiPalaceOutsideActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BabiPalaceActorPlacementsBabiMissing[] = {
+static ACTOR_PLACE BabiPalaceActorPlacementsBabiMissing[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3261,7 +3261,7 @@ ACTOR_PLACE BabiPalaceActorPlacementsBabiMissing[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BabiPalaceActorPlacementsFinals[] = {
+static ACTOR_PLACE BabiPalaceActorPlacementsFinals[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3285,7 +3285,7 @@ ACTOR_PLACE BabiPalaceActorPlacementsFinals[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BabiPalaceActorPlacementsAfterColosso[] = {
+static ACTOR_PLACE BabiPalaceActorPlacementsAfterColosso[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3321,7 +3321,7 @@ ACTOR_PLACE BabiPalaceActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE BabiPalaceCuesBabiMissing[] = {
+static CUE BabiPalaceCuesBabiMissing[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BABI_PALACE_BABI_PALACE_ENTRANCE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BABI_PALACE_STATUE_ROOM_CARPET_ROOM_WEST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BABI_PALACE_STATUE_ROOM_CARPET_ROOM_EAST },
@@ -3440,7 +3440,7 @@ CUE BabiPalaceCuesBabiMissing[] = {
     { CUE_TABLE_END },
 };
 
-CUE BabiPalaceCuesFinals[] = {
+static CUE BabiPalaceCuesFinals[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BABI_PALACE_BABI_PALACE_ENTRANCE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BABI_PALACE_STATUE_ROOM_CARPET_ROOM_WEST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BABI_PALACE_STATUE_ROOM_CARPET_ROOM_EAST },
@@ -3534,7 +3534,7 @@ CUE BabiPalaceCuesFinals[] = {
     { CUE_TABLE_END },
 };
 
-CUE BabiPalaceCuesAfterColosso[] = {
+static CUE BabiPalaceCuesAfterColosso[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BABI_PALACE_BABI_PALACE_ENTRANCE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BABI_PALACE_STATUE_ROOM_CARPET_ROOM_WEST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BABI_PALACE_STATUE_ROOM_CARPET_ROOM_EAST },
@@ -3645,7 +3645,7 @@ CUE BabiPalaceCuesAfterColosso[] = {
     { CUE_TABLE_END },
 };
 
-CUE BabiPalaceOutsideCuesBabiMissing[] = {
+static CUE BabiPalaceOutsideCuesBabiMissing[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BABI_PALACE_ENTRANCE_TOLBI },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), BABI_PALACE_ENTRANCE_BABI_PALACE,
       CONDITION_ALWAYS, SCRIPT_REF(scBabiPalaceLeaveThroughAnimatedDoor) },
@@ -3661,7 +3661,7 @@ CUE BabiPalaceOutsideCuesBabiMissing[] = {
     { CUE_TABLE_END },
 };
 
-CUE BabiPalaceOutsideCuesFinals[] = {
+static CUE BabiPalaceOutsideCuesFinals[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BABI_PALACE_ENTRANCE_TOLBI },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), BABI_PALACE_ENTRANCE_BABI_PALACE,
       CONDITION_ALWAYS, SCRIPT_REF(scBabiPalaceLeaveThroughAnimatedDoor) },
@@ -3684,7 +3684,7 @@ CUE BabiPalaceOutsideCuesFinals[] = {
     { CUE_TABLE_END },
 };
 
-CUE BabiPalaceOutsideCuesAfterColosso[] = {
+static CUE BabiPalaceOutsideCuesAfterColosso[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BABI_PALACE_ENTRANCE_TOLBI },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), BABI_PALACE_ENTRANCE_BABI_PALACE,
       CONDITION_ALWAYS, SCRIPT_REF(scBabiPalaceLeaveThroughAnimatedDoor) },

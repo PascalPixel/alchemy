@@ -1,7 +1,8 @@
 // Places a room's vents from its table and the actors their puffs land on,
 // unless the party comes back to the room as it left it, and starts the
 // function that times their gusts; their puffs are drawn half seen through.
-UNREAD_RESULT scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void))
+static UNREAD_RESULT
+scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void))
 {
     VENT_WORK  *state = VENT_STATE;
     VENT_ENTRY *point = state->entries;

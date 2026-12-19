@@ -2,7 +2,7 @@
 // of rocks as the screen shakes. He flails, drops onto whatever is under him,
 // the view settles on him, and he is left walking rather than climbing; `flags`
 // then keeps the head out.
-void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
+static void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
 {
     ACTOR *leader  = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 gravity = leader->gravity;

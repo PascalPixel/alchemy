@@ -54,13 +54,13 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE    TimberRoomsAEntrances[];
-extern SCENE_EXIT_REGION TimberRoomsARegions[];
-extern Uint32            TimberRoomsAExits[];
-extern ACTOR_PLACE       TimberRoomsAActorPlacements[];
-extern ACTOR_PLACE       TimberRoomsAActorPlacementsAfterColosso[];
-extern CUE               TimberRoomsATriggers[];
-extern CUE               TimberRoomsATriggersAfterColosso[];
+static SCENE_ENTRANCE TimberRoomsAEntrances[];
+static SCENE_REGION   TimberRoomsARegions[];
+static Uint32         TimberRoomsAExits[];
+static ACTOR_PLACE    TimberRoomsAActorPlacements[];
+static ACTOR_PLACE    TimberRoomsAActorPlacementsAfterColosso[];
+static CUE            TimberRoomsATriggers[];
+static CUE            TimberRoomsATriggersAfterColosso[];
 
 // The actors, numbering the rows of TimberRoomsAActorPlacements and of
 // TimberRoomsAActorPlacementsAfterColosso from ACTOR_FIRST_PLACED.
@@ -150,7 +150,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TimberRoomsAEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return TimberRoomsARegions;
 }
@@ -652,7 +652,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-SCENE_ENTRANCE TimberRoomsAEntrances[] = {
+static SCENE_ENTRANCE TimberRoomsAEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -757,13 +757,13 @@ SCENE_ENTRANCE TimberRoomsAEntrances[] = {
 };
 
 // clang-format off
-SCENE_EXIT_REGION TimberRoomsARegions[] = {
+static SCENE_REGION TimberRoomsARegions[] = {
     {83, 28, 356, 91, 36, 364, CONDITION_ALWAYS, TIMBER_ROOMS_A_INN_LOFT},
     {83, -20, 596, 91, -12, 604, CONDITION_ALWAYS, TIMBER_ROOMS_A_LOFT_INN},
     {-1, 0, 0, 0, 0, 0, 0, 0},
 };
 
-Uint32 TimberRoomsAExits[] = {
+static Uint32 TimberRoomsAExits[] = {
     SCENE_EXITS(TimberRoomsA),
     SCENE_EXIT(TIMBER_ROOMS_A_INN_TO_SUHALLA, Suhalla, SUHALLA_INN),
     SCENE_EXIT(TIMBER_ROOMS_A_SANCTUM_TO_SUHALLA, Suhalla, SUHALLA_SANCTUM),
@@ -787,7 +787,7 @@ Uint32 TimberRoomsAExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE TimberRoomsAActorPlacements[] = {
+static ACTOR_PLACE TimberRoomsAActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         368, 0, 192, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -813,7 +813,7 @@ ACTOR_PLACE TimberRoomsAActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE TimberRoomsAActorPlacementsAfterColosso[] = {
+static ACTOR_PLACE TimberRoomsAActorPlacementsAfterColosso[] = {
     ACTOR_PLACEMENT(SPRITE_GIRL_WITH_PIGTAILS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         400, 0, 184, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -845,7 +845,7 @@ ACTOR_PLACE TimberRoomsAActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE TimberRoomsATriggers[] = {
+static CUE TimberRoomsATriggers[] = {
     { CUE_STEP, TIMBER_ROOMS_A_INN_TO_SUHALLA, CONDITION_ALWAYS, SCRIPT_REF(scLeaveByExit) },
     { CUE_STEP, TIMBER_ROOMS_A_SANCTUM_TO_SUHALLA, CONDITION_ALWAYS, SCRIPT_REF(scLeaveByExit) },
     { CUE_STEP, TIMBER_ROOMS_A_SHOP_TO_SUHALLA, CONDITION_ALWAYS, SCRIPT_REF(scLeaveByExit) },
@@ -899,7 +899,7 @@ CUE TimberRoomsATriggers[] = {
     { CUE_TABLE_END },
 };
 
-CUE TimberRoomsATriggersAfterColosso[] = {
+static CUE TimberRoomsATriggersAfterColosso[] = {
     { CUE_STEP, METATILE_BEHAVIOR_TIMBER_ROOMS_A_BEFORE_WOUNDED, FLAG_IODEM_MET_WOUNDED_SOLDIERS,
       SCRIPT_REF(scTimberRoomsAIodemQuestionsWoundedSoldiers) },
     { CUE_STEP, TIMBER_ROOMS_A_INN_TO_SUHALLA, CONDITION_ALWAYS, SCRIPT_REF(scLeaveByExit) },

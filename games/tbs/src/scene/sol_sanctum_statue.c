@@ -63,11 +63,11 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE SolSanctumStatueEntrances[];
-extern Uint32         SolSanctumStatueExits[];
-extern ACTOR_PLACE    SolSanctumStatueActorPlacements[];
-extern CUE            SolSanctumStatueCues[];
-extern Sint32         SolSanctumStatueScrollOffset;
+static SCENE_ENTRANCE SolSanctumStatueEntrances[];
+static Uint32         SolSanctumStatueExits[];
+static ACTOR_PLACE    SolSanctumStatueActorPlacements[];
+static CUE            SolSanctumStatueCues[];
+static Sint32         SolSanctumStatueScrollOffset;
 
 // Both beams have opened the hole in the floor before the center statue. Until
 // then, Move on the center statue first walks the leader clear of it.
@@ -256,7 +256,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SolSanctumStatueEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1749,7 +1749,7 @@ static void scSolSanctumStatueSayThenWait(Sint32 speaker, Sint32 ticks)
 }
 
 // clang-format off
-SCENE_ENTRANCE SolSanctumStatueEntrances[] = {
+static SCENE_ENTRANCE SolSanctumStatueEntrances[] = {
     {SOL_SANCTUM_STATUE_FROM_VALE_PLAZA, CONDITION_ALWAYS,
      287, 0, 176, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS, CONDITION_ALWAYS,
@@ -1770,7 +1770,7 @@ SCENE_ENTRANCE SolSanctumStatueEntrances[] = {
 };
 // clang-format on
 
-Uint32 SolSanctumStatueExits[] = {
+static Uint32 SolSanctumStatueExits[] = {
     SCENE_EXITS(SolSanctumStatue),
     SCENE_EXIT(SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS,
                SolSanctumLunaSolRooms,
@@ -1797,7 +1797,7 @@ Uint32 SolSanctumStatueExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE SolSanctumStatueActorPlacements[] = {
+static ACTOR_PLACE SolSanctumStatueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         1608, 0, 1608, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1832,7 +1832,7 @@ ACTOR_PLACE SolSanctumStatueActorPlacements[] = {
 };
 // clang-format on
 
-CUE SolSanctumStatueCues[] = {
+static CUE SolSanctumStatueCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS, CONDITION_ALWAYS,
      SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS},
@@ -1924,4 +1924,4 @@ CUE SolSanctumStatueCues[] = {
 };
 
 // The clouds' scroll, SCROLL_OFFSET_STEP more each tick.
-Sint32 SolSanctumStatueScrollOffset = 0;
+static Sint32 SolSanctumStatueScrollOffset = 0;

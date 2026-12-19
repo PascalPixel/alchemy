@@ -58,7 +58,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // The east guard asks whether the party is bound for Osenia, and without the
 // elder's permission sends it back to town for a permit.
-void scMadraDrawbridgeAskGoingToOsenia(void)
+static void scMadraDrawbridgeAskGoingToOsenia(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -91,7 +91,7 @@ const CUE *scGetCues(void)
 
 // The guards close ranks across the bridge as the party steps onto it, once a
 // visit, and the first time they ask for the elder's permission.
-void scMadraDrawbridgeBlockBridge(void)
+static void scMadraDrawbridgeBlockBridge(void)
 {
     if (fdScriptGetFlag(FLAG_GUARDS_BLOCKED_BRIDGE) == 0)
     {
@@ -138,7 +138,7 @@ void scMadraDrawbridgeBlockBridge(void)
 }
 
 // With the elder's permission, the guards greet the party and let it through.
-void scMadraDrawbridgeLetPermittedPartyThrough(void)
+static void scMadraDrawbridgeLetPermittedPartyThrough(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);

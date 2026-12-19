@@ -80,20 +80,20 @@
 #include "scene/pushed_actor.h"
 #include "text/msg_ids.h"
 
-extern Sint32         MogallForestActorScript[];
-extern SCENE_ENTRANCE MogallForestSignEntrances[];
-extern SCENE_ENTRANCE MogallForestQuartzEntrances[];
-extern SCENE_ENTRANCE MogallForestKillerApeEntrances[];
-extern SCENE_ENTRANCE MogallForestSidePathsEntrances[];
-extern Uint32         MogallForestExits[];
-extern ACTOR_PLACE    MogallForestSignActorPlacements[];
-extern ACTOR_PLACE    MogallForestQuartzActorPlacements[];
-extern ACTOR_PLACE    MogallForestKillerApeActorPlacements[];
-extern ACTOR_PLACE    MogallForestSidePathsActorPlacements[];
-extern CUE            MogallForestSignCues[];
-extern CUE            MogallForestQuartzCues[];
-extern CUE            MogallForestKillerApeCues[];
-extern CUE            MogallForestSidePathsCues[];
+static Sint32         MogallForestActorScript[];
+static SCENE_ENTRANCE MogallForestSignEntrances[];
+static SCENE_ENTRANCE MogallForestQuartzEntrances[];
+static SCENE_ENTRANCE MogallForestKillerApeEntrances[];
+static SCENE_ENTRANCE MogallForestSidePathsEntrances[];
+static Uint32         MogallForestExits[];
+static ACTOR_PLACE    MogallForestSignActorPlacements[];
+static ACTOR_PLACE    MogallForestQuartzActorPlacements[];
+static ACTOR_PLACE    MogallForestKillerApeActorPlacements[];
+static ACTOR_PLACE    MogallForestSidePathsActorPlacements[];
+static CUE            MogallForestSignCues[];
+static CUE            MogallForestQuartzCues[];
+static CUE            MogallForestKillerApeCues[];
+static CUE            MogallForestSidePathsCues[];
 
 // Actors of the first area (SceneIdMogallForestSign), numbered in the order of
 // MogallForestSignActorPlacements.
@@ -471,7 +471,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return MogallForestSidePathsEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1848,7 +1848,7 @@ Sint32 MogallForestRockScript[] = {
 
 // The script of each ape, at four fifths of its size, hidden while it hides, and with its shadow
 // off.
-Sint32 MogallForestActorScript[] = {
+static Sint32 MogallForestActorScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
     SC_SET(SW_TIMER, SPRITE_COLOR_HIDDEN),
@@ -1868,7 +1868,7 @@ Sint32 MogallForestHidingPlaceScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE MogallForestSignEntrances[] = {
+static SCENE_ENTRANCE MogallForestSignEntrances[] = {
     { MOGALL_FOREST_SIGN_WORLD_MAP, CONDITION_ALWAYS,
       136, 0, 24, FACING_SOUTH, 0, 0, 0, 272, 224, 0 },
     { MOGALL_FOREST_SIGN_MOGALL_FOREST_SIDE_PATHS_WEST, CONDITION_ALWAYS,
@@ -1890,7 +1890,7 @@ SCENE_ENTRANCE MogallForestSignEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE MogallForestQuartzEntrances[] = {
+static SCENE_ENTRANCE MogallForestQuartzEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MOGALL_FOREST_QUARTZ_MOGALL_FOREST_SIGN, CONDITION_ALWAYS,
       24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
@@ -1919,7 +1919,7 @@ SCENE_ENTRANCE MogallForestQuartzEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE MogallForestKillerApeEntrances[] = {
+static SCENE_ENTRANCE MogallForestKillerApeEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_STUMPS, CONDITION_ALWAYS,
       24, 0, 128, FACING_EAST, 0, 0, 0, 272, 224, 0 },
@@ -1952,7 +1952,7 @@ SCENE_ENTRANCE MogallForestKillerApeEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE MogallForestSidePathsEntrances[] = {
+static SCENE_ENTRANCE MogallForestSidePathsEntrances[] = {
     { MOGALL_FOREST_SIDE_PATHS_MOGALL_FOREST_SIGN_NORTH, CONDITION_ALWAYS,
       312, 0, 128, FACING_EAST, 0, 288, 0, 560, 224, 0 },
     { MOGALL_FOREST_SIDE_PATHS_MOGALL_FOREST_SIGN_WEST, CONDITION_ALWAYS,
@@ -1976,7 +1976,7 @@ SCENE_ENTRANCE MogallForestSidePathsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 MogallForestExits[] = {
+static Uint32 MogallForestExits[] = {
     SCENE_EXITS(MogallForestSign),
     SCENE_EXIT(MOGALL_FOREST_SIGN_WORLD_MAP, WorldMap, WORLD_MAP_MOGALL_FOREST_SIGN),
     SCENE_EXIT(MOGALL_FOREST_SIGN_MOGALL_FOREST_SIDE_PATHS_WEST,
@@ -2138,7 +2138,7 @@ Uint32 MogallForestExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE MogallForestSignActorPlacements[] = {
+static ACTOR_PLACE MogallForestSignActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         488, 0, 464, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2166,7 +2166,7 @@ ACTOR_PLACE MogallForestSignActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MogallForestQuartzActorPlacements[] = {
+static ACTOR_PLACE MogallForestQuartzActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         592, 0, 360, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2198,7 +2198,7 @@ ACTOR_PLACE MogallForestQuartzActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MogallForestKillerApeActorPlacements[] = {
+static ACTOR_PLACE MogallForestKillerApeActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         680, 0, 96, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2239,11 +2239,11 @@ ACTOR_PLACE MogallForestKillerApeActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE MogallForestSidePathsActorPlacements[] = {
+static ACTOR_PLACE MogallForestSidePathsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE MogallForestSignCues[] = {
+static CUE MogallForestSignCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIGN_WORLD_MAP),
     EXIT_METATILE(MOGALL_FOREST_SIGN_MOGALL_FOREST_SIDE_PATHS_WEST),
     EXIT_METATILE(MOGALL_FOREST_SIGN_MOGALL_FOREST_SIDE_PATHS_NORTH),
@@ -2280,7 +2280,7 @@ CUE MogallForestSignCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE MogallForestQuartzCues[] = {
+static CUE MogallForestQuartzCues[] = {
     EXIT_METATILE(MOGALL_FOREST_QUARTZ_MOGALL_FOREST_SIGN),
     EXIT_METATILE(MOGALL_FOREST_QUARTZ_NORTHWEST_CLEARING_STUMPS),
     EXIT_METATILE(MOGALL_FOREST_QUARTZ_MOGALL_FOREST_SIDE_PATHS_NORTH),
@@ -2320,7 +2320,7 @@ CUE MogallForestQuartzCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE MogallForestKillerApeCues[] = {
+static CUE MogallForestKillerApeCues[] = {
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_NORTHWEST_CLEARING_STUMPS),
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_MOGALL_FOREST_QUARTZ),
     EXIT_METATILE(MOGALL_FOREST_KILLER_APE_MOGALL_FOREST_SIDE_PATHS_WEST),
@@ -2374,7 +2374,7 @@ CUE MogallForestKillerApeCues[] = {
 };
 // clang-format on
 
-CUE MogallForestSidePathsCues[] = {
+static CUE MogallForestSidePathsCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_MOGALL_FOREST_SIGN_NORTH),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_MOGALL_FOREST_SIGN_WEST),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_MOGALL_FOREST_QUARTZ_NORTH),

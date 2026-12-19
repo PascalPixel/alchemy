@@ -36,4 +36,8 @@ typedef struct COUNTER_BITS
     Uint8 rest : 7;
 } COUNTER_BITS;
 
+// Half a ring of light, drawn twice (the second flipped) for a whole ring
+// (scene/shared/light_ring_tiles.c).
+extern Uint32 LightRingTiles[];
+
 #endif

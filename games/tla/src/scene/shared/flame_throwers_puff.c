@@ -15,7 +15,7 @@
 // They pause while a menu is open, and while a Psynergy is used unless
 // scFlameThrowersSetMode keeps them running. The first tick a flame meets a
 // blocked slot's actor runs the room's onBlocked callback.
-void scFlameThrowersPuff(void)
+static void scFlameThrowersPuff(void)
 {
     FIXED            height;
     FIELD_STATE     *field;

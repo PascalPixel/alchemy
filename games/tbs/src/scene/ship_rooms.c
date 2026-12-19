@@ -70,44 +70,44 @@
 
 struct ACTOR;
 
-extern Sint32         ShipRoomsLeaveHold[];
-extern Sint32         ShipRoomsLeaveCaptainsQuarters[];
-extern Sint32         ShipRoomsAnchorCharmPulse[];
-extern Sint32         ShipRoomsCompanionsJoinLeaderAtFront[];
-extern Sint32         ShipRoomsCompanionsJoinLeaderByBackSeats[];
-extern Sint32         ShipRoomsCompanionsJoinLeaderByFrontSeats[];
-extern Sint32         ShipRoomsTremble[];
-extern Sint32         ShipRoomsMonsterFloat[];
-extern Sint32         ShipRoomsGoUpstairs[];
-extern Sint32         ShipRoomsStepOutFromSeat[];
-extern Sint32         ShipRoomsLookAroundScript[];
-extern ACTOR         *ShipRoomsAnchorCharm;
-extern SCENE_ENTRANCE ShipRoomsEntrancesOther[];
-extern SCENE_ENTRANCE ShipRoomsEntrances[];
-extern Uint32         ShipRoomsExits[];
-extern ACTOR_PLACE    ShipRoomsActorPlacementsNone[];
-extern ACTOR_PLACE    ShipRoomsCaptainsQuartersActorPlacements[];
-extern ACTOR_PLACE    ShipRoomsCaptainsQuartersActorPlacementsWarriors[];
-extern ACTOR_PLACE    ShipRoomsCaptainsQuartersActorPlacementsArrived[];
-extern ACTOR_PLACE    ShipRoomsHoldActorPlacementsEmpty[];
-extern ACTOR_PLACE    ShipRoomsHoldActorPlacements[];
-extern ACTOR_PLACE    ShipRoomsHoldActorPlacementsAtSea[];
-extern ACTOR_PLACE    ShipRoomsRowingDeckActorPlacements[];
-extern ACTOR_PLACE    ShipRoomsCompanionActorPlacements[];
-extern ACTOR_PLACE    ShipRoomsFirstAttackMonsters[];
-extern ACTOR_PLACE    ShipRoomsSecondAttackMonsters[];
-extern ACTOR_PLACE    ShipRoomsThirdAttackMonsters[];
-extern CUE            ShipRoomsCuesOther[];
-extern CUE            ShipRoomsHoldCues[];
-extern CUE            ShipRoomsHoldCuesChoosingRowers[];
-extern CUE            ShipRoomsHoldCuesAtIsland[];
-extern CUE            ShipRoomsCaptainsQuartersCues[];
-extern CUE            ShipRoomsCaptainsQuartersCuesAtIsland[];
-extern CUE            ShipRoomsCaptainsQuartersCuesArrived[];
-extern CUE            ShipRoomsRowingDeckCues[];
-extern CUE            ShipRoomsRowingDeckCuesMonstersBelowdecks[];
-extern CUE            ShipRoomsRowingDeckCuesKrakenOnDeck[];
-extern CUE            ShipRoomsRowingDeckCuesArrived[];
+static Sint32         ShipRoomsLeaveHold[];
+static Sint32         ShipRoomsLeaveCaptainsQuarters[];
+static Sint32         ShipRoomsAnchorCharmPulse[];
+static Sint32         ShipRoomsCompanionsJoinLeaderAtFront[];
+static Sint32         ShipRoomsCompanionsJoinLeaderByBackSeats[];
+static Sint32         ShipRoomsCompanionsJoinLeaderByFrontSeats[];
+static Sint32         ShipRoomsTremble[];
+static Sint32         ShipRoomsMonsterFloat[];
+static Sint32         ShipRoomsGoUpstairs[];
+static Sint32         ShipRoomsStepOutFromSeat[];
+static Sint32         ShipRoomsLookAroundScript[];
+static ACTOR         *ShipRoomsAnchorCharm;
+static SCENE_ENTRANCE ShipRoomsEntrancesOther[];
+static SCENE_ENTRANCE ShipRoomsEntrances[];
+static Uint32         ShipRoomsExits[];
+static ACTOR_PLACE    ShipRoomsActorPlacementsNone[];
+static ACTOR_PLACE    ShipRoomsCaptainsQuartersActorPlacements[];
+static ACTOR_PLACE    ShipRoomsCaptainsQuartersActorPlacementsWarriors[];
+static ACTOR_PLACE    ShipRoomsCaptainsQuartersActorPlacementsArrived[];
+static ACTOR_PLACE    ShipRoomsHoldActorPlacementsEmpty[];
+static ACTOR_PLACE    ShipRoomsHoldActorPlacements[];
+static ACTOR_PLACE    ShipRoomsHoldActorPlacementsAtSea[];
+static ACTOR_PLACE    ShipRoomsRowingDeckActorPlacements[];
+static ACTOR_PLACE    ShipRoomsCompanionActorPlacements[];
+static ACTOR_PLACE    ShipRoomsFirstAttackMonsters[];
+static ACTOR_PLACE    ShipRoomsSecondAttackMonsters[];
+static ACTOR_PLACE    ShipRoomsThirdAttackMonsters[];
+static CUE            ShipRoomsCuesOther[];
+static CUE            ShipRoomsHoldCues[];
+static CUE            ShipRoomsHoldCuesChoosingRowers[];
+static CUE            ShipRoomsHoldCuesAtIsland[];
+static CUE            ShipRoomsCaptainsQuartersCues[];
+static CUE            ShipRoomsCaptainsQuartersCuesAtIsland[];
+static CUE            ShipRoomsCaptainsQuartersCuesArrived[];
+static CUE            ShipRoomsRowingDeckCues[];
+static CUE            ShipRoomsRowingDeckCuesMonstersBelowdecks[];
+static CUE            ShipRoomsRowingDeckCuesKrakenOnDeck[];
+static CUE            ShipRoomsRowingDeckCuesArrived[];
 
 // The visible anchor charm has been created this visit.
 #define FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED FLAG_SCENE_TEMP(0x00)
@@ -721,7 +721,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ShipRoomsEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -5187,7 +5187,7 @@ static void scShipRoomsSwapRowerSelections(Sint32 firstSeatFlags,
 #include "shared/pushed_actor_direction_steps.c"
 
 // The warriors walk out of the hold.
-Sint32 ShipRoomsLeaveHold[] = {
+static Sint32 ShipRoomsLeaveHold[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 500),
     SC_SYNC,
@@ -5198,7 +5198,7 @@ Sint32 ShipRoomsLeaveHold[] = {
 };
 
 // Those gathered in the captain's quarters walk out.
-Sint32 ShipRoomsLeaveCaptainsQuarters[] = {
+static Sint32 ShipRoomsLeaveCaptainsQuarters[] = {
     SC_SPEED(1),
     SC_ACCELERATION(0.5),
     SC_ANIMATION(ANIM_WALK),
@@ -5211,7 +5211,7 @@ Sint32 ShipRoomsLeaveCaptainsQuarters[] = {
 };
 
 // The Anchor Charm swells and shrinks twice as the captain raises it.
-Sint32 ShipRoomsAnchorCharmPulse[] = {
+static Sint32 ShipRoomsAnchorCharmPulse[] = {
     SC_SET(SW_SCALE_X, toFIXED(11) / 8),
     SC_SET(SW_SCALE_Y, toFIXED(11) / 8),
     SC_WAIT(2),
@@ -5230,7 +5230,7 @@ Sint32 ShipRoomsAnchorCharmPulse[] = {
 
 // Garet, Ivan or Mia walks into the leader, who stands at the front of the
 // rowing deck below the stairs, and is put away.
-Sint32 ShipRoomsCompanionsJoinLeaderAtFront[] = {
+static Sint32 ShipRoomsCompanionsJoinLeaderAtFront[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(434, 0, 166),
     SC_SYNC,
@@ -5239,7 +5239,7 @@ Sint32 ShipRoomsCompanionsJoinLeaderAtFront[] = {
 };
 
 // The same, the leader standing between the back seats.
-Sint32 ShipRoomsCompanionsJoinLeaderByBackSeats[] = {
+static Sint32 ShipRoomsCompanionsJoinLeaderByBackSeats[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(438, 0, 300),
     SC_SYNC,
@@ -5249,7 +5249,7 @@ Sint32 ShipRoomsCompanionsJoinLeaderByBackSeats[] = {
 
 // The same, the leader standing between the front seats, two pixels from where
 // ShipRoomsCompanionsJoinLeaderAtFront ends.
-Sint32 ShipRoomsCompanionsJoinLeaderByFrontSeats[] = {
+static Sint32 ShipRoomsCompanionsJoinLeaderByFrontSeats[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(432, 0, 168),
     SC_SYNC,
@@ -5259,7 +5259,7 @@ Sint32 ShipRoomsCompanionsJoinLeaderByFrontSeats[] = {
 
 // Squashes the actor and lets it spring back, over and over: a rower trembling
 // at the monsters, or the lady seasick in the hold.
-Sint32 ShipRoomsTremble[] = {
+static Sint32 ShipRoomsTremble[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_ADD(SW_SCALE_X, -toFIXED(5) / 16),
@@ -5278,14 +5278,14 @@ Sint32 ShipRoomsTremble[] = {
 };
 
 // A monster on the rowing deck floats up and down in place (scShipRoomsFloat).
-Sint32 ShipRoomsMonsterFloat[] = {
+static Sint32 ShipRoomsMonsterFloat[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_USER_VALUE, 0),
     SC_CALL(scShipRoomsFloat),
 };
 
 // A rower walks up the stairs and is put away.
-Sint32 ShipRoomsGoUpstairs[] = {
+static Sint32 ShipRoomsGoUpstairs[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(408, 0, 132),
     SC_SYNC,
@@ -5295,7 +5295,7 @@ Sint32 ShipRoomsGoUpstairs[] = {
 };
 
 // A rower steps out from the front west seats into the walk between them.
-Sint32 ShipRoomsStepOutFromSeat[] = {
+static Sint32 ShipRoomsStepOutFromSeat[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(416, 0, 186),
     SC_SYNC,
@@ -5303,7 +5303,7 @@ Sint32 ShipRoomsStepOutFromSeat[] = {
 };
 
 // A passenger glances about at random.
-Sint32 ShipRoomsLookAroundScript[] = {
+static Sint32 ShipRoomsLookAroundScript[] = {
     SC_CALL(scShipRoomsLookAround),
 };
 
@@ -5313,17 +5313,17 @@ Sint32 ShipRoomsHideScript[] = {
 };
 
 // The Anchor Charm's actor, once placed this visit.
-ACTOR *ShipRoomsAnchorCharm = 0;
+static ACTOR *ShipRoomsAnchorCharm = 0;
 
 // clang-format off
 // Unused: the entrances for any scene but the ship's rooms, the one scene that loads this overlay.
-SCENE_ENTRANCE ShipRoomsEntrancesOther[] = {
+static SCENE_ENTRANCE ShipRoomsEntrancesOther[] = {
     { SCENE_TABLE_END },
 };
 
 // The passengers' hold, the cargo hold, the rowing deck and the captain's quarters, each entrance
 // named for its room.
-SCENE_ENTRANCE ShipRoomsEntrances[] = {
+static SCENE_ENTRANCE ShipRoomsEntrances[] = {
     { SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
       152, 0, 584, FACING_NORTH, 0, 30, 380, 270, 620, 0 },
     { SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK, CONDITION_ALWAYS,
@@ -5369,7 +5369,7 @@ SCENE_ENTRANCE ShipRoomsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ShipRoomsExits[] = {
+static Uint32 ShipRoomsExits[] = {
     SCENE_EXITS(ShipRooms),
     SCENE_EXIT(SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK,
                TolbiShipDeck,
@@ -5423,13 +5423,13 @@ Uint32 ShipRoomsExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ShipRoomsActorPlacementsNone[] = {
+static ACTOR_PLACE ShipRoomsActorPlacementsNone[] = {
     { SCENE_TABLE_END },
 };
 
 // The captain's quarters before the tour group boards at Kalay, and in the voyage's cutscenes: the
 // captain, Kaja and the crewman.
-ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacements[] = {
+static ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         446, 0, 620, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KAJA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5440,7 +5440,7 @@ ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacements[] = {
 };
 
 // The captain's quarters once the warriors have come to see the captain, with Garet, Ivan and Mia.
-ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacementsWarriors[] = {
+static ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacementsWarriors[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         482, 0, 604, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_KAJA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5463,7 +5463,7 @@ ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacementsWarriors[] = {
 };
 
 // The captain's quarters once the ship has reached Tolbi.
-ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacementsArrived[] = {
+static ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacementsArrived[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         462, 0, 612, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
@@ -5471,7 +5471,7 @@ ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacementsArrived[] = {
 
 // The hold before the party hears of the delay at Kalay: no one but a blue orb in the middle,
 // hidden at once (ShipRoomsHideScript), which the hold's other placements end with too.
-ACTOR_PLACE ShipRoomsHoldActorPlacementsEmpty[] = {
+static ACTOR_PLACE ShipRoomsHoldActorPlacementsEmpty[] = {
     // XXX (no evidence): what the hidden orb is for; it is never seen, solid or a target, and no
     // code of the scene reads it.
     ACTOR_PLACEMENT(SPRITE_BLUE_ORB, CONDITION_ALWAYS, (Sint32)ShipRoomsHideScript,
@@ -5480,7 +5480,7 @@ ACTOR_PLACE ShipRoomsHoldActorPlacementsEmpty[] = {
 };
 
 // The hold while the ship waits at Kalay, and after it reaches Tolbi.
-ACTOR_PLACE ShipRoomsHoldActorPlacements[] = {
+static ACTOR_PLACE ShipRoomsHoldActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PERSON_WITH_SWORD, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         184, 0, 504, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5505,7 +5505,7 @@ ACTOR_PLACE ShipRoomsHoldActorPlacements[] = {
 };
 
 // The hold at sea, once the passengers row.
-ACTOR_PLACE ShipRoomsHoldActorPlacementsAtSea[] = {
+static ACTOR_PLACE ShipRoomsHoldActorPlacementsAtSea[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_CARRYING_A_PACK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         138, 0, 446, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_CARRYING_A_PACK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5537,7 +5537,7 @@ ACTOR_PLACE ShipRoomsHoldActorPlacementsAtSea[] = {
 //
 // They are the crewman and the drummer, the oarsmen at the seats, the passengers who may take a
 // seat, Kaja and the eight oars beside the seats.
-ACTOR_PLACE ShipRoomsRowingDeckActorPlacements[] = {
+static ACTOR_PLACE ShipRoomsRowingDeckActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         438, 0, 152, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5598,7 +5598,7 @@ ACTOR_PLACE ShipRoomsRowingDeckActorPlacements[] = {
 };
 
 // Garet, Ivan and Mia, placed for a script.
-ACTOR_PLACE ShipRoomsCompanionActorPlacements[] = {
+static ACTOR_PLACE ShipRoomsCompanionActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5609,7 +5609,7 @@ ACTOR_PLACE ShipRoomsCompanionActorPlacements[] = {
 };
 
 // The monsters of each attack, beside the seats.
-ACTOR_PLACE ShipRoomsFirstAttackMonsters[] = {
+static ACTOR_PLACE ShipRoomsFirstAttackMonsters[] = {
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         474, 0, 300, FACING_WEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5619,7 +5619,7 @@ ACTOR_PLACE ShipRoomsFirstAttackMonsters[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ShipRoomsSecondAttackMonsters[] = {
+static ACTOR_PLACE ShipRoomsSecondAttackMonsters[] = {
     ACTOR_PLACEMENT(SPRITE_PINK_WINGED_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         474, 0, 300, FACING_WEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PINK_WINGED_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5629,7 +5629,7 @@ ACTOR_PLACE ShipRoomsSecondAttackMonsters[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ShipRoomsThirdAttackMonsters[] = {
+static ACTOR_PLACE ShipRoomsThirdAttackMonsters[] = {
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         474, 0, 300, FACING_WEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5640,7 +5640,7 @@ ACTOR_PLACE ShipRoomsThirdAttackMonsters[] = {
 };
 
 // The cargo hold, and the rooms the voyage's cutscenes play in.
-CUE ShipRoomsCuesOther[] = {
+static CUE ShipRoomsCuesOther[] = {
     { CUE_EXIT, 3, CONDITION_ALWAYS, SHIP_ROOMS_CRATE_HOLD_TOLBI_SHIP_DECK },
     { EXAMINE_CUE(EXAMINE_BARREL), METATILE_BEHAVIOR_SHIP_ROOMS_CRATE_HOLD_BARREL,
         FLAG_TOLBI_SHIP_CRATE_HOLD_LUCKY_MEDAL, FIND_ITEM(ITEM_LUCKY_MEDAL) },
@@ -5648,7 +5648,7 @@ CUE ShipRoomsCuesOther[] = {
 };
 
 // The hold while the ship waits at Kalay, and after it reaches Tolbi.
-CUE ShipRoomsHoldCues[] = {
+static CUE ShipRoomsHoldCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK },
     { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK },
     { CUE_STEP, METATILE_BEHAVIOR_SHIP_ROOMS_HOLD_WARRIORS,
@@ -5701,7 +5701,7 @@ CUE ShipRoomsHoldCues[] = {
 };
 
 // The hold at sea, where talking to a passenger asks them to row.
-CUE ShipRoomsHoldCuesChoosingRowers[] = {
+static CUE ShipRoomsHoldCuesChoosingRowers[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK },
     { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK },
     { CUE_TALK, ACTOR_SEA_HOLD_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToHealer) },
@@ -5764,7 +5764,7 @@ CUE ShipRoomsHoldCuesChoosingRowers[] = {
 };
 
 // The hold while the ship waits off the island.
-CUE ShipRoomsHoldCuesAtIsland[] = {
+static CUE ShipRoomsHoldCuesAtIsland[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK },
     { CUE_EXIT, 2, CONDITION_ALWAYS, SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK },
     { CUE_TALK, ACTOR_SEA_HOLD_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToHealer) },
@@ -5813,7 +5813,7 @@ CUE ShipRoomsHoldCuesAtIsland[] = {
 // The captain's quarters, from the wait at Kalay until the ship reaches Tolbi.
 //
 // The Anchor Charm is given back to the captain here.
-CUE ShipRoomsCaptainsQuartersCues[] = {
+static CUE ShipRoomsCaptainsQuartersCues[] = {
     { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK },
     { CUE_TALK, ACTOR_QUARTERS_CAPTAIN, CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsTalkToCaptain) },
     { CUE_TALK, ACTOR_QUARTERS_CREWMAN, CONDITION_ALWAYS,
@@ -5863,7 +5863,7 @@ CUE ShipRoomsCaptainsQuartersCues[] = {
 };
 
 // The captain's quarters while the ship waits off the island.
-CUE ShipRoomsCaptainsQuartersCuesAtIsland[] = {
+static CUE ShipRoomsCaptainsQuartersCuesAtIsland[] = {
     { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK },
     { CUE_TALK, ACTOR_QUARTERS_CAPTAIN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWeMayHaveTakenTheWrong) },
@@ -5879,7 +5879,7 @@ CUE ShipRoomsCaptainsQuartersCuesAtIsland[] = {
 };
 
 // The captain's quarters once the ship has reached Tolbi.
-CUE ShipRoomsCaptainsQuartersCuesArrived[] = {
+static CUE ShipRoomsCaptainsQuartersCuesArrived[] = {
     { CUE_EXIT, 5, CONDITION_ALWAYS, SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK },
     { CUE_TALK, ACTOR_QUARTERS_CAPTAIN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsWhenTheWatersAreThisDangerous) },
@@ -5891,7 +5891,7 @@ CUE ShipRoomsCaptainsQuartersCuesArrived[] = {
 };
 
 // The rowing deck before the ship reaches Tolbi, and off the island.
-CUE ShipRoomsRowingDeckCues[] = {
+static CUE ShipRoomsRowingDeckCues[] = {
     { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD },
     { CUE_TALK, ACTOR_ROWING_CREWMAN,
         FLAG_TOLBI_SHIP_AT_ISLAND, MSGNO(MsgTolbiShipInteriorsWeCanLeaveAsSoonAs) },
@@ -5962,7 +5962,7 @@ CUE ShipRoomsRowingDeckCues[] = {
 
 // The rowing deck while monsters are belowdecks, where talking to one
 // (ACTOR_ROWING_FIRST_MONSTER and the two after it) fights it.
-CUE ShipRoomsRowingDeckCuesMonstersBelowdecks[] = {
+static CUE ShipRoomsRowingDeckCuesMonstersBelowdecks[] = {
     { CUE_STEP, METATILE_BEHAVIOR_SHIP_ROOMS_ROWING_DECK_STAIRS,
         CONDITION_ALWAYS, SCRIPT_REF(scShipRoomsCallLeaderBackToBeasts) },
     { CUE_TALK, ACTOR_ROWING_FIRST_MONSTER,
@@ -6047,7 +6047,7 @@ CUE ShipRoomsRowingDeckCuesMonstersBelowdecks[] = {
 };
 
 // The rowing deck while the Kraken rocks the ship.
-CUE ShipRoomsRowingDeckCuesKrakenOnDeck[] = {
+static CUE ShipRoomsRowingDeckCuesKrakenOnDeck[] = {
     { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_KRAKEN },
     { CUE_TALK, ACTOR_ROWING_CREWMAN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsImagineTheSizeOfThatBeast) },
@@ -6116,7 +6116,7 @@ CUE ShipRoomsRowingDeckCuesKrakenOnDeck[] = {
 };
 
 // The rowing deck once the ship has reached Tolbi.
-CUE ShipRoomsRowingDeckCuesArrived[] = {
+static CUE ShipRoomsRowingDeckCuesArrived[] = {
     { CUE_EXIT, 4, CONDITION_ALWAYS, SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD },
     { CUE_TALK, ACTOR_ROWING_CREWMAN,
         CONDITION_ALWAYS, MSGNO(MsgTolbiShipInteriorsIDontThinkAnyoneWillBe) },
@@ -6147,4 +6147,4 @@ CUE ShipRoomsRowingDeckCuesArrived[] = {
 // clang-format on
 
 // Ticks left of the Kraken's current jolt. At 0 another may start.
-Sint32 ShipRoomsShakeTimer;
+Sint32        ShipRoomsShakeTimer;

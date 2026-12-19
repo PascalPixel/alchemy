@@ -1,6 +1,6 @@
 // A flame thrower's spark in flight: it drifts on, slowing, growing and
 // spinning; just over the leader's head it stops going on and rises away.
-void scFlameThrowerUpdateSpark(ACTOR *actor)
+static void scFlameThrowerUpdateSpark(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIXED  dx     = actor->bounce;

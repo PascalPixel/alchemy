@@ -144,40 +144,40 @@ typedef enum KALAY_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_KALAY_VIAL_JAR       = 101
 } KALAY_METATILE_BEHAVIOR;
 
-extern Sint32         KalayTourGroupWalkScript[];
-extern Sint32         KalayTourGroupLeaveScript[];
-extern Sint32         KalayWaitingTouristScript[];
-extern Sint32         KalayGuideCountScript[];
-extern Sint32         KalayGuidePaceScript[];
-extern Sint32         KalayHeadGuideStopScript[];
-extern Sint32         KalaySecondGuideStopScript[];
-extern Sint32         KalayHeadGuideReturnScript[];
-extern Sint32         KalaySecondGuideReturnScript[];
-extern Sint32         KalayPartyLookAboutScript[];
-extern Sint32         KalayPartyGatherScript[];
-extern Sint32         KalayPuddleGrowScript[];
-extern SCENE_ENTRANCE KalayTownEntrances[];
-extern SCENE_ENTRANCE KalayHammetPalaceEntrances[];
-extern SCENE_ENTRANCE KalayTunnelEntranceEntrances[];
-extern SCENE_ENTRANCE KalayTunnelCaveEntrances[];
-extern SCENE_ENTRANCE KalayTunnelPassageEntrances[];
-extern SCENE_ENTRANCE KalayTunnelEntrances[];
-extern Uint32         KalayExits[];
-extern ACTOR_PLACE    KalayNoActorPlacements[];
-extern ACTOR_PLACE    KalayTownActorPlacements[];
-extern ACTOR_PLACE    KalayTourGroupActorPlacements[];
-extern ACTOR_PLACE    KalayHammetPalaceActorPlacements[];
-extern ACTOR_PLACE    KalayTunnelEntranceActorPlacements[];
-extern ACTOR_PLACE    KalayTunnelActorPlacements[];
-extern CUE            KalayNoCues[];
-extern CUE            KalayTownCues[];
-extern CUE            KalayHammetPalaceCues[];
-extern CUE            KalayTunnelEntranceCues[];
-extern CUE            KalayTunnelCaveCues[];
-extern CUE            KalayTunnelPassageCues[];
-extern CUE            KalayTunnelCues[];
-extern MAP_EDIT       KalayDoorMetatiles[];
-extern Sint32         KalayTunnelParticleScript[];
+static Sint32         KalayTourGroupWalkScript[];
+static Sint32         KalayTourGroupLeaveScript[];
+static Sint32         KalayWaitingTouristScript[];
+static Sint32         KalayGuideCountScript[];
+static Sint32         KalayGuidePaceScript[];
+static Sint32         KalayHeadGuideStopScript[];
+static Sint32         KalaySecondGuideStopScript[];
+static Sint32         KalayHeadGuideReturnScript[];
+static Sint32         KalaySecondGuideReturnScript[];
+static Sint32         KalayPartyLookAboutScript[];
+static Sint32         KalayPartyGatherScript[];
+static Sint32         KalayPuddleGrowScript[];
+static SCENE_ENTRANCE KalayTownEntrances[];
+static SCENE_ENTRANCE KalayHammetPalaceEntrances[];
+static SCENE_ENTRANCE KalayTunnelEntranceEntrances[];
+static SCENE_ENTRANCE KalayTunnelCaveEntrances[];
+static SCENE_ENTRANCE KalayTunnelPassageEntrances[];
+static SCENE_ENTRANCE KalayTunnelEntrances[];
+static Uint32         KalayExits[];
+static ACTOR_PLACE    KalayNoActorPlacements[];
+static ACTOR_PLACE    KalayTownActorPlacements[];
+static ACTOR_PLACE    KalayTourGroupActorPlacements[];
+static ACTOR_PLACE    KalayHammetPalaceActorPlacements[];
+static ACTOR_PLACE    KalayTunnelEntranceActorPlacements[];
+static ACTOR_PLACE    KalayTunnelActorPlacements[];
+static CUE            KalayNoCues[];
+static CUE            KalayTownCues[];
+static CUE            KalayHammetPalaceCues[];
+static CUE            KalayTunnelEntranceCues[];
+static CUE            KalayTunnelCaveCues[];
+static CUE            KalayTunnelPassageCues[];
+static CUE            KalayTunnelCues[];
+static MAP_EDIT       KalayDoorMetatiles[];
+static Sint32         KalayTunnelParticleScript[];
 
 // SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
 #define DUST_PUFF_ANIMATION_QUICK   1
@@ -408,7 +408,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KalayFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2532,7 +2532,7 @@ static void scKalayFreezePuddle(void)
     gmFlagSet(FLAG_TUNNEL_PUDDLE_FROZEN);
 }
 
-Sint32 KalayTourGroupWalkScript[] = {
+static Sint32 KalayTourGroupWalkScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-80, 0, 0),
     SC_SYNC,
@@ -2542,7 +2542,7 @@ Sint32 KalayTourGroupWalkScript[] = {
     SC_END,
 };
 
-Sint32 KalayTourGroupLeaveScript[] = {
+static Sint32 KalayTourGroupLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-72, 0, 0),
     SC_SYNC,
@@ -2565,12 +2565,12 @@ Sint32 KalayTourGroupLeaveScript[] = {
     SC_END,
 };
 
-Sint32 KalayWaitingTouristScript[] = {
+static Sint32 KalayWaitingTouristScript[] = {
     SC_CALL(scKalayUpdateWaitingTourist),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 KalayGuideCountScript[] = {
+static Sint32 KalayGuideCountScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(228, 0, 296),
     SC_SYNC,
@@ -2599,7 +2599,7 @@ Sint32 KalayGuideCountScript[] = {
     SC_END,
 };
 
-Sint32 KalayGuidePaceScript[] = {
+static Sint32 KalayGuidePaceScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(164, 0, 278),
     SC_SYNC,
@@ -2616,7 +2616,7 @@ Sint32 KalayGuidePaceScript[] = {
     SC_END,
 };
 
-Sint32 KalayHeadGuideStopScript[] = {
+static Sint32 KalayHeadGuideStopScript[] = {
     SC_SET(SW_TARGET_X, ACTOR_NO_TARGET),
     SC_SET(SW_TARGET_Y, ACTOR_NO_TARGET),
     SC_SET(SW_TARGET_Z, ACTOR_NO_TARGET),
@@ -2634,7 +2634,7 @@ Sint32 KalayHeadGuideStopScript[] = {
     SC_END,
 };
 
-Sint32 KalaySecondGuideStopScript[] = {
+static Sint32 KalaySecondGuideStopScript[] = {
     SC_SET(SW_TARGET_X, ACTOR_NO_TARGET),
     SC_SET(SW_TARGET_Y, ACTOR_NO_TARGET),
     SC_SET(SW_TARGET_Z, ACTOR_NO_TARGET),
@@ -2652,7 +2652,7 @@ Sint32 KalaySecondGuideStopScript[] = {
     SC_END,
 };
 
-Sint32 KalayHeadGuideReturnScript[] = {
+static Sint32 KalayHeadGuideReturnScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(178, 0, 272),
     SC_SYNC,
@@ -2663,7 +2663,7 @@ Sint32 KalayHeadGuideReturnScript[] = {
     SC_END,
 };
 
-Sint32 KalaySecondGuideReturnScript[] = {
+static Sint32 KalaySecondGuideReturnScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(255, 0, 289),
     SC_SYNC,
@@ -2678,12 +2678,12 @@ Sint32 KalaySecondGuideReturnScript[] = {
     SC_END,
 };
 
-Sint32 KalayPartyLookAboutScript[] = {
+static Sint32 KalayPartyLookAboutScript[] = {
     SC_CALL(scLookAboutRandomly),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 KalayPartyGatherScript[] = {
+static Sint32 KalayPartyGatherScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(388, 0, 300),
     SC_SYNC,
@@ -2695,7 +2695,7 @@ Sint32 KalayPartyGatherScript[] = {
 // The puddle grows out of the drained bed, from a tenth of its size to nearly
 // full, over PUDDLE_GROW_TICKS.
 #define PUDDLE_GROW_TICKS 108
-Sint32 KalayPuddleGrowScript[] = {
+static Sint32 KalayPuddleGrowScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(9) / 10 / PUDDLE_GROW_TICKS),
     SC_ADD(SW_SCALE_Y, toFIXED(9) / 10 / PUDDLE_GROW_TICKS),
     SC_WAIT(1),
@@ -2706,7 +2706,7 @@ Sint32 KalayPuddleGrowScript[] = {
 #include "shared/kalay_fallback_entrances.c"
 
 // clang-format off
-SCENE_ENTRANCE KalayTownEntrances[] = {
+static SCENE_ENTRANCE KalayTownEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 224, 0, 280, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_HOUSE_NORTHWEST, CONDITION_ALWAYS, 72, 0, 200, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_HOUSE_NORTHEAST_UPPER, CONDITION_ALWAYS,
@@ -2732,7 +2732,7 @@ SCENE_ENTRANCE KalayTownEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayHammetPalaceEntrances[] = {
+static SCENE_ENTRANCE KalayHammetPalaceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {HAMMET_PALACE_GROUNDS_KALAY, CONDITION_ALWAYS,
      192, 0, 280, FACING_NORTH, 0, 0, 0, 400, 352, 0},
@@ -2741,7 +2741,7 @@ SCENE_ENTRANCE KalayHammetPalaceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayTunnelEntranceEntrances[] = {
+static SCENE_ENTRANCE KalayTunnelEntranceEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_TUNNEL_ENTRANCE_KALAY_TUNNEL_CAVE, CONDITION_ALWAYS,
      248, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -2752,7 +2752,7 @@ SCENE_ENTRANCE KalayTunnelEntranceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayTunnelCaveEntrances[] = {
+static SCENE_ENTRANCE KalayTunnelCaveEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_TUNNEL_CAVE_KALAY_TUNNEL_PASSAGE, CONDITION_ALWAYS,
      296, 0, 104, FACING_SOUTH, 0, 100, 50, 440, 445, 0},
@@ -2761,7 +2761,7 @@ SCENE_ENTRANCE KalayTunnelCaveEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayTunnelPassageEntrances[] = {
+static SCENE_ENTRANCE KalayTunnelPassageEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_TUNNEL_PASSAGE_KALAY_TUNNEL_TREASURE_ROOM_WEST, CONDITION_ALWAYS,
      296, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -2776,7 +2776,7 @@ SCENE_ENTRANCE KalayTunnelPassageEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayTunnelEntrances[] = {
+static SCENE_ENTRANCE KalayTunnelEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 168, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KALAY_TUNNEL_TREASURE_ROOM_HAMMET_PALACE, CONDITION_ALWAYS,
      408, 0, 632, FACING_SOUTH, 0, 85, 400, 465, 880, 0},
@@ -2789,7 +2789,7 @@ SCENE_ENTRANCE KalayTunnelEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 KalayExits[] = {
+static Uint32 KalayExits[] = {
     SCENE_EXITS(Kalay),
     SCENE_EXIT(KALAY_HOUSE_NORTHWEST, StuccoRoomsA, STUCCO_ROOMS_A_HOUSE_NORTHWEST),
     SCENE_EXIT(KALAY_HOUSE_NORTHEAST_UPPER, StuccoRoomsA, STUCCO_ROOMS_A_HOUSE_NORTHEAST_UPPER),
@@ -2864,11 +2864,11 @@ Uint32 KalayExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE KalayNoActorPlacements[] = {
+static ACTOR_PLACE KalayNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE KalayTownActorPlacements[] = {
+static ACTOR_PLACE KalayTownActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         188, 0, 476, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2910,7 +2910,7 @@ ACTOR_PLACE KalayTownActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTourGroupActorPlacements[] = {
+static ACTOR_PLACE KalayTourGroupActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CHEF, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_WOMAN_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2930,7 +2930,7 @@ ACTOR_PLACE KalayTourGroupActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayHammetPalaceActorPlacements[] = {
+static ACTOR_PLACE KalayHammetPalaceActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_TURBAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2940,7 +2940,7 @@ ACTOR_PLACE KalayHammetPalaceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTunnelEntranceActorPlacements[] = {
+static ACTOR_PLACE KalayTunnelEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2960,7 +2960,7 @@ ACTOR_PLACE KalayTunnelEntranceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTunnelActorPlacements[] = {
+static ACTOR_PLACE KalayTunnelActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         376, 0, 826, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2974,11 +2974,11 @@ ACTOR_PLACE KalayTunnelActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE KalayNoCues[] = {
+static CUE KalayNoCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTownCues[] = {
+static CUE KalayTownCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_HOUSE_NORTHWEST,
       CONDITION_ALWAYS, SCRIPT_REF(scKalayOpenDoorAndExit) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), KALAY_HOUSE_NORTHEAST_UPPER,
@@ -3075,7 +3075,7 @@ CUE KalayTownCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayHammetPalaceCues[] = {
+static CUE KalayHammetPalaceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, HAMMET_PALACE_GROUNDS_KALAY },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), HAMMET_PALACE_GROUNDS_HAMMET_PALACE,
       CONDITION_ALWAYS, SCRIPT_REF(scKalayEnterPalace) },
@@ -3088,7 +3088,7 @@ CUE KalayHammetPalaceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTunnelEntranceCues[] = {
+static CUE KalayTunnelEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KALAY_TUNNEL_ENTRANCE_KALAY_TUNNEL_CAVE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_TUNNEL_ENTRANCE_WORLD_MAP_NORTH },
     { CUE_TALK, ACTOR_TUNNEL_GUARD, CONDITION_ALWAYS, SCRIPT_REF(scKalayAskAboutGoingToCave) },
@@ -3099,7 +3099,7 @@ CUE KalayTunnelEntranceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTunnelCaveCues[] = {
+static CUE KalayTunnelCaveCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1,
       CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_KALAY_TUNNEL_PASSAGE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_TUNNEL_CAVE_KALAY_TUNNEL_ENTRANCE },
@@ -3108,7 +3108,7 @@ CUE KalayTunnelCaveCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTunnelPassageCues[] = {
+static CUE KalayTunnelPassageCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1,
       CONDITION_ALWAYS, KALAY_TUNNEL_PASSAGE_KALAY_TUNNEL_TREASURE_ROOM_WEST },
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2,
@@ -3122,7 +3122,7 @@ CUE KalayTunnelPassageCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTunnelCues[] = {
+static CUE KalayTunnelCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1,
       CONDITION_ALWAYS, KALAY_TUNNEL_TREASURE_ROOM_HAMMET_PALACE },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2,
@@ -3179,7 +3179,7 @@ Uint16 KalayDoorMetatileSteps[] = {
     MAP_EDIT_STEP_ROW(37, 33, 1, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-MAP_EDIT KalayDoorMetatiles[] = {
+static MAP_EDIT KalayDoorMetatiles[] = {
     {KalayDoorMetatileSteps, 36, 10},
     {KalayDoorMetatileSteps, 57, 7 },
     {KalayDoorMetatileSteps, 57, 11},
@@ -3190,7 +3190,7 @@ MAP_EDIT KalayDoorMetatiles[] = {
     {KalayDoorMetatileSteps, 41, 25},
 };
 
-Sint32 KalayTunnelParticleScript[] = {
+static Sint32 KalayTunnelParticleScript[] = {
     SC_CALL(scKalayUpdateTunnelParticle),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };

@@ -1,6 +1,6 @@
 // Clears the flame throwers' state (unless the party keeps its place) and makes
 // the flame whose sprite the crumbs share, keeping its VRAM entry.
-void scFlameThrowersCreate(void)
+static void scFlameThrowersCreate(void)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     ACTOR           *actor;

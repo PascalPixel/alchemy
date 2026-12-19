@@ -17,11 +17,50 @@
 #include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/airs_rock.h"
+#include "field/field_effect.h"
+#include "field/scene_tables.h"
+#include "scene/scene_puzzles.h"
+
+static Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
+
+static SCENE_REGION AirsRockEntranceRegions[];
+static SCENE_REGION AirsRockCliffRegions[];
+static ACTOR_PLACE  AirsRockEntrancePlacements[];
+static ACTOR_PLACE  AirsRockCliffPlacements[];
+static ACTOR_PLACE  AirsRockSummitPlacements[];
+static CUE          AirsRockEntranceCues[];
+static CUE          AirsRockCliffCues[];
+static CUE          AirsRockSummitCues[];
+static void         scAirsRockDriftFog(void);
+static void         scAirsRockLiftFog(void);
+static void         scAirsRockScrollWave(void);
+static Sint16       AirsRockCliffPillars[];
+static FLAG_BLOCK   AirsRockFrozenPuddle[];
+static Sint8        AirsRockFogAlpha;
+static Sint8        AirsRockFogAlphaStep;
+static Sint8        AirsRockLiftingFogAlpha;
+static Sint8        AirsRockLiftingFogAlphaStep;
+static void         scAirsRockExamineWindStone(void);
+static void         scAirsRockEnterTheRock(void);
+static void         scAirsRockMoveFirstPillar(void);
+static void         scAirsRockMoveThirdPillar(void);
+static void         scAirsRockDropOffLedge(void);
+static void         scAirsRockStartWhirlwind(void);
+static void         scAirsRockTakeOverWhirlwind(void);
+static void         scAirsRockBlowGust(void);
+static void         scAirsRockWhirlwindClearsWall(void);
+static void         scAirsRockRideWhirlwind(void);
+static void         scAirsRockLiftPillar(void);
+static void         scAirsRockPlacePillar(void);
+static void         scAirsRockFreezePuddle(void);
+static void         scAirsRockWhirlwindOpensTheTop(void);
+static void         scAirsRockWhirlwindClearsFog(void);
+static Sint32       AirsRockWindStoneScript[];
+static void         scAirsRockSetLedgeMetatilesByLevel(void);
 #include "scene/exits/airs_rock.h"
 #include "scene/exits/world_map.h"
 #include "field/field_psynergy_state.h"
 #include "scene/scene_effects.h"
-#include "scene/scene_puzzles.h"
 #include "field/actor_script.h"
 #include "graphics/palette_buffers.h"
 #include "macros.h"
@@ -206,7 +245,7 @@ typedef enum AIRS_ROCK_SUMMIT_ENTRANCE
 #include "shared/field_effect_spawn.c"
 
 // Clears the actor's sprite flags, as a script's call; always 0.
-Sint32 scAirsRockClearScriptedActorSpriteFlags(ACTOR *actor)
+static Sint32 scAirsRockClearScriptedActorSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -223,7 +262,7 @@ Sint32 scAirsRockClearScriptedActorSpriteFlags(ACTOR *actor)
 
 // Frees the metatiles ahead of and behind a block that scBlocksMarkMetatiles
 // blocked, and clears its mark.
-void scBlocksUnmarkMetatiles(ACTOR *block)
+static void scBlocksUnmarkMetatiles(ACTOR *block)
 {
     MAP_STATE *map;
 
@@ -252,7 +291,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION AirsRockSummitRegions[];
+static SCENE_REGION AirsRockSummitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
@@ -283,7 +322,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Felix reads a Wind Stone on the first screen: "Beware the Wind Stones." and
 // its warning that the stones magnify the wind.
-void scAirsRockExamineWindStone(void)
+static void scAirsRockExamineWindStone(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -296,7 +335,7 @@ void scAirsRockExamineWindStone(void)
 // Felix walks north into the golden door low on the cliff, beside the first
 // pillar's gap (metatile (19, 43)): the door slides open, he walks in and the
 // screen wipes to the great hall inside Air's Rock.
-void scAirsRockEnterTheRock(void)
+static void scAirsRockEnterTheRock(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -319,7 +358,7 @@ void scAirsRockEnterTheRock(void)
 // Nothing more happens on screen than the move itself; the game remembers
 // whether it now stands one metatile west of where it started (column 31), so
 // that it is still there when the party comes back.
-void scAirsRockMoveFirstPillar(void)
+static void scAirsRockMoveFirstPillar(void)
 {
     ACTOR *actor;
 
@@ -349,7 +388,7 @@ void scAirsRockMoveFirstPillar(void)
 // The ledge's metatile is changed in the copy of it kept for the level it is on
 // (scAirsRockSetLedgeMetatilesByLevel) and, while Felix stands on that level,
 // in the map itself.
-void scAirsRockMoveSecondPillar(void)
+static void scAirsRockMoveSecondPillar(void)
 {
     ACTOR *actor;
     ACTOR *leader;
@@ -383,7 +422,7 @@ void scAirsRockMoveSecondPillar(void)
 // Felix casts Move on the pillar in the fog: pushed one metatile east into the
 // gap (metatile (11, 17)), it stays there for good, a way across the gap and a
 // shortcut back.
-void scAirsRockMoveThirdPillar(void)
+static void scAirsRockMoveThirdPillar(void)
 {
     ACTOR *actor;
 
@@ -401,7 +440,7 @@ void scAirsRockMoveThirdPillar(void)
 // two pillars (metatile (33, 55), on the second level): he hops over the edge,
 // lowers himself a little way down the rock face, lets go and drops to the
 // ledge below.
-void scAirsRockDropOffLedge(void)
+static void scAirsRockDropOffLedge(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIXED  z      = leader->z.fixed;
@@ -452,7 +491,7 @@ const CUE *scGetCues(void)
 // Wind Stone or a twister rock; the game clears what is pending so that the
 // cast can go on to the stone's or rock's own whirlwind
 // (scAirsRockTakeOverWhirlwind).
-void scAirsRockStartWhirlwind(void)
+static void scAirsRockStartWhirlwind(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
@@ -461,19 +500,19 @@ void scAirsRockStartWhirlwind(void)
 // or a twister rock; the game tells Whirlwind to leave out its usual little
 // whirlwind, so that what follows is the stone's or the rock's own
 // (scAirsRockBlowGust and the rest).
-void scAirsRockTakeOverWhirlwind(void)
+static void scAirsRockTakeOverWhirlwind(void)
 {
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sceneVariant = 1;
 }
 
-extern Sint16 AirsRockGustTargets[][4];
+static Sint16 AirsRockGustTargets[][4];
 
 // The turn a gust's spark makes each tick: a lap every 32 ticks.
 #define GUST_LAP_STEP (TRIG_TURN / 32)
 
 // A gust's spark: circles the centre kept in bounce and sceneWord, a lap every
 // 32 ticks, its radius growing as it rises.
-void scAirsRockSpiralGust(ACTOR *actor)
+static void scAirsRockSpiralGust(ACTOR *actor)
 {
     Sint32 radius   = actor->y.fixed;
     Sint32 step     = actor->speedLimit;
@@ -492,7 +531,7 @@ void scAirsRockSpiralGust(ACTOR *actor)
 
 // The same circle on a smaller radius, twice as wide, blinking blue every other
 // two ticks.
-void scAirsRockSpiralSpark(ACTOR *actor)
+static void scAirsRockSpiralSpark(ACTOR *actor)
 {
     Sint32 radius    = actor->y.fixed;
     Sint32 step      = actor->speedLimit;
@@ -512,7 +551,7 @@ void scAirsRockSpiralSpark(ACTOR *actor)
 
 // A Whirlwind target's update while the gust gathers: it flickers to the colour
 // mode in sceneCount (a SPR_COL_MODE), at the rate sceneByte sets.
-void scAirsRockFlickerTarget(ACTOR *actor)
+static void scAirsRockFlickerTarget(ACTOR *actor)
 {
     Uint32 on = ((TickCount & 3) >> actor->sceneByte) & 1;
 
@@ -531,7 +570,7 @@ void scAirsRockFlickerTarget(ACTOR *actor)
 // sweeps a barrier's metatiles away as it blows three metatiles on, and sets
 // the flag counted from FLAG_AIRS_ROCK_FIRST_BARRIER_BLOWN by the metatile
 // beyond it.
-void scAirsRockBlowGust(void)
+static void scAirsRockBlowGust(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
@@ -785,7 +824,7 @@ Sint16 AirsRockWaveLines[DISPLAY_HEIGHT * 3] BSS_DATA ALIGNED(16);
 // A cloud of the wall's mud swept round the great whirlwind: west of x 320 it
 // speeds up eastward and grows, past it westward and shrinks, passing in front
 // of the whirlwind going east and behind it going west, and it spins.
-void scAirsRockSwirlDust(ACTOR *actor)
+static void scAirsRockSwirlDust(ACTOR *actor)
 {
     FIXED scale;
 
@@ -822,7 +861,7 @@ void scAirsRockSwirlDust(ACTOR *actor)
 // first screen: it glows, the view pans north to the wall caked in mud, and a
 // great whirlwind rises and blows the mud away, baring the holds that climb it.
 // The rock turns grey, spent.
-void scAirsRockWhirlwindClearsWall(void)
+static void scAirsRockWhirlwindClearsWall(void)
 {
     MAIN_ROUTINE_STATE *state;
     Uint16             *buf = slHeapAllocate(2 * WHIRLWIND_TILE_ROW_SIZE);
@@ -1014,7 +1053,7 @@ void scAirsRockWhirlwindClearsWall(void)
 // jumps off. On a whirlwind blowing up the cliff, he has a moment to hold Up,
 // Left or Right and choose which way to leap onto the ledge at its top;
 // otherwise he drops off where it ends.
-void scAirsRockRideWhirlwind(void)
+static void scAirsRockRideWhirlwind(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *ride   = &leader->watchedActor->actor;
@@ -1176,8 +1215,8 @@ void scAirsRockRideWhirlwind(void)
 #include "shared/position_flat_distance.c"
 #include "shared/position_distance_above.c"
 
-extern Uint32 AirsRockWhirlwindRisesScript[];
-extern Uint32 AirsRockWhirlwindFadesScript[];
+static Uint32 AirsRockWhirlwindRisesScript[];
+static Uint32 AirsRockWhirlwindFadesScript[];
 
 // How near a whirlwind passes to pick up the leader across the wall he climbs,
 // in pixels; across the ground it is WHIRLWIND_REACH.
@@ -1185,7 +1224,7 @@ extern Uint32 AirsRockWhirlwindFadesScript[];
 
 // A statue's whirlwind's update: it travels its way, picks up a leader it
 // touches and fades on a wall or another statue.
-void scAirsRockMoveWhirlwind(ACTOR *shot)
+static void scAirsRockMoveWhirlwind(ACTOR *shot)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -1293,7 +1332,7 @@ void scAirsRockMoveWhirlwind(ACTOR *shot)
 // and every WHIRLWIND_BREATH_TICKS breathes a whirlwind
 // (scAirsRockMoveWhirlwind) 8 pixels ahead of it with a puff of dust, with a
 // gust's sound unless the leader is riding one.
-void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
+static void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
 {
     FIELD_STATE   *state = RamHeapSlots->fieldState;
     ACTOR         *shot;
@@ -1348,7 +1387,7 @@ void scAirsRockStatueBreathesWhirlwind(ACTOR *actor)
 // Nothing visible happens as Felix starts to push one of the cliff's pillars,
 // or casts Move on one; the game takes it off the metatiles it was closing so
 // that it can slide.
-void scAirsRockLiftPillar(void)
+static void scAirsRockLiftPillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -1359,7 +1398,7 @@ void scAirsRockLiftPillar(void)
 // Once Felix has pushed or moved one of the cliff's pillars: if it now stands
 // over a gap it drops into it with a thump, closing the gap so the party can
 // walk over it, and it stays there for good.
-void scAirsRockPlacePillar(void)
+static void scAirsRockPlacePillar(void)
 {
     ACTOR *actor = FieldStateWork->movedBlock;
     Sint32 x, z;
@@ -1396,7 +1435,7 @@ void scAirsRockPlacePillar(void)
 
 // Felix casts Frost on the puddle on the cliff and it freezes into a pillar of
 // ice.
-void scAirsRockFreezePuddle(void)
+static void scAirsRockFreezePuddle(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1404,7 +1443,7 @@ void scAirsRockFreezePuddle(void)
     fdScriptEnd();
 }
 
-extern Sint32 AirsRockRubbleScript[];
+static Sint32 AirsRockRubbleScript[];
 
 // A crumbling rock's clouds of dust, every fourth at its own size and the rest
 // twice as big, and the pieces of rubble it scatters.
@@ -1412,7 +1451,7 @@ extern Sint32 AirsRockRubbleScript[];
 #define CRUMBLE_PIECES      6
 
 // A rock crumbles at x, z into rubble that scatters, shaking the screen.
-void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
+static void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
 {
     ACTOR         *first, *rock;
     EFFECT_OPTIONS options;
@@ -1484,7 +1523,7 @@ void scAirsRockCrumbleRock(Sint32 x, Sint32 z)
 // below it twice and they crumble with a crash and a flash
 // (scAirsRockCrumbleRock), clearing the way to the doorway into the rock. The
 // rock turns grey, spent.
-void scAirsRockWhirlwindOpensTheTop(void)
+static void scAirsRockWhirlwindOpensTheTop(void)
 {
     Uint16 *buf = slHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
     Uint16 *entry;
@@ -1652,7 +1691,7 @@ void scAirsRockWhirlwindOpensTheTop(void)
 
 // The fog over the wall drifts, thickening and thinning between FOG_WEIGHT and
 // half that while its lines ripple.
-void scAirsRockDriftFog(void)
+static void scAirsRockDriftFog(void)
 {
     MAP_LAYER       *layer = fdMapGridGetLayer(2);
     Sint16          *line  = AirsRockWaveLines;
@@ -1689,7 +1728,7 @@ void scAirsRockDriftFog(void)
 // As the fog lifts, the great whirlwind sways and scatters the more the higher
 // it stands above its foot, while the fog ripples and thickens and thins as in
 // scAirsRockDriftFog.
-void scAirsRockLiftFog(void)
+static void scAirsRockLiftFog(void)
 {
     MAP_LAYER       *layer = fdMapGridGetLayer(2);
     Sint16          *line  = AirsRockWaveLines;
@@ -1745,7 +1784,7 @@ void scAirsRockLiftFog(void)
 // Felix casts Whirlwind on the twister rock at the foot of the foggy wall: a
 // great whirlwind rises from it and the fog lifts (scAirsRockLiftFog) for good,
 // so that the wall can be climbed out of it. The rock turns grey, spent.
-void scAirsRockWhirlwindClearsFog(void)
+static void scAirsRockWhirlwindClearsFog(void)
 {
     Uint16    *buf = slHeapAllocate(2 * WHIRLWIND_TILE_ROW_SIZE);
     MAP_LAYER *fog = fdMapGridGetLayer(2);
@@ -1902,7 +1941,7 @@ void scAirsRockWhirlwindClearsFog(void)
     fdScriptEnd();
 }
 
-extern Sint32 AirsRockLeaderLevel;
+static Sint32 AirsRockLeaderLevel;
 
 // The climb's levels are this many pixels apart.
 #define CLIMB_LEVEL_HEIGHT 112
@@ -1912,7 +1951,7 @@ extern Sint32 AirsRockLeaderLevel;
 // front of the two pillars for the level he is on, since the ledges of all four
 // levels are drawn over the same rows of the map. On the second level they hold
 // the edge he drops off (scAirsRockDropOffLedge).
-void scAirsRockSetLedgeMetatilesByLevel(void)
+static void scAirsRockSetLedgeMetatilesByLevel(void)
 {
     ACTOR *actor = fdActorGet(scFieldPartyGetLeaderActor());
     Sint32 level;
@@ -2287,7 +2326,7 @@ Sint32 scPrepareMap(void)
 // clang-format off
 
 // The five pillars on the cliff's ledges that Move pushes, ended by -1.
-Sint16 AirsRockCliffPillars[] = {
+static Sint16 AirsRockCliffPillars[] = {
     ACTOR_FIRST_LEDGE_PILLAR,  ACTOR_SECOND_LEDGE_PILLAR, ACTOR_THIRD_LEDGE_PILLAR,
     ACTOR_FOURTH_LEDGE_PILLAR, ACTOR_FIFTH_LEDGE_PILLAR,  -1,
 };
@@ -2298,27 +2337,27 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 AirsRockWindStoneScript[] = {
+static Sint32 AirsRockWindStoneScript[] = {
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
     SC_ANIMATION(2),
     SC_CALL((Sint32)scAirsRockClearScriptedActorSpriteFlags),
     SC_END,
 };
 
-Uint32 AirsRockWhirlwindFadesScript[] = {
+static Uint32 AirsRockWhirlwindFadesScript[] = {
     SC_ANIMATION(5),
     SC_WAIT(12),
     SC_RELEASE,
 };
 
-Uint32 AirsRockWhirlwindRisesScript[] = {
+static Uint32 AirsRockWhirlwindRisesScript[] = {
     SC_WAIT(60),
     SC_ANIMATION(5),
     SC_WAIT(12),
     SC_RELEASE,
 };
 
-Sint32 AirsRockRubbleScript[] = {
+static Sint32 AirsRockRubbleScript[] = {
     SC_WAIT(1),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 50),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 50),
@@ -2330,20 +2369,21 @@ Sint32 AirsRockRubbleScript[] = {
 };
 
 // The puddle Frost freezes into a pillar, and the flag set while it stands (fdFlagBlockPlaceAll).
-Sint16 AirsRockFrozenPuddle[] = {
-    ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN, -1, 0,
+static FLAG_BLOCK AirsRockFrozenPuddle[] = {
+    {ACTOR_PUDDLE, FLAG_PUDDLE_FROZEN},
+    FLAG_BLOCK_LIST_END,
 };
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_REGION AirsRockEntranceRegions[] = {
+static SCENE_REGION AirsRockEntranceRegions[] = {
     {256, 96, 144, 272, 112, 160, CONDITION_ALWAYS, 2},
     {608, 96, 144, 624, 112, 160, CONDITION_ALWAYS, 3},
     {864, 96, 144, 880, 112, 160, CONDITION_ALWAYS, 4},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION AirsRockCliffRegions[] = {
+static SCENE_REGION AirsRockCliffRegions[] = {
     {256, -192, 816, 272, -176, 832, CONDITION_ALWAYS, 1},
     {608, -192, 816, 624, -176, 832, CONDITION_ALWAYS, 2},
     {864, -192, 816, 880, -176, 832, CONDITION_ALWAYS, 3},
@@ -2354,7 +2394,7 @@ SCENE_REGION AirsRockCliffRegions[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION AirsRockSummitRegions[] = {
+static SCENE_REGION AirsRockSummitRegions[] = {
     {144, -96, 304, 160, -80, 320, CONDITION_ALWAYS, 6},
     {208, -96, 304, 224, -80, 320, CONDITION_ALWAYS, 7},
     {144, -80, 304, 160, -64, 320, CONDITION_ALWAYS, 8},
@@ -2415,7 +2455,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AirsRockEntrancePlacements[] = {
+static ACTOR_PLACE AirsRockEntrancePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TWISTER_ROCK, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
         328, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockWindStoneScript,
@@ -2431,7 +2471,7 @@ ACTOR_PLACE AirsRockEntrancePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockCliffPlacements[] = {
+static ACTOR_PLACE AirsRockCliffPlacements[] = {
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2465,7 +2505,7 @@ ACTOR_PLACE AirsRockCliffPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockSummitPlacements[] = {
+static ACTOR_PLACE AirsRockSummitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
         536, 0, 904, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -2483,7 +2523,7 @@ ACTOR_PLACE AirsRockSummitPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AirsRockEntranceCues[] = {
+static CUE AirsRockEntranceCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXAMINE, 20, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockExamineWindStone)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_WHIRLWIND, PSYNERGY_PHASE_FIRST),
@@ -2527,7 +2567,7 @@ CUE AirsRockEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockCliffCues[] = {
+static CUE AirsRockCliffCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), 1, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockEnterTheRock)},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 9},
     {CUE_PUSH, 0, CONDITION_ALWAYS, SCRIPT_REF(scAirsRockLiftPillar)},
@@ -2558,7 +2598,7 @@ CUE AirsRockCliffCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockSummitCues[] = {
+static CUE AirsRockSummitCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -2596,7 +2636,7 @@ CUE AirsRockSummitCues[] = {
 // the cleared ground's picture is copied from, and how far the barrier's pictures lie from the
 // metatiles the gust crosses, 64 metatiles east. An odd kind clears a column three metatiles tall,
 // an even one a metatile; no barrier is of kind 1.
-Sint16 AirsRockGustTargets[][4] = {
+static Sint16 AirsRockGustTargets[][4] = {
     {64, 0, 64, 0}, {64, 0, 64, 0}, {64, 0, 64, 0}, {64, 0, 64, 0},
 };
 // clang-format on
@@ -2604,13 +2644,13 @@ Sint16 AirsRockGustTargets[][4] = {
 // The fog's blend weight, in sixteenths, and its step every sixteenth tick: it
 // thickens and thins between FOG_WEIGHT / 2 and FOG_WEIGHT
 // (scAirsRockDriftFog).
-Sint8  AirsRockFogAlpha            = 6;
-Sint8  AirsRockFogAlphaStep        = 1;
+static Sint8  AirsRockFogAlpha            = 6;
+static Sint8  AirsRockFogAlphaStep        = 1;
 
 // As AirsRockFogAlpha, while the fog lifts (scAirsRockLiftFog).
-Sint8  AirsRockLiftingFogAlpha     = 6;
-Sint8  AirsRockLiftingFogAlphaStep = 1;
+static Sint8  AirsRockLiftingFogAlpha     = 6;
+static Sint8  AirsRockLiftingFogAlphaStep = 1;
 
 // The ledges' level the leader stood on when their metatiles were last swapped;
 // -1 before.
-Sint32 AirsRockLeaderLevel         = -1;
+static Sint32 AirsRockLeaderLevel         = -1;

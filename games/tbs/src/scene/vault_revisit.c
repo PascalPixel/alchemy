@@ -50,10 +50,10 @@
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE VaultRevisitEntrances[];
-extern Uint32         VaultRevisitExits[];
-extern ACTOR_PLACE    VaultRevisitActorPlacements[];
-extern CUE            VaultRevisitCues[];
+static SCENE_ENTRANCE VaultRevisitEntrances[];
+static Uint32         VaultRevisitExits[];
+static ACTOR_PLACE    VaultRevisitActorPlacements[];
+static CUE            VaultRevisitCues[];
 
 // The townspeople, the dog and Sap, standing where vault.c places them.
 typedef enum VAULT_REVISIT_ACTOR_ID
@@ -130,7 +130,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return VaultRevisitEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -627,7 +627,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 #include "shared/vault_well_routes.c"
 
-SCENE_ENTRANCE VaultRevisitEntrances[] = {
+static SCENE_ENTRANCE VaultRevisitEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -748,7 +748,7 @@ SCENE_ENTRANCE VaultRevisitEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 VaultRevisitExits[] = {
+static Uint32 VaultRevisitExits[] = {
     SCENE_EXITS(VaultRevisit),
     SCENE_EXIT(
         VAULT_REVISIT_TO_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_VAULT_SOUTH),
@@ -785,7 +785,7 @@ Uint32 VaultRevisitExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE VaultRevisitActorPlacements[] = {
+static ACTOR_PLACE VaultRevisitActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         381, 0, 342, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -819,7 +819,7 @@ ACTOR_PLACE VaultRevisitActorPlacements[] = {
 
 #include "shared/vault_door_metatiles.c"
 
-CUE VaultRevisitCues[] = {
+static CUE VaultRevisitCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_VAULT_SOUTH_GATE, CONDITION_ALWAYS,
       VAULT_REVISIT_TO_WORLD_MAP_SOUTH },
     { CUE_EXIT, METATILE_BEHAVIOR_VAULT_NORTH_GATE, CONDITION_ALWAYS,

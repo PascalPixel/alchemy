@@ -1,8 +1,8 @@
 // Sets the shape of a metatile to the height given.
-Sint32 scMagmaRockInsideSetMetatileShape(Sint32 layer,
-                                         Sint32 x,
-                                         Sint32 z,
-                                         Sint32 height)
+static Sint32 scMagmaRockInsideSetMetatileShape(Sint32 layer,
+                                                Sint32 x,
+                                                Sint32 z,
+                                                Sint32 height)
 {
     MAP_STATE *map   = RamHeapSlots->mapGrid;
     Sint32     shape = fdMapGridGetTerrainKind(layer, x, z);

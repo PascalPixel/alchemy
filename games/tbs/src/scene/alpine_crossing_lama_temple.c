@@ -66,18 +66,18 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Sint32         AlpineCrossingFeizhiPath[];
-extern Sint32         AlpineCrossingLeaderPath[];
-extern Sint32         AlpineCrossingHsuStruggle[];
-extern Uint16         LamaTempleDoorOpenMetatiles[];
-extern Uint16         LamaTempleDoorCloseMetatiles[];
-extern SCENE_ENTRANCE LamaTempleEntrances[];
-extern SCENE_ENTRANCE AlpineCrossingEntrances[];
-extern Uint32         AlpineCrossingLamaTempleExits[];
-extern ACTOR_PLACE    LamaTempleActorPlacements[];
-extern ACTOR_PLACE    AlpineCrossingActorPlacements[];
-extern CUE            LamaTempleCues[];
-extern CUE            AlpineCrossingCues[];
+static Sint32         AlpineCrossingFeizhiPath[];
+static Sint32         AlpineCrossingLeaderPath[];
+static Sint32         AlpineCrossingHsuStruggle[];
+static Uint16         LamaTempleDoorOpenMetatiles[];
+static Uint16         LamaTempleDoorCloseMetatiles[];
+static SCENE_ENTRANCE LamaTempleEntrances[];
+static SCENE_ENTRANCE AlpineCrossingEntrances[];
+static Uint32         AlpineCrossingLamaTempleExits[];
+static ACTOR_PLACE    LamaTempleActorPlacements[];
+static ACTOR_PLACE    AlpineCrossingActorPlacements[];
+static CUE            LamaTempleCues[];
+static CUE            AlpineCrossingCues[];
 
 // The temple's Psynergy Stone. It is an area temp flag, so it refills once the
 // party has been to another area.
@@ -227,7 +227,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LamaTempleEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1117,7 +1117,7 @@ Sint32 AlpineCrossingWorkerActorPlacementScript[] = {
 };
 
 // Feizhi's run down the path toward Hsu, walking, then standing.
-Sint32 AlpineCrossingFeizhiPath[] = {
+static Sint32 AlpineCrossingFeizhiPath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(392, 0, 232),
     SC_SYNC,
@@ -1136,7 +1136,7 @@ Sint32 AlpineCrossingFeizhiPath[] = {
 };
 
 // The party leader follows Feizhi most of the way.
-Sint32 AlpineCrossingLeaderPath[] = {
+static Sint32 AlpineCrossingLeaderPath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(392, 0, 232),
     SC_SYNC,
@@ -1153,7 +1153,7 @@ Sint32 AlpineCrossingLeaderPath[] = {
 };
 
 // Hsu, pinned under the boulder, struggles now and then.
-Sint32 AlpineCrossingHsuStruggle[] = {
+static Sint32 AlpineCrossingHsuStruggle[] = {
     SC_ANIMATION(ANIM_STAND),
     SC_ANIMATION(ANIM_HSU_STRUGGLE),
     SC_WAIT(240),
@@ -1168,18 +1168,18 @@ Sint32 AlpineCrossingHsuStruggle[] = {
 };
 
 // The door of Hama's room sliding open, and shut again.
-Uint16 LamaTempleDoorOpenMetatiles[] = {
+static Uint16 LamaTempleDoorOpenMetatiles[] = {
     MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
     MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-Uint16 LamaTempleDoorCloseMetatiles[] = {
+static Uint16 LamaTempleDoorCloseMetatiles[] = {
     MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
     MAP_EDIT_STEP_ROW(69, 46, 3, 2, 5),
     MAP_EDIT_STEPS_END,
 };
 
-SCENE_ENTRANCE LamaTempleEntrances[] = {
+static SCENE_ENTRANCE LamaTempleEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 496,
      0, 216,
@@ -1228,7 +1228,7 @@ SCENE_ENTRANCE LamaTempleEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AlpineCrossingEntrances[] = {
+static SCENE_ENTRANCE AlpineCrossingEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 496,
      0, 216,
@@ -1276,7 +1276,7 @@ SCENE_ENTRANCE AlpineCrossingEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 AlpineCrossingLamaTempleExits[] = {
+static Uint32 AlpineCrossingLamaTempleExits[] = {
     SCENE_EXITS(LamaTemple),
     SCENE_EXIT(LAMA_TEMPLE_WORLD_MAP, WorldMap, WORLD_MAP_LAMA_TEMPLE),
     SCENE_EXIT(LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM,
@@ -1305,7 +1305,7 @@ Uint32 AlpineCrossingLamaTempleExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LamaTempleActorPlacements[] = {
+static ACTOR_PLACE LamaTempleActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1331,7 +1331,7 @@ ACTOR_PLACE LamaTempleActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE AlpineCrossingActorPlacements[] = {
+static ACTOR_PLACE AlpineCrossingActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HAMA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_HSU, CONDITION_ALWAYS, (Sint32)AlpineCrossingHsuStruggle,
@@ -1353,7 +1353,7 @@ ACTOR_PLACE AlpineCrossingActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE LamaTempleCues[] = {
+static CUE LamaTempleCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_LAMA_TEMPLE_SOUTH_ROAD,
       CONDITION_ALWAYS, LAMA_TEMPLE_WORLD_MAP },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_LAMA_TEMPLE_DOOR,
@@ -1419,7 +1419,7 @@ CUE LamaTempleCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE AlpineCrossingCues[] = {
+static CUE AlpineCrossingCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_EAST_ROAD,
       CONDITION_ALWAYS, ALPINE_CROSSING_WORLD_MAP_EAST },
     { CUE_EXIT, METATILE_BEHAVIOR_ALPINE_CROSSING_NORTH_ROAD,

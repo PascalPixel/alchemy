@@ -1,6 +1,6 @@
 // scFlameUpdateForward for a flame flying east or west: it goes along x, and a
 // leader it reaches is knocked back along x.
-void scFlameUpdateSideways(ACTOR *actor)
+static void scFlameUpdateSideways(ACTOR *actor)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     ACTOR           *other = fdActorGet(MainRoutineStateWork.leaderActorId);

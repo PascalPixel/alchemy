@@ -16,13 +16,13 @@
 #include "scene/exits/islets.h"
 #include "shop/shop.h"
 
-extern ACTOR_PLACE ChampaRoomsActorPlacements[];
-extern ACTOR_PLACE ChampaRoomsIsletActorPlacements[];
-extern CUE         ChampaRoomsCues[];
-extern CUE         ChampaRoomsCuesOnceBriggsSailed[];
-extern CUE         ChampaRoomsIsletCues[];
+static ACTOR_PLACE ChampaRoomsActorPlacements[];
+static ACTOR_PLACE ChampaRoomsIsletActorPlacements[];
+static CUE         ChampaRoomsCues[];
+static CUE         ChampaRoomsCuesOnceBriggsSailed[];
+static CUE         ChampaRoomsIsletCues[];
 
-void               scFadeInAndClearFlag(void);
+static void        scFadeInAndClearFlag(void);
 
 // The houses' actors, numbering the rows of ChampaRoomsActorPlacements.
 typedef enum CHAMPA_ROOMS_ACTOR_ID
@@ -92,13 +92,13 @@ enum
 };
 
 // Talking to the artifact merchant across his counter opens his shop.
-void scChampaRoomsTalkToArtifactMerchant(Sint32 actorId)
+static void scChampaRoomsTalkToArtifactMerchant(Sint32 actorId)
 {
     mnShopRun(SHOP_CHAMPA, actorId);
 }
 
 // Talking to the innkeeper across his counter opens the inn.
-void scChampaRoomsTalkToInnkeeper(Sint32 actorId)
+static void scChampaRoomsTalkToInnkeeper(Sint32 actorId)
 {
     mnInnCheckIn(INN_ID_CHAMPA, actorId);
 }
@@ -190,7 +190,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ChampaRoomsActorPlacements[] = {
+static ACTOR_PLACE ChampaRoomsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,
@@ -329,7 +329,7 @@ ACTOR_PLACE ChampaRoomsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ChampaRoomsIsletActorPlacements[] = {
+static ACTOR_PLACE ChampaRoomsIsletActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_AUBURN_HAIR,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_WANDER_NEAR,
@@ -342,7 +342,7 @@ ACTOR_PLACE ChampaRoomsIsletActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE ChampaRoomsCues[] = {
+static CUE ChampaRoomsCues[] = {
     {CUE_EXIT,
      CHAMPA_ROOMS_CHAMPA_SOUTHWEST_A, CONDITION_ALWAYS,
      CHAMPA_ROOMS_CHAMPA_SOUTHWEST_A},
@@ -450,7 +450,7 @@ CUE ChampaRoomsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ChampaRoomsCuesOnceBriggsSailed[] = {
+static CUE ChampaRoomsCuesOnceBriggsSailed[] = {
     {CUE_EXIT,
      CHAMPA_ROOMS_CHAMPA_SOUTHWEST_A, CONDITION_ALWAYS,
      CHAMPA_ROOMS_CHAMPA_SOUTHWEST_A},
@@ -556,7 +556,7 @@ CUE ChampaRoomsCuesOnceBriggsSailed[] = {
     {CUE_TABLE_END},
 };
 
-CUE ChampaRoomsIsletCues[] = {
+static CUE ChampaRoomsIsletCues[] = {
     {CUE_EXIT,
      CHAMPA_ROOMS_SOUTHEAST_ANGARA_ISLET, CONDITION_ALWAYS,
      CHAMPA_ROOMS_SOUTHEAST_ANGARA_ISLET},

@@ -57,30 +57,30 @@
 #include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
 
-extern Uint16         KalayTolbiDocksKalayDoorMetatiles[];
-extern Uint16         KalayTolbiDocksTolbiDoorMetatiles[];
-extern Sint32         KalayTolbiDocksBodyguardSpinScript[];
-extern SCENE_ENTRANCE KalayTolbiDocksNoEntrances[];
-extern SCENE_ENTRANCE KalayTolbiDocksKalayEntrances[];
-extern SCENE_ENTRANCE KalayTolbiDocksTolbiEntrances[];
-extern SCENE_ENTRANCE KalayTolbiDocksRoomEntrances[];
-extern Uint32         KalayTolbiDocksExits[];
-extern ACTOR_PLACE    KalayTolbiDocksNoActorPlacements[];
-extern ACTOR_PLACE    KalayTolbiDocksTolbiActorPlacements[];
-extern ACTOR_PLACE    KalayTolbiDocksTolbiActorPlacementsStranded[];
-extern ACTOR_PLACE    KalayTolbiDocksKalayActorPlacements[];
-extern ACTOR_PLACE    KalayTolbiDocksKalayActorPlacementsShipGone[];
-extern ACTOR_PLACE    KalayTolbiDocksRoomActorPlacements[];
-extern ACTOR_PLACE    KalayTolbiDocksRoomActorPlacementsShipGone[];
-extern ACTOR_PLACE    KalayTolbiDocksRoomActorPlacementsStranded[];
-extern CUE            KalayTolbiDocksNoCues[];
-extern CUE            KalayTolbiDocksKalayCues[];
-extern CUE            KalayTolbiDocksKalayCuesShipGone[];
-extern CUE            KalayTolbiDocksTolbiCues[];
-extern CUE            KalayTolbiDocksTolbiCuesStranded[];
-extern CUE            KalayTolbiDocksRoomCues[];
-extern CUE            KalayTolbiDocksRoomCuesShipGone[];
-extern CUE            KalayTolbiDocksRoomCuesStranded[];
+static Uint16         KalayTolbiDocksKalayDoorMetatiles[];
+static Uint16         KalayTolbiDocksTolbiDoorMetatiles[];
+static Sint32         KalayTolbiDocksBodyguardSpinScript[];
+static SCENE_ENTRANCE KalayTolbiDocksNoEntrances[];
+static SCENE_ENTRANCE KalayTolbiDocksKalayEntrances[];
+static SCENE_ENTRANCE KalayTolbiDocksTolbiEntrances[];
+static SCENE_ENTRANCE KalayTolbiDocksRoomEntrances[];
+static Uint32         KalayTolbiDocksExits[];
+static ACTOR_PLACE    KalayTolbiDocksNoActorPlacements[];
+static ACTOR_PLACE    KalayTolbiDocksTolbiActorPlacements[];
+static ACTOR_PLACE    KalayTolbiDocksTolbiActorPlacementsStranded[];
+static ACTOR_PLACE    KalayTolbiDocksKalayActorPlacements[];
+static ACTOR_PLACE    KalayTolbiDocksKalayActorPlacementsShipGone[];
+static ACTOR_PLACE    KalayTolbiDocksRoomActorPlacements[];
+static ACTOR_PLACE    KalayTolbiDocksRoomActorPlacementsShipGone[];
+static ACTOR_PLACE    KalayTolbiDocksRoomActorPlacementsStranded[];
+static CUE            KalayTolbiDocksNoCues[];
+static CUE            KalayTolbiDocksKalayCues[];
+static CUE            KalayTolbiDocksKalayCuesShipGone[];
+static CUE            KalayTolbiDocksTolbiCues[];
+static CUE            KalayTolbiDocksTolbiCuesStranded[];
+static CUE            KalayTolbiDocksRoomCues[];
+static CUE            KalayTolbiDocksRoomCuesShipGone[];
+static CUE            KalayTolbiDocksRoomCuesStranded[];
 
 // The metatiles of the docks the scenes give a meaning of their own.
 typedef enum KALAY_TOLBI_DOCKS_METATILE_BEHAVIOR
@@ -264,7 +264,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return KalayTolbiDocksNoEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1217,25 +1217,25 @@ static void scKalayTolbiDocksPassengersBlameTourGuide(void)
 }
 
 // The docks' cottage doors opening, at Kalay Docks and at Tolbi Docks.
-Uint16 KalayTolbiDocksKalayDoorMetatiles[] = {
+static Uint16 KalayTolbiDocksKalayDoorMetatiles[] = {
     MAP_EDIT_STEP_ROW(98, 84, 2, 2, 5),
     MAP_EDIT_STEP_ROW(98, 82, 2, 2, 5),
     MAP_EDIT_STEPS_END,
 };
-Uint16 KalayTolbiDocksTolbiDoorMetatiles[] = {
+static Uint16 KalayTolbiDocksTolbiDoorMetatiles[] = {
     MAP_EDIT_STEP_ROW(92, 9, 2, 2, 5),
     MAP_EDIT_STEP_ROW(92, 7, 2, 2, 5),
     MAP_EDIT_STEPS_END,
 };
 
-Sint32 KalayTolbiDocksBodyguardSpinScript[] = {
+static Sint32 KalayTolbiDocksBodyguardSpinScript[] = {
     SC_ADD(SW_FACING, -(DEGtoANG(45))),
     SC_WAIT(2),
     SC_LOOP(8, SC_TOP),
     SC_END,
 };
 
-SCENE_ENTRANCE KalayTolbiDocksNoEntrances[] = {
+static SCENE_ENTRANCE KalayTolbiDocksNoEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 128,
      0, 128,
@@ -1248,7 +1248,7 @@ SCENE_ENTRANCE KalayTolbiDocksNoEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayTolbiDocksKalayEntrances[] = {
+static SCENE_ENTRANCE KalayTolbiDocksKalayEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 248,
      0, 1368,
@@ -1297,7 +1297,7 @@ SCENE_ENTRANCE KalayTolbiDocksKalayEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE KalayTolbiDocksTolbiEntrances[] = {
+static SCENE_ENTRANCE KalayTolbiDocksTolbiEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 392,
      0, 296,
@@ -1332,7 +1332,7 @@ SCENE_ENTRANCE KalayTolbiDocksTolbiEntrances[] = {
 };
 
 // CottageRoomsE's entrances, each into the room at the dock it is entered from.
-SCENE_ENTRANCE KalayTolbiDocksRoomEntrances[] = {
+static SCENE_ENTRANCE KalayTolbiDocksRoomEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 96,
      0, 248,
@@ -1360,7 +1360,7 @@ SCENE_ENTRANCE KalayTolbiDocksRoomEntrances[] = {
 };
 
 // Kalay Docks' exits, then Tolbi Docks' and CottageRoomsE's.
-Uint32 KalayTolbiDocksExits[] = {
+static Uint32 KalayTolbiDocksExits[] = {
     SCENE_EXITS(KalayDocks),
     SCENE_EXIT(
         KALAY_DOCKS_WORLD_MAP_SOUTH, WorldMap, WORLD_MAP_KALAY_DOCKS_SOUTH),
@@ -1389,12 +1389,12 @@ Uint32 KalayTolbiDocksExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE KalayTolbiDocksNoActorPlacements[] = {
+static ACTOR_PLACE KalayTolbiDocksNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE KalayTolbiDocksTolbiActorPlacements[] = {
+static ACTOR_PLACE KalayTolbiDocksTolbiActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_YELLOW_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         408, 0, 280, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -1414,7 +1414,7 @@ ACTOR_PLACE KalayTolbiDocksTolbiActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTolbiDocksTolbiActorPlacementsStranded[] = {
+static ACTOR_PLACE KalayTolbiDocksTolbiActorPlacementsStranded[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_YELLOW_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         408, 0, 296, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1438,7 +1438,7 @@ ACTOR_PLACE KalayTolbiDocksTolbiActorPlacementsStranded[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTolbiDocksKalayActorPlacements[] = {
+static ACTOR_PLACE KalayTolbiDocksKalayActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         -64, 0, -64, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -1458,7 +1458,7 @@ ACTOR_PLACE KalayTolbiDocksKalayActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTolbiDocksKalayActorPlacementsShipGone[] = {
+static ACTOR_PLACE KalayTolbiDocksKalayActorPlacementsShipGone[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         -64, 0, -64, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1478,7 +1478,7 @@ ACTOR_PLACE KalayTolbiDocksKalayActorPlacementsShipGone[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTolbiDocksRoomActorPlacements[] = {
+static ACTOR_PLACE KalayTolbiDocksRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1494,7 +1494,7 @@ ACTOR_PLACE KalayTolbiDocksRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTolbiDocksRoomActorPlacementsShipGone[] = {
+static ACTOR_PLACE KalayTolbiDocksRoomActorPlacementsShipGone[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1510,7 +1510,7 @@ ACTOR_PLACE KalayTolbiDocksRoomActorPlacementsShipGone[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE KalayTolbiDocksRoomActorPlacementsStranded[] = {
+static ACTOR_PLACE KalayTolbiDocksRoomActorPlacementsStranded[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 152, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1526,11 +1526,11 @@ ACTOR_PLACE KalayTolbiDocksRoomActorPlacementsStranded[] = {
     { SCENE_TABLE_END },
 };
 
-CUE KalayTolbiDocksNoCues[] = {
+static CUE KalayTolbiDocksNoCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksKalayCues[] = {
+static CUE KalayTolbiDocksKalayCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KALAY_DOCKS_WORLD_MAP_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_DOCKS_TOLBI_SHIP_DECK },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_KALAY_TOLBI_DOCKS_COTTAGE_DOOR,
@@ -1581,7 +1581,7 @@ CUE KalayTolbiDocksKalayCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksKalayCuesShipGone[] = {
+static CUE KalayTolbiDocksKalayCuesShipGone[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KALAY_DOCKS_WORLD_MAP_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KALAY_DOCKS_TOLBI_SHIP_DECK },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_KALAY_TOLBI_DOCKS_COTTAGE_DOOR,
@@ -1598,7 +1598,7 @@ CUE KalayTolbiDocksKalayCuesShipGone[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksTolbiCues[] = {
+static CUE KalayTolbiDocksTolbiCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, TOLBI_DOCKS_TO_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, TOLBI_DOCKS_TO_TOLBI_SHIP_DECK },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_KALAY_TOLBI_DOCKS_COTTAGE_DOOR,
@@ -1641,7 +1641,7 @@ CUE KalayTolbiDocksTolbiCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksTolbiCuesStranded[] = {
+static CUE KalayTolbiDocksTolbiCuesStranded[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, TOLBI_DOCKS_TO_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, TOLBI_DOCKS_TO_TOLBI_SHIP_DECK },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_KALAY_TOLBI_DOCKS_COTTAGE_DOOR,
@@ -1688,7 +1688,7 @@ CUE KalayTolbiDocksTolbiCuesStranded[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksRoomCues[] = {
+static CUE KalayTolbiDocksRoomCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, COTTAGE_ROOMS_E_KALAY_DOCKS },
     { CUE_EXIT, 2, CONDITION_ALWAYS, COTTAGE_ROOMS_E_TOLBI_DOCKS },
     { CUE_TALK, ACTOR_SELLING_TICKETS, CONDITION_ALWAYS,
@@ -1720,7 +1720,7 @@ CUE KalayTolbiDocksRoomCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksRoomCuesShipGone[] = {
+static CUE KalayTolbiDocksRoomCuesShipGone[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, COTTAGE_ROOMS_E_KALAY_DOCKS },
     { CUE_EXIT, 2, CONDITION_ALWAYS, COTTAGE_ROOMS_E_TOLBI_DOCKS },
     { CUE_TALK, ACTOR_SELLING_TICKETS, CONDITION_ALWAYS,
@@ -1742,7 +1742,7 @@ CUE KalayTolbiDocksRoomCuesShipGone[] = {
     { CUE_TABLE_END },
 };
 
-CUE KalayTolbiDocksRoomCuesStranded[] = {
+static CUE KalayTolbiDocksRoomCuesStranded[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, COTTAGE_ROOMS_E_KALAY_DOCKS },
     { CUE_EXIT, 2, CONDITION_ALWAYS, COTTAGE_ROOMS_E_TOLBI_DOCKS },
     { CUE_TALK, ACTOR_SELLING_TICKETS, CONDITION_ALWAYS,

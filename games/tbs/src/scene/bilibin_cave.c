@@ -79,19 +79,19 @@
 #include "scene/exits/world_map.h"
 #include "scene/pushed_actor.h"
 
-extern SCENE_ENTRANCE BilibinCaveEntrancesOther[];
-extern SCENE_ENTRANCE BilibinCaveEntranceEntrances[];
-extern SCENE_ENTRANCE BilibinCaveRapierEntrances[];
-extern SCENE_ENTRANCE BilibinCaveIceEntrances[];
-extern Uint32         BilibinCaveExits[];
-extern ACTOR_PLACE    BilibinCaveActorPlacementsOther[];
-extern ACTOR_PLACE    BilibinCaveEntranceActorPlacements[];
-extern ACTOR_PLACE    BilibinCaveRapierActorPlacements[];
-extern ACTOR_PLACE    BilibinCaveIceActorPlacements[];
-extern CUE            BilibinCaveCuesOther[];
-extern CUE            BilibinCaveEntranceCues[];
-extern CUE            BilibinCaveRapierCues[];
-extern CUE            BilibinCaveIceCues[];
+static SCENE_ENTRANCE BilibinCaveEntrancesOther[];
+static SCENE_ENTRANCE BilibinCaveEntranceEntrances[];
+static SCENE_ENTRANCE BilibinCaveRapierEntrances[];
+static SCENE_ENTRANCE BilibinCaveIceEntrances[];
+static Uint32         BilibinCaveExits[];
+static ACTOR_PLACE    BilibinCaveActorPlacementsOther[];
+static ACTOR_PLACE    BilibinCaveEntranceActorPlacements[];
+static ACTOR_PLACE    BilibinCaveRapierActorPlacements[];
+static ACTOR_PLACE    BilibinCaveIceActorPlacements[];
+static CUE            BilibinCaveCuesOther[];
+static CUE            BilibinCaveEntranceCues[];
+static CUE            BilibinCaveRapierCues[];
+static CUE            BilibinCaveIceCues[];
 
 // In Bilibin Cave's ice room, a movable torch has melted the third puddle's ice
 // pillar.
@@ -254,7 +254,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return BilibinCaveEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -749,7 +749,7 @@ Sint32 BilibinCaveNoShadowScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE BilibinCaveEntrancesOther[] = {
+static SCENE_ENTRANCE BilibinCaveEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 72,
      0, 488,
@@ -762,7 +762,7 @@ SCENE_ENTRANCE BilibinCaveEntrancesOther[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BilibinCaveEntranceEntrances[] = {
+static SCENE_ENTRANCE BilibinCaveEntranceEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 372,
      0, 272,
@@ -802,7 +802,7 @@ SCENE_ENTRANCE BilibinCaveEntranceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BilibinCaveRapierEntrances[] = {
+static SCENE_ENTRANCE BilibinCaveRapierEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 864,
      0, 168,
@@ -857,7 +857,7 @@ SCENE_ENTRANCE BilibinCaveRapierEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BilibinCaveIceEntrances[] = {
+static SCENE_ENTRANCE BilibinCaveIceEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 300,
@@ -905,7 +905,7 @@ SCENE_ENTRANCE BilibinCaveIceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 BilibinCaveExits[] = {
+static Uint32 BilibinCaveExits[] = {
     SCENE_EXITS(BilibinCaveEntrance),
     SCENE_EXIT(BILIBIN_CAVE_ENTRANCE_WORLD_MAP,
                WorldMap,
@@ -953,18 +953,18 @@ Uint32 BilibinCaveExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE BilibinCaveActorPlacementsOther[] = {
+static ACTOR_PLACE BilibinCaveActorPlacementsOther[] = {
     {SCENE_TABLE_END},
 };
 
 // clang-format off
-ACTOR_PLACE BilibinCaveEntranceActorPlacements[] = {
+static ACTOR_PLACE BilibinCaveEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         136, 0, 208, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BilibinCaveRapierActorPlacements[] = {
+static ACTOR_PLACE BilibinCaveRapierActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         840, 0, 120, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -974,7 +974,7 @@ ACTOR_PLACE BilibinCaveRapierActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BilibinCaveIceActorPlacements[] = {
+static ACTOR_PLACE BilibinCaveIceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         280, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1016,11 +1016,11 @@ ACTOR_PLACE BilibinCaveIceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE BilibinCaveCuesOther[] = {
+static CUE BilibinCaveCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE BilibinCaveEntranceCues[] = {
+static CUE BilibinCaveEntranceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_CAVE_ENTRANCE_WORLD_MAP },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_CAVE_ENTRANCE_BILIBIN_CAVE_RAPIER_SOUTH },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BILIBIN_CAVE_ENTRANCE_BILIBIN_CAVE_RAPIER_NORTH },
@@ -1033,7 +1033,7 @@ CUE BilibinCaveEntranceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE BilibinCaveRapierCues[] = {
+static CUE BilibinCaveRapierCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_CAVE_RAPIER_BILIBIN_CAVE_ENTRANCE_WEST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_CAVE_RAPIER_BILIBIN_CAVE_ENTRANCE_EAST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BILIBIN_CAVE_RAPIER_BILIBIN_CAVE_ICE_WEST },
@@ -1051,7 +1051,7 @@ CUE BilibinCaveRapierCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE BilibinCaveIceCues[] = {
+static CUE BilibinCaveIceCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, BILIBIN_CAVE_ICE_BILIBIN_CAVE_RAPIER_WEST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, BILIBIN_CAVE_ICE_BILIBIN_CAVE_RAPIER_EAST },
     { CUE_EXIT, 3, CONDITION_ALWAYS, BILIBIN_CAVE_ICE_WORLD_MAP },

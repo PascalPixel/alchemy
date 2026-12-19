@@ -48,14 +48,14 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE StuccoRoomsBEntrances[];
-extern Uint32         StuccoRoomsBExits[];
-extern ACTOR_PLACE    StuccoRoomsBActorPlacements[];
-extern ACTOR_PLACE    StuccoRoomsBActorPlacementsAfterColosso[];
-extern CUE            StuccoRoomsBCuesFestival[];
-extern CUE            StuccoRoomsBCuesFinalsDay[];
-extern CUE            StuccoRoomsBCuesAfterColosso[];
-extern MAP_EDIT       StuccoRoomsBDoors[];
+static SCENE_ENTRANCE StuccoRoomsBEntrances[];
+static Uint32         StuccoRoomsBExits[];
+static ACTOR_PLACE    StuccoRoomsBActorPlacements[];
+static ACTOR_PLACE    StuccoRoomsBActorPlacementsAfterColosso[];
+static CUE            StuccoRoomsBCuesFestival[];
+static CUE            StuccoRoomsBCuesFinalsDay[];
+static CUE            StuccoRoomsBCuesAfterColosso[];
+static MAP_EDIT       StuccoRoomsBDoors[];
 
 // The placed actors, numbering the rows of the actor placement table from
 // ACTOR_FIRST_PLACED. Both tables hold the same people in the same order up to
@@ -233,7 +233,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return StuccoRoomsBEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -773,7 +773,7 @@ Sint32 StuccoRoomsBSquashStretch[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE StuccoRoomsBEntrances[] = {
+static SCENE_ENTRANCE StuccoRoomsBEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -920,7 +920,7 @@ SCENE_ENTRANCE StuccoRoomsBEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 StuccoRoomsBExits[] = {
+static Uint32 StuccoRoomsBExits[] = {
     SCENE_EXITS(StuccoRoomsB),
     SCENE_EXIT(STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI,
                Tolbi,
@@ -975,7 +975,7 @@ Uint32 StuccoRoomsBExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE StuccoRoomsBActorPlacements[] = {
+static ACTOR_PLACE StuccoRoomsBActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 168, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -1025,7 +1025,7 @@ ACTOR_PLACE StuccoRoomsBActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE StuccoRoomsBActorPlacementsAfterColosso[] = {
+static ACTOR_PLACE StuccoRoomsBActorPlacementsAfterColosso[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 168, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -1088,7 +1088,7 @@ ACTOR_PLACE StuccoRoomsBActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE StuccoRoomsBCuesFestival[] = {
+static CUE StuccoRoomsBCuesFestival[] = {
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
@@ -1231,7 +1231,7 @@ CUE StuccoRoomsBCuesFestival[] = {
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsBCuesFinalsDay[] = {
+static CUE StuccoRoomsBCuesFinalsDay[] = {
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
@@ -1382,7 +1382,7 @@ CUE StuccoRoomsBCuesFinalsDay[] = {
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsBCuesAfterColosso[] = {
+static CUE StuccoRoomsBCuesAfterColosso[] = {
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
@@ -1556,7 +1556,7 @@ Uint16 StuccoRoomsBDoorOpening[] = {
     MAP_EDIT_STEP_ROW(4, 123, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-MAP_EDIT StuccoRoomsBDoors[] = {
+static MAP_EDIT StuccoRoomsBDoors[] = {
     {StuccoRoomsBDoorOpening, 24, 100},
     {StuccoRoomsBDoorOpening, 33, 100},
     {StuccoRoomsBDoorOpening, 50, 99 },

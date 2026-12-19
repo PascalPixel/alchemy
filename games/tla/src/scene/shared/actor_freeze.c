@@ -1,5 +1,5 @@
 // Stops an actor where it stands.
-void scActorFreeze(Sint32 id)
+UNUSED static void scActorFreeze(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 

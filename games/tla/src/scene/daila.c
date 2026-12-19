@@ -25,6 +25,7 @@
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"
+#include "scene/scene_puzzles.h"
 
 // The map metatiles the cue tables answer, as map.txt numbers them. Each door's
 // metatile is the number of the exit it leaves by, in both scenes.
@@ -131,16 +132,16 @@ typedef enum DAILA_ACTOR_ID
 // barrel.
 #define ACTOR_PSY_CRYSTAL (FIELD_TREASURE_ACTOR + 2)
 
-extern SCENE_ENTRANCE DailaEntrances[];
-extern Uint32         DailaFloodedExits[];
-extern Uint32         DailaExits[];
-extern ACTOR_PLACE    DailaFloodedActorPlacements[];
-extern ACTOR_PLACE    DailaActorPlacements[];
-extern CUE            DailaFloodedCues[];
-extern CUE            DailaCues[];
-extern Sint16         DailaRoomsPillarFrozenFlags[];
-extern Sint32         DailaFallenOldManScript[];
-extern Uint32         DailaPuddleChildScript[];
+static SCENE_ENTRANCE DailaEntrances[];
+static Uint32         DailaFloodedExits[];
+static Uint32         DailaExits[];
+static ACTOR_PLACE    DailaFloodedActorPlacements[];
+static ACTOR_PLACE    DailaActorPlacements[];
+static CUE            DailaFloodedCues[];
+static CUE            DailaCues[];
+static FLAG_BLOCK     DailaRoomsPillarFrozenFlags[];
+static Sint32         DailaFallenOldManScript[];
+static Uint32         DailaPuddleChildScript[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -175,7 +176,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // door sound plays, he steps on into the dark doorway, and the screen closes in
 // a circle on him before he appears inside. The door's metatile is the number
 // of the exit taken.
-void scDailaEnterDoor(void)
+static void scDailaEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -197,7 +198,7 @@ void scDailaEnterDoor(void)
 // Scoop just northeast of the puddle west of the big tree, in the village's
 // southeast (metatile (30, 22)), digs up a Psy Crystal: a hand scoops at the
 // earth, the crystal pops out and Felix holds it up.
-void scDailaDigUpPsyCrystal(Sint32 mode)
+static void scDailaDigUpPsyCrystal(Sint32 mode)
 {
     fdScriptDigUpTreasure(mode, ACTOR_PSY_CRYSTAL, FLAG_DAILA_PSY_CRYSTAL_DUG);
 }
@@ -213,7 +214,7 @@ const CUE *scGetCues(void)
 // The villager wandering at the west edge of the flooded village asks once
 // whether Felix has been to Daila before, and answers yes or no; after that he
 // marvels that the wave hurt no one.
-void scDailaTalkBeenBefore(void)
+static void scDailaTalkBeenBefore(void)
 {
     Sint32 msg;
 
@@ -253,7 +254,7 @@ void scDailaTalkBeenBefore(void)
 
 // A woman in the flooded village asks whether all of Indra seemed to move when
 // the tidal wave hit, and answers yes or no.
-void scDailaTalkIndraMoved(void)
+static void scDailaTalkIndraMoved(void)
 {
     Sint32 msg;
 
@@ -289,7 +290,7 @@ void scDailaTalkIndraMoved(void)
 
 // A sailor in the flooded village asks whether Felix wants a boat, and answers
 // yes or no.
-void scDailaTalkBoat(void)
+static void scDailaTalkBoat(void)
 {
     Sint32 msg;
 
@@ -317,7 +318,7 @@ void scDailaTalkBoat(void)
 // The keeper of the item stall east of the inn sells to Felix when he talks to
 // her from in front of the counter, facing north; from any other side she
 // worries that Tavi and Riki have not been seen lately.
-void scDailaAskAfterTaviAndRiki(Sint32 keeper)
+static void scDailaAskAfterTaviAndRiki(Sint32 keeper)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -340,7 +341,7 @@ void scDailaAskAfterTaviAndRiki(Sint32 keeper)
 // The old man the wave knocked over, on his feet again once the village drains,
 // asks whether Felix thought it was the wave that hurt his hip, and answers yes
 // or no.
-void scDailaTalkHip(void)
+static void scDailaTalkHip(void)
 {
     Sint32 msg;
 
@@ -370,7 +371,7 @@ void scDailaTalkHip(void)
 // Once Tavi and Riki are home, the keeper of the item stall sells to Felix from
 // in front of the counter, as before, and from any other side tells of their
 // return.
-void scDailaTaviAndRikiAreHome(Sint32 keeper)
+static void scDailaTaviAndRikiAreHome(Sint32 keeper)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -421,7 +422,7 @@ typedef enum MEET_ALEX_MESSAGE
 // Madra for a boat, Jenna asks whether to go with him, and whatever Felix
 // answers Alex prefers to work alone and walks off south. It happens once, and
 // only before Felix has been to Madra's gate and before Piers joins.
-void scDailaMeetAlex(void)
+static void scDailaMeetAlex(void)
 {
     Sint32 msg;
 
@@ -613,7 +614,7 @@ void scDailaMeetAlex(void)
 // set, and the metatile just west of it (column fromX of row y) is copied over
 // its own at toX.
 #define DEFINE_DAILA_PARCH_PUDDLE(name, fromX, y, toX, actor, flag)            \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         fdScriptStart();                                                       \
         fdScriptEndLastingPsynergy(0);                                         \
@@ -730,7 +731,7 @@ Sint32 scPrepareMap(void)
 // Felix hops over a puddle of the drained village when he walks into it from
 // the metatile beside it on any side, landing on the far side if the ground
 // there is clear.
-void scDailaJumpForward(void)
+static void scDailaJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -738,17 +739,17 @@ void scDailaJumpForward(void)
 // clang-format off
 // The six puddles Frost freezes into pillars, each with the flag set while it stands
 // (fdFlagBlockPlaceAll).
-Sint16 DailaRoomsPillarFrozenFlags[] = {
-    ACTOR_FIRST_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 0,
-    ACTOR_SECOND_PUDDLE, FLAG_DAILA_PUDDLE_FROZEN_FIRST + 1,
-    ACTOR_THIRD_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 2,
-    ACTOR_FOURTH_PUDDLE, FLAG_DAILA_PUDDLE_FROZEN_FIRST + 3,
-    ACTOR_FIFTH_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 4,
-    ACTOR_SIXTH_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 5,
-    -1, 0,
+static FLAG_BLOCK DailaRoomsPillarFrozenFlags[] = {
+    {ACTOR_FIRST_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 0},
+    {ACTOR_SECOND_PUDDLE, FLAG_DAILA_PUDDLE_FROZEN_FIRST + 1},
+    {ACTOR_THIRD_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 2},
+    {ACTOR_FOURTH_PUDDLE, FLAG_DAILA_PUDDLE_FROZEN_FIRST + 3},
+    {ACTOR_FIFTH_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 4},
+    {ACTOR_SIXTH_PUDDLE,  FLAG_DAILA_PUDDLE_FROZEN_FIRST + 5},
+    FLAG_BLOCK_LIST_END,
 };
 
-Sint32 DailaFallenOldManScript[] = {
+static Sint32 DailaFallenOldManScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_PUSHABLE | ACTOR_SOLID),
     SC_ANIMATION(0),
     SC_LABEL(1),
@@ -792,7 +793,7 @@ Sint32 DailaFallenOldManScript[] = {
     SC_END,
 };
 
-Uint32 DailaPuddleChildScript[] = {
+static Uint32 DailaPuddleChildScript[] = {
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
     SC_ACCELERATION(0.2),
     SC_SET(SW_GRAVITY, toFIXED(0.1)),
@@ -807,14 +808,14 @@ Uint32 DailaPuddleChildScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE DailaEntrances[] = {
+static SCENE_ENTRANCE DailaEntrances[] = {
     {0, CONDITION_ALWAYS, 120, 0, 338, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {10, CONDITION_ALWAYS, 368, 0, 224, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {20, CONDITION_ALWAYS, 80, 0, 352, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-Uint32 DailaFloodedExits[] = {
+static Uint32 DailaFloodedExits[] = {
     SCENE_EXITS(DailaFlooded),
     SCENE_EXIT_UNLESS(DAILA_FLOODED_DAILA_ROOMS_HOUSES_WEST, DailaRoomsHouses,
         DAILA_ROOMS_HOUSES_DAILA_WEST, EXIT_FLAG_NONE),
@@ -837,7 +838,7 @@ Uint32 DailaFloodedExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 DailaExits[] = {
+static Uint32 DailaExits[] = {
     SCENE_EXITS(Daila),
     SCENE_EXIT_UNLESS(1, DailaRoomsHouses, DAILA_ROOMS_HOUSES_DAILA_WEST, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, DailaRoomsHouses, DAILA_ROOMS_HOUSES_DAILA_NORTHWEST, EXIT_FLAG_NONE),
@@ -857,7 +858,7 @@ ACTOR_PLACE DailaUnusedPlacements[] = {
 };
 // clang-format on
 
-ACTOR_PLACE DailaFloodedActorPlacements[] = {
+static ACTOR_PLACE DailaFloodedActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_WANDER,
@@ -987,7 +988,7 @@ ACTOR_PLACE DailaFloodedActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE DailaActorPlacements[] = {
+static ACTOR_PLACE DailaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_WANDER,
@@ -1207,7 +1208,7 @@ ACTOR_PLACE DailaActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE DailaFloodedCues[] = {
+static CUE DailaFloodedCues[] = {
     {CUE_STEP,
      METATILE_RIKIS_HOUSE_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scDailaEnterDoor)},
@@ -1325,7 +1326,7 @@ CUE DailaFloodedCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE DailaCues[] = {
+static CUE DailaCues[] = {
     {CUE_STEP,
      METATILE_RIKIS_HOUSE_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scDailaEnterDoor)},

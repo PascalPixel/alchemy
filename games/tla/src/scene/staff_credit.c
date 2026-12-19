@@ -17,6 +17,12 @@
 #include "game/game.h"
 #include "scene/scene_effects.h"
 #include "scene/staff_credit.h"
+
+static Uint32 StaffCreditGlowColorModes[];
+static void   scStaffCreditSpawnGrowingPair(struct ACTOR *actor);
+static void   scWorldMapStartPlacedActors(void);
+static void   scWorldMapSpawnSparkPair(struct ACTOR *actor);
+static void   scWorldMapSpawnParticle(struct ACTOR *actor);
 #include "window/window.h"
 
 #include "scene/ship_flight.h"
@@ -102,7 +108,7 @@ const CUE *scGetCues(void)
 
 // Sets the layer blend, switching its alpha every two ticks unless
 // StaffCreditBlendSteady is set.
-void scStaffCreditBlendBeacon(void)
+static void scStaffCreditBlendBeacon(void)
 {
     scQueueIOWrite16((Uint32)&REG_BLDCNT,
                      BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
@@ -120,7 +126,7 @@ void scStaffCreditBlendBeacon(void)
 
 // Adds a red, green and blue step to each colour of a palette, clamped to 0 to
 // 31.
-void scStaffCreditStepPaletteColors(
+static void scStaffCreditStepPaletteColors(
     Uint16 *colors, Sint32 count, Sint32 red, Sint32 green, Sint32 blue)
 {
     Sint32 i;
@@ -149,7 +155,7 @@ void scStaffCreditStepPaletteColors(
 
 // Draws the beacon's glow as rings of light about a corner, brightest at the
 // middle.
-void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
+static void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
 {
     Sint32 i            = 0;
     // The corner the rings are centred on.
@@ -201,17 +207,17 @@ void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
     } while (i != count - 1);
 }
 
-extern Sint16 StaffCreditFlightStarts[][2];
-extern Sint16 StaffCreditFlightEnds[][2];
-extern Sint16 StaffCreditFlightReturns[][2];
-extern Sint32 StaffCreditStartZooms[];
-extern Sint32 StaffCreditEndZooms[];
-extern Uint8  StaffCreditFlightTicks[];
-extern Uint8  StaffCreditFlightTurns[];
-extern Uint16 StaffCreditGlowFadeIn[];
+static Sint16 StaffCreditFlightStarts[][2];
+static Sint16 StaffCreditFlightEnds[][2];
+static Sint16 StaffCreditFlightReturns[][2];
+static Sint32 StaffCreditStartZooms[];
+static Sint32 StaffCreditEndZooms[];
+static Uint8  StaffCreditFlightTicks[];
+static Uint8  StaffCreditFlightTurns[];
+static Uint16 StaffCreditGlowFadeIn[];
 // The glow layer's scroll as each stage starts, which sets it over its
 // lighthouse.
-extern Sint8  StaffCreditGlowPositions[][2];
+static Sint8  StaffCreditGlowPositions[][2];
 
 // The lighthouses whose beacons the credits fly to, in the order they are
 // shown, and last the four beams meeting over Mt. Aleph.
@@ -234,7 +240,7 @@ enum
 
 // Flies the camera to a lit lighthouse and shows its beacon's glow, then flies
 // back; BEACON_BEAMS_MEET is the four beams meeting over Mt. Aleph.
-void scStaffCreditShowBeacon(Sint32 stage)
+static void scStaffCreditShowBeacon(Sint32 stage)
 {
     WORLD_MAP_VIEW *map = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
     Sint32          palette;
@@ -724,7 +730,7 @@ Sint32 scPrepareMap(void)
 #include "shared/world_map_objects.c"
 
 // The ship's flicker and its sparks while it powers up (SHIP_POWERING_UP).
-void scStaffCreditFlashPoweringUp(ACTOR *actor)
+static void scStaffCreditFlashPoweringUp(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -741,10 +747,10 @@ void scStaffCreditFlashPoweringUp(ACTOR *actor)
 }
 
 // The step through StaffCreditGlowColorModes, every other tick.
-extern Sint32 StaffCreditGlowColorStep;
+static Sint32 StaffCreditGlowColorStep;
 
 // The ship's glow and its trail in flight (SHIP_IN_FLIGHT).
-void          scStaffCreditGlowInFlight(ACTOR *actor)
+static void   scStaffCreditGlowInFlight(ACTOR *actor)
 {
     if (TickCount & 1)
     {
@@ -759,7 +765,7 @@ void          scStaffCreditGlowInFlight(ACTOR *actor)
 }
 
 // Sets the ship's look by flight mode (SHIP_FLIGHT_MODE).
-void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
+static void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
 {
     if (mode == SHIP_LANDED)
     {
@@ -781,7 +787,7 @@ void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
 #include "shared/ship_take_flight.c"
 
 // Unused: the leader's ship lands, plain again.
-UNUSED void scStaffCreditEndFlight(void)
+static UNUSED void scStaffCreditEndFlight(void)
 {
     scActorSetFlightMode(fdActorGet(scFieldPartyGetLeaderActor()), SHIP_LANDED);
 }
@@ -789,7 +795,7 @@ UNUSED void scStaffCreditEndFlight(void)
 // The copy of the world map's scWorldMapUpdateTransitionBlend, which
 // scStaffCreditPlayLighthouseTransition runs each tick: every other two ticks
 // the blend alternates between two strengths.
-void scStaffCreditUpdateTransitionBlend(void)
+static void scStaffCreditUpdateTransitionBlend(void)
 {
     scQueueIOWrite16((Uint32)&REG_BLDCNT,
                      BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
@@ -817,7 +823,7 @@ typedef enum LIGHTHOUSE_VIEW
 
 // Unused: the copy of the world map's scWorldMapPlayLighthouseTransition, the
 // view of a lighthouse lit, which the credits never call.
-UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
+static UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
 {
     Uint8 *buf;
 
@@ -925,7 +931,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
 
 // Unused: the copy of the world map's scWorldMapFlashWithSparks: the actor
 // flashes white, with a pair of golden rings every sixteenth tick.
-UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
+static UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -944,7 +950,7 @@ UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
 // Unused: steps an actor's sprite through the six colour swaps,
 // SPRITE_COLOR_NORMAL to SPRITE_COLOR_BRG, one every two ticks, with a pair of
 // golden rings every sixteenth tick.
-UNUSED void scActorAnimateAndEmit(ACTOR *actor)
+static UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 {
     Uint32 tick = TickCount;
 
@@ -965,7 +971,7 @@ UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 // Unused: two golden rings rise from the actor, one growing and one shrinking
 // (actor_grow_up.c and actor_grow_down.c); only the unused routines above call
 // it.
-UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
+UNUSED static void scStaffCreditSpawnGrowingPair(ACTOR *parent)
 {
     ACTOR               *pair[2];
     ACTOR               *child;
@@ -1021,8 +1027,6 @@ UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
     }
 }
 
-#include "shared/world_map_gauge.c"
-
 Sint32 WorldMapSparkScript[] = {
     SC_CALL((Sint32)scWorldMapRiseFromAnchor),
     SC_RELEASE,
@@ -1032,7 +1036,7 @@ Sint32 WorldMapSparkScript[] = {
 #include "shared/world_map_particle_script.c"
 
 // The colour modes the ship's glow steps through, one every other tick.
-Uint32 StaffCreditGlowColorModes[] = {
+static Uint32 StaffCreditGlowColorModes[] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_BLUE_TINT, SPRITE_COLOR_NORMAL, SPRITE_COLOR_GREY,
 };
 // clang-format on
@@ -1159,52 +1163,52 @@ LATE_DATA CUE SceneCues[] = {
 // Where each beacon flight's camera starts, in pixels
 // (scStaffCreditShowBeacon).
 // clang-format off
-LATE_DATA Sint16 StaffCreditFlightStarts[][2] = {
+static LATE_DATA Sint16 StaffCreditFlightStarts[][2] = {
     {9276, 1782}, {10754, 3137}, {10160, 6268}, {8243, 7334}, {8926, 5100},
 };
 
 // Where each flight ends, over its lighthouse, in pixels.
-LATE_DATA Sint16 StaffCreditFlightEnds[][2] = {
+static LATE_DATA Sint16 StaffCreditFlightEnds[][2] = {
     {9020, 782}, {10101, 4284}, {10179, 7270}, {7255, 7305}, {9801, 5100},
 };
 
 // Where the camera flies back to from each beacon, in pixels.
-LATE_DATA Sint16 StaffCreditFlightReturns[][2] = {
+static LATE_DATA Sint16 StaffCreditFlightReturns[][2] = {
     {9570, 2573}, {12179, 4639}, {8727, 7317}, {9751, 6829}, {9751, 5220},
 };
 
 // Each flight's zoom as it starts, as a 16.16 ratio.
-LATE_DATA Sint32 StaffCreditStartZooms[] = {
+static LATE_DATA Sint32 StaffCreditStartZooms[] = {
     toFIXED(1) / 2, toFIXED(4) / 5, toFIXED(3) / 2,
     toFIXED(3) / 5, toFIXED(9) / 10,
 };
 
 // Each flight's zoom over its beacon, as a 16.16 ratio.
-LATE_DATA Sint32 StaffCreditEndZooms[] = {
+static LATE_DATA Sint32 StaffCreditEndZooms[] = {
     toFIXED(1), toFIXED(4) / 5, toFIXED(7) / 10,
     toFIXED(13) / 10, toFIXED(3) / 5,
 };
 
 // Each flight's length, in ticks. The beams' flight, the fifth, reads past the end into
 // StaffCreditFlightTurns' first entry: 107 ticks.
-LATE_DATA Uint8 StaffCreditFlightTicks[] = {
+static LATE_DATA Uint8 StaffCreditFlightTicks[] = {
     130, 170, 120, 126,
 };
 
 // How far the camera's pitch turns on each of a flight's last 64 ticks, read from the second entry
 // on by stage; the first is the beams' flight length.
-LATE_DATA Uint8 StaffCreditFlightTurns[] = {
+static LATE_DATA Uint8 StaffCreditFlightTurns[] = {
     107, 108, 64, 108, 108, 108,
 };
 
 // The beacon glow's blend weights as it fades in.
-LATE_DATA Uint16 StaffCreditGlowFadeIn[] = {
+static LATE_DATA Uint16 StaffCreditGlowFadeIn[] = {
     BLEND_ALPHA(0, 14), BLEND_ALPHA(0, 13), BLEND_ALPHA(0, 12), BLEND_ALPHA(0, 11),
     BLEND_ALPHA(0, 10), BLEND_ALPHA(0, 9),  BLEND_ALPHA(0, 8),
 };
 // clang-format on
 
-LATE_DATA Sint8 StaffCreditGlowPositions[][2] = {
+static LATE_DATA Sint8 StaffCreditGlowPositions[][2] = {
     {22, -4 },
     {8,  -8 },
     {2,  -28},
@@ -1219,4 +1223,4 @@ LATE_DATA Sint32 WorldMapPlacedActorScript[] = {
     0,
 };
 
-LATE_DATA Sint32 StaffCreditGlowColorStep = 0;
+static LATE_DATA Sint32 StaffCreditGlowColorStep = 0;

@@ -19,6 +19,8 @@
 #include "macros.h"
 #include "field/actor_script.h"
 #include "scene/airs_rock.h"
+
+static Sint32 scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
 #include "graphics/palette_buffers.h"
 #include "window/window.h"
 
@@ -301,7 +303,7 @@ typedef enum AIRS_ROCK_INSIDE_WIND_STONE_ACTOR_ID
 } AIRS_ROCK_INSIDE_WIND_STONE_ACTOR_ID;
 
 // The metatile stampers keep their last metatile and the block they copy.
-extern Sint32                      AirsRockInsideStampedMetatile;
+static Sint32                      AirsRockInsideStampedMetatile;
 Sint32 AirsRockInsideStampedWidth  BSS_DATA;
 Sint32 AirsRockInsideStampedHeight BSS_DATA;
 Sint32 AirsRockInsideStampedX      BSS_DATA;
@@ -317,84 +319,84 @@ Sint32 AirsRockInsideStampedZ      BSS_DATA;
 
 struct ACTOR;
 
-extern ACTOR_PLACE AirsRockInsidePlacements[];
-extern ACTOR_PLACE AirsRockInsideHallPlacements[];
-extern ACTOR_PLACE AirsRockInsideEntrancePlacements[];
-extern ACTOR_PLACE AirsRockInsideStatuesPlacements[];
-extern ACTOR_PLACE AirsRockInsideRevealTabletPlacements[];
+static ACTOR_PLACE AirsRockInsidePlacements[];
+static ACTOR_PLACE AirsRockInsideHallPlacements[];
+static ACTOR_PLACE AirsRockInsideEntrancePlacements[];
+static ACTOR_PLACE AirsRockInsideStatuesPlacements[];
+static ACTOR_PLACE AirsRockInsideRevealTabletPlacements[];
 
-void               scAirsRockInsideRestoreMetatileBehindLeader(void);
+static void        scAirsRockInsideRestoreMetatileBehindLeader(void);
 
-void               scAirsRockInsideBurstDust(Sint32 x, Sint32 z);
-void               scAirsRockInsideScatterSparks(Sint32 x, Sint32 z);
+static void        scAirsRockInsideBurstDust(Sint32 x, Sint32 z);
+static void        scAirsRockInsideScatterSparks(Sint32 x, Sint32 z);
 
-extern Sint16      AirsRockInsideHallPillars[];
-extern Sint16      AirsRockInsideEntrancePillars[];
-extern Sint16      AirsRockInsideStatuesPillars[];
-extern Sint16      AirsRockInsideTightropesPillars[];
-extern Sint16      AirsRockInsidePairedStakesPillars[];
-extern Sint16      AirsRockInsideFaceVentsPillars[];
-extern Sint16      AirsRockInsideWindStonePillars[];
+static Sint16      AirsRockInsideHallPillars[];
+static Sint16      AirsRockInsideEntrancePillars[];
+static Sint16      AirsRockInsideStatuesPillars[];
+static Sint16      AirsRockInsideTightropesPillars[];
+static Sint16      AirsRockInsidePairedStakesPillars[];
+static Sint16      AirsRockInsideFaceVentsPillars[];
+static Sint16      AirsRockInsideWindStonePillars[];
 
-void               scAirsRockInsideStampMetatileUnderLeader(void);
-void               scAirsRockInsideReadRevealTablet(void);
+static void        scAirsRockInsideStampMetatileUnderLeader(void);
+static void        scAirsRockInsideReadRevealTablet(void);
 
-extern CUE         AirsRockInsideHallCues[];
-extern CUE         AirsRockInsideEntranceCues[];
-extern CUE         AirsRockInsideStatuesCues[];
-extern CUE         AirsRockInsideTightropesCues[];
-extern CUE         AirsRockInsideRevealTabletCues[];
-extern CUE         AirsRockInsideTurningBridgeCues[];
-extern CUE         AirsRockInsidePairedStakesCues[];
-extern CUE         AirsRockInsideFaceVentsCues[];
-extern CUE         AirsRockInsideWindStoneCues[];
-extern CUE         AirsRockInsidePsynergyStoneCues[];
+static CUE         AirsRockInsideHallCues[];
+static CUE         AirsRockInsideEntranceCues[];
+static CUE         AirsRockInsideStatuesCues[];
+static CUE         AirsRockInsideTightropesCues[];
+static CUE         AirsRockInsideRevealTabletCues[];
+static CUE         AirsRockInsideTurningBridgeCues[];
+static CUE         AirsRockInsidePairedStakesCues[];
+static CUE         AirsRockInsideFaceVentsCues[];
+static CUE         AirsRockInsideWindStoneCues[];
+static CUE         AirsRockInsidePsynergyStoneCues[];
 
-void               scAirsRockInsideStartRestoringMetatiles(void);
-void               scAirsRockInsideSetLedgeMetatilesByLevel(void);
-void               scAirsRockInsideSpawnMotes(void);
+static void        scAirsRockInsideStartRestoringMetatiles(void);
+static void        scAirsRockInsideSetLedgeMetatilesByLevel(void);
+static void        scAirsRockInsideSpawnMotes(void);
 
-void               scAirsRockInsideRiseOnLift(void);
+static void        scAirsRockInsideRiseOnLift(void);
 
-void               scAirsRockInsidePlaceStakes(Uint16 *list);
-void               scAirsRockInsideTakeOverWhirlwind(void);
-void               scAirsRockInsideRideWhirlwind(void);
-void               scAirsRockInsideBlowGust(void);
+static void        scAirsRockInsidePlaceStakes(Uint16 *list);
+static void        scAirsRockInsideTakeOverWhirlwind(void);
+static void        scAirsRockInsideRideWhirlwind(void);
+static void        scAirsRockInsideBlowGust(void);
 
-void               scAirsRockInsideStampOtherMetatileUnderLeader(void);
-void               scAirsRockInsideStampTallMetatileUnderLeader(void);
-void               scAirsRockInsideStampTallMetatileUnderLeaderNearer(void);
-void               scAirsRockInsideWakeHallStatue(void);
-void               scAirsRockInsideOpenTabletRoomDoor(void);
-void               scAirsRockInsideStartPushingPillar(void);
-void               scAirsRockInsideFinishPushingPillar(void);
-void               scAirsRockInsideWakeEntranceStatue(void);
-void               scAirsRockInsideJumpDownLedge(void);
-void               scAirsRockInsideRideStatuesVent(void);
-void               scAirsRockInsideStepOffVanishingStone(void);
-void               scAirsRockInsideStampWideMetatileUnderLeader(void);
-void               scAirsRockInsideHideRevealedDoors(void);
-void               scAirsRockInsideRevealDoors(void);
-void               scAirsRockInsideWalkToRevealTablet(void);
-void               scAirsRockInsideReadTabletFacingWest(void);
-void               scAirsRockInsideReadTabletFacingEast(void);
-void               scAirsRockInsideMoveTurningBridgePillar(void);
-void          scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step);
-void          scAirsRockInsideStepOntoStake(void);
-void          scAirsRockInsideRideFaceVent(void);
-void          scAirsRockInsideCheckPsynergyStone(void);
-void          scAirsRockInsideIgnoreStep(void);
+static void        scAirsRockInsideStampOtherMetatileUnderLeader(void);
+static void        scAirsRockInsideStampTallMetatileUnderLeader(void);
+static void        scAirsRockInsideStampTallMetatileUnderLeaderNearer(void);
+static void        scAirsRockInsideWakeHallStatue(void);
+static void        scAirsRockInsideOpenTabletRoomDoor(void);
+static void        scAirsRockInsideStartPushingPillar(void);
+static void        scAirsRockInsideFinishPushingPillar(void);
+static void        scAirsRockInsideWakeEntranceStatue(void);
+static void        scAirsRockInsideJumpDownLedge(void);
+static void        scAirsRockInsideRideStatuesVent(void);
+static void        scAirsRockInsideStepOffVanishingStone(void);
+static void        scAirsRockInsideStampWideMetatileUnderLeader(void);
+static void        scAirsRockInsideHideRevealedDoors(void);
+static void        scAirsRockInsideRevealDoors(void);
+static void        scAirsRockInsideWalkToRevealTablet(void);
+static void        scAirsRockInsideReadTabletFacingWest(void);
+static void        scAirsRockInsideReadTabletFacingEast(void);
+static void        scAirsRockInsideMoveTurningBridgePillar(void);
+static void   scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step);
+static void   scAirsRockInsideStepOntoStake(void);
+static void   scAirsRockInsideRideFaceVent(void);
+static void   scAirsRockInsideCheckPsynergyStone(void);
+static void   scAirsRockInsideIgnoreStep(void);
 
 extern Uint32 FieldEffectMediumScript[];
-extern Uint32 AirsRockInsideWindStoneScript[];
+static Uint32 AirsRockInsideWindStoneScript[];
 
 void          fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
 
-void          scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
+static void   scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
 
 // Unused: places the pillars of a list as shared/pillar_place.c does, reading
 // its halfwords as signed.
-UNUSED void   scPillarPlace(Sint16 *list)
+UNUSED static void scPillarPlace(Sint16 *list)
 {
     Sint16 *entry;
 
@@ -425,16 +427,16 @@ UNUSED void   scPillarPlace(Sint16 *list)
 #define EFFECT_SPRITE_PRIORITY
 #include "shared/field_effect_spawn.c"
 
-extern ACTOR_PLACE AirsRockInsideTightropesPlacements[];
-extern ACTOR_PLACE AirsRockInsideTurningBridgePlacements[];
-extern ACTOR_PLACE AirsRockInsidePairedStakesPlacements[];
-extern ACTOR_PLACE AirsRockInsideFaceVentsPlacements[];
-extern ACTOR_PLACE AirsRockInsideWindStonePlacements[];
+static ACTOR_PLACE AirsRockInsideTightropesPlacements[];
+static ACTOR_PLACE AirsRockInsideTurningBridgePlacements[];
+static ACTOR_PLACE AirsRockInsidePairedStakesPlacements[];
+static ACTOR_PLACE AirsRockInsideFaceVentsPlacements[];
+static ACTOR_PLACE AirsRockInsideWindStonePlacements[];
 
 // A mote of light moves on to a random spot, x 176 to 431 pixels and y and z up
 // to 31 and 127 pixels past the leader's, to drift there for its lifetime in
 // ticks, swelling slowly or quickly by it.
-void               scAirsRockInsideScatterMote(ACTOR *actor)
+static void        scAirsRockInsideScatterMote(ACTOR *actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -455,7 +457,7 @@ void               scAirsRockInsideScatterMote(ACTOR *actor)
 // every 64 pixels of depth and every 128 of height, scattering again when its
 // time is up; it and the map's animations stop while a menu, Psynergy or an
 // item is in use.
-void scAirsRockInsideDriftMote(ACTOR *actor)
+static void scAirsRockInsideDriftMote(ACTOR *actor)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -488,7 +490,7 @@ void scAirsRockInsideDriftMote(ACTOR *actor)
 // twister rock or a Wind Stone inside the rock; the game clears what is pending
 // so that the cast can go on to the rock's or stone's own whirlwind
 // (scAirsRockInsideTakeOverWhirlwind).
-void scAirsRockInsideStartWhirlwind(void)
+static void scAirsRockInsideStartWhirlwind(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
@@ -498,7 +500,7 @@ void scAirsRockInsideStartWhirlwind(void)
 // usual little whirlwind, so that what follows is the rock's or the stone's own
 // (scAirsRockInsideBlowGust, scAirsRockInsideWakeHallStatue and
 // scAirsRockInsideWakeEntranceStatue).
-void scAirsRockInsideTakeOverWhirlwind(void)
+static void scAirsRockInsideTakeOverWhirlwind(void)
 {
     ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->sceneVariant = 1;
 }
@@ -513,7 +515,7 @@ void scAirsRockInsideTakeOverWhirlwind(void)
 // its ground, drawn under the leader; a raised one is a wall on the overhead
 // layer with its top (METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP) on the
 // ground layer, 32 pixels higher.
-void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
+static void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
 {
     Sint32 x        = FIELD_METATILE(actor->x.fixed);
     Sint32 z        = FIELD_METATILE(actor->z.fixed);
@@ -570,7 +572,7 @@ enum
 // landed (POUND_STAGE_LANDED) both settle, the target's flag is set and the
 // partner's cleared, they take their next poses and their metatiles are set
 // again (scAirsRockInsideSetStakeMetatiles).
-void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
+static void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
 {
     Sint16 *pair =
         &((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->targetId;
@@ -632,7 +634,7 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
 // halfwords: the stake, the first of its poses and the flag that says whether
 // it has sunk, which picks between them. The stake stands still, no longer
 // solid, and keeps its flag in ACTOR.flag (scAirsRockInsideSetStakeMetatiles).
-void scAirsRockInsidePlaceStakes(Uint16 *list)
+static void scAirsRockInsidePlaceStakes(Uint16 *list)
 {
     ACTOR  *actor;
     Sint32  flag, base;
@@ -663,7 +665,7 @@ void scAirsRockInsidePlaceStakes(Uint16 *list)
 }
 
 // The leader rides a statue's whirlwind along its path until it fades.
-void scAirsRockInsideRideWhirlwind(void)
+static void scAirsRockInsideRideWhirlwind(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *ride   = &leader->watchedActor->actor;
@@ -834,8 +836,8 @@ void scAirsRockInsideRideWhirlwind(void)
 #include "shared/position_flat_distance.c"
 #include "shared/position_distance_above.c"
 
-extern Uint32 AirsRockInsideWhirlwindFadesScript[];
-extern Uint32 AirsRockInsideWhirlwindRisesScript[];
+static Uint32 AirsRockInsideWhirlwindFadesScript[];
+static Uint32 AirsRockInsideWhirlwindRisesScript[];
 
 // How near a whirlwind comes to catch the leader above him while others move
 // him, in his metatile's row, in pixels; on his level it is WHIRLWIND_REACH.
@@ -850,7 +852,7 @@ enum
 // rises. The first time it comes within reach of the leader it carries him
 // along (RAISED_RIDE_WHIRLWIND). It stops while the leader moves as sand, a
 // menu or Psynergy is up, or an item is in use.
-void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
+static void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -929,7 +931,7 @@ void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
 // ticks in its timer, and every WHIRLWIND_BREATH_TICKS breathes a new whirlwind
 // 8 pixels ahead of it, with a puff of dust below and a flare unless the leader
 // is riding one.
-void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
+static void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
 {
     FIELD_STATE   *state = RamHeapSlots->fieldState;
     ACTOR         *shot;
@@ -984,7 +986,8 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
 // Wakes a statue unless the party keeps its place: it breathes its first
 // whirlwind once its timer reaches WHIRLWIND_BREATH_TICKS, and its whirlwinds
 // set the leader down on the ledge of layer `landingLayer`.
-void scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
+static void
+scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
 {
     if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
@@ -995,12 +998,12 @@ void scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
     }
 }
 
-extern Uint32 AirsRockInsidePooledWhirlwindFadesScript[];
+static Uint32 AirsRockInsidePooledWhirlwindFadesScript[];
 
 // A whirlwind of the hall's movable statue, one of three it uses in turn: as
 // scAirsRockInsideMoveWhirlwind, but it also holds still until the room's
 // opening transition has begun (FIELD_STATE.transitionActive).
-void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
+static void   scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
 {
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -1071,7 +1074,7 @@ void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
 
 // The movable statue's update: as scAirsRockInsideStatueBreathesWhirlwind, but
 // breathing the first of its three whirlwinds that is not on its way.
-void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
+static void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
 {
     FIELD_STATE   *state = RamHeapSlots->fieldState;
     ACTOR         *shot;
@@ -1138,9 +1141,9 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
 }
 
 // Wakes the hall's movable statue as scAirsRockInsideWakeStatue does.
-void scAirsRockInsideWakeMovableStatue(ACTOR *actor,
-                                       Sint16 timer,
-                                       Uint8  landingLayer)
+static void scAirsRockInsideWakeMovableStatue(ACTOR *actor,
+                                              Sint16 timer,
+                                              Uint8  landingLayer)
 {
     if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
@@ -1155,7 +1158,7 @@ void scAirsRockInsideWakeMovableStatue(ACTOR *actor,
 // A vent's puff of steam: it drifts and grows until its time runs out; reaching
 // the leader it bounces back and carries him (CUE_PUFF_REACHES_LEADER), and it
 // bounces off the room's pillars.
-void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
+static void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1228,7 +1231,7 @@ void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
 }
 
 // A puff of steam blown from a vent.
-void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
+static void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
 {
     ACTOR *actor = slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
 
@@ -1251,7 +1254,7 @@ void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
 // vent puffs, or on odd ticks the east one until its pillar is placed; in the
 // face vents room a vent near the leader puffs, the scene's flags passing over
 // a vent a pillar has blocked.
-void scAirsRockInsidePuffVents(void)
+static void scAirsRockInsidePuffVents(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint32       frame;
@@ -1333,7 +1336,7 @@ void scAirsRockInsidePuffVents(void)
 
 // An actor a gust carries: it rides 8 pixels above the gust, its draw order
 // flickering.
-void scAirsRockInsideFollowGust(ACTOR *actor)
+static void scAirsRockInsideFollowGust(ACTOR *actor)
 {
     ACTOR *target         = &actor->watchedActor->actor;
 
@@ -1342,7 +1345,7 @@ void scAirsRockInsideFollowGust(ACTOR *actor)
         actor, target->x.fixed, target->y.fixed + toFIXED(8), target->z.fixed);
 }
 
-void scAirsRockInsideSpiralGust(ACTOR *actor);
+static void scAirsRockInsideSpiralGust(ACTOR *actor);
 
 // The actor the gust is cast at: the field effect's target.
 #define TARGET(effect)    ((effect)->target)
@@ -1377,7 +1380,7 @@ void scAirsRockInsideSpiralGust(ACTOR *actor);
 // room's pillar or statue it passes (GUST_DROP). A golden barrier in its way is
 // blown away, and the turning bridge it reaches turns with a shake, unless the
 // turning bridge room's pillar stands on it.
-void scAirsRockInsideBlowGust(void)
+static void scAirsRockInsideBlowGust(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
@@ -1826,8 +1829,8 @@ shrink:
     fdScriptEnd();
 }
 
-extern SCENE_ENTRANCE AirsRockInsideEntrances[];
-extern SCENE_ENTRANCE AirsRockInsideHallEntrances[];
+static SCENE_ENTRANCE AirsRockInsideEntrances[];
+static SCENE_ENTRANCE AirsRockInsideHallEntrances[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -1874,7 +1877,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // room, leaving a metatile with a collision code raises CUE_LEFT_METATILE plus
 // the code, which for a vanishing stone is its cue (CUE_FIRST_VANISHING_STONE
 // on).
-void scAirsRockInsideRestoreMetatileBehindLeader(void)
+static void scAirsRockInsideRestoreMetatileBehindLeader(void)
 {
     ACTOR       *actor = fdActorGetById(fdPartyGetLeaderActor());
     Sint32       x     = FIELD_METATILE(actor->x.fixed);
@@ -1911,7 +1914,7 @@ void scAirsRockInsideRestoreMetatileBehindLeader(void)
 
 // Starts scAirsRockInsideRestoreMetatileBehindLeader with no metatile stamped
 // yet.
-void scAirsRockInsideStartRestoringMetatiles(void)
+static void scAirsRockInsideStartRestoringMetatiles(void)
 {
     Sint32 value                  = -1;
 
@@ -1927,7 +1930,7 @@ void scAirsRockInsideStartRestoringMetatiles(void)
 //
 // The metatiles under him are saved at (73, 72) and the stone's picture kept at
 // (70, 72) is copied in their place.
-void scAirsRockInsideStampMetatileUnderLeader(void)
+static void scAirsRockInsideStampMetatileUnderLeader(void)
 {
     ACTOR *actor    = fdActorGetById(fdPartyGetLeaderActor());
     Sint32 x        = FIELD_METATILE(actor->x.fixed);
@@ -1974,7 +1977,7 @@ void scAirsRockInsideStampMetatileUnderLeader(void)
 // The same for the stepping stones of a second kind, in the hall, the entrance
 // room, the Reveal tablet's room and the turning bridge room: the stone is
 // drawn again under Felix's feet from the picture kept at (71, 72).
-void scAirsRockInsideStampOtherMetatileUnderLeader(void)
+static void scAirsRockInsideStampOtherMetatileUnderLeader(void)
 {
     ACTOR *actor    = fdActorGetById(fdPartyGetLeaderActor());
     Sint32 x        = FIELD_METATILE(actor->x.fixed);
@@ -2019,7 +2022,7 @@ void scAirsRockInsideStampOtherMetatileUnderLeader(void)
 // the picture under him are saved at (73, 72) and the stack's picture kept at
 // (72, 72) is drawn in their place.
 #define DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(name, n1)                \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());                \
         Sint32 x     = FIELD_METATILE(actor->x.fixed);                         \
@@ -2055,7 +2058,7 @@ DEFINE_AIRS_ROCK_INSIDE_TRACK_LEADER_METATILE(
     scAirsRockInsideStampTallMetatileUnderLeaderNearer, 63)
 
 // A burst of eight puffs of dust around x, z, and the walls shake.
-void scAirsRockInsideBurstDust(Sint32 x, Sint32 z)
+static void scAirsRockInsideBurstDust(Sint32 x, Sint32 z)
 {
     EFFECT_OPTIONS options;
     VECTOR3        spawn;
@@ -2092,7 +2095,7 @@ enum
 };
 
 // Sparks rise one after another around x, z.
-void scAirsRockInsideScatterSparks(Sint32 x, Sint32 z)
+static void scAirsRockInsideScatterSparks(Sint32 x, Sint32 z)
 {
     EFFECT_OPTIONS options;
     VECTOR3        pos;
@@ -2122,7 +2125,7 @@ void scAirsRockInsideScatterSparks(Sint32 x, Sint32 z)
 
 // A gust's spark: circles the centre kept in bounce and sceneWord, a lap every
 // 32 ticks, its radius growing as it rises above the ground.
-void scAirsRockInsideSpiralGust(ACTOR *actor)
+static void scAirsRockInsideSpiralGust(ACTOR *actor)
 {
     FIXED radius = ((actor->y.fixed - actor->groundHeight) >> 1) + toFIXED(16);
 
@@ -2140,7 +2143,7 @@ void scAirsRockInsideSpiralGust(ACTOR *actor)
 // A spark: circles the centre kept in bounce and sceneWord on an ellipse twice
 // as wide as deep, the radius growing with its height; it rises by its gravity
 // each tick and turns blue (SPRITE_COLOR_BLUE_TINT) and back every two ticks.
-void scAirsRockInsideSpiralSpark(ACTOR *actor)
+static void scAirsRockInsideSpiralSpark(ACTOR *actor)
 {
     FIXED  y = actor->y.fixed;
     Sint32 phase;
@@ -2162,7 +2165,7 @@ void scAirsRockInsideSpiralSpark(ACTOR *actor)
 
 // A Whirlwind target's update while the gust gathers: it flickers to the colour
 // mode in sceneCount (a SPR_COL_MODE), at the rate sceneByte sets.
-void scAirsRockInsideFlickerTarget(ACTOR *actor)
+static void scAirsRockInsideFlickerTarget(ACTOR *actor)
 {
     Sint32 bit = ((TickCount & 3) >> actor->sceneByte) & 1;
 
@@ -2174,7 +2177,7 @@ void scAirsRockInsideFlickerTarget(ACTOR *actor)
 // light red as its mouth opens with a rumble and rocks fall, and from then on
 // its statues breathe whirlwinds the party can ride. The rock turns grey,
 // spent.
-void scAirsRockInsideWakeHallStatue(void)
+static void scAirsRockInsideWakeHallStatue(void)
 {
     Uint16 *buffer = slHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
     Uint16 *metatile;
@@ -2323,7 +2326,7 @@ void scAirsRockInsideWakeHallStatue(void)
 
 // Walking north into the door at the top of the hall's tower: it opens with a
 // thump, and the leader walks through into the Reveal tablet's room.
-void scAirsRockInsideOpenTabletRoomDoor(void)
+static void scAirsRockInsideOpenTabletRoomDoor(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 width;
@@ -2365,7 +2368,7 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
 // metatiles it was blocking so that it can slide. In the paired stakes room it
 // also smooths two metatiles' ground, and in the Wind Stone room the statue
 // being moved stops breathing whirlwinds.
-void scAirsRockInsideStartPushingPillar(void)
+static void scAirsRockInsideStartPushingPillar(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -2409,7 +2412,7 @@ void scAirsRockInsideStartPushingPillar(void)
 // In the paired stakes' room and the face vents room the metatiles along the
 // pillar's rows are marked or cleared again, which in the face vents room
 // decides which vents it keeps still.
-void scAirsRockInsideFinishPushingPillar(void)
+static void scAirsRockInsideFinishPushingPillar(void)
 {
     ACTOR *pushed = ((FIELD_STATE *)RamHeapSlots->fieldState)->movedBlock;
     Sint32 x, z;
@@ -2540,7 +2543,7 @@ void scAirsRockInsideFinishPushingPillar(void)
 // light red and whose mouth opens with a roar (the metatiles from (12, 77)
 // down), and the statue below it wakes and starts breathing whirlwinds. The
 // rock turns grey, spent.
-void scAirsRockInsideWakeEntranceStatue(void)
+static void scAirsRockInsideWakeEntranceStatue(void)
 {
     Uint16 *buf = slHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
     Uint16 *metatile;
@@ -2685,7 +2688,7 @@ void scAirsRockInsideWakeEntranceStatue(void)
 
 // Walking south off the entrance room's ledge: the leader jumps down, to land
 // in the hall below (scAirsRockInsideLandInHall).
-void scAirsRockInsideJumpDownLedge(void)
+static void scAirsRockInsideJumpDownLedge(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -2702,7 +2705,7 @@ void scAirsRockInsideJumpDownLedge(void)
 // of the vents and, with a chime, blows him back south to metatile (23, 41) in
 // front of them, without turning him round. South of them the puff does
 // nothing.
-void scAirsRockInsideRideStatuesVent(void)
+static void scAirsRockInsideRideStatuesVent(void)
 {
 
     if (fdActorGetById(MainRoutineStateWork.leaderActorId)->z.part[0].integer
@@ -2722,7 +2725,7 @@ void scAirsRockInsideRideStatuesVent(void)
 }
 
 // A stepping stone the leader has crossed fades with a drip and is gone.
-void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
+static void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
 {
     ACTOR *marker;
     SPR   *sprite;
@@ -2774,7 +2777,7 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
 // METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STONES_SOUTH_END and _NORTH_END on the
 // overhead layer; FLAG_STONE_VANISHED says a stone has gone, and each stone has
 // its own flag.
-void scAirsRockInsideStepOffVanishingStone(void)
+static void scAirsRockInsideStepOffVanishingStone(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *leader;
@@ -2810,7 +2813,7 @@ void scAirsRockInsideStepOffVanishingStone(void)
 //
 // Two metatiles of the overhead layer under him are saved at (73, 72) and the
 // lit stone's picture kept at (70, 74) is drawn in their place.
-void scAirsRockInsideStampWideMetatileUnderLeader(void)
+static void scAirsRockInsideStampWideMetatileUnderLeader(void)
 {
     ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -2842,7 +2845,7 @@ extern Uint32 OrbitSparkScript[];
 // metatiles (8, 19) and (24, 19), from the spare metatiles of row 17: their
 // ground from column groundColumn, their pictures from column pictureColumn.
 #define DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(name, groundColumn, pictureColumn)   \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         fdMapCopyMetatileAttributeRect(groundColumn, 17, 1, 1, 8, 19);         \
         fdMapCopyMetatileAttributeRect(groundColumn, 17, 1, 1, 24, 19);        \
@@ -2863,7 +2866,7 @@ DEFINE_AIRS_ROCK_INSIDE_SET_DOORS(scAirsRockInsideRevealDoors, 25, 89)
 
 // An orbiter's update: circles 8 pixels above its anchor, closing in 4 pixels a
 // step and leaving sparks, until its countdown ends; 1 once it is 2 pixels out.
-Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
+static Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
 {
     ACTOR *anchor   = orbiter->anchor;
 
@@ -2895,8 +2898,8 @@ Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
 #include "shared/actor_emit_sparkles.c"
 
 extern Uint32 LessonTabletRiseScript[];
-extern Uint32 AirsRockInsideRisingSparkScript[];
-extern Sint32 AirsRockInsideOrbitingSparkScript[];
+static Uint32 AirsRockInsideRisingSparkScript[];
+static Sint32 AirsRockInsideOrbitingSparkScript[];
 extern Uint32 LessonAdeptRiseScript[];
 extern Sint32 LessonSeekingSparkScript[];
 extern Sint32 LessonTabletSettleScript[];
@@ -2925,7 +2928,7 @@ enum
 };
 
 // The tablet rises in a rumble, sparks circle Sheba and she learns Reveal.
-void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
+static void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
 {
     ACTOR        *tablet = fdActorGetById(tabletId);
     ACTOR        *sheba  = fdActorGetById(shebaId);
@@ -3063,7 +3066,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
 // Checking the tablet shows its message; the first time
 // (FLAG_REVEAL_TABLET_READ) Sheba learns Reveal, as Magma Rock's tablet does
 // for Blaze.
-void scAirsRockInsideReadRevealTablet(void)
+static void scAirsRockInsideReadRevealTablet(void)
 {
     ACTOR *actor;
 
@@ -3143,7 +3146,7 @@ void scAirsRockInsideReadRevealTablet(void)
 
 // Felix examines the Reveal tablet from the south: read already, it says so;
 // otherwise he walks round to its front and Sheba reads it.
-void scAirsRockInsideWalkToRevealTablet(void)
+static void scAirsRockInsideWalkToRevealTablet(void)
 {
     if (slGameFlagGet(FLAG_REVEAL_TABLET_READ))
     {
@@ -3168,7 +3171,7 @@ void scAirsRockInsideWalkToRevealTablet(void)
 // been read the game only says so; before, Felix walks from sideX round to its
 // front, faces it, and Sheba reads it.
 #define DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(name, sideX)                       \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         if (slGameFlagGet(FLAG_REVEAL_TABLET_READ))                            \
         {                                                                      \
@@ -3200,14 +3203,14 @@ DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(scAirsRockInsideReadTabletFacingEast, 248)
 
 // Nothing happens as Felix walks west into the ledge of the Reveal tablet's
 // room.
-void scAirsRockInsideIgnoreStep(void)
+static void scAirsRockInsideIgnoreStep(void)
 {
 }
 
 // Felix casts Move on the pillar in the turning bridge room; nothing more than
 // the move shows, but the game remembers whether it now stands on the turning
 // bridge, which then cannot turn under a gust.
-void scAirsRockInsideMoveTurningBridgePillar(void)
+static void scAirsRockInsideMoveTurningBridgePillar(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -3223,18 +3226,18 @@ void scAirsRockInsideMoveTurningBridgePillar(void)
 // Felix casts Pound on one of the four stakes in the paired stakes room: it
 // sinks into the floor and the other stake of its pair rises
 // (scAirsRockInsidePoundStake).
-void scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step)
+static void scAirsRockInsidePoundPairedStakesStake(Sint32 mode, Sint32 step)
 {
     scAirsRockInsidePoundStake(mode, step);
 }
 
-extern Uint16 AirsRockInsidePairedStakesStakes[];
-void          scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
+static Uint16 AirsRockInsidePairedStakesStakes[];
+static void   scAirsRockInsideSetStakeMetatiles(ACTOR *actor);
 
 // Stepping onto a raised stake's top: unless a pillar stands on its pair, the
 // stake sinks under the leader and its partner rises (as
 // scAirsRockInsidePoundStake draws it).
-void          scAirsRockInsideStepOntoStake(void)
+static void   scAirsRockInsideStepOntoStake(void)
 {
     ACTOR            *first = 0, *second = 0, *leader;
     SPR              *firstSprite, *secondSprite;
@@ -3320,7 +3323,7 @@ void          scAirsRockInsideStepOntoStake(void)
 
 // A vent's puff has reached the leader in the face vents room: standing in
 // front of a vent, he is blown down to the place below it with a chime.
-void scAirsRockInsideRideFaceVent(void)
+static void scAirsRockInsideRideFaceVent(void)
 {
     Sint16 *vent;
     Sint32  x, z;
@@ -3375,7 +3378,7 @@ void scAirsRockInsideRideFaceVent(void)
 }
 
 // Checking the Psynergy Stone restores the party's PP.
-void scAirsRockInsideCheckPsynergyStone(void)
+static void scAirsRockInsideCheckPsynergyStone(void)
 {
     Sint32 msg;
 
@@ -3422,7 +3425,7 @@ const CUE *scGetCues(void)
 }
 
 // The leader rises 80 pixels on a lift into the room.
-void scAirsRockInsideRiseOnLift(void)
+static void scAirsRockInsideRiseOnLift(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *prepared, *lift;
@@ -3506,7 +3509,7 @@ void scAirsRockInsideRiseOnLift(void)
 
 // Eight motes of light drift about the hall, each starting a little after the
 // last; the odd ones swell slowly, the even ones quickly.
-void scAirsRockInsideSpawnMotes(void)
+static void scAirsRockInsideSpawnMotes(void)
 {
     ACTOR *actor;
     Sint32 i;
@@ -3539,12 +3542,12 @@ void scAirsRockInsideSpawnMotes(void)
     }
 }
 
-extern Sint32 AirsRockInsideLeaderLevel;
+static Sint32 AirsRockInsideLeaderLevel;
 
 // An event in the great hall: as the leader climbs, two blocks of metatiles at
 // the hall's west and east sides take the collision codes kept for the level he
 // is at, the three levels 96 pixels apart.
-void          scAirsRockInsideSetLedgeMetatilesByLevel(void)
+static void   scAirsRockInsideSetLedgeMetatilesByLevel(void)
 {
     ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());
     Sint32 level;
@@ -3599,7 +3602,7 @@ void          scAirsRockInsideSetLedgeMetatilesByLevel(void)
 
 // Dropping from the entrance room: the leader falls 130 pixels into the hall
 // and lands in a ring of dust.
-void scAirsRockInsideLandInHall(void)
+static void scAirsRockInsideLandInHall(void)
 {
     ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     EFFECT_OPTIONS options;
@@ -3665,9 +3668,9 @@ void scAirsRockInsideLandInHall(void)
     fdScriptEnd();
 }
 
-void   scAirsRockInsidePuffVents(void);
+static void scAirsRockInsidePuffVents(void);
 
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     ACTOR *actor;
     Sint32 i, z;
@@ -4031,7 +4034,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-void          scAirsRockInsideStartWhirlwind(void);
+static void   scAirsRockInsideStartWhirlwind(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectLongScript[];
@@ -4039,17 +4042,17 @@ extern Uint32 FieldEffectLongScript[];
 // clang-format off
 
 // The blocks Move pushes in each room (fdActorPlaceBlocks), ended by -1: the hall's statue.
-Sint16 AirsRockInsideHallPillars[] = {
+static Sint16 AirsRockInsideHallPillars[] = {
     ACTOR_HALL_MOVABLE_STATUE, -1,
 };
 
 // The entrance room's two pillars.
-Sint16 AirsRockInsideEntrancePillars[] = {
+static Sint16 AirsRockInsideEntrancePillars[] = {
     ACTOR_ENTRANCE_EAST_PILLAR, ACTOR_ENTRANCE_WEST_PILLAR, -1,
 };
 
 // The statues room's three pillars and its statue.
-Sint16 AirsRockInsideStatuesPillars[] = {
+static Sint16 AirsRockInsideStatuesPillars[] = {
     ACTOR_STATUES_FIRST_PILLAR,
     ACTOR_STATUES_SECOND_PILLAR,
     ACTOR_STATUES_THIRD_PILLAR,
@@ -4058,26 +4061,26 @@ Sint16 AirsRockInsideStatuesPillars[] = {
 };
 
 // The tightropes room's pillar.
-Sint16 AirsRockInsideTightropesPillars[] = {
+static Sint16 AirsRockInsideTightropesPillars[] = {
     ACTOR_TIGHTROPES_PILLAR, -1,
 };
 
 // The paired stakes room's four pillars.
-Sint16 AirsRockInsidePairedStakesPillars[] = {
+static Sint16 AirsRockInsidePairedStakesPillars[] = {
     ACTOR_PAIRED_STAKES_PILLAR,   ACTOR_PAIRED_STAKES_PILLAR_A,
     ACTOR_PAIRED_STAKES_PILLAR_B, ACTOR_PAIRED_STAKES_PILLAR_C,
     -1,
 };
 
 // The face vents room's five pillars.
-Sint16 AirsRockInsideFaceVentsPillars[] = {
+static Sint16 AirsRockInsideFaceVentsPillars[] = {
     ACTOR_FACE_VENTS_THIRD_PILLAR, ACTOR_FACE_VENTS_FIRST_PILLAR,
     ACTOR_FACE_VENTS_SECOND_PILLAR, ACTOR_FACE_VENTS_PILLAR_A,
     ACTOR_FACE_VENTS_PILLAR_B, -1,
 };
 
 // The Wind Stone room's pillar and statue.
-Sint16 AirsRockInsideWindStonePillars[] = {
+static Sint16 AirsRockInsideWindStonePillars[] = {
     ACTOR_WIND_STONE_PILLAR, ACTOR_WIND_STONE_STATUE, -1,
 };
 
@@ -4087,14 +4090,14 @@ Uint32 OrbitSparkScript[] = {
     SC_END,
 };
 
-Uint32 AirsRockInsideRisingSparkScript[] = {
+static Uint32 AirsRockInsideRisingSparkScript[] = {
     SC_MOVE_BY(0, 160, 0),
     SC_SYNC,
     SC_RELEASE,
     SC_END,
 };
 
-Sint32 AirsRockInsideOrbitingSparkScript[] = {
+static Sint32 AirsRockInsideOrbitingSparkScript[] = {
     SC_CALL(scAirsRockInsideOrbitAnchor),
     SC_RELEASE,
     SC_END,
@@ -4110,14 +4113,14 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Uint32 AirsRockInsideWhirlwindRisesScript[] = {
+static Uint32 AirsRockInsideWhirlwindRisesScript[] = {
     SC_ANIMATION(5),
     SC_WAIT(12),
     SC_RELEASE,
     SC_END,
 };
 
-Uint32 AirsRockInsideWhirlwindFadesScript[] = {
+static Uint32 AirsRockInsideWhirlwindFadesScript[] = {
     SC_WAIT(60),
     SC_ANIMATION(5),
     SC_WAIT(12),
@@ -4125,7 +4128,7 @@ Uint32 AirsRockInsideWhirlwindFadesScript[] = {
     SC_END,
 };
 
-Uint32 AirsRockInsidePooledWhirlwindFadesScript[] = {
+static Uint32 AirsRockInsidePooledWhirlwindFadesScript[] = {
     SC_ANIMATION(5),
     SC_WAIT(12),
     SC_POSITION(0, 0, 0),
@@ -4133,7 +4136,7 @@ Uint32 AirsRockInsidePooledWhirlwindFadesScript[] = {
     SC_END,
 };
 
-Uint32 AirsRockInsideWindStoneScript[] = {
+static Uint32 AirsRockInsideWindStoneScript[] = {
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
     SC_SET(SW_STEERING, 0),
     SC_ANIMATION(2),
@@ -4142,7 +4145,7 @@ Uint32 AirsRockInsideWindStoneScript[] = {
 
 // The paired stakes room's four stakes, as scAirsRockInsidePlaceStakes reads them: each stake, its
 // first pose and the flag set while it is sunk.
-Uint16 AirsRockInsidePairedStakesStakes[] = {
+static Uint16 AirsRockInsidePairedStakesStakes[] = {
     ACTOR_PAIRED_STAKES_STAKE_A, 1, FLAG_STAKE_A_DOWN,
     ACTOR_PAIRED_STAKES_STAKE_B, 1, FLAG_STAKE_B_DOWN,
     ACTOR_PAIRED_STAKES_STAKE_C, 1, FLAG_STAKE_C_DOWN,
@@ -4150,12 +4153,12 @@ Uint16 AirsRockInsidePairedStakesStakes[] = {
     ACTOR_LIST_END, 0,
 };
 
-SCENE_ENTRANCE AirsRockInsideEntrances[] = {
+static SCENE_ENTRANCE AirsRockInsideEntrances[] = {
     {0, CONDITION_ALWAYS, 320, 0, 320, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE AirsRockInsideHallEntrances[] = {
+static SCENE_ENTRANCE AirsRockInsideHallEntrances[] = {
     {1, CONDITION_ALWAYS, 232, 0, 120, FACING_SOUTH, 0, 64, 16, 560, 1008, 0},
     {2, CONDITION_ALWAYS, 152, 0, 136, FACING_SOUTH, 0, 64, 16, 560, 1008, 0},
     {3, CONDITION_ALWAYS, 152, 0, 232, FACING_SOUTH, 0, 64, 16, 560, 1008, 0},
@@ -4225,11 +4228,11 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AirsRockInsidePlacements[] = {
+static ACTOR_PLACE AirsRockInsidePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideHallPlacements[] = {
+static ACTOR_PLACE AirsRockInsideHallPlacements[] = {
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4249,7 +4252,7 @@ ACTOR_PLACE AirsRockInsideHallPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideEntrancePlacements[] = {
+static ACTOR_PLACE AirsRockInsideEntrancePlacements[] = {
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4261,7 +4264,7 @@ ACTOR_PLACE AirsRockInsideEntrancePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideStatuesPlacements[] = {
+static ACTOR_PLACE AirsRockInsideStatuesPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4277,7 +4280,7 @@ ACTOR_PLACE AirsRockInsideStatuesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideTightropesPlacements[] = {
+static ACTOR_PLACE AirsRockInsideTightropesPlacements[] = {
     {SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockInsideWindStoneScript,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4316,7 +4319,7 @@ ACTOR_PLACE AirsRockInsideTightropesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideRevealTabletPlacements[] = {
+static ACTOR_PLACE AirsRockInsideRevealTabletPlacements[] = {
     {SPRITE_SLATE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4324,7 +4327,7 @@ ACTOR_PLACE AirsRockInsideRevealTabletPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideTurningBridgePlacements[] = {
+static ACTOR_PLACE AirsRockInsideTurningBridgePlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockInsideWindStoneScript,
@@ -4351,7 +4354,7 @@ ACTOR_PLACE AirsRockInsideTurningBridgePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsidePairedStakesPlacements[] = {
+static ACTOR_PLACE AirsRockInsidePairedStakesPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4375,7 +4378,7 @@ ACTOR_PLACE AirsRockInsidePairedStakesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideFaceVentsPlacements[] = {
+static ACTOR_PLACE AirsRockInsideFaceVentsPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4393,7 +4396,7 @@ ACTOR_PLACE AirsRockInsideFaceVentsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AirsRockInsideWindStonePlacements[] = {
+static ACTOR_PLACE AirsRockInsideWindStonePlacements[] = {
     {SPRITE_WIND_STONE, CONDITION_ALWAYS, (Sint32)AirsRockInsideWindStoneScript,
      1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4403,9 +4406,9 @@ ACTOR_PLACE AirsRockInsideWindStonePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-Sint32 AirsRockInsideStampedMetatile = -1;
+static Sint32 AirsRockInsideStampedMetatile = -1;
 
-CUE AirsRockInsideHallCues[] = {
+static CUE AirsRockInsideHallCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -4450,7 +4453,7 @@ CUE AirsRockInsideHallCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideEntranceCues[] = {
+static CUE AirsRockInsideEntranceCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_ENTRANCE_LEDGE,
@@ -4481,7 +4484,7 @@ CUE AirsRockInsideEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideStatuesCues[] = {
+static CUE AirsRockInsideStatuesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS,
@@ -4511,7 +4514,7 @@ CUE AirsRockInsideStatuesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideTightropesCues[] = {
+static CUE AirsRockInsideTightropesCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
@@ -4541,7 +4544,7 @@ CUE AirsRockInsideTightropesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideRevealTabletCues[] = {
+static CUE AirsRockInsideRevealTabletCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS,
      SCRIPT_REF(scAirsRockInsideStampMetatileUnderLeader)},
@@ -4576,7 +4579,7 @@ CUE AirsRockInsideRevealTabletCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideTurningBridgeCues[] = {
+static CUE AirsRockInsideTurningBridgeCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS,
@@ -4605,7 +4608,7 @@ CUE AirsRockInsideTurningBridgeCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsidePairedStakesCues[] = {
+static CUE AirsRockInsidePairedStakesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS,
@@ -4660,7 +4663,7 @@ CUE AirsRockInsidePairedStakesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideFaceVentsCues[] = {
+static CUE AirsRockInsideFaceVentsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
     {CUE_RAISED, CUE_PUFF_REACHES_LEADER, CONDITION_ALWAYS,
@@ -4704,7 +4707,7 @@ CUE AirsRockInsideFaceVentsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsideWindStoneCues[] = {
+static CUE AirsRockInsideWindStoneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STEPPING_STONE, CONDITION_ALWAYS,
@@ -4726,7 +4729,7 @@ CUE AirsRockInsideWindStoneCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AirsRockInsidePsynergyStoneCues[] = {
+static CUE AirsRockInsidePsynergyStoneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
     {CUE_EXAMINE, METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_PSYNERGY_STONE, CONDITION_ALWAYS,
@@ -4735,5 +4738,5 @@ CUE AirsRockInsidePsynergyStoneCues[] = {
 };
 
 // The great hall's level the leader stood at when its ledge metatiles were last set; -1 before.
-Sint32 AirsRockInsideLeaderLevel = -1;
+static Sint32 AirsRockInsideLeaderLevel = -1;
 #undef fdActorSetHorizontalPosWithTerrain

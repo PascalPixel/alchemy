@@ -264,7 +264,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 // Mold, just dug out of the snow pile at the head of the frozen river, joins
 // the party: "Felix found the Venus Djinni Mold!" It runs as soon as
 // `scProxScoopUpMold` has set it off, while the lighthouse is still unlit.
-void                 scProxMoldJoins(void)
+static void          scProxMoldJoins(void)
 {
     fdDjinnJoinParty(
         ACTOR_MOLD, DJINNI_MOLD / DJINN_PER_ELEMENT, DJINNI_INDEX(DJINNI_MOLD));
@@ -272,7 +272,7 @@ void                 scProxMoldJoins(void)
 
 // Felix talks to the Mercury Djinni in the upper house, the one Puelle's
 // warrior comes out of, and it joins the party.
-void scProxMercuryDjinniJoins(void)
+static void scProxMercuryDjinniJoins(void)
 {
     fdDjinnJoinParty(ACTOR_MERCURY_DJINNI,
                      DJINNI_WATER19 / DJINN_PER_ELEMENT,
@@ -281,83 +281,83 @@ void scProxMercuryDjinniJoins(void)
 
 #include "shared/position_distance.c"
 
-extern ACTOR_PLACE ProxSouthGatePlacements[];
-extern ACTOR_PLACE ProxSouthGateFarewellPlacements[];
-extern ACTOR_PLACE ProxTownPlacements[];
-extern ACTOR_PLACE ProxNorthPlacements[];
-extern ACTOR_PLACE ProxNorthPlacementsOnceLit[];
-extern ACTOR_PLACE ProxHousesPlacements[];
-extern ACTOR_PLACE ProxHousesPlacementsOnceLit[];
-extern ACTOR_PLACE ProxCaveHomesPlacements[];
-extern ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[];
-extern ACTOR_PLACE ProxSanctumPlacements[];
-extern CUE         ProxCues[];
-extern CUE         ProxSouthGateCues[];
-extern CUE         ProxTownCues[];
-extern CUE         ProxNorthCues[];
-extern CUE         ProxHousesCues[];
-extern CUE         ProxCaveHomesCues[];
-extern CUE         ProxSanctumCues[];
+static ACTOR_PLACE ProxSouthGatePlacements[];
+static ACTOR_PLACE ProxSouthGateFarewellPlacements[];
+static ACTOR_PLACE ProxTownPlacements[];
+static ACTOR_PLACE ProxNorthPlacements[];
+static ACTOR_PLACE ProxNorthPlacementsOnceLit[];
+static ACTOR_PLACE ProxHousesPlacements[];
+static ACTOR_PLACE ProxHousesPlacementsOnceLit[];
+static ACTOR_PLACE ProxCaveHomesPlacements[];
+static ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[];
+static ACTOR_PLACE ProxSanctumPlacements[];
+static CUE         ProxCues[];
+static CUE         ProxSouthGateCues[];
+static CUE         ProxTownCues[];
+static CUE         ProxNorthCues[];
+static CUE         ProxHousesCues[];
+static CUE         ProxCaveHomesCues[];
+static CUE         ProxSanctumCues[];
 
-extern Sint32      ProxFirstChildRuns[];
-extern Sint32      ProxSecondChildRuns[];
-extern Sint32      ProxThirdChildRuns[];
-extern Sint32      ProxKradenStepsUpToPuelle[];
-extern Sint32      ProxIsaacStepsUpToPuelle[];
-extern Sint32      ProxStepBackFromPuelle[];
-extern Sint32      ProxIsaacStepsForward[];
-extern Sint32      ProxKradenStepsForward[];
-extern Sint32      ProxJennasFatherWalksSouth[];
-extern Sint32      ProxJennasMotherWalksSouth[];
-extern Sint32      ProxLeftFileWalksSouth[];
-extern Sint32      ProxRightFileWalksSouth[];
-extern Sint32      ProxGaretWalksSouth[];
-extern Sint32      ProxJennaWalksSouth[];
-extern Sint32      ProxIsaacWalksSouth[];
-extern Sint32      ProxLeaderWalksSouth[];
-extern Sint32      ProxKradenWalksSouth[];
-extern Sint32      ProxJennaRunsAhead[];
-extern Sint32      ProxGaretRunsAhead[];
+static Sint32      ProxFirstChildRuns[];
+static Sint32      ProxSecondChildRuns[];
+static Sint32      ProxThirdChildRuns[];
+static Sint32      ProxKradenStepsUpToPuelle[];
+static Sint32      ProxIsaacStepsUpToPuelle[];
+static Sint32      ProxStepBackFromPuelle[];
+static Sint32      ProxIsaacStepsForward[];
+static Sint32      ProxKradenStepsForward[];
+static Sint32      ProxJennasFatherWalksSouth[];
+static Sint32      ProxJennasMotherWalksSouth[];
+static Sint32      ProxLeftFileWalksSouth[];
+static Sint32      ProxRightFileWalksSouth[];
+static Sint32      ProxGaretWalksSouth[];
+static Sint32      ProxJennaWalksSouth[];
+static Sint32      ProxIsaacWalksSouth[];
+static Sint32      ProxLeaderWalksSouth[];
+static Sint32      ProxKradenWalksSouth[];
+static Sint32      ProxJennaRunsAhead[];
+static Sint32      ProxGaretRunsAhead[];
 extern Sint32      LeaderWalkThroughDoorScript[];
 extern Uint32      FieldEffectShortScript[];
 extern Uint32      FieldEffectMediumScript[];
 
-void               scProxInitTown(void);
-void               scProxInitNorth(void);
-void               scProxInitHouses(void);
-void               scProxInitCaveHomes(void);
-void               scProxComeDownStairs(Sint32 westOrSouth);
-void               fdLeaderStopIfPending(void);
+static void        scProxInitTown(void);
+static void        scProxInitNorth(void);
+static void        scProxInitHouses(void);
+static void        scProxInitCaveHomes(void);
+static void        scProxComeDownStairs(Sint32 westOrSouth);
+static void        fdLeaderStopIfPending(void);
 void               scParticleUpdateFalling(void);
-void               scProxMercuryDjinniJoins(void);
-void               scProxTalkToShopkeeper(void);
-void               scProxTalkToHealer(void);
-void               scProxTalkToPlayingChild(void);
-void               scProxTalkToTrainingChild(void);
-void               scProxSearchForParents(void);
-void               scProxDecideToGoToLighthouse(void);
-void               scProxMeetPuelle(void);
-void               scProxMoldHidesInSnow(void);
-void               scProxScoopUpMold(void);
-void               scProxStartScoop(void);
-void               scProxEndScoop(void);
-void               scProxEnterInn(void);
-void               scProxEnterSouthHouse(void);
-void               scProxEnterWestHouse(void);
-void               scProxEnterNorthwestHouse(void);
-void               scProxEnterEastHouse(void);
-void               scProxEnterSanctum(void);
-void               scProxEnterUpperHouse(void);
-void               scProxClimbStairs(void);
-void               scProxSayFarewell(void);
-void               scProxSmokeFromChimneys(void);
+static void        scProxMercuryDjinniJoins(void);
+static void        scProxTalkToShopkeeper(void);
+static void        scProxTalkToHealer(void);
+static void        scProxTalkToPlayingChild(void);
+static void        scProxTalkToTrainingChild(void);
+static void        scProxSearchForParents(void);
+static void        scProxDecideToGoToLighthouse(void);
+static void        scProxMeetPuelle(void);
+static void        scProxMoldHidesInSnow(void);
+static void        scProxScoopUpMold(void);
+static void        scProxStartScoop(void);
+static void        scProxEndScoop(void);
+static void        scProxEnterInn(void);
+static void        scProxEnterSouthHouse(void);
+static void        scProxEnterWestHouse(void);
+static void        scProxEnterNorthwestHouse(void);
+static void        scProxEnterEastHouse(void);
+static void        scProxEnterSanctum(void);
+static void        scProxEnterUpperHouse(void);
+static void        scProxClimbStairs(void);
+static void        scProxSayFarewell(void);
+static void        scProxSmokeFromChimneys(void);
 // The overlay's call to fdScriptEnd.
 Sint32             scProxEndScript();
 
 // Felix steps onto the frozen river in the upper village, between the cliff and
 // the wooden bridge, and slides on the way he was going, metatile by metatile,
 // until a wall, a rise in the ground, a person or the end of the ice stops him.
-void               fdLeaderSlideOnIce(void);
+static void        fdLeaderSlideOnIce(void);
 
 // The sixteenth of a turn a heading points into, as a mask.
 #define HEADING_SECTOR_MASK  (TRIG_TURN - FACING_STEP)
@@ -384,7 +384,7 @@ enum
 // it (or always, with `force`), until the leader has pushed against it long
 // enough; otherwise it runs on. Returns 1 while it stands, and while it is
 // being talked to.
-Sint32
+static Sint32
 scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
 {
     Sint32  result = 0;
@@ -434,7 +434,7 @@ scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
 // The children's game of chase after the ending: each runs at the child it
 // chases, and in every edition but the Japanese stops when the leader comes up
 // close.
-UNREAD_RESULT scProxPlayChase(ACTOR *actor)
+static UNREAD_RESULT scProxPlayChase(ACTOR *actor)
 {
     WIN_STATE   *window = (WIN_STATE *)RamHeapSlots->windowState;
     FIELD_STATE *state  = RamHeapSlots->fieldState;
@@ -531,7 +531,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Felix casts Scoop on the hidden spot just east of the igloo, past its fence
 // among the snowy rocks, metatile (40, 21), and digs up Dark Matter: "Felix got
 // some Dark Matter."
-void scProxScoopUpDarkMatter(Sint32 mode)
+static void scProxScoopUpDarkMatter(Sint32 mode)
 {
     fdScriptDigUpTreasure(mode, FIELD_TREASURE_ACTOR, FLAG_DIG_SPOT_SCOOPED);
 }
@@ -557,7 +557,7 @@ const CUE *scGetCues(void)
 
 // The boy inside the igloo asks Felix whether he likes igloos. Either way, the
 // boy says the children built it to have something to do in the cold.
-void scProxAskAboutIgloos(void)
+static void scProxAskAboutIgloos(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -584,7 +584,7 @@ enum
 // counter, facing north, he is offered a room; from anywhere else he hears that
 // his parents have gone away, worried about him, or after the ending how the
 // earthquake shook the inn when the beacon was lit.
-void scProxTalkToInnkeeper(void)
+static void scProxTalkToInnkeeper(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -612,7 +612,7 @@ void scProxTalkToInnkeeper(void)
 // north, she opens the shop; from anywhere else she marvels at the strong
 // warrior he has become, or after the ending says his foster grandmother always
 // knew he would return.
-void scProxTalkToShopkeeper(void)
+static void scProxTalkToShopkeeper(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -640,7 +640,7 @@ void scProxTalkToShopkeeper(void)
 // facing north, he offers the Sanctum's services; from anywhere else he speaks
 // of Agatio and Karst going to the Mars Lighthouse, or after the ending fears
 // for Weyard.
-void scProxTalkToHealer(void)
+static void scProxTalkToHealer(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -667,7 +667,7 @@ void scProxTalkToHealer(void)
 // the igloo, the first boy. Spoken to, he turns and cries how much fun it is to
 // play outside now it has stopped snowing; under Mind Read he is glad not to
 // have to play in the igloo any more. Then he runs on.
-void scProxTalkToPlayingChild(void)
+static void scProxTalkToPlayingChild(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGet(ACTOR_PLAYING_CHILD);
@@ -700,7 +700,7 @@ void scProxTalkToPlayingChild(void)
 // After the ending, Felix stops the girl playing chase outside the igloo.
 // Spoken to, she turns and says how she missed running around outside; under
 // Mind Read she thinks how unreal the blizzard was. Then she runs on.
-void scProxTalkToChildWhoMissesRunning(void)
+static void scProxTalkToChildWhoMissesRunning(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGet(ACTOR_CHILD_WHO_MISSES_RUNNING);
@@ -734,7 +734,7 @@ void scProxTalkToChildWhoMissesRunning(void)
 // Spoken to, he turns and says he must train hard to be a great warrior like
 // Felix; under Mind Read he thinks running in the snow is better exercise. Then
 // he runs on.
-void scProxTalkToTrainingChild(void)
+static void scProxTalkToTrainingChild(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGet(ACTOR_TRAINING_CHILD);
@@ -769,7 +769,7 @@ void scProxTalkToTrainingChild(void)
 // opens, a warrior comes out to the one waiting outside, and Felix overhears
 // them: they cannot find his parents anywhere in the village, and Puelle will
 // be upset, as he ordered them freed when Felix returned. The door stays open.
-void scProxSearchForParents(void)
+static void scProxSearchForParents(void)
 {
     Sint32 lit = fdScriptGetFlag(FLAG_MARS_BEACON_LIT);
 
@@ -859,7 +859,7 @@ void scProxSearchForParents(void)
 // they cannot wait for Agatio any longer and he will go to the Mars Lighthouse
 // himself. The villagers beg to go in his stead, the elder forbids them all,
 // and Puelle is left to wait for a miracle.
-void scProxDecideToGoToLighthouse(void)
+static void scProxDecideToGoToLighthouse(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -982,7 +982,7 @@ void scProxDecideToGoToLighthouse(void)
 // as the one Agatio said killed Saturos and Menardi, and Isaac and Kraden tell
 // how it happened. Talk turns to Agatio and Karst, who have the Mars Star now,
 // and to the lighthouse.
-void scProxMeetPuelle(void)
+static void scProxMeetPuelle(void)
 {
     Uint32 i;
     Sint32 answer;
@@ -1273,7 +1273,7 @@ void scProxMeetPuelle(void)
 // bridge and up the river. There is a thud, the ground shakes, a cry is heard,
 // and Felix is left with "...". Mold has hidden in the pile of snow at the
 // river's head, where Scoop will find him.
-void scProxMoldHidesInSnow(void)
+static void scProxMoldHidesInSnow(void)
 {
     ACTOR *actor;
 
@@ -1335,7 +1335,7 @@ typedef enum PROX_RAISED_CUE
 // Felix casts Scoop on the pile of snow at the head of the frozen river in the
 // upper village, metatile (25, 9), and digs Mold out: the Djinni hops up and
 // turns to him.
-void scProxScoopUpMold(void)
+static void scProxScoopUpMold(void)
 {
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT) == 0
         && fdScriptGetFlag(FLAG_DJINNI(DJINNI_MOLD)) == 0)
@@ -1358,7 +1358,7 @@ void scProxScoopUpMold(void)
 // upper village. The game quietly turns the snow pile at the head of the frozen
 // river, metatile (25, 9), from a wall into Mold's hiding place for the length
 // of the cast, so that Scoop aimed at the pile can find him.
-void scProxStartScoop(void)
+static void scProxStartScoop(void)
 {
     fdMapGridCopyMetatileAttributes(25, 2, 1, 1, 25, 9);
 }
@@ -1366,7 +1366,7 @@ void scProxStartScoop(void)
 // Nothing visible happens when Scoop's cast ends in the upper village: the snow
 // pile at the head of the frozen river, metatile (25, 9), is a wall again, as
 // Felix found it.
-void scProxEndScoop(void)
+static void scProxEndScoop(void)
 {
     fdMapGridCopyMetatileAttributes(25, 3, 1, 1, 25, 9);
 }
@@ -1376,7 +1376,7 @@ void scProxEndScoop(void)
 
 // After the ending, with the storm over, smoke rises from the chimneys of the
 // lower village's houses and of the upper house.
-void scProxSmokeFromChimneys(void)
+static void scProxSmokeFromChimneys(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
 
@@ -1408,7 +1408,7 @@ void scProxSmokeFromChimneys(void)
 // The open door is drawn by copying its picture over the door's metatiles, from
 // `srcX`, `srcY` to `x`, `y`, `width` by `height` metatiles; the copies sit on
 // the map's upper layer, 45 columns east of the metatiles Felix walks on.
-void scProxEnterDoor(
+static void scProxEnterDoor(
     Sint32 srcX, Sint32 srcY, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -1452,35 +1452,35 @@ void scProxEnterDoor(
 
 // Felix walks north into the door of the inn, the house on the left just inside
 // the south entrance of the lower village, metatile (12, 28).
-void scProxEnterInn(void)
+static void scProxEnterInn(void)
 {
     scProxEnterDoor(48, 39, 57, 26, 1, 2);
 }
 
 // Felix walks north into the door of the house east of the inn, metatile (20,
 // 26).
-void scProxEnterSouthHouse(void)
+static void scProxEnterSouthHouse(void)
 {
     scProxEnterDoor(49, 39, 65, 24, 1, 2);
 }
 
 // Felix walks north into the door of the house north of the inn, on the west
 // side of the lower village, metatile (11, 21).
-void scProxEnterWestHouse(void)
+static void scProxEnterWestHouse(void)
 {
     scProxEnterDoor(50, 39, 56, 19, 1, 2);
 }
 
 // Felix walks north into the door of the big house in the north-west of the
 // lower village, metatile (16, 15).
-void scProxEnterNorthwestHouse(void)
+static void scProxEnterNorthwestHouse(void)
 {
     scProxEnterDoor(51, 39, 61, 13, 1, 2);
 }
 
 // Felix walks north into the door of the house in the east of the lower
 // village, north of the igloo, metatile (35, 18).
-void scProxEnterEastHouse(void)
+static void scProxEnterEastHouse(void)
 {
     scProxEnterDoor(51, 39, 80, 16, 1, 2);
 }
@@ -1488,21 +1488,21 @@ void scProxEnterEastHouse(void)
 // Felix walks north into the wide wooden door in the west cliff of the lower
 // village, metatiles (5,
 // 13) and (6, 13), and enters the Sanctum.
-void scProxEnterSanctum(void)
+static void scProxEnterSanctum(void)
 {
     scProxEnterDoor(52, 39, 50, 9, 2, 2);
 }
 
 // Felix walks north into the small door in the east cliff of the lower village,
 // metatile (35, 11), and enters the cave room where the shop is.
-void scProxEnterShopCave(void)
+static void scProxEnterShopCave(void)
 {
     scProxEnterDoor(87, 2, 80, 7, 1, 2);
 }
 
 // Felix walks north into the door of the upper house in the upper village,
 // metatile (32, 22), which stands open once the warrior has come out of it.
-void scProxEnterUpperHouse(void)
+static void scProxEnterUpperHouse(void)
 {
     scProxEnterDoor(89, 0, 77, 16, 1, 2);
 }
@@ -1510,7 +1510,7 @@ void scProxEnterUpperHouse(void)
 // Felix walks north onto the stairs in one of the three basements and climbs up
 // into the house above it: the east house, the big north-west house, or the
 // inn.
-void scProxClimbStairs(void)
+static void scProxClimbStairs(void)
 {
     FIELD_STATE *state      = RamHeapSlots->fieldState;
     Sint32       stairsExit = state->stepCue;
@@ -1544,7 +1544,7 @@ void scProxClimbStairs(void)
 // Felix comes down the stairs from a house into its basement: he appears on the
 // stairs, steps down and walks a few steps on. `westOrSouth` is set for the
 // stairs under the big north-west house and the inn.
-void scProxComeDownStairs(Sint32 westOrSouth)
+static void scProxComeDownStairs(Sint32 westOrSouth)
 {
     ACTOR *actor;
 
@@ -1592,7 +1592,7 @@ void scProxComeDownStairs(Sint32 westOrSouth)
 // Felix's parents. Then Jenna calls for Isaac to hurry up, Isaac asks Felix
 // whether to tell her they are leaving now, a child runs out of the house, and
 // Isaac and Kraden take their leave and rejoin Felix.
-void scProxGiveThanksForBeacon(void)
+static void scProxGiveThanksForBeacon(void)
 {
     Sint32 answer;
     ACTOR *leader;
@@ -2012,7 +2012,8 @@ Sint32 scPrepareMap(void)
 
 // Puts a child at its place and starts its game of chase: `quarry` picks the
 // child it runs after (scProxPlayChase).
-void scProxStartPlayingChase(Sint32 actorId, Sint32 x, Sint32 z, Sint32 quarry)
+static void
+scProxStartPlayingChase(Sint32 actorId, Sint32 x, Sint32 z, Sint32 quarry)
 {
     ACTOR *child        = fdActorGet(actorId);
 
@@ -2024,7 +2025,7 @@ void scProxStartPlayingChase(Sint32 actorId, Sint32 x, Sint32 z, Sint32 quarry)
 
 // Sets up the lower village: after the ending, its three children play chase
 // outside the igloo.
-void scProxInitTown(void)
+static void scProxInitTown(void)
 {
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
     {
@@ -2053,7 +2054,7 @@ void scProxInitTown(void)
 // the upper house is there only once Felix has overheard the two warriors, the
 // house's door stays open, and Puelle faces away once the clan has argued. Mold
 // stays hidden in his snow pile once he has run into it.
-void scProxInitNorth(void)
+static void scProxInitNorth(void)
 {
     ACTOR *actor;
 
@@ -2104,7 +2105,7 @@ void scProxInitNorth(void)
 
 // Each tick, draws the child hiding from the wind in the igloo in front of or
 // behind things as Felix is.
-void scProxMatchHousesPriority(void)
+static void scProxMatchHousesPriority(void)
 {
     ACTOR *actor;
 
@@ -2115,7 +2116,7 @@ void scProxMatchHousesPriority(void)
 
 // Sets up the houses: on the arrival from the Mars Lighthouse after the ending,
 // the clan's thanks in the big north-west house.
-void scProxInitHouses(void)
+static void scProxInitHouses(void)
 {
     fdEffectStartBlankOverlay(0);
     slSetTickEvent(scProxMatchHousesPriority, EVENT_PASS_TICK);
@@ -2130,7 +2131,7 @@ void scProxInitHouses(void)
 
 // Each tick, draws two of the basements' people in front of or behind things as
 // Felix is.
-void scProxMatchCaveHomesPriority(void)
+static void scProxMatchCaveHomesPriority(void)
 {
     Sint32 priority =
         fdActorGet(MainRoutineStateWork.leaderActorId)->sprite->image.priority;
@@ -2140,7 +2141,7 @@ void scProxMatchCaveHomesPriority(void)
 }
 
 // Sets up the basements: arriving from a house, Felix comes down its stairs.
-void scProxInitCaveHomes(void)
+static void scProxInitCaveHomes(void)
 {
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
     {
@@ -2161,7 +2162,7 @@ void scProxInitCaveHomes(void)
 // asks what took him so long, the families and both parties say their
 // farewells, Felix, Isaac and Kraden wave goodbye, and the picture dims and
 // fades to black for the credits.
-void scProxSayFarewell(void)
+static void scProxSayFarewell(void)
 {
     Uint32 i;
 
@@ -2765,7 +2766,7 @@ volatile Sint16 SlideOnIceStopped BSS_DATA;
 #include "shared/slide_on_ice_from_edge.c"
 
 // Stops the leader's slide on the ice where it is (nonzero), or lets it run.
-void scLeaderSetSlideStopped(Sint32 stopped)
+UNUSED static void scLeaderSetSlideStopped(Sint32 stopped)
 {
     SlideOnIceStopped = stopped;
 }
@@ -2778,15 +2779,15 @@ void scLeaderSetSlideStopped(Sint32 stopped)
 #include "shared/rock_spawn.c"
 // The overlay's call to fdEffectSpriteInit: one rock's sprite, its size, pivot
 // and attributes.
-void        scProxInitRockSprite(EFFECT_SPR *sprite,
-                                 Sint32      pivotX,
-                                 Sint32      pivotY,
-                                 Uint32      attributes,
-                                 Sint32      tile);
+void               scProxInitRockSprite(EFFECT_SPR *sprite,
+                                        Sint32      pivotX,
+                                        Sint32      pivotY,
+                                        Uint32      attributes,
+                                        Sint32      tile);
 
 // Unused: loads the falling rocks' tiles and 64 sprites and starts their event,
 // as Magma Rock does.
-UNUSED void scProxStartFallingRocks(void)
+static UNUSED void scProxStartFallingRocks(void)
 {
     ROCK_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
     Sint32      entry;
@@ -2828,7 +2829,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 ProxFirstChildRuns[] = {
+static Sint32 ProxFirstChildRuns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
@@ -2847,7 +2848,7 @@ Sint32 ProxFirstChildRuns[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 ProxSecondChildRuns[] = {
+static Sint32 ProxSecondChildRuns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
@@ -2866,7 +2867,7 @@ Sint32 ProxSecondChildRuns[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 ProxThirdChildRuns[] = {
+static Sint32 ProxThirdChildRuns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
@@ -2885,7 +2886,7 @@ Sint32 ProxThirdChildRuns[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 ProxKradenStepsUpToPuelle[] = {
+static Sint32 ProxKradenStepsUpToPuelle[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(176, 0, 154),
     SC_SYNC,
@@ -2896,7 +2897,7 @@ Sint32 ProxKradenStepsUpToPuelle[] = {
     SC_END,
 };
 
-Sint32 ProxIsaacStepsUpToPuelle[] = {
+static Sint32 ProxIsaacStepsUpToPuelle[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(160, 0, 154),
     SC_SYNC,
@@ -2907,7 +2908,7 @@ Sint32 ProxIsaacStepsUpToPuelle[] = {
     SC_END,
 };
 
-Sint32 ProxStepBackFromPuelle[] = {
+static Sint32 ProxStepBackFromPuelle[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(144, 0, 154),
     SC_SYNC,
@@ -2975,11 +2976,11 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ProxSouthGatePlacements[] = {
+static ACTOR_PLACE ProxSouthGatePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxSouthGateFarewellPlacements[] = {
+static ACTOR_PLACE ProxSouthGateFarewellPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         88, 0, 248, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3005,7 +3006,7 @@ ACTOR_PLACE ProxSouthGateFarewellPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxTownPlacements[] = {
+static ACTOR_PLACE ProxTownPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         248, 0, 456, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3035,7 +3036,7 @@ ACTOR_PLACE ProxTownPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxNorthPlacements[] = {
+static ACTOR_PLACE ProxNorthPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         540, 0, 388, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3067,7 +3068,7 @@ ACTOR_PLACE ProxNorthPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxNorthPlacementsOnceLit[] = {
+static ACTOR_PLACE ProxNorthPlacementsOnceLit[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3099,7 +3100,7 @@ ACTOR_PLACE ProxNorthPlacementsOnceLit[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxHousesPlacements[] = {
+static ACTOR_PLACE ProxHousesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         88, 0, 192, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3137,7 +3138,7 @@ ACTOR_PLACE ProxHousesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxHousesPlacementsOnceLit[] = {
+static ACTOR_PLACE ProxHousesPlacementsOnceLit[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_MAN_IN_GREEN_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
         104, 0, 196, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_RED_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3185,7 +3186,7 @@ ACTOR_PLACE ProxHousesPlacementsOnceLit[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxCaveHomesPlacements[] = {
+static ACTOR_PLACE ProxCaveHomesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_PURPLE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         628, 0, 200, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_PURPLE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3195,7 +3196,7 @@ ACTOR_PLACE ProxCaveHomesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[] = {
+static ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[] = {
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_PURPLE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
         666, 0, 124, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_PROX_WOMAN_WITH_PURPLE_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3207,24 +3208,24 @@ ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE ProxSanctumPlacements[] = {
+static ACTOR_PLACE ProxSanctumPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_HEALER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         176, 0, 777, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     {SCENE_TABLE_END},
 };
 
-CUE ProxCues[] = {
+static CUE ProxCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxSouthGateCues[] = {
+static CUE ProxSouthGateCues[] = {
     {CUE_EXIT, PROX_SOUTH_GATE_WORLD_MAP, CONDITION_ALWAYS, PROX_SOUTH_GATE_WORLD_MAP},
     {CUE_EXIT, PROX_SOUTH_GATE_PROX, CONDITION_ALWAYS, PROX_SOUTH_GATE_PROX},
     {CUE_STEP, METATILE_BEHAVIOR_FAREWELL, FLAG_SAID_FAREWELL, SCRIPT_REF(scProxSayFarewell)},
     {CUE_TABLE_END},
 };
 
-CUE ProxTownCues[] = {
+static CUE ProxTownCues[] = {
     {CUE_EXIT, PROX_PROX_SOUTH_GATE, CONDITION_ALWAYS, PROX_PROX_SOUTH_GATE},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), PROX_PROX_HOUSES_SOUTHWEST, CONDITION_ALWAYS,
         SCRIPT_REF(scProxEnterInn)},
@@ -3318,7 +3319,7 @@ CUE ProxTownCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxNorthCues[] = {
+static CUE ProxNorthCues[] = {
     {CUE_EXIT, PROX_NORTH_PROX_WEST, CONDITION_ALWAYS, PROX_NORTH_PROX_WEST},
     {CUE_EXIT, PROX_NORTH_PROX_EAST, CONDITION_ALWAYS, PROX_NORTH_PROX_EAST},
     {CUE_EXIT, PROX_NORTH_WORLD_MAP, CONDITION_ALWAYS, PROX_NORTH_WORLD_MAP},
@@ -3403,7 +3404,7 @@ CUE ProxNorthCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxHousesCues[] = {
+static CUE ProxHousesCues[] = {
     {CUE_EXIT, PROX_HOUSES_PROX_SOUTH, CONDITION_ALWAYS, PROX_HOUSES_PROX_SOUTH},
     {CUE_EXIT, PROX_HOUSES_PROX_EAST_B, CONDITION_ALWAYS, PROX_HOUSES_PROX_EAST_B},
     {CUE_EXIT, PROX_HOUSES_PROX_CAVE_HOMES_NORTH, CONDITION_ALWAYS,
@@ -3537,7 +3538,7 @@ CUE ProxHousesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxCaveHomesCues[] = {
+static CUE ProxCaveHomesCues[] = {
     {STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK | FACING_NORTH, PROX_CAVE_HOMES_PROX_HOUSES_NORTH,
         CONDITION_ALWAYS, SCRIPT_REF(scProxClimbStairs)},
     {STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK | FACING_NORTH, PROX_CAVE_HOMES_PROX_HOUSES_WEST,
@@ -3581,7 +3582,7 @@ CUE ProxCaveHomesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ProxSanctumCues[] = {
+static CUE ProxSanctumCues[] = {
     {CUE_EXIT, PROX_SANCTUM_PROX, CONDITION_ALWAYS, PROX_SANCTUM_PROX},
     {CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scProxTalkToHealer)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, FLAG_MARS_BEACON_LIT,
@@ -3591,7 +3592,7 @@ CUE ProxSanctumCues[] = {
     {CUE_TABLE_END},
 };
 
-Sint32 ProxIsaacStepsForward[] = {
+static Sint32 ProxIsaacStepsForward[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(120, 0, 196),
     SC_SYNC,
@@ -3602,7 +3603,7 @@ Sint32 ProxIsaacStepsForward[] = {
     SC_END,
 };
 
-Sint32 ProxKradenStepsForward[] = {
+static Sint32 ProxKradenStepsForward[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 196),
     SC_SYNC,
@@ -3613,7 +3614,7 @@ Sint32 ProxKradenStepsForward[] = {
     SC_END,
 };
 
-Sint32 ProxJennasFatherWalksSouth[] = {
+static Sint32 ProxJennasFatherWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(136, 0, 348),
     SC_SYNC,
@@ -3624,7 +3625,7 @@ Sint32 ProxJennasFatherWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxJennasMotherWalksSouth[] = {
+static Sint32 ProxJennasMotherWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 348),
     SC_SYNC,
@@ -3635,7 +3636,7 @@ Sint32 ProxJennasMotherWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxLeftFileWalksSouth[] = {
+static Sint32 ProxLeftFileWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(136, 0, 248),
     SC_SYNC,
@@ -3648,7 +3649,7 @@ Sint32 ProxLeftFileWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxRightFileWalksSouth[] = {
+static Sint32 ProxRightFileWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 248),
     SC_SYNC,
@@ -3661,7 +3662,7 @@ Sint32 ProxRightFileWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxGaretWalksSouth[] = {
+static Sint32 ProxGaretWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 248),
     SC_SYNC,
@@ -3672,7 +3673,7 @@ Sint32 ProxGaretWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxJennaWalksSouth[] = {
+static Sint32 ProxJennaWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 272),
     SC_SYNC,
@@ -3681,7 +3682,7 @@ Sint32 ProxJennaWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxIsaacWalksSouth[] = {
+static Sint32 ProxIsaacWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(120, 0, 220),
     SC_SYNC,
@@ -3698,7 +3699,7 @@ Sint32 ProxIsaacWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxLeaderWalksSouth[] = {
+static Sint32 ProxLeaderWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(140, 0, 220),
     SC_SYNC,
@@ -3715,7 +3716,7 @@ Sint32 ProxLeaderWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxKradenWalksSouth[] = {
+static Sint32 ProxKradenWalksSouth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 240),
     SC_SYNC,
@@ -3724,7 +3725,7 @@ Sint32 ProxKradenWalksSouth[] = {
     SC_END,
 };
 
-Sint32 ProxJennaRunsAhead[] = {
+static Sint32 ProxJennaRunsAhead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 348),
     SC_SYNC,
@@ -3736,7 +3737,7 @@ Sint32 ProxJennaRunsAhead[] = {
 };
 
 // The same script as ProxJennasMotherWalksSouth, under another name.
-Sint32 ProxGaretRunsAhead[] = {
+static Sint32 ProxGaretRunsAhead[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 348),
     SC_SYNC,

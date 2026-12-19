@@ -1,7 +1,7 @@
 // Sparkles rising about an actor, as about an Adept a tablet has taught
 // Psynergy: every eighth tick a white sparkle starts within 16 pixels to either
 // side of it, 8 to 39 pixels up, and rises half a pixel a tick.
-void scActorEmitSparkles(ACTOR *actor)
+static void scActorEmitSparkles(ACTOR *actor)
 {
     if ((TickCount & 7) == 0)
     {

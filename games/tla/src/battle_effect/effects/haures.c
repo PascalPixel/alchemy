@@ -210,24 +210,24 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     VECTOR2 pos;
     VECTOR2 velocity;
 #endif
-    Sint32        morph;
-    Sint32        morphStep;
-    Sint32        dived;
-    Sint32        i;
-    Sint32        dropPlace[4];
-    FIXED         bodyPlace[4];
-    SCALE         riseScale;
-    SCALE         chargeScale;
-    SCALE         orbitScale;
-    MODEL_TEXTURE texture;
-    MODEL_TEXTURE burstTexture;
-    MODEL_TEXTURE wideTexture;
-    MODEL_TEXTURE bandTexture;
-    SPR          *sprite;
-    const Uint8  *particleX;
-    Uint8        *buf;
-    Uint8        *shades;
-    Uint16       *dest;
+    Sint32           morph;
+    Sint32           morphStep;
+    Sint32           dived;
+    Sint32           i;
+    Sint32           dropPlace[4];
+    FIXED            bodyPlace[4];
+    SCALE            riseScale;
+    SCALE            chargeScale;
+    SCALE            orbitScale;
+    MODEL_TEXTURE    texture;
+    MODEL_TEXTURE    burstTexture;
+    MODEL_TEXTURE    wideTexture;
+    MODEL_TEXTURE    bandTexture;
+    SPR             *sprite;
+    const Uint8     *particleX;
+    Uint8           *buf;
+    Uint8           *shades;
+    volatile Uint16 *dest;
 
     buf        = MapGridMetatileBuffer;
     shades     = HauresMoundShades;
@@ -257,7 +257,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     btEffectCreateSprites(HAURES_CLAW_PIECES, SPRITE_HAURES, 2);
     for (i = 0; i != HAURES_FLAME_COUNT; i++)
     {
-        sprite = (SPR *)fdSpriteCreateStub(SPRITE_HAURES_FLAME);
+        sprite = fdSpriteCreateStub(SPRITE_HAURES_FLAME);
         state->sprites[HAURES_FIRST_FLAME + i] = sprite;
         if (sprite != NULL)
         {
@@ -273,7 +273,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     }
     for (i = 0; i != HAURES_DROP_SPRITE_COUNT; i++)
     {
-        sprite = (SPR *)fdSpriteCreateStub(SPRITE_HAURES_DOT);
+        sprite = fdSpriteCreateStub(SPRITE_HAURES_DOT);
         state->sprites[HAURES_FIRST_DROP_SPRITE + i] = sprite;
         if (sprite != NULL)
         {
@@ -341,7 +341,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     HauresMoundStripEnd[1] = 0;
     HauresMoundStripEnd[2] = 0;
     {
-        dest = (Uint16 *)&BG_PLTT_COLOR(0, 1);
+        dest = &BG_PLTT_COLOR(0, 1);
 
         for (i = 1; i != SHEET_PALETTE_COLORS; i++)
         {
@@ -380,7 +380,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         }
     }
     {
-        dest = (Uint16 *)&OBJ_PLTT_COLOR(HAURES_STAMP_PALETTE, 0);
+        dest = &OBJ_PLTT_COLOR(HAURES_STAMP_PALETTE, 0);
 
         for (i = 0; i != PALETTE_COLORS; i++, dest++)
         {
@@ -415,9 +415,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 pos.y                = toFIXED(120);
                 velocity.x           = 0;
                 velocity.y           = 0;
-                slWordsCopyEntry((void *)&BG_PLTT_COLOR(6, 0),
-                                 battle->palette,
-                                 sizeof(battle->palette));
+                slWordsCopy(&BG_PLTT_COLOR(6, 0),
+                            battle->palette,
+                            sizeof(battle->palette));
                 {
                     Uint8 *shade = shades;
 
@@ -823,7 +823,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
                 if (tick == HAURES_SLASH_TICK)
                 {
-                    Uint16 *dest = (Uint16 *)&BG_PLTT_COLOR(0, 1);
+                    volatile Uint16 *dest = &BG_PLTT_COLOR(0, 1);
 
                     // DEAD: a ramp of reds that MarsDjinnSheet's colours
                     // replace before the tick shows it; the ROM keeps its loop.
@@ -843,8 +843,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     }
                     btResourceLoadAndDecompress(
                         RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);
-                    slWordsCopyEntry(
-                        (void *)BG_PLTT,
+                    slWordsCopy(
+                        BG_PLTT,
                         slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                         SHEET_PALETTE_BYTES);
                     EFFECT_SET_TRANSFER(
@@ -1139,9 +1139,9 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     btEffectSetupBlendedDisplay();
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     btEffectCreateSprites(HAURES_BODY_PIECES, SPRITE_HAURES, 2);
-    slWordsCopyEntry((void *)BG_PLTT,
-                     slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
-                     SHEET_PALETTE_BYTES);
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+                SHEET_PALETTE_BYTES);
     // DEAD: the claw's six slashes are laid out as textures the charge never
     // draws; the ROM keeps the loading and the copy.
     btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);

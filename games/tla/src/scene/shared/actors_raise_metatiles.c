@@ -1,7 +1,7 @@
 // For each statue of a list of (statue, metatile, cap) rows ended by
 // ACTOR_LIST_END: holds it still, without a shadow, and raises the metatile it
 // stands on 32 pixels above the ground there, so it stands as a block.
-void scMagmaRockInsideRaiseActorMetatiles(Uint16 *list)
+static void scMagmaRockInsideRaiseActorMetatiles(Uint16 *list)
 {
     for (; *list != ACTOR_LIST_END; list += 3)
     {

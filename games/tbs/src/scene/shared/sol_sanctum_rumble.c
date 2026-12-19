@@ -6,6 +6,7 @@
 #include "field/field_engine_functions.h"
 #include "field/field_functions.h"
 #include "field/field_state.h"
+#include "field/scene_tables.h"
 #include "field/screen_transition.h"
 #include "flags.h"
 #include "game/game.h"

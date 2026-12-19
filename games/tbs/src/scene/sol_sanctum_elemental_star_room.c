@@ -44,6 +44,7 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "sounds.h"
+#include "field/facing.h"
 #include "field/script_inline.h"
 #include "graphics/palette_buffers.h"
 #include "scene/exits/sol_sanctum.h"
@@ -54,11 +55,11 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Sint32      SolSanctumElementalStarRoomAngleScript[];
-extern Sint32      ItemIconGrowScript[];
-extern Uint32      SolSanctumElementalStarRoomExits[];
-extern ACTOR_PLACE SolSanctumElementalStarRoomActorPlacements[];
-extern CUE         SolSanctumElementalStarRoomCues[];
+static Sint32      SolSanctumElementalStarRoomAngleScript[];
+static Sint32      ItemIconGrowScript[];
+static Uint32      SolSanctumElementalStarRoomExits[];
+static ACTOR_PLACE SolSanctumElementalStarRoomActorPlacements[];
+static CUE         SolSanctumElementalStarRoomCues[];
 extern Uint16      SolSanctumStarMetatiles[];
 
 static void        scSolSanctumElementalStarRoomBagJupiterStar(void);
@@ -229,14 +230,12 @@ static inline void scSolSanctumElementalStarRoomSkipMessages(Sint32 amount)
     FieldStateWork->msg += amount;
 }
 
-#include "shared/actor_facing.c"
-
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SolSanctumStarRoomEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2522,7 +2521,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-Sint32 SolSanctumElementalStarRoomAngleScript[] = {
+static Sint32 SolSanctumElementalStarRoomAngleScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -2531,7 +2530,7 @@ Sint32 SolSanctumElementalStarRoomAngleScript[] = {
 
 #include "shared/sol_sanctum_star_room_entrances.c"
 
-Uint32 SolSanctumElementalStarRoomExits[] = {
+static Uint32 SolSanctumElementalStarRoomExits[] = {
     SCENE_EXITS(SolSanctumElementalStarRoom),
     SCENE_EXIT(SOL_SANCTUM_ELEMENTAL_STAR_ROOM_TO_SOL_SANCTUM_ERUPTION,
                SolSanctumEruption,
@@ -2540,7 +2539,7 @@ Uint32 SolSanctumElementalStarRoomExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE SolSanctumElementalStarRoomActorPlacements[] = {
+static ACTOR_PLACE SolSanctumElementalStarRoomActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2582,7 +2581,7 @@ ACTOR_PLACE SolSanctumElementalStarRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE SolSanctumElementalStarRoomCues[] = {
+static CUE SolSanctumElementalStarRoomCues[] = {
     { CUE_TALK, ACTOR_KRADEN, CONDITION_ALWAYS,
       SCRIPT_REF(scSolSanctumElementalStarRoomTalkToKraden) },
     { CUE_TALK, ACTOR_JENNA, CONDITION_ALWAYS,

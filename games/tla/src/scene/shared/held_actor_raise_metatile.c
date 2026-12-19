@@ -1,6 +1,6 @@
 // Raises the metatile under the pillar a push or Move has just set down
 // (FIELD_STATE.movedBlock), as scPillarRaise does.
-void scHeldActorRaiseMetatile()
+static void scHeldActorRaiseMetatile(void)
 {
     ACTOR          *held = FieldStateWork->movedBlock;
     Uint8          *metatiles;

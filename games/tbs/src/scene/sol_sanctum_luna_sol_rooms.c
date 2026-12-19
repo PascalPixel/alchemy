@@ -86,10 +86,10 @@ Uint16 SolSanctumLunaSolRoomsFirstLightTimer BSS_DATA ALIGNED(4);
 Sint32 SolSanctumLunaSolRoomsLandingShake             BSS_DATA;
 Uint16 SolSanctumLunaSolRoomsFourthLightTimer         BSS_DATA;
 
-extern SCENE_ENTRANCE SolSanctumLunaSolRoomsEntrances[];
-extern Uint32         SolSanctumLunaSolRoomsExits[];
-extern ACTOR_PLACE    SolSanctumLunaSolRoomsActorPlacements[];
-extern CUE            SolSanctumLunaSolRoomsCues[];
+static SCENE_ENTRANCE SolSanctumLunaSolRoomsEntrances[];
+static Uint32         SolSanctumLunaSolRoomsExits[];
+static ACTOR_PLACE    SolSanctumLunaSolRoomsActorPlacements[];
+static CUE            SolSanctumLunaSolRoomsCues[];
 
 // The placed actors, numbered in the order of
 // SolSanctumLunaSolRoomsActorPlacements; Jenna and Garet, its last rows, keep
@@ -243,7 +243,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SolSanctumLunaSolRoomsEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1800,7 +1800,7 @@ static void scSolSanctumLunaSolRoomsTalkToKraden(void)
 }
 
 // clang-format off
-SCENE_ENTRANCE SolSanctumLunaSolRoomsEntrances[] = {
+static SCENE_ENTRANCE SolSanctumLunaSolRoomsEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 288, 0, 157, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
     {SOL_SANCTUM_LUNA_SOL_ROOMS_SOL_SANCTUM_RELIEFS, CONDITION_ALWAYS,
      55, 0, 477, FACING_NORTH, 0, 0, 0, 752, 496, 0},
@@ -1822,7 +1822,7 @@ SCENE_ENTRANCE SolSanctumLunaSolRoomsEntrances[] = {
 };
 // clang-format on
 
-Uint32 SolSanctumLunaSolRoomsExits[] = {
+static Uint32 SolSanctumLunaSolRoomsExits[] = {
     SCENE_EXITS(SolSanctumLunaSolRooms),
     SCENE_EXIT(SOL_SANCTUM_LUNA_SOL_ROOMS_SOL_SANCTUM_RELIEFS,
                SolSanctumReliefs,
@@ -1850,7 +1850,7 @@ Uint32 SolSanctumLunaSolRoomsExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE SolSanctumLunaSolRoomsActorPlacements[] = {
+static ACTOR_PLACE SolSanctumLunaSolRoomsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 152, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1877,7 +1877,7 @@ ACTOR_PLACE SolSanctumLunaSolRoomsActorPlacements[] = {
 };
 // clang-format on
 
-CUE SolSanctumLunaSolRoomsCues[] = {
+static CUE SolSanctumLunaSolRoomsCues[] = {
     {CUE_TALK,
      ACTOR_KRADEN, CONDITION_ALWAYS,
      SCRIPT_REF(scSolSanctumLunaSolRoomsTalkToKraden)},

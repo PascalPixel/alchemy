@@ -221,17 +221,17 @@ enum
     INN_ID_MADRA = 1
 };
 
-extern Sint32         MadraRoomsShinLifted[];
-extern Sint32         MadraRoomsShinFalls[];
-void                  scMadraRoomsSayFarewellAgain(void);
-void                  scMadraRoomsAskToStayLonger(void);
-extern Sint32         MadraRoomsOldManWalksToBackRoom[];
-extern Sint32         MadraRoomsWifeComesBack[];
-extern Sint32         MadraRoomsOldManComesBack[];
-extern Sint32         MadraRoomsCharFollows[];
-extern Sint32         MadraRoomsShinAndFriendRunAway[];
-extern Sint32         MadraRoomsWifeWalksToBackRoom[];
-extern Sint32         MadraRoomsLeaderStepsAside[];
+static Sint32         MadraRoomsShinLifted[];
+static Sint32         MadraRoomsShinFalls[];
+static void           scMadraRoomsSayFarewellAgain(void);
+static void           scMadraRoomsAskToStayLonger(void);
+static Sint32         MadraRoomsOldManWalksToBackRoom[];
+static Sint32         MadraRoomsWifeComesBack[];
+static Sint32         MadraRoomsOldManComesBack[];
+static Sint32         MadraRoomsCharFollows[];
+static Sint32         MadraRoomsShinAndFriendRunAway[];
+static Sint32         MadraRoomsWifeWalksToBackRoom[];
+static Sint32         MadraRoomsLeaderStepsAside[];
 
 // Counts one more weird answer Felix gives (fdScriptCountAnswer, through the
 // overlay's stub).
@@ -252,17 +252,17 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE MadraRoomsPlacements[];
-extern ACTOR_PLACE MadraRoomsPlacementsOnReturn[];
-extern ACTOR_PLACE MadraRoomsJailPlacements[];
-extern ACTOR_PLACE MadraRoomsSecondRoomsPlacements[];
-extern CUE         MadraRoomsCuesBeforeRaid[];
-extern CUE         MadraRoomsJailCues[];
-extern CUE         MadraRoomsSecondRoomsCues[];
-extern CUE         MadraRoomsCuesAfterRaid[];
-extern CUE         MadraRoomsCuesOnReturn[];
+static ACTOR_PLACE MadraRoomsPlacements[];
+static ACTOR_PLACE MadraRoomsPlacementsOnReturn[];
+static ACTOR_PLACE MadraRoomsJailPlacements[];
+static ACTOR_PLACE MadraRoomsSecondRoomsPlacements[];
+static CUE         MadraRoomsCuesBeforeRaid[];
+static CUE         MadraRoomsJailCues[];
+static CUE         MadraRoomsSecondRoomsCues[];
+static CUE         MadraRoomsCuesAfterRaid[];
+static CUE         MadraRoomsCuesOnReturn[];
 
-void               scMadraRoomsShinAngersPiers(void);
+static void        scMadraRoomsShinAngersPiers(void);
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -279,7 +279,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // corner: "Indra is in direct contact with southern Gondowan... Will we be
 // safe?" Told yes, she says Felix is only trying to make her feel better; told
 // no, she tells him to stop getting folks worked up.
-void scMadraRoomsAskWillWeBeSafe(void)
+static void scMadraRoomsAskWillWeBeSafe(void)
 {
     Sint32 msg;
 
@@ -309,7 +309,7 @@ void scMadraRoomsAskWillWeBeSafe(void)
 // week's troubles, then of the Kibombo's wicked magic, and when Felix brings
 // Piers home of the dead fish on the shore, which the later editions ask as a
 // question.
-void scMadraRoomsTalkToInnkeeper(void)
+static void scMadraRoomsTalkToInnkeeper(void)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -370,7 +370,7 @@ void scMadraRoomsTalkToInnkeeper(void)
 // Talking to the healer in the round sanctum from across his counter opens the
 // sanctum's services; from any other side he talks of the town's trials, then
 // of the Kibombo, and later of the warming sea.
-void scMadraRoomsTalkToHealer(Sint32 actor)
+static void scMadraRoomsTalkToHealer(Sint32 actor)
 {
     Uint16 facing = fdActorGet(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -398,7 +398,7 @@ void scMadraRoomsTalkToHealer(Sint32 actor)
 // Felix goes to touch the Black Crystal on the mantel in the elder's house: the
 // auburn-haired woman by the table hops up, turns to him and cries "Don't touch
 // that gem! The elder gave us strict orders to protect it!"
-void scMadraRoomsGuardElderGem(void)
+static void scMadraRoomsGuardElderGem(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -416,7 +416,7 @@ void scMadraRoomsGuardElderGem(void)
 // in the house south of the market: he wonders how to climb the cliffs to get
 // one, and once he has the Healing Fungus, he looks forward to dinner, then
 // says he ate too much.
-void scMadraRoomsTalkToMushroomLover(void)
+static void scMadraRoomsTalkToMushroomLover(void)
 {
     Sint32 msg;
 
@@ -455,7 +455,7 @@ void scMadraRoomsTalkToMushroomLover(void)
 // husband's love of the rare mushrooms of the Gondowan Cliffs, begs the party
 // to find the right one once he has turned down the Laughing Fungus, and after
 // the Healing Fungus talks of cooking it.
-void scMadraRoomsTalkToMushroomCook(void)
+static void scMadraRoomsTalkToMushroomCook(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
@@ -493,7 +493,7 @@ void scMadraRoomsTalkToMushroomCook(void)
 
 // Casting Mind Read on the mushroom lover: he thinks of the mushrooms he longs
 // for, and once he has the Healing Fungus, of dinner.
-void scMadraRoomsMindReadMushroomLover(void)
+static void scMadraRoomsMindReadMushroomLover(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
@@ -534,7 +534,7 @@ void scMadraRoomsMindReadMushroomLover(void)
 
 // Casting Mind Read on the mushroom lover's wife: she thinks of her husband
 // growing old, and once he has the Healing Fungus, of cooking it.
-void scMadraRoomsMindReadMushroomCook(void)
+static void scMadraRoomsMindReadMushroomCook(void)
 {
     if (fdScriptGetFlag(FLAG_MADRA_HEALING_FUNGUS_GIVEN))
     {
@@ -577,7 +577,7 @@ void scMadraRoomsMindReadMushroomCook(void)
 // Piers did, once Felix brings Piers home: the first time on a visit he strains
 // and groans "Uhhhnnn... UHHHNNN!", and afterwards he wonders how anyone makes
 // ice just by thinking.
-void scMadraRoomsTalkToManFocusingOnIce(void)
+static void scMadraRoomsTalkToManFocusingOnIce(void)
 {
     if (!fdScriptGetFlag(FLAG_MADRA_FOCUSING_MAN_GROANED))
     {
@@ -623,7 +623,7 @@ const CUE *scGetCues(void)
 
 // The Black Crystal sits on the mantel in the elder's house until the Kibombo
 // steal it in their raid (FLAG_BRIGGS_CAUGHT), after which it is gone.
-void scMadraRoomsPlaceBlackCrystal(void)
+static void scMadraRoomsPlaceBlackCrystal(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
@@ -646,7 +646,7 @@ scMadraRoomsPlaceFacing(Sint32 actorId, Sint32 x, Sint32 z, Uint16 facing)
 // Sets up the jail: the first time Felix walks in, Shin angers Piers
 // (scMadraRoomsShinAngersPiers); afterwards Shin and his friend are gone until
 // the Kibombo's raid, when they are back in the jail.
-void scMadraRoomsSetUpJail(void)
+static void scMadraRoomsSetUpJail(void)
 {
     if (!fdScriptGetFlag(FLAG_BRIGGS_CAUGHT))
     {
@@ -757,7 +757,7 @@ Sint32 scPrepareMap(void)
 
 // Turns an actor's sprite a thirty-second of a turn, a tick of Shin falling
 // over (MadraRoomsShinFalls).
-Sint32 scMadraRoomsRotateSprite(ACTOR *actor)
+static Sint32 scMadraRoomsRotateSprite(ACTOR *actor)
 {
     SPR *sprite;
 
@@ -768,7 +768,7 @@ Sint32 scMadraRoomsRotateSprite(ACTOR *actor)
 }
 
 // Unused: stands an actor's sprite upright again; no script calls it.
-UNUSED Sint32 scMadraRoomsResetSpriteRotation(ACTOR *actor)
+static UNUSED Sint32 scMadraRoomsResetSpriteRotation(ACTOR *actor)
 {
     SPR *sprite;
 
@@ -780,7 +780,7 @@ UNUSED Sint32 scMadraRoomsResetSpriteRotation(ACTOR *actor)
 
 // The party enters the jail as Shin and his friend accuse Piers of being one of
 // the Champa, and sees Piers, angered, lift Shin on a shaft of ice.
-void scMadraRoomsShinAngersPiers(void)
+static void scMadraRoomsShinAngersPiers(void)
 {
     Sint32 i;
     ACTOR *felix;
@@ -1022,7 +1022,7 @@ void scMadraRoomsShinAngersPiers(void)
 // Talking to Piers in his metatile in Madra's jail: "Ah... When will that
 // kindly elder return and end my imprisonment? I have no time to wait, but I
 // don't want to have to hurt anyone..."
-void scMadraRoomsTalkToPiers(void)
+static void scMadraRoomsTalkToPiers(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1036,7 +1036,7 @@ void scMadraRoomsTalkToPiers(void)
 // Casting Mind Read on Piers in his metatile: he regrets using his Psynergy in
 // anger, then senses someone using Psynergy and looks about for them, and
 // wonders when he will be freed.
-void scMadraRoomsMindReadPiers(void)
+static void scMadraRoomsMindReadPiers(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1071,7 +1071,7 @@ void scMadraRoomsMindReadPiers(void)
 
 // Unused: Piers' Frost at the jail's puddle alone, as
 // scMadraRoomsShinAngersPiers plays it; nothing calls it.
-UNUSED void scMadraRoomsPiersUsesPsynergy(void)
+static UNUSED void scMadraRoomsPiersUsesPsynergy(void)
 {
     fdPsynergyLoadResources(ABILITY_FROST, 1);
     fdPsynergySetupActorPair(ACTOR_PIERS, ACTOR_JAIL_PUDDLE);
@@ -1084,7 +1084,7 @@ UNUSED void scMadraRoomsPiersUsesPsynergy(void)
 // Felix gives the old mushroom lover the Healing Fungus from the Gondowan
 // Cliffs: "Oh, my... Is... Is that..." He and his wife go to their back room
 // and come back with Char, the Mars Djinni, who joins the party.
-void scMadraRoomsGiveHealingFungus(void)
+static void scMadraRoomsGiveHealingFungus(void)
 {
     ACTOR *actor;
 
@@ -1188,7 +1188,7 @@ void scMadraRoomsGiveHealingFungus(void)
 // Felix gives the old mushroom lover the Laughing Fungus: he tells his wife
 // "No, dear... They look similar, but these aren't quite right." and turns it
 // down.
-void scMadraRoomsGiveLaughingFungus(void)
+static void scMadraRoomsGiveLaughingFungus(void)
 {
     ACTOR *felix;
 
@@ -1256,7 +1256,7 @@ static inline void scMadraRoomsWalkIntoLeader(Sint32 actorId)
 // 5) and (44, 6), a few steps in from the door), the mayor cries "Felix! You're
 // back!" and his household welcomes Piers home, asking after his jewel and
 // apologising for his imprisonment.
-void scMadraRoomsWelcomePiersHome(void)
+static void scMadraRoomsWelcomePiersHome(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1396,7 +1396,7 @@ void scMadraRoomsWelcomePiersHome(void)
 
 // The welcome's end when Piers has already agreed to sail for Lemuria: the
 // household asks "Ah, so you'll be leaving again, will you?"
-void scMadraRoomsSayFarewellAgain(void)
+static void scMadraRoomsSayFarewellAgain(void)
 {
     scFieldScriptSetMessageId((Sint32)MsgMadraRoomsAhSoYoullBeLeaving);
     // "Ah, so you'll be leaving again, will you?"
@@ -1442,7 +1442,7 @@ void scMadraRoomsSayFarewellAgain(void)
 // The welcome's end when Piers has not yet agreed to sail: the household asks
 // the party to stay a little longer now that the jewel is recovered, and Piers
 // explains why he cannot.
-void scMadraRoomsAskToStayLonger(void)
+static void scMadraRoomsAskToStayLonger(void)
 {
     scFieldScriptSetMessageId((Sint32)MsgMadraRoomsIfYouveAlreadyRecovered);
     fdActorSetAnimationAndWait(ACTOR_ELDERS_GRANDSON, ANIM_NOD);
@@ -1555,7 +1555,7 @@ void scMadraRoomsAskToStayLonger(void)
 // clang-format off
 // The old couple's walks into their back room and out again as they fetch Char for the Healing
 // Fungus. First the wife's walk in, out of sight.
-Sint32 MadraRoomsWifeWalksToBackRoom[] = {
+static Sint32 MadraRoomsWifeWalksToBackRoom[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(356, 72),
     SC_SYNC,
@@ -1566,7 +1566,7 @@ Sint32 MadraRoomsWifeWalksToBackRoom[] = {
 };
 
 // Felix's script as the old man passes: one step aside.
-Sint32 MadraRoomsLeaderStepsAside[] = {
+static Sint32 MadraRoomsLeaderStepsAside[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(339, 111),
     SC_SYNC,
@@ -1579,7 +1579,7 @@ Sint32 MadraRoomsLeaderStepsAside[] = {
 
 // The same script as MadraRoomsWifeWalksToBackRoom, under another name: the mushroom lover follows
 // her by the same way to the back room to fetch Char.
-Sint32 MadraRoomsOldManWalksToBackRoom[] = {
+static Sint32 MadraRoomsOldManWalksToBackRoom[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(356, 72),
     SC_SYNC,
@@ -1590,7 +1590,7 @@ Sint32 MadraRoomsOldManWalksToBackRoom[] = {
 };
 
 // The mushroom cook's script back to her place.
-Sint32 MadraRoomsWifeComesBack[] = {
+static Sint32 MadraRoomsWifeComesBack[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_POSITION(327, 0, 71),
     SC_SET(SW_FACING, FACING_EAST),
@@ -1609,7 +1609,7 @@ Sint32 MadraRoomsWifeComesBack[] = {
 };
 
 // The mushroom lover's script back from the back room with Char.
-Sint32 MadraRoomsOldManComesBack[] = {
+static Sint32 MadraRoomsOldManComesBack[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_POSITION(327, 0, 71),
     SC_SET(SW_FACING, FACING_EAST),
@@ -1628,7 +1628,7 @@ Sint32 MadraRoomsOldManComesBack[] = {
 };
 
 // Char comes out of the back room with the old man, along the same way.
-Sint32 MadraRoomsCharFollows[] = {
+static Sint32 MadraRoomsCharFollows[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_POSITION(327, 24, 71),
     SC_SET(SW_FACING, FACING_EAST),
@@ -1704,7 +1704,7 @@ Uint32 SceneExits[] = {
 
 // Madra's houses, inn and sanctum until the party returns with Piers (MADRA_ROOMS_ACTOR_ID,
 // then MADRA_ROOMS_TRAVELERS_ACTOR_ID).
-ACTOR_PLACE MadraRoomsPlacements[] = {
+static ACTOR_PLACE MadraRoomsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_ORANGE_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
                     184, 0, 120, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_AUBURN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1756,7 +1756,7 @@ ACTOR_PLACE MadraRoomsPlacements[] = {
 
 // Madra's houses once the party returns with Piers (MADRA_ROOMS_ACTOR_ID, then
 // MADRA_ROOMS_RETURN_ACTOR_ID).
-ACTOR_PLACE MadraRoomsPlacementsOnReturn[] = {
+static ACTOR_PLACE MadraRoomsPlacementsOnReturn[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_ORANGE_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,
                     184, 0, 120, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_AUBURN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1819,7 +1819,7 @@ ACTOR_PLACE MadraRoomsPlacementsOnReturn[] = {
 };
 
 // The jail (MADRA_ROOMS_JAIL_ACTOR_ID).
-ACTOR_PLACE MadraRoomsJailPlacements[] = {
+static ACTOR_PLACE MadraRoomsJailPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     528, 0, 840, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1842,7 +1842,7 @@ ACTOR_PLACE MadraRoomsJailPlacements[] = {
 };
 
 // The left cavern home (MADRA_ROOMS_CAVERN_HOME_ACTOR_ID).
-ACTOR_PLACE MadraRoomsSecondRoomsPlacements[] = {
+static ACTOR_PLACE MadraRoomsSecondRoomsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_GREEN_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     192, 0, 128, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_WHITE_DRESS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1855,7 +1855,7 @@ ACTOR_PLACE MadraRoomsSecondRoomsPlacements[] = {
 };
 
 // The houses' talk and Mind Read before the Kibombo raid.
-CUE MadraRoomsCuesBeforeRaid[] = {
+static CUE MadraRoomsCuesBeforeRaid[] = {
     {CUE_EXIT,
      MADRA_ROOMS_HOUSES_MADRA_SOUTHWEST, CONDITION_ALWAYS,
      MADRA_ROOMS_HOUSES_MADRA_SOUTHWEST},
@@ -2013,7 +2013,7 @@ CUE MadraRoomsCuesBeforeRaid[] = {
 };
 
 // The jail's talk and Mind Read, by the story flags.
-CUE MadraRoomsJailCues[] = {
+static CUE MadraRoomsJailCues[] = {
     {CUE_EXIT,
      MADRA_ROOMS_HOUSES_MADRA_WEST, CONDITION_ALWAYS,
      MADRA_ROOMS_HOUSES_MADRA_WEST},
@@ -2066,7 +2066,7 @@ CUE MadraRoomsJailCues[] = {
 };
 
 // The left cavern home's talk and Mind Read, by the story flags.
-CUE MadraRoomsSecondRoomsCues[] = {
+static CUE MadraRoomsSecondRoomsCues[] = {
     {CUE_EXIT,
      MADRA_ROOMS_CAVERN_HOMES_MADRA_EAST, CONDITION_ALWAYS,
      MADRA_ROOMS_CAVERN_HOMES_MADRA_EAST},
@@ -2126,7 +2126,7 @@ CUE MadraRoomsSecondRoomsCues[] = {
 };
 
 // The houses' talk and Mind Read once the Kibombo have raided Madra.
-CUE MadraRoomsCuesAfterRaid[] = {
+static CUE MadraRoomsCuesAfterRaid[] = {
     {CUE_EXIT,
      MADRA_ROOMS_HOUSES_MADRA_SOUTHWEST, CONDITION_ALWAYS,
      MADRA_ROOMS_HOUSES_MADRA_SOUTHWEST},
@@ -2277,7 +2277,7 @@ CUE MadraRoomsCuesAfterRaid[] = {
 
 // The houses' talk and Mind Read once the party returns with Piers, the welcome, and the mushroom
 // trade.
-CUE MadraRoomsCuesOnReturn[] = {
+static CUE MadraRoomsCuesOnReturn[] = {
     {CUE_EXIT,
      MADRA_ROOMS_HOUSES_MADRA_SOUTHWEST, CONDITION_ALWAYS,
      MADRA_ROOMS_HOUSES_MADRA_SOUTHWEST},
@@ -2446,7 +2446,7 @@ CUE MadraRoomsCuesOnReturn[] = {
 };
 
 // Shin and then his friend run out of the jail, crying for help.
-Sint32 MadraRoomsShinAndFriendRunAway[] = {
+static Sint32 MadraRoomsShinAndFriendRunAway[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(408, 0, 872),
     SC_SYNC,
@@ -2459,7 +2459,7 @@ Sint32 MadraRoomsShinAndFriendRunAway[] = {
 };
 
 // Shin falls over, a quarter turn in eight ticks.
-Sint32 MadraRoomsShinFalls[] = {
+static Sint32 MadraRoomsShinFalls[] = {
     SC_CALL(scMadraRoomsRotateSprite),
     SC_WAIT(1),
     SC_CALL(scMadraRoomsRotateSprite),
@@ -2480,7 +2480,7 @@ Sint32 MadraRoomsShinFalls[] = {
 };
 
 // Piers' shaft of ice lifts Shin and holds him bobbing in the air.
-Sint32 MadraRoomsShinLifted[] = {
+static Sint32 MadraRoomsShinLifted[] = {
     SC_SET(SW_MOTION, 0),
     SC_WAIT(100),
     SC_WAIT(36),

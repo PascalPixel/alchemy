@@ -18,10 +18,6 @@
 // (scJupiterLighthouseIsaacAndIvanFall).
 
 #include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
 
 #include "field/field_engine.h"
 #include "game/game.h"
@@ -59,40 +55,40 @@ struct METATILE_TARGET_ENTRY;
 
 void                         scPaletteCycleSetPausesInScripts(Sint32 value);
 
-extern Uint32                JupiterLighthouseGaretHangsScript[];
-extern Uint32                JupiterLighthouseMiaScript[];
-extern Uint32                JupiterLighthouseFelixLooksAroundScript[];
-extern Uint32                JupiterLighthouseKradenArrivesWestScript[];
-extern Uint32                JupiterLighthouseKradenArrivesEastScript[];
-extern Uint32                JupiterLighthousePiersArrivesWestScript[];
-extern Uint32                JupiterLighthouseJennaArrivesEastScript[];
-extern Uint32                JupiterLighthouseShebaArrivesWestScript[];
+static Uint32                JupiterLighthouseGaretHangsScript[];
+static Uint32                JupiterLighthouseMiaScript[];
+static Uint32                JupiterLighthouseFelixLooksAroundScript[];
+static Uint32                JupiterLighthouseKradenArrivesWestScript[];
+static Uint32                JupiterLighthouseKradenArrivesEastScript[];
+static Uint32                JupiterLighthousePiersArrivesWestScript[];
+static Uint32                JupiterLighthouseJennaArrivesEastScript[];
+static Uint32                JupiterLighthouseShebaArrivesWestScript[];
 
-extern Uint32                JupiterLighthouseAgatioStepsUpScript[];
-extern Uint32                JupiterLighthouseKarstTurnsScript[];
-extern Uint32                JupiterLighthouseKarstFacesSouthScript[];
-extern Uint32                JupiterLighthouseAgatioFacesEastScript[];
-extern Uint32                JupiterLighthouseIsaacFacesWestScript[];
-extern Uint32                JupiterLighthouseIvanFacesNorthScript[];
+static Uint32                JupiterLighthouseAgatioStepsUpScript[];
+static Uint32                JupiterLighthouseKarstTurnsScript[];
+static Uint32                JupiterLighthouseKarstFacesSouthScript[];
+static Uint32                JupiterLighthouseAgatioFacesEastScript[];
+static Uint32                JupiterLighthouseIsaacFacesWestScript[];
+static Uint32                JupiterLighthouseIvanFacesNorthScript[];
 
-extern Uint32                JupiterLighthouseGatherAtFelixScript[];
+static Uint32                JupiterLighthouseGatherAtFelixScript[];
 
-extern Uint32                JupiterLighthouseFelixWaitsScript[];
-extern Uint32                JupiterLighthouseKradenWaitsScript[];
-extern Uint32                JupiterLighthousePiersStepsUpScript[];
-extern Uint32                JupiterLighthouseShebaStepsUpScript[];
-extern Uint32                JupiterLighthouseJennaStepsUpScript[];
+static Uint32                JupiterLighthouseFelixWaitsScript[];
+static Uint32                JupiterLighthouseKradenWaitsScript[];
+static Uint32                JupiterLighthousePiersStepsUpScript[];
+static Uint32                JupiterLighthouseShebaStepsUpScript[];
+static Uint32                JupiterLighthouseJennaStepsUpScript[];
 
-extern Uint32                JupiterLighthouseWalkToAerieScript[];
-extern Uint32                JupiterLighthouseLeaveForAerieScript[];
+static Uint32                JupiterLighthouseWalkToAerieScript[];
+static Uint32                JupiterLighthouseLeaveForAerieScript[];
 
-void                         scJupiterLighthouseRideUpperWhirlwind(void);
+static void                  scJupiterLighthouseRideUpperWhirlwind(void);
 
-void                         scJupiterLighthouseRideWhirlwind(void);
+static void                  scJupiterLighthouseRideWhirlwind(void);
 
-void                         scJupiterLighthouseOpenFloor(void);
+static void                  scJupiterLighthouseOpenFloor(void);
 
-void                         scJupiterLighthouseCloseFloor(void);
+static void                  scJupiterLighthouseCloseFloor(void);
 
 extern Uint32                FieldEffectShortScript[];
 extern Uint32                FieldEffectMediumScript[];
@@ -117,16 +113,11 @@ void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
 void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-#if !FIX_FUNCTION_SIGNATURES
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 #include "text/msg_ids.h"
 #include "scene/lighthouse_palettes.h"
 
 // An action script's call: clears the actor's sprite flags.
-Sint32 scJupiterLighthouseClearScriptedActorSpriteFlags(ACTOR *actor)
+static Sint32 scJupiterLighthouseClearScriptedActorSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -255,14 +246,14 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-ACTOR *scWhirlwindSpawn(ACTOR *src);
+ACTOR      *scWhirlwindSpawn(ACTOR *src);
 
 // Felix walks into the west whirlwind's path, on the walkway towards the left
 // tower at metatiles (13, 9) to (20, 9): a whirlwind blows out at him, catches
 // him and carries him spinning back east along the walkway, over the clouds, to
 // the doorway (fdWhirlwindCarryLeader). Nothing happens while a whirlwind is
 // already carrying him.
-void   scJupiterLighthouseRideUpperWhirlwind(void)
+static void scJupiterLighthouseRideUpperWhirlwind(void)
 {
     if (WhirlwindRiding == 0)
     {
@@ -277,7 +268,7 @@ void   scJupiterLighthouseRideUpperWhirlwind(void)
 // tower, and sets him down on the walkway's east end by the tower wall, beside
 // the eye-shaped switch by its door (fdWhirlwindCarryLeader). His Hover's
 // movement ends as he is caught. Walking there without Hover does nothing.
-void scJupiterLighthouseRideWhirlwind(void)
+static void scJupiterLighthouseRideWhirlwind(void)
 {
     if (WhirlwindRiding == 0)
     {
@@ -296,13 +287,13 @@ void scJupiterLighthouseRideWhirlwind(void)
     }
 }
 
-Sint32 scActorEmitSmoke(ACTOR *actor);
+Sint32      scActorEmitSmoke(ACTOR *actor);
 
 // Lightning strikes the energy block in a white flash, the ground shakes, Felix
 // jumps back, sparks rise from the block, and the path lights up to the Hover
 // pad beyond the gap, at metatile (65, 10). The bolt is a picture drawn on the
 // first background layer, faded out over the scene.
-void   scJupiterLighthouseFlashSky(void)
+static void scJupiterLighthouseFlashSky(void)
 {
     Uint16 *buf;
     Uint16 *p;
@@ -393,7 +384,7 @@ void   scJupiterLighthouseFlashSky(void)
 // the walkway's 64 pixels down, so the metatile the block leaves is plain
 // walkway again. Where the block stops, scJupiterLighthouseFinishMovingBlock
 // raises its new metatile to 48 pixels down.
-void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -415,7 +406,7 @@ static __inline__ void scJupiterLighthouseSetMetatileHeight(Sint32 x,
 // back, and lightning strikes the block (scJupiterLighthouseFlashSky); the
 // camera then follows the lit path to the Hover pad as the puzzle-solved jingle
 // plays. Anywhere else, the block simply stands where it is put.
-void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *actor  = fdActorGetById(id);
@@ -522,7 +513,7 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 // a crash and a shake: over the trapdoor's middle it first lands on a ledge
 // with a shake and slides off sideways. Once the well's lid is lifted the
 // button does nothing.
-void scJupiterLighthouseOpenFloor(void)
+static void scJupiterLighthouseOpenFloor(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_GRAY_BLOCK);
     Sint32 spot  = 0;
@@ -627,7 +618,7 @@ void scJupiterLighthouseOpenFloor(void)
 // Felix steps off the purple button in front of the upper doorway: the camera
 // turns to the trapdoor, which swings shut with a thud. Once the well's lid is
 // lifted the trapdoor stays as it is.
-void scJupiterLighthouseCloseFloor(void)
+static void scJupiterLighthouseCloseFloor(void)
 {
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LID_LIFTED) != 0)
         return;
@@ -655,7 +646,7 @@ const CUE *scGetCues(void)
 
 // Talking to Isaac, Ivan, Kraden, Jenna or Sheba once Isaac and Ivan have
 // fallen: each answers with a line of their own.
-void scJupiterLighthouseTalkAfterTheFight(Sint32 actor)
+static void scJupiterLighthouseTalkAfterTheFight(Sint32 actor)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -703,7 +694,7 @@ void scJupiterLighthouseTalkAfterTheFight(Sint32 actor)
 // A tick event while Garet hangs from the ledge: his sprite, pivoting on his
 // hand, swings on a sine about a tilt of a 32nd of a turn, and every 128 ticks
 // his grip strains.
-Sint32 scJupiterLighthouseKeepGaretHanging(void)
+static Sint32 scJupiterLighthouseKeepGaretHanging(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_GARET);
 
@@ -730,7 +721,7 @@ Sint32 scJupiterLighthouseKeepGaretHanging(void)
 
 // An action script's call during the fight: the sound of one of five blows, at
 // random.
-Sint32 scJupiterLighthousePlayRandomBlowSound(void)
+static Sint32 scJupiterLighthousePlayRandomBlowSound(void)
 {
     switch (slRandom() & 7)
     {
@@ -748,16 +739,16 @@ Sint32 scJupiterLighthousePlayRandomBlowSound(void)
 }
 
 // An action script's call: stops the actor turning to face where it moves.
-Sint32 scJupiterLighthouseStopFacingMotion(ACTOR *actor)
+static Sint32 scJupiterLighthouseStopFacingMotion(ACTOR *actor)
 {
     actor->steeringFlags &= ~ACTOR_FACES_MOTION;
     return 0;
 }
 
-extern Uint32 JupiterLighthouseIsaacFightsScript[];
-extern Uint32 JupiterLighthouseAgatioFightsScript[];
-extern Uint32 JupiterLighthouseIvanFightsScript[];
-extern Uint32 JupiterLighthouseKarstFightsScript[];
+static Uint32 JupiterLighthouseIsaacFightsScript[];
+static Uint32 JupiterLighthouseAgatioFightsScript[];
+static Uint32 JupiterLighthouseIvanFightsScript[];
+static Uint32 JupiterLighthouseKarstFightsScript[];
 
 // Places an actor at (x, z), in pixels, facing a direction.
 #define PLACE(id, x, z, facing)                                                \
@@ -767,7 +758,7 @@ extern Uint32 JupiterLighthouseKarstFightsScript[];
     }
 
 // Sets four actors' speeds, places them and starts their action scripts.
-void scJupiterLighthouseStartTheFight(void)
+static void scJupiterLighthouseStartTheFight(void)
 {
     fdActorSetSpeed(ACTOR_AGATIO, 3);
     fdActorSetSpeed(ACTOR_KARST, 3);
@@ -786,7 +777,7 @@ void scJupiterLighthouseStartTheFight(void)
 
 // Places Isaac, Ivan and Mia where the fight is, and Garet hanging from the
 // ledge by his grip, swaying.
-void scJupiterLighthousePlaceForTheFight(void)
+static void scJupiterLighthousePlaceForTheFight(void)
 {
     PLACE(ACTOR_IVAN, 757, 216, FACING_SOUTHEAST);
     PLACE(ACTOR_ISAAC, 761, 219, FACING_SOUTHEAST);
@@ -806,18 +797,18 @@ void scJupiterLighthousePlaceForTheFight(void)
     fdActorSetAnimation(ACTOR_MIA, ANIM_MIA_KNEEL);
 }
 
-extern Uint32 JupiterLighthouseFelixArrivesWestScript[];
-extern Uint32 JupiterLighthouseFelixArrivesEastScript[];
-extern Uint32 JupiterLighthousePiersArrivesEastScript[];
-extern Uint32 JupiterLighthouseJennaArrivesWestScript[];
-extern Uint32 JupiterLighthouseShebaArrivesEastScript[];
-extern Uint32 JupiterLighthouseKarstStepsUpScript[];
+static Uint32 JupiterLighthouseFelixArrivesWestScript[];
+static Uint32 JupiterLighthouseFelixArrivesEastScript[];
+static Uint32 JupiterLighthousePiersArrivesEastScript[];
+static Uint32 JupiterLighthouseJennaArrivesWestScript[];
+static Uint32 JupiterLighthouseShebaArrivesEastScript[];
+static Uint32 JupiterLighthouseKarstStepsUpScript[];
 
 // Felix comes out by the aerie to find Jenna, Sheba, Piers and Kraden watching
 // the fight, and the party is placed to watch with them. `west` brings them out
 // on the west side of the terrace; the scene only ever passes it set, so the
 // east side's scripts go unused.
-void          scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
+static void   scJupiterLighthousePartyArrivesAtTheFight(Sint32 west)
 {
     ACTOR *actor;
     Sint32 angle;
@@ -1342,7 +1333,7 @@ static inline Sint32 scFieldUnitAddPp(Sint32 owner, Sint32 delta)
 // Isaac's concern for him, and the battle that cannot be won begins, the two
 // the whole party, Ivan with no HP, Isaac with ISAAC_HP_IN_THE_FIGHT, and
 // neither with PP.
-void scJupiterLighthouseIsaacAndIvanAreHurt(void)
+static void scJupiterLighthouseIsaacAndIvanAreHurt(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1402,7 +1393,7 @@ void scJupiterLighthouseIsaacAndIvanAreHurt(void)
 
 // Places Isaac and Ivan lying hurt after the fight, with Jenna, Sheba and
 // Kraden beside them.
-void scJupiterLighthousePlaceTheHurt(void)
+static void scJupiterLighthousePlaceTheHurt(void)
 {
     PLACE(ACTOR_ISAAC, 761, 219, FACING_NORTHWEST);
     PLACE(ACTOR_IVAN, 741, 232, FACING_NORTHWEST);
@@ -1420,7 +1411,7 @@ void scJupiterLighthousePlaceTheHurt(void)
 // and Ivan until Felix and the others step in, Felix promises to light the
 // beacon, and the Mythril Bag holding the Jupiter Star is swapped for a plain
 // one (ITEM_MYTHRIL_BAG_B) that Felix equips.
-void scJupiterLighthouseIsaacAndIvanFall(void)
+static void scJupiterLighthouseIsaacAndIvanFall(void)
 {
     Sint32 index;
     Sint32 answer;
@@ -1995,53 +1986,53 @@ extern const Sint32 *FieldEffectDurationScripts[];
 struct METATILE_TARGET_ENTRY;
 
 // clang-format off
-Uint32 JupiterLighthouseAgatioStepsUpScript[] = {
+static Uint32 JupiterLighthouseAgatioStepsUpScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
-Uint32 JupiterLighthouseKarstStepsUpScript[] = {
+static Uint32 JupiterLighthouseKarstStepsUpScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
-Uint32 JupiterLighthouseKarstTurnsScript[] = {
+static Uint32 JupiterLighthouseKarstTurnsScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
-Uint32 JupiterLighthouseKarstFacesSouthScript[] = {
+static Uint32 JupiterLighthouseKarstFacesSouthScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_END,
 };
 
-Uint32 JupiterLighthouseAgatioFacesEastScript[] = {
+static Uint32 JupiterLighthouseAgatioFacesEastScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_EAST),
     SC_END,
 };
 
-Uint32 JupiterLighthouseIsaacFacesWestScript[] = {
+static Uint32 JupiterLighthouseIsaacFacesWestScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_WEST),
     SC_END,
 };
 
-Uint32 JupiterLighthouseIvanFacesNorthScript[] = {
+static Uint32 JupiterLighthouseIvanFacesNorthScript[] = {
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH),
     SC_END,
 };
 
-Uint32 JupiterLighthouseFelixWaitsScript[] = {
+static Uint32 JupiterLighthouseFelixWaitsScript[] = {
     SC_SYNC,
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_SOUTHEAST),
@@ -2049,7 +2040,7 @@ Uint32 JupiterLighthouseFelixWaitsScript[] = {
     SC_END,
 };
 
-Uint32 JupiterLighthouseKradenWaitsScript[] = {
+static Uint32 JupiterLighthouseKradenWaitsScript[] = {
     SC_SYNC,
     SC_WAIT(1),
     SC_SET(SW_FACING, FACING_EAST),
@@ -2057,7 +2048,7 @@ Uint32 JupiterLighthouseKradenWaitsScript[] = {
     SC_END,
 };
 
-Uint32 JupiterLighthousePiersStepsUpScript[] = {
+static Uint32 JupiterLighthousePiersStepsUpScript[] = {
     SC_SYNC,
     SC_MOVE_XZ(699, 170),
     SC_SYNC,
@@ -2067,7 +2058,7 @@ Uint32 JupiterLighthousePiersStepsUpScript[] = {
     SC_END,
 };
 
-Uint32 JupiterLighthouseShebaStepsUpScript[] = {
+static Uint32 JupiterLighthouseShebaStepsUpScript[] = {
     SC_SYNC,
     SC_MOVE_XZ(679, 170),
     SC_SYNC,
@@ -2077,7 +2068,7 @@ Uint32 JupiterLighthouseShebaStepsUpScript[] = {
     SC_END,
 };
 
-Uint32 JupiterLighthouseJennaStepsUpScript[] = {
+static Uint32 JupiterLighthouseJennaStepsUpScript[] = {
     SC_SYNC,
     SC_MOVE_XZ(659, 170),
     SC_SYNC,
@@ -2089,11 +2080,11 @@ Uint32 JupiterLighthouseJennaStepsUpScript[] = {
 // clang-format on
 
 extern Uint32           FieldEffectLongScript[];
-extern Sint32           JupiterLighthouseShowGustScript[];
+static Sint32           JupiterLighthouseShowGustScript[];
 
 // clang-format off
 
-LATE_DATA Sint32 JupiterLighthouseShowGustScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseShowGustScript[] = {
     SC_CALL(scJupiterLighthouseClearScriptedActorSpriteFlags),
     SC_END,
 };
@@ -2257,7 +2248,7 @@ LATE_DATA CUE SceneCues[] = {
 
 // Garet hangs from the ledge: in his hanging pose, raised 12 pixels, or after the Japanese edition
 // set at a height of 12 pixels.
-LATE_DATA Uint32 JupiterLighthouseGaretHangsScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseGaretHangsScript[] = {
 #if !GARET_HANG_HEIGHT_ABSOLUTE
     SC_ANIMATION(ANIM_GARET_HANG),
     SC_SET(SW_MOTION, 0),
@@ -2270,7 +2261,7 @@ LATE_DATA Uint32 JupiterLighthouseGaretHangsScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseMiaScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseMiaScript[] = {
     SC_SET(SW_FACING, FACING_SOUTHEAST),
     SC_ANIMATION(9),
     SC_WAIT(120),
@@ -2280,7 +2271,7 @@ LATE_DATA Uint32 JupiterLighthouseMiaScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-LATE_DATA Uint32 JupiterLighthouseIsaacFightsScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseIsaacFightsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_CALL(scJupiterLighthouseStopFacingMotion),
     SC_SYNC,
@@ -2294,7 +2285,7 @@ LATE_DATA Uint32 JupiterLighthouseIsaacFightsScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-LATE_DATA Uint32 JupiterLighthouseAgatioFightsScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseAgatioFightsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_CALL(scJupiterLighthouseStopFacingMotion),
     SC_SYNC,
@@ -2307,7 +2298,7 @@ LATE_DATA Uint32 JupiterLighthouseAgatioFightsScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-LATE_DATA Uint32 JupiterLighthouseIvanFightsScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseIvanFightsScript[] = {
     SC_CALL(scJupiterLighthouseStopFacingMotion),
     SC_MOVE_XZ(731, 213),
     SC_ANIMATION(ANIM_WALK),
@@ -2320,7 +2311,7 @@ LATE_DATA Uint32 JupiterLighthouseIvanFightsScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-LATE_DATA Uint32 JupiterLighthouseKarstFightsScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseKarstFightsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_CALL(scJupiterLighthouseStopFacingMotion),
     SC_MOVE_XZ(731, 232),
@@ -2332,7 +2323,7 @@ LATE_DATA Uint32 JupiterLighthouseKarstFightsScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-LATE_DATA Uint32 JupiterLighthouseFelixLooksAroundScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseFelixLooksAroundScript[] = {
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(20),
     SC_SET(SW_FACING, FACING_SOUTHWEST),
@@ -2344,7 +2335,7 @@ LATE_DATA Uint32 JupiterLighthouseFelixLooksAroundScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-LATE_DATA Uint32 JupiterLighthouseFelixArrivesWestScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseFelixArrivesWestScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_BY(0, 0, 32),
     SC_SYNC,
@@ -2355,7 +2346,7 @@ LATE_DATA Uint32 JupiterLighthouseFelixArrivesWestScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseFelixArrivesEastScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseFelixArrivesEastScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_BY(-8, 0, 32),
     SC_SYNC,
@@ -2366,7 +2357,7 @@ LATE_DATA Uint32 JupiterLighthouseFelixArrivesEastScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseKradenArrivesWestScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseKradenArrivesWestScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(740, 312),
     SC_SYNC,
@@ -2375,7 +2366,7 @@ LATE_DATA Uint32 JupiterLighthouseKradenArrivesWestScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseKradenArrivesEastScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseKradenArrivesEastScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(900, 312),
     SC_SYNC,
@@ -2384,7 +2375,7 @@ LATE_DATA Uint32 JupiterLighthouseKradenArrivesEastScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthousePiersArrivesWestScript[] = {
+static LATE_DATA Uint32 JupiterLighthousePiersArrivesWestScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_XZ(724, 312),
     SC_SYNC,
@@ -2393,7 +2384,7 @@ LATE_DATA Uint32 JupiterLighthousePiersArrivesWestScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthousePiersArrivesEastScript[] = {
+static LATE_DATA Uint32 JupiterLighthousePiersArrivesEastScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_XZ(916, 312),
     SC_SYNC,
@@ -2402,7 +2393,7 @@ LATE_DATA Uint32 JupiterLighthousePiersArrivesEastScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseJennaArrivesWestScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseJennaArrivesWestScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_XZ(677, 287),
     SC_SYNC,
@@ -2414,7 +2405,7 @@ LATE_DATA Uint32 JupiterLighthouseJennaArrivesWestScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseJennaArrivesEastScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseJennaArrivesEastScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_XZ(950, 287),
     SC_SYNC,
@@ -2426,7 +2417,7 @@ LATE_DATA Uint32 JupiterLighthouseJennaArrivesEastScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseShebaArrivesWestScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseShebaArrivesWestScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_XZ(708, 328),
     SC_SYNC,
@@ -2435,7 +2426,7 @@ LATE_DATA Uint32 JupiterLighthouseShebaArrivesWestScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseShebaArrivesEastScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseShebaArrivesEastScript[] = {
     SC_ANIMATION(5),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
@@ -2448,12 +2439,12 @@ LATE_DATA Uint32 JupiterLighthouseShebaArrivesEastScript[] = {
 };
 
 // Each walks to where Felix stood when the script started.
-LATE_DATA Uint32 JupiterLighthouseGatherAtFelixScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseGatherAtFelixScript[] = {
     SC_SYNC,
     SC_RELEASE,
 };
 
-LATE_DATA Uint32 JupiterLighthouseWalkToAerieScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseWalkToAerieScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(706, 172),
     SC_SYNC,
@@ -2468,7 +2459,7 @@ LATE_DATA Uint32 JupiterLighthouseWalkToAerieScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 JupiterLighthouseLeaveForAerieScript[] = {
+static LATE_DATA Uint32 JupiterLighthouseLeaveForAerieScript[] = {
     SC_MOVE_XZ(664, 80),
     SC_SYNC,
     SC_RELEASE,

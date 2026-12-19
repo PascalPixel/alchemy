@@ -136,26 +136,26 @@ enum
 };
 
 extern SCENE_ENTRANCE SceneEntrances[];
-extern Uint32         IdejimaExits[];
-extern CUE            IdejimaCues[];
-extern CUE            IdejimaCuesFromDoor[];
-extern CUE            IdejimaCuesWake[];
-extern ACTOR_PLACE    IdejimaPlacements[];
-extern Sint32         IdejimaStretchScript[];
-extern Uint32         IdejimaKradenStepsAsideScript[];
-extern Uint32         IdejimaJoinTheLeaderScript[];
-extern Uint32         IdejimaGoAfterAlexScript[];
-extern Uint32         IdejimaKradenToTheShipScript[];
-extern Uint32         IdejimaJennaToTheShipScript[];
-extern Uint32         IdejimaAlexLeadsTheWayScript[];
-extern Uint32         IdejimaKradenFollowsAlexScript[];
-extern Uint32         IdejimaJennaFollowsAlexScript[];
-extern Uint32         IdejimaKradenRunsToFelixScript[];
-extern Uint32         IdejimaJennaRunsToFelixScript[];
-extern Uint32         IdejimaJennaToTheShoreScript[];
-extern Uint32         IdejimaShebaToTheShoreScript[];
-extern Uint32         IdejimaKradenToTheShoreScript[];
-extern Uint32         IdejimaFelixToTheShoreScript[];
+static Uint32         IdejimaExits[];
+static CUE            IdejimaCues[];
+static CUE            IdejimaCuesFromDoor[];
+static CUE            IdejimaCuesWake[];
+static ACTOR_PLACE    IdejimaPlacements[];
+static Sint32         IdejimaStretchScript[];
+static Uint32         IdejimaKradenStepsAsideScript[];
+static Uint32         IdejimaJoinTheLeaderScript[];
+static Uint32         IdejimaGoAfterAlexScript[];
+static Uint32         IdejimaKradenToTheShipScript[];
+static Uint32         IdejimaJennaToTheShipScript[];
+static Uint32         IdejimaAlexLeadsTheWayScript[];
+static Uint32         IdejimaKradenFollowsAlexScript[];
+static Uint32         IdejimaJennaFollowsAlexScript[];
+static Uint32         IdejimaKradenRunsToFelixScript[];
+static Uint32         IdejimaJennaRunsToFelixScript[];
+static Uint32         IdejimaJennaToTheShoreScript[];
+static Uint32         IdejimaShebaToTheShoreScript[];
+static Uint32         IdejimaKradenToTheShoreScript[];
+static Uint32         IdejimaFelixToTheShoreScript[];
 
 // The wave scroll's two tables of BG3 row offsets, one for each tick in turn.
 Sint16 IdejimaWaveLines[2][160] BSS_DATA ALIGNED(16);
@@ -164,17 +164,17 @@ Sint32 IdejimaWavePhase                  BSS_DATA;
 // Which of IdejimaWaveLines the next tick computes.
 Sint16 IdejimaWaveBuffer                 BSS_DATA;
 
-void                                     scIdejimaResetWaveLines(void);
-void                                     scIdejimaApplyWaveLines(void);
-void                                     scIdejimaUpdateWaveLines(void);
-void                                     scIdejimaUseDriftPalette(void);
-void                                     scDriftScenePrepare(void);
-void                                     scIdejimaLayDownTheOthers(void);
-void                                     scIdejimaWakeKraden(void);
-void                                     scIdejimaWakeJenna(void);
-void                                     scIdejimaWakeSheba(void);
-void                                     scIdejimaCatchUpWithFelix(void);
-void                                     scIdejimaWonderWhereAlexHasGone(void);
+static void                              scIdejimaResetWaveLines(void);
+static void                              scIdejimaApplyWaveLines(void);
+static void                              scIdejimaUpdateWaveLines(void);
+static void                              scIdejimaUseDriftPalette(void);
+static void                              scDriftScenePrepare(void);
+static void                              scIdejimaLayDownTheOthers(void);
+static void                              scIdejimaWakeKraden(void);
+static void                              scIdejimaWakeJenna(void);
+static void                              scIdejimaWakeSheba(void);
+static void                              scIdejimaCatchUpWithFelix(void);
+static void                              scIdejimaWonderWhereAlexHasGone(void);
 // Counts the answer just given (fdScriptCountAnswerStub).
 void                                     scIdejimaCountAnswer();
 
@@ -211,7 +211,7 @@ const CUE *scGetCues(void)
 }
 
 // Stands a sleeper up where it lay, with a little hop.
-void scIdejimaGetUp(Sint32 id)
+static void scIdejimaGetUp(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -229,7 +229,7 @@ void scIdejimaGetUp(Sint32 id)
 // Talking to Kraden, asleep on the grass north-east of where Felix woke, or
 // reading his mind: he groans awake, marvels that the wave carried them to
 // solid land and joins the party.
-void scIdejimaWakeKraden(void)
+static void scIdejimaWakeKraden(void)
 {
     Sint32 msg;
     ACTOR *actor;
@@ -301,7 +301,7 @@ void scIdejimaWakeKraden(void)
 // Talking to Jenna, asleep on the grass west of where Felix woke, or reading
 // her mind: she wakes, asks whether he has checked on the others and joins the
 // party.
-void scIdejimaWakeJenna(void)
+static void scIdejimaWakeJenna(void)
 {
     ACTOR *actor;
     ACTOR *leader;
@@ -377,7 +377,7 @@ void scIdejimaWakeJenna(void)
 
 // Talking to Sheba, asleep on the grass north-west of where Felix woke: she
 // wakes, wonders where they are and joins the party.
-void scIdejimaWakeSheba(void)
+static void scIdejimaWakeSheba(void)
 {
     ACTOR *leader;
 
@@ -446,7 +446,7 @@ void scIdejimaWakeSheba(void)
 // Only entrances 1 and 3 answer this metatile, and the door itself is the only
 // way the game enters by 3, so a player who arrives with the story never meets
 // it.
-void scIdejimaEnterDoor(void)
+static void scIdejimaEnterDoor(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -457,7 +457,7 @@ void scIdejimaEnterDoor(void)
 }
 
 // Walks Felix back from the edge of the shore, once a visit.
-void scIdejimaWalkLeaderBack(void)
+static void scIdejimaWalkLeaderBack(void)
 {
     if (!fdScriptGetFlag(FLAG_IDEJIMA_LEADER_WALKED_BACK))
     {
@@ -471,7 +471,7 @@ void scIdejimaWalkLeaderBack(void)
 // 44..47), while any of the others is still asleep: Felix is walked back a
 // little, and each sleeper in turn wakes, runs after him, scolds him for
 // leaving them behind and joins the party.
-void scIdejimaCatchUpWithFelix(void)
+static void scIdejimaCatchUpWithFelix(void)
 {
     ACTOR *leader;
 
@@ -703,7 +703,7 @@ void scIdejimaCatchUpWithFelix(void)
 // Walking on west, metatiles (5..6, 44..47), with all four together: Kraden
 // wonders where Alex has gone, the party decides to follow him to the Great
 // Western Sea, and they ask Sheba why she travels with them.
-void scIdejimaWonderWhereAlexHasGone(void)
+static void scIdejimaWonderWhereAlexHasGone(void)
 {
     const Uint32 *script;
 
@@ -988,7 +988,7 @@ void scIdejimaWonderWhereAlexHasGone(void)
 }
 
 // Starts the wave scroll from its first phase and table.
-void scIdejimaResetWaveLines(void)
+static void scIdejimaResetWaveLines(void)
 {
     IdejimaWaveBuffer = 0;
     IdejimaWavePhase  = 0;
@@ -996,7 +996,7 @@ void scIdejimaResetWaveLines(void)
 
 // The sea's wave scroll: each scanline's vertical offset for BG3 from the table
 // finished last tick, streamed by DMA 0 at every HBlank.
-void scIdejimaApplyWaveLines(void)
+static void scIdejimaApplyWaveLines(void)
 {
     Sint16 *line = IdejimaWaveLines[(Sint16)(IdejimaWaveBuffer ^ 1)];
 
@@ -1008,7 +1008,7 @@ void scIdejimaApplyWaveLines(void)
 // Fills the other table of IdejimaWaveLines with BG3's scroll plus twice the
 // sine plus one, 0 to 4 pixels: a wave that moves down the screen a row each
 // tick.
-void scIdejimaUpdateWaveLines(void)
+static void scIdejimaUpdateWaveLines(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(0);
     Sint16    *line  = IdejimaWaveLines[IdejimaWaveBuffer];
@@ -1029,7 +1029,7 @@ void scIdejimaUpdateWaveLines(void)
 
 // Copies BG palettes 8 to 11 of the palette being faded to over palettes 0 to 3
 // and clears colour 0, for the island adrift.
-void scIdejimaUseDriftPalette(void)
+static void scIdejimaUseDriftPalette(void)
 {
     FADE_PALETTE *palette = RamHeapSlots->paletteFade;
     Uint16       *to      = palette->colors;
@@ -1045,7 +1045,7 @@ void scIdejimaUseDriftPalette(void)
 // Readies the island adrift: the sea's layer drifts a quarter of a pixel east
 // and an eighth south each tick, the beacon's metatiles are copied in and the
 // ship rocks quickly.
-void scDriftScenePrepare(void)
+static void scDriftScenePrepare(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(0);
 
@@ -1060,7 +1060,7 @@ void scDriftScenePrepare(void)
 // Jenna and Kraden reach Idejima and find Menardi's ship, which cannot sail
 // without the orb that moved it. Alex joins them, the beacon is lit and the
 // tremor tears Idejima away from Gondowan.
-void scIdejimaBreakAwayFromGondowan(void)
+static void scIdejimaBreakAwayFromGondowan(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1304,7 +1304,7 @@ void scIdejimaBreakAwayFromGondowan(void)
 
 // Adrift, Alex leads Jenna and Kraden to Felix and Sheba, washed up on the
 // island.
-void scIdejimaFindFelixAndSheba(void)
+static void scIdejimaFindFelixAndSheba(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_JENNA);
 
@@ -1438,7 +1438,7 @@ void scIdejimaFindFelixAndSheba(void)
 
 // Sheba wakes and tells what happened at the lighthouse, a new continent comes
 // in sight, and a tidal wave sweeps the island towards it.
-void scIdejimaRideTheTidalWave(void)
+static void scIdejimaRideTheTidalWave(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -1742,17 +1742,17 @@ void scIdejimaRideTheTidalWave(void)
 }
 
 // Begins a step of Felix's waking: empty.
-void scFelixWakeStartStep(void)
+static void scFelixWakeStartStep(void)
 {
 }
 
 // Ends a step of Felix's waking: empty.
-void scFelixWakeEndStep(void)
+static void scFelixWakeEndStep(void)
 {
 }
 
 // Waits for a button, or 3 seconds.
-void scFelixWakeWaitForButton(void)
+static void scFelixWakeWaitForButton(void)
 {
     Sint32 ticks = 180;
 
@@ -1769,7 +1769,7 @@ void scFelixWakeWaitForButton(void)
 // Felix wakes on the grass, stirring a little more at each button, gets up and
 // is asked "Do you want to check yourself for injuries?"; Yes has him check his
 // arms and then his legs, No has him walk about a bit.
-void scIdejimaFelixWakes(void)
+static void scIdejimaFelixWakes(void)
 {
     Sint32 answer;
     Sint32 leader;
@@ -1924,7 +1924,7 @@ Sint32 scPrepareMap(void)
 }
 
 // Unused: lays an actor down, the reverse of scIdejimaGetUp.
-UNUSED void scIdejimaLieDown(Sint32 id)
+UNUSED static void scIdejimaLieDown(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -1939,7 +1939,7 @@ UNUSED void scIdejimaLieDown(Sint32 id)
 
 // Lays each of Kraden, Jenna and Sheba who has not yet joined asleep on the
 // grass where the wave left them, and wakes Felix the first time.
-void scIdejimaLayDownTheOthers(void)
+static void scIdejimaLayDownTheOthers(void)
 {
     Sint32 flag;
 
@@ -1993,7 +1993,7 @@ void scIdejimaLayDownTheOthers(void)
         scIdejimaFelixWakes();
 }
 
-Uint32 IdejimaKradenToTheShipScript[] = {
+static Uint32 IdejimaKradenToTheShipScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(216, 0, 172),
     SC_SYNC,
@@ -2003,7 +2003,7 @@ Uint32 IdejimaKradenToTheShipScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaJennaToTheShipScript[] = {
+static Uint32 IdejimaJennaToTheShipScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(216, 0, 182),
     SC_SYNC,
@@ -2013,7 +2013,7 @@ Uint32 IdejimaJennaToTheShipScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaAlexLeadsTheWayScript[] = {
+static Uint32 IdejimaAlexLeadsTheWayScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(224, 0, 172),
     SC_SYNC,
@@ -2026,7 +2026,7 @@ Uint32 IdejimaAlexLeadsTheWayScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaKradenFollowsAlexScript[] = {
+static Uint32 IdejimaKradenFollowsAlexScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(224, 0, 172),
     SC_SYNC,
@@ -2041,7 +2041,7 @@ Uint32 IdejimaKradenFollowsAlexScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaJennaFollowsAlexScript[] = {
+static Uint32 IdejimaJennaFollowsAlexScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(216, 0, 172),
     SC_SYNC,
@@ -2057,7 +2057,7 @@ Uint32 IdejimaJennaFollowsAlexScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaKradenRunsToFelixScript[] = {
+static Uint32 IdejimaKradenRunsToFelixScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(420, 0, 200),
     SC_SYNC,
@@ -2065,7 +2065,7 @@ Uint32 IdejimaKradenRunsToFelixScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaJennaRunsToFelixScript[] = {
+static Uint32 IdejimaJennaRunsToFelixScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(408, 0, 232),
     SC_SYNC,
@@ -2073,7 +2073,7 @@ Uint32 IdejimaJennaRunsToFelixScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaJennaToTheShoreScript[] = {
+static Uint32 IdejimaJennaToTheShoreScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(424, 0, 200),
     SC_SYNC,
@@ -2084,7 +2084,7 @@ Uint32 IdejimaJennaToTheShoreScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaShebaToTheShoreScript[] = {
+static Uint32 IdejimaShebaToTheShoreScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(408, 0, 228),
     SC_SYNC,
@@ -2095,7 +2095,7 @@ Uint32 IdejimaShebaToTheShoreScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaKradenToTheShoreScript[] = {
+static Uint32 IdejimaKradenToTheShoreScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(400, 0, 214),
     SC_SYNC,
@@ -2106,7 +2106,7 @@ Uint32 IdejimaKradenToTheShoreScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaFelixToTheShoreScript[] = {
+static Uint32 IdejimaFelixToTheShoreScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(412, 0, 248),
     SC_SYNC,
@@ -2118,7 +2118,7 @@ Uint32 IdejimaFelixToTheShoreScript[] = {
     SC_END,
 };
 
-Sint32 IdejimaStretchScript[] = {
+static Sint32 IdejimaStretchScript[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, 192),
     SC_ADD(SW_SCALE_Y, 384),
@@ -2145,7 +2145,7 @@ Sint32 IdejimaStretchScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaKradenStepsAsideScript[] = {
+static Uint32 IdejimaKradenStepsAsideScript[] = {
     SC_POSITION(152, 0, 756),
     SC_WAIT(1),
     SC_ANIMATION(ANIM_WALK),
@@ -2158,7 +2158,7 @@ Uint32 IdejimaKradenStepsAsideScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaJoinTheLeaderScript[] = {
+static Uint32 IdejimaJoinTheLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 756),
     SC_SYNC,
@@ -2168,7 +2168,7 @@ Uint32 IdejimaJoinTheLeaderScript[] = {
     SC_END,
 };
 
-Uint32 IdejimaGoAfterAlexScript[] = {
+static Uint32 IdejimaGoAfterAlexScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(104, 0, 728),
     SC_SYNC,
@@ -2181,7 +2181,7 @@ Uint32 IdejimaGoAfterAlexScript[] = {
 #include "shared/scene_entrances_default.c"
 
 // clang-format off
-Uint32 IdejimaExits[] = {
+static Uint32 IdejimaExits[] = {
     SCENE_EXITS(Idejima),
     SCENE_EXIT(EXIT_DOOR, Idejima, ENTRANCE_FROM_DOOR_AGAIN),
     SCENE_EXIT(IDEJIMA_WORLD_MAP_SOUTHWEST, WorldMap, WORLD_MAP_IDEJIMA_SOUTHWEST),
@@ -2191,7 +2191,7 @@ Uint32 IdejimaExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE IdejimaPlacements[] = {
+static ACTOR_PLACE IdejimaPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2208,18 +2208,18 @@ ACTOR_PLACE IdejimaPlacements[] = {
 };
 // clang-format on
 
-CUE IdejimaCues[] = {
+static CUE IdejimaCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IdejimaCuesFromDoor[] = {
+static CUE IdejimaCuesFromDoor[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
      METATILE_BEHAVIOR_DOOR, CONDITION_ALWAYS,
      SCRIPT_REF(scIdejimaEnterDoor)},
     {CUE_TABLE_END},
 };
 
-CUE IdejimaCuesWake[] = {
+static CUE IdejimaCuesWake[] = {
     {CUE_EXIT,
      IDEJIMA_WORLD_MAP_SOUTHWEST, CONDITION_ALWAYS,
      IDEJIMA_WORLD_MAP_SOUTHWEST},

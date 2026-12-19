@@ -95,50 +95,50 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SWITCH_METATILE VenusThirdFloorSockets[];
-extern Uint32          BalancePlatformHeights[];
-extern SWITCH_METATILE VenusFourthFloorSockets[];
+static SWITCH_METATILE VenusThirdFloorSockets[];
+static Uint32          BalancePlatformHeights[];
+static SWITCH_METATILE VenusFourthFloorSockets[];
 
-extern Uint8           VenusTracksMovingWest[];
-extern Uint8           VenusTracksMovingEast[];
-extern Uint8           VenusTracksMovingNorth[];
-extern Uint8           VenusTracksMovingSouth[];
-extern Sint32          VenusLeaderShockedScript[];
-extern Sint32          GlintTwinkleScript[];
-extern Sint32          VenusSecondFloorLightToGate[];
-extern Sint32          VenusThirdFloorLightToNortheast[];
-extern Sint32          VenusThirdFloorLightToSoutheast[];
-extern Sint32          VenusLightGoesOut[];
-extern Sint32          VenusFourthFloorLightFromStatue[];
-extern Sint32          VenusFourthFloorLightToSoutheast[];
-extern Sint32          VenusFourthFloorLightToSouthwest[];
-extern Uint16          VenusSecondFloorGateMetatiles[];
-extern Uint16          VenusThirdFloorGateMetatiles[];
-extern Uint16          VenusFourthFloorGateMetatiles[];
-extern SCENE_ENTRANCE  VenusLighthouseEntryEntrances[];
-extern SCENE_ENTRANCE  VenusLighthouseEntrancesOther[];
-extern SCENE_ENTRANCE  VenusLighthouseFirstFloorEntrances[];
-extern SCENE_ENTRANCE  VenusLighthouseSecondFloorEntrances[];
-extern SCENE_ENTRANCE  VenusLighthouseThirdFloorEntrances[];
-extern SCENE_ENTRANCE  VenusLighthouseFourthFloorEntrances[];
-extern Uint32          VenusLighthouseExits[];
-extern ACTOR_PLACE     VenusLighthouseActorPlacementsOther[];
-extern ACTOR_PLACE     VenusLighthouseEntryActorPlacements[];
-extern ACTOR_PLACE     VenusLighthouseGroundFloorActorPlacements[];
-extern ACTOR_PLACE     VenusLighthouseFirstFloorActorPlacements[];
-extern ACTOR_PLACE     VenusLighthouseSecondFloorActorPlacements[];
-extern ACTOR_PLACE     VenusLighthouseThirdFloorActorPlacements[];
-extern ACTOR_PLACE     VenusLighthouseFourthFloorActorPlacements[];
-extern CUE             VenusLighthouseEntryCues[];
-extern CUE             VenusLighthouseGroundFloorCues[];
-extern CUE             VenusLighthouseFirstFloorCues[];
-extern CUE             VenusLighthouseSecondFloorCues[];
-extern CUE             VenusLighthouseThirdFloorCues[];
-extern CUE             VenusLighthouseFourthFloorCues[];
-extern const Uint8    *VenusThirdFloorSocketTracks[];
-extern Sint32        **VenusThirdFloorSocketPaths[];
-extern const Uint8    *VenusFourthFloorSocketTracks[];
-extern Sint32        **VenusFourthFloorSocketPaths[];
+static Uint8           VenusTracksMovingWest[];
+static Uint8           VenusTracksMovingEast[];
+static Uint8           VenusTracksMovingNorth[];
+static Uint8           VenusTracksMovingSouth[];
+static Sint32          VenusLeaderShockedScript[];
+static Sint32          GlintTwinkleScript[];
+static Sint32          VenusSecondFloorLightToGate[];
+static Sint32          VenusThirdFloorLightToNortheast[];
+static Sint32          VenusThirdFloorLightToSoutheast[];
+static Sint32          VenusLightGoesOut[];
+static Sint32          VenusFourthFloorLightFromStatue[];
+static Sint32          VenusFourthFloorLightToSoutheast[];
+static Sint32          VenusFourthFloorLightToSouthwest[];
+static Uint16          VenusSecondFloorGateMetatiles[];
+static Uint16          VenusThirdFloorGateMetatiles[];
+static Uint16          VenusFourthFloorGateMetatiles[];
+static SCENE_ENTRANCE  VenusLighthouseEntryEntrances[];
+static SCENE_ENTRANCE  VenusLighthouseEntrancesOther[];
+static SCENE_ENTRANCE  VenusLighthouseFirstFloorEntrances[];
+static SCENE_ENTRANCE  VenusLighthouseSecondFloorEntrances[];
+static SCENE_ENTRANCE  VenusLighthouseThirdFloorEntrances[];
+static SCENE_ENTRANCE  VenusLighthouseFourthFloorEntrances[];
+static Uint32          VenusLighthouseExits[];
+static ACTOR_PLACE     VenusLighthouseActorPlacementsOther[];
+static ACTOR_PLACE     VenusLighthouseEntryActorPlacements[];
+static ACTOR_PLACE     VenusLighthouseGroundFloorActorPlacements[];
+static ACTOR_PLACE     VenusLighthouseFirstFloorActorPlacements[];
+static ACTOR_PLACE     VenusLighthouseSecondFloorActorPlacements[];
+static ACTOR_PLACE     VenusLighthouseThirdFloorActorPlacements[];
+static ACTOR_PLACE     VenusLighthouseFourthFloorActorPlacements[];
+static CUE             VenusLighthouseEntryCues[];
+static CUE             VenusLighthouseGroundFloorCues[];
+static CUE             VenusLighthouseFirstFloorCues[];
+static CUE             VenusLighthouseSecondFloorCues[];
+static CUE             VenusLighthouseThirdFloorCues[];
+static CUE             VenusLighthouseFourthFloorCues[];
+static const Uint8    *VenusThirdFloorSocketTracks[];
+static Sint32        **VenusThirdFloorSocketPaths[];
+static const Uint8    *VenusFourthFloorSocketTracks[];
+static Sint32        **VenusFourthFloorSocketPaths[];
 
 // A socket index past the third floor's four (VenusThirdFloorSockets) and the
 // fourth floor's eight (VenusFourthFloorSockets): the pillar is in none.
@@ -1085,7 +1085,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // These scenes supply no exit regions.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -4216,7 +4216,7 @@ static Sint32 scVenusLighthouseRouteLight(ACTOR *light)
 
 // The third floor's four sockets, by metatile: northwest, northeast, southwest
 // and southeast.
-SWITCH_METATILE VenusThirdFloorSockets[] = {
+static SWITCH_METATILE VenusThirdFloorSockets[] = {
     {48, 41},
     {52, 41},
     {48, 43},
@@ -4228,7 +4228,7 @@ SWITCH_METATILE VenusThirdFloorSockets[] = {
 
 // The fourth floor's eight sockets, by metatile: northwest, northeast, west, east, far west,
 // middle, southwest and southeast.
-SWITCH_METATILE VenusFourthFloorSockets[] = {
+static SWITCH_METATILE VenusFourthFloorSockets[] = {
     { 11, 39 },
     { 14, 39 },
     { 11, 41 },
@@ -4241,16 +4241,16 @@ SWITCH_METATILE VenusFourthFloorSockets[] = {
 
 // The pieces of track a light can run onto in each direction, each list ended by VENUS_TRACK_END
 // (scVenusLighthouseRouteLight).
-Uint8 VenusTracksMovingWest[] = {
+static Uint8 VenusTracksMovingWest[] = {
     VENUS_TRACK_NORTH_EAST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_END,
 };
-Uint8 VenusTracksMovingEast[] = {
+static Uint8 VenusTracksMovingEast[] = {
     VENUS_TRACK_NORTH_WEST, VENUS_TRACK_WEST_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
 };
-Uint8 VenusTracksMovingNorth[] = {
+static Uint8 VenusTracksMovingNorth[] = {
     VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_SOUTH_EAST, VENUS_TRACK_SOUTH_WEST, VENUS_TRACK_END,
 };
-Uint8 VenusTracksMovingSouth[] = {
+static Uint8 VenusTracksMovingSouth[] = {
     VENUS_TRACK_NORTH_SOUTH, VENUS_TRACK_NORTH_WEST, VENUS_TRACK_NORTH_EAST, VENUS_TRACK_END,
 };
 
@@ -4313,7 +4313,7 @@ Sint32 VenusGreyPillarScript[] = {
 // The leader's actor script as the lightning strikes him (scVenusLighthouseThrowBackFromLightning).
 // He swells and shrinks ten times, flashing white and crackling
 // (scVenusLighthouseFlashStruckLeader).
-Sint32 VenusLeaderShockedScript[] = {
+static Sint32 VenusLeaderShockedScript[] = {
     // Seen from behind, his arms flung wide.
     SC_ANIMATION(ANIM_LEADER_CLING),
     SC_SET(SW_HOOK, (Sint32)scVenusLighthouseFlashStruckLeader),
@@ -4376,7 +4376,7 @@ Sint32 VenusTrackSouthWestScript[] = {
 
 // The second floor's light. It runs from the lady statue along the track, over the sunk gate
 // pillar, to the gate (scVenusLighthouseTrailLight trails it).
-Sint32 VenusSecondFloorLightToGate[] = {
+static Sint32 VenusSecondFloorLightToGate[] = {
     SC_CALL(scVenusLighthouseClearScriptedSpriteFlags),
     SC_ANIMATION(PARTICLE_ANIMATION_FLICKER),
     SC_SPEED(1),
@@ -4400,7 +4400,7 @@ Sint32 VenusSecondFloorLightToGate[] = {
 // The third floor's lights, from the lady statue to a socket, from socket to socket, and from a
 // socket to the gate, where SW_VENUS_LIGHT_ARRIVED opens it. Each that reaches a socket asks
 // scVenusLighthouseRouteLight for its next path.
-Sint32 VenusThirdFloorLightToNortheast[] = {
+static Sint32 VenusThirdFloorLightToNortheast[] = {
     SC_MOVE(872, 0, 680),
     SC_SYNC,
     SC_POSITION(872, 0, 680),
@@ -4415,7 +4415,7 @@ Sint32 VenusThirdFloorLightToNortheast[] = {
     SC_END,
 };
 
-Sint32 VenusThirdFloorLightToSoutheast[] = {
+static Sint32 VenusThirdFloorLightToSoutheast[] = {
     SC_MOVE(888, 0, 696),
     SC_SYNC,
     SC_POSITION(888, 0, 696),
@@ -4428,7 +4428,7 @@ Sint32 VenusThirdFloorLightToSoutheast[] = {
 };
 
 // A light that cannot go on. It stops trailing particles and is released ten ticks later.
-Sint32 VenusLightGoesOut[] = {
+static Sint32 VenusLightGoesOut[] = {
     SC_SET(SW_HOOK, 0),
     SC_WAIT(10),
     SC_RELEASE,
@@ -4515,7 +4515,7 @@ Sint32 VenusThirdFloorLightSoutheastToSouthwest[] = {
 // The fourth floor's lights, as the third floor's. The first runs from the statue to the fork,
 // where scVenusLighthouseMoveSocketPillar sends it on to the southeast socket and a second light to
 // the southwest one.
-Sint32 VenusFourthFloorLightFromStatue[] = {
+static Sint32 VenusFourthFloorLightFromStatue[] = {
     SC_MOVE(216, 0, 776),
     SC_SYNC,
     SC_POSITION(216, 0, 776),
@@ -4525,7 +4525,7 @@ Sint32 VenusFourthFloorLightFromStatue[] = {
     SC_END,
 };
 
-Sint32 VenusFourthFloorLightToSoutheast[] = {
+static Sint32 VenusFourthFloorLightToSoutheast[] = {
     SC_MOVE(264, 0, 760),
     SC_SYNC,
     SC_POSITION(264, 0, 760),
@@ -4615,7 +4615,7 @@ Sint32 VenusFourthFloorLightEastToNortheast[] = {
     SC_END,
 };
 
-Sint32 VenusFourthFloorLightToSouthwest[] = {
+static Sint32 VenusFourthFloorLightToSouthwest[] = {
     SC_MOVE(216, 0, 744),
     SC_SYNC,
     SC_POSITION(216, 0, 744),
@@ -4678,21 +4678,21 @@ Sint32 VenusFourthFloorLightNorthwestToGate[] = {
 };
 
 // The gates' metatile animations as each opens, a metatile column at a time.
-Uint16 VenusSecondFloorGateMetatiles[] = {
+static Uint16 VenusSecondFloorGateMetatiles[] = {
     MAP_EDIT_STEP_ROW(124, 50, 1, 2, 6),
     MAP_EDIT_STEP_ROW(124, 47, 1, 2, 6),
     MAP_EDIT_STEP_ROW(124, 44, 1, 2, 6),
     MAP_EDIT_STEP_ROW(124, 41, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 VenusThirdFloorGateMetatiles[] = {
+static Uint16 VenusThirdFloorGateMetatiles[] = {
     MAP_EDIT_STEP_ROW(117, 59, 1, 2, 6),
     MAP_EDIT_STEP_ROW(115, 59, 1, 2, 6),
     MAP_EDIT_STEP_ROW(113, 59, 1, 2, 6),
     MAP_EDIT_STEP_ROW(111, 59, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
-Uint16 VenusFourthFloorGateMetatiles[] = {
+static Uint16 VenusFourthFloorGateMetatiles[] = {
     MAP_EDIT_STEP_ROW(96, 58, 1, 2, 6),
     MAP_EDIT_STEP_ROW(95, 58, 1, 2, 6),
     MAP_EDIT_STEP_ROW(96, 56, 1, 2, 6),
@@ -4700,7 +4700,7 @@ Uint16 VenusFourthFloorGateMetatiles[] = {
     MAP_EDIT_STEPS_END,
 };
 
-SCENE_ENTRANCE VenusLighthouseEntryEntrances[] = {
+static SCENE_ENTRANCE VenusLighthouseEntryEntrances[] = {
     { VENUS_LIGHTHOUSE_ENTRY_FROM_WORLD_MAP_WEST, CONDITION_ALWAYS,
       40, 0, 264, FACING_EAST, 0, 0, 0, 512, 544, 0 },
     { VENUS_LIGHTHOUSE_ENTRY_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
@@ -4710,7 +4710,7 @@ SCENE_ENTRANCE VenusLighthouseEntryEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VenusLighthouseEntrancesOther[] = {
+static SCENE_ENTRANCE VenusLighthouseEntrancesOther[] = {
     { VENUS_LIGHTHOUSE_GROUND_FLOOR_VENUS_LIGHTHOUSE_ENTRY, CONDITION_ALWAYS,
       120, 0, 200, FACING_NORTH, 0, 0, 56, 240, 216, 0 },
     { VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_RELIEFS, CONDITION_ALWAYS,
@@ -4762,7 +4762,7 @@ SCENE_ENTRANCE VenusLighthouseEntrancesOther[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VenusLighthouseFirstFloorEntrances[] = {
+static SCENE_ENTRANCE VenusLighthouseFirstFloorEntrances[] = {
     { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_LOWER_ROOM, CONDITION_ALWAYS,
       456, 0, 552, FACING_SOUTH, 0, 376, 344, 736, 624, 0 },
     { VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_GAP, CONDITION_ALWAYS,
@@ -4808,7 +4808,7 @@ SCENE_ENTRANCE VenusLighthouseFirstFloorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VenusLighthouseSecondFloorEntrances[] = {
+static SCENE_ENTRANCE VenusLighthouseSecondFloorEntrances[] = {
     { VENUS_LIGHTHOUSE_SECOND_FLOOR_FROM_VENUS_LIGHTHOUSE_FIRST_FLOOR_NORTH, CONDITION_ALWAYS,
       104, 0, 120, FACING_SOUTH, 0, 56, 56, 368, 272, 0 },
     { VENUS_LIGHTHOUSE_SECOND_FLOOR_SPARKLING_PASSAGE_PILLAR_PIT, CONDITION_ALWAYS,
@@ -4834,7 +4834,7 @@ SCENE_ENTRANCE VenusLighthouseSecondFloorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VenusLighthouseThirdFloorEntrances[] = {
+static SCENE_ENTRANCE VenusLighthouseThirdFloorEntrances[] = {
     { VENUS_LIGHTHOUSE_THIRD_FLOOR_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST,
       CONDITION_ALWAYS, 136, 0, 136, FACING_SOUTH, 0, 8, 56, 256, 224, 0 },
     { VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST_ROOM_SPARKLING_PASSAGES, CONDITION_ALWAYS,
@@ -4878,7 +4878,7 @@ SCENE_ENTRANCE VenusLighthouseThirdFloorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE VenusLighthouseFourthFloorEntrances[] = {
+static SCENE_ENTRANCE VenusLighthouseFourthFloorEntrances[] = {
     { VENUS_LIGHTHOUSE_FOURTH_FLOOR_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST,
       CONDITION_ALWAYS, 120, 0, 248, FACING_SOUTH, 0, 72, 56, 320, 416, 0 },
     { VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLARS_WALL_SWITCHES, CONDITION_ALWAYS,
@@ -4922,7 +4922,7 @@ SCENE_ENTRANCE VenusLighthouseFourthFloorEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 VenusLighthouseExits[] = {
+static Uint32 VenusLighthouseExits[] = {
     SCENE_EXITS(VenusLighthouseEntry),
     SCENE_EXIT(VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST,
                WorldMap,
@@ -5232,11 +5232,11 @@ Uint32 VenusLighthouseExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE VenusLighthouseActorPlacementsOther[] = {
+static ACTOR_PLACE VenusLighthouseActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VenusLighthouseEntryActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseEntryActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, FLAG_VENUS_LIGHTHOUSE_ATTACK_TOLD, MOVEMENT_TYPE_STAND,
         128, 0, 268, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5254,7 +5254,7 @@ ACTOR_PLACE VenusLighthouseEntryActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VenusLighthouseGroundFloorActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseGroundFloorActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_CAP, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -5293,7 +5293,7 @@ ACTOR_PLACE VenusLighthouseGroundFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VenusLighthouseFirstFloorActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseFirstFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CAPPED_PILLAR, CONDITION_IN_VIEW, (Sint32)VenusGreyPillarScript,
         248, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CAPPED_PILLAR, CONDITION_IN_VIEW, (Sint32)VenusGreyPillarScript,
@@ -5307,7 +5307,7 @@ ACTOR_PLACE VenusLighthouseFirstFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VenusLighthouseSecondFloorActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseSecondFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_IN_VIEW, (Sint32)VenusGreyStatueScript,
         808, 0, 728, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_IN_VIEW, (Sint32)VenusTrackNorthSouthScript,
@@ -5317,7 +5317,7 @@ ACTOR_PLACE VenusLighthouseSecondFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VenusLighthouseThirdFloorActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseThirdFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_IN_VIEW, (Sint32)VenusGreyStatueScript,
         888, 0, 680, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_IN_VIEW, (Sint32)VenusTrackSouthEastScript,
@@ -5331,7 +5331,7 @@ ACTOR_PLACE VenusLighthouseThirdFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE VenusLighthouseFourthFloorActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseFourthFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALANCE_PLATFORM, CONDITION_IN_VIEW, MOVEMENT_TYPE_RESET_ACTION,
         104, 0, 312, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BALANCE_PLATFORM, CONDITION_IN_VIEW, MOVEMENT_TYPE_RESET_ACTION,
@@ -5361,7 +5361,7 @@ ACTOR_PLACE VenusLighthouseFourthFloorActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE VenusLighthouseEntryCues[] = {
+static CUE VenusLighthouseEntryCues[] = {
     { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST, CONDITION_ALWAYS,
       VENUS_LIGHTHOUSE_ENTRY_TO_WORLD_MAP_EAST },
     { CUE_EXIT, VENUS_LIGHTHOUSE_ENTRY_VENUS_LIGHTHOUSE_GROUND_FLOOR, CONDITION_ALWAYS,
@@ -5400,7 +5400,7 @@ CUE VenusLighthouseEntryCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VenusLighthouseGroundFloorCues[] = {
+static CUE VenusLighthouseGroundFloorCues[] = {
     { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_VENUS_LIGHTHOUSE_ENTRY, CONDITION_ALWAYS,
       VENUS_LIGHTHOUSE_GROUND_FLOOR_VENUS_LIGHTHOUSE_ENTRY },
     { CUE_EXIT, VENUS_LIGHTHOUSE_GROUND_FLOOR_FRONT_ROOM_RELIEFS, CONDITION_ALWAYS,
@@ -5505,7 +5505,7 @@ CUE VenusLighthouseGroundFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VenusLighthouseFirstFloorCues[] = {
+static CUE VenusLighthouseFirstFloorCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_LOWER_ROOM,
       CONDITION_ALWAYS, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_LOWER_ROOM },
     { CUE_EXIT, VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_GAP, CONDITION_ALWAYS,
@@ -5593,7 +5593,7 @@ CUE VenusLighthouseFirstFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VenusLighthouseSecondFloorCues[] = {
+static CUE VenusLighthouseSecondFloorCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
       VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH, CONDITION_ALWAYS,
       VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_SOUTH },
@@ -5630,7 +5630,7 @@ CUE VenusLighthouseSecondFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VenusLighthouseThirdFloorCues[] = {
+static CUE VenusLighthouseThirdFloorCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP,
       VENUS_LIGHTHOUSE_THIRD_FLOOR_VENUS_LIGHTHOUSE_FOURTH_FLOOR_WEST_NORTHWEST,
       CONDITION_ALWAYS,
@@ -5698,7 +5698,7 @@ CUE VenusLighthouseThirdFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE VenusLighthouseFourthFloorCues[] = {
+static CUE VenusLighthouseFourthFloorCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
       VENUS_LIGHTHOUSE_FOURTH_FLOOR_VENUS_LIGHTHOUSE_THIRD_FLOOR_WEST_NORTHWEST,
       CONDITION_ALWAYS,
@@ -5805,7 +5805,7 @@ CUE VenusLighthouseFourthFloorCues[] = {
 
 // Cursors into each third-floor socket's list of pieces in
 // VenusThirdFloorTrackLists, which scVenusLighthouseRouteLight moves on.
-const Uint8 *VenusThirdFloorSocketTracks[] = {
+static const Uint8 *VenusThirdFloorSocketTracks[] = {
     VenusThirdFloorTrackLists,
     VenusThirdFloorTrackLists + 4,
     VenusThirdFloorTrackLists + 8,
@@ -5840,7 +5840,7 @@ Sint32 *VenusThirdFloorSoutheastPaths[] = {
 };
 
 // Each third-floor socket's paths, by the index of the piece in its list.
-Sint32 **VenusThirdFloorSocketPaths[] = {
+static Sint32 **VenusThirdFloorSocketPaths[] = {
     VenusThirdFloorNorthwestPaths,
     VenusThirdFloorNortheastPaths,
     VenusThirdFloorSouthwestPaths,
@@ -5848,7 +5848,7 @@ Sint32 **VenusThirdFloorSocketPaths[] = {
 };
 
 // As VenusThirdFloorSocketTracks, for the fourth floor.
-const Uint8 *VenusFourthFloorSocketTracks[] = {
+static const Uint8 *VenusFourthFloorSocketTracks[] = {
     VenusFourthFloorTrackLists,
     VenusFourthFloorTrackLists + 2,
     VenusFourthFloorTrackLists + 3,
@@ -5895,7 +5895,7 @@ Sint32 *VenusFourthFloorSoutheastPaths[] = {
 };
 
 // As VenusThirdFloorSocketPaths, for the fourth floor.
-Sint32 **VenusFourthFloorSocketPaths[] = {
+static Sint32 **VenusFourthFloorSocketPaths[] = {
     VenusFourthFloorNorthwestPaths,
     VenusFourthFloorNortheastPaths,
     VenusFourthFloorWestPaths,

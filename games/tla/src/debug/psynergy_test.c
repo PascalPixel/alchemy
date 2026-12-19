@@ -22,10 +22,6 @@
 #include "scene/sparkle.h"
 #include "shop/shop.h"
 
-// A Mad Plant leaps at the leader (fdMadPlantLeapAtLeader, through the room's
-// own import).
-void slImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
-
 // The room's flags: the four Scoop spots dug, the Wicked Mace picked up, and
 // whether Blaze has sent Kraden to his second spot.
 #define FLAG_HOLE_DUG          FLAG_AREA_TEMP(0x00)
@@ -108,24 +104,26 @@ typedef enum PSYNERGY_TEST_ACTOR_ID
     ACTOR_TORCH                            // Pound or A?? lights it.
 } PSYNERGY_TEST_ACTOR_ID;
 
-void dbPsynergyTestDigMetatiles(Sint32 stage,
-                                Sint32 srcX,
-                                Sint32 srcY,
-                                Sint32 width,
-                                Sint32 height,
-                                Sint32 destX,
-                                Sint32 destY);
-void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z);
-void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z);
-void dbPsynergyTestRaiseStatue(
+static void dbPsynergyTestDigMetatiles(Sint32 stage,
+                                       Sint32 srcX,
+                                       Sint32 srcY,
+                                       Sint32 width,
+                                       Sint32 height,
+                                       Sint32 destX,
+                                       Sint32 destY);
+static void
+dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z);
+static void
+dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z);
+static void dbPsynergyTestRaiseStatue(
     Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column);
-void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state);
-void dbPsynergyTestStopRings(ACTOR *actor);
+static void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state);
+static void dbPsynergyTestStopRings(ACTOR *actor);
 
 // The rings Mia raises about herself and the leader.
 // clang-format off
-SPARKLE_STATE PsynergyTestLeaderRings BSS_DATA ALIGNED(16);
-SPARKLE_STATE PsynergyTestTargetRings BSS_DATA ALIGNED(16);
+static SPARKLE_STATE PsynergyTestLeaderRings BSS_DATA ALIGNED(16);
+static SPARKLE_STATE PsynergyTestTargetRings BSS_DATA ALIGNED(16);
 // clang-format on
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -149,12 +147,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // The script for actors and Psynergy the room leaves alone.
-void dbPsynergyTestNoOperation(void)
+static void dbPsynergyTestNoOperation(void)
 {
 }
 
 // Opens the picker a full party drops an item with, and discards the choice.
-void dbPsynergyTestOpenItemPicker(void)
+static void dbPsynergyTestOpenItemPicker(void)
 {
     Sint32 selectedSlot;
     Sint32 selectedUnit;
@@ -163,20 +161,20 @@ void dbPsynergyTestOpenItemPicker(void)
 }
 
 // The name entry screen for Isaac.
-void dbPsynergyTestEditIsaacName(void)
+static void dbPsynergyTestEditIsaacName(void)
 {
     mnNameEntryEditMemberName(ISAAC);
 }
 
 // The script for Force, Whirlwind and Catch cast at the ice pillar.
-void dbPsynergyTestIgnorePsynergy(void)
+static void dbPsynergyTestIgnorePsynergy(void)
 {
 }
 
 // Closes the finished message windows, opens the message in the window a
 // shopkeeper's lines open (mnShopShowKeeperMessage) and waits until it is typed
 // out, then a tick more.
-void dbPsynergyTestShowMessageAndWait(Sint32 msg)
+static void dbPsynergyTestShowMessageAndWait(Sint32 msg)
 {
     mnMessageCloseFinishedWindows();
     mnMessageOpenWindow(
@@ -188,7 +186,7 @@ void dbPsynergyTestShowMessageAndWait(Sint32 msg)
 
 // Browses `count` messages from `msg`: A or Down for the next, Up for the one
 // before, B to close.
-void dbPsynergyTestBrowseMessageRange(Sint32 msg, Sint32 count)
+static void dbPsynergyTestBrowseMessageRange(Sint32 msg, Sint32 count)
 {
     Sint32  i;
     WINDOW *window;
@@ -229,27 +227,27 @@ done:
 
 // The shop and sanctum message browsers: talking to ACTOR_MESSAGE_BROWSER from
 // each side.
-void dbPsynergyTestBrowseWeaponShopMessages(void)
+static void dbPsynergyTestBrowseWeaponShopMessages(void)
 {
     dbPsynergyTestBrowseMessageRange((Sint32)MsgWeaponShopWelcome,
                                      SHOP_MESSAGES);
 }
 
 // Browses the armor shop's messages.
-void dbPsynergyTestBrowseArmorShopMessages(void)
+static void dbPsynergyTestBrowseArmorShopMessages(void)
 {
     dbPsynergyTestBrowseMessageRange((Sint32)MsgArmorShopWelcome,
                                      SHOP_MESSAGES);
 }
 
 // Browses the item shop's messages.
-void dbPsynergyTestBrowseItemShopMessages(void)
+static void dbPsynergyTestBrowseItemShopMessages(void)
 {
     dbPsynergyTestBrowseMessageRange((Sint32)MsgItemShopWelcome, SHOP_MESSAGES);
 }
 
 // Browses the Sanctum's messages.
-void dbPsynergyTestBrowseSanctumMessages(void)
+static void dbPsynergyTestBrowseSanctumMessages(void)
 {
     dbPsynergyTestBrowseMessageRange((Sint32)MsgWelcomeWearyWanderers,
                                      SANCTUM_MESSAGES);
@@ -258,43 +256,43 @@ void dbPsynergyTestBrowseSanctumMessages(void)
 // The shops: talking to ACTOR_SHOPKEEPER from each side opens Daila's weapon,
 // armor or item shop or Izumo's general store. Each passes on the keeper's
 // actor id.
-void dbPsynergyTestOpenWeaponShop(Sint32 keeper)
+static void dbPsynergyTestOpenWeaponShop(Sint32 keeper)
 {
     mnShopRun(SHOP_DAILA_WEAPONS, keeper);
 }
 
 // Opens Daila's armor shop.
-void dbPsynergyTestOpenArmorShop(Sint32 keeper)
+static void dbPsynergyTestOpenArmorShop(Sint32 keeper)
 {
     mnShopRun(SHOP_DAILA_ARMOR, keeper);
 }
 
 // Opens Daila's item shop.
-void dbPsynergyTestOpenItemShop(Sint32 keeper)
+static void dbPsynergyTestOpenItemShop(Sint32 keeper)
 {
     mnShopRun(SHOP_DAILA_ITEMS, keeper);
 }
 
 // Opens Izumo's general store.
-void dbPsynergyTestOpenGeneralStore(Sint32 keeper)
+static void dbPsynergyTestOpenGeneralStore(Sint32 keeper)
 {
     mnShopRun(SHOP_IZUMO, keeper);
 }
 
 // Opens Daila's inn.
-void dbPsynergyTestOpenInn(Sint32 keeper)
+static void dbPsynergyTestOpenInn(Sint32 keeper)
 {
     mnInnCheckIn(INN_ID_DAILA, keeper);
 }
 
 // The script for talking to ACTOR_FALLEN_MAN, which does nothing.
-void dbPsynergyTestIgnoreTalk(void)
+static void dbPsynergyTestIgnoreTalk(void)
 {
 }
 
 // Raises Felix, Jenna and Sheba ten levels: examining
 // METATILE_BEHAVIOR_LV_TILE.
-void dbPsynergyTestRaisePartyLevels(void)
+static void dbPsynergyTestRaisePartyLevels(void)
 {
     // "You went up a level!"
     mnMessageShowCentered((Sint32)MsgYouWentUp, FIELD_MESSAGE_ZOOM);
@@ -305,7 +303,7 @@ void dbPsynergyTestRaisePartyLevels(void)
 
 // Gives 777,777 coins and ten each of Game Tickets and Lucky Medals: examining
 // METATILE_BEHAVIOR_TREASURE_TILE.
-void dbPsynergyTestGiveTreasureTestStock(void)
+static void dbPsynergyTestGiveTreasureTestStock(void)
 {
     Sint32 i;
 
@@ -325,7 +323,7 @@ void dbPsynergyTestGiveTreasureTestStock(void)
 // Takes HP and PP from Felix, Jenna and Sheba, then poisons and haunts Felix
 // and binds Jenna and gives her deadly poison: examining
 // METATILE_BEHAVIOR_OUCH_TILE.
-void dbPsynergyTestDamageAndAfflictParty(void)
+static void dbPsynergyTestDamageAndAfflictParty(void)
 {
     UNIT *felix;
     UNIT *jenna;
@@ -351,10 +349,10 @@ void dbPsynergyTestDamageAndAfflictParty(void)
 
 // Gives `owner` the Djinni `djinn` of `element` (its DJINNI_INDEX) and sets its
 // flag; with `activate` 1 the Djinni is also set.
-void dbPsynergyTestGiveDjinni(Sint32 owner,
-                              Sint32 element,
-                              Sint32 djinn,
-                              Sint32 activate)
+static void dbPsynergyTestGiveDjinni(Sint32 owner,
+                                     Sint32 element,
+                                     Sint32 djinn,
+                                     Sint32 activate)
 {
     fdScriptSetFlag(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn));
     gmDjinnGive(owner, element, djinn);
@@ -364,7 +362,7 @@ void dbPsynergyTestGiveDjinni(Sint32 owner,
 
 // Gives and sets Djinn: Felix seven of Venus, Jenna seven of Mars and Sheba six
 // of Mercury: examining METATILE_BEHAVIOR_RED_CROSS_TILE.
-void dbPsynergyTestGivePartyDjinn(void)
+static void dbPsynergyTestGivePartyDjinn(void)
 {
     // "You got a Djinni!"
     mnMessageShowCentered((Sint32)MsgYouGotA, FIELD_MESSAGE_ZOOM);
@@ -414,13 +412,13 @@ void dbPsynergyTestGivePartyDjinn(void)
 
 // While Felix is Sand he reads his ground height from layer 2, and from layer 0
 // again once Sand fades.
-void dbPsynergyTestSetSandLayer(void)
+static void dbPsynergyTestSetSandLayer(void)
 {
     fdActorGetById(FELIX)->layer = 2;
 }
 
 // Puts Felix back on layer 0 as Sand fades.
-void dbPsynergyTestClearSandLayer(void)
+static void dbPsynergyTestClearSandLayer(void)
 {
     fdActorGetById(FELIX)->layer = 0;
 }
@@ -428,7 +426,7 @@ void dbPsynergyTestClearSandLayer(void)
 // As Blaze reaches him, Kraden shouts and jumps to the other of his two spots,
 // as Daila's practising man would (scDailaRoomsPracticeShout, which Daila never
 // runs).
-void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
+static void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
 {
     scFieldActorShowEmote(actor, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     scFieldActorJump(actor, 6, 15);
@@ -457,7 +455,7 @@ void dbPsynergyTestPracticeShout(Sint32 unused, Sint32 actor)
 
 // Once Blaze has ended, Kraden turns to Felix, startled, as Daila's practising
 // man would (scDailaRoomsStartleAtTheLeader).
-void dbPsynergyTestStartleAfterBlaze(Sint32 unused, Sint32 actor)
+static void dbPsynergyTestStartleAfterBlaze(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActor(actor, FELIX, 0);
     scFieldScriptWait(10);
@@ -472,7 +470,7 @@ void dbPsynergyTestStartleAfterBlaze(Sint32 unused, Sint32 actor)
 }
 
 // The same, once A?? (ABILITY_ARROW, "A??" in the game's text) has ended.
-void dbPsynergyTestStartleAgain(Sint32 unused, Sint32 actor)
+static void dbPsynergyTestStartleAgain(Sint32 unused, Sint32 actor)
 {
     fdActorFaceActor(actor, FELIX, 0);
     scFieldScriptWait(10);
@@ -488,7 +486,7 @@ void dbPsynergyTestStartleAgain(Sint32 unused, Sint32 actor)
 
 // Once A?? has ended at the torch, it lights, and the 4 by 6 block of metatiles
 // at (57, 16) is copied over the one at (25, 0).
-void dbPsynergyTestLightTorch(void)
+static void dbPsynergyTestLightTorch(void)
 {
     Sint32 destX;
     Sint32 destY;
@@ -501,7 +499,7 @@ void dbPsynergyTestLightTorch(void)
 }
 
 // Pound on the torch does the same as its fist lands, without the wait.
-void dbPsynergyTestPoundTorch(Sint32 stage)
+static void dbPsynergyTestPoundTorch(Sint32 stage)
 {
     Sint32 destX;
     Sint32 destY;
@@ -517,7 +515,7 @@ void dbPsynergyTestPoundTorch(Sint32 stage)
 
 // Cyclone at the patch of leaves blows them away: each metatile of the patch it
 // touched takes its picture from the same place of the bare block at (34, 26).
-void dbPsynergyTestBlowAwayLeaves(void)
+static void dbPsynergyTestBlowAwayLeaves(void)
 {
     Sint32 windowX;
     Sint32 windowZ;
@@ -532,7 +530,7 @@ void dbPsynergyTestBlowAwayLeaves(void)
 
 // Cyclone at METATILE_BEHAVIOR_RING_LEAF blows the leaves away too, then brings
 // the party back in by ENTRANCE_DEPART_IN_RING.
-void dbPsynergyTestDepartInRing(void)
+static void dbPsynergyTestDepartInRing(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(34, 26, 5, 4, 2, 10, 0);
     fdScriptSetDestination(SCENE_PSYNERGY_TEST, ENTRANCE_DEPART_IN_RING);
@@ -540,7 +538,7 @@ void dbPsynergyTestDepartInRing(void)
 
 // Cyclone at METATILE_BEHAVIOR_RED_CROSS_TILE brings the party back in by
 // ENTRANCE_ARRIVE_IN_RING.
-void dbPsynergyTestArriveInRing(void)
+static void dbPsynergyTestArriveInRing(void)
 {
     fdScriptSetDestination(SCENE_PSYNERGY_TEST, ENTRANCE_ARRIVE_IN_RING);
 }
@@ -549,7 +547,7 @@ void dbPsynergyTestArriveInRing(void)
 // and a battle with no escape starts,
 // ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND's first formation, one or two
 // Giant Bats.
-void dbPsynergyTestFightMadPlant(void)
+static void dbPsynergyTestFightMadPlant(void)
 {
     slImportDebugMadPlantLeap(SPRITE_MAD_PLANT, 40, 168);
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
@@ -560,28 +558,28 @@ void dbPsynergyTestFightMadPlant(void)
 // The four Scoop spots, the grass patches set corner to corner east of the
 // leaves, each run while its flag is clear. This one opens a hole, whose floor
 // is METATILE_BEHAVIOR_HOLE_EXIT.
-void dbPsynergyTestDigUpHole(Sint32 stage)
+static void dbPsynergyTestDigUpHole(Sint32 stage)
 {
     fdScriptSetFlag(FLAG_HOLE_DUG);
     dbPsynergyTestDigMetatiles(stage, 36, 28, 1, 1, 10, 10);
 }
 
 // The Scoop spot that digs up a puddle, which grows out of the ground.
-void dbPsynergyTestDigUpPuddle(Sint32 stage)
+static void dbPsynergyTestDigUpPuddle(Sint32 stage)
 {
     fdScriptSetFlag(FLAG_PUDDLE_DUG);
     dbPsynergyTestGrowActor(stage, ACTOR_PUDDLE, 184, 184);
 }
 
 // The Scoop spot that digs up a Wicked Mace, which drops onto it.
-void dbPsynergyTestDigUpWickedMace(Sint32 stage)
+static void dbPsynergyTestDigUpWickedMace(Sint32 stage)
 {
     fdScriptSetFlag(FLAG_WICKED_MACE_DUG);
     dbPsynergyTestDropActor(stage, ACTOR_WICKED_MACE, 200, 200);
 }
 
 // The Scoop spot that raises a statue, then a battle.
-void dbPsynergyTestDigUpStatue(Sint32 stage)
+static void dbPsynergyTestDigUpStatue(Sint32 stage)
 {
     fdScriptSetFlag(FLAG_STATUE_DUG);
     dbPsynergyTestRaiseStatue(
@@ -589,7 +587,7 @@ void dbPsynergyTestDigUpStatue(Sint32 stage)
 }
 
 // Talking to the Wicked Mace picks it up.
-void dbPsynergyTestPickUpItem(void)
+static void dbPsynergyTestPickUpItem(void)
 {
     fdScriptPickUpItem(ACTOR_WICKED_MACE,
                        fdActorGet(ACTOR_WICKED_MACE)->iconItem,
@@ -597,7 +595,7 @@ void dbPsynergyTestPickUpItem(void)
 }
 
 // Parch at the pool dries it, copying in the dry metatiles at (48, 26).
-void dbPsynergyTestParchMetatiles(void)
+static void dbPsynergyTestParchMetatiles(void)
 {
     Sint32 destX;
     Sint32 destY;
@@ -608,17 +606,17 @@ void dbPsynergyTestParchMetatiles(void)
 }
 
 // Tremor's script, which does nothing.
-void dbPsynergyTestIgnoreTremor(void)
+static void dbPsynergyTestIgnoreTremor(void)
 {
 }
 
 // Grind's script, which does nothing.
-void dbPsynergyTestIgnoreGrind(void)
+static void dbPsynergyTestIgnoreGrind(void)
 {
 }
 
 // Talking to Mia: rings of light rise around her and the leader for 100 ticks.
-void dbPsynergyTestShowRings(Sint32 actor)
+static void dbPsynergyTestShowRings(Sint32 actor)
 {
     dbPsynergyTestStartRings(fdActorGet(actor), &PsynergyTestTargetRings);
     dbPsynergyTestStartRings(fdActorGet(MainRoutineStateWork.leaderActorId),
@@ -689,25 +687,25 @@ Sint32 scPrepareMap(void)
 }
 
 // Opens the icon browser.
-void dbPsynergyTestOpenIconBrowser(void)
+static void dbPsynergyTestOpenIconBrowser(void)
 {
     mnDebugBrowserIcons();
 }
 
 // Opens the Sanctum.
-void dbPsynergyTestOpenSanctum(Sint32 keeper)
+static void dbPsynergyTestOpenSanctum(Sint32 keeper)
 {
     mnSanctumRun(keeper);
 }
 
 // As the ground opens, copies the metatiles of the hole in.
-void dbPsynergyTestDigMetatiles(Sint32 stage,
-                                Sint32 srcX,
-                                Sint32 srcY,
-                                Sint32 width,
-                                Sint32 height,
-                                Sint32 destX,
-                                Sint32 destY)
+static void dbPsynergyTestDigMetatiles(Sint32 stage,
+                                       Sint32 srcX,
+                                       Sint32 srcY,
+                                       Sint32 width,
+                                       Sint32 height,
+                                       Sint32 destX,
+                                       Sint32 destY)
 {
     if (stage == SCOOP_STAGE_DUG)
         fdMapGridCopyMetatiles(srcX, srcY, width, height, destX, destY);
@@ -715,7 +713,7 @@ void dbPsynergyTestDigMetatiles(Sint32 stage,
 
 // As the ground opens, places the actor at (x, z) in pixels with no size;
 // twenty ticks later, grows it to full size.
-void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
+static void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
     Sint32 scale;
@@ -744,7 +742,7 @@ void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 
 // Twenty ticks after the ground opens, drops the actor onto (x, z) in pixels
 // from 32 pixels up.
-void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
+static void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
 
@@ -763,7 +761,7 @@ void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 // later, grows a winged statue there from two fifths to full size while it
 // turns, turns it opposite the leader's facing and starts a battle with the
 // formation at `column` of encounter zone `row`.
-void dbPsynergyTestRaiseStatue(
+static void dbPsynergyTestRaiseStatue(
     Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
 {
     ACTOR *actor;
@@ -812,7 +810,7 @@ void dbPsynergyTestRaiseStatue(
 // swelling and shrinking as it goes, and the next starts with a chime
 // RING_INTERVAL ticks later, two at a time, while the actor's colours cycle.
 // Once stopped, the rings climb out and the actor's colours come back.
-void dbPsynergyTestUpdateRings(ACTOR *actor)
+static void dbPsynergyTestUpdateRings(ACTOR *actor)
 {
     VECTOR3        pos;
     Sint32         x, z;
@@ -1271,13 +1269,12 @@ CUE SceneCues[] = {
 
 // Starts an actor's rings, kept in `state`: loads their tiles and hooks
 // dbPsynergyTestUpdateRings to the actor.
-void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
+static void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
 {
     EFFECT_SPR *sprite;
     Sint32      tile;
     Sint32      row;
     Sint32      column;
-    Sint32      offset;
 
     state->vramEntry = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(state->vramEntry, 8 * TILE_SIZE_4BPP, LightRingTiles);
@@ -1292,10 +1289,8 @@ void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
     actor->watchedActor = (union FIELD_OBJECT *)state;
     for (row = 0; row <= 1; row++)
     {
-        column = 1;
-        offset = (row * 2) * sizeof(EFFECT_SPR);
-        sprite = (EFFECT_SPR *)(offset + (Sint32)state);
-        for (; column >= 0; column--)
+        for (column = 1, sprite = state->sprites + row + row; column >= 0;
+             column--)
         {
             fdEffectSpriteInit(sprite, 16, 16, OBJ_SIZE_32X16, tile);
             sprite->oam.fullColor = 0;
@@ -1307,7 +1302,7 @@ void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
 }
 
 // Lets an actor's rings climb out.
-void dbPsynergyTestStopRings(ACTOR *actor)
+static void dbPsynergyTestStopRings(ACTOR *actor)
 {
     actor->sceneCount = 1;
 }

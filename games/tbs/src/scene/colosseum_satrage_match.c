@@ -123,14 +123,14 @@ void                  scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
                                                             FIXED  finishZ,
                                                             Sint32 firstItem,
                                                             Sint32 secondItem);
-extern const Uint8    ColosseumSatrageMatchRollLogAnimations[];
-extern SCENE_ENTRANCE ColosseumSatrageMatchEntrances[];
-extern Uint32         ColosseumSatrageMatchExits[];
-extern ACTOR_PLACE    ColosseumSatrageMatchActorPlacements[];
-extern Sint32         ColosseumSatrageMatchLiftsApart;
-extern Uint32         ColosseumSatrageMatchLiftTimer;
-extern CUE            ColosseumSatrageMatchCues[];
-extern char           HexDigits[20];
+static const Uint8    ColosseumSatrageMatchRollLogAnimations[];
+static SCENE_ENTRANCE ColosseumSatrageMatchEntrances[];
+static Uint32         ColosseumSatrageMatchExits[];
+static ACTOR_PLACE    ColosseumSatrageMatchActorPlacements[];
+static Sint32         ColosseumSatrageMatchLiftsApart;
+static Uint32         ColosseumSatrageMatchLiftTimer;
+static CUE            ColosseumSatrageMatchCues[];
+static char           HexDigits[20];
 
 // The lifts' cycle in ticks, the tick of it the demonstration waits for them to
 // stand lined up, and how long it waits at most; and how far a riding log
@@ -335,7 +335,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ColosseumSatrageMatchEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1678,7 +1678,7 @@ enum
 
 // A Board Walk log's roll for each quarter turn of the way Isaac pushes it,
 // from east: east or south, it rolls east; west or north, west.
-const Uint8 ColosseumSatrageMatchRollLogAnimations[] = {
+static const Uint8 ColosseumSatrageMatchRollLogAnimations[] = {
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_EAST,
     LOG_ANIMATION_ROLL_WEST,
@@ -1687,13 +1687,13 @@ const Uint8 ColosseumSatrageMatchRollLogAnimations[] = {
 
 // clang-format off
 
-char HexDigits[20] = "0123456789ABCDEF";
+static char HexDigits[20] = "0123456789ABCDEF";
 
 #include "shared/colosso_prize_scripts.c"
 
 #include "shared/pushed_actor_direction_steps.c"
 
-SCENE_ENTRANCE ColosseumSatrageMatchEntrances[] = {
+static SCENE_ENTRANCE ColosseumSatrageMatchEntrances[] = {
     { COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND, CONDITION_ALWAYS,
       1272, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST, CONDITION_ALWAYS,
@@ -1703,7 +1703,7 @@ SCENE_ENTRANCE ColosseumSatrageMatchEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ColosseumSatrageMatchExits[] = {
+static Uint32 ColosseumSatrageMatchExits[] = {
     SCENE_EXITS(ColosseumSatrageMatch),
     SCENE_EXIT(COLOSSEUM_SATRAGE_MATCH_LEND_A_HAND_TO_RACE,
                ColosseumSatrageMatch,
@@ -1720,7 +1720,7 @@ Uint32 ColosseumSatrageMatchExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ColosseumSatrageMatchActorPlacements[] = {
+static ACTOR_PLACE ColosseumSatrageMatchActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_PARTY_LEADER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         1272, 0, 168, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1801,12 +1801,12 @@ ACTOR_PLACE ColosseumSatrageMatchActorPlacements[] = {
 };
 
 // Set while the lifts stand in their broken pattern rather than in a line.
-Sint32 ColosseumSatrageMatchLiftsApart = 0;
+static Sint32 ColosseumSatrageMatchLiftsApart = 0;
 
 // The ticks into the lifts' cycle (LIFT_CYCLE_TICKS).
-Uint32 ColosseumSatrageMatchLiftTimer = 0;
+static Uint32 ColosseumSatrageMatchLiftTimer = 0;
 
-CUE ColosseumSatrageMatchCues[] = {
+static CUE ColosseumSatrageMatchCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_SOUTH),
       METATILE_BEHAVIOR_WALL_POST, CONDITION_ALWAYS,
       SCRIPT_REF(scColosseumSatrageMatchJumpDownFromPost) },

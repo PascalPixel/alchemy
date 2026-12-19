@@ -25,7 +25,13 @@
 #include "scene/exits/atteka.h"
 #include "field/map_grid.h"
 #include "field/actor_script.h"
-#include "scene/mars_lighthouse_entrance.h"
+#include "field/metatile_target.h"
+
+static void   scTeleportStartShimmer(void);
+static void   scTeleportStopShimmer(void);
+static void   scTeleportArriveWhirling(void);
+static Sint32 scListCountEntries(Uint16 *list);
+static void   fdPaletteCycleFade(void);
 #include "graphics/palette_buffers.h"
 
 struct ACTOR;
@@ -80,41 +86,41 @@ Uint16 *PaletteCycleColors        BSS_DATA;
 Uint16 PaletteCycleLength         BSS_DATA;
 Uint16 PaletteCycleIndex BSS_DATA ALIGNED(4);
 
-void                              scTeleportArriveWhirling(void);
+static void                       scTeleportArriveWhirling(void);
 
-void                              scTeleportStopShimmer(void);
+static void                       scTeleportStopShimmer(void);
 
 void                              scLeaderCenterInMetatile(void);
 
 // The cracked floors' metatiles, found by shared/cracked_tile_find.c.
 METATILE_TARGET CrackedTiles      BSS_DATA;
 
-void                              scAnemosInnerSanctumLightSymbol(void);
-void                              scAnemosInnerSanctumStepOffSymbol(void);
-void                              scAnemosInnerSanctumStartMovingBlock(void);
-void                              scAnemosInnerSanctumFinishMovingBlock(void);
-void                              scAnemosInnerSanctumPressRoundSwitch(void);
-void                              scAnemosInnerSanctumRideLiftUp(void);
-void                              scAnemosInnerSanctumSinkIntoSand(void);
-void                              scAnemosInnerSanctumEndSand(void);
-void                              scAnemosInnerSanctumPressSwitch(void);
-void                              scAnemosInnerSanctumStepOffSwitch(void);
-void          scAnemosInnerSanctumFallThroughFirstCracks(void);
-void          scAnemosInnerSanctumFallThroughSecondCracks(void);
+static void                       scAnemosInnerSanctumLightSymbol(void);
+static void                       scAnemosInnerSanctumStepOffSymbol(void);
+static void                       scAnemosInnerSanctumStartMovingBlock(void);
+static void                       scAnemosInnerSanctumFinishMovingBlock(void);
+static void                       scAnemosInnerSanctumPressRoundSwitch(void);
+static void                       scAnemosInnerSanctumRideLiftUp(void);
+static void                       scAnemosInnerSanctumSinkIntoSand(void);
+static void                       scAnemosInnerSanctumEndSand(void);
+static void                       scAnemosInnerSanctumPressSwitch(void);
+static void                       scAnemosInnerSanctumStepOffSwitch(void);
+static void   scAnemosInnerSanctumFallThroughFirstCracks(void);
+static void   scAnemosInnerSanctumFallThroughSecondCracks(void);
 
-void          scAnemosInnerSanctumStartMimicStone(void);
-void          scAnemosInnerSanctumDropMimicStone(void);
-void          scAnemosInnerSanctumOpenMimicStoneDoor(void);
-void          scAnemosInnerSanctumApproachCharonSlate(void);
-void          scAnemosInnerSanctumTeleportOut(void);
+static void   scAnemosInnerSanctumStartMimicStone(void);
+static void   scAnemosInnerSanctumDropMimicStone(void);
+static void   scAnemosInnerSanctumOpenMimicStoneDoor(void);
+static void   scAnemosInnerSanctumApproachCharonSlate(void);
+static void   scAnemosInnerSanctumTeleportOut(void);
 
-extern Uint32 AnemosInnerSanctumShortScript[];
-extern Uint32 AnemosInnerSanctumMediumScript[];
-extern Uint32 AnemosInnerSanctumLongScript[];
+static Uint32 AnemosInnerSanctumShortScript[];
+static Uint32 AnemosInnerSanctumMediumScript[];
+static Uint32 AnemosInnerSanctumLongScript[];
 extern Uint32 FieldEffectLongScript[];
-extern Sint32 AnemosInnerSanctumNoShadowScript[];
-extern Sint16 AnemosInnerSanctumMimicStoneDoorFrames[];
-extern Sint32 AnemosInnerSanctumOrbScript[];
+static Sint32 AnemosInnerSanctumNoShadowScript[];
+static Uint16 AnemosInnerSanctumMimicStoneDoorFrames[];
+static Sint32 AnemosInnerSanctumOrbScript[];
 
 // The actors of the rooms Move and the lifts work in, numbering each room's
 // placement table: stone pillars (SPRITE_STONE_PILLAR) Moved onto their places,
@@ -383,7 +389,7 @@ typedef enum ANEMOS_INNER_SANCTUM_MIMIC_STONE_CUE
 #include "shared/actor_create_silhouette.c"
 #include "../field/field_effect_move.c"
 
-extern const Sint32 *AnemosInnerSanctumDurationScripts[];
+static const Sint32 *AnemosInnerSanctumDurationScripts[];
 
 // Spawns a field effect at x, y, z moving at the velocity given, its type,
 // scale, palette, priority, script, rotation, spin and update chosen by the
@@ -482,7 +488,7 @@ void                 scFieldEffectSpawn(Sint32                x,
 }
 
 // Clears the actor's sprite flags, as a script's call; always 0.
-Sint32 scAnemosInnerSanctumClearScriptedActorSpriteFlags(ACTOR *actor)
+static Sint32 scAnemosInnerSanctumClearScriptedActorSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -490,7 +496,7 @@ Sint32 scAnemosInnerSanctumClearScriptedActorSpriteFlags(ACTOR *actor)
 
 // A spark ring's orb: it circles its centre at its own speed while the radius
 // shrinks a pixel a tick; 0 once it reaches the centre.
-Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
+static Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
 {
     FIXED radius;
 
@@ -506,10 +512,10 @@ Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
     return FALSE;
 }
 
-extern Uint32 AnemosInnerSanctumFadingSparkScript[];
+static Uint32 AnemosInnerSanctumFadingSparkScript[];
 
 // Leaves a fading spark of the source's palette where the source is.
-void          scAnemosInnerSanctumLeaveSpark(ACTOR *src)
+static void   scAnemosInnerSanctumLeaveSpark(ACTOR *src)
 {
     ACTOR *actor       = (scFieldActorCreate(
         SPRITE_PARTICLE, src->x.fixed, src->y.fixed, src->z.fixed));
@@ -525,7 +531,7 @@ void          scAnemosInnerSanctumLeaveSpark(ACTOR *src)
 
 // A spark's update: two steps a tick along its spiral, closing in and falling,
 // leaving a fading spark at each; 0 once it reaches its plate.
-Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
+static Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
 {
     if (spark->radius < spark->step)
         return FALSE;
@@ -549,7 +555,7 @@ Bool scAnemosInnerSanctumSpiralIn(SPARK *spark)
 
 // A spark reaches its plate: a puff of sparks of its palette, and the plate
 // shows its lit picture.
-Sint32 scAnemosInnerSanctumLightPlate(ACTOR *actor)
+static Sint32 scAnemosInnerSanctumLightPlate(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
     Sint32         x;
@@ -588,12 +594,12 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE AnemosInnerSanctumPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumGatePlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[];
-extern ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[];
+static ACTOR_PLACE AnemosInnerSanctumPlacements[];
+static ACTOR_PLACE AnemosInnerSanctumGatePlacements[];
+static ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[];
+static ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[];
+static ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[];
+static ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -610,10 +616,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return AnemosInnerSanctumPlacements;
 }
 
-extern Sint32 AnemosInnerSanctumSparkScript[];
+static Sint32 AnemosInnerSanctumSparkScript[];
 
 // Sends a spark of the given palette spiralling from one point to another.
-void          scAnemosInnerSanctumSendSpark(from, to, palette) VECTOR3 *from;
+static void   scAnemosInnerSanctumSendSpark(from, to, palette) VECTOR3 *from;
 VECTOR3      *to;
 Sint16        palette;
 {
@@ -649,10 +655,10 @@ Sint16        palette;
 // circle in on it at the given speed. Each orb keeps its circle in its actor's
 // fields: its centre in bounce (x) and gravity (y), its radius in sceneWord,
 // its angle in circleAngle and its speed in circleTurn.
-void   scAnemosInnerSanctumSparkRing(x, y, palette, speed) Sint32 x;
-Sint32 y;
-Sint16 palette;
-Sint16 speed;
+static void scAnemosInnerSanctumSparkRing(x, y, palette, speed) Sint32 x;
+Sint32      y;
+Sint16      palette;
+Sint16      speed;
 {
     Sint32 i;
 
@@ -683,9 +689,9 @@ Sint16 speed;
 
 // Leaves a flame of the given palette burning on the torch at x and height y on
 // the torches' row.
-void   scAnemosInnerSanctumLightTorch(x, y, palette) Sint32 x;
-Sint32 y;
-Sint16 palette;
+static void scAnemosInnerSanctumLightTorch(x, y, palette) Sint32 x;
+Sint32      y;
+Sint16      palette;
 {
     ACTOR *flame;
 
@@ -698,9 +704,9 @@ Sint16 palette;
     fdActorSetSpriteFlags(flame, 0);
 }
 
-extern Uint32 AnemosInnerSanctumDjinniRisesScript[];
-extern Sint32 AnemosInnerSanctumDjinniSinksScript[];
-extern Sint32 AnemosInnerSanctumPlateOffsets[][2];
+static Uint32 AnemosInnerSanctumDjinniRisesScript[];
+static Sint32 AnemosInnerSanctumDjinniSinksScript[];
+static Sint32 AnemosInnerSanctumPlateOffsets[][2];
 
 // Stepping onto an element's symbol in the gate room: the leader raises his
 // arms in a pillar of light and a Djinni of the element rises over him, and
@@ -709,7 +715,7 @@ extern Sint32 AnemosInnerSanctumPlateOffsets[][2];
 // eighteen, the element's torch over the north door is lit, and with all four
 // lit the door opens. Nothing if the torch is lit already or the party has none
 // of the element's Djinn.
-void          scAnemosInnerSanctumLightSymbol(void)
+static void   scAnemosInnerSanctumLightSymbol(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -980,20 +986,20 @@ void          scAnemosInnerSanctumLightSymbol(void)
 
 // Nothing visible happens as Felix steps off a symbol onto the floor between
 // them; the game lets the symbols be stepped onto again.
-void scAnemosInnerSanctumStepOffSymbol(void)
+static void scAnemosInnerSanctumStepOffSymbol(void)
 {
     slGameFlagClear(FLAG_ON_SYMBOL);
 }
 
-extern Sint16 AnemosInnerSanctumElevatorBlocks[];
-extern Sint16 AnemosInnerSanctumBoulderBlocks[];
-extern Sint16 AnemosInnerSanctumCrackedFloorBlocks[];
+static Sint16 AnemosInnerSanctumElevatorBlocks[];
+static Sint16 AnemosInnerSanctumBoulderBlocks[];
+static Sint16 AnemosInnerSanctumCrackedFloorBlocks[];
 
 // Nothing visible of its own happens as Felix starts to move a pillar with
 // Move; in the boulder and cracked floor rooms, the game closes the stretch of
 // sand by the pillar's place while it is moving, so that a mound of sand cannot
 // pass under it, and opens a metatile or two beside it.
-void          scAnemosInnerSanctumStartMovingBlock(void)
+static void   scAnemosInnerSanctumStartMovingBlock(void)
 {
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_ELEVATOR)
     {
@@ -1053,7 +1059,7 @@ void          scAnemosInnerSanctumStartMovingBlock(void)
 // again. Each place is checked in half metatiles. In the boulder room whichever
 // pillar is set down on pillar B's place counts as pillar B, the game trading
 // the two actors' places while the third pillar is not on its own.
-void scAnemosInnerSanctumFinishMovingBlock(void)
+static void scAnemosInnerSanctumFinishMovingBlock(void)
 {
     ACTOR *block = FieldStateWork->movedBlock;
     Sint32 x;
@@ -1148,13 +1154,13 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
     fdScriptEnd();
 }
 
-extern Sint32 AnemosInnerSanctumSwitchGlowScript[];
+static Sint32 AnemosInnerSanctumSwitchGlowScript[];
 
 // A round switch stepped on: it lights under the leader in a burst of blue
 // rings and its scene flag is set; once all seven are pressed, the room's lift
 // floats up with its arrow pointing up (FLAG_LIFT_READY), ready to carry the
 // party.
-void          scAnemosInnerSanctumPressRoundSwitch(void)
+static void   scAnemosInnerSanctumPressRoundSwitch(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1223,7 +1229,7 @@ void          scAnemosInnerSanctumPressRoundSwitch(void)
 
 // Felix steps onto the lift once it floats ready: he walks to its middle, turns
 // to face south, and it carries the party up out of the room to the room above.
-void scAnemosInnerSanctumRideLiftUp(void)
+static void scAnemosInnerSanctumRideLiftUp(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR *lift;
@@ -1273,7 +1279,7 @@ void scAnemosInnerSanctumRideLiftUp(void)
 //
 // While it lasts the leader moves on the overhead layer, where the sand's own
 // metatiles are.
-void scAnemosInnerSanctumSinkIntoSand(void)
+static void scAnemosInnerSanctumSinkIntoSand(void)
 {
     ACTOR *actor;
     Sint32 behavior;
@@ -1289,7 +1295,7 @@ void scAnemosInnerSanctumSinkIntoSand(void)
 
 // Nothing visible of its own: as Sand wears off and Felix rises from the sand,
 // the game sets him walking on the ground's metatiles again.
-void scAnemosInnerSanctumEndSand(void)
+static void scAnemosInnerSanctumEndSand(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->layer =
         MAPGRID_LAYER_GROUND;
@@ -1297,7 +1303,7 @@ void scAnemosInnerSanctumEndSand(void)
 
 // Stepping onto the switch: the leader walks onto its middle, it sinks with a
 // click and the door west of it opens with a thump.
-void scAnemosInnerSanctumPressSwitch(void)
+static void scAnemosInnerSanctumPressSwitch(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1318,7 +1324,7 @@ void scAnemosInnerSanctumPressSwitch(void)
 
 // Stepping off the pressed switch to the east: it rises again with a click and
 // its door shuts with a thump.
-void scAnemosInnerSanctumStepOffSwitch(void)
+static void scAnemosInnerSanctumStepOffSwitch(void)
 {
     ACTOR *platform;
 
@@ -1346,7 +1352,7 @@ Bool scCrackedTileStep();
 // Defines a step cue on a cracked floor: when a tile gives way under the
 // leader, the party leaves by exit `exit`, through the floor.
 #define DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(name, exit)                        \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         Sint32 fell;                                                           \
         fell = scCrackedTileStep();                                            \
@@ -1365,14 +1371,14 @@ DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(scAnemosInnerSanctumFallThroughFirstCracks,
 DEFINE_ANEMOS_INNER_SANCTUM_EXIT_IF(scAnemosInnerSanctumFallThroughSecondCracks,
                                     THROUGH_SECOND_CRACKED_FLOOR)
 
-extern Sint32 AnemosInnerSanctumDustScript[];
+static Sint32 AnemosInnerSanctumDustScript[];
 
 // A mimic stone's update: each step the leader takes, it takes too, mirrored
 // east for west, scraping up dust, unless a wall stands in its way; on its
 // button or over a hole it stops and raises that cue. Once the leader goes back
 // south of its row, it settles on its metatile and may be started again.
 // sceneWord and acceleration hold the leader's last x and z.
-void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
+static void   scAnemosInnerSanctumMimicLeader(ACTOR *self)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     FIXED  next[2];
@@ -1437,11 +1443,11 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
 
 #include "text/msg_ids.h"
 
-void scTeleportStartFastShimmer(void);
+static void scTeleportStartFastShimmer(void);
 
 // Stepping onto the floor before a mimic stone: the stone of the room the party
 // came into starts to mirror the leader's steps.
-void scAnemosInnerSanctumStartMimicStone(void)
+static void scAnemosInnerSanctumStartMimicStone(void)
 {
     ACTOR *actor;
 
@@ -1467,7 +1473,7 @@ void scAnemosInnerSanctumStartMimicStone(void)
 // A mimic stone falls into a hole: it slides to the hole's middle and drops in
 // with a puff of dust, hidden below the hole's edge by a crate's silhouette
 // drawn as an object window, and is taken away.
-void scAnemosInnerSanctumDropMimicStone(void)
+static void scAnemosInnerSanctumDropMimicStone(void)
 {
     ACTOR *stone;
     ACTOR *mask;
@@ -1511,7 +1517,7 @@ void scAnemosInnerSanctumDropMimicStone(void)
 
 // A mimic stone reaches its button: it settles on the button's middle with a
 // thump, and its room's north door opens, its flag keeping both so.
-void scAnemosInnerSanctumOpenMimicStoneDoor(void)
+static void scAnemosInnerSanctumOpenMimicStoneDoor(void)
 {
     ACTOR *stone;
     Sint32 column;
@@ -1558,7 +1564,7 @@ void scAnemosInnerSanctumOpenMimicStoneDoor(void)
 // The first time Felix comes up to Charon's slate, the room's colours warm and
 // the slate speaks: the power of the land to create a great darkness is for
 // whoever attacks it.
-void scAnemosInnerSanctumApproachCharonSlate(void)
+static void scAnemosInnerSanctumApproachCharonSlate(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1576,12 +1582,12 @@ void scAnemosInnerSanctumApproachCharonSlate(void)
     fdScriptEnd();
 }
 
-extern CUE AnemosInnerSanctumCues[];
-extern CUE AnemosInnerSanctumGateCues[];
-extern CUE AnemosInnerSanctumElevatorCues[];
-extern CUE AnemosInnerSanctumBoulderCues[];
-extern CUE AnemosInnerSanctumCrackedFloorCues[];
-extern CUE AnemosInnerSanctumMimicStonesCues[];
+static CUE AnemosInnerSanctumCues[];
+static CUE AnemosInnerSanctumGateCues[];
+static CUE AnemosInnerSanctumElevatorCues[];
+static CUE AnemosInnerSanctumBoulderCues[];
+static CUE AnemosInnerSanctumCrackedFloorCues[];
+static CUE AnemosInnerSanctumMimicStonesCues[];
 
 const CUE *scGetCues(void)
 {
@@ -1600,7 +1606,7 @@ const CUE *scGetCues(void)
 
 // Felix casts Teleport on the circle in the middle of the symbols' room: sparks
 // fly as the colours cycle, and the party teleports back to Contigo.
-void scAnemosInnerSanctumTeleportOut(void)
+static void scAnemosInnerSanctumTeleportOut(void)
 {
     scTeleportStartShimmer();
     fdTeleportPlaySparks();
@@ -1611,8 +1617,8 @@ void scAnemosInnerSanctumTeleportOut(void)
     scTeleportStopShimmer();
 }
 
-extern Sint16   AnemosInnerSanctumNorthDoorFrames[];
-extern MAP_EDIT AnemosInnerSanctumMimicStoneDoors[];
+static Uint16   AnemosInnerSanctumNorthDoorFrames[];
+static MAP_EDIT AnemosInnerSanctumMimicStoneDoors[];
 
 // Plays a door's map edit at x, y.
 static __inline__ void
@@ -1624,7 +1630,7 @@ scAnemosInnerSanctumAnimateDoor(const void *steps, Sint32 x, Sint32 y)
 // Unused: stills every placed actor, opens the north door or a mimic stone's
 // door by the step cue's number, and walks the leader out by the exit of that
 // number.
-UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
+UNUSED static void scAnemosInnerSanctumEnterTheRoom(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       i;
@@ -1664,7 +1670,7 @@ UNUSED void scAnemosInnerSanctumEnterTheRoom(void)
 
 // The party arrives up the lift in the elevator room: it rises the last of the
 // way into the room with Felix on it and stays there.
-void scAnemosInnerSanctumArriveOnElevatorLift(void)
+static void scAnemosInnerSanctumArriveOnElevatorLift(void)
 {
     ACTOR *lift = fdActorGet(ACTOR_ELEVATOR_LIFT);
 
@@ -1686,7 +1692,7 @@ void scAnemosInnerSanctumArriveOnElevatorLift(void)
 }
 
 // As scAnemosInnerSanctumArriveOnElevatorLift, on the mimic stones room's lift.
-void scAnemosInnerSanctumArriveOnMimicStonesLift(void)
+static void scAnemosInnerSanctumArriveOnMimicStonesLift(void)
 {
     ACTOR *lift = fdActorGet(ACTOR_MIMIC_STONES_LIFT);
 
@@ -2022,7 +2028,7 @@ Sint32 scPrepareMap(void)
 
 // An effect's update: moves it by its velocity, grows it by its scale rates and
 // spins its sprite.
-void scEffectMoveLocal(FIELD_OBJECT *object)
+static void scEffectMoveLocal(FIELD_OBJECT *object)
 {
     Sint32 x;
     Sint32 velocityX;
@@ -2041,12 +2047,12 @@ void scEffectMoveLocal(FIELD_OBJECT *object)
 }
 
 extern const Sint32 *FieldEffectDurationScripts[];
-void                 scEffectSetSpritePriority(void *actor, Sint32 priority);
+static void          scEffectSetSpritePriority(void *actor, Sint32 priority);
 
 // As scFieldEffectSpawn, the effect taking the leader's sprite priority and
 // moved by scEffectMoveLocal: the shared spawner's update and priority setter
 // are fixed, so this copy is written out too.
-void                 scFieldEffectSpawnLocal(Sint32                x,
+static void          scFieldEffectSpawnLocal(Sint32                x,
                                              Sint32                y,
                                              Sint32                z,
                                              Sint32                velocityX,
@@ -2213,13 +2219,13 @@ void scCrackedTileDropIn(void)
     fdScriptEnd();
 }
 
-extern Uint32 FieldEffectShortScript[];
-extern Uint32 FieldEffectMediumScript[];
+extern Uint32   FieldEffectShortScript[];
+extern Uint32   FieldEffectMediumScript[];
 
 // clang-format off
 // The same three lifetimes as FieldEffectShortScript, MediumScript and LongScript
 // (shared/field_effect_duration_scripts.c), under other names.
-Uint32 AnemosInnerSanctumShortScript[] = {
+static Uint32 AnemosInnerSanctumShortScript[] = {
     SC_WAIT(1),
     SC_LOOP(22, SC_TOP),
     SC_WAIT(1),
@@ -2229,7 +2235,7 @@ Uint32 AnemosInnerSanctumShortScript[] = {
     SC_END,
 };
 
-Uint32 AnemosInnerSanctumMediumScript[] = {
+static Uint32 AnemosInnerSanctumMediumScript[] = {
     SC_WAIT(1),
     SC_LOOP(44, SC_TOP),
     SC_WAIT(1),
@@ -2239,7 +2245,7 @@ Uint32 AnemosInnerSanctumMediumScript[] = {
     SC_END,
 };
 
-Uint32 AnemosInnerSanctumLongScript[] = {
+static Uint32 AnemosInnerSanctumLongScript[] = {
     SC_WAIT(1),
     SC_LOOP(126, SC_TOP),
     SC_WAIT(1),
@@ -2249,19 +2255,19 @@ Uint32 AnemosInnerSanctumLongScript[] = {
     SC_END,
 };
 
-Sint32 AnemosInnerSanctumSwitchGlowScript[] = {
+static Sint32 AnemosInnerSanctumSwitchGlowScript[] = {
     SC_WAIT(20),
     SC_RELEASE,
     SC_END,
 };
 
-Sint32 AnemosInnerSanctumOrbScript[] = {
+static Sint32 AnemosInnerSanctumOrbScript[] = {
     SC_CALL(scAnemosInnerSanctumCircleOrb),
     SC_RELEASE,
     SC_END,
 };
 
-Sint32 AnemosInnerSanctumDustScript[] = {
+static Sint32 AnemosInnerSanctumDustScript[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 10),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 10),
@@ -2271,7 +2277,7 @@ Sint32 AnemosInnerSanctumDustScript[] = {
     SC_END,
 };
 
-Uint32 AnemosInnerSanctumDjinniRisesScript[] = {
+static Uint32 AnemosInnerSanctumDjinniRisesScript[] = {
     SC_WAIT(50),
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, toFIXED(1) / 10),
@@ -2283,7 +2289,7 @@ Uint32 AnemosInnerSanctumDjinniRisesScript[] = {
     SC_END,
 };
 
-Sint32 AnemosInnerSanctumDjinniSinksScript[] = {
+static Sint32 AnemosInnerSanctumDjinniSinksScript[] = {
     SC_WAIT(30),
     SC_SET(SW_MOTION, 0),
     SC_LABEL(1),
@@ -2295,13 +2301,13 @@ Sint32 AnemosInnerSanctumDjinniSinksScript[] = {
     SC_END,
 };
 
-Uint32 AnemosInnerSanctumFadingSparkScript[] = {
+static Uint32 AnemosInnerSanctumFadingSparkScript[] = {
     SC_WAIT(3),
     SC_RELEASE,
     SC_END,
 };
 
-Sint32 AnemosInnerSanctumSparkScript[] = {
+static Sint32 AnemosInnerSanctumSparkScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(2)),
     SC_SET(SW_SCALE_Y, toFIXED(2)),
     SC_LABEL(1),
@@ -2317,24 +2323,24 @@ Sint32 AnemosInnerSanctumSparkScript[] = {
 
 // The blocks Move pushes in each room (fdActorLiftTargetBlock), ended by -1: the elevator room's
 // two pillars.
-Sint16 AnemosInnerSanctumElevatorBlocks[] = {
+static Sint16 AnemosInnerSanctumElevatorBlocks[] = {
     ACTOR_ELEVATOR_FIRST_PILLAR, ACTOR_ELEVATOR_SECOND_PILLAR, -1,
 };
 
 // The boulder room's five pillars.
-Sint16 AnemosInnerSanctumBoulderBlocks[] = {
+static Sint16 AnemosInnerSanctumBoulderBlocks[] = {
     ACTOR_BOULDER_FIRST_PILLAR, ACTOR_BOULDER_SECOND_PILLAR,
     ACTOR_BOULDER_PILLAR_A,     ACTOR_BOULDER_PILLAR_B,
     ACTOR_BOULDER_THIRD_PILLAR, -1,
 };
 
 // The cracked floor room's two pillars.
-Sint16 AnemosInnerSanctumCrackedFloorBlocks[] = {
+static Sint16 AnemosInnerSanctumCrackedFloorBlocks[] = {
     ACTOR_CRACKED_FLOOR_FIRST_PILLAR, ACTOR_CRACKED_FLOOR_SECOND_PILLAR, -1,
 };
 
 // Where the sparks fly to round the leader as a symbol lights, in pixels from him in x and z.
-Sint32 AnemosInnerSanctumPlateOffsets[][2] = {
+static Sint32 AnemosInnerSanctumPlateOffsets[][2] = {
     {-48, -32}, {48, -32}, {-64, -16}, {64, -16}, {-32, -16}, {32, -16},
     {-48, 0}, {48, 0}, {-32, 0}, {32, 0}, {-64, 16}, {64, 16}, {-32, 16},
     {32, 16}, {-48, 32}, {48, 32}, {-16, 32}, {16, 32},
@@ -2344,7 +2350,7 @@ Sint32 AnemosInnerSanctumPlateOffsets[][2] = {
 
 // The field effects' scripts by how long they last, which scFieldEffectSpawn picks by its flags
 // (EFFECT_SCRIPT_MASK).
-const Sint32 *AnemosInnerSanctumDurationScripts[] = {
+static const Sint32 *AnemosInnerSanctumDurationScripts[] = {
     AnemosInnerSanctumShortScript,
     AnemosInnerSanctumMediumScript,
     AnemosInnerSanctumLongScript,
@@ -2353,7 +2359,7 @@ const Sint32 *AnemosInnerSanctumDurationScripts[] = {
 #define TELEPORT_CIRCLE_FIRST_ENTRY 89
 #include "shared/teleport_circle_palette.c"
 
-Sint32 AnemosInnerSanctumNoShadowScript[] = {
+static Sint32 AnemosInnerSanctumNoShadowScript[] = {
     SC_CALL((Sint32)scAnemosInnerSanctumClearScriptedActorSpriteFlags),
     SC_END,
 };
@@ -2624,15 +2630,15 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE AnemosInnerSanctumPlacements[] = {
+static ACTOR_PLACE AnemosInnerSanctumPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumGatePlacements[] = {
+static ACTOR_PLACE AnemosInnerSanctumGatePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[] = {
+static ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
      1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_ARROW_PANEL, CONDITION_ALWAYS, (Sint32)AnemosInnerSanctumNoShadowScript,
@@ -2642,7 +2648,7 @@ ACTOR_PLACE AnemosInnerSanctumElevatorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[] = {
+static ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
      1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_ROUND_BOULDER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2660,7 +2666,7 @@ ACTOR_PLACE AnemosInnerSanctumBoulderPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[] = {
+static ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[] = {
     {SPRITE_ARROW_PANEL, CONDITION_ALWAYS, (Sint32)AnemosInnerSanctumNoShadowScript,
      3, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -2670,7 +2676,7 @@ ACTOR_PLACE AnemosInnerSanctumCrackedFloorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[] = {
+static ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[] = {
     {SPRITE_MIMIC_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
      1, 0, 0, FACING_NORTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_MIMIC_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
@@ -2697,11 +2703,11 @@ ACTOR_PLACE AnemosInnerSanctumMimicStonesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumCues[] = {
+static CUE AnemosInnerSanctumCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumGateCues[] = {
+static CUE AnemosInnerSanctumGateCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GATE_ANEMOS_INNER_SANCTUM_DULLAHAN},
     {CUE_EXIT, 2, CONDITION_ALWAYS, ANEMOS_INNER_SANCTUM_GATE_ANEMOS_INNER_SANCTUM_MIMIC_STONES},
     {CUE_STEP,
@@ -2717,7 +2723,7 @@ CUE AnemosInnerSanctumGateCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumElevatorCues[] = {
+static CUE AnemosInnerSanctumElevatorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
@@ -2781,7 +2787,7 @@ CUE AnemosInnerSanctumElevatorCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumBoulderCues[] = {
+static CUE AnemosInnerSanctumBoulderCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
      2, CONDITION_ALWAYS,
@@ -2859,7 +2865,7 @@ CUE AnemosInnerSanctumBoulderCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumCrackedFloorCues[] = {
+static CUE AnemosInnerSanctumCrackedFloorCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      ANEMOS_INNER_SANCTUM_CRACKED_FLOOR_ANEMOS_INNER_SANCTUM_BOULDER_NORTHWEST},
@@ -2939,7 +2945,7 @@ CUE AnemosInnerSanctumCrackedFloorCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE AnemosInnerSanctumMimicStonesCues[] = {
+static CUE AnemosInnerSanctumMimicStonesCues[] = {
     {CUE_EXIT,
      1, CONDITION_ALWAYS,
      ANEMOS_INNER_SANCTUM_MIMIC_STONES_ANEMOS_INNER_SANCTUM_ELEVATOR_WEST},
@@ -3007,21 +3013,23 @@ CUE AnemosInnerSanctumMimicStonesCues[] = {
     {CUE_TABLE_END},
 };
 
-// The north door's opening, as MAP_EDIT_STEP_ROW rows: two steps of two ticks.
-Sint16 AnemosInnerSanctumNorthDoorFrames[] = {
-    52, 7, 1, 2, 2, 54, 7, 1,
-    2, 2, -1,
+// The north door's opening: two steps of two ticks.
+static Uint16 AnemosInnerSanctumNorthDoorFrames[] = {
+    MAP_EDIT_STEP_ROW(52, 7, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(54, 7, 1, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // A mimic stone room's door opening, the same.
-Sint16 AnemosInnerSanctumMimicStoneDoorFrames[] = {
-    18, 4, 1, 2, 2, 18, 7, 1,
-    2, 2, -1,
+static Uint16 AnemosInnerSanctumMimicStoneDoorFrames[] = {
+    MAP_EDIT_STEP_ROW(18, 4, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(18, 7, 1, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The three mimic stone rooms' doors, by their step cue's number.
-MAP_EDIT      AnemosInnerSanctumMimicStoneDoors[] = {
+static MAP_EDIT AnemosInnerSanctumMimicStoneDoors[] = {
     {AnemosInnerSanctumMimicStoneDoorFrames, 11, 4},
     {AnemosInnerSanctumMimicStoneDoorFrames, 26, 4},
     {AnemosInnerSanctumMimicStoneDoorFrames, 53, 4},

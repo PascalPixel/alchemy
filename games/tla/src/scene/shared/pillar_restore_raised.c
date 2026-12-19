@@ -3,7 +3,7 @@
 // their metatiles raised 32 pixels, gaps to jump onto, in animation 0 once
 // their first flag is set, as the first step on one leaves it. Then a leader
 // left below the ground is lifted onto it.
-void scMagmaRockInsideRestoreCrumblingPillars(const Uint16 *table)
+UNUSED static void scMagmaRockInsideRestoreCrumblingPillars(const Uint16 *table)
 {
     MAP_STATE    *map = RamHeapSlots->mapGrid;
     ACTOR        *actor;

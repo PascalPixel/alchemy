@@ -1,5 +1,5 @@
 // 1 when the first actor stands just above the second.
-Bool scActorIsAbove(ACTOR *a, ACTOR *b)
+static Bool scActorIsAbove(ACTOR *a, ACTOR *b)
 {
     FIXED dy;
 

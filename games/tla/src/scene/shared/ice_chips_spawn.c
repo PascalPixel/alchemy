@@ -2,7 +2,7 @@
 // bounce away for 20 ticks, then flicker 20 more and are gone (IceChipsScript):
 // SPRITE_WIND_STONE's picture of glowing orbs, painted SPRITE_COLOR_GRB, so
 // pale cyan and blue. `speed` tips their throw; the fireball passes its facing.
-void scIceChipsSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 speed)
+static void scIceChipsSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 speed)
 {
     Sint32 i;
 

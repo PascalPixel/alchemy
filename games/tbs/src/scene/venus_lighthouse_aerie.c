@@ -67,28 +67,28 @@
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
 
-extern Sint32         VenusLighthouseAerieJoinLeaderScript[];
-extern Sint32         VenusLighthouseAerieStepBackWestScript[];
-extern Sint32         VenusLighthouseAerieStepBackEastScript[];
-extern Sint32         VenusLighthouseAerieBreatheHeavilyScript[];
-extern Sint32         VenusLighthouseAerieBeamOpenScript[];
-extern Sint32         VenusLighthouseAerieBeamNarrowScript[];
-extern Sint32         VenusLighthouseAerieBeamRiseScript[];
-extern Sint32         VenusLighthouseAerieBeamCloseScript[];
-extern Sint32         VenusLighthouseAerieBeamEndScript[];
-extern Sint32         VenusLighthouseAerieOrbitParticleScript[];
-extern Sint32         VenusLighthouseAerieRiseParticleScript[];
-extern Sint32         VenusLighthouseAerieWalkOutScript[];
-extern Sint32         VenusLighthouseAerieOrbPulseScript[];
-extern Sint32         VenusLighthouseAerieShebaFallScript[];
-extern Sint32         VenusLighthouseAerieFelixDiveScript[];
-extern Sint32         VenusLighthouseAeriePartyExitScript[];
-extern Sint32         VenusLighthouseAerieLookAboutScript[];
-extern SCENE_ENTRANCE VenusLighthouseAerieEntrances[];
-extern Uint32         VenusLighthouseAerieExits[];
-extern ACTOR_PLACE    VenusLighthouseAerieActorPlacements[];
-extern Sint32         VenusLighthouseAerieLandedPlatform;
-extern CUE            VenusLighthouseAerieCues[];
+static Sint32         VenusLighthouseAerieJoinLeaderScript[];
+static Sint32         VenusLighthouseAerieStepBackWestScript[];
+static Sint32         VenusLighthouseAerieStepBackEastScript[];
+static Sint32         VenusLighthouseAerieBreatheHeavilyScript[];
+static Sint32         VenusLighthouseAerieBeamOpenScript[];
+static Sint32         VenusLighthouseAerieBeamNarrowScript[];
+static Sint32         VenusLighthouseAerieBeamRiseScript[];
+static Sint32         VenusLighthouseAerieBeamCloseScript[];
+static Sint32         VenusLighthouseAerieBeamEndScript[];
+static Sint32         VenusLighthouseAerieOrbitParticleScript[];
+static Sint32         VenusLighthouseAerieRiseParticleScript[];
+static Sint32         VenusLighthouseAerieWalkOutScript[];
+static Sint32         VenusLighthouseAerieOrbPulseScript[];
+static Sint32         VenusLighthouseAerieShebaFallScript[];
+static Sint32         VenusLighthouseAerieFelixDiveScript[];
+static Sint32         VenusLighthouseAeriePartyExitScript[];
+static Sint32         VenusLighthouseAerieLookAboutScript[];
+static SCENE_ENTRANCE VenusLighthouseAerieEntrances[];
+static Uint32         VenusLighthouseAerieExits[];
+static ACTOR_PLACE    VenusLighthouseAerieActorPlacements[];
+static Sint32         VenusLighthouseAerieLandedPlatform;
+static CUE            VenusLighthouseAerieCues[];
 extern Sint32         BeaconSparkScript[];
 
 // The aerie's actors in placement order. Garet, Ivan, Mia and Sheba keep
@@ -294,7 +294,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return VenusLighthouseAerieEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -3635,7 +3635,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // Garet, Ivan and Mia walk up to Isaac on the tower once the party has agreed
 // to stop Saturos and Menardi, and step out of sight into him.
-Sint32 VenusLighthouseAerieJoinLeaderScript[] = {
+static Sint32 VenusLighthouseAerieJoinLeaderScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(492, 0, 164),
     SC_SYNC,
@@ -3647,7 +3647,7 @@ Sint32 VenusLighthouseAerieJoinLeaderScript[] = {
 
 // Everyone steps half a metatile apart as the first battle begins: the party,
 // Felix and Sheba west, Saturos and Menardi east.
-Sint32 VenusLighthouseAerieStepBackWestScript[] = {
+static Sint32 VenusLighthouseAerieStepBackWestScript[] = {
     SC_SPEED(0.2),
     SC_ACCELERATION(0.1),
     SC_ANIMATION(ANIM_WALK),
@@ -3656,7 +3656,7 @@ Sint32 VenusLighthouseAerieStepBackWestScript[] = {
     SC_END,
 };
 
-Sint32 VenusLighthouseAerieStepBackEastScript[] = {
+static Sint32 VenusLighthouseAerieStepBackEastScript[] = {
     SC_SPEED(0.2),
     SC_ACCELERATION(0.1),
     SC_ANIMATION(ANIM_WALK),
@@ -3667,13 +3667,13 @@ Sint32 VenusLighthouseAerieStepBackEastScript[] = {
 
 // Breathes heavily for as long as it runs
 // (scVenusLighthouseAeriePulseActorScale).
-Sint32 VenusLighthouseAerieBreatheHeavilyScript[] = {
+static Sint32 VenusLighthouseAerieBreatheHeavilyScript[] = {
     SC_CALL(scVenusLighthouseAeriePulseActorScale),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // Widens a beam segment from a sliver.
-Sint32 VenusLighthouseAerieBeamOpenScript[] = {
+static Sint32 VenusLighthouseAerieBeamOpenScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
     SC_WAIT(1),
     SC_LOOP(32, SC_TOP),
@@ -3681,7 +3681,7 @@ Sint32 VenusLighthouseAerieBeamOpenScript[] = {
 };
 
 // Narrows a beam segment again as Saturos and Menardi take its power.
-Sint32 VenusLighthouseAerieBeamNarrowScript[] = {
+static Sint32 VenusLighthouseAerieBeamNarrowScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(7) / 512),
     SC_WAIT(1),
     SC_LOOP(140, SC_TOP),
@@ -3690,7 +3690,7 @@ Sint32 VenusLighthouseAerieBeamNarrowScript[] = {
 
 // Narrows each segment of the erupting beam, for longer than
 // VenusLighthouseAerieBeamNarrowScript.
-Sint32 VenusLighthouseAerieBeamRiseScript[] = {
+static Sint32 VenusLighthouseAerieBeamRiseScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(7) / 512),
     SC_WAIT(1),
     SC_LOOP(160, SC_TOP),
@@ -3698,7 +3698,7 @@ Sint32 VenusLighthouseAerieBeamRiseScript[] = {
 };
 
 // Lifts a beam segment four pixels a tick, then takes it off the stage.
-Sint32 VenusLighthouseAerieBeamCloseScript[] = {
+static Sint32 VenusLighthouseAerieBeamCloseScript[] = {
     SC_ADD(SW_Y, toFIXED(4)),
     SC_WAIT(1),
     SC_LOOP(30, SC_TOP),
@@ -3709,7 +3709,7 @@ Sint32 VenusLighthouseAerieBeamCloseScript[] = {
 
 // Lifts the beam's flattened bottom two pixels a tick, then takes it off the
 // stage.
-Sint32 VenusLighthouseAerieBeamEndScript[] = {
+static Sint32 VenusLighthouseAerieBeamEndScript[] = {
     SC_ADD(SW_Y, toFIXED(2)),
     SC_WAIT(1),
     SC_LOOP(160, SC_TOP),
@@ -3719,7 +3719,7 @@ Sint32 VenusLighthouseAerieBeamEndScript[] = {
 };
 
 // A sparkle round the beam over the beacon rises 16 pixels and is gone.
-Sint32 VenusLighthouseAerieOrbitParticleScript[] = {
+static Sint32 VenusLighthouseAerieOrbitParticleScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
     SC_ANIMATION(ANIM_STAND),
@@ -3733,7 +3733,7 @@ Sint32 VenusLighthouseAerieOrbitParticleScript[] = {
 };
 
 // A sparkle round the rising orb sinks 16 pixels and is gone.
-Sint32 VenusLighthouseAerieRiseParticleScript[] = {
+static Sint32 VenusLighthouseAerieRiseParticleScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(4) / 5),
     SC_ANIMATION(ANIM_STAND),
@@ -3747,7 +3747,7 @@ Sint32 VenusLighthouseAerieRiseParticleScript[] = {
 };
 
 // Felix, then Sheba, walk off down the aerie's stairs after the first battle.
-Sint32 VenusLighthouseAerieWalkOutScript[] = {
+static Sint32 VenusLighthouseAerieWalkOutScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(268, 0, 186),
     SC_SYNC,
@@ -3769,7 +3769,7 @@ Sint32 VenusLighthouseAerieWalkOutScript[] = {
 
 // The orb rising out of the beacon narrows and widens again, four ticks each
 // way, as long as it shows.
-Sint32 VenusLighthouseAerieOrbPulseScript[] = {
+static Sint32 VenusLighthouseAerieOrbPulseScript[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, -toFIXED(3) / 128),
     SC_WAIT(1),
@@ -3782,7 +3782,7 @@ Sint32 VenusLighthouseAerieOrbPulseScript[] = {
 };
 
 // Sheba drops from the broken aerie, 90 pixels over two seconds, and is gone.
-Sint32 VenusLighthouseAerieShebaFallScript[] = {
+static Sint32 VenusLighthouseAerieShebaFallScript[] = {
     SC_ADD(SW_Y, -(toFIXED(3) / 4)),
     SC_WAIT(1),
     SC_LOOP(120, SC_TOP),
@@ -3792,7 +3792,7 @@ Sint32 VenusLighthouseAerieShebaFallScript[] = {
 };
 
 // Felix dives after her, much faster, and is gone.
-Sint32 VenusLighthouseAerieFelixDiveScript[] = {
+static Sint32 VenusLighthouseAerieFelixDiveScript[] = {
     SC_ADD(SW_Y, -(toFIXED(9) / 2)),
     SC_WAIT(1),
     SC_LOOP(80, SC_TOP),
@@ -3803,7 +3803,7 @@ Sint32 VenusLighthouseAerieFelixDiveScript[] = {
 
 // Garet, Ivan and Mia walk off ahead of Isaac as the party leaves to find
 // Jenna.
-Sint32 VenusLighthouseAeriePartyExitScript[] = {
+static Sint32 VenusLighthouseAeriePartyExitScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(330, 0, 173),
     SC_SYNC,
@@ -3812,13 +3812,13 @@ Sint32 VenusLighthouseAeriePartyExitScript[] = {
 };
 
 // The party looks about them at random.
-Sint32 VenusLighthouseAerieLookAboutScript[] = {
+static Sint32 VenusLighthouseAerieLookAboutScript[] = {
     SC_CALL(scLookAboutRandomly),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // clang-format off
-SCENE_ENTRANCE VenusLighthouseAerieEntrances[] = {
+static SCENE_ENTRANCE VenusLighthouseAerieEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS,
       304, 0, 216, FACING_SOUTH_SOUTHEAST, 0, 0, 0, 600, 420, 0 },
     { VENUS_LIGHTHOUSE_AERIE_FROM_VENUS_LIGHTHOUSE_FOURTH_FLOOR, CONDITION_ALWAYS,
@@ -3833,7 +3833,7 @@ SCENE_ENTRANCE VenusLighthouseAerieEntrances[] = {
 };
 // clang-format on
 
-Uint32 VenusLighthouseAerieExits[] = {
+static Uint32 VenusLighthouseAerieExits[] = {
     SCENE_EXITS(VenusLighthouseAerie),
     SCENE_EXIT(VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP,
                WorldMap,
@@ -3848,7 +3848,7 @@ Uint32 VenusLighthouseAerieExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE VenusLighthouseAerieActorPlacements[] = {
+static ACTOR_PLACE VenusLighthouseAerieActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STATUE_WITH_WREATH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         248, 0, 136, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STATUE_WITH_WREATH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3904,10 +3904,10 @@ ACTOR_PLACE VenusLighthouseAerieActorPlacements[] = {
 // clang-format on
 
 // The floating platform the leader has landed on, 0 when none.
-Sint32 VenusLighthouseAerieLandedPlatform = 0;
+static Sint32 VenusLighthouseAerieLandedPlatform = 0;
 
 // clang-format off
-CUE VenusLighthouseAerieCues[] = {
+static CUE VenusLighthouseAerieCues[] = {
     { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS,
       CONDITION_ALWAYS, SCRIPT_REF(scVenusLighthouseAerieJumpToNextPlatform) },
     { CUE_STEP, METATILE_BEHAVIOR_VENUS_LIGHTHOUSE_AERIE_FLOOR_BY_PLATFORMS, CONDITION_ALWAYS,

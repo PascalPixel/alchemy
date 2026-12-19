@@ -58,10 +58,10 @@
 #include "graphics/display_transition.h"
 #include "scene/exits/kolima.h"
 
-extern SCENE_ENTRANCE TretTreeBranchEntrances[];
-extern Uint32         TretTreeBranchExits[];
-extern ACTOR_PLACE    TretTreeBranchActorPlacements[];
-extern CUE            TretTreeBranchCues[];
+static SCENE_ENTRANCE TretTreeBranchEntrances[];
+static Uint32         TretTreeBranchExits[];
+static ACTOR_PLACE    TretTreeBranchActorPlacements[];
+static CUE            TretTreeBranchCues[];
 
 // Breeze, a Jupiter Djinni (DJINNI_BREEZE), is the only placed actor. Its actor
 // placement is gone once its flag (FLAG_DJINNI(DJINNI_BREEZE)) is set.
@@ -130,7 +130,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TretTreeBranchEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -370,7 +370,7 @@ static void scTretTreeBranchStartBg3Split(void)
     slSetTickEvent(scTretTreeBranchUpdateBg3ScrollSplit, EVENT_PASS_TICK);
 }
 
-SCENE_ENTRANCE TretTreeBranchEntrances[] = {
+static SCENE_ENTRANCE TretTreeBranchEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 100,
      0, 100,
@@ -455,7 +455,7 @@ SCENE_ENTRANCE TretTreeBranchEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 TretTreeBranchExits[] = {
+static Uint32 TretTreeBranchExits[] = {
     SCENE_EXITS(TretTreeBranch),
     SCENE_EXIT(TRET_TREE_BRANCH_TREE_ROOMS_SOUTH_SOUTHWEST,
                TreeRooms,
@@ -485,14 +485,14 @@ Uint32 TretTreeBranchExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE TretTreeBranchActorPlacements[] = {
+static ACTOR_PLACE TretTreeBranchActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_BREEZE), MOVEMENT_TYPE_STAND,
         648, 0, 88, FACING_WEST, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 // clang-format on
 
-CUE TretTreeBranchCues[] = {
+static CUE TretTreeBranchCues[] = {
     {STEP_CUE_WALKING | STEP_CUE_FLAG_QUICK,
      TRET_TREE_BRANCH_TREE_ROOMS_SOUTH_SOUTHWEST, CONDITION_ALWAYS,
      SCRIPT_REF(scTretTreeBranchEnterTretTreeRooms)},

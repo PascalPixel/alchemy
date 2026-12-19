@@ -1,6 +1,7 @@
 #include "ability_ids.h"
 #include "field/field_engine.h"
 #include "field/field_state.h"
+#include "graphics/palette_cycles.h"
 #include "scene/palette_cycle_places.h"
 #include "system.h"
 

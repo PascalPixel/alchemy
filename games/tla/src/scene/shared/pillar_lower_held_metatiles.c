@@ -2,7 +2,7 @@
 // holds, when it is one of the listed pillars: scPillarRaise undone, the
 // metatile 32 pixels down and neither it nor the metatile south of it
 // climbable; the field state keeps the pillar as its moved block.
-void scPillarLowerHeldMetatiles(Uint16 *list)
+static void scPillarLowerHeldMetatiles(Uint16 *list)
 {
     ACTOR          *held  = fdLeaderFindActorAhead();
     FIELD_STATE    *state = RamHeapSlots->fieldState;

@@ -1,7 +1,7 @@
 // Throws `count` rocks from a 16.16 point, as Burst breaks stone: each starts 8
 // to 16 pixels out at a random angle and flies up at 5 pixels a tick and out
 // along that angle at 2 to 4.
-void scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
+UNUSED static void scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 {
     ROCK_STATE *state;
     Sint32      i;

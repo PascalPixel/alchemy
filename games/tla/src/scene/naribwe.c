@@ -94,12 +94,12 @@ typedef enum NARIBWE_ACTOR_ID
 
 extern Uint32         SceneExits[];
 
-extern ACTOR_PLACE    NaribwePlacements[];
-extern ACTOR_PLACE    NaribweFireLitPlacements[];
-extern ACTOR_PLACE    NaribwePlacementsOnReturn[];
-extern CUE            NaribweCues[];
-extern CUE            NaribweCuesOnReturn[];
-extern MAP_EDIT       NaribweDoors[];
+static ACTOR_PLACE    NaribwePlacements[];
+static ACTOR_PLACE    NaribweFireLitPlacements[];
+static ACTOR_PLACE    NaribwePlacementsOnReturn[];
+static CUE            NaribweCues[];
+static CUE            NaribweCuesOnReturn[];
+static MAP_EDIT       NaribweDoors[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -131,7 +131,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Before the cast, `blazeLongSpray` is set only when the party came in by
 // `NARIBWE_FIRE_LIT_ENTRANCE`, which no exit leads to; there the jet shoots up
 // long.
-void scNaribwePrepareBlaze(void)
+static void scNaribwePrepareBlaze(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint8       *flag;
@@ -153,7 +153,7 @@ const CUE *scGetCues(void)
 // Kibombo went on an expedition to the east, but they've already returned," and
 // asks him something. Once he has answered Yes, she says instead that the
 // Kibombo never move in such numbers without orders.
-void scNaribweAskAboutKibomboExpedition(void)
+static void scNaribweAskAboutKibomboExpedition(void)
 {
     Sint32 msg;
 
@@ -202,7 +202,7 @@ void scNaribweAskAboutKibomboExpedition(void)
 // where you have come from?" She asks it again every time, because of a bug
 // (below); the line she was to say after, that it is always hot in Naribwe, is
 // never heard from her.
-void scNaribweAskWhereFrom(void)
+static void scNaribweAskWhereFrom(void)
 {
     Sint32 msg;
 
@@ -234,7 +234,7 @@ void scNaribweAskWhereFrom(void)
 
 // The boy with black hair just north of the fire asks Felix: "You don't plan on
 // going to Kibombo, do you, mister?"
-void scNaribweAskGoingToKibombo(void)
+static void scNaribweAskGoingToKibombo(void)
 {
     Sint32 msg = (Sint32)MsgNaribweYouDontPlanOnGoing;
 
@@ -263,7 +263,7 @@ enum
 // the village: facing her from the east, across her stall, he can shop; from
 // elsewhere she says: "No one can see the future. Absolutely no one. Except for
 // our fortune-teller."
-void scNaribwePraiseFortuneTeller(Sint32 actor)
+static void scNaribwePraiseFortuneTeller(Sint32 actor)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -283,7 +283,7 @@ void scNaribwePraiseFortuneTeller(Sint32 actor)
 // Felix talks to the woman at the item stall once Piers has carried Gabomba's
 // message: across her stall, he can shop; from elsewhere she says strangers
 // should visit the fortune-teller's hut.
-void scNaribwePraiseFortuneTellerOnReturn(Sint32 actor)
+static void scNaribwePraiseFortuneTellerOnReturn(Sint32 actor)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -304,7 +304,7 @@ void scNaribwePraiseFortuneTellerOnReturn(Sint32 actor)
 // him from the south, he can use the Sanctum; from elsewhere the pilgrim says:
 // "I am but a humble pilgrim, serving the greater good in the heart of
 // Gondowan."
-void scNaribweTalkToPilgrim(Sint32 actor)
+static void scNaribweTalkToPilgrim(Sint32 actor)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -324,7 +324,7 @@ void scNaribweTalkToPilgrim(Sint32 actor)
 // Felix talks to the pilgrim below the fortune-teller's hut once Piers has
 // carried Gabomba's message: from the south, he can use the Sanctum; from
 // elsewhere the pilgrim says how cold it grows to the south.
-void scNaribweTalkToPilgrimOnReturn(Sint32 actor)
+static void scNaribweTalkToPilgrimOnReturn(Sint32 actor)
 {
     if (FACING_NEAREST_CARDINAL(
             fdActorGetById(MainRoutineStateWork.leaderActorId)->facing)
@@ -347,7 +347,7 @@ void scNaribweTalkToPilgrimOnReturn(Sint32 actor)
 //
 // Each door's metatile carries the number of the exit it leaves by; the other
 // three houses' doorways are plain exits.
-void scNaribweEnterDoor(void)
+static void scNaribweEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint16      *cue;
@@ -386,7 +386,7 @@ void scNaribweEnterDoor(void)
 // Felix casts Whirlwind at the weeds in the back yard behind the northwest
 // houses: the leaves blow away and the ladder up to the ledge of totem poles
 // shows. The weeds stay gone until the party leaves the village.
-void scNaribweScatterWeeds(void)
+static void scNaribweScatterWeeds(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -396,7 +396,7 @@ void scNaribweScatterWeeds(void)
 
 // Unused: writes the rope's post and end into the script state; nothing calls
 // it.
-UNUSED void scNaribweSetRopeState(void)
+static UNUSED void scNaribweSetRopeState(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -408,7 +408,7 @@ UNUSED void scNaribweSetRopeState(void)
 // Felix casts Reveal anywhere in the village: on the ledge of totem poles above
 // the back yard, the rock pile is gone and the Unicorn Ring's chest shows in
 // its place.
-void scNaribweRevealChest(void)
+static void scNaribweRevealChest(void)
 {
     fdActorSetPos(ACTOR_ROCK_PILE, 0, 0);
     fdTreasureSpotSetPos(ACTOR_UNICORN_RING_CHEST, toFIXED(104), toFIXED(104));
@@ -416,7 +416,7 @@ void scNaribweRevealChest(void)
 
 // The Unicorn Ring's chest stays hidden under the rock pile on the ledge of
 // totem poles, as the village opens and again as Reveal wears off.
-void scNaribweHideChest(void)
+static void scNaribweHideChest(void)
 {
     fdTreasureSpotSetActorPos(ACTOR_UNICORN_RING_CHEST, 0, 0);
     fdActorSetPos(ACTOR_ROCK_PILE, 104, 104);
@@ -448,15 +448,15 @@ Sint32 scPrepareMap(void)
 
 // Naribwe's data: its scripts, door, placements and cues.
 
-extern Sint32 NaribweBrazierBurns[];
-extern Sint32 NaribweHoldOverBrazier[];
+static Sint32 NaribweBrazierBurns[];
+static Sint32 NaribweHoldOverBrazier[];
 
-extern Sint32 NaribweWeedsAnimation[];
-extern Uint16 NaribweDoorOpening[];
+static Sint32 NaribweWeedsAnimation[];
+static Uint16 NaribweDoorOpening[];
 
 // The village's placements, the same before and after the return with Piers.
 #define DEFINE_NARIBWE_PLACEMENTS(name)                                        \
-    ACTOR_PLACE name[] = {                                                     \
+    static ACTOR_PLACE name[] = {                                              \
         ACTOR_PLACEMENT(SPRITE_SMALL_FLAME,                                    \
                         CONDITION_ALWAYS,                                      \
                         MOVEMENT_TYPE_STAND,                                   \
@@ -648,34 +648,34 @@ Sint16 NaribweUnusedList[] = {
 };
 
 // The braziers burn.
-Sint32 NaribweBrazierBurns[] = {
+static Sint32 NaribweBrazierBurns[] = {
     SC_ANIMATION(2),
     SC_END,
 };
 
 // The unseen actors over the braziers: nothing drawn, held 24 pixels up.
-Sint32 NaribweHoldOverBrazier[] = {
+static Sint32 NaribweHoldOverBrazier[] = {
     SC_ANIMATION(0),
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(24)),
     SC_END,
 };
 
-Sint32 NaribweWeedsAnimation[] = {
+static Sint32 NaribweWeedsAnimation[] = {
     SC_ANIMATION(3),
     SC_END,
 };
 
 // How the inn's and the fortune-teller's doors open: the open door's metatiles are copied over the
 // closed one's, and held six ticks.
-Uint16 NaribweDoorOpening[] = {
+static Uint16 NaribweDoorOpening[] = {
     MAP_EDIT_STEP_ROW(8, 42, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The inn's door and the fortune-teller's, which open as the party walks through, and the metatiles
 // their opening is drawn at, by exit.
-MAP_EDIT NaribweDoors[] = {
+static MAP_EDIT NaribweDoors[] = {
     {NaribweDoorOpening, 18, 51},
     {NaribweDoorOpening, 21, 34},
 };
@@ -707,7 +707,7 @@ Uint32 SceneExits[] = {
 // The village's people until Gabomba's message is carried.
 DEFINE_NARIBWE_PLACEMENTS(NaribwePlacements)
 
-ACTOR_PLACE NaribweFireLitPlacements[] = {
+static ACTOR_PLACE NaribweFireLitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LARGE_FLAME, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     232, 0, 246, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -725,7 +725,7 @@ ACTOR_PLACE NaribweFireLitPlacements[] = {
 // The same people once it has been.
 DEFINE_NARIBWE_PLACEMENTS(NaribwePlacementsOnReturn)
 
-CUE NaribweCues[] = {
+static CUE NaribweCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, NARIBWE_NARIBWE_ROOMS_NORTHWEST},
     {CUE_EXIT, 2, CONDITION_ALWAYS, NARIBWE_NARIBWE_ROOMS_WEST},
     {CUE_EXIT, 3, CONDITION_ALWAYS, NARIBWE_NARIBWE_ROOMS_SOUTHWEST},
@@ -824,7 +824,7 @@ CUE NaribweCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE NaribweCuesOnReturn[] = {
+static CUE NaribweCuesOnReturn[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, NARIBWE_NARIBWE_ROOMS_NORTHWEST},
     {CUE_EXIT, 2, CONDITION_ALWAYS, NARIBWE_NARIBWE_ROOMS_WEST},
     {CUE_EXIT, 3, CONDITION_ALWAYS, NARIBWE_NARIBWE_ROOMS_SOUTHWEST},

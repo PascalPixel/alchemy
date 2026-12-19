@@ -1,5 +1,5 @@
 // A splash at the actor's feet as it wades, on its sprite's priority.
-void scActorSpawnWadingSplash(ACTOR *actor)
+static void scActorSpawnWadingSplash(ACTOR *actor)
 {
     ACTOR *child = scFieldActorCreate(SPRITE_WADING_SPLASH,
                                       actor->x.fixed,

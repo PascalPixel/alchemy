@@ -124,29 +124,29 @@ typedef enum YALLAM_METATILE
 #define TOPPLE_SPIN_GAIN 40
 #define TOPPLE_ROLL_SPIN 400
 
-void          scYallamSingMoonSong(void);
-void          scYallamSingSunSong(void);
-void          scYallamStartRunningChildren(void);
-void          scYallamUncoverCaveHole(void);
-void          scYallamScatterWeedsBelowShops(void);
-void          scYallamScatterWeedsInCorner(void);
-void          scYallamScatterWeedsBySanctum(void);
-void          scYallamOfferYeppSong(void);
-void          scYallamTalkAboutSongGame(void);
-void          scYallamForceLogDown(void);
-void          scYallamNoOperation(void);
+static void          scYallamSingMoonSong(void);
+static void          scYallamSingSunSong(void);
+static void          scYallamStartRunningChildren(void);
+static void          scYallamUncoverCaveHole(void);
+static void          scYallamScatterWeedsBelowShops(void);
+static void          scYallamScatterWeedsInCorner(void);
+static void          scYallamScatterWeedsBySanctum(void);
+static void          scYallamOfferYeppSong(void);
+static void          scYallamTalkAboutSongGame(void);
+static void          scYallamForceLogDown(void);
+static void          scYallamNoOperation(void);
 
-extern Sint32 YallamLogRaised[];
-extern Sint32 YallamStumpLowered[];
-extern Uint32 YallamCirclesChildRuns[];
-extern Uint32 YallamGameChildRuns[];
-extern Uint16 YallamDoorOpening[];
-extern Uint16 YallamSecondDoorOpening[];
-extern Uint16 YallamThirdDoorOpening[];
-extern Uint16 YallamSanctumDoorOpening[];
+static Sint32        YallamLogRaised[];
+static Sint32        YallamStumpLowered[];
+static Uint32        YallamCirclesChildRuns[];
+static Uint32        YallamGameChildRuns[];
+static Uint16        YallamDoorOpening[];
+static Uint16        YallamSecondDoorOpening[];
+static Uint16        YallamThirdDoorOpening[];
+static Uint16        YallamSanctumDoorOpening[];
 
 // Unused: turns an actor's sprite half a turn, as an actor script's call.
-UNUSED Sint32 scYallamTurnSpriteAround(ACTOR *actor)
+static UNUSED Sint32 scYallamTurnSpriteAround(ACTOR *actor)
 {
     SPR *sprite      = actor->sprite;
 
@@ -156,7 +156,7 @@ UNUSED Sint32 scYallamTurnSpriteAround(ACTOR *actor)
 
 // Takes the shadow off a log's part, as its actor script's call, once the
 // script has set it in place.
-Sint32 scYallamHideShadow(ACTOR *actor)
+static Sint32 scYallamHideShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -164,8 +164,8 @@ Sint32 scYallamHideShadow(ACTOR *actor)
 
 #include "shared/position_distance.c"
 
-void scYallamRunSongPath(Sint32 id);
-void scYallamShowSongGame(void);
+static void scYallamRunSongPath(Sint32 id);
+static void scYallamShowSongGame(void);
 
 // A song game runner's ACTOR fields of the same names, kept while the game
 // waits between songs.
@@ -197,22 +197,22 @@ enum
 
 // The song game's five runners, kept while it is paused.
 SONG_RUNNER_STATE YallamSavedSongGame[5] BSS_DATA ALIGNED(16);
-extern MAP_EDIT                                   YallamDoors[];
+static MAP_EDIT                                   YallamDoors[];
 
-Sint32 scYallamStopIfFacingNear(ACTOR *actor,
-                                ACTOR *target,
-                                Sint32 range,
-                                Sint32 force);
-void   scYallamUpdateSongGame(void);
+static Sint32 scYallamStopIfFacingNear(ACTOR *actor,
+                                       ACTOR *target,
+                                       Sint32 range,
+                                       Sint32 force);
+static void   scYallamUpdateSongGame(void);
 
 // Stops the actor (paused, standing) when the target is nearer than range
 // pixels and lies ahead of it, within a sixteenth of a turn either side of its
 // heading; force stops it regardless, and so does a talk with it (its sceneByte
 // set). Returns 1 when it stopped. A target out of range sets it walking again.
-Sint32 scYallamStopIfFacingNear(ACTOR *actor,
-                                ACTOR *target,
-                                Sint32 range,
-                                Sint32 force)
+static Sint32 scYallamStopIfFacingNear(ACTOR *actor,
+                                       ACTOR *target,
+                                       Sint32 range,
+                                       Sint32 force)
 {
     Sint32  result = 0;
     Sint32 *targetPos;
@@ -253,7 +253,7 @@ Sint32 scYallamStopIfFacingNear(ACTOR *actor,
 // The update of the two children running their rings. Each stops when it runs
 // up behind the other, and otherwise when the leader is in its way; outside
 // Japan it walks on while the leader is right beside it.
-Sint32 scYallamUpdateRunningChild(ACTOR *actor)
+static Sint32 scYallamUpdateRunningChild(ACTOR *actor)
 {
     WIN_STATE   *state = (WIN_STATE *)RamHeapSlots->windowState;
     FIELD_STATE *event = RamHeapSlots->fieldState;
@@ -287,7 +287,7 @@ Sint32 scYallamUpdateRunningChild(ACTOR *actor)
     return 0;
 }
 #else
-Sint32 scYallamUpdateRunningChild(ACTOR *actor)
+static Sint32 scYallamUpdateRunningChild(ACTOR *actor)
 {
     WIN_STATE   *state = (WIN_STATE *)RamHeapSlots->windowState;
     FIELD_STATE *event = RamHeapSlots->fieldState;
@@ -339,9 +339,9 @@ enum
     YALLAM_EXIT_SONG_GAME = 15
 };
 
-extern ACTOR_PLACE YallamPlacements[];
-extern ACTOR_PLACE YallamCavePlacements[];
-extern ACTOR_PLACE YallamSongGamePlacements[];
+static ACTOR_PLACE YallamPlacements[];
+static ACTOR_PLACE YallamCavePlacements[];
+static ACTOR_PLACE YallamSongGamePlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -360,7 +360,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Sanctum's wide door in the cliff (metatiles (26, 8) and (27, 8)). Each door's
 // metatiles carry its exit's number, which also picks its picture as it opens
 // from `YallamDoors`.
-void scYallamEnterDoor(void)
+static void scYallamEnterDoor(void)
 {
     FIELD_STATE *event = RamHeapSlots->fieldState;
     Uint32       i;
@@ -405,7 +405,7 @@ void scYallamEnterDoor(void)
 // chest. The hole's picture and its exit to the cave
 // (`YALLAM_YALLAM_CAVE_WEST`) are copied from a spare metatile below the
 // village.
-void scYallamUncoverCaveHole(void)
+static void scYallamUncoverCaveHole(void)
 {
     fdTileCopiesCopyTouchedMetatiles(67, 25, 5, 5, 67, 5, 1);
     fdMapGridCopyMetatilesTo(23, 29, 5, 6, 1, 1);
@@ -419,7 +419,7 @@ void scYallamUncoverCaveHole(void)
 // inside the two below the shops are cleared, so a cast there clears nothing
 // here; that pair is scattered, and its Antidote shown, by
 // scYallamUncoverAntidote.
-void scYallamScatterWeedsBelowShops(void)
+static void scYallamScatterWeedsBelowShops(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 1, 79, 22, 1);
 }
@@ -429,7 +429,7 @@ void scYallamScatterWeedsBelowShops(void)
 // under them, to be picked up there. Until the Antidote is taken, its hidden
 // item (`ACTOR_HIDDEN_ANTIDOTE`) is set at the spot, and if Felix is standing
 // on it he hops a metatile east, off it.
-void scYallamUncoverAntidote(void)
+static void scYallamUncoverAntidote(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -459,7 +459,7 @@ void scYallamUncoverAntidote(void)
 // Cyclone cast at the three weeds in the village's south-east corner (metatiles
 // (44, 22), (43, 23) and (44, 23)) scatters them all; the Nut lies under the
 // one at metatile (42, 21) (scYallamUncoverNut).
-void scYallamScatterWeedsInCorner(void)
+static void scYallamScatterWeedsInCorner(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 3, 3, 106, 20, 1);
 }
@@ -469,7 +469,7 @@ void scYallamScatterWeedsInCorner(void)
 // under it, to be picked up there. Until the Nut is taken, its hidden item is
 // set at the spot, and if Felix is standing on it he hops a metatile north, off
 // it.
-void scYallamUncoverNut(void)
+static void scYallamUncoverNut(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -498,14 +498,14 @@ void scYallamUncoverNut(void)
 
 // Cyclone cast at the two weeds just west of the Sanctum's door (metatiles (24,
 // 8) and (23, 9)) scatters them; nothing lies under them.
-void scYallamScatterWeedsBySanctum(void)
+static void scYallamScatterWeedsBySanctum(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 2, 87, 8, 1);
 }
 
-extern CUE YallamCues[];
-extern CUE YallamCaveCues[];
-extern CUE YallamSongGameCues[];
+static CUE YallamCues[];
+static CUE YallamCaveCues[];
+static CUE YallamSongGameCues[];
 
 const CUE *scGetCues(void)
 {
@@ -521,7 +521,7 @@ const CUE *scGetCues(void)
 // the songs Yepp wrote?". A yes starts the song game (scYallamShowSongGame); a
 // no, and he says this is where all the kids in Yallam come to play. Felix
 // talks to him facing any way but west, south-west or north-west.
-void scYallamOfferYeppSong(void)
+static void scYallamOfferYeppSong(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -542,7 +542,7 @@ void scYallamOfferYeppSong(void)
 // pretty tough, then runs on; Mind Read hears that there is a lot to remember
 // for each song. The boy keeps his heading through the talk, so he runs on the
 // way he was going; Mind Read stops him without turning him.
-void scYallamTalkAboutSongCircles(void)
+static void scYallamTalkAboutSongCircles(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGet(ACTOR_CIRCLES_CHILD);
@@ -576,7 +576,7 @@ void scYallamTalkAboutSongCircles(void)
 // stops, turns to Felix and says the game that goes with the song is tough and
 // she wants to play something else, then runs on; Mind Read hears she once
 // heard that children's songs and stories have hidden meanings.
-void scYallamTalkAboutSongGame(void)
+static void scYallamTalkAboutSongGame(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGet(ACTOR_GAME_CHILD);
@@ -607,7 +607,7 @@ void scYallamTalkAboutSongGame(void)
 }
 
 // Whether an actor has reached its target, which is then unset.
-Bool scYallamHasArrived(ACTOR *actor)
+static Bool scYallamHasArrived(ACTOR *actor)
 {
     Sint32 x = actor->targetX;
 
@@ -690,7 +690,7 @@ enum
 // step counter, halting or going on as the song leader commands
 // (scYallamUpdateSongGame). Each verse of the songs ends at a step the singing
 // waits for (scYallamShowSongGame).
-void scYallamRunSongPath(Sint32 actorId)
+static void scYallamRunSongPath(Sint32 actorId)
 {
     ACTOR  *actor = fdActorGetById(actorId);
     Uint8   state = actor->sceneCount;
@@ -899,7 +899,7 @@ void scYallamRunSongPath(Sint32 actorId)
 
 // The song game's tick event: passes the song leader's command on to every
 // runner, Felix among them, and moves each a step along the path.
-void scYallamUpdateSongGame(void)
+static void scYallamUpdateSongGame(void)
 {
     ACTOR *songLeader   = fdActorGet(ACTOR_SONG_LEADER);
     ACTOR *gameChild    = fdActorGet(ACTOR_GAME_CHILD);
@@ -941,7 +941,7 @@ void scYallamUpdateSongGame(void)
 }
 
 // Saves every runner's state and stops the game's event.
-void scYallamPauseSongGame(void)
+static void scYallamPauseSongGame(void)
 {
     ACTOR *actor;
 
@@ -974,7 +974,7 @@ void scYallamPauseSongGame(void)
 }
 
 // Restores every runner's state and starts the game's event again.
-void scYallamResumeSongGame(void)
+static void scYallamResumeSongGame(void)
 {
     ACTOR *actor;
 
@@ -1007,7 +1007,7 @@ void scYallamResumeSongGame(void)
 }
 
 // Readies an actor to run the song game's path from its start.
-void scYallamStartRunner(Sint32 id)
+static void scYallamStartRunner(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -1019,20 +1019,20 @@ void scYallamStartRunner(Sint32 id)
     actor->sceneByte   = 0;
 }
 
-extern Uint32 YallamCirclesChildGathers[];
-extern Uint32 YallamGameChildGathers[];
-extern Uint32 YallamSongLeaderForms[];
-extern Uint32 YallamCirclesChildForms[];
-extern Uint32 YallamGameChildForms[];
-extern Uint32 YallamStoryChildForms[];
-extern Uint32 YallamSongLeaderStarts[];
-extern Uint32 YallamGameChildStarts[];
-extern Uint32 YallamCirclesChildStarts[];
+static Uint32 YallamCirclesChildGathers[];
+static Uint32 YallamGameChildGathers[];
+static Uint32 YallamSongLeaderForms[];
+static Uint32 YallamCirclesChildForms[];
+static Uint32 YallamGameChildForms[];
+static Uint32 YallamStoryChildForms[];
+static Uint32 YallamSongLeaderStarts[];
+static Uint32 YallamGameChildStarts[];
+static Uint32 YallamCirclesChildStarts[];
 
 // The boy sings the song of the stars ("If you want to go to the stars...")
 // while the children lead Felix and Jenna round the meadow's rings, one verse
 // at a time; then he offers the second song.
-void          scYallamShowSongGame(void)
+static void   scYallamShowSongGame(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
     ACTOR *leader;
@@ -1170,7 +1170,7 @@ void          scYallamShowSongGame(void)
 
 // The song of the moon, sung and run round the meadow's rings verse by verse as
 // the stars song was; then the boy offers the third song.
-void scYallamSingMoonSong(void)
+static void scYallamSingMoonSong(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
 
@@ -1254,7 +1254,7 @@ void scYallamSingMoonSong(void)
 // The song of the sun, sung and run round the meadow's rings verse by verse;
 // then each child hops away and back in turn, the boy says that is all the
 // games they have, and the screen fades back to the village.
-void scYallamSingSunSong(void)
+static void scYallamSingSunSong(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
     FIXED  x, z;
@@ -1373,7 +1373,7 @@ void scYallamSingSunSong(void)
 }
 
 // Once Force has pushed it, the log stands in the gap where it fell.
-void scYallamPlaceFallenLog(void)
+static void scYallamPlaceFallenLog(void)
 {
     if (fdScriptGetFlag(FLAG_YALLAM_LOG_FALLEN))
     {
@@ -1406,7 +1406,7 @@ Sint32 scPrepareMap(void)
 
 // Nothing happens as Force first reaches the log; the push itself is
 // scYallamForceLogDown.
-void scYallamNoOperation(void)
+static void scYallamNoOperation(void)
 {
 }
 
@@ -1415,7 +1415,7 @@ void scYallamNoOperation(void)
 // drops upright into the gap below (metatile (10, 12)), a post Felix can now
 // hop onto. The hop comes from the map's own hop metatile at (8, 12), whose
 // flags are copied onto the log's metatile.
-void scYallamForceLogDown(void)
+static void scYallamForceLogDown(void)
 {
     Sint32 step;
     Sint32 i;
@@ -1462,7 +1462,7 @@ void scYallamForceLogDown(void)
 
 // The boy and the girl with a topknot run round the big tree in the children's
 // meadow, each after the other (scYallamUpdateRunningChild).
-void scYallamStartRunningChildren(void)
+static void scYallamStartRunningChildren(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_CIRCLES_CHILD);
     ACTOR *other;
@@ -1476,15 +1476,15 @@ void scYallamStartRunningChildren(void)
     other->update            = scYallamUpdateRunningChild;
 }
 
-void          scYallamEnterDoor(void);
-void          scYallamUncoverAntidote(void);
-void          scYallamUncoverNut(void);
-void          scYallamTalkAboutSongCircles(void);
+static void   scYallamEnterDoor(void);
+static void   scYallamUncoverAntidote(void);
+static void   scYallamUncoverNut(void);
+static void   scYallamTalkAboutSongCircles(void);
 
-extern Sint32 YallamStandingLogLowered[];
+static Sint32 YallamStandingLogLowered[];
 
 // The log standing on its stump on the ledge, raised onto it.
-Sint32        YallamLogRaised[] = {
+static Sint32 YallamLogRaised[] = {
     SC_ANIMATION(3),
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(2)),
@@ -1493,7 +1493,7 @@ Sint32        YallamLogRaised[] = {
 };
 
 // The stump, sunk into the ledge below the log.
-Sint32 YallamStumpLowered[] = {
+static Sint32 YallamStumpLowered[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, -toFIXED(16)),
     SC_CALL((Sint32)scYallamHideShadow),
@@ -1501,7 +1501,7 @@ Sint32 YallamStumpLowered[] = {
 };
 
 // The standing log, shrunk and sunk.
-Sint32 YallamStandingLogLowered[] = {
+static Sint32 YallamStandingLogLowered[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 5),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 5),
     SC_SET(SW_MOTION, 0),
@@ -1512,7 +1512,7 @@ Sint32 YallamStandingLogLowered[] = {
 
 // clang-format off
 // The boy runs round the big tree in the children's meadow, a six-sided lap.
-Uint32 YallamCirclesChildRuns[] = {
+static Uint32 YallamCirclesChildRuns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
@@ -1532,7 +1532,7 @@ Uint32 YallamCirclesChildRuns[] = {
 };
 
 // As YallamCirclesChildRuns, for the game child, half a lap ahead of it.
-Uint32 YallamGameChildRuns[] = {
+static Uint32 YallamGameChildRuns[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
@@ -1552,7 +1552,7 @@ Uint32 YallamGameChildRuns[] = {
 };
 
 // The children who were running gather by the song leader.
-Uint32 YallamCirclesChildGathers[] = {
+static Uint32 YallamCirclesChildGathers[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(336, 0, 792),
     SC_SYNC,
@@ -1564,7 +1564,7 @@ Uint32 YallamCirclesChildGathers[] = {
 };
 
 // As YallamCirclesChildGathers, for the game child.
-Uint32 YallamGameChildGathers[] = {
+static Uint32 YallamGameChildGathers[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(352, 0, 792),
     SC_SYNC,
@@ -1576,7 +1576,7 @@ Uint32 YallamGameChildGathers[] = {
 };
 
 // The children take their places in the ring for the game.
-Uint32 YallamSongLeaderForms[] = {
+static Uint32 YallamSongLeaderForms[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(316, 0, 888),
     SC_SYNC,
@@ -1592,7 +1592,7 @@ Uint32 YallamSongLeaderForms[] = {
 };
 
 // As YallamSongLeaderForms, for the circles child.
-Uint32 YallamCirclesChildForms[] = {
+static Uint32 YallamCirclesChildForms[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(362, 0, 792),
     SC_SYNC,
@@ -1608,7 +1608,7 @@ Uint32 YallamCirclesChildForms[] = {
 };
 
 // As YallamSongLeaderForms, for the game child.
-Uint32 YallamGameChildForms[] = {
+static Uint32 YallamGameChildForms[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(364, 0, 808),
     SC_SYNC,
@@ -1624,7 +1624,7 @@ Uint32 YallamGameChildForms[] = {
 };
 
 // As YallamSongLeaderForms, for the story child.
-Uint32 YallamStoryChildForms[] = {
+static Uint32 YallamStoryChildForms[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(274, 0, 888),
     SC_SYNC,
@@ -1637,7 +1637,7 @@ Uint32 YallamStoryChildForms[] = {
 };
 
 // The children step to where the song's run begins.
-Uint32 YallamSongLeaderStarts[] = {
+static Uint32 YallamSongLeaderStarts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(344, 0, 840),
     SC_SYNC,
@@ -1646,7 +1646,7 @@ Uint32 YallamSongLeaderStarts[] = {
 };
 
 // As YallamSongLeaderStarts, for the game child.
-Uint32 YallamGameChildStarts[] = {
+static Uint32 YallamGameChildStarts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(344, 0, 888),
     SC_SYNC,
@@ -1658,7 +1658,7 @@ Uint32 YallamGameChildStarts[] = {
 };
 
 // As YallamSongLeaderStarts, for the circles child.
-Uint32 YallamCirclesChildStarts[] = {
+static Uint32 YallamCirclesChildStarts[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(344, 0, 888),
     SC_SYNC,
@@ -1701,7 +1701,7 @@ Uint32 SceneExits[] = {
 };
 
 // The village, in YALLAM_ACTOR_ID order.
-ACTOR_PLACE YallamPlacements[] = {
+static ACTOR_PLACE YallamPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FALLING_LOG, CONDITION_ALWAYS,
                     (Sint32)YallamStumpLowered, 184, 0, 200, FACING_WEST,
                     TALK_FACING_PARTY, 0),
@@ -1738,12 +1738,12 @@ ACTOR_PLACE YallamPlacements[] = {
 };
 
 // The cave places no actors.
-ACTOR_PLACE YallamCavePlacements[] = {
+static ACTOR_PLACE YallamCavePlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The children's meadow, in YALLAM_SONG_GAME_ACTOR_ID order, and Jenna.
-ACTOR_PLACE YallamSongGamePlacements[] = {
+static ACTOR_PLACE YallamSongGamePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     312, 0, 872, FACING_WEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BOY_WITH_BLACK_HAIR, CONDITION_ALWAYS, (Sint32)YallamCirclesChildRuns,
@@ -1758,35 +1758,35 @@ ACTOR_PLACE YallamSongGamePlacements[] = {
 };
 
 // The huts' doors' metatile animations as they open, one for each shape of door.
-Uint16 YallamDoorOpening[] = {
+static Uint16 YallamDoorOpening[] = {
     MAP_EDIT_STEP_ROW(93, 28, 1, 2, 6),
     MAP_EDIT_STEP_ROW(92, 28, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The second shape of hut door's opening, as YallamDoorOpening.
-Uint16 YallamSecondDoorOpening[] = {
+static Uint16 YallamSecondDoorOpening[] = {
     MAP_EDIT_STEP_ROW(95, 28, 1, 2, 6),
     MAP_EDIT_STEP_ROW(94, 28, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The third shape of hut door's opening, as YallamDoorOpening.
-Uint16 YallamThirdDoorOpening[] = {
+static Uint16 YallamThirdDoorOpening[] = {
     MAP_EDIT_STEP_ROW(89, 28, 1, 2, 6),
     MAP_EDIT_STEP_ROW(90, 28, 1, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // The sanctum's door opening, two metatiles wide.
-Uint16 YallamSanctumDoorOpening[] = {
+static Uint16 YallamSanctumDoorOpening[] = {
     MAP_EDIT_STEP_ROW(92, 30, 2, 2, 6),
     MAP_EDIT_STEP_ROW(94, 30, 2, 2, 6),
     MAP_EDIT_STEPS_END,
 };
 
 // Each door's opening and the metatile it is drawn at, by its exit's number.
-MAP_EDIT YallamDoors[] = {
+static MAP_EDIT YallamDoors[] = {
     {YallamDoorOpening, 98, 19},
     {YallamSecondDoorOpening, 92, 20},
     {YallamThirdDoorOpening, 84, 18},
@@ -1798,7 +1798,7 @@ MAP_EDIT YallamDoors[] = {
 };
 
 // The village: its exits and doors, its people, the Cyclone spots and the log.
-CUE YallamCues[] = {
+static CUE YallamCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_NORTH), YALLAM_YALLAM_ROOMS_INN_SOUTHEAST, CONDITION_ALWAYS,
      SCRIPT_REF(scYallamEnterDoor)},
     {STEP_CUE_WALKING_INTO(FACING_NORTH), YALLAM_YALLAM_ROOMS_INN_SOUTH, CONDITION_ALWAYS,
@@ -1866,7 +1866,7 @@ CUE YallamCues[] = {
 };
 
 // The cave's exits.
-CUE YallamCaveCues[] = {
+static CUE YallamCaveCues[] = {
     {CUE_EXIT, YALLAM_CAVE_YALLAM_EAST, CONDITION_ALWAYS, YALLAM_CAVE_YALLAM_EAST},
     {CUE_EXIT | CUE_FLAG_FACING | FACING_NORTH, YALLAM_CAVE_YALLAM_WEST, CONDITION_ALWAYS,
      YALLAM_CAVE_YALLAM_WEST},
@@ -1875,7 +1875,7 @@ CUE YallamCaveCues[] = {
 // clang-format on
 
 // The song game's exit and its children.
-CUE YallamSongGameCues[] = {
+static CUE YallamSongGameCues[] = {
     {CUE_EXIT, YALLAM_EXIT_SONG_GAME, CONDITION_ALWAYS, YALLAM_EXIT_SONG_GAME},
     {TALK_CUE_FACING(FACING_EAST),
      ACTOR_SONG_LEADER, CONDITION_ALWAYS,

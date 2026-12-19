@@ -6,7 +6,7 @@
 // kept flame's tiles, that bounces off in a random direction and flickers out
 // (the includer's CrumbsScript): as the Mars tower's fireball crashes on the
 // centre wall, it shrinks away in a spray of little flames.
-void scActorScatterCrumbs(ACTOR *actor)
+static void scActorScatterCrumbs(ACTOR *actor)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
     Sint32           i;

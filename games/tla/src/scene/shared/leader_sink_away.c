@@ -2,7 +2,7 @@
 // his shadow as the screen closes, and leaves by exit `entrance`, with the
 // sparkling sound of a hidden way: Aqua Rock's and the Apojii Islands' passages
 // through water. scLeaderRiseFromWater is the arrival.
-void scLeaderSinkAway(Sint32 entrance)
+static void scLeaderSinkAway(Sint32 entrance)
 {
     ACTOR  *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 *owner  = &MainRoutineStateWork.leaderActorId;

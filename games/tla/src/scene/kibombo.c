@@ -20,13 +20,14 @@
 #include "item_ids.h"
 #include "macros.h"
 #include "field/field_engine_script.h"
-#include "scene/kibombo.h"
 #include "field/field_engine.h"
 #include "field/ground_mask.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "field/script_inline.h"
 #include "scene/scene_actors.h"
+
+static void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
 #include "scene/exits/gabomba.h"
 #include "scene/exits/kibombo.h"
 #include "scene/exits/world_map.h"
@@ -37,69 +38,72 @@
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"
+#include "scene/scene_puzzles.h"
 
-void   scKibomboInitCeremony(void);
-void   scKibomboInitHouses(void);
-void   scKibomboInitStatueFace(void);
-void   scKibomboInitStatueGroundsByDay(void);
-void   scKibomboInitStatueGroundsCeremony(void);
-void   scKibomboInitVillageByDay(void);
+static void   scKibomboInitCeremony(void);
+static void   scKibomboInitHouses(void);
+static void   scKibomboInitStatueFace(void);
+static void   scKibomboInitStatueGroundsByDay(void);
+static void   scKibomboInitStatueGroundsCeremony(void);
+static void   scKibomboInitVillageByDay(void);
+static void   scKibomboUncoverVent(void);
+static void   scKibomboAkafubuCastsOnCrystal(void);
 
-ACTOR *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
-void   slImportScriptSetExitRequest(Sint32 exit);
+ACTOR        *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
+void          slImportScriptSetExitRequest(Sint32 exit);
 
-void   scKibomboInitVillage(void);
-Sint32 scKibomboClampColor(Sint32 value);
-void   scKibomboFlashSprite(ACTOR *actor);
-void   scKibomboUncoverNorthMark(void);
-void   scKibomboUncoverSouthMark(void);
-void   scKibomboUncoverWestMark(void);
-void   scKibomboUncoverEastMark(void);
-void   scKibomboPiersHasForgottenParty(void);
-void   scKibomboPiersTakesPartyForEnemies(void);
-void   scKibomboAkafubuOffersCrystal(void);
-void   scKibomboPiersJoinsParty(void);
-void   scKibomboFlickerColor(Sint32 index, Sint32 entry, Sint32 delta);
-void   scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta);
-void   scKibomboFlickerVillageFires(void);
-void   scKibomboFlickerCeremonyFires(void);
-void   scKibomboFlickerStatueFires(void);
-void   scKibomboRaiseEmbers(void);
-void   scKibomboRaiseSmoke(void);
-void   scKibomboLightSignalFire(void);
-void   scActorHide(Sint32 id);
-void   scKibomboRestoreBlocks(void);
-void   scKibomboAkafubuChants(void);
-void   scKibomboSetStatueMouth(Sint32 open, Sint32 glow);
-void   scKibomboSetStatueTongue(Sint32 open, Sint32 pose);
-void   scKibomboStopFireFlicker(void);
-void   scKibomboClimbDownLadder(Sint32 x, Sint32 z);
-void   scKibomboOpenCeremonyScene(void);
-void   scKibomboWarriorsPanic(void);
+static void   scKibomboInitVillage(void);
+static Sint32 scKibomboClampColor(Sint32 value);
+static void   scKibomboFlashSprite(ACTOR *actor);
+static void   scKibomboUncoverNorthMark(void);
+static void   scKibomboUncoverSouthMark(void);
+static void   scKibomboUncoverWestMark(void);
+static void   scKibomboUncoverEastMark(void);
+static void   scKibomboPiersHasForgottenParty(void);
+static void   scKibomboPiersTakesPartyForEnemies(void);
+static void   scKibomboAkafubuOffersCrystal(void);
+static void   scKibomboPiersJoinsParty(void);
+static void   scKibomboFlickerColor(Sint32 index, Sint32 entry, Sint32 delta);
+static void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta);
+static void scKibomboFlickerVillageFires(void);
+static void scKibomboFlickerCeremonyFires(void);
+static void scKibomboFlickerStatueFires(void);
+static void scKibomboRaiseEmbers(void);
+static void scKibomboRaiseSmoke(void);
+static void scKibomboLightSignalFire(void);
+static void scActorHide(Sint32 id);
+static void scKibomboRestoreBlocks(void);
+static void scKibomboAkafubuChants(void);
+static void scKibomboSetStatueMouth(Sint32 open, Sint32 glow);
+static void scKibomboSetStatueTongue(Sint32 open, Sint32 pose);
+static void scKibomboStopFireFlicker(void);
+static void scKibomboClimbDownLadder(Sint32 x, Sint32 z);
+static void scKibomboOpenCeremonyScene(void);
+static void scKibomboWarriorsPanic(void);
 
 extern Sint32              LeaderWalkThroughDoorScript[];
-extern Uint32              KibomboKradenMeetsPiersScript[];
-extern Uint32              KibomboJennaMeetsPiersScript[];
-extern Sint32              KibomboShebaMeetsPiersScript[];
-extern Uint32              KibomboPartyGathersScript[];
-extern Sint32              KibomboEyesShakeScript[];
-extern Sint32              KibomboEyesPopScript[];
-extern Sint16              KibomboFrozenPuddle[];
-extern SCENE_REGION        KibomboHousesExitRegions[];
-extern Uint32              KibomboLeaderStepsUpScript[];
-extern Uint32              KibomboPiersStepsUpScript[];
-extern Uint32              KibomboKradenJoinsPiersScript[];
-extern Uint32              KibomboJennaJoinsPiersScript[];
-extern Uint32              KibomboShebaJoinsPiersScript[];
-extern Uint32              KibomboPartyFollowsScript[];
-extern Uint32              KibomboJennaAtDeadEndScript[];
-extern Uint32              KibomboShebaAtDeadEndScript[];
-extern Uint32              KibomboKradenAtDeadEndScript[];
-extern Uint32              KibomboPiersAtDeadEndScript[];
-extern Uint32              KibomboPartyLeavesDeadEndScript[];
-void                       scKibomboCastScoop(void);
-extern Uint32              KibomboEmberScript[];
-extern Sint32              KibomboWarriorsDanceScript[];
+static Uint32              KibomboKradenMeetsPiersScript[];
+static Uint32              KibomboJennaMeetsPiersScript[];
+static Sint32              KibomboShebaMeetsPiersScript[];
+static Uint32              KibomboPartyGathersScript[];
+static Sint32              KibomboEyesShakeScript[];
+static Sint32              KibomboEyesPopScript[];
+static FLAG_BLOCK          KibomboFrozenPuddle[];
+static SCENE_REGION        KibomboHousesExitRegions[];
+static Uint32              KibomboLeaderStepsUpScript[];
+static Uint32              KibomboPiersStepsUpScript[];
+static Uint32              KibomboKradenJoinsPiersScript[];
+static Uint32              KibomboJennaJoinsPiersScript[];
+static Uint32              KibomboShebaJoinsPiersScript[];
+static Uint32              KibomboPartyFollowsScript[];
+static Uint32              KibomboJennaAtDeadEndScript[];
+static Uint32              KibomboShebaAtDeadEndScript[];
+static Uint32              KibomboKradenAtDeadEndScript[];
+static Uint32              KibomboPiersAtDeadEndScript[];
+static Uint32              KibomboPartyLeavesDeadEndScript[];
+static void                scKibomboCastScoop(void);
+static Uint32              KibomboEmberScript[];
+static Sint32              KibomboWarriorsDanceScript[];
 // Unused: nothing reads these bytes.
 Uint8                      KibomboUnusedBeforeFireColors[4] BSS_DATA;
 // The room's fire colours as it opens (KIBOMBO_FIRE_COLOR), which its flicker
@@ -433,7 +437,7 @@ typedef enum KIBOMBO_METATILE_BEHAVIOR
 } KIBOMBO_METATILE_BEHAVIOR;
 
 // An actor's update: turns its sprite a little each tick.
-Sint32 scKibomboSpinSprite(ACTOR *actor)
+static Sint32 scKibomboSpinSprite(ACTOR *actor)
 {
     actor->sprite->rotation += TRIG_TURN * 3 / 128;
     return 0;
@@ -441,7 +445,7 @@ Sint32 scKibomboSpinSprite(ACTOR *actor)
 
 // An actor's update: keeps its position as the center scKibomboShakeInPlace
 // shakes it about.
-Sint32 scKibomboKeepShakeCenter(ACTOR *actor)
+static Sint32 scKibomboKeepShakeCenter(ACTOR *actor)
 {
     actor->bounce  = actor->x.fixed;
     actor->gravity = actor->y.fixed;
@@ -450,7 +454,7 @@ Sint32 scKibomboKeepShakeCenter(ACTOR *actor)
 
 // An actor's update: every other tick, puts it up to a pixel either way of its
 // kept center.
-Sint32 scKibomboShakeInPlace(ACTOR *actor)
+static Sint32 scKibomboShakeInPlace(ACTOR *actor)
 {
     if (TickCount & 1)
     {
@@ -469,7 +473,7 @@ Sint32 scKibomboShakeInPlace(ACTOR *actor)
 }
 
 // An actor's update: flashes its sprite red and back every two ticks.
-void scKibomboFlashSprite(ACTOR *actor)
+static void scKibomboFlashSprite(ACTOR *actor)
 {
     if (TickCount & 2)
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
@@ -478,7 +482,7 @@ void scKibomboFlashSprite(ACTOR *actor)
 }
 
 // An actor's update: every ten to twenty ticks, faces a random way.
-Sint32 scKibomboFaceRandomWay(ACTOR *actor)
+static Sint32 scKibomboFaceRandomWay(ACTOR *actor)
 {
     if (actor->sceneCount != 0)
     {
@@ -512,18 +516,18 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE KibomboVillageActorPlacements[];
-extern ACTOR_PLACE KibomboCeremonyActorPlacements[];
-extern ACTOR_PLACE KibomboStatueGroundsActorPlacements[];
-extern ACTOR_PLACE KibomboStatueGroundsCeremonyActorPlacements[];
-extern ACTOR_PLACE KibomboHousesActorPlacements[];
-extern ACTOR_PLACE KibomboActorPlacements[];
-extern CUE         KibomboVillageCues[];
-extern CUE         KibomboCeremonyCues[];
-extern CUE         KibomboStatueGroundsCues[];
-extern CUE         KibomboStatueGroundsCeremonyCues[];
-extern CUE         KibomboHousesCues[];
-extern CUE         KibomboCues[];
+static ACTOR_PLACE KibomboVillageActorPlacements[];
+static ACTOR_PLACE KibomboCeremonyActorPlacements[];
+static ACTOR_PLACE KibomboStatueGroundsActorPlacements[];
+static ACTOR_PLACE KibomboStatueGroundsCeremonyActorPlacements[];
+static ACTOR_PLACE KibomboHousesActorPlacements[];
+static ACTOR_PLACE KibomboActorPlacements[];
+static CUE         KibomboVillageCues[];
+static CUE         KibomboCeremonyCues[];
+static CUE         KibomboStatueGroundsCues[];
+static CUE         KibomboStatueGroundsCeremonyCues[];
+static CUE         KibomboHousesCues[];
+static CUE         KibomboCues[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -566,7 +570,7 @@ const CUE *scGetCues(void)
 }
 
 // A woman asks whether the party has noticed there are fewer warriors.
-void scKibomboAskAboutFewerWarriors(void)
+static void scKibomboAskAboutFewerWarriors(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -578,7 +582,7 @@ void scKibomboAskAboutFewerWarriors(void)
 
 // Talking to the west gate guard: the guards ask whether the party has come for
 // revenge for the raid, the east guard speaking.
-void scKibomboAskAboutRevenge(void)
+static void scKibomboAskAboutRevenge(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -590,7 +594,7 @@ void scKibomboAskAboutRevenge(void)
 
 // The signal fire's keeper tells of the path to peace under Akafubu, and of the
 // signal fire.
-void scKibomboTalkPathToPeace(void)
+static void scKibomboTalkPathToPeace(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -608,7 +612,7 @@ void scKibomboTalkPathToPeace(void)
 }
 
 // A woman asks whether the party is heading to western Gondowan.
-void scKibomboAskGoingWest(void)
+static void scKibomboAskGoingWest(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -636,7 +640,7 @@ enum
 
 // Talking to the weapon shopkeeper: across the counter, the shop; from
 // elsewhere, a word about Kibombo's weapons.
-void scKibomboOpenWeaponShop(void)
+static void scKibomboOpenWeaponShop(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -656,7 +660,7 @@ void scKibomboOpenWeaponShop(void)
 
 // Talking to the armor shopkeeper: across the counter, the shop; from
 // elsewhere, a word about shields and war paint.
-void scKibomboOpenArmorShop(void)
+static void scKibomboOpenArmorShop(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -676,7 +680,7 @@ void scKibomboOpenArmorShop(void)
 
 // Talking to the item shopkeeper: across the counter, the shop; from elsewhere,
 // a word about the spearhead poison.
-void scKibomboOpenItemShop(void)
+static void scKibomboOpenItemShop(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -696,7 +700,7 @@ void scKibomboOpenItemShop(void)
 
 // Talking to the innkeeper: across the counter, the inn; from elsewhere, a word
 // about the beds.
-void scKibomboOpenInn(void)
+static void scKibomboOpenInn(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -717,7 +721,7 @@ void scKibomboOpenInn(void)
 // Talking to the healer, or checking the counter before her, metatile (23, 22):
 // across the counter, the Sanctum; from elsewhere, a word about the peace the
 // ceremony brought.
-void scKibomboOpenSanctum(void)
+static void scKibomboOpenSanctum(void)
 {
     if (scLeaderIsFacingNorth())
     {
@@ -737,7 +741,7 @@ void scKibomboOpenSanctum(void)
 
 // The healer on the ceremony night: the first time, she muses on foreign
 // ceremonies; then she turns to the party and runs her Sanctum.
-void scKibomboTalkForeignCeremony(void)
+static void scKibomboTalkForeignCeremony(void)
 {
     if (fdScriptGetFlag(FLAG_HEARD_OF_THE_FOREIGN_CEREMONY))
     {
@@ -774,7 +778,7 @@ void scKibomboTalkForeignCeremony(void)
 }
 
 // The man whose back has ached since the ceremony.
-void scKibomboTalkAchingBack(void)
+static void scKibomboTalkAchingBack(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -785,7 +789,7 @@ void scKibomboTalkAchingBack(void)
 }
 
 // Mind Read on the man with the aching back.
-void scKibomboReadMindNeverAgain(void)
+static void scKibomboReadMindNeverAgain(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -797,7 +801,7 @@ void scKibomboReadMindNeverAgain(void)
 
 // Draws (show 1) or stops drawing the room's two unseen blocks: on the statue's
 // grounds by its paths, in the houses in the inn's back doorway.
-void scKibomboSetBlocksShown(Sint32 show)
+static void scKibomboSetBlocksShown(Sint32 show)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -809,14 +813,14 @@ void scKibomboSetBlocksShown(Sint32 show)
 }
 
 // Unused: draws the room's two unseen blocks and notes them shown.
-UNUSED void scKibomboShowBlocks(void)
+UNUSED static void scKibomboShowBlocks(void)
 {
     scKibomboSetBlocksShown(1);
     slGameFlagSet(FLAG_KIBOMBO_BLOCKS_SHOWN);
 }
 
 // Stops drawing the room's two unseen blocks.
-void scKibomboHideBlocks(void)
+static void scKibomboHideBlocks(void)
 {
     scKibomboSetBlocksShown(0);
     slGameFlagClear(FLAG_KIBOMBO_BLOCKS_SHOWN);
@@ -826,14 +830,14 @@ void scKibomboHideBlocks(void)
 
 // Felix casts Frost on the puddle: it freezes into a pillar of ice to jump
 // onto.
-void scKibomboFreezePuddle(void)
+static void scKibomboFreezePuddle(void)
 {
     fdFlagBlockApplyFlags(KibomboFrozenPuddle);
 }
 
 // Shows the vent by the statue uncovered, metatile (23, 18), and lets the party
 // climb down into it.
-void scKibomboUncoverVent(void)
+static void scKibomboUncoverVent(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(34, 33, 23, 18, 1, 1);
     fdMapGridCopyMetatileAttributes(34, 33, 1, 1, 23, 18);
@@ -843,7 +847,7 @@ void scKibomboUncoverVent(void)
 // Felix casts Scoop on the patch of ground on the statue's grounds, metatile
 // (23, 18), which the party passed on the way to the dead end: as the dig opens
 // the ground, the vent under it is uncovered, the way into the Gabomba Statue.
-void scKibomboScoopVent(Sint32 stage)
+static void scKibomboScoopVent(Sint32 stage)
 {
     if (stage == SCOOP_STAGE_DUG)
         scKibomboUncoverVent();
@@ -851,7 +855,7 @@ void scKibomboScoopVent(Sint32 stage)
 
 // Uncovers the north one of the four marks at the dead end by the statue,
 // metatile (16, 7), as Scoop does.
-void scKibomboUncoverNorthMark(void)
+static void scKibomboUncoverNorthMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(36, 34, 16, 7, 1, 1);
     fdMapGridCopyMetatileAttributes(36, 34, 1, 1, 16, 7);
@@ -861,14 +865,14 @@ void scKibomboUncoverNorthMark(void)
 // Felix casts Scoop on the north mark at the dead end by the statue, metatile
 // (16, 7), one of four in a diamond on the ground there: as the dig opens the
 // ground, the mark is dug out.
-void scKibomboScoopNorthMark(Sint32 stage)
+static void scKibomboScoopNorthMark(Sint32 stage)
 {
     if (stage == SCOOP_STAGE_DUG)
         scKibomboUncoverNorthMark();
 }
 
 // Uncovers the south mark, metatile (16, 11).
-void scKibomboUncoverSouthMark(void)
+static void scKibomboUncoverSouthMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(38, 34, 16, 11, 1, 1);
     fdMapGridCopyMetatileAttributes(38, 34, 1, 1, 16, 11);
@@ -878,14 +882,14 @@ void scKibomboUncoverSouthMark(void)
 // Felix casts Scoop on the south mark at the dead end by the statue, metatile
 // (16, 11), the one Kraden first tells him to dig: as the dig opens the ground,
 // the mark is dug out.
-void scKibomboScoopSouthMark(Sint32 stage)
+static void scKibomboScoopSouthMark(Sint32 stage)
 {
     if (stage == SCOOP_STAGE_DUG)
         scKibomboUncoverSouthMark();
 }
 
 // Uncovers the west mark, metatile (14, 9).
-void scKibomboUncoverWestMark(void)
+static void scKibomboUncoverWestMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(36, 36, 14, 9, 1, 1);
     fdMapGridCopyMetatileAttributes(36, 36, 1, 1, 14, 9);
@@ -894,14 +898,14 @@ void scKibomboUncoverWestMark(void)
 
 // Felix casts Scoop on the west mark at the dead end by the statue, metatile
 // (14, 9): as the dig opens the ground, the mark is dug out.
-void scKibomboScoopWestMark(Sint32 stage)
+static void scKibomboScoopWestMark(Sint32 stage)
 {
     if (stage == SCOOP_STAGE_DUG)
         scKibomboUncoverWestMark();
 }
 
 // Uncovers the east mark, metatile (18, 9).
-void scKibomboUncoverEastMark(void)
+static void scKibomboUncoverEastMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(38, 36, 18, 9, 1, 1);
     fdMapGridCopyMetatileAttributes(38, 36, 1, 1, 18, 9);
@@ -910,7 +914,7 @@ void scKibomboUncoverEastMark(void)
 
 // Felix casts Scoop on the east mark at the dead end by the statue, metatile
 // (18, 9): as the dig opens the ground, the mark is dug out.
-void scKibomboScoopEastMark(Sint32 stage)
+static void scKibomboScoopEastMark(Sint32 stage)
 {
     if (stage == SCOOP_STAGE_DUG)
         scKibomboUncoverEastMark();
@@ -919,7 +923,7 @@ void scKibomboScoopEastMark(Sint32 stage)
 // Felix uses Move on the stone pillar by Piers in the west of the grounds and
 // pushes it west off its ledge to metatile (6, 18), where it drops with a thump
 // into the place Piers could not reach; Piers then joins the party.
-void scKibomboMovePillarForPiers(void)
+static void scKibomboMovePillarForPiers(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_GROUNDS_PILLAR);
 
@@ -949,7 +953,7 @@ void scKibomboMovePillarForPiers(void)
 // Felix walks up onto the ledge in the west of the statue's grounds where Piers
 // stands, metatiles (3, 25) to (3, 26): Piers turns, startled, "Wh-Who are
 // you?!?", and asks what the party wants.
-void scKibomboMeetPiers(void)
+static void scKibomboMeetPiers(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -998,7 +1002,7 @@ void scKibomboMeetPiers(void)
 // Piers does not know the party who sought him in Madra's jail: Sheba wonders
 // whether he has already forgotten them, Jenna answers, and Piers remembers the
 // travelers, then asks when he ever asked for their help.
-void scKibomboPiersHasForgottenParty(void)
+static void scKibomboPiersHasForgottenParty(void)
 {
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_WEST, 20);
@@ -1070,7 +1074,7 @@ void scKibomboPiersHasForgottenParty(void)
 // Piers, who has never met the party, takes it for the Kibombo's: Sheba and
 // Jenna tell him otherwise, of the tidal wave and of the boat they seek, and he
 // finds it hard to believe.
-void scKibomboPiersTakesPartyForEnemies(void)
+static void scKibomboPiersTakesPartyForEnemies(void)
 {
     fdScriptSetMessageId((Sint32)MsgHeSeemsTo);
     // "He seems to believe we are enemies..."
@@ -1127,7 +1131,7 @@ void scKibomboPiersTakesPartyForEnemies(void)
 // where he waits at the top of the grounds, metatile (16, 5): Piers thanks the
 // party for coming to help get his orb back, walks over to Felix and joins it
 // again.
-void scKibomboPiersThanksParty(void)
+static void scKibomboPiersThanksParty(void)
 {
     ACTOR *leader;
 
@@ -1160,17 +1164,17 @@ void scKibomboPiersThanksParty(void)
 }
 
 // Counts one more weird answer Felix gives (fdScriptCountAnswer).
-void scKibomboCountAnswer(void);
-void scKibomboCarryBlackCrystal(void);
-void scKibomboWarriorsBow(void);
-void scKibomboWarriorsStand(void);
-void scKibomboEndOffering(void);
+void        scKibomboCountAnswer(void);
+static void scKibomboCarryBlackCrystal(void);
+static void scKibomboWarriorsBow(void);
+static void scKibomboWarriorsStand(void);
+static void scKibomboEndOffering(void);
 
 // Akafubu silences the crowd and raises the Black Crystal before the Great
 // Gabomba, whose mouth opens and shuts again; the crowd bows to pray harder.
 // Piers sees that Akafubu is an Adept but cannot reach him, and Kraden asks
 // Felix to help Piers past the stump; a refusal counts as a weird answer.
-void scKibomboAkafubuOffersCrystal(void)
+static void scKibomboAkafubuOffersCrystal(void)
 {
     scKibomboWarriorsStand();
     slSoundPlay(MUS_SILENCE);
@@ -1333,7 +1337,7 @@ void scKibomboAkafubuOffersCrystal(void)
 // 30). With Piers along and the orb not yet won back, Piers will not leave
 // without it: he says so, walks back up the path and stays behind as the party
 // goes down to the village.
-void scKibomboPiersRefusesToLeave(void)
+static void scKibomboPiersRefusesToLeave(void)
 {
     if (!fdScriptGetFlag(FLAG_KIBOMBO_PIERS_WITH_PARTY))
     {
@@ -1373,7 +1377,7 @@ void scKibomboPiersRefusesToLeave(void)
 // Piers, who saw the party's Psynergy, tells them he too is an Adept, from
 // Lemuria in the middle of the Eastern Sea, and joins the party with his Djinn;
 // Felix's answers to Kraden choose the lines that follow.
-void scKibomboPiersJoinsParty(void)
+static void scKibomboPiersJoinsParty(void)
 {
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_NORTH, 0);
     fdScriptSetMessageId(MsgPiersStartled);
@@ -1799,7 +1803,7 @@ void scKibomboPiersJoinsParty(void)
 // stops among the four marks on the ground, "It's a dead end...". Kraden has
 // Felix Scoop each mark in turn, and the party works out that a vent into the
 // statue lies under the patch it passed on the way.
-void scKibomboDeadEndByTheStatue(void)
+static void scKibomboDeadEndByTheStatue(void)
 {
     Sint32 done = fdScriptGetFlag(FLAG_KIBOMBO_VENT_UNCOVERED);
 
@@ -2128,7 +2132,7 @@ ask:
 // Felix steps onto the ring of metatiles (19, 7) to (21, 10) among the painted
 // poles in the north of the village: from here the village's two masks follow
 // him, covering whatever of him a raised metatile beside him should hide.
-void scKibomboOverlayFollowsLeader(void)
+static void scKibomboOverlayFollowsLeader(void)
 {
     // Behind the pole on the ring's north side the masks hide Felix as he
     // passes, and further east the hut's thatched roof hides all of him but the
@@ -2142,7 +2146,7 @@ void scKibomboOverlayFollowsLeader(void)
 // Felix steps onto metatile (20, 8) or (20, 9), in the middle of that ring
 // among the painted poles: the masks that hide him behind raised metatiles stop
 // following him.
-void scKibomboOverlayStopsFollowing(void)
+static void scKibomboOverlayStopsFollowing(void)
 {
     GROUND_MASK_STATE *state = RamHeapSlots->groundMask;
 
@@ -2150,7 +2154,7 @@ void scKibomboOverlayStopsFollowing(void)
 }
 
 // Clamps a colour channel to 0 to RGB_LEVEL_MAX.
-Sint32 scKibomboClampColor(Sint32 value)
+static Sint32 scKibomboClampColor(Sint32 value)
 {
     if (value > RGB_LEVEL_MAX)
         value = RGB_LEVEL_MAX;
@@ -2161,7 +2165,7 @@ Sint32 scKibomboClampColor(Sint32 value)
 
 // Sets a palette colour from its fire colour, brightened by delta (half for
 // green, a quarter for blue).
-void scKibomboFlickerColor(Sint32 index, Sint32 entry, Sint32 delta)
+static void scKibomboFlickerColor(Sint32 index, Sint32 entry, Sint32 delta)
 {
     Uint16 color  = KibomboFireColors[entry];
     Sint16 r      = RGB_RED(color);
@@ -2185,7 +2189,7 @@ void scKibomboFlickerColor(Sint32 index, Sint32 entry, Sint32 delta)
 
 // As scKibomboFlickerColor, four steps redder, with green and blue two and one
 // steps dimmer.
-void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta)
+static void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta)
 {
     Uint16 color  = KibomboFireColors[entry];
     Sint16 r      = RGB_RED(color);
@@ -2221,7 +2225,7 @@ void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta)
                                      fourthIndex,                              \
                                      fourthRange,                              \
                                      fourthBias)                               \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         FIELD_STATE *state = RamHeapSlots->fieldState;                         \
         if (state->psynergy == 0 && state->fieldMenu == 0                      \
@@ -2263,7 +2267,7 @@ DEFINE_KIBOMBO_FLICKER_FIRES(scKibomboFlickerCeremonyFires,
 
 // A tick event before the statue's face: every eighth tick outside menus and
 // Psynergy, the three fire colours flicker.
-void scKibomboFlickerStatueFires(void)
+static void scKibomboFlickerStatueFires(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -2279,7 +2283,7 @@ void scKibomboFlickerStatueFires(void)
 }
 
 // Creates the Black Crystal, drawn with the item's own icon.
-void scKibomboCreateBlackCrystal(void)
+static void scKibomboCreateBlackCrystal(void)
 {
     ACTOR **slot  = &KibomboBlackCrystal;
     Uint8   clear = 0;
@@ -2310,7 +2314,7 @@ void scKibomboCreateBlackCrystal(void)
 // Unused: with the leader up high, takes the north-west door's unseen block
 // away and draws its candlestick in front; lower down, puts the block back at
 // the house's door and the candlestick behind.
-UNUSED void scKibomboPlaceDoorBlockByHeight(void)
+UNUSED static void scKibomboPlaceDoorBlockByHeight(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
@@ -2328,7 +2332,7 @@ UNUSED void scKibomboPlaceDoorBlockByHeight(void)
 }
 
 // Keeps the Black Crystal above the one who holds it.
-void scKibomboCarryBlackCrystal(void)
+static void scKibomboCarryBlackCrystal(void)
 {
     if (KibomboBlackCrystal != 0)
     {
@@ -2346,7 +2350,7 @@ void scKibomboCarryBlackCrystal(void)
 #undef DEFINE_KIBOMBO_FLICKER_FIRES
 
 // Embers rise from the statue's fire every fourth tick.
-void scKibomboRaiseEmbers(void)
+static void scKibomboRaiseEmbers(void)
 {
     Sint32 phase = TickCount & 3;
 
@@ -2382,7 +2386,7 @@ void scKibomboRaiseEmbers(void)
 #include "shared/smoke_drift.c"
 
 // Smoke rises from the cooking fire every 64 ticks.
-void scKibomboRaiseSmoke(void)
+static void scKibomboRaiseSmoke(void)
 {
     if ((TickCount & 63) == 0)
     {
@@ -2409,7 +2413,7 @@ void scKibomboRaiseSmoke(void)
 
 // A flame's update: every ten to twenty ticks it turns to face the other way,
 // at one and a half times its width.
-void scKibomboFlickerFlame(ACTOR *actor)
+static void scKibomboFlickerFlame(ACTOR *actor)
 {
     if (actor->flickerTicks != 0)
     {
@@ -2433,7 +2437,7 @@ void scKibomboFlickerFlame(ACTOR *actor)
 
 // Creates one of the signal fire's flames at x, y, z, flickering by its own
 // timer.
-void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
+static void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
 {
     ACTOR *actor = slImportActorCreate(SPRITE_FLAME_AND_SMOKE, x, y, z);
     SPR   *sprite;
@@ -2456,7 +2460,7 @@ void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
 
 // Lights the signal fire: five flames rise in a column above it, blended over
 // the background.
-void scKibomboLightSignalFire(void)
+static void scKibomboLightSignalFire(void)
 {
     FIXED x;
 
@@ -2474,7 +2478,7 @@ void scKibomboLightSignalFire(void)
 
 // Back from a battle or a menu, stops drawing the room's unseen blocks again
 // unless they were shown; otherwise notes them shown.
-void scKibomboRestoreBlocks(void)
+static void scKibomboRestoreBlocks(void)
 {
     if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
@@ -2489,7 +2493,7 @@ void scKibomboRestoreBlocks(void)
 
 // Hides the grounds' two unseen blocks as the room opens, the first raised 32
 // pixels.
-void scKibomboHideGroundsBlocks(void)
+static void scKibomboHideGroundsBlocks(void)
 {
     Uint32 i;
 
@@ -2507,7 +2511,7 @@ void scKibomboHideGroundsBlocks(void)
 }
 
 // Hides the two unseen blocks in the inn's back doorway as the room opens.
-void scKibomboHideInnBlocks(void)
+static void scKibomboHideInnBlocks(void)
 {
     Uint32 i;
 
@@ -2524,7 +2528,7 @@ void scKibomboHideInnBlocks(void)
 
 // Gives the eight warriors, west to east, one animation.
 #define DEFINE_KIBOMBO_SET_WARRIORS_ANIMATION(name, animation)                 \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         Uint32 i;                                                              \
         for (i = 0; i <= ACTOR_WARRIOR_EIGHTH_FROM_WEST                        \
@@ -2541,7 +2545,7 @@ DEFINE_KIBOMBO_SET_WARRIORS_ANIMATION(scKibomboWarriorsBow, 5)
 DEFINE_KIBOMBO_SET_WARRIORS_ANIMATION(scKibomboWarriorsStand, ANIM_STAND)
 
 // Akafubu's Psynergy on the Black Crystal.
-void scKibomboAkafubuCastsOnCrystal(void)
+static void scKibomboAkafubuCastsOnCrystal(void)
 {
     fdPsynergyLoadResources(ABILITY_LIFT, 1);
     fdPsynergySetupActorPair(ACTOR_AKAFUBU, ACTOR_CRYSTAL_MARKER);
@@ -2576,7 +2580,7 @@ enum
 // targetX/Y/Z hold the rising centre. sceneWord is the radius in whole
 // pixels. The sprite spins about its own centre independently of the
 // orbit, and its rotation reaching zero marks a complete turn.
-void scKibomboSpinSpark(FIELD_OBJECT *object)
+static void scKibomboSpinSpark(FIELD_OBJECT *object)
 {
     FIXED   wobble = 0;
     Uint8  *timer  = &object->actor.sceneByte;
@@ -2678,7 +2682,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
 }
 
 // Akafubu glows and sparks circle him.
-void scKibomboAkafubuChants(void)
+static void scKibomboAkafubuChants(void)
 {
     ACTOR *center       = fdActorGetById(ACTOR_AKAFUBU);
     void  *sharedSprite = 0;
@@ -2732,7 +2736,7 @@ void scKibomboAkafubuChants(void)
 
 // Ends the offering: the fires stop flickering and, while the crystal is still
 // out, Akafubu chants.
-void scKibomboEndOffering(void)
+static void scKibomboEndOffering(void)
 {
     slCloseEvent(scKibomboFlickerCeremonyFires);
     slSynch(1);
@@ -2744,7 +2748,7 @@ void scKibomboEndOffering(void)
 
 // Opens or shuts the Great Gabomba's mouth; while it is open its two eyes show,
 // ringed with light if `glow`.
-void scKibomboSetStatueMouth(Sint32 open, Sint32 glow)
+static void scKibomboSetStatueMouth(Sint32 open, Sint32 glow)
 {
     if (open != 0)
     {
@@ -2778,7 +2782,7 @@ void scKibomboSetStatueMouth(Sint32 open, Sint32 glow)
 
 // Puts out the Great Gabomba's tongue in a STATUE_TONGUE_POSE, or draws it
 // back.
-void scKibomboSetStatueTongue(Sint32 open, Sint32 pose)
+static void scKibomboSetStatueTongue(Sint32 open, Sint32 pose)
 {
     if (open != 0)
     {
@@ -2825,7 +2829,7 @@ void scKibomboSetStatueTongue(Sint32 open, Sint32 pose)
 }
 
 // While Scoop is cast, uncovers the mark the script is scooping.
-void scKibomboUncoverMarkUnderLeader(void)
+static void scKibomboUncoverMarkUnderLeader(void)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
 
@@ -2843,7 +2847,7 @@ void scKibomboUncoverMarkUnderLeader(void)
 }
 
 // Felix casts Scoop on the mark he stands on.
-void scKibomboCastScoop(void)
+static void scKibomboCastScoop(void)
 {
     fdPsynergyLoadResources(ABILITY_SCOOP, 1);
     scFieldSetTickEvent(scKibomboUncoverMarkUnderLeader, EVENT_PASS_TICK);
@@ -2856,7 +2860,7 @@ void scKibomboCastScoop(void)
 }
 
 // Stops the room's fire flicker event.
-void scKibomboStopFireFlicker(void)
+static void scKibomboStopFireFlicker(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -2873,7 +2877,7 @@ void scKibomboStopFireFlicker(void)
 // and north-west paths up to the statue's grounds, or the grounds' south and
 // south-west paths back down. The fires stop flickering, the exit sound plays
 // and the screen closes.
-void scKibomboLeaveRoom(void)
+static void scKibomboLeaveRoom(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -2890,7 +2894,7 @@ void scKibomboLeaveRoom(void)
 // Felix walks into the Gabomba Statue's mouth on the statue's grounds, metatile
 // (16, 19): the screen closes in on him and he goes inside, the fires going
 // still as he leaves.
-void scKibomboLeaveRoomFading(void)
+static void scKibomboLeaveRoomFading(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -2902,7 +2906,7 @@ void scKibomboLeaveRoomFading(void)
 // Felix walks north into the door of one of the village's six houses: he lines
 // up with it and steps into the dark doorway, the screen fades, and he stands
 // inside the house.
-void scKibomboEnterDoor(void)
+static void scKibomboEnterDoor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *leader;
@@ -2934,7 +2938,7 @@ void scKibomboEnterDoor(void)
 
 // The leader walks to the top of the ladder at x, z, climbs down it and the
 // scene leaves by the step's exit.
-void scKibomboClimbDownLadder(Sint32 x, Sint32 z)
+static void scKibomboClimbDownLadder(Sint32 x, Sint32 z)
 {
     MAIN_ROUTINE_STATE *party  = &MainRoutineStateWork;
     FIELD_STATE        *state  = RamHeapSlots->fieldState;
@@ -2964,7 +2968,7 @@ void scKibomboClimbDownLadder(Sint32 x, Sint32 z)
 // Felix steps beside the ladder in the item shop's upper room, metatile (43,
 // 22) or (42, 23): he climbs down it only while he presses on toward it, Left
 // or Up.
-void scKibomboStepOntoItemShopLadder(void)
+static void scKibomboStepOntoItemShopLadder(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
@@ -2983,7 +2987,7 @@ void scKibomboStepOntoItemShopLadder(void)
 // holding up.
 #define DEFINE_KIBOMBO_STEP_WHEN_HELD(                                         \
     name, sideZ, westX, eastX, southX, southZ, ladderX, ladderZ)               \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);    \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                       \
@@ -3016,7 +3020,7 @@ DEFINE_KIBOMBO_STEP_WHEN_HELD(
 
 // Felix walks south into the uncovered vent on the statue's grounds, metatile
 // (23, 17): he climbs down its ladder into the Gabomba Statue.
-void scKibomboEnterVent(void)
+static void scKibomboEnterVent(void)
 {
     if (slGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
         scKibomboStopFireFlicker();
@@ -3026,7 +3030,7 @@ void scKibomboEnterVent(void)
 // During the ceremony the screen shows the Great Gabomba's face close up, its
 // fires flickering, for about three seconds or until A, B or Start is held,
 // then goes dark and returns to the grounds.
-void scKibomboGazeAtStatue(void)
+static void scKibomboGazeAtStatue(void)
 {
     Uint32 i;
 
@@ -3056,7 +3060,7 @@ void scKibomboGazeAtStatue(void)
 // again, and the eyes are wide open, staring. After a while the screen goes
 // dark and the party is back on the grounds. Each view is a copy of the face in
 // the map, at (248, 248), (584, 248) and (248, 536).
-void scKibomboStatueFlashes(void)
+static void scKibomboStatueFlashes(void)
 {
     slSoundPlay(SE_POWER_UP);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
@@ -3111,7 +3115,7 @@ void scKibomboStatueFlashes(void)
 
 // The sacred night begins: Akafubu calls on the village to pray for his
 // success, and the party hurries to watch.
-void scKibomboCeremonyStarts(void)
+static void scKibomboCeremonyStarts(void)
 {
     ACTOR *leader;
 
@@ -3202,7 +3206,7 @@ void scKibomboCeremonyStarts(void)
 
 // Akafubu presents the jewel, the Black Crystal, to the Great Gabomba, and the
 // statue notices its light.
-void scKibomboPresentJewelToGabomba(void)
+static void scKibomboPresentJewelToGabomba(void)
 {
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           0);
@@ -3264,7 +3268,7 @@ void scKibomboPresentJewelToGabomba(void)
 
 // The Great Gabomba stays silent, and Akafubu asks whether it is still not
 // pleased.
-void scKibomboGabombaNotPleased(void)
+static void scKibomboGabombaNotPleased(void)
 {
     ACTOR *actor;
 
@@ -3331,7 +3335,7 @@ void scKibomboGabombaNotPleased(void)
 }
 
 // Akafubu feels the witch doctor's power fill his body.
-void scKibomboWitchDoctorFeelsPower(void)
+static void scKibomboWitchDoctorFeelsPower(void)
 {
     FIELD_STATE *state;
     Sint32       transition;
@@ -3375,7 +3379,7 @@ void scKibomboWitchDoctorFeelsPower(void)
 // The screen opens on the ceremony at the statue, with Felix hidden, the fires
 // flickering and the Great Gabomba's mouth open, its eyes ringed with light;
 // each step of the offering that follows sets the mouth as it needs.
-void scKibomboOpenCeremonyScene(void)
+static void scKibomboOpenCeremonyScene(void)
 {
     FIELD_STATE *state;
 
@@ -3408,7 +3412,7 @@ void scKibomboOpenCeremonyScene(void)
 // Akafubu silences them, calms them and calls for more drums. It goes on from
 // the caller's message: the jewel seen (scKibomboGabombaSeesJewel) or the gift
 // answered (scKibomboGabombaResponds).
-void scKibomboWarriorsPanic(void)
+static void scKibomboWarriorsPanic(void)
 {
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(264, 0, 400, 1);
@@ -3502,7 +3506,7 @@ void scKibomboWarriorsPanic(void)
 
 // Still nothing from the statue: Akafubu asks whether it is still not pleased,
 // and calls for more drums.
-void scKibomboGabombaStillNotPleased(void)
+static void scKibomboGabombaStillNotPleased(void)
 {
     ACTOR **slot;
     ACTOR  *actor;
@@ -3545,7 +3549,7 @@ void scKibomboGabombaStillNotPleased(void)
 
 // Akafubu cries that the Great Gabomba has seen the jewel; its eyes swell for a
 // moment, then shake, and the warriors panic.
-void scKibomboGabombaSeesJewel(void)
+static void scKibomboGabombaSeesJewel(void)
 {
     scKibomboOpenCeremonyScene();
     slSoundPlay(SE_STATUE_STIRS);
@@ -3583,7 +3587,7 @@ void scKibomboGabombaSeesJewel(void)
 
 // Akafubu cries that the Great Gabomba has responded to the gift; its eyes
 // flash, embers rise from its fire, and the warriors panic.
-void scKibomboGabombaResponds(void)
+static void scKibomboGabombaResponds(void)
 {
     scKibomboOpenCeremonyScene();
     fdScriptPlaySound(SE_STATUE_STIRS);
@@ -3615,7 +3619,7 @@ void scKibomboGabombaResponds(void)
 
 // The Great Gabomba responds to the gift: its tongue reaches for it and its
 // mouth opens and shuts.
-void scKibomboGabombaRespondsToGift(void)
+static void scKibomboGabombaRespondsToGift(void)
 {
     ACTOR *actor;
     Uint32 i;
@@ -3736,7 +3740,7 @@ void scKibomboGabombaRespondsToGift(void)
 
 // After the ceremony, at Akafubu's home: Kraden, Akafubu and his father talk it
 // over, and Kraden walks out with the party.
-void scKibomboCeremonyEnds(void)
+static void scKibomboCeremonyEnds(void)
 {
     FIELD_STATE *state;
     ACTOR       *leader;
@@ -3886,7 +3890,7 @@ Sint32 scPrepareMap(void)
 // door, the blank overlay the ring among the poles hands to Felix
 // (scKibomboOverlayFollowsLeader), the puddle as Frost left it, the rope as
 // Lash left it, and the two gate guards made to stop short of others.
-void scKibomboInitVillage(void)
+static void scKibomboInitVillage(void)
 {
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_WEST_CANDLESTICK), 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_EAST_CANDLESTICK), 0);
@@ -3906,7 +3910,7 @@ void scKibomboInitVillage(void)
 
 // The village by day: the cooking fire burning and smoking, and the signal fire
 // lit.
-void scKibomboInitVillageByDay(void)
+static void scKibomboInitVillageByDay(void)
 {
     fdActorSetPos(ACTOR_FLAME, 88, 314);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_FLAME), 0);
@@ -3925,7 +3929,7 @@ void scKibomboInitVillageByDay(void)
 // their flicker, the candlesticks lit and, once Akafubu has offered his help,
 // the ceremony's actors moved; the screen fades in with the village fires
 // flickering.
-void scKibomboInitCeremony(void)
+static void scKibomboInitCeremony(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_FLAME);
     UNIT  *unit;
@@ -3997,7 +4001,7 @@ void scKibomboInitCeremony(void)
 
 // The grounds before the statue: the Black Crystal, the marks uncovered, the
 // vent and the pillar Moved for Piers.
-void scKibomboInitStatueGrounds(void)
+static void scKibomboInitStatueGrounds(void)
 {
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_WEST_CANDLESTICK), 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_EAST_CANDLESTICK), 0);
@@ -4052,7 +4056,7 @@ enum
 
 // The grounds by day, with the statue's mouth and tongue as the ceremony left
 // them.
-void scKibomboInitStatueGroundsByDay(void)
+static void scKibomboInitStatueGroundsByDay(void)
 {
     Sint16 entrance;
 
@@ -4094,7 +4098,7 @@ void scKibomboInitStatueGroundsByDay(void)
 // The grounds on the ceremony night: the fires' colours kept, the mouth as the
 // statue has answered, and the entrances from the Gabomba Statue's rooms
 // playing each step of the offering.
-void scKibomboInitStatueGroundsCeremony(void)
+static void scKibomboInitStatueGroundsCeremony(void)
 {
     Uint32 i;
 
@@ -4208,7 +4212,7 @@ void scKibomboInitStatueGroundsCeremony(void)
 // Before the statue's face: brought here from the grounds as the Great Gabomba
 // answers, its three flashes; brought here for the close look during the
 // ceremony, the gaze into its fires; otherwise its fires flicker.
-void scKibomboInitStatueFace(void)
+static void scKibomboInitStatueFace(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -4267,7 +4271,7 @@ enum
 
 // The houses: Akafubu at home after the ceremony, or the ceremony's end played,
 // and the man with the aching back lying where he fell.
-void scKibomboInitHouses(void)
+static void scKibomboInitHouses(void)
 {
     ACTOR *actor;
 
@@ -4325,13 +4329,13 @@ void scKibomboInitHouses(void)
 // standing on top of the pole at metatile (19, 8), among the poles in the north
 // of the village, and walking north, he jumps onto the top of the next pole
 // north.
-void scKibomboJumpForward(void)
+static void scKibomboJumpForward(void)
 {
     fdTryJumpForward();
 }
 
 // clang-format off
-Uint32 KibomboEmberScript[] = {
+static Uint32 KibomboEmberScript[] = {
     SC_WAIT(28),
     SC_SET(SW_HOOK, 0),
     SC_WAIT(1),
@@ -4342,7 +4346,7 @@ Uint32 KibomboEmberScript[] = {
 
 #include "shared/leader_walk_through_door_script.c"
 
-Uint32 KibomboKradenMeetsPiersScript[] = {
+static Uint32 KibomboKradenMeetsPiersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(98, 0, 408),
     SC_SYNC,
@@ -4353,7 +4357,7 @@ Uint32 KibomboKradenMeetsPiersScript[] = {
     SC_END,
 };
 
-Uint32 KibomboJennaMeetsPiersScript[] = {
+static Uint32 KibomboJennaMeetsPiersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(80, 0, 376),
     SC_SYNC,
@@ -4364,7 +4368,7 @@ Uint32 KibomboJennaMeetsPiersScript[] = {
     SC_END,
 };
 
-Sint32 KibomboShebaMeetsPiersScript[] = {
+static Sint32 KibomboShebaMeetsPiersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(68, 0, 392),
     SC_SYNC,
@@ -4388,7 +4392,7 @@ Sint32 KibomboShebaMeetsPiersScript[] = {
     SC_RELEASE,
 };
 
-Uint32 KibomboPartyGathersScript[] = {
+static Uint32 KibomboPartyGathersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(88, 0, 392),
     SC_SYNC,
@@ -4398,7 +4402,7 @@ Uint32 KibomboPartyGathersScript[] = {
     SC_END,
 };
 
-Uint32 KibomboLeaderStepsUpScript[] = {
+static Uint32 KibomboLeaderStepsUpScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(72, 0, 296),
     SC_SYNC,
@@ -4412,7 +4416,7 @@ Uint32 KibomboLeaderStepsUpScript[] = {
     SC_END,
 };
 
-Uint32 KibomboPiersStepsUpScript[] = {
+static Uint32 KibomboPiersStepsUpScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(88, 0, 372),
     SC_SYNC,
@@ -4420,7 +4424,7 @@ Uint32 KibomboPiersStepsUpScript[] = {
     SC_END,
 };
 
-Uint32 KibomboKradenJoinsPiersScript[] = {
+static Uint32 KibomboKradenJoinsPiersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(48, 0, 384),
     SC_SYNC,
@@ -4431,7 +4435,7 @@ Uint32 KibomboKradenJoinsPiersScript[] = {
     SC_END,
 };
 
-Uint32 KibomboJennaJoinsPiersScript[] = {
+static Uint32 KibomboJennaJoinsPiersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(48, 0, 360),
     SC_SYNC,
@@ -4442,7 +4446,7 @@ Uint32 KibomboJennaJoinsPiersScript[] = {
     SC_END,
 };
 
-Uint32 KibomboShebaJoinsPiersScript[] = {
+static Uint32 KibomboShebaJoinsPiersScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(36, 0, 372),
     SC_SYNC,
@@ -4453,7 +4457,7 @@ Uint32 KibomboShebaJoinsPiersScript[] = {
     SC_END,
 };
 
-Uint32 KibomboPartyFollowsScript[] = {
+static Uint32 KibomboPartyFollowsScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(56, 0, 372),
     SC_SYNC,
@@ -4463,7 +4467,7 @@ Uint32 KibomboPartyFollowsScript[] = {
     SC_END,
 };
 
-Uint32 KibomboJennaAtDeadEndScript[] = {
+static Uint32 KibomboJennaAtDeadEndScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(298, 0, 200),
     SC_SYNC,
@@ -4474,7 +4478,7 @@ Uint32 KibomboJennaAtDeadEndScript[] = {
     SC_END,
 };
 
-Uint32 KibomboShebaAtDeadEndScript[] = {
+static Uint32 KibomboShebaAtDeadEndScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(308, 0, 188),
     SC_SYNC,
@@ -4485,7 +4489,7 @@ Uint32 KibomboShebaAtDeadEndScript[] = {
     SC_END,
 };
 
-Uint32 KibomboKradenAtDeadEndScript[] = {
+static Uint32 KibomboKradenAtDeadEndScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(298, 0, 176),
     SC_SYNC,
@@ -4496,7 +4500,7 @@ Uint32 KibomboKradenAtDeadEndScript[] = {
     SC_END,
 };
 
-Uint32 KibomboPiersAtDeadEndScript[] = {
+static Uint32 KibomboPiersAtDeadEndScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(222, 0, 184),
     SC_SYNC,
@@ -4504,7 +4508,7 @@ Uint32 KibomboPiersAtDeadEndScript[] = {
     SC_END,
 };
 
-Uint32 KibomboPartyLeavesDeadEndScript[] = {
+static Uint32 KibomboPartyLeavesDeadEndScript[] = {
     SC_ANIMATION(2),
     SC_MOVE(284, 0, 188),
     SC_SYNC,
@@ -4514,12 +4518,12 @@ Uint32 KibomboPartyLeavesDeadEndScript[] = {
     SC_END,
 };
 
-Sint32 KibomboEyesShakeScript[] = {
+static Sint32 KibomboEyesShakeScript[] = {
     SC_CALL((Sint32)scKibomboKeepShakeCenter),
     SC_CALL((Sint32)scKibomboShakeInPlace),
 };
 
-Sint32 KibomboEyesPopScript[] = {
+static Sint32 KibomboEyesPopScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(3) / 2),
     SC_SET(SW_SCALE_Y, toFIXED(3) / 2),
     SC_ADD(SW_Y, toFIXED(-2)),
@@ -4531,7 +4535,7 @@ Sint32 KibomboEyesPopScript[] = {
     SC_END,
 };
 
-Sint32 KibomboWarriorsDanceScript[] = {
+static Sint32 KibomboWarriorsDanceScript[] = {
     SC_SET(SW_SCENE_COUNTER, 0),
     SC_CALL(scKibomboFaceRandomWay),
     SC_SPEED(0.4),
@@ -4576,13 +4580,14 @@ Sint32 KibomboWarriorsDanceScript[] = {
 };
 
 // The puddle Frost freezes into a pillar, and the flag set while it stands.
-Sint16 KibomboFrozenPuddle[] = {
-    ACTOR_PUDDLE, FLAG_KIBOMBO_PUDDLE_FROZEN, -1, 0,
+static FLAG_BLOCK KibomboFrozenPuddle[] = {
+    {ACTOR_PUDDLE, FLAG_KIBOMBO_PUDDLE_FROZEN},
+    FLAG_BLOCK_LIST_END,
 };
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_REGION KibomboHousesExitRegions[] = {
+static SCENE_REGION KibomboHousesExitRegions[] = {
     {400, 40, 368, 416, 56, 384, CONDITION_ALWAYS, KIBOMBO_HOUSES_AKAFUBUS_LADDER_FOOT},
     {112, 40, 624, 128, 56, 640, CONDITION_ALWAYS, KIBOMBO_HOUSES_ITEM_SHOP_LADDER_FOOT},
     {384, 40, 880, 400, 56, 896, CONDITION_ALWAYS, KIBOMBO_HOUSES_TWO_BEDS_LADDER_FOOT},
@@ -4717,11 +4722,11 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE KibomboActorPlacements[] = {
+static ACTOR_PLACE KibomboActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE KibomboVillageActorPlacements[] = {
+static ACTOR_PLACE KibomboVillageActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         120, 0, 72, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4761,7 +4766,7 @@ ACTOR_PLACE KibomboVillageActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE KibomboCeremonyActorPlacements[] = {
+static ACTOR_PLACE KibomboCeremonyActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         120, 0, 72, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4823,7 +4828,7 @@ ACTOR_PLACE KibomboCeremonyActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE KibomboStatueGroundsActorPlacements[] = {
+static ACTOR_PLACE KibomboStatueGroundsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         120, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4845,7 +4850,7 @@ ACTOR_PLACE KibomboStatueGroundsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE KibomboStatueGroundsCeremonyActorPlacements[] = {
+static ACTOR_PLACE KibomboStatueGroundsCeremonyActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         120, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4895,7 +4900,7 @@ ACTOR_PLACE KibomboStatueGroundsCeremonyActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE KibomboHousesActorPlacements[] = {
+static ACTOR_PLACE KibomboHousesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_AKAFUBU_WITCH_DOCTOR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         366, 0, 586, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_AKAFUBUS_FATHER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -4942,11 +4947,11 @@ ACTOR_PLACE KibomboHousesActorPlacements[] = {
 };
 // clang-format on
 
-CUE KibomboCues[] = {
+static CUE KibomboCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE KibomboVillageCues[] = {
+static CUE KibomboVillageCues[] = {
     {CUE_EXIT, KIBOMBO_WORLD_MAP, CONDITION_ALWAYS, KIBOMBO_WORLD_MAP},
     {CUE_EXIT,
      KIBOMBO_KIBOMBO_STATUE_GROUNDS_EAST, CONDITION_ALWAYS,
@@ -5065,7 +5070,7 @@ CUE KibomboVillageCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE KibomboCeremonyCues[] = {
+static CUE KibomboCeremonyCues[] = {
     {CUE_STEP,
      KIBOMBO_CEREMONY_WORLD_MAP, CONDITION_ALWAYS,
      SCRIPT_REF(scKibomboLeaveRoom)},
@@ -5278,7 +5283,7 @@ CUE KibomboCeremonyCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE KibomboStatueGroundsCues[] = {
+static CUE KibomboStatueGroundsCues[] = {
     {CUE_STEP,
      KIBOMBO_STATUE_GROUNDS_KIBOMBO_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scKibomboLeaveRoom)},
@@ -5321,7 +5326,7 @@ CUE KibomboStatueGroundsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE KibomboStatueGroundsCeremonyCues[] = {
+static CUE KibomboStatueGroundsCeremonyCues[] = {
     {CUE_STEP,
      KIBOMBO_STATUE_GROUNDS_CEREMONY_KIBOMBO_CEREMONY_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scKibomboLeaveRoom)},
@@ -5431,7 +5436,7 @@ CUE KibomboStatueGroundsCeremonyCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE KibomboHousesCues[] = {
+static CUE KibomboHousesCues[] = {
     {CUE_EXIT,
      KIBOMBO_HOUSES_KIBOMBO_NORTHWEST, CONDITION_ALWAYS,
      KIBOMBO_HOUSES_KIBOMBO_NORTHWEST},

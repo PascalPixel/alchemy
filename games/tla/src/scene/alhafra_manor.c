@@ -81,13 +81,13 @@ typedef enum ALHAFRA_MANOR_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID
     ACTOR_KRADEN
 } ALHAFRA_MANOR_ONCE_THE_MAST_IS_CLEARED_ACTOR_ID;
 
-void                  scAlhafraManorBriggsEscapes(void);
-void                  scAlhafraManorKeepToTheLeadersLayer(ACTOR *actor);
+static void           scAlhafraManorBriggsEscapes(void);
+static void           scAlhafraManorKeepToTheLeadersLayer(ACTOR *actor);
 
-void                  scAlhafraManorComplainAboutTheMayor(void);
+static void           scAlhafraManorComplainAboutTheMayor(void);
 
-void                  scAlhafraManorDefendTheMayor(void);
-void                  scAlhafraManorTellOfTheEasternSea(void);
+static void           scAlhafraManorDefendTheMayor(void);
+static void           scAlhafraManorTellOfTheEasternSea(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -105,7 +105,7 @@ const Uint32 *scGetExits(void)
 }
 
 extern ACTOR_PLACE ActorPlacements[];
-extern ACTOR_PLACE AlhafraManorActorPlacementsOnceTheMastIsCleared[];
+static ACTOR_PLACE AlhafraManorActorPlacementsOnceTheMastIsCleared[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -115,7 +115,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // The woman who asks what the party thinks of Alhafra, and answers yes or no.
-void scAlhafraManorAskAboutAlhafra(Sint32 actor)
+static void scAlhafraManorAskAboutAlhafra(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraManorWhatDoYouThinkOf;
 
@@ -140,7 +140,7 @@ void scAlhafraManorAskAboutAlhafra(Sint32 actor)
 
 // The man gazing south asks whether the party can see Air's Rock; on a yes the
 // leader steps up beside him and the world map shows it.
-void scAlhafraManorPointOutAirsRock(Sint32 actor)
+static void scAlhafraManorPointOutAirsRock(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraManorLookeeHereCantYouSee;
 
@@ -172,7 +172,7 @@ void scAlhafraManorPointOutAirsRock(Sint32 actor)
 
 // The woman who asks whether the party are the heroes who beat the pirates, and
 // answers yes or no.
-void scAlhafraManorAskIfTheHeroes(Sint32 actor)
+static void scAlhafraManorAskIfTheHeroes(Sint32 actor)
 {
     Sint32 msg = (Sint32)MsgAlhafraManorAreYouTheBraveHero;
 
@@ -198,7 +198,7 @@ void scAlhafraManorAskIfTheHeroes(Sint32 actor)
 
 // Talking to the mayor of Madra, or reading his mind, once: he complains that
 // Alhafra's mayor never meant to fix the mast.
-void scAlhafraManorComplainAboutTheMayor(void)
+static void scAlhafraManorComplainAboutTheMayor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -226,7 +226,7 @@ void scAlhafraManorComplainAboutTheMayor(void)
 
 // Talking to Jiya, or reading his mind, once: he explains why the mayor keeps
 // the pirates' money for Alhafra's own repairs.
-void scAlhafraManorDefendTheMayor(void)
+static void scAlhafraManorDefendTheMayor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -272,7 +272,7 @@ void scAlhafraManorDefendTheMayor(void)
 
 // Talking to Alhafra's mayor, or reading his mind, once: he tells of the towns
 // Briggs speaks of across the eastern sea.
-void scAlhafraManorTellOfTheEasternSea(void)
+static void scAlhafraManorTellOfTheEasternSea(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -431,7 +431,7 @@ void scAlhafraManorCountAnswer(void);
 // Jiya after the repairs, and a guard runs in with news: Briggs has escaped.
 // Felix saying yes to going after Briggs for the mayor counts among his weird
 // answers.
-void scAlhafraManorBriggsEscapes(void)
+static void scAlhafraManorBriggsEscapes(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -849,7 +849,7 @@ void scAlhafraManorBriggsEscapes(void)
 }
 
 // The old man's update: he takes the party leader's display layer.
-void scAlhafraManorKeepToTheLeadersLayer(ACTOR *actor)
+static void scAlhafraManorKeepToTheLeadersLayer(ACTOR *actor)
 {
     fdActorTakeLeaderLayer(actor);
 }
@@ -1019,7 +1019,7 @@ ACTOR_PLACE ActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE AlhafraManorActorPlacementsOnceTheMastIsCleared[] = {
+static ACTOR_PLACE AlhafraManorActorPlacementsOnceTheMastIsCleared[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_STAND,

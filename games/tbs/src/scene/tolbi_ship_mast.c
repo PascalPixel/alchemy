@@ -67,37 +67,37 @@
 #include "scene/tolbi_ship.h"
 #include "text/msg_ids.h"
 
-extern Sint32            TolbiShipMastSparkleActions[];
-extern Sint32            TolbiShipMastLookoutActions[];
-extern Sint32            TolbiShipMastDriftActions[];
-extern Sint32            ActorTrembleScript[];
-extern Sint32            TolbiShipMastBirdDepartureA[];
-extern Sint32            TolbiShipMastBirdDepartureB[];
-extern Sint32            TolbiShipMastBirdDepartureC[];
-extern Sint32            TolbiShipMastBirdDepartureD[];
-extern Sint32            TolbiShipMastBirdDepartureE[];
-extern Sint32            TolbiShipMastBirdDepartureF[];
-extern Uint32            TolbiShipMastBirdDepartureG[];
-extern SCENE_ENTRANCE    TolbiShipMastEntrances[];
-extern SCENE_EXIT_REGION TolbiShipMastRegions[];
-extern Uint32            TolbiShipMastExits[];
-extern ACTOR_PLACE       TolbiShipMastActorPlacements[];
-extern ACTOR_PLACE       TolbiShipMastFirstAttackActorPlacements[];
-extern ACTOR_PLACE       TolbiShipMastBirdActorPlacements[];
-extern ACTOR_PLACE       TolbiShipMastLandingActorPlacements[];
-extern CUE               TolbiShipMastCues[];
+static Sint32         TolbiShipMastSparkleActions[];
+static Sint32         TolbiShipMastLookoutActions[];
+static Sint32         TolbiShipMastDriftActions[];
+static Sint32         ActorTrembleScript[];
+static Sint32         TolbiShipMastBirdDepartureA[];
+static Sint32         TolbiShipMastBirdDepartureB[];
+static Sint32         TolbiShipMastBirdDepartureC[];
+static Sint32         TolbiShipMastBirdDepartureD[];
+static Sint32         TolbiShipMastBirdDepartureE[];
+static Sint32         TolbiShipMastBirdDepartureF[];
+static Uint32         TolbiShipMastBirdDepartureG[];
+static SCENE_ENTRANCE TolbiShipMastEntrances[];
+static SCENE_REGION   TolbiShipMastRegions[];
+static Uint32         TolbiShipMastExits[];
+static ACTOR_PLACE    TolbiShipMastActorPlacements[];
+static ACTOR_PLACE    TolbiShipMastFirstAttackActorPlacements[];
+static ACTOR_PLACE    TolbiShipMastBirdActorPlacements[];
+static ACTOR_PLACE    TolbiShipMastLandingActorPlacements[];
+static CUE            TolbiShipMastCues[];
 
-static void              scTolbiShipMastWatchCourseFirstTime(void);
-static void              scTolbiShipMastWatchCourseAgain(void);
-static void              scTolbiShipMastAnnounceClearCourse(void);
-static void              scTolbiShipMastPlayFirstAttack(void);
-static void              scTolbiShipMastPlaySecondAttack(void);
-static void              scTolbiShipMastStartBirdDrifting(Sint32 actorId);
-static void              scTolbiShipMastPlayThirdAttack(void);
-static void              scTolbiShipMastAnnounceLand(void);
-static void              scTolbiShipMastRockView(void);
-static Sint32            scTolbiShipMastGetRowingBalance(void);
-static Sint32            scTolbiShipMastGetSeatRowValue(Uint32 seat);
+static void           scTolbiShipMastWatchCourseFirstTime(void);
+static void           scTolbiShipMastWatchCourseAgain(void);
+static void           scTolbiShipMastAnnounceClearCourse(void);
+static void           scTolbiShipMastPlayFirstAttack(void);
+static void           scTolbiShipMastPlaySecondAttack(void);
+static void           scTolbiShipMastStartBirdDrifting(Sint32 actorId);
+static void           scTolbiShipMastPlayThirdAttack(void);
+static void           scTolbiShipMastAnnounceLand(void);
+static void           scTolbiShipMastRockView(void);
+static Sint32         scTolbiShipMastGetRowingBalance(void);
+static Sint32         scTolbiShipMastGetSeatRowValue(Uint32 seat);
 
 // How far the rocking has moved the view in all (scTolbiShipMastRockView),
 // which nothing reads back, and the angles of its swing up and down and across.
@@ -333,7 +333,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 
 // Returns the top of the ladder, where climbing down takes the party to the
 // deck.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return TolbiShipMastRegions;
 }
@@ -963,7 +963,7 @@ static Sint32 scTolbiShipMastGetSeatRowValue(Uint32 seat)
     return 0;
 }
 
-Sint32 TolbiShipMastSparkleActions[] = {
+static Sint32 TolbiShipMastSparkleActions[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 32),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 32),
     SC_CALL(scTolbiShipMastTurnSparkle),
@@ -980,17 +980,17 @@ Sint32 TolbiShipMastSparkleActions[] = {
     SC_END,
 };
 
-Sint32 TolbiShipMastLookoutActions[] = {
+static Sint32 TolbiShipMastLookoutActions[] = {
     SC_CALL(scTolbiShipMastTurnLookoutAtRandom),
 };
 
-Sint32 TolbiShipMastDriftActions[] = {
+static Sint32 TolbiShipMastDriftActions[] = {
     SC_CALL(scTolbiShipMastDriftBird),
 };
 
 #include "shared/tremble_script.c"
 
-Sint32 TolbiShipMastBirdDepartureA[] = {
+static Sint32 TolbiShipMastBirdDepartureA[] = {
     SC_MOVE(72, 0, 216),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -998,7 +998,7 @@ Sint32 TolbiShipMastBirdDepartureA[] = {
     SC_END,
 };
 
-Sint32 TolbiShipMastBirdDepartureB[] = {
+static Sint32 TolbiShipMastBirdDepartureB[] = {
     SC_MOVE(132, 0, 242),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -1006,7 +1006,7 @@ Sint32 TolbiShipMastBirdDepartureB[] = {
     SC_END,
 };
 
-Sint32 TolbiShipMastBirdDepartureC[] = {
+static Sint32 TolbiShipMastBirdDepartureC[] = {
     SC_MOVE(88, 0, 166),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -1014,7 +1014,7 @@ Sint32 TolbiShipMastBirdDepartureC[] = {
     SC_END,
 };
 
-Sint32 TolbiShipMastBirdDepartureD[] = {
+static Sint32 TolbiShipMastBirdDepartureD[] = {
     SC_MOVE(220, 0, 134),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -1022,7 +1022,7 @@ Sint32 TolbiShipMastBirdDepartureD[] = {
     SC_END,
 };
 
-Sint32 TolbiShipMastBirdDepartureE[] = {
+static Sint32 TolbiShipMastBirdDepartureE[] = {
     SC_MOVE(264, 0, 228),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -1030,7 +1030,7 @@ Sint32 TolbiShipMastBirdDepartureE[] = {
     SC_END,
 };
 
-Sint32 TolbiShipMastBirdDepartureF[] = {
+static Sint32 TolbiShipMastBirdDepartureF[] = {
     SC_MOVE(282, 0, 168),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -1039,7 +1039,7 @@ Sint32 TolbiShipMastBirdDepartureF[] = {
 };
 
 // clang-format off
-Uint32 TolbiShipMastBirdDepartureG[] = {
+static Uint32 TolbiShipMastBirdDepartureG[] = {
     SC_MOVE(154, 0, 135),
     SC_SYNC,
     SC_MOVE(152, 0, 196),
@@ -1051,7 +1051,7 @@ Uint32 TolbiShipMastBirdDepartureG[] = {
     0x1f0e1aad, 0x1f6f227a, 0x23f223b1, 0x2bf727f4,
 };
 
-SCENE_ENTRANCE TolbiShipMastEntrances[] = {
+static SCENE_ENTRANCE TolbiShipMastEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 165, 0, 235, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { TOLBI_SHIP_MAST_TOLBI_SHIP_DECK, CONDITION_ALWAYS, 184, 56, 352, FACING_NORTH,
       0, -1, -1, -1, -1, 0 },
@@ -1068,12 +1068,12 @@ SCENE_ENTRANCE TolbiShipMastEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_EXIT_REGION TolbiShipMastRegions[] = {
+static SCENE_REGION TolbiShipMastRegions[] = {
     {176, 16, 348, 192, 32, 364, -1, TOLBI_SHIP_MAST_TOLBI_SHIP_DECK},
     {-1, 0, 0, 0, 0, 0, 0, 0},
 };
 
-Uint32 TolbiShipMastExits[] = {
+static Uint32 TolbiShipMastExits[] = {
     SCENE_EXITS(TolbiShipMast),
     SCENE_EXIT(TOLBI_SHIP_MAST_TOLBI_SHIP_DECK, TolbiShipDeck,
                TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST),
@@ -1092,13 +1092,13 @@ Uint32 TolbiShipMastExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE TolbiShipMastActorPlacements[] = {
+static ACTOR_PLACE TolbiShipMastActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_BLUE_BANDANA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH_NORTHWEST, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE TolbiShipMastFirstAttackActorPlacements[] = {
+static ACTOR_PLACE TolbiShipMastFirstAttackActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GLINT, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_JELLYFISH_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -1110,7 +1110,7 @@ ACTOR_PLACE TolbiShipMastFirstAttackActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE TolbiShipMastBirdActorPlacements[] = {
+static ACTOR_PLACE TolbiShipMastBirdActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BIRD, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         144, 0, 169, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BIRD, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -1130,7 +1130,7 @@ ACTOR_PLACE TolbiShipMastBirdActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE TolbiShipMastLandingActorPlacements[] = {
+static ACTOR_PLACE TolbiShipMastLandingActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLUE_WINGED_MONSTER, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1138,7 +1138,7 @@ ACTOR_PLACE TolbiShipMastLandingActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE TolbiShipMastCues[] = {
+static CUE TolbiShipMastCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_TOLBI_SHIP_MAST_LADDER,
       CONDITION_ALWAYS, SCRIPT_REF(scTolbiShipMastClimbDownMast) },
     { CUE_TALK, ACTOR_LOOKOUT, FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF,

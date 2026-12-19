@@ -121,9 +121,9 @@ enum
          WINDOW_TRANSITION_LEADER,                                             \
          WINDOW_TRANSITION_SHAPE)
 
-void                  scLemuriaRoomsPiersVisitsUncle(void);
+static void           scLemuriaRoomsPiersVisitsUncle(void);
 
-extern SCENE_REGION   SceneRegions[];
+static SCENE_REGION   SceneRegions[];
 extern Uint32         QuestionMarkScript[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -149,7 +149,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Piers's uncle asks whether the party came with Piers, then, once Piers has
 // visited him, is relieved Piers is alive, and later sends the party to Lunpa's
 // tower.
-void scLemuriaRoomsTalkToPiersUncle(Sint32 actorId)
+static void scLemuriaRoomsTalkToPiersUncle(Sint32 actorId)
 {
     if (fdScriptGetFlag(FLAG_PIERS_AT_MOTHERS_GRAVE) != 0)
     {
@@ -193,7 +193,7 @@ void scLemuriaRoomsTalkToPiersUncle(Sint32 actorId)
 
 // Mind Read on Piers's uncle: his thoughts follow how far Piers's homecoming
 // has gone.
-void scLemuriaRoomsMindReadPiersUncle(Sint32 unused, Sint32 id)
+static void scLemuriaRoomsMindReadPiersUncle(Sint32 unused, Sint32 id)
 {
     if (fdScriptGetFlag(FLAG_PIERS_AT_MOTHERS_GRAVE))
     {
@@ -219,7 +219,7 @@ void scLemuriaRoomsMindReadPiersUncle(Sint32 unused, Sint32 id)
 
 // In the hall of the House of the Senate, an old senator asks whether the party
 // came from beyond the Sea of Time, and scorns either answer.
-void scLemuriaRoomsAskFromBeyondSeaOfTime(Sint32 actorId)
+static void scLemuriaRoomsAskFromBeyondSeaOfTime(Sint32 actorId)
 {
     fdScriptSetMessageId((Sint32)MsgLemuriaRoomsAreYouWarriorsFromBeyond);
     // "Are you the warriors from beyond the Sea of Time who returned with..."
@@ -245,7 +245,7 @@ void scLemuriaRoomsAskFromBeyondSeaOfTime(Sint32 actorId)
 
 // In a room behind the Senate hall's arches, a senator offers to tell of the
 // draughts that kept Lemurians long-lived, and tells of them either way.
-void scLemuriaRoomsAskAboutDraughts(Sint32 actorId)
+static void scLemuriaRoomsAskAboutDraughts(Sint32 actorId)
 {
     fdScriptSetMessageId((Sint32)MsgLemuriaRoomsDoYouSeekToKnow);
     // "Do you seek to know more about the draughts that provide us with..."
@@ -270,7 +270,7 @@ void scLemuriaRoomsAskAboutDraughts(Sint32 actorId)
 
 // The first senator Mind Read touches turns on the party, asks whether that was
 // Psynergy, and laughs it off: Lemurians are masters of Psynergy.
-void scLemuriaRoomsNoticeMindRead(Sint32 unused, Sint32 actorId)
+static void scLemuriaRoomsNoticeMindRead(Sint32 unused, Sint32 actorId)
 {
     Sint32 facing;
 
@@ -346,7 +346,7 @@ Sint32 scPrepareMap(void)
 
 // Piers comes home to his uncle, who is relieved to find him alive, and learns
 // that his mother has died; he runs out to her grave.
-void scLemuriaRoomsPiersVisitsUncle(void)
+static void scLemuriaRoomsPiersVisitsUncle(void)
 {
     ACTOR *leader;
 
@@ -594,7 +594,7 @@ void scLemuriaRoomsPiersVisitsUncle(void)
 // way out, asks it to leave Piers to his mourning, tells of the mission the
 // king gave Piers, and sends his bird with a letter so that Lunpa will see the
 // party.
-void scLemuriaRoomsLeavePiersToMourn(void)
+static void scLemuriaRoomsLeavePiersToMourn(void)
 {
     ACTOR  *actor;
     Sint32  startBuf[3], targetBuf[3], posBuf[3];
@@ -905,7 +905,7 @@ void scLemuriaRoomsLeavePiersToMourn(void)
 // Kraden that his old friend Babi has died and that his grandson Dodonpa rules
 // the village he settled, hears Kraden's theory of the world's decay, and
 // bursts his stuck door open to take the party to the king.
-void scLemuriaRoomsMeetLunpa(void)
+static void scLemuriaRoomsMeetLunpa(void)
 {
     ACTOR *leader;
     ACTOR *actor;
@@ -1590,7 +1590,7 @@ void scLemuriaRoomsMeetLunpa(void)
 
 // The tower's ways between floors: the top of the stairs in the room below, and
 // the ladder down through the floor of the room above.
-SCENE_REGION SceneRegions[] = {
+static SCENE_REGION SceneRegions[] = {
     {416, 32, 592, 432, 48, 608, CONDITION_ALWAYS, WAY_MIDDLE_ROOM_STAIRS},
     {688, -24, 608, 704, -8, 624, CONDITION_ALWAYS, WAY_TOP_ROOM_LADDER},
     {SCENE_TABLE_END},

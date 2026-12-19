@@ -1,6 +1,6 @@
 // Each tick, a puff of chimney smoke drifts sideways ever faster, rises and
 // spreads, until its ticks run out and it is gone.
-void scSmokeDrift(ACTOR *actor)
+static void scSmokeDrift(ACTOR *actor)
 {
     actor->x.fixed    += actor->smokeDrift << 8;
     actor->y.fixed    += toFIXED(1) / 2;

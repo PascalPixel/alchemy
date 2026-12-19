@@ -19,6 +19,7 @@
 // where the Sentinel guards the Catastrophe tablet.
 
 #include "field/field.h"
+#include "field/map_grid.h"
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 #include "field/script_inline.h"
@@ -28,42 +29,42 @@
 #include "flags.h"
 #include "field/actor_script.h"
 
-void                              scTeleportArriveWhirling(void);
+static void                       scTeleportArriveWhirling(void);
 
-Sint32                            scListCountEntries(Uint16 *list);
-void                              fdPaletteCycleFade(void);
-void                              scIsletCavePlaceLogs(void);
-void                              scIsletCaveFightMeld(void);
-void                              scIsletCaveFightSerac(void);
-void                              scIsletCaveTeleportToNorthCircle(void);
-void                              scIsletCaveTeleportToIslandCircle(void);
-void                              scIsletCaveOpenDoorAndEnter(void);
-void                              scIsletCaveSettleFirstLog(void);
-void                              scIsletCaveSettleSecondLog(void);
-void                              scIsletCaveSettleThirdLog(void);
-void                              scIsletCaveSettleFourthLog(void);
-void                              scIsletCaveSettleFifthLog(void);
-void                              scIsletCaveSettleSixthLog(void);
-void                              scIsletCaveSettleSeventhLog(void);
-void                              scIsletCaveRideFirstLogEast(void);
-void                              scIsletCaveRideSecondLogEast(void);
-void                              scIsletCaveRideSecondLogWest(void);
-void                              scIsletCaveRideThirdLogEast(void);
-void                              scIsletCaveRideFourthLogEast(void);
-void                              scIsletCaveRideFourthLogWest(void);
-void                              scIsletCaveRideFifthLogEast(void);
-void                              scIsletCaveRideFifthLogWest(void);
-void                              scIsletCaveRideSixthLogEast(void);
-void                              scIsletCaveRideSixthLogWest(void);
-void                              scIsletCaveRideSeventhLogNorth(void);
-void                              scIsletCaveRideSeventhLogSouth(void);
-void                              scIsletCaveSentinelAwaits(void);
-void                              scIsletCaveTremorRevealsSerac(void);
+static Sint32                     scListCountEntries(Uint16 *list);
+static void                       fdPaletteCycleFade(void);
+static void                       scIsletCavePlaceLogs(void);
+static void                       scIsletCaveFightMeld(void);
+static void                       scIsletCaveFightSerac(void);
+static void                       scIsletCaveTeleportToNorthCircle(void);
+static void                       scIsletCaveTeleportToIslandCircle(void);
+static void                       scIsletCaveOpenDoorAndEnter(void);
+static void                       scIsletCaveSettleFirstLog(void);
+static void                       scIsletCaveSettleSecondLog(void);
+static void                       scIsletCaveSettleThirdLog(void);
+static void                       scIsletCaveSettleFourthLog(void);
+static void                       scIsletCaveSettleFifthLog(void);
+static void                       scIsletCaveSettleSixthLog(void);
+static void                       scIsletCaveSettleSeventhLog(void);
+static void                       scIsletCaveRideFirstLogEast(void);
+static void                       scIsletCaveRideSecondLogEast(void);
+static void                       scIsletCaveRideSecondLogWest(void);
+static void                       scIsletCaveRideThirdLogEast(void);
+static void                       scIsletCaveRideFourthLogEast(void);
+static void                       scIsletCaveRideFourthLogWest(void);
+static void                       scIsletCaveRideFifthLogEast(void);
+static void                       scIsletCaveRideFifthLogWest(void);
+static void                       scIsletCaveRideSixthLogEast(void);
+static void                       scIsletCaveRideSixthLogWest(void);
+static void                       scIsletCaveRideSeventhLogNorth(void);
+static void                       scIsletCaveRideSeventhLogSouth(void);
+static void                       scIsletCaveSentinelAwaits(void);
+static void                       scIsletCaveTremorRevealsSerac(void);
 
-extern Uint32                     IsletCaveSentinelScript[];
+static Uint32                     IsletCaveSentinelScript[];
 
-extern Sint32                     IsletCaveShrunkFireScript[];
-extern Sint16                     IsletCaveDoorFrames[];
+static Sint32                     IsletCaveShrunkFireScript[];
+static Uint16                     IsletCaveDoorFrames[];
 
 // The Teleport circle's shimmer (shared/teleport_shimmer.c): the colours it
 // writes and the palette cycle that runs them round the circle.
@@ -90,7 +91,7 @@ enum
 
 // Talking to Meld, the Venus Djinni on the ledge the seventh log carries Felix
 // up to at the north end of the east hall, starts a battle with him.
-void scIsletCaveFightMeld(void)
+static void scIsletCaveFightMeld(void)
 {
     fdRequestDjinnBattle(ACTOR_MELD, DJINNI_MELD);
 }
@@ -151,14 +152,14 @@ enum
 
 // Talking to Serac, the Mercury Djinni Tremor has shaken out of the winged
 // statue in the second corridor, starts a battle with him.
-void scIsletCaveFightSerac(void)
+static void scIsletCaveFightSerac(void)
 {
     fdRequestDjinnBattle(ACTOR_SERAC, DJINNI_SERAC);
 }
 
 // The last step of each fire's script in the Sentinel's room: clears its sprite
 // flags.
-Sint32 scIsletCaveClearScriptedActorSpriteFlags(ACTOR *actor)
+static Sint32 scIsletCaveClearScriptedActorSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     return 0;
@@ -173,7 +174,7 @@ Sint32 scIsletCaveClearScriptedActorSpriteFlags(ACTOR *actor)
 
 // The winged statue's script while Serac hides in it: it hops, rocking its
 // sprite through the first half of each hop.
-Sint32 scIsletCaveHopWingedStatue(ACTOR *actor)
+static Sint32 scIsletCaveHopWingedStatue(ACTOR *actor)
 {
     Sint32 step        = actor->sceneCount & (STATUE_HOP_TICKS - 1);
     SPR   *sprite      = actor->sprite;
@@ -205,12 +206,12 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE IsletCaveSentinelRoomPlacements[];
-extern ACTOR_PLACE IsletCaveHallsPlacements[];
-extern ACTOR_PLACE IsletCaveCorridorsPlacements[];
-extern CUE         IsletCaveHallsCues[];
-extern CUE         IsletCaveCorridorsCues[];
-extern CUE         IsletCaveSentinelRoomCues[];
+static ACTOR_PLACE IsletCaveSentinelRoomPlacements[];
+static ACTOR_PLACE IsletCaveHallsPlacements[];
+static ACTOR_PLACE IsletCaveCorridorsPlacements[];
+static CUE         IsletCaveHallsCues[];
+static CUE         IsletCaveCorridorsCues[];
+static CUE         IsletCaveSentinelRoomCues[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -236,7 +237,7 @@ const CUE *scGetCues(void)
 
 // The end of a Teleport between the two circles: the circle shimmers while the
 // sparks whirl in, then the cave's colours come back and Felix is shown on it.
-void scIsletCaveFinishTeleport(void)
+static void scIsletCaveFinishTeleport(void)
 {
     FIELD_STATE *state  = RamHeapSlots->fieldState;
     Sint32       effect = state->transition;
@@ -257,7 +258,7 @@ void scIsletCaveFinishTeleport(void)
 // Teleport cast on a circle: the cave turns grey, the circle shimmers and
 // sparks carry Felix off, and he comes down on the other circle at (x, z).
 #define DEFINE_ISLET_CAVE_ARRIVE_AT(name, x, z)                                \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         scTeleportStartShimmer();                                              \
         fdTeleportPlaySparks();                                                \
@@ -288,7 +289,7 @@ DEFINE_ISLET_CAVE_ARRIVE_AT(scIsletCaveTeleportToIslandCircle, 240, 480)
 // corridor is darker than the last. Through the bug below only the reds and
 // greens dim, so the deeper corridors and the Sentinel's room look bluer as
 // well as darker.
-void scIsletCaveDarkenPalette(Sint32 scale)
+static void scIsletCaveDarkenPalette(Sint32 scale)
 {
     PALETTE_FADE *fade    = RamHeapSlots->paletteFade;
     Uint16       *src     = fade->palette;
@@ -329,7 +330,7 @@ void scIsletCaveDarkenPalette(Sint32 scale)
     } while (i < count);
 }
 
-extern MAP_EDIT IsletCaveDoors[];
+static MAP_EDIT IsletCaveDoors[];
 
 // The last of the actor ids the scene's placed actors take.
 #define LAST_PLACED_ACTOR 63
@@ -340,7 +341,7 @@ extern MAP_EDIT IsletCaveDoors[];
 // corridor's door leads to the Sentinel's room. The doors are at metatiles (8,
 // 6), (20, 6), (32, 6), (43, 6) and (54, 6), each metatile's behaviour the exit
 // it leaves by.
-void scIsletCaveOpenDoorAndEnter(void)
+static void scIsletCaveOpenDoorAndEnter(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint32       i;
@@ -378,7 +379,7 @@ extern Uint16 TeleportCirclePaletteSlots[];
 extern Uint16 TeleportCircleColors[];
 extern Uint16 TeleportCircleShimmerColors[];
 extern Uint16 TeleportCircleShimmerSlots[];
-extern Sint32 IsletCaveTremorTargetScript[];
+static Sint32 IsletCaveTremorTargetScript[];
 
 // Sets up the map being entered: in the halls, the logs where the party left
 // them and the Teleport circles' colours; in the Sentinel's room, the Sentinel
@@ -499,13 +500,13 @@ enum
 // says it is at the far side, then copies its metatiles in under it from the
 // stored row at (srcColumn, srcRow). Its metatile behaviour is passed and not
 // used.
-void scIsletCavePlaceWestEastLog(Sint32 actorId,
-                                 Sint32 srcColumn,
-                                 Sint32 srcRow,
-                                 Sint32 x,
-                                 Sint32 z,
-                                 Sint32 metatileBehavior,
-                                 Sint32 flag)
+static void scIsletCavePlaceWestEastLog(Sint32 actorId,
+                                        Sint32 srcColumn,
+                                        Sint32 srcRow,
+                                        Sint32 x,
+                                        Sint32 z,
+                                        Sint32 metatileBehavior,
+                                        Sint32 flag)
 {
     ACTOR *actor = fdActorGetById(actorId);
 
@@ -526,13 +527,13 @@ void scIsletCavePlaceWestEastLog(Sint32 actorId,
 
 // As scIsletCavePlaceWestEastLog, for a log lying north to south, three
 // metatiles tall.
-void scIsletCavePlaceNorthSouthLog(Sint32 actorId,
-                                   Sint32 srcColumn,
-                                   Sint32 srcRow,
-                                   Sint32 x,
-                                   Sint32 z,
-                                   Sint32 metatileBehavior,
-                                   Sint32 flag)
+static void scIsletCavePlaceNorthSouthLog(Sint32 actorId,
+                                          Sint32 srcColumn,
+                                          Sint32 srcRow,
+                                          Sint32 x,
+                                          Sint32 z,
+                                          Sint32 metatileBehavior,
+                                          Sint32 flag)
 {
     ACTOR *actor;
 
@@ -556,14 +557,14 @@ void scIsletCavePlaceNorthSouthLog(Sint32 actorId,
 // first so that the dip plays from its start: as he steps onto it, the log
 // spreads wider and flashes darker orange for about a third of a second, then
 // settles back to its narrow yellow look.
-void scIsletCaveSettleLog(Sint32 actorId)
+static void scIsletCaveSettleLog(Sint32 actorId)
 {
     fdActorSetAnimationById(actorId, FLOATING_LOG_ANIMATION_FLOAT);
     fdActorSetAnimationById(actorId, FLOATING_LOG_ANIMATION_SETTLE);
 }
 
 // Places the seven logs where the party left them, each with its metatiles.
-void scIsletCavePlaceLogs(void)
+static void scIsletCavePlaceLogs(void)
 {
     scIsletCavePlaceNorthSouthLog(ACTOR_FIRST_LOG,
                                   27,
@@ -618,37 +619,37 @@ void scIsletCavePlaceLogs(void)
 
 // Stepping onto a log plays its dip under Felix's step (scIsletCaveSettleLog):
 // one routine for each of the seven, for the halls' cues.
-void scIsletCaveSettleFirstLog(void)
+static void scIsletCaveSettleFirstLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FIRST_LOG);
 }
 
-void scIsletCaveSettleSecondLog(void)
+static void scIsletCaveSettleSecondLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SECOND_LOG);
 }
 
-void scIsletCaveSettleThirdLog(void)
+static void scIsletCaveSettleThirdLog(void)
 {
     scIsletCaveSettleLog(ACTOR_THIRD_LOG);
 }
 
-void scIsletCaveSettleFourthLog(void)
+static void scIsletCaveSettleFourthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FOURTH_LOG);
 }
 
-void scIsletCaveSettleFifthLog(void)
+static void scIsletCaveSettleFifthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_FIFTH_LOG);
 }
 
-void scIsletCaveSettleSixthLog(void)
+static void scIsletCaveSettleSixthLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SIXTH_LOG);
 }
 
-void scIsletCaveSettleSeventhLog(void)
+static void scIsletCaveSettleSeventhLog(void)
 {
     scIsletCaveSettleLog(ACTOR_SEVENTH_LOG);
 }
@@ -656,7 +657,7 @@ void scIsletCaveSettleSeventhLog(void)
 // Rides a log one stage, `dx` and `dz` pixels, carrying Felix with it: the log
 // rolls over as it floats, he treads on top facing back the way he came, and it
 // settles where it stops.
-void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
+static void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
 {
     ACTOR *leader;
     ACTOR *actor;
@@ -698,7 +699,7 @@ void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
 // Rides log `logId` `dx` pixels across the water and moves its metatiles with
 // it, then sets or clears its flag (`flagCall`) to say which side it lies at.
 #define DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(name, logId, dx, flagCall, flag)     \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         Sint32 fromX = fdActorGetById(logId)->x.fixed;                         \
         Sint32 fromZ = fdActorGetById(logId)->z.fixed;                         \
@@ -738,7 +739,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogWest,
 // the west hall's lake, onto the second log (metatiles (8, 13) to (8, 15))
 // floats it 13 metatiles east with Felix aboard, with a stop halfway, back to
 // the ledge where the passage from the east hall comes in.
-void scIsletCaveRideSecondLogEast(void)
+static void scIsletCaveRideSecondLogEast(void)
 {
     FIXED fromX = fdActorGetById(ACTOR_SECOND_LOG)->x.fixed;
     FIXED fromZ = fdActorGetById(ACTOR_SECOND_LOG)->z.fixed;
@@ -763,7 +764,7 @@ void scIsletCaveRideSecondLogEast(void)
 // (metatiles (21, 13) to (21, 15)) floats it 13 metatiles west with Felix
 // aboard, with a stop halfway, across the north of the lake to the little ledge
 // of the Rusty Staff chest.
-void scIsletCaveRideSecondLogWest(void)
+static void scIsletCaveRideSecondLogWest(void)
 {
     FIXED fromX = fdActorGetById(ACTOR_SECOND_LOG)->x.fixed;
     FIXED fromZ = fdActorGetById(ACTOR_SECOND_LOG)->z.fixed;
@@ -863,7 +864,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideSixthLogWest,
 // seventh log (metatiles (50, 29) to (52, 29)) floats it 22 metatiles north up
 // the channel with Felix aboard, past the other logs, stopping twice on the
 // way, to the foot of Meld's ledge.
-void scIsletCaveRideSeventhLogNorth(void)
+static void scIsletCaveRideSeventhLogNorth(void)
 {
     FIXED  fromX   = fdActorGetById(ACTOR_SEVENTH_LOG)->x.fixed;
     Sint32 column  = fromX;
@@ -892,7 +893,7 @@ void scIsletCaveRideSeventhLogNorth(void)
 // seventh log (metatiles (50, 7) to (52, 7)) floats it 22 metatiles south down
 // the channel with Felix aboard, stopping twice on the way, back to the ledge
 // at the channel's south end.
-void scIsletCaveRideSeventhLogSouth(void)
+static void scIsletCaveRideSeventhLogSouth(void)
 {
     FIXED  fromX   = fdActorGetById(ACTOR_SEVENTH_LOG)->x.fixed;
     Sint32 column  = fromX;
@@ -922,7 +923,7 @@ void scIsletCaveRideSeventhLogSouth(void)
 // guardian of wind. If you would claim my power, you must prove your worth."
 // Then it comes at Felix and a battle with it starts, one the party cannot run
 // from. Beating it leaves the Catastrophe tablet free behind its spot.
-void scIsletCaveSentinelAwaits(void)
+static void scIsletCaveSentinelAwaits(void)
 {
     UNUSED Sint32 sound;
     ACTOR        *actor;
@@ -958,7 +959,7 @@ void scIsletCaveSentinelAwaits(void)
 // west side of the second corridor shakes Serac out. The Mercury Djinni leaps
 // from the statue and lands in the corridor beside Felix, and the statue stands
 // still. While Serac hides, nothing marks him but the rocking statue.
-void scIsletCaveTremorRevealsSerac(void)
+static void scIsletCaveTremorRevealsSerac(void)
 {
     if (!fdScriptGetFlag(FLAG_SERAC_REVEALED))
     {
@@ -985,13 +986,13 @@ void scIsletCaveTremorRevealsSerac(void)
 #define TELEPORT_CIRCLE_FIRST_ENTRY 9
 #include "shared/teleport_circle_palette.c"
 
-Uint32 IsletCaveSentinelScript[] = {
+static Uint32 IsletCaveSentinelScript[] = {
     SC_SET(SW_SCALE_Y, toFIXED(13) / 10),
     SC_SET(SW_SCALE_X, toFIXED(13) / 10),
     SC_END,
 };
 
-Sint32 IsletCaveShrunkFireScript[] = {
+static Sint32 IsletCaveShrunkFireScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Y, toFIXED(-4)),
     SC_SET(SW_SCALE_X, toFIXED(4) / 5),
@@ -1000,7 +1001,7 @@ Sint32 IsletCaveShrunkFireScript[] = {
     SC_END,
 };
 
-Sint32 IsletCaveTremorTargetScript[] = {
+static Sint32 IsletCaveTremorTargetScript[] = {
     SC_CALL(scIsletCaveHopWingedStatue),
     SC_END,
 };
@@ -1040,7 +1041,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE IsletCaveSentinelRoomPlacements[] = {
+static ACTOR_PLACE IsletCaveSentinelRoomPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SENTINEL, FLAG_SENTINEL_DEFEATED, (Sint32)IsletCaveSentinelScript,
         184, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FIRE, CONDITION_ALWAYS, (Sint32)IsletCaveShrunkFireScript,
@@ -1066,7 +1067,7 @@ ACTOR_PLACE IsletCaveSentinelRoomPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletCaveHallsPlacements[] = {
+static ACTOR_PLACE IsletCaveHallsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS,
         MOVEMENT_TYPE_CLEAR_COLLISION,
         168, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -1092,7 +1093,7 @@ ACTOR_PLACE IsletCaveHallsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE IsletCaveCorridorsPlacements[] = {
+static ACTOR_PLACE IsletCaveCorridorsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WINGED_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         296, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_SERAC), MOVEMENT_TYPE_STAND,
@@ -1100,7 +1101,7 @@ ACTOR_PLACE IsletCaveCorridorsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE IsletCaveHallsCues[] = {
+static CUE IsletCaveHallsCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
@@ -1161,7 +1162,7 @@ CUE IsletCaveHallsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletCaveCorridorsCues[] = {
+static CUE IsletCaveCorridorsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
@@ -1183,17 +1184,18 @@ CUE IsletCaveCorridorsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE IsletCaveSentinelRoomCues[] = {
+static CUE IsletCaveSentinelRoomCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_STEP, METATILE_BEHAVIOR_BEFORE_SENTINEL, FLAG_SENTINEL_DEFEATED,
      SCRIPT_REF(scIsletCaveSentinelAwaits)},
     {CUE_TABLE_END},
 };
 
-// A grey stone door sliding open, as MAP_EDIT_STEP_ROW rows: two steps of two ticks.
-Sint16 IsletCaveDoorFrames[] = {
-    72, 4, 2, 2, 2, 73, 4, 2,
-    2, 2, -1, 0,
+// A grey stone door sliding open: two steps of two ticks.
+static Uint16 IsletCaveDoorFrames[] = {
+    MAP_EDIT_STEP_ROW(72, 4, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(73, 4, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
@@ -1201,7 +1203,7 @@ Sint16 IsletCaveDoorFrames[] = {
 // and the metatile it plays at. The doors are drawn on map layer 1, whose cells
 // begin at the map's column 64: the first door, which Felix walks into at
 // metatile (8, 6), is drawn at the map's (72, 4), its layer's (8, 4).
-MAP_EDIT IsletCaveDoors[] = {
+static MAP_EDIT IsletCaveDoors[] = {
     {IsletCaveDoorFrames, 72,  4},
     {IsletCaveDoorFrames, 84,  4},
     {IsletCaveDoorFrames, 96,  4},

@@ -21,7 +21,7 @@ extern ACTOR *WorldMapPlacedActors[];
 
 // Unused: chooses a passage exit from the leader's east-west approach:
 // exitBefore while the leader is west of the place's actor, else exitAfter.
-UNUSED void
+UNUSED static void
 scWorldMapSelectExitByX(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
 {
     FIELD_STATE *state;
@@ -43,7 +43,8 @@ scWorldMapSelectExitByX(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
 }
 
 // Chooses a passage exit from the leader's north-south approach.
-void scWorldMapSelectExitByZ(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
+UNUSED static void
+scWorldMapSelectExitByZ(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
 {
     FIELD_STATE *state;
     ACTOR       *area;
@@ -69,7 +70,7 @@ extern Sint32 WorldMapPlacedActorScript[];
 // flag shows it as it comes within reach of the camera, releases those that
 // leave it, and raises a place's step cue when the leader touches its actor; in
 // Sand's form on the World Map it asks for Sand again, at no PP, instead.
-void          scWorldMapUpdatePlacedActors(void)
+static void   scWorldMapUpdatePlacedActors(void)
 {
     const WORLD_MAP_PLACE *placement = fdWorldMapPlacesGetTable();
     ACTOR                 *leader    = fdActorGetById(fdPartyGetLeaderActor());
@@ -166,7 +167,7 @@ void          scWorldMapUpdatePlacedActors(void)
 
 // Unused: unless a menu has suspended the actors, queues the World Map's
 // backgrounds lightened toward white.
-UNUSED void scWorldMapQueueBlend(void)
+UNUSED static void scWorldMapQueueBlend(void)
 {
     if (RamHeapSlots->actorSystem->suspended == 0)
     {
@@ -179,7 +180,7 @@ UNUSED void scWorldMapQueueBlend(void)
 }
 
 // Clears the places' actors and starts scWorldMapUpdatePlacedActors.
-void scWorldMapStartPlacedActors(void)
+static void scWorldMapStartPlacedActors(void)
 {
     slWordsClear(WorldMapPlacedActors,
                  MAP_SCREEN_PLACE_COUNT * sizeof(ACTOR *));
@@ -187,7 +188,7 @@ void scWorldMapStartPlacedActors(void)
 }
 
 // Unused: the metatile index of a point in 16.16 pixels.
-UNUSED Sint32 scWorldMapGetMetatileIndex(FIXED x, FIXED z)
+UNUSED static Sint32 scWorldMapGetMetatileIndex(FIXED x, FIXED z)
 {
     return x / toFIXED(MAPGRID_METATILE_PIXELS)
          + (z / toFIXED(MAPGRID_METATILE_PIXELS)) * MAPGRID_SIZE;
@@ -199,7 +200,7 @@ UNUSED Sint32 scWorldMapGetMetatileIndex(FIXED x, FIXED z)
 // A spark's rise (WorldMapSparkScript): rises a pixel a tick over the actor it
 // watches, growing and shrinking again over SPARK_RISE_TICKS; returns 0 when
 // done.
-Bool scWorldMapRiseFromAnchor(ACTOR *actor)
+static Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 {
     ACTOR *parent = (ACTOR *)actor->watchedActor;
     Sint32 step   = ++actor->timer;
@@ -222,7 +223,7 @@ extern Uint32 WorldMapParticleScript[];
 
 // Spawns a pair of rising sparks at the actor, as The Broken Seal's
 // scMercuryLighthouseSpawnSparkPair does at a spawn point.
-void          scWorldMapSpawnSparkPair(ACTOR *actor)
+static void   scWorldMapSpawnSparkPair(ACTOR *actor)
 {
     ACTOR *spark;
     SPR   *sprite;
@@ -266,7 +267,7 @@ void          scWorldMapSpawnSparkPair(ACTOR *actor)
 }
 
 // Spawns a particle at a random spot near the actor.
-void scWorldMapSpawnParticle(ACTOR *actor)
+static void scWorldMapSpawnParticle(ACTOR *actor)
 {
     Sint32 pos[3];
     FIXED  spread;

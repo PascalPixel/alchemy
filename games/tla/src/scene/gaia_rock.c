@@ -142,31 +142,31 @@ enum
 
 struct ACTOR;
 
-extern SCENE_REGION   GaiaRockEntranceExitRegions[];
-extern SCENE_REGION   GaiaRockCliffsExitRegions[];
+static SCENE_REGION   GaiaRockEntranceExitRegions[];
+static SCENE_REGION   GaiaRockCliffsExitRegions[];
 
-void                  scStoneHeadBurstOut(Sint32 id, Sint32 flag);
+static void           scStoneHeadBurstOut(Sint32 id, Sint32 flag);
 
-extern ACTOR_PLACE    GaiaRockPlacements[];
-extern ACTOR_PLACE    GaiaRockEntranceActorPlacements[];
+static ACTOR_PLACE    GaiaRockPlacements[];
+static ACTOR_PLACE    GaiaRockEntranceActorPlacements[];
 
-extern ACTOR_PLACE    GaiaRockCliffsActorPlacements[];
-extern ACTOR_PLACE    GaiaRockDancingIdolActorPlacements[];
+static ACTOR_PLACE    GaiaRockCliffsActorPlacements[];
+static ACTOR_PLACE    GaiaRockDancingIdolActorPlacements[];
 
-extern CUE            GaiaRockEntranceCues[];
-extern CUE            GaiaRockCliffsCues[];
-extern CUE            GaiaRockCues[];
-extern Uint32         GaiaRockLeafScript[];
+static CUE            GaiaRockEntranceCues[];
+static CUE            GaiaRockCliffsCues[];
+static CUE            GaiaRockCues[];
+static Uint32         GaiaRockLeafScript[];
 
-extern Sint32         GaiaRockWindScript[];
+static Sint32         GaiaRockWindScript[];
 
-void                  scGaiaRockStartWallCues(void);
-void                  scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z);
+static void           scGaiaRockStartWallCues(void);
+static void           scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z);
 
 extern Sint32         StoneHeadRiseScript[];
 
 extern Uint32         DebrisScript[];
-extern Uint32         GaiaRockPillarScript[];
+static Uint32         GaiaRockPillarScript[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -205,7 +205,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // off it, facing out, down the wall to its foot. The hold is metatile (111, 50)
 // of the wall's overhead layer, drawn at (47, 50); the head stays out, and the
 // hold is solid rock, until the party enters another area.
-void scGaiaRockClimbOntoLowestStoneHead(void)
+static void scGaiaRockClimbOntoLowestStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_LOWEST_STONE_HEAD, FLAG_LOWEST_STONE_HEAD_OUT);
 }
@@ -213,7 +213,7 @@ void scGaiaRockClimbOntoLowestStoneHead(void)
 // As scGaiaRockClimbOntoLowestStoneHead, for the middle trap hold, a little
 // higher and to the east: metatile (113, 42) of the overhead layer, drawn at
 // (49, 42).
-void scGaiaRockClimbOntoMiddleStoneHead(void)
+static void scGaiaRockClimbOntoMiddleStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_MIDDLE_STONE_HEAD, FLAG_MIDDLE_STONE_HEAD_OUT);
 }
@@ -221,7 +221,7 @@ void scGaiaRockClimbOntoMiddleStoneHead(void)
 // As scGaiaRockClimbOntoLowestStoneHead, for the highest trap hold, a little
 // west of the middle one: metatile (112, 33) of the overhead layer, drawn at
 // (48, 33).
-void scGaiaRockClimbOntoHighestStoneHead(void)
+static void scGaiaRockClimbOntoHighestStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_HIGHEST_STONE_HEAD, FLAG_HIGHEST_STONE_HEAD_OUT);
 }
@@ -239,7 +239,7 @@ void scGaiaRockClimbOntoHighestStoneHead(void)
 // cliffs, standing at metatile (7, 27), the map's metatile beside it, in the
 // map's lower half, is freed so that the pillar can slide;
 // scGaiaRockFinishMovingPillar sets it back.
-void scGaiaRockStartMovingPillar(void)
+static void scGaiaRockStartMovingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(7, 90, 1, 1, 8, 91);
 }
@@ -257,7 +257,7 @@ void scGaiaRockStartMovingPillar(void)
 // off the ledge's end drops onto the ledge below, and one Move more sets it for
 // good in the notch where a grey block shows, metatile (40, 46), its top a
 // square Felix hops across.
-void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
+static void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -293,7 +293,7 @@ void scGaiaRockFinishMovingPillar(Sint32 unused, Sint32 id)
 // Felix starts to push or Move the stone pillar at the east edge of the top,
 // where he arrives, which slides north and south in its slot (metatiles (13,
 // 14) to (13, 18)): the slot's metatile under it is freed so that it can slide.
-void scGaiaRockStartPushingPillar(void)
+static void scGaiaRockStartPushingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(
         13,
@@ -308,7 +308,7 @@ void scGaiaRockStartPushingPillar(void)
 // becomes a square Felix hops across, so that he can jump over the pillar's
 // top. Moved to the slot's south end, metatile (13, 18), it opens the way on to
 // the altar.
-void scGaiaRockFinishPushingPillar(void)
+static void scGaiaRockFinishPushingPillar(void)
 {
     fdMapGridCopyMetatileAttributes(
         11,
@@ -327,14 +327,14 @@ void scGaiaRockFinishPushingPillar(void)
 // south of them stay as they were. The game takes each tuft's picture from the
 // overhead layer's block at metatiles (110, 64) to (123, 75) of map.txt into
 // its place, in the block from (110, 47) that the overhead layer shows here.
-void scGaiaRockCycloneBlowsAwayWeeds(void)
+static void scGaiaRockCycloneBlowsAwayWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(110, 64, 14, 12, 110, 47, 1);
 }
 
 // Casting Reveal at the top of the cliffs shows the Dancing Idol standing on
 // the altar, on the mesa ringed by six pillars, until the party has taken it.
-void scGaiaRockRevealIdol(void)
+static void scGaiaRockRevealIdol(void)
 {
     ACTOR *actor = fdActorGet(FIELD_TREASURE_ACTOR);
     Sint32 taken;
@@ -351,7 +351,7 @@ void scGaiaRockRevealIdol(void)
 }
 
 // As Reveal wears off, the Dancing Idol vanishes from the altar again.
-void scGaiaRockHideIdol(void)
+static void scGaiaRockHideIdol(void)
 {
     if (fdActorGet(FIELD_TREASURE_ACTOR) != NULL)
         fdActorSetPos(FIELD_TREASURE_ACTOR, 0, 0);
@@ -361,7 +361,7 @@ void scGaiaRockHideIdol(void)
 // the altar." With the Dancing Idol revealed on it, he takes it. Before that he
 // says "I'm...sensing something..." and the field menu opens, a hint to cast
 // Reveal; once it is taken, "I can't feel anything...".
-void scGaiaRockCheckAltar(void)
+static void scGaiaRockCheckAltar(void)
 {
     ACTOR *actor = fdActorGet(FIELD_TREASURE_ACTOR);
 
@@ -388,7 +388,7 @@ void scGaiaRockCheckAltar(void)
 // "You're going to tell Kushinada that you defeated the serpent, aren't you?"
 // Yes: "Ha ha ha! Of course!" No: he says they should accept the credit. It
 // plays once.
-void scGaiaRockSusaAsksAboutTheSerpent(void)
+static void scGaiaRockSusaAsksAboutTheSerpent(void)
 {
     if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
     {
@@ -407,7 +407,7 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
 // Talking to Susa where he lies by the cave mouth: before he has asked about
 // the serpent, "If you're going to Izumo, tell my sister that I'm still
 // alive."; after, he asks again.
-void scGaiaRockTalkToSusa(void)
+static void scGaiaRockTalkToSusa(void)
 {
     if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
     {
@@ -425,7 +425,7 @@ void scGaiaRockTalkToSusa(void)
 // Mind Read on Susa where he lies by the cave mouth: "I really got worked over,
 // but as long as Kushinada's safe, it was worth it." before he has asked about
 // the serpent, "Kushinada's safe... She's safe!" after.
-void scGaiaRockMindReadSusa(void)
+static void scGaiaRockMindReadSusa(void)
 {
     if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
     {
@@ -477,7 +477,7 @@ typedef struct ORBIT_EFFECT
 
 // Each tick, carries a leaf round a wobbling circle, now and then turning
 // faster for a moment, and releases it at its 71st tick.
-void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
+static void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
 {
     Sint32 radius;
     Sint32 angle;
@@ -506,7 +506,7 @@ void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
 
 // The whirlwind's 16 leaves, spawned in a column around it, each circling from
 // its own start.
-Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
+static Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
 {
     Sint32 i;
     Sint32 timer;
@@ -565,7 +565,7 @@ static inline HANGING_VINE_SLOT *scGaiaRockFindVineSlot(Sint32 id)
 }
 
 // The statue's whirlwind reaches the vine beside it and starts it swinging.
-void scGaiaRockWhirlwindBlowsVine(void)
+static void scGaiaRockWhirlwindBlowsVine(void)
 {
     HANGING_VINE_SLOT *slot = scGaiaRockFindVineSlot(ACTOR_FIRST_VINE);
 
@@ -574,7 +574,7 @@ void scGaiaRockWhirlwindBlowsVine(void)
 }
 
 // The statue's whirlwind swings the vine beside it wider.
-void scGaiaRockWhirlwindBlowsVineHarder(void)
+static void scGaiaRockWhirlwindBlowsVineHarder(void)
 {
     HANGING_VINE_SLOT *slot  = scGaiaRockFindVineSlot(ACTOR_FIRST_VINE);
 
@@ -582,11 +582,11 @@ void scGaiaRockWhirlwindBlowsVineHarder(void)
     slot->swing             += TRIG_TURN / 512;
 }
 
-void fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
+void        fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
 
 // Every 256 ticks the stone statue on the upper ledge of the first cliffs blows
 // a whirlwind west at the hanging vine beside it, setting it swinging.
-void scGaiaRockStatueBlowsWind(void)
+static void scGaiaRockStatueBlowsWind(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_WIND_STATUE);
     Uint8  phase = TickCount;
@@ -790,7 +790,7 @@ Sint32 scPrepareMap(void)
 #include "shared/stone_head_burst_out.c"
 
 // Starts scGaiaRockCueWallMetatile each tick.
-void scGaiaRockStartWallCues(void)
+static void scGaiaRockStartWallCues(void)
 {
     slSetTickEvent(scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
 }
@@ -801,13 +801,13 @@ SCENE_ENTRANCE SceneEntrances[] = {
 };
 
 // clang-format off
-SCENE_REGION GaiaRockEntranceExitRegions[] = {
+static SCENE_REGION GaiaRockEntranceExitRegions[] = {
     {771, -28, 484, 779, -20, 492, CONDITION_ALWAYS, GAIA_ROCK_ENTRANCE_CLIFFS_TO_CAVE_MOUTH},
     {771, 180, 707, 779, 188, 715, CONDITION_ALWAYS, GAIA_ROCK_ENTRANCE_CAVE_MOUTH_TO_CLIFFS},
     {SCENE_TABLE_END},
 };
 
-SCENE_REGION GaiaRockCliffsExitRegions[] = {
+static SCENE_REGION GaiaRockCliffsExitRegions[] = {
     {195, 296, 323, 203, 304, 331, CONDITION_ALWAYS, GAIA_ROCK_CLIFFS_VINES_TO_WALL},
     {707, -554, 452, 715, -546, 460, CONDITION_ALWAYS, GAIA_ROCK_CLIFFS_WALL_TO_VINES},
     {SCENE_TABLE_END},
@@ -840,16 +840,16 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 GaiaRockPillarScript[] = {
+static Uint32 GaiaRockPillarScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_END,
 };
 
-ACTOR_PLACE GaiaRockPlacements[] = {
+static ACTOR_PLACE GaiaRockPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GaiaRockEntranceActorPlacements[] = {
+static ACTOR_PLACE GaiaRockEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     264, 0, 424, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -879,7 +879,7 @@ ACTOR_PLACE GaiaRockEntranceActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GaiaRockCliffsActorPlacements[] = {
+static ACTOR_PLACE GaiaRockCliffsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     904, 0, 440, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUTING_LEAVES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -907,7 +907,7 @@ ACTOR_PLACE GaiaRockCliffsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE GaiaRockDancingIdolActorPlacements[] = {
+static ACTOR_PLACE GaiaRockDancingIdolActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     216, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -940,7 +940,7 @@ CUE GaiaRockUnusedCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockEntranceCues[] = {
+static CUE GaiaRockEntranceCues[] = {
     {CUE_EXIT, GAIA_ROCK_ENTRANCE_GAIA_ROCK_CLIFFS, CONDITION_ALWAYS,
      GAIA_ROCK_ENTRANCE_GAIA_ROCK_CLIFFS},
     {CUE_EXIT, GAIA_ROCK_ENTRANCE_GAIA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
@@ -972,7 +972,7 @@ CUE GaiaRockEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockCliffsCues[] = {
+static CUE GaiaRockCliffsCues[] = {
     {CUE_EXIT, GAIA_ROCK_CLIFFS_GAIA_ROCK_ENTRANCE, CONDITION_ALWAYS,
      GAIA_ROCK_CLIFFS_GAIA_ROCK_ENTRANCE},
     {CUE_EXIT, GAIA_ROCK_CLIFFS_GAIA_ROCK_DANCING_IDOL, CONDITION_ALWAYS,
@@ -993,7 +993,7 @@ CUE GaiaRockCliffsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GaiaRockCues[] = {
+static CUE GaiaRockCues[] = {
     {CUE_EXIT, GAIA_ROCK_DANCING_IDOL_GAIA_ROCK_CLIFFS, CONDITION_ALWAYS,
      GAIA_ROCK_DANCING_IDOL_GAIA_ROCK_CLIFFS},
     {CUE_TALK, ACTOR_ALTAR, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockCheckAltar)},
@@ -1010,11 +1010,11 @@ CUE GaiaRockCues[] = {
     {CUE_TABLE_END},
 };
 
-Uint32 GaiaRockLeafScript[] = {
+static Uint32 GaiaRockLeafScript[] = {
     SC_RELEASE,
 };
 
-Sint32 GaiaRockWindScript[] = {
+static Sint32 GaiaRockWindScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 10),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 10),
     SC_WAIT(1),
@@ -1040,7 +1040,4 @@ Sint32 GaiaRockWindScript[] = {
     SC_RELEASE,
 };
 
-#include "shared/debris_script.c"
-
-#include "shared/stone_head_rise_script.c"
 // clang-format on

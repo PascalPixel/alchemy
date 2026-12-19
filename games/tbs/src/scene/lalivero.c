@@ -39,16 +39,16 @@
 #include "text/msg_ids.h"
 
 Sint32                scInit(void);
-extern Sint32         LaliveroCryingScript[];
-extern SCENE_ENTRANCE LaliveroEntrances[];
-extern Uint32         LaliveroExits[];
-extern ACTOR_PLACE    LaliveroActorPlacements[];
-extern ACTOR_PLACE    LaliveroActorPlacementsAfterLighthouse[];
-extern Sint16         LaliveroDoorMetatiles[][2];
-extern Uint16         LaliveroDoorOpenSteps[];
-extern Uint16         LaliveroGateOpenSteps[];
-extern CUE            LaliveroCues[];
-extern CUE            LaliveroCuesAfterLighthouse[];
+static Sint32         LaliveroCryingScript[];
+static SCENE_ENTRANCE LaliveroEntrances[];
+static Uint32         LaliveroExits[];
+static ACTOR_PLACE    LaliveroActorPlacements[];
+static ACTOR_PLACE    LaliveroActorPlacementsAfterLighthouse[];
+static Sint16         LaliveroDoorMetatiles[][2];
+static Uint16         LaliveroDoorOpenSteps[];
+static Uint16         LaliveroGateOpenSteps[];
+static CUE            LaliveroCues[];
+static CUE            LaliveroCuesAfterLighthouse[];
 
 static void           scLaliveroTalkAboutIdejimaShip(void);
 
@@ -159,7 +159,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LaliveroEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1024,7 +1024,7 @@ Sint32 scInit(void)
 
 // The sobbing of ACTOR_VILLAGER_THEY_TOOK_SHEBA: the sprite squashes and
 // stretches twice, then rests 80 ticks.
-Sint32 LaliveroCryingScript[] = {
+static Sint32 LaliveroCryingScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
@@ -1054,7 +1054,7 @@ Sint32 LaliveroCryingScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE LaliveroEntrances[] = {
+static SCENE_ENTRANCE LaliveroEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -1184,7 +1184,7 @@ SCENE_ENTRANCE LaliveroEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 LaliveroExits[] = {
+static Uint32 LaliveroExits[] = {
     SCENE_EXITS(Lalivero),
     SCENE_EXIT(LALIVERO_TIMBER_ROOMS_C_NORTHWEST,
                TimberRoomsC,
@@ -1225,7 +1225,7 @@ Uint32 LaliveroExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LaliveroActorPlacements[] = {
+static ACTOR_PLACE LaliveroActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         224, 0, 392, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1262,7 +1262,7 @@ ACTOR_PLACE LaliveroActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LaliveroActorPlacementsAfterLighthouse[] = {
+static ACTOR_PLACE LaliveroActorPlacementsAfterLighthouse[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         216, 0, 376, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1310,22 +1310,22 @@ ACTOR_PLACE LaliveroActorPlacementsAfterLighthouse[] = {
 
 // The metatile of each door by its metatile behaviour, and a door opening and the Sanctum's gate
 // opening.
-Sint16 LaliveroDoorMetatiles[][2] = {
+static Sint16 LaliveroDoorMetatiles[][2] = {
     { 0, 0 }, { 4, 9 }, { 9, 11 }, { 12, 8 }, { 18, 8 }, { 22, 8 }, { 26, 7 }, { 4, 18 },
     { 0, 0 }, { 22, 15 }, { 27, 18 }, { 0, 0 },
 };
-Uint16 LaliveroDoorOpenSteps[] = {
+static Uint16 LaliveroDoorOpenSteps[] = {
     MAP_EDIT_STEP_ROW(33, 0, 1, 2, 8),
     MAP_EDIT_STEP_ROW(34, 0, 1, 2, 1),
     MAP_EDIT_STEPS_END,
 };
-Uint16 LaliveroGateOpenSteps[] = {
+static Uint16 LaliveroGateOpenSteps[] = {
     MAP_EDIT_STEP_ROW(34, 2, 2, 2, 8),
     MAP_EDIT_STEP_ROW(36, 2, 2, 2, 1),
     MAP_EDIT_STEPS_END,
 };
 
-CUE LaliveroCues[] = {
+static CUE LaliveroCues[] = {
     { CUE_EXIT, LALIVERO_WORLD_MAP_EAST, CONDITION_ALWAYS, LALIVERO_WORLD_MAP_EAST },
     { CUE_EXIT, LALIVERO_WORLD_MAP_WEST, CONDITION_ALWAYS, LALIVERO_WORLD_MAP_WEST },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), LALIVERO_TIMBER_ROOMS_C_NORTHWEST, CONDITION_ALWAYS,
@@ -1405,7 +1405,7 @@ CUE LaliveroCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LaliveroCuesAfterLighthouse[] = {
+static CUE LaliveroCuesAfterLighthouse[] = {
     { CUE_STEP, METATILE_BEHAVIOR_LALIVERO_OUTSIDE_FARANS_HOUSE, FLAG_IODEM_FAREWELL_SEEN,
       SCRIPT_REF(scLaliveroIodemGivesBlackOrb) },
     { CUE_STEP, METATILE_BEHAVIOR_LALIVERO_SOUTH_GATE, CONDITION_ALWAYS,

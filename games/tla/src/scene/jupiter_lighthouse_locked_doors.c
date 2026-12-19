@@ -15,12 +15,6 @@
 // east, rises into line with the row, the way to the Potion's chest
 // (scJupiterLighthouseFinishMovingBlock).
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "item_ids.h"
 #include "field/field_engine.h"
 #include "flags.h"
@@ -139,10 +133,10 @@ Sint16 LightSpritePriority   BSS_DATA;
 // The metatiles scCrackedTileStep watches, and the metatile it copies over the
 // one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
-void                         scJupiterLighthouseHideThePassage(void);
-void                         scJupiterLighthouseLeaveByRedDoorCyclone(void);
-void                         scJupiterLighthouseLeaveByBlueDoorCyclone(void);
-void                         scJupiterLighthouseTryLockedDoor(void);
+static void                  scJupiterLighthouseHideThePassage(void);
+static void                  scJupiterLighthouseLeaveByRedDoorCyclone(void);
+static void                  scJupiterLighthouseLeaveByBlueDoorCyclone(void);
+static void                  scJupiterLighthouseTryLockedDoor(void);
 void                         scLightSpritesInitChannelPieces(void);
 
 const SCENE_ENTRANCE        *scGetEntrances(void)
@@ -170,7 +164,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // lighthouse is activated, Reveal also shows a hidden block hovering at
 // metatile (31, 10), in the middle of the six hovering blocks, which he can
 // jump across too.
-void scJupiterLighthouseRevealThePassage(void)
+static void scJupiterLighthouseRevealThePassage(void)
 {
     fdMapGridCopyMetatilesLayered(17, 10, 1, 4, 19, 10);
     fdMapGridCopyMetatileAttributes(17, 10, 1, 1, 19, 10);
@@ -187,7 +181,7 @@ void scJupiterLighthouseRevealThePassage(void)
 
 // As Reveal wears off, and on entering the level: the hidden floor and the
 // hidden block vanish again.
-void scJupiterLighthouseHideThePassage(void)
+static void scJupiterLighthouseHideThePassage(void)
 {
     fdMapGridCopyMetatilesLayered(16, 10, 1, 4, 19, 10);
     fdMapGridCopyMetatileAttributes(16, 10, 1, 1, 19, 10);
@@ -198,7 +192,7 @@ void scJupiterLighthouseHideThePassage(void)
 // Nothing visible happens as Move takes hold of the grey block in the pit west
 // of the beam's row; its sprite's drawing order is set
 // (`fdActorSetSpritePriority`) for the slide.
-void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
 {
     fdActorSetSpritePriority(id, 2);
 }
@@ -207,7 +201,7 @@ void scJupiterLighthouseStartMovingBlock(Sint32 unused, Sint32 id)
 // metatile (10, 32), rises out of the pit and hovers there for good in line
 // with the others, a step for Felix on the way to the Potion's chest. Moved
 // anywhere else, it stays in the pit.
-void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor;
     Sint32 i;
@@ -230,7 +224,7 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 // Felix casts Cyclone on the purple teleporter pad in front of the red door,
 // metatile (9, 22): the party goes back down to the south hall below, by its
 // west side.
-void scJupiterLighthouseLeaveByRedDoorCyclone(void)
+static void scJupiterLighthouseLeaveByRedDoorCyclone(void)
 {
     slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_LOCKED_DOORS_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST);
@@ -239,21 +233,21 @@ void scJupiterLighthouseLeaveByRedDoorCyclone(void)
 // Felix casts Cyclone on the purple teleporter pad in front of the blue door,
 // metatile (41, 22): the party goes back down to the south hall below, by its
 // east side.
-void scJupiterLighthouseLeaveByBlueDoorCyclone(void)
+static void scJupiterLighthouseLeaveByBlueDoorCyclone(void)
 {
     slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST);
 }
 
 // Shows the red door at metatile (10, 20) open and lets the party through it.
-void scJupiterLighthouseOpenRedDoor(void)
+static void scJupiterLighthouseOpenRedDoor(void)
 {
     fdMapGridCopyMetatilesLayered(73, 18, 1, 4, 74, 18);
     fdMapGridCopyMetatileAttributes(10, 9, 1, 1, 10, 20);
 }
 
 // Shows the blue door at metatile (40, 20) open and lets the party through it.
-void scJupiterLighthouseOpenBlueDoor(void)
+static void scJupiterLighthouseOpenBlueDoor(void)
 {
     fdMapGridCopyMetatilesLayered(103, 18, 1, 4, 104, 18);
     fdMapGridCopyMetatileAttributes(40, 9, 1, 1, 40, 20);
@@ -261,7 +255,7 @@ void scJupiterLighthouseOpenBlueDoor(void)
 
 // Felix uses the Red Key at the red door, metatile (10, 20), north of the
 // teleporter pad: the door opens with a heavy thud and the key is gone.
-void scJupiterLighthouseUseRedKey(Sint32 item)
+static void scJupiterLighthouseUseRedKey(Sint32 item)
 {
     fdScriptSetFlag(FLAG_RED_DOOR_OPENED);
     fdScriptPlaySound(SE_HEAVY_IMPACT);
@@ -271,7 +265,7 @@ void scJupiterLighthouseUseRedKey(Sint32 item)
 
 // Felix uses the Blue Key at the blue door, metatile (40, 20), north of the
 // teleporter pad: the door opens with a heavy thud and the key is gone.
-void scJupiterLighthouseUseBlueKey(Sint32 item)
+static void scJupiterLighthouseUseBlueKey(Sint32 item)
 {
     fdScriptSetFlag(FLAG_BLUE_DOOR_OPENED);
     fdScriptPlaySound(SE_HEAVY_IMPACT);
@@ -280,7 +274,7 @@ void scJupiterLighthouseUseBlueKey(Sint32 item)
 }
 
 // Felix checks the red or the blue door before it is open: "The door's locked."
-void scJupiterLighthouseTryLockedDoor(void)
+static void scJupiterLighthouseTryLockedDoor(void)
 {
     // As A pressed with nothing ahead does, this asks for the field menu, which
     // the field engine opens once the script is over.
@@ -298,7 +292,7 @@ const CUE *scGetCues(void)
 // radius and rises 3 pixels with each step (beamClimb), twinkling from its
 // first step and fading near the floor, and starts over once above it; drawn in
 // front of the beam while the sine is negative and behind it otherwise.
-void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
+static void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
 {
     Sint16 angle  = actor->beamAngle;
     Sint16 height = actor->beamClimb;
@@ -324,7 +318,7 @@ void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
 
 // Sends seven lights circling up the beam, each at its own radius, speed and
 // angle and five steps of rise apart.
-void scJupiterLighthouseSendUpBeamLights(void)
+static void scJupiterLighthouseSendUpBeamLights(void)
 {
     ACTOR *actor;
     Sint32 i;
@@ -446,11 +440,6 @@ extern Sint32 PaletteCyclePausesInScripts;
 extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
-#if !FIX_FUNCTION_SIGNATURES
-// These rooms read the metatile behavior back as a whole Sint32; the field
-// defines it returning a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 
 void          scFieldEffectSpawn(Sint32                x,
                                  Sint32                y,

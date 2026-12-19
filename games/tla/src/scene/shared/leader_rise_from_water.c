@@ -2,7 +2,7 @@
 // 16 pixels north of the entrance, tinted blue, as the screen opens, then comes
 // south out of it in a trail of mist and takes his own colours and shadow back
 // on the way.
-void scLeaderRiseFromWater(void)
+static void scLeaderRiseFromWater(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
 

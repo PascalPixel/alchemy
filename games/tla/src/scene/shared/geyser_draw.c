@@ -1,6 +1,6 @@
 // Draws each geyser's column as sprites, a piece every 16 pixels of its height
 // and a bobbing top, at most GEYSER_SPRITES of them.
-void btGeyserDraw(void)
+static void btGeyserDraw(void)
 {
     GEYSER_WORK *state = GEYSER_STATE;
     GEYSER      *entry = state->entries;

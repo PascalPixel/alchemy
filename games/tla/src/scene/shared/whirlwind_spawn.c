@@ -3,10 +3,9 @@
 #include "field/field_effect.h"
 #include "field/field_engine.h"
 #include "field/script_inline.h"
+#include "scene/scene_effects.h"
 #include "sounds.h"
 #include "sprite_ids.h"
-
-void   scWhirlwindUpdate(ACTOR *self);
 
 ACTOR *scWhirlwindSpawn(ACTOR *src)
 {

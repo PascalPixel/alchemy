@@ -52,20 +52,20 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE    BabiLighthouseEntryEntrances[];
-extern SCENE_ENTRANCE    BabiLighthouseLuffEntrances[];
-extern SCENE_ENTRANCE    BabiLighthouseStoneDoorEntrances[];
-extern SCENE_ENTRANCE    BabiLighthouseRoadEntrances[];
-extern SCENE_EXIT_REGION BabiLighthouseEntryRegions[];
-extern Uint32            BabiLighthouseExits[];
-extern ACTOR_PLACE       BabiLighthouseEntryActorPlacements[];
-extern ACTOR_PLACE       BabiLighthouseLuffActorPlacements[];
-extern ACTOR_PLACE       BabiLighthouseStoneDoorActorPlacements[];
-extern ACTOR_PLACE       BabiLighthouseRoadActorPlacements[];
-extern CUE               BabiLighthouseEntryCues[];
-extern CUE               BabiLighthouseLuffCues[];
-extern CUE               BabiLighthouseStoneDoorCues[];
-extern CUE               BabiLighthouseRoadCues[];
+static SCENE_ENTRANCE BabiLighthouseEntryEntrances[];
+static SCENE_ENTRANCE BabiLighthouseLuffEntrances[];
+static SCENE_ENTRANCE BabiLighthouseStoneDoorEntrances[];
+static SCENE_ENTRANCE BabiLighthouseRoadEntrances[];
+static SCENE_REGION   BabiLighthouseEntryRegions[];
+static Uint32         BabiLighthouseExits[];
+static ACTOR_PLACE    BabiLighthouseEntryActorPlacements[];
+static ACTOR_PLACE    BabiLighthouseLuffActorPlacements[];
+static ACTOR_PLACE    BabiLighthouseStoneDoorActorPlacements[];
+static ACTOR_PLACE    BabiLighthouseRoadActorPlacements[];
+static CUE            BabiLighthouseEntryCues[];
+static CUE            BabiLighthouseLuffCues[];
+static CUE            BabiLighthouseStoneDoorCues[];
+static CUE            BabiLighthouseRoadCues[];
 
 // The cave before the stone door (BabiLighthouseStoneDoor): the door's two
 // halves, Iodem, the strongman who saw the kidnappers go through, a grey-haired
@@ -343,7 +343,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 // Only the Entry has regions: the three holes with ladders down to the Tunnel
 // Ruins, beside the two pillars and in the north-east corner. A leader below
 // the ground there has climbed down one.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_BABI_LIGHTHOUSE_ENTRY)
     {
@@ -1737,7 +1737,7 @@ Sint32 BabiLighthouseTrembleScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-SCENE_ENTRANCE BabiLighthouseEntryEntrances[] = {
+static SCENE_ENTRANCE BabiLighthouseEntryEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 136,
      0, 376,
@@ -1792,7 +1792,7 @@ SCENE_ENTRANCE BabiLighthouseEntryEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BabiLighthouseLuffEntrances[] = {
+static SCENE_ENTRANCE BabiLighthouseLuffEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 136,
      0, 376,
@@ -1924,7 +1924,7 @@ SCENE_ENTRANCE BabiLighthouseLuffEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BabiLighthouseStoneDoorEntrances[] = {
+static SCENE_ENTRANCE BabiLighthouseStoneDoorEntrances[] = {
     {BABI_LIGHTHOUSE_STONE_DOOR_TUNNEL_RUINS_GREAT_STATUE,
      CONDITION_ALWAYS, 248,
      0, 120,
@@ -1949,7 +1949,7 @@ SCENE_ENTRANCE BabiLighthouseStoneDoorEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE BabiLighthouseRoadEntrances[] = {
+static SCENE_ENTRANCE BabiLighthouseRoadEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 328,
      0, 240,
@@ -1974,7 +1974,7 @@ SCENE_ENTRANCE BabiLighthouseRoadEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_EXIT_REGION BabiLighthouseEntryRegions[] = {
+static SCENE_REGION BabiLighthouseEntryRegions[] = {
     {96,
      -20,
      320, 112,
@@ -1996,7 +1996,7 @@ SCENE_EXIT_REGION BabiLighthouseEntryRegions[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 BabiLighthouseExits[] = {
+static Uint32 BabiLighthouseExits[] = {
     SCENE_EXITS(BabiLighthouseEntry),
     SCENE_EXIT(BABI_LIGHTHOUSE_ENTRY_ROAD_TO_BABI_LIGHTHOUSE,
                RoadToBabiLighthouse,
@@ -2093,7 +2093,7 @@ ACTOR_PLACE BabiLighthouseNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE BabiLighthouseEntryActorPlacements[] = {
+static ACTOR_PLACE BabiLighthouseEntryActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CAPPED_PILLAR,
                     CONDITION_ALWAYS,
                     MOVEMENT_TYPE_RESET_ACTION,
@@ -2160,7 +2160,7 @@ ACTOR_PLACE BabiLighthouseEntryActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE BabiLighthouseLuffActorPlacements[] = {
+static ACTOR_PLACE BabiLighthouseLuffActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI,
                     FLAG_DJINNI(DJINNI_LUFF),
                     MOVEMENT_TYPE_STAND,
@@ -2174,7 +2174,7 @@ ACTOR_PLACE BabiLighthouseLuffActorPlacements[] = {
 };
 
 // clang-format off
-ACTOR_PLACE BabiLighthouseStoneDoorActorPlacements[] = {
+static ACTOR_PLACE BabiLighthouseStoneDoorActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, -64, 0, -64, FACING_EAST,
         TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2198,7 +2198,7 @@ ACTOR_PLACE BabiLighthouseStoneDoorActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE BabiLighthouseRoadActorPlacements[] = {
+static ACTOR_PLACE BabiLighthouseRoadActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MUSCULAR_MAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         128, 0, 264, FACING_WEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -2212,7 +2212,7 @@ ACTOR_PLACE BabiLighthouseRoadActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE BabiLighthouseEntryCues[] = {
+static CUE BabiLighthouseEntryCues[] = {
     {CUE_EXIT, BABI_LIGHTHOUSE_ENTRY_ROAD_TO_BABI_LIGHTHOUSE,
      CONDITION_ALWAYS, BABI_LIGHTHOUSE_ENTRY_ROAD_TO_BABI_LIGHTHOUSE},
     {CUE_EXIT, BABI_LIGHTHOUSE_ENTRY_TO_BABI_LIGHTHOUSE_LUFF_EAST,
@@ -2249,7 +2249,7 @@ CUE BabiLighthouseEntryCues[] = {
 };
 
 // Inside, the first seven exits' metatiles carry numbers of their own.
-CUE BabiLighthouseLuffCues[] = {
+static CUE BabiLighthouseLuffCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5,
      CONDITION_ALWAYS, BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_STEPS},
     {CUE_EXIT, 6, CONDITION_ALWAYS, BABI_LIGHTHOUSE_LUFF_TO_BABI_LIGHTHOUSE_ENTRY_EAST},
@@ -2283,7 +2283,7 @@ CUE BabiLighthouseLuffCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE BabiLighthouseStoneDoorCues[] = {
+static CUE BabiLighthouseStoneDoorCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, BABI_LIGHTHOUSE_STONE_DOOR_TUNNEL_RUINS_GREAT_STATUE,
      CONDITION_ALWAYS, BABI_LIGHTHOUSE_STONE_DOOR_TUNNEL_RUINS_GREAT_STATUE},
     {CUE_EXIT, BABI_LIGHTHOUSE_STONE_DOOR_BABI_LIGHTHOUSE_LUFF_WEST,
@@ -2344,7 +2344,7 @@ CUE BabiLighthouseStoneDoorCues[] = {
 };
 // clang-format on
 
-CUE BabiLighthouseRoadCues[] = {
+static CUE BabiLighthouseRoadCues[] = {
     {CUE_STEP | STEP_CUE_FLAG_WALKING,
      METATILE_BEHAVIOR_BABI_LIGHTHOUSE_PILLAR_LEDGE, CONDITION_ALWAYS,
      SCRIPT_REF(scBabiLighthousePushRoadPillar)},

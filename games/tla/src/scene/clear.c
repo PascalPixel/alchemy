@@ -32,36 +32,38 @@
 // The two secret button codes, each ended by 0, and for each whether it is
 // unlocked, how many of its keys have been pressed in order, and whether a key
 // is still held.
-extern Uint16 ClearButtonCode[];
-extern Uint16 ClearExtraButtonCode[];
-extern Sint16 ClearCodeUnlocked;
-extern Sint16 ClearExtraCodeUnlocked;
-extern Sint16 ClearCodeProgress;
-extern Sint16 ClearExtraCodeProgress;
-extern Sint16 ClearCodeHeld;
-extern Sint16 ClearExtraCodeHeld;
+static Uint16 ClearButtonCode[];
+static Uint16 ClearExtraButtonCode[];
+static Sint16 ClearCodeUnlocked;
+static Sint16 ClearExtraCodeUnlocked;
+static Sint16 ClearCodeProgress;
+static Sint16 ClearExtraCodeProgress;
+static Sint16 ClearCodeHeld;
+static Sint16 ClearExtraCodeHeld;
 
 // The step of the logo's fade in (scClearFadeInBlend).
-extern Uint16 ClearBlendTick[];
+static Uint16 ClearBlendTick[];
 
-Sint32        scClearReceiveByLink(void);
-Sint32        scClearEnterPassword(void);
-void          scClearApplyImportedData(Sint32 level, Uint8 *in);
+static Sint32 scClearReceiveByLink(void);
+static Sint32 scClearEnterPassword(void);
+static void   scClearApplyImportedData(Sint32 level, Uint8 *in);
 // Decodes length symbols of an entered password (src) into dest, undoing The
 // Broken Seal's scFileScreenEncodePassword: each symbol less its place, the
 // checksum symbols skipped, six bits a symbol, then every byte but the last
 // XORed with the last. Returns the bytes written.
-Sint32        scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest);
+static Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest);
 
 // The password screen's tables: the caret's bob, the rows of symbols as drawn,
 // the symbol each key of the grid enters, a row at a time, 99 on a key with
 // none, and the story flags a password brings in.
-extern Sint8  ClearCursorBob[];
-extern Uint8  ClearFirstPasswordRow[];
-extern Uint8  ClearSecondPasswordRow[];
-extern Uint8  ClearThirdPasswordRow[];
-extern const Uint8 ClearPasswordGrid[];
-extern Uint16      ClearImportedFlags[];
+static Sint8  ClearCursorBob[];
+#if (LANGUAGE != LANGUAGE_JAPANESE)
+static Uint8 ClearFirstPasswordRow[];
+static Uint8 ClearSecondPasswordRow[];
+static Uint8 ClearThirdPasswordRow[];
+#endif
+static const Uint8 ClearPasswordGrid[];
+static Uint16      ClearImportedFlags[];
 
 struct WINDOW;
 
@@ -92,7 +94,7 @@ const CUE *scGetCues(void)
 
 // Loads the title logo onto BG2 as scTitleLoadBackground (title.c) does, and
 // stops the leader's motion.
-void scClearLoadBackground(void)
+static void scClearLoadBackground(void)
 {
     Uint8     *resource;
     Sint32     resourceId;
@@ -145,7 +147,7 @@ void scClearLoadBackground(void)
 
 // The event that fades BG0 and the sprites in over the logo, a step of the
 // blend every second tick.
-void scClearFadeInBlend(void)
+static void scClearFadeInBlend(void)
 {
     Sint32 frame;
     Uint32 level;
@@ -168,7 +170,7 @@ void scClearFadeInBlend(void)
 // Follows the two secret button codes: each held key that matches the next key
 // of a code advances it, a wrong key starts it again, and finishing a code
 // unlocks it with a sound.
-void scClearCheckButtonCodes(void)
+static void scClearCheckButtonCodes(void)
 {
     if (ClearCodeUnlocked == 0)
     {
@@ -226,7 +228,7 @@ void scClearCheckButtonCodes(void)
 // is blocked, outside a town and off the world map. Holding L and Start as a
 // file loads, or recovering a corrupted one, restarts the party at the Sanctum
 // unless this returns -1.
-Sint32 scClearIsRetreatBlocked(void)
+static Sint32 scClearIsRetreatBlocked(void)
 {
     MAIN_ROUTINE_STATE *party;
 
@@ -843,7 +845,7 @@ typedef struct PASSWORD_STATE
 
 // The character a password symbol stands for, in the font's codes, a kana's
 // voiced mark in its top bits.
-void scClearGetPasswordCharacter(Sint32 symbol, Uint16 *text)
+static void scClearGetPasswordCharacter(Sint32 symbol, Uint16 *text)
 {
     text[1] = 0;
     text[2] = 0;
@@ -926,7 +928,7 @@ void scClearGetPasswordCharacter(Sint32 symbol, Uint16 *text)
 // greet with "0000", answers with the greeting it waits for, receives its save
 // image into TRANSFERRED_SAVE and reads the image's flags and units into the
 // game's state. Returns 1, or -1 when B gives up or the link is lost.
-Sint32 scClearReceiveByLink(void)
+static Sint32 scClearReceiveByLink(void)
 {
     void   *window;
     Sint32  i, idle, ok, shown;
@@ -1060,9 +1062,11 @@ done:
 
 #include "../window/screens/set_text_tile_rect.c"
 
-extern Uint8 ClearFourthPasswordRow[];
+#if (LANGUAGE != LANGUAGE_JAPANESE)
+static Uint8 ClearFourthPasswordRow[];
+#endif
 
-Uint16       scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
+static Uint16 scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p);
 #if !FIX_FUNCTION_SIGNATURES
 // The password screen calls these without the VRAM cache entry their
 // definitions take (window/screens/name_entry.c).
@@ -1180,7 +1184,7 @@ typedef enum PASSWORD_STAGE
 // The password screen: chooses the password's level, then lets the player enter
 // it on the grid of symbols, checks it and applies it; returns -1 when
 // cancelled.
-Sint32 scClearEnterPassword(void)
+static Sint32 scClearEnterPassword(void)
 {
     MENU_CURSOR     handCursor;
     MENU_CURSOR     caretCursor;
@@ -1640,7 +1644,8 @@ Sint32 scClearEnterPassword(void)
 // the window's top left corner, in VRAM and in the window state's copy, with
 // the window's tiles row by row, a row the window's width apart. The unpacked
 // tiles go nowhere.
-UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
+UNUSED static void scClearFillTileGrid(WINDOW     *window,
+                                       const void *compressedTiles)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
     Uint16    *shadow;
@@ -1672,7 +1677,7 @@ UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
 
 // Unused: fills the block at the window's top left corner with the tiles from
 // TILE_GRID_FIRST_TILE on, in order; the scratch buffer it takes goes unused.
-UNUSED void scClearFillTileGridInOrder(WINDOW *window)
+UNUSED static void scClearFillTileGridInOrder(WINDOW *window)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
     Uint16    *shadow;
@@ -1702,13 +1707,13 @@ UNUSED void scClearFillTileGridInOrder(WINDOW *window)
     slHeapRelease(buf);
 }
 
-extern Sint32 ClearImportedMembers[];
-extern Uint16 ClearImportedKeyItems[];
-extern Uint16 ClearImportedStackItems[];
+static Sint32 ClearImportedMembers[];
+static Uint16 ClearImportedKeyItems[];
+static Uint16 ClearImportedStackItems[];
 
 // Applies a decoded password of the given level (PASSWORD_LEVEL) to Isaac's
 // party: the unpacking of The Broken Seal's scFileScreenPackPasswordData.
-void          scClearApplyImportedData(Sint32 level, Uint8 *in)
+static void   scClearApplyImportedData(Sint32 level, Uint8 *in)
 {
     Uint32 levelBits;
     Uint32 djinnBits;
@@ -1897,15 +1902,16 @@ void          scClearApplyImportedData(Sint32 level, Uint8 *in)
     }
 }
 
-extern Uint16 ClearPasswordFlags[];
-extern Sint32 ClearPasswordMembers[];
-extern Uint16 ClearPasswordKeyItems[];
-extern Uint16 ClearPasswordStackItems[];
+static Uint16 ClearPasswordFlags[];
+static Sint32 ClearPasswordMembers[];
+static Uint16 ClearPasswordKeyItems[];
+static Uint16 ClearPasswordStackItems[];
 
 // Unused: packs Isaac's party for a password of the given level
 // (PASSWORD_LEVEL) as The Broken Seal's scFileScreenPackPasswordData does, and
 // returns the byte count.
-UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
+UNUSED static Sint32
+scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 {
     Sint32 length;
     Uint32 levelBits;
@@ -2125,7 +2131,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
     return length;
 }
 
-Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest)
+static Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest)
 {
     Uint8  saved[PASSWORD_GOLD_LENGTH];
     Sint32 i;
@@ -2187,7 +2193,7 @@ Sint32 scClearDecodePassword(Uint8 *src, Sint32 length, Uint8 *dest)
 // a bit at a time from PASSWORD_CRC_SEED, PASSWORD_CRC_POLYNOMIAL subtracted
 // when the top bit falls out, and the result complemented. The password screen
 // checks it against a decoded password's last PASSWORD_CRC_BYTES.
-Uint16 scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p)
+static Uint16 scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p)
 {
     Uint32 crc;
     Uint32 i;
@@ -2221,12 +2227,12 @@ Uint16 scClearCalculatePasswordCrc16(Uint32 length, Uint8 *p)
 // clang-format off
 // The first secret code, as The Broken Seal's: Select three times. With it a new game names
 // Jenna, Sheba and Piers as well as Felix (scInit).
-Uint16 ClearButtonCode[] = {
+static Uint16 ClearButtonCode[] = {
     KEY_SELECT, KEY_SELECT, KEY_SELECT, 0,
 };
 
 // The second, longer code. With it a new game also names Garet, Ivan and Mia.
-Uint16 ClearExtraButtonCode[] = {
+static Uint16 ClearExtraButtonCode[] = {
     KEY_UP, KEY_DOWN, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_LEFT, KEY_RIGHT,
     KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT, KEY_UP, KEY_SELECT, 0,
 #if EXTRA_BUTTON_CODE_PADDING
@@ -2236,22 +2242,22 @@ Uint16 ClearExtraButtonCode[] = {
 
 // The caret's bob in pixels: scClearEnterPassword adds the step (FrameCount >> 1) & 7 to its x
 // and the step five on to its y, so that it circles over the place being entered.
-Sint8 ClearCursorBob[] = {
+static Sint8 ClearCursorBob[] = {
     0, 1, 2, 3, 3, 2, 1, 0,
 };
 
 #if (LANGUAGE != LANGUAGE_JAPANESE)
 // The password grid's four rows of symbols as DRAW_KEYS writes them, five to a group (the
 // Japanese grid is kana, MsgFieldPasswordKana).
-Uint8 ClearFirstPasswordRow[] = "ABCDE FGHJK LMNPQ R";
-Uint8 ClearSecondPasswordRow[] = "STUVW XYZ23 45678 9";
-Uint8 ClearThirdPasswordRow[] = "abcde fghij kmnpq r";
-Uint8 ClearFourthPasswordRow[] = "stuvw xyz!? #&$%+ =";
+static Uint8 ClearFirstPasswordRow[] = "ABCDE FGHJK LMNPQ R";
+static Uint8 ClearSecondPasswordRow[] = "STUVW XYZ23 45678 9";
+static Uint8 ClearThirdPasswordRow[] = "abcde fghij kmnpq r";
+static Uint8 ClearFourthPasswordRow[] = "stuvw xyz!? #&$%+ =";
 #endif
 
 // The six story flags of a password's PASSWORD_FLAGS_BYTE, by The Broken Seal's numbers, which
 // gmDataTransferApply reads them by.
-Uint16 ClearImportedFlags[] = {
+static Uint16 ClearImportedFlags[] = {
     FLAG_BROKEN_SEAL_DODONPA_LOCKED_UP,
     FLAG_BROKEN_SEAL_WON_COLOSSO,
     FLAG_BROKEN_SEAL_HSU_RESCUED_WITHOUT_PARTY,
@@ -2275,21 +2281,21 @@ CUE SceneCues[] = {
     {CUE_TABLE_END},
 };
 
-Uint16 ClearBlendTick[] = {
+static Uint16 ClearBlendTick[] = {
     0,
 };
 
-Sint16 ClearCodeUnlocked      = 0;
+static Sint16 ClearCodeUnlocked      = 0;
 
-Sint16 ClearExtraCodeUnlocked = 0;
+static Sint16 ClearExtraCodeUnlocked = 0;
 
-Sint16 ClearCodeProgress      = 0;
+static Sint16 ClearCodeProgress      = 0;
 
-Sint16 ClearExtraCodeProgress = 0;
+static Sint16 ClearExtraCodeProgress = 0;
 
-Sint16 ClearCodeHeld          = 0;
+static Sint16 ClearCodeHeld          = 0;
 
-Sint16 ClearExtraCodeHeld     = 0;
+static Sint16 ClearExtraCodeHeld     = 0;
 
 #undef YEAH_WIDTH
 #undef COPY_SAVE_IMAGE
@@ -2317,7 +2323,7 @@ Sint16 ClearExtraCodeHeld     = 0;
 #undef TILE_GRID_FIRST_TILE
 // The symbol each key of the password grid enters, a row of SIDE_COLUMN keys at
 // a time, and 99 (PASSWORD_SYMBOL_EMPTY) on a key with none.
-const Uint8 ClearPasswordGrid[] = {
+static const Uint8 ClearPasswordGrid[] = {
 #if LANGUAGE == LANGUAGE_JAPANESE
     0,  1,  2,  3,  4,  20, 21, 22, 23, 24, 38, 39, 40, 41, 42, 56,
     99, 99, 57, 58, 5,  6,  7,  8,  9,  25, 26, 27, 28, 29, 43, 99,
@@ -2334,18 +2340,18 @@ const Uint8 ClearPasswordGrid[] = {
 
 // The four whose data a Broken Seal password brings in, in its order.
 // clang-format off
-LATE_DATA Sint32 ClearImportedMembers[] = {
+static LATE_DATA Sint32 ClearImportedMembers[] = {
     ISAAC, GARET, IVAN, MIA,
 };
 
 // The key items a Broken Seal password gives Isaac's party, in its order.
-LATE_DATA Uint16 ClearImportedKeyItems[] = {
+static LATE_DATA Uint16 ClearImportedKeyItems[] = {
     ITEM_ORB_OF_FORCE, ITEM_DOUSE_DROP, ITEM_FROST_JEWEL, ITEM_LIFTING_GEM,
     ITEM_HALT_GEM, ITEM_CLOAK_BALL, ITEM_CARRY_STONE, ITEM_CATCH_BEADS,
 };
 
 // The items a Broken Seal password gives a count of, in its order.
-LATE_DATA Uint16 ClearImportedStackItems[] = {
+static LATE_DATA Uint16 ClearImportedStackItems[] = {
     ITEM_HERB, ITEM_NUT, ITEM_VIAL, ITEM_POTION, ITEM_PSY_CRYSTAL,
     ITEM_ANTIDOTE, ITEM_ELIXIR, ITEM_WATER_OF_LIFE, ITEM_POWER_BREAD,
     ITEM_COOKIE, ITEM_APPLE, ITEM_HARD_NUT, ITEM_MINT, ITEM_LUCKY_PEPPER,
@@ -2355,12 +2361,12 @@ LATE_DATA Uint16 ClearImportedStackItems[] = {
 };
 
 // The unused scClearPackPasswordData's copy of ClearImportedMembers.
-LATE_DATA Sint32 ClearPasswordMembers[] = {
+static LATE_DATA Sint32 ClearPasswordMembers[] = {
     ISAAC, GARET, IVAN, MIA,
 };
 
 // Its copy of ClearImportedFlags.
-LATE_DATA Uint16 ClearPasswordFlags[] = {
+static LATE_DATA Uint16 ClearPasswordFlags[] = {
     FLAG_BROKEN_SEAL_DODONPA_LOCKED_UP,
     FLAG_BROKEN_SEAL_WON_COLOSSO,
     FLAG_BROKEN_SEAL_HSU_RESCUED_WITHOUT_PARTY,
@@ -2370,13 +2376,13 @@ LATE_DATA Uint16 ClearPasswordFlags[] = {
 };
 
 // Its copy of ClearImportedKeyItems.
-LATE_DATA Uint16 ClearPasswordKeyItems[] = {
+static LATE_DATA Uint16 ClearPasswordKeyItems[] = {
     ITEM_ORB_OF_FORCE, ITEM_DOUSE_DROP, ITEM_FROST_JEWEL, ITEM_LIFTING_GEM,
     ITEM_HALT_GEM, ITEM_CLOAK_BALL, ITEM_CARRY_STONE, ITEM_CATCH_BEADS,
 };
 
 // Its copy of ClearImportedStackItems, without the end mark.
-LATE_DATA Uint16 ClearPasswordStackItems[] = {
+static LATE_DATA Uint16 ClearPasswordStackItems[] = {
     ITEM_HERB, ITEM_NUT, ITEM_VIAL, ITEM_POTION, ITEM_PSY_CRYSTAL,
     ITEM_ANTIDOTE, ITEM_ELIXIR, ITEM_WATER_OF_LIFE, ITEM_POWER_BREAD,
     ITEM_COOKIE, ITEM_APPLE, ITEM_HARD_NUT, ITEM_MINT, ITEM_LUCKY_PEPPER,

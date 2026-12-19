@@ -3,7 +3,7 @@
 
 // Aims an actor at the actor it watches, 16 pixels above its feet, to reach it
 // in AIM_STEPS steps of scActorStepToWatched.
-Sint32 scActorAimAtWatched(ACTOR *actor)
+static Sint32 scActorAimAtWatched(ACTOR *actor)
 {
     ACTOR *target = &actor->watchedActor->actor;
 

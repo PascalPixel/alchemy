@@ -66,40 +66,40 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern Uint8          ValePrologueFlashColorModes[];
-extern Sint32         ValePrologueShovingManScript[];
-extern Sint32         ValePrologueUnusedGaretRunsUpScript[];
-extern Sint32         ValePrologueUnusedGaretPantingScript[];
-extern Sint32         ValePrologueBoulderWaits[];
-extern Sint32         ValePrologueBoulderFallLeaderPath[];
-extern Sint32         ValePrologueBoulderFallGaretPath[];
-extern Sint32         ValePrologueDoraRunsIntoRiversideHouse[];
-extern Sint32         ValePrologueJennaRunsIntoRiversideHouse[];
-extern Sint32         ValePrologueDoraComesOutOfRiversideHouse[];
-extern Sint32         ValePrologueJennaComesOutOfRiversideHouse[];
-extern Sint32         ValePrologueDoraHeadsNorth[];
-extern Sint32         ValePrologueJennaHeadsForPlaza[];
-extern Sint32         ValePrologueDoraLeavesForHelp[];
-extern Sint32         ValePrologueDoraRunsToRiver[];
-extern Sint32         ValePrologueToRiverbankPath[];
-extern Sint32         ValePrologueExhaustedStrongmanGatherPath[];
-extern Sint32         ValePrologueJennaGatherPath[];
-extern Sint32         ValePrologueLeaderGatherPath[];
-extern Sint32         ValePrologueGaretGatherPath[];
-extern Sint32         ValePrologueLookAroundScript[];
-extern Sint32         ValePrologueSquashAndStretchScript[];
-extern Sint32         ValePrologueBoulderRollsDownriver[];
-extern SCENE_ENTRANCE ValePrologueEntrances[];
-extern Uint32         ValePrologueExits[];
-extern ACTOR_PLACE    ValePrologueActorPlacements[];
-extern ACTOR_PLACE    ValePrologueBoulderElders[];
-extern CUE            ValePrologueCues[];
-extern Uint16         ValePrologueSanctumDoorOpens[];
-extern Uint16         ValePrologueIsaacsDoorOpens[];
-extern Uint16         ValePrologueGrandparentsDoorOpens[];
-extern Uint16         ValePrologueWestHouseDoorOpens[];
-extern Uint16         ValePrologueIsaacsDoorCloses[];
-extern Uint16         ValePrologueGrandparentsDoorCloses[];
+static Uint8          ValePrologueFlashColorModes[];
+static Sint32         ValePrologueShovingManScript[];
+static Sint32         ValePrologueUnusedGaretRunsUpScript[];
+static Sint32         ValePrologueUnusedGaretPantingScript[];
+static Sint32         ValePrologueBoulderWaits[];
+static Sint32         ValePrologueBoulderFallLeaderPath[];
+static Sint32         ValePrologueBoulderFallGaretPath[];
+static Sint32         ValePrologueDoraRunsIntoRiversideHouse[];
+static Sint32         ValePrologueJennaRunsIntoRiversideHouse[];
+static Sint32         ValePrologueDoraComesOutOfRiversideHouse[];
+static Sint32         ValePrologueJennaComesOutOfRiversideHouse[];
+static Sint32         ValePrologueDoraHeadsNorth[];
+static Sint32         ValePrologueJennaHeadsForPlaza[];
+static Sint32         ValePrologueDoraLeavesForHelp[];
+static Sint32         ValePrologueDoraRunsToRiver[];
+static Sint32         ValePrologueToRiverbankPath[];
+static Sint32         ValePrologueExhaustedStrongmanGatherPath[];
+static Sint32         ValePrologueJennaGatherPath[];
+static Sint32         ValePrologueLeaderGatherPath[];
+static Sint32         ValePrologueGaretGatherPath[];
+static Sint32         ValePrologueLookAroundScript[];
+static Sint32         ValePrologueSquashAndStretchScript[];
+static Sint32         ValePrologueBoulderRollsDownriver[];
+static SCENE_ENTRANCE ValePrologueEntrances[];
+static Uint32         ValePrologueExits[];
+static ACTOR_PLACE    ValePrologueActorPlacements[];
+static ACTOR_PLACE    ValePrologueBoulderElders[];
+static CUE            ValePrologueCues[];
+static Uint16         ValePrologueSanctumDoorOpens[];
+static Uint16         ValePrologueIsaacsDoorOpens[];
+static Uint16         ValePrologueGrandparentsDoorOpens[];
+static Uint16         ValePrologueWestHouseDoorOpens[];
+static Uint16         ValePrologueIsaacsDoorCloses[];
+static Uint16         ValePrologueGrandparentsDoorCloses[];
 
 static void           scValePrologueDoraSendsIsaacToThePlaza(void);
 static void           scValePrologueApplyFirstRockCollision(void);
@@ -415,7 +415,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ValePrologueEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -3194,15 +3194,15 @@ static void scValePrologueSearchValuablesChest(void)
 
 // The colour modes scValePrologueSetActorColorMode's mode 0 steps through, a
 // step every two ticks.
-Uint8  ValePrologueFlashColorModes[]  = {SPRITE_COLOR_WHITE,
-                                         SPRITE_COLOR_NORMAL,
-                                         SPRITE_COLOR_NORMAL,
-                                         SPRITE_COLOR_NORMAL};
+static Uint8  ValePrologueFlashColorModes[]  = {SPRITE_COLOR_WHITE,
+                                                SPRITE_COLOR_NORMAL,
+                                                SPRITE_COLOR_NORMAL,
+                                                SPRITE_COLOR_NORMAL};
 
 // The actors' scripts, positions in pixels.
 
 // The stout man runs off toward the plaza after shoving Isaac.
-Sint32 ValePrologueShovingManScript[] = {
+static Sint32 ValePrologueShovingManScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(185, 0, 824),
     SC_SYNC,
@@ -3218,7 +3218,7 @@ Sint32 ValePrologueShovingManScript[] = {
 };
 
 // Garet runs up to Isaac (scValePrologueUnusedGaretJoinsIsaac).
-Sint32 ValePrologueUnusedGaretRunsUpScript[] = {
+static Sint32 ValePrologueUnusedGaretRunsUpScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(345, 0, 612),
     SC_SYNC,
@@ -3232,7 +3232,7 @@ Sint32 ValePrologueUnusedGaretRunsUpScript[] = {
 
 // Garet heaves for breath. His sprite stretches over 24 ticks and settles over
 // 12, for ever.
-Sint32 ValePrologueUnusedGaretPantingScript[] = {
+static Sint32 ValePrologueUnusedGaretPantingScript[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, toFIXED(3) / 1024),
     SC_ADD(SW_SCALE_Y, toFIXED(3) / 512),
@@ -3249,14 +3249,14 @@ Sint32 ValePrologueUnusedGaretPantingScript[] = {
 
 // The Boulder on the mountainside, held in its ANIM_WALK animation until it
 // slips.
-Sint32 ValePrologueBoulderWaits[] = {
+static Sint32 ValePrologueBoulderWaits[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_END,
 };
 
 // Isaac and Garet run to where they see the elders hold the Boulder
 // (scValePrologueWatchBoulderFall), and face each other.
-Sint32 ValePrologueBoulderFallLeaderPath[] = {
+static Sint32 ValePrologueBoulderFallLeaderPath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(94, 0, 564),
     SC_SYNC,
@@ -3266,7 +3266,7 @@ Sint32 ValePrologueBoulderFallLeaderPath[] = {
     SC_END,
 };
 
-Sint32 ValePrologueBoulderFallGaretPath[] = {
+static Sint32 ValePrologueBoulderFallGaretPath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(76, 0, 564),
     SC_SYNC,
@@ -3280,7 +3280,7 @@ Sint32 ValePrologueBoulderFallGaretPath[] = {
 // by its east door and come out by its west door; Jenna then heads for the
 // plaza and Dora north.
 
-Sint32 ValePrologueDoraRunsIntoRiversideHouse[] = {
+static Sint32 ValePrologueDoraRunsIntoRiversideHouse[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(178, 0, 1190),
     SC_SYNC,
@@ -3290,7 +3290,7 @@ Sint32 ValePrologueDoraRunsIntoRiversideHouse[] = {
     SC_END,
 };
 
-Sint32 ValePrologueJennaRunsIntoRiversideHouse[] = {
+static Sint32 ValePrologueJennaRunsIntoRiversideHouse[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(198, 0, 1176),
     SC_SYNC,
@@ -3305,7 +3305,7 @@ Sint32 ValePrologueJennaRunsIntoRiversideHouse[] = {
     SC_END,
 };
 
-Sint32 ValePrologueDoraComesOutOfRiversideHouse[] = {
+static Sint32 ValePrologueDoraComesOutOfRiversideHouse[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(30),
@@ -3320,7 +3320,7 @@ Sint32 ValePrologueDoraComesOutOfRiversideHouse[] = {
     SC_END,
 };
 
-Sint32 ValePrologueJennaComesOutOfRiversideHouse[] = {
+static Sint32 ValePrologueJennaComesOutOfRiversideHouse[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(30),
@@ -3335,7 +3335,7 @@ Sint32 ValePrologueJennaComesOutOfRiversideHouse[] = {
     SC_END,
 };
 
-Sint32 ValePrologueDoraHeadsNorth[] = {
+static Sint32 ValePrologueDoraHeadsNorth[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(50, 0, 1214),
     SC_SYNC,
@@ -3347,7 +3347,7 @@ Sint32 ValePrologueDoraHeadsNorth[] = {
     SC_END,
 };
 
-Sint32 ValePrologueJennaHeadsForPlaza[] = {
+static Sint32 ValePrologueJennaHeadsForPlaza[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(153, 0, 1251),
     SC_SYNC,
@@ -3359,7 +3359,7 @@ Sint32 ValePrologueJennaHeadsForPlaza[] = {
 };
 
 // Dora leaves to the west once she has asked the boys to help.
-Sint32 ValePrologueDoraLeavesForHelp[] = {
+static Sint32 ValePrologueDoraLeavesForHelp[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(123, 0, 1078),
     SC_SYNC,
@@ -3376,7 +3376,7 @@ Sint32 ValePrologueDoraLeavesForHelp[] = {
 
 // Dora runs down to the river when Jenna comes back
 // (scValePrologueBoulderSweepsThemAway).
-Sint32 ValePrologueDoraRunsToRiver[] = {
+static Sint32 ValePrologueDoraRunsToRiver[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(102, 0, 1236),
     SC_SYNC,
@@ -3390,7 +3390,7 @@ Sint32 ValePrologueDoraRunsToRiver[] = {
 
 // The way down to the riverbank that each of the party and the strongman takes
 // in turn as the Boulder comes, then each one's place there.
-Sint32 ValePrologueToRiverbankPath[] = {
+static Sint32 ValePrologueToRiverbankPath[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(137, 0, 1379),
     SC_SYNC,
@@ -3411,7 +3411,7 @@ Sint32 ValePrologueToRiverbankPath[] = {
 
 // Where each one stops on the bank to hear the Boulder coming.
 
-Sint32 ValePrologueExhaustedStrongmanGatherPath[] = {
+static Sint32 ValePrologueExhaustedStrongmanGatherPath[] = {
     SC_MOVE(184, 0, 1309),
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
@@ -3419,7 +3419,7 @@ Sint32 ValePrologueExhaustedStrongmanGatherPath[] = {
     SC_END,
 };
 
-Sint32 ValePrologueJennaGatherPath[] = {
+static Sint32 ValePrologueJennaGatherPath[] = {
     SC_MOVE(165, 0, 1306),
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
@@ -3427,7 +3427,7 @@ Sint32 ValePrologueJennaGatherPath[] = {
     SC_END,
 };
 
-Sint32 ValePrologueLeaderGatherPath[] = {
+static Sint32 ValePrologueLeaderGatherPath[] = {
     SC_MOVE(183, 0, 1325),
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
@@ -3435,7 +3435,7 @@ Sint32 ValePrologueLeaderGatherPath[] = {
     SC_END,
 };
 
-Sint32 ValePrologueGaretGatherPath[] = {
+static Sint32 ValePrologueGaretGatherPath[] = {
     SC_MOVE(166, 0, 1325),
     SC_SYNC,
     SC_ANIMATION(ANIM_STAND),
@@ -3444,14 +3444,14 @@ Sint32 ValePrologueGaretGatherPath[] = {
 };
 
 // Everyone on the bank looks about (scValePrologueLookAround).
-Sint32 ValePrologueLookAroundScript[] = {
+static Sint32 ValePrologueLookAroundScript[] = {
     SC_CALL(scValePrologueLookAround),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 // A squash and stretch every 60 to 149 ticks (scSquashAndStretch), for the
 // people straining at the river and, after the Boulder, those on the bank.
-Sint32 ValePrologueSquashAndStretchScript[] = {
+static Sint32 ValePrologueSquashAndStretchScript[] = {
     SC_CALL(scSquashAndStretch),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -3460,7 +3460,7 @@ Sint32 ValePrologueSquashAndStretchScript[] = {
 // SW_USER_VALUE, which scValePrologueUpdateBoulderShadow reads and
 // scValePrologueShowBoulderSweepingDownriver waits on, and two of its landings
 // start a shake countdown in SW_TIMER.
-Sint32 ValePrologueBoulderRollsDownriver[] = {
+static Sint32 ValePrologueBoulderRollsDownriver[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(3),
     SC_ACCELERATION(1),
@@ -3512,7 +3512,7 @@ Sint32 ValePrologueBoulderRollsDownriver[] = {
 };
 
 // clang-format off
-SCENE_ENTRANCE ValePrologueEntrances[] = {
+static SCENE_ENTRANCE ValePrologueEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 167, 0, 1281, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { VALE_PROLOGUE_DEBUG_BY_STONE_BUILDING, CONDITION_ALWAYS,
       257, 0, 456, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
@@ -3547,7 +3547,7 @@ SCENE_ENTRANCE ValePrologueEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ValePrologueExits[] = {
+static Uint32 ValePrologueExits[] = {
     SCENE_EXITS(ValePrologue),
     SCENE_EXIT(VALE_PROLOGUE_TO_VALE_PLAZA, ValePlaza, VALE_PLAZA_VALE),
     SCENE_EXIT(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_NORTH,
@@ -3587,7 +3587,7 @@ Uint32 ValePrologueExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ValePrologueActorPlacements[] = {
+static ACTOR_PLACE ValePrologueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_DORA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3631,7 +3631,7 @@ ACTOR_PLACE ValePrologueActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ValePrologueBoulderElders[] = {
+static ACTOR_PLACE ValePrologueBoulderElders[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         124, 0, 375, FACING_NORTH_NORTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -3647,7 +3647,7 @@ ACTOR_PLACE ValePrologueBoulderElders[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ValePrologueCues[] = {
+static CUE ValePrologueCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_VALE_STEPS_UP_MT_ALEPH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePrologueLeaveNorthwestToValePlaza) },
     { CUE_STEP, METATILE_BEHAVIOR_VALE_NORTH_WAY_TO_KRADEN, CONDITION_ALWAYS,
@@ -3732,28 +3732,28 @@ CUE ValePrologueCues[] = {
 // it opens.
 
 // The Sanctum's door (scValePrologueUnusedOpenSanctumDoor).
-Uint16 ValePrologueSanctumDoorOpens[] = {
+static Uint16 ValePrologueSanctumDoorOpens[] = {
     MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
     MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
     MAP_EDIT_STEPS_END,
 };
 
 // The door of Isaac's house, and of Garet's and the house by the river.
-Uint16 ValePrologueIsaacsDoorOpens[] = {
+static Uint16 ValePrologueIsaacsDoorOpens[] = {
     MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
     MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
     MAP_EDIT_STEPS_END,
 };
 
 // The door of the house of Jenna's grandparents, and two more of the kind.
-Uint16 ValePrologueGrandparentsDoorOpens[] = {
+static Uint16 ValePrologueGrandparentsDoorOpens[] = {
     MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
     MAP_EDIT_STEP_ROW(6, 98, 2, 2, 2),
     MAP_EDIT_STEPS_END,
 };
 
 // The door VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST goes through.
-Uint16 ValePrologueWestHouseDoorOpens[] = {
+static Uint16 ValePrologueWestHouseDoorOpens[] = {
     MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
     MAP_EDIT_STEP_ROW(6, 96, 2, 2, 2),
     MAP_EDIT_STEPS_END,
@@ -3761,7 +3761,7 @@ Uint16 ValePrologueWestHouseDoorOpens[] = {
 
 // Shuts a door of ValePrologueIsaacsDoorOpens's kind, with the shut picture of
 // Isaac's door, after Dora and Jenna come out of the house by the river.
-Uint16 ValePrologueIsaacsDoorCloses[] = {
+static Uint16 ValePrologueIsaacsDoorCloses[] = {
     MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
     MAP_EDIT_STEP_ROW(50, 44, 2, 2, 2),
     MAP_EDIT_STEPS_END,
@@ -3769,7 +3769,7 @@ Uint16 ValePrologueIsaacsDoorCloses[] = {
 
 // Shuts a door of ValePrologueGrandparentsDoorOpens's kind behind Dora and
 // Jenna as they go into the house by the river.
-Uint16 ValePrologueGrandparentsDoorCloses[] = {
+static Uint16 ValePrologueGrandparentsDoorCloses[] = {
     MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
     MAP_EDIT_STEP_ROW(44, 108, 2, 2, 2),
     MAP_EDIT_STEPS_END,

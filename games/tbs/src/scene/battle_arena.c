@@ -41,12 +41,12 @@ enum
 };
 
 Sint32                scInit(void);
-extern Uint8          BattleArenaSlotColumns[];
-extern SCENE_ENTRANCE BattleArenaEntrances[];
-extern Uint32         BattleArenaExits[];
-extern ACTOR_PLACE    BattleArenaActorPlacements[];
-extern ACTOR_PLACE    BattleArenaBattleActorPlacements[];
-extern CUE            BattleArenaCues[];
+static Uint8          BattleArenaSlotColumns[];
+static SCENE_ENTRANCE BattleArenaEntrances[];
+static Uint32         BattleArenaExits[];
+static ACTOR_PLACE    BattleArenaActorPlacements[];
+static ACTOR_PLACE    BattleArenaBattleActorPlacements[];
+static CUE            BattleArenaCues[];
 
 // The attendant has asked the player to take part. Every
 // BATTLE_ARENA_ASK_AGAIN_CALLS-th call of scBattleArenaAskToParticipate clears
@@ -280,7 +280,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // The exit regions entry: the Battle Arena has no exit boxes.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1933,13 +1933,13 @@ Sint32 scInit(void)
 // clang-format off
 // The payload word each slot of BattleArenaSlotValues goes in: 0 the signature's and 1 the state's.
 // The last two entries have no slot.
-Uint8 BattleArenaSlotColumns[] = {
+static Uint8 BattleArenaSlotColumns[] = {
     0, 1, 1, 1, 1, 0, 0, 0,
 };
 
 // Where the party appears: BATTLE_ARENA_FROM_FILE_SCREEN from the File Screen, and the
 // BATTLE_ARENA_AFTER_ ones after a battle (scBattleArenaEnterBattle).
-SCENE_ENTRANCE BattleArenaEntrances[] = {
+static SCENE_ENTRANCE BattleArenaEntrances[] = {
     { BATTLE_ARENA_AFTER_LINK_LOSS, CONDITION_ALWAYS,
       128, 0, 164, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
     { BATTLE_ARENA_AFTER_LINK_WIN, CONDITION_ALWAYS,
@@ -1954,11 +1954,11 @@ SCENE_ENTRANCE BattleArenaEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 BattleArenaExits[] = {
+static Uint32 BattleArenaExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE BattleArenaActorPlacements[] = {
+static ACTOR_PLACE BattleArenaActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 204, FACING_SOUTH, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2004,7 +2004,7 @@ ACTOR_PLACE BattleArenaActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE BattleArenaBattleActorPlacements[] = {
+static ACTOR_PLACE BattleArenaBattleActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         152, 0, 204, FACING_SOUTH, TALK_FACING_PARTY, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2051,7 +2051,7 @@ ACTOR_PLACE BattleArenaBattleActorPlacements[] = {
 };
 // clang-format on
 
-CUE BattleArenaCues[] = {
+static CUE BattleArenaCues[] = {
     {CUE_TALK,
      GARET, CONDITION_ALWAYS,
      SCRIPT_REF(scBattleArenaTalkByProgress)},

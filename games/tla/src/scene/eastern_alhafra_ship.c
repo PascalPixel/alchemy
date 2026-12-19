@@ -102,11 +102,11 @@ typedef enum EASTERN_ALHAFRA_SHIP_ACTOR_ID
     ACTOR_KRADEN
 } EASTERN_ALHAFRA_SHIP_ACTOR_ID;
 
-extern ACTOR_PLACE    EasternAlhafraShipActorPlacements[];
-void                  scEasternAlhafraShipBriggsIsCaught(void);
-extern Uint32         EasternAlhafraShipBriggsRunsScript[];
-extern Sint32         EasternAlhafraShipMateRunsScript[];
-extern Uint32         EasternAlhafraShipLeaveUpTheStairsScript[];
+static ACTOR_PLACE    EasternAlhafraShipActorPlacements[];
+static void           scEasternAlhafraShipBriggsIsCaught(void);
+static Uint32         EasternAlhafraShipBriggsRunsScript[];
+static Sint32         EasternAlhafraShipMateRunsScript[];
+static Uint32         EasternAlhafraShipLeaveUpTheStairsScript[];
 
 // Counts one more weird answer Felix gives (fdScriptCountAnswer, through the
 // overlay's stub).
@@ -134,7 +134,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Nothing visible happens as Felix begins to push or Move the tall crate in
 // front of the back room's door; the push or Move goes on as anywhere else.
-void scEasternAlhafraShipStartMovingCrate(void)
+static void scEasternAlhafraShipStartMovingCrate(void)
 {
 }
 
@@ -142,7 +142,7 @@ void scEasternAlhafraShipStartMovingCrate(void)
 // the stairs. Shifted east to metatile (24, 40), it uncovers a dark doorway in
 // the wall to the back room, and stays aside when the party comes back; shifted
 // back west to (23, 40), it covers the doorway again.
-void scEasternAlhafraShipFinishMovingCrate(Sint32 unused, Sint32 id)
+static void scEasternAlhafraShipFinishMovingCrate(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -157,7 +157,7 @@ void scEasternAlhafraShipFinishMovingCrate(Sint32 unused, Sint32 id)
 // Felix casts Tremor on the stacked crates in the back room: he hops back as
 // they shift down beside the crate under them, and the Large Bread on top falls
 // to the floor, where he can pick it up.
-void scEasternAlhafraShipKnockDownTheBread(void)
+static void scEasternAlhafraShipKnockDownTheBread(void)
 {
     slGameFlagSet(FLAG_BREAD_KNOCKED_DOWN);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->velocityY = toFIXED(6);
@@ -180,7 +180,7 @@ void scEasternAlhafraShipKnockDownTheBread(void)
 
 // Felix picks up the Large Bread that Tremor knocked to the floor of the back
 // room.
-void scEasternAlhafraShipTakeTheBread(Sint32 id)
+static void scEasternAlhafraShipTakeTheBread(Sint32 id)
 {
     fdScriptPickUpItem(id, ITEM_LARGE_BREAD, FLAG_BREAD_TAKEN);
     return;
@@ -191,7 +191,7 @@ void scEasternAlhafraShipTakeTheBread(Sint32 id)
 // with Psynergy and drops it with a splash. The first time, Chaucha says he
 // only lately started doing that. The screen is tinted toward yellow
 // (`fdStartColorTransition`) while he holds the vase up.
-void scEasternAlhafraShipEoleoLifts(Sint32 id)
+static void scEasternAlhafraShipEoleoLifts(Sint32 id)
 {
     ACTOR *actor = fdActorGetById(ACTOR_VASE);
     Uint8 *flags;
@@ -327,7 +327,7 @@ extern Uint32 QuestionMarkScript[];
 // the first visit, the party overhears Briggs and his mate: Madra's mayor has
 // come to Alhafra after them. Jenna's outburst gives the party away, and Briggs
 // and a Sea Fighter of his crew fight it.
-void scEasternAlhafraShipMayorArrives(void)
+static void scEasternAlhafraShipMayorArrives(void)
 {
     MAP_STATE *map;
     Sint32     result;
@@ -591,7 +591,7 @@ void scEasternAlhafraShipMayorArrives(void)
 // After the battle Briggs gives himself up. Chaucha pleads for him, and the
 // mayors of Madra and Alhafra settle what becomes of him and his crew and take
 // his ship for Madra.
-void scEasternAlhafraShipBriggsIsCaught(void)
+static void scEasternAlhafraShipBriggsIsCaught(void)
 {
     ACTOR *emote;
     ACTOR *briggs;
@@ -1824,7 +1824,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
 // clang-format off
 // Briggs and his mate running out to the party once Jenna gives it away
 // (scEasternAlhafraShipMayorArrives).
-Uint32 EasternAlhafraShipBriggsRunsScript[] = {
+static Uint32 EasternAlhafraShipBriggsRunsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(32, 0, 0),
     SC_SYNC,
@@ -1842,7 +1842,7 @@ Uint32 EasternAlhafraShipBriggsRunsScript[] = {
     SC_END,
 };
 
-Sint32 EasternAlhafraShipMateRunsScript[] = {
+static Sint32 EasternAlhafraShipMateRunsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(32, 0, 0),
     SC_SYNC,
@@ -1862,7 +1862,7 @@ Sint32 EasternAlhafraShipMateRunsScript[] = {
 
 // The way up the stairs and off the ship that Briggs, his crew and their guard take once he is
 // caught.
-Uint32 EasternAlhafraShipLeaveUpTheStairsScript[] = {
+static Uint32 EasternAlhafraShipLeaveUpTheStairsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 264),
     SC_SYNC,
@@ -1901,7 +1901,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE EasternAlhafraShipActorPlacements[] = {
+static ACTOR_PLACE EasternAlhafraShipActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BRIGGS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 396, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_CHAMPA_SAILOR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,

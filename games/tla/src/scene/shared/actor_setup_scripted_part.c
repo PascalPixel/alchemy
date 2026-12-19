@@ -1,5 +1,5 @@
 // Stops an actor and starts its script, its sprite drawn at `priority`.
-void scActorSetupScriptedPart(ACTOR *actor, Sint32 priority)
+static void scActorSetupScriptedPart(ACTOR *actor, Sint32 priority)
 {
     actor->motionFlags            = 0;
     actor->collisionFlags         = 0;

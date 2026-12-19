@@ -14,7 +14,8 @@
 
 #include "fixes.h"
 #if !FIX_FUNCTION_SIGNATURES
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// shared/whirlwind_update_lower.c declares its own form of
+// fdMapGridGetMetatileBehavior.
 #    define OWN_fdMapGridGetMetatileBehavior
 #endif
 
@@ -94,13 +95,13 @@ typedef enum JUPITER_LIGHTHOUSE_SIDE_HALLS_METATILE_BEHAVIOR
 } JUPITER_LIGHTHOUSE_SIDE_HALLS_METATILE_BEHAVIOR;
 
 void                         scSetArrivalFlags(Sint32 a);
-Bool                         scPushTargetFillRectangle(Sint32 id);
-Bool                         scPushTargetFindStop(PUSH_TARGET *target);
-void                         scPushTargetPush(PUSH_TARGET target);
+static Bool                  scPushTargetFillRectangle(Sint32 id);
+static Bool                  scPushTargetFindStop(PUSH_TARGET *target);
+static void                  scPushTargetPush(PUSH_TARGET target);
 
-void                         scJupiterLighthouseStartMovingPillar(void);
-void                         scJupiterLighthouseLeaveByCyclone(void);
-void                         scJupiterLighthouseJumpForward(void);
+static void                  scJupiterLighthouseStartMovingPillar(void);
+static void                  scJupiterLighthouseLeaveByCyclone(void);
+static void                  scJupiterLighthouseJumpForward(void);
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
 // Palette 13's first two colours; it is copied whole, with the unlit colours
@@ -116,7 +117,8 @@ Sint16 LightSpritePriority   BSS_DATA;
 // The metatiles scCrackedTileStep watches, and the metatile it copies over the
 // one the leader steps on.
 METATILE_TARGET CrackedTiles BSS_DATA;
-ACTOR *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
+static ACTOR *
+scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
 
 extern Uint16      PushKinds[PUSH_KINDS];
 void               fdPaletteCycleStep(void);
@@ -154,7 +156,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // The pushed column's update while Felix pushes it: once it reaches metatile
 // (14, 12), at the raised floor's east edge, it is drawn a step further back
 // (`fdActorSetSpritePriorityDirect`) for its fall into the trench.
-void scJupiterLighthouseDrawColumnBelowLedge(ACTOR *actor)
+static void scJupiterLighthouseDrawColumnBelowLedge(ACTOR *actor)
 {
     if (FIELD_METATILE(actor->x.fixed) == LEDGE_EDGE_METATILE_X
         && FIELD_METATILE(actor->z.fixed) == LEDGE_COLUMN_METATILE_Z)
@@ -166,7 +168,7 @@ void scJupiterLighthouseDrawColumnBelowLedge(ACTOR *actor)
 // east to the floor's edge, falls into the mossy trench with a heavy thud and
 // lies across it at metatiles (16, 11) to (16, 14), so that Felix can hop over
 // it to the Erinyes Tunic's chest.
-void scJupiterLighthousePushColumnOffTheLedge(void)
+static void scJupiterLighthousePushColumnOffTheLedge(void)
 {
     ACTOR      *actor = fdActorGet(ACTOR_LEDGE_COLUMN);
     PUSH_TARGET target;
@@ -200,7 +202,7 @@ void scJupiterLighthousePushColumnOffTheLedge(void)
 
 // Nothing visible happens as Move takes hold of a pillar on a ledge in the
 // south hall; these rooms need no metatiles changed before the push.
-void scJupiterLighthouseStartMovingPillar(void)
+static void scJupiterLighthouseStartMovingPillar(void)
 {
 }
 
@@ -208,7 +210,7 @@ void scJupiterLighthouseStartMovingPillar(void)
 // towards the hanging chain beside it, drops off the ledge into the gap below
 // (metatile (20, 36) in the west, (32, 36) in the east) with a heavy thud and
 // stays there, its top level with the floor, a shortcut across.
-void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
 {
     ACTOR *actor  = fdActorGet(id);
     Sint32 placed = 0;
@@ -243,7 +245,7 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
 // Felix casts Cyclone on the purple teleporter pad in the south hall, metatile
 // (9, 51): the whirlwind lifts the party one level up, into the room of the
 // locked doors, where they arrive in a ring.
-void scJupiterLighthouseLeaveByCyclone(void)
+static void scJupiterLighthouseLeaveByCyclone(void)
 {
     slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_SIDE_HALLS_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHWEST);
@@ -337,7 +339,7 @@ Sint32 scPrepareMap(void)
 // Walking west off the trench's east bank by the Erinyes Tunic's chest,
 // metatile (18, 11) or (18, 12), Felix jumps back over the trench, once the
 // column lies in it to land on.
-void scJupiterLighthouseJumpForward(void)
+static void scJupiterLighthouseJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -364,11 +366,6 @@ Sint32 scPosFlatDistance(FIXED *a, FIXED *b)
 
 extern Sint32 WhirlwindEndScript[];
 
-#if !FIX_FUNCTION_SIGNATURES
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 #include "shared/whirlwind_update_lower.c"
 
 void scFieldEffectSpawn(Sint32                x,
@@ -399,16 +396,10 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
 #include "shared/push_target_find_stop.c"
 #include "shared/push_target_find_ahead.c"
 
-void scActorStopAtPushTarget(ACTOR *actor);
+static void scActorStopAtPushTarget(ACTOR *actor);
 
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
-
-// clang-format off
-#include "shared/push_kinds.c"
-
-#include "shared/push_leader_steps.c"
-// clang-format on
 
 #undef FLAG_COLUMN_OFF_LEDGE
 #undef FLAG_LEFT_PILLAR_IN_GAP

@@ -19,7 +19,7 @@
 #include "field/map_grid.h"
 #include "scene/title.h"
 
-extern Sint16 TitleVramBlock;
+static Sint16 TitleVramBlock;
 
 static void   scTitleRevealScreen(Sint32 unused);
 static void   scTitleLoadBackground(void);
@@ -191,7 +191,7 @@ enum
 };
 
 // Loads the logo's lettering sprites and their palette.
-void scTitleLoadSprites(Sint32 unused)
+static void scTitleLoadSprites(Sint32 unused)
 {
     Uint8           *decodedSprites;
     volatile Sint32 *dma3;
@@ -220,7 +220,7 @@ void scTitleLoadSprites(Sint32 unused)
 // The event that queues the logo's lettering sprites each tick, revealing them
 // from the left: those the reveal has reached are queued, the two newest only
 // on even ticks.
-void scTitleUpdateSpriteReveal(void)
+static void scTitleUpdateSpriteReveal(void)
 {
     Uint32    *attributes;
     TITLE_SPR *sprite;
@@ -367,4 +367,4 @@ CUE SceneCues[] = {
 };
 
 // The VRAM cache entry the logo's lettering takes; -1 for none yet.
-Sint16 TitleVramBlock = -1;
+static Sint16 TitleVramBlock = -1;

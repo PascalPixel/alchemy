@@ -2,7 +2,7 @@
 // tinted SPRITE_COLOR_RED_TINT, and breaks up (the dust cloud's animation 2)
 // without spinning or growing until ScriptedPartScript releases it, half a
 // second on.
-void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused)
+static void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused)
 {
     actor->motionFlags    = 0;
     actor->collisionFlags = 0;

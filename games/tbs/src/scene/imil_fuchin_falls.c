@@ -79,35 +79,35 @@
 #include "text/msg_ids.h"
 
 extern Sint16         IceKeyHeadings[];
-extern Sint16         ImilFuchinFallsSlideHeadings[];
-extern ACTOR         *ImilFuchinFallsDragonsEye;
-extern SCENE_ENTRANCE ImilFuchinFallsNoEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsImilFallsCaveEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsEntranceEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsZephyrRoomEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsDragonsEyeRoomEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsArcticBladeRoomEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsKiRoomEntrances[];
-extern SCENE_ENTRANCE ImilFuchinFallsDragonRoomEntrances[];
-extern Uint32         ImilFuchinFallsExits[];
-extern ACTOR_PLACE    ImilFuchinFallsNoActorPlacements[];
-extern ACTOR_PLACE    ImilFuchinFallsImilFallsCaveActorPlacements[];
-extern ACTOR_PLACE    ImilFuchinFallsEntranceActorPlacements[];
-extern ACTOR_PLACE    ImilFuchinFallsZephyrRoomActorPlacements[];
-extern ACTOR_PLACE    ImilFuchinFallsDragonsEyeRoomActorPlacements[];
-extern ACTOR_PLACE    ImilFuchinFallsArcticBladeRoomActorPlacements[];
-extern ACTOR_PLACE    ImilFuchinFallsDragonRoomActorPlacements[];
-extern CUE            ImilFuchinFallsNoCues[];
-extern CUE            ImilFuchinFallsImilFallsCaveCues[];
-extern CUE            ImilFuchinFallsEntranceCues[];
-extern CUE            ImilFuchinFallsZephyrRoomCues[];
-extern CUE            ImilFuchinFallsDragonsEyeRoomCues[];
-extern CUE            ImilFuchinFallsArcticBladeRoomCues[];
-extern CUE            ImilFuchinFallsKiRoomCues[];
-extern CUE            ImilFuchinFallsDragonRoomCues[];
-extern Sint32         ImilFuchinFallsShortDustScript[];
-extern Sint32         ImilFuchinFallsMediumDustScript[];
-extern Sint32         ImilFuchinFallsLongDustScript[];
+static Sint16         ImilFuchinFallsSlideHeadings[];
+static ACTOR         *ImilFuchinFallsDragonsEye;
+static SCENE_ENTRANCE ImilFuchinFallsNoEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsImilFallsCaveEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsEntranceEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsZephyrRoomEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsDragonsEyeRoomEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsArcticBladeRoomEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsKiRoomEntrances[];
+static SCENE_ENTRANCE ImilFuchinFallsDragonRoomEntrances[];
+static Uint32         ImilFuchinFallsExits[];
+static ACTOR_PLACE    ImilFuchinFallsNoActorPlacements[];
+static ACTOR_PLACE    ImilFuchinFallsImilFallsCaveActorPlacements[];
+static ACTOR_PLACE    ImilFuchinFallsEntranceActorPlacements[];
+static ACTOR_PLACE    ImilFuchinFallsZephyrRoomActorPlacements[];
+static ACTOR_PLACE    ImilFuchinFallsDragonsEyeRoomActorPlacements[];
+static ACTOR_PLACE    ImilFuchinFallsArcticBladeRoomActorPlacements[];
+static ACTOR_PLACE    ImilFuchinFallsDragonRoomActorPlacements[];
+static CUE            ImilFuchinFallsNoCues[];
+static CUE            ImilFuchinFallsImilFallsCaveCues[];
+static CUE            ImilFuchinFallsEntranceCues[];
+static CUE            ImilFuchinFallsZephyrRoomCues[];
+static CUE            ImilFuchinFallsDragonsEyeRoomCues[];
+static CUE            ImilFuchinFallsArcticBladeRoomCues[];
+static CUE            ImilFuchinFallsKiRoomCues[];
+static CUE            ImilFuchinFallsDragonRoomCues[];
+static Sint32         ImilFuchinFallsShortDustScript[];
+static Sint32         ImilFuchinFallsMediumDustScript[];
+static Sint32         ImilFuchinFallsLongDustScript[];
 
 // The placed actors, numbering each scene's placement rows from
 // ACTOR_FIRST_PLACED: Fever in Imil Falls Cave, the floating logs of Fuchin
@@ -773,7 +773,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ImilFuchinFallsNoEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2329,14 +2329,14 @@ static Sint32 scFuchinFallsCaveHideDust(ACTOR *actor)
 
 // Creates one puff of the dust sprite, flying at the given speed, in the given
 // colour and growing to the given size: the puffs of the dragon's fire.
-void scImilFuchinFallsSpawnDust(FIXED                 x,
-                                FIXED                 y,
-                                FIXED                 z,
-                                Sint32                velocityX,
-                                Sint32                velocityY,
-                                Sint32                velocityZ,
-                                Uint32                flags,
-                                const EFFECT_OPTIONS *extra)
+static void scImilFuchinFallsSpawnDust(FIXED                 x,
+                                       FIXED                 y,
+                                       FIXED                 z,
+                                       Sint32                velocityX,
+                                       Sint32                velocityY,
+                                       Sint32                velocityZ,
+                                       Uint32                flags,
+                                       const EFFECT_OPTIONS *extra)
 {
     FIELD_EFFECT *effect;
     SPR          *sprite;
@@ -2569,11 +2569,9 @@ static void scFuchinFallsCaveEndRevealLighting(void)
 #include "shared/leader_slide_on_ice.c"
 
 // clang-format off
-#include "shared/ice_key_headings.c"
-
 // The way the leader slides on the ice for each combination of held directions (DPAD_INDEX); a
 // diagonal slides east or west.
-Sint16 ImilFuchinFallsSlideHeadings[] = {
+static Sint16 ImilFuchinFallsSlideHeadings[] = {
     KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE,
     FACING_NORTH, FACING_EAST, FACING_WEST, FACING_NORTH,
     FACING_SOUTH, FACING_EAST, FACING_WEST, FACING_SOUTH,
@@ -2582,21 +2580,21 @@ Sint16 ImilFuchinFallsSlideHeadings[] = {
 };
 
 // The Dragon's Eye's icon on the little table, until the party takes it.
-ACTOR *ImilFuchinFallsDragonsEye = NULL;
+static ACTOR *ImilFuchinFallsDragonsEye = NULL;
 
-SCENE_ENTRANCE ImilFuchinFallsNoEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsNoEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 256, 0, 600, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsImilFallsCaveEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsImilFallsCaveEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 172, 0, 149, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { IMIL_FALLS_CAVE_IMIL, CONDITION_ALWAYS,
       264, 0, 289, FACING_NORTH, 0, 135, 62, 376, 328, 0 },
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsEntranceEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsEntranceEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 248, 0, 600, FACING_SOUTH, 0, 64, 64, 416, 656, 0 },
     { FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_TEMPLE_GROUNDS, CONDITION_ALWAYS,
       248, 0, 632, FACING_NORTH, 0, 64, 368, 416, 656, 0 },
@@ -2617,7 +2615,7 @@ SCENE_ENTRANCE ImilFuchinFallsEntranceEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsZephyrRoomEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsZephyrRoomEntrances[] = {
     { FUCHIN_FALLS_CAVE_ZEPHYR_FUCHIN_FALLS_CAVE_DRAGONS_EYE, CONDITION_ALWAYS,
       248, 0, 120, FACING_SOUTH, 0, 96, 64, 416, 480, 0 },
     { FUCHIN_FALLS_CAVE_ZEPHYR_FUCHIN_FALLS_CAVE_ENTRANCE, CONDITION_ALWAYS,
@@ -2625,7 +2623,7 @@ SCENE_ENTRANCE ImilFuchinFallsZephyrRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsDragonsEyeRoomEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsDragonsEyeRoomEntrances[] = {
     { FUCHIN_FALLS_CAVE_DRAGONS_EYE_CHAMBER_LOGS, CONDITION_ALWAYS,
       248, 0, 104, FACING_SOUTH, 0, 128, 64, 368, 256, 0 },
     { FUCHIN_FALLS_CAVE_DRAGONS_EYE_FUCHIN_FALLS_CAVE_DRAGON_STATUE, CONDITION_ALWAYS,
@@ -2639,7 +2637,7 @@ SCENE_ENTRANCE ImilFuchinFallsDragonsEyeRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsArcticBladeRoomEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsArcticBladeRoomEntrances[] = {
     { FUCHIN_FALLS_CAVE_ARCTIC_BLADE_FUCHIN_FALLS_CAVE_DRAGON_STATUE, CONDITION_ALWAYS,
       328, 0, 72, FACING_SOUTH, 0, 64, 16, 416, 416, 0 },
     { FUCHIN_FALLS_CAVE_ARCTIC_BLADE_NORTH_HALF_SOUTH_HALF, CONDITION_ALWAYS,
@@ -2651,7 +2649,7 @@ SCENE_ENTRANCE ImilFuchinFallsArcticBladeRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsKiRoomEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsKiRoomEntrances[] = {
     { FUCHIN_FALLS_CAVE_ORB_OF_FORCE_NORTH_HALF_SOUTH_HALF, CONDITION_ALWAYS,
       264, 0, 232, FACING_NORTH, 0, 128, 16, 384, 256, 0 },
     { FUCHIN_FALLS_CAVE_ORB_OF_FORCE_SOUTH_HALF_NORTH_HALF, CONDITION_ALWAYS,
@@ -2663,7 +2661,7 @@ SCENE_ENTRANCE ImilFuchinFallsKiRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilFuchinFallsDragonRoomEntrances[] = {
+static SCENE_ENTRANCE ImilFuchinFallsDragonRoomEntrances[] = {
     { FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_EAST, CONDITION_ALWAYS,
       280, 0, 120, FACING_SOUTH, 0, 64, 0, 416, 344, 0 },
     { FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST, CONDITION_ALWAYS,
@@ -2691,7 +2689,7 @@ SCENE_ENTRANCE ImilFuchinFallsDragonRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ImilFuchinFallsExits[] = {
+static Uint32 ImilFuchinFallsExits[] = {
     SCENE_EXITS(ImilFallsCave),
     SCENE_EXIT(IMIL_FALLS_CAVE_IMIL, Imil, IMIL_FROM_IMIL_FALLS_CAVE),
     SCENE_EXITS(FuchinFallsCaveEntrance),
@@ -2808,17 +2806,17 @@ Uint32 ImilFuchinFallsExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ImilFuchinFallsNoActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilFuchinFallsImilFallsCaveActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsImilFallsCaveActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_FEVER), MOVEMENT_TYPE_STAND,
         263, 0, 204, FACING_SOUTH, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilFuchinFallsEntranceActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         136, 0, 504, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2828,7 +2826,7 @@ ACTOR_PLACE ImilFuchinFallsEntranceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilFuchinFallsZephyrRoomActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsZephyrRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         216, 0, 328, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2840,7 +2838,7 @@ ACTOR_PLACE ImilFuchinFallsZephyrRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilFuchinFallsDragonsEyeRoomActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsDragonsEyeRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         328, 0, 408, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2852,7 +2850,7 @@ ACTOR_PLACE ImilFuchinFallsDragonsEyeRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilFuchinFallsArcticBladeRoomActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsArcticBladeRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         328, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -2862,17 +2860,17 @@ ACTOR_PLACE ImilFuchinFallsArcticBladeRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilFuchinFallsDragonRoomActorPlacements[] = {
+static ACTOR_PLACE ImilFuchinFallsDragonRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CRATE, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         312, 0, 128, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-CUE ImilFuchinFallsNoCues[] = {
+static CUE ImilFuchinFallsNoCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ImilFuchinFallsImilFallsCaveCues[] = {
+static CUE ImilFuchinFallsImilFallsCaveCues[] = {
     { CUE_STEP, IMIL_FALLS_CAVE_IMIL, CONDITION_ALWAYS, SCRIPT_REF(scImilLeaveFallsCave) },
     { CUE_STEP,
       METATILE_BEHAVIOR_IMIL_FALLS_CAVE_ICE, CONDITION_ALWAYS,
@@ -2881,7 +2879,7 @@ CUE ImilFuchinFallsImilFallsCaveCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ImilFuchinFallsEntranceCues[] = {
+static CUE ImilFuchinFallsEntranceCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_EAST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveEntranceMoveFirstLogEast) },
@@ -2940,7 +2938,7 @@ CUE ImilFuchinFallsEntranceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ImilFuchinFallsZephyrRoomCues[] = {
+static CUE ImilFuchinFallsZephyrRoomCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_EAST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_START,
       FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH,
@@ -3003,7 +3001,7 @@ CUE ImilFuchinFallsZephyrRoomCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
+static CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_WEST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_EAST_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveFirstLogWest) },
@@ -3142,7 +3140,7 @@ CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ImilFuchinFallsArcticBladeRoomCues[] = {
+static CUE ImilFuchinFallsArcticBladeRoomCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
      METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_FIRST_LOG_NORTH, CONDITION_ALWAYS,
      SCRIPT_REF(scFuchinFallsCaveArcticBladeRoomMoveFirstLogSouth)},
@@ -3191,7 +3189,7 @@ CUE ImilFuchinFallsArcticBladeRoomCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ImilFuchinFallsKiRoomCues[] = {
+static CUE ImilFuchinFallsKiRoomCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ORB_OF_FORCE_NORTH_HALF_SOUTH_HALF},
     {CUE_EXIT, 2, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ORB_OF_FORCE_SOUTH_HALF_NORTH_HALF},
     {CUE_EXIT, 3, CONDITION_ALWAYS,
@@ -3207,7 +3205,7 @@ CUE ImilFuchinFallsKiRoomCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE ImilFuchinFallsDragonRoomCues[] = {
+static CUE ImilFuchinFallsDragonRoomCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST},
     {CUE_EXIT, 2, CONDITION_ALWAYS,
@@ -3250,7 +3248,7 @@ CUE ImilFuchinFallsDragonRoomCues[] = {
 };
 // clang-format on
 
-Sint32 ImilFuchinFallsShortDustScript[] = {
+static Sint32 ImilFuchinFallsShortDustScript[] = {
     SC_WAIT(1),
     SC_LOOP(22, SC_TOP),
     SC_CALL(scFuchinFallsCaveHideDust),
@@ -3260,7 +3258,7 @@ Sint32 ImilFuchinFallsShortDustScript[] = {
     SC_RELEASE,
 };
 
-Sint32 ImilFuchinFallsMediumDustScript[] = {
+static Sint32 ImilFuchinFallsMediumDustScript[] = {
     SC_WAIT(1),
     SC_LOOP(44, SC_TOP),
     SC_CALL(scFuchinFallsCaveHideDust),
@@ -3270,7 +3268,7 @@ Sint32 ImilFuchinFallsMediumDustScript[] = {
     SC_RELEASE,
 };
 
-Sint32 ImilFuchinFallsLongDustScript[] = {
+static Sint32 ImilFuchinFallsLongDustScript[] = {
     SC_WAIT(1),
     SC_LOOP(126, SC_TOP),
     SC_CALL(scFuchinFallsCaveHideDust),

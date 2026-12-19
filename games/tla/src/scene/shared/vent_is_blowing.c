@@ -1,5 +1,5 @@
 // Whether vent index is blowing now.
-Sint32 scVentIsBlowing(Sint32 index)
+UNUSED static Sint32 scVentIsBlowing(Sint32 index)
 {
     VENT_WORK *state;
 

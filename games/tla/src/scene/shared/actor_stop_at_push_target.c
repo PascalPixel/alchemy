@@ -1,6 +1,6 @@
 // Stops a pushed thing where it is when an actor stands in the metatile ahead
 // of it, unless that is another pushable thing, or when the map blocks it.
-void scActorStopAtPushTarget(ACTOR *actor)
+static void scActorStopAtPushTarget(ACTOR *actor)
 {
     FIXED  pos[3];
     ACTOR *hit;

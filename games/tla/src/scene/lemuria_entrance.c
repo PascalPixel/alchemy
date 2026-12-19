@@ -16,7 +16,7 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-extern Sint32 LemuriaEntranceShipSailsOut[];
+static Sint32 LemuriaEntranceShipSailsOut[];
 
 // The way in's actors, by the rows of ActorPlacements.
 enum
@@ -54,11 +54,11 @@ enum
     ENTRANCE_ABOARD_SHIP = 90
 };
 
-void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks);
+static void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks);
 
-void scLemuriaEntranceShebaAsksPiersAge(void);
+static void scLemuriaEntranceShebaAsksPiersAge(void);
 
-extern Sint32 LemuriaEntranceShipAtRest[];
+static Sint32 LemuriaEntranceShipAtRest[];
 
 // Grind has broken up the brown rock in the north-west channel.
 #define FLAG_ROCK_GROUND_AWAY 0x909
@@ -72,7 +72,7 @@ enum
 };
 
 // Starts an actor's animation from its first tick.
-Sint32 scLemuriaEntranceResetAnimationFrame(ACTOR *actor)
+static Sint32 scLemuriaEntranceResetAnimationFrame(ACTOR *actor)
 {
     actor->sprite->flags = 0;
     return 1;
@@ -102,7 +102,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // north-east, and the party goes ashore on Lemuria's dock, the way to the city.
 // Clearing FLAG_LEMURIA_OTHER_WAY_IN makes the dock's ways lead back here and
 // on towards the city.
-void scLemuriaEntranceLandAtHarbor(Sint32 exit)
+static void scLemuriaEntranceLandAtHarbor(Sint32 exit)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
     party->ownerOverride      = 0;
@@ -120,7 +120,7 @@ void scLemuriaEntranceLandAtHarbor(Sint32 exit)
 // the channel past the rock Grind breaks up, and the party goes ashore on
 // Lemuria's dock. Setting FLAG_LEMURIA_OTHER_WAY_IN makes the dock's ways lead
 // back to this quay and on to the other part of the ruins.
-void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
+static void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
     party->ownerOverride      = 0;
@@ -136,7 +136,7 @@ void scLemuriaEntranceLandAtSouthQuay(Sint32 exit)
 
 // Felix casts Grind on the brown rock in the north-west channel: it breaks up
 // and is gone for good, opening the way south to the second quay.
-void scLemuriaEntranceGrindRock(void)
+static void scLemuriaEntranceGrindRock(void)
 {
     fdScriptSetFlag(FLAG_ROCK_GROUND_AWAY);
     fdActorSetPos(ACTOR_ROCK, 0, 0);
@@ -149,7 +149,7 @@ const CUE *scGetCues(void)
 
 // Unused: once FLAG_TRANSFERRED_DJINN_FIRST is set, the party boards the ship
 // and takes the helm; otherwise Felix walks on as before. Nothing calls it.
-UNUSED void scLemuriaEntranceBoardShip(void)
+static UNUSED void scLemuriaEntranceBoardShip(void)
 {
     if (fdScriptGetFlag(FLAG_TRANSFERRED_DJINN_FIRST) != 0)
     {
@@ -234,7 +234,7 @@ Sint32 scPrepareMap(void)
 // for SPEAKER_KRADEN), holds it the given ticks once typed, and closes it.
 // Piers's lines stand further right with his portrait at their right-hand end;
 // everyone else's portrait is at the left.
-void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
+static void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Sint32       height;
@@ -287,7 +287,7 @@ void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
 // Coming back aboard after the audience with King Hydros, the ship sails out of
 // the harbor and through the channels while Sheba asks Piers how old he really
 // is, "Umm... Piers?", and Piers will not say. Then the ship is out on the sea.
-void scLemuriaEntranceShebaAsksPiersAge(void)
+static void scLemuriaEntranceShebaAsksPiersAge(void)
 {
     FIELD_STATE *state;
     Uint8        saved;
@@ -335,7 +335,7 @@ void scLemuriaEntranceShebaAsksPiersAge(void)
 
 // clang-format off
 // The ship's course out of the harbor.
-Sint32 LemuriaEntranceShipSailsOut[] = {
+static Sint32 LemuriaEntranceShipSailsOut[] = {
     SC_MOVE(728, 0, 160),
     SC_SYNC,
     SC_MOVE(608, 0, 152),
@@ -373,7 +373,7 @@ Sint32 LemuriaEntranceShipSailsOut[] = {
 // clang-format on
 
 // The ship's animation as it rests in the harbor.
-Sint32 LemuriaEntranceShipAtRest[] = {
+static Sint32 LemuriaEntranceShipAtRest[] = {
     SC_CALL(scLemuriaEntranceResetAnimationFrame),
     SC_ANIMATION(7),
     SC_END,

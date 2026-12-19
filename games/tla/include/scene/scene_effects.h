@@ -73,6 +73,10 @@ extern const Uint16 FieldExplosionPalette[];
 // A geyser's compressed tiles (graphics/field/geyser.png).
 extern const Uint8 FieldGeyserTiles[];
 
+// Actor script of a thrown piece of rock, ice or earth
+// (scene/shared/debris_script.c).
+extern Uint32      DebrisScript[];
+
 // The geysers Scoop digs up in Gondowan Cliffs and in Yampi Desert's scorpion
 // pit (each scene's GEYSER_WORK): the most sprites btGeyserDraw queues in a
 // tick, and the geysers a room can have.

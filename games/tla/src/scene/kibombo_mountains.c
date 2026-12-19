@@ -185,18 +185,18 @@ typedef enum KIBOMBO_MOUNTAINS_METATILE_BEHAVIOR
 #define FACING_SUBJECT(facing, target)                                         \
     ((Sint16)((facing) | CUE_SUBJECT_NEEDS_FACING | (target)))
 
-extern Sint32 KibomboMountainsTorchScript[];
-extern Sint32 KibomboMountainsCrateScript[];
-extern Sint32 KibomboMountainsWatchScript[];
-extern Sint32 KibomboMountainsPaceScript[];
-extern Sint32 KibomboMountainsDogRunScript[];
-extern Sint32 KibomboMountainsSecondGuardPaceScript[];
+static Sint32 KibomboMountainsTorchScript[];
+static Sint32 KibomboMountainsCrateScript[];
+static Sint32 KibomboMountainsWatchScript[];
+static Sint32 KibomboMountainsPaceScript[];
+static Sint32 KibomboMountainsDogRunScript[];
+static Sint32 KibomboMountainsSecondGuardPaceScript[];
 
 #include "shared/field_rope_place.c"
 
 // Felix talks to Waft, the Jupiter Djinni on the high ledge reached by the ice
 // pillar and the vine: Waft fights.
-void scKibomboMountainsFightWaft(void)
+static void scKibomboMountainsFightWaft(void)
 {
     fdRequestDjinnBattle(ACTOR_WAFT, DJINNI_WAFT);
 }
@@ -218,9 +218,9 @@ const Uint32 *scGetExits(void)
 
 #include "shared/actor_bob.c"
 
-extern ACTOR_PLACE KibomboMountainsPlacements[];
-extern ACTOR_PLACE KibomboMountainsNorthPlacements[];
-extern ACTOR_PLACE KibomboMountainsSouthPlacements[];
+static ACTOR_PLACE KibomboMountainsPlacements[];
+static ACTOR_PLACE KibomboMountainsNorthPlacements[];
+static ACTOR_PLACE KibomboMountainsSouthPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -236,7 +236,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Piers casts Frost on the puddle on the third level of the north room: it
 // freezes into an ice pillar, and the metatile beside it, (22, 32), becomes one
 // Felix can hop across on its top.
-void scKibomboMountainsFreezePuddle(void)
+static void scKibomboMountainsFreezePuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_PUDDLE);
 
@@ -248,7 +248,7 @@ void scKibomboMountainsFreezePuddle(void)
 
 // Growth on the sprout near Waft's ledge: it grows into a vine, and metatiles
 // (28, 33) and (28, 34) become climbable, up to Waft.
-void scKibomboMountainsGrowVine(void)
+static void scKibomboMountainsGrowVine(void)
 {
     fdMapGridCopyMetatileAttributes(30, 35, 1, 1, 28, 34);
     fdMapGridCopyMetatileAttributes(30, 34, 1, 1, 28, 33);
@@ -260,13 +260,13 @@ void scKibomboMountainsGrowVine(void)
 // Nothing visible happens as Felix starts pushing the crate on the ledge above
 // the lower guard's path, metatile (55, 34). The crate's sprite is set to be
 // drawn in front of the guard, so that it covers him if it lands on him.
-void scKibomboMountainsStartPushingGuardCrate(Sint32 unused, Sint32 id)
+static void scKibomboMountainsStartPushingGuardCrate(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_GUARD_CRATE)
         scFieldActorSetSpritePriority(ACTOR_GUARD_CRATE, 1);
 }
 
-extern Sint32 KibomboMountainsCrateJumpScript[];
+static Sint32 KibomboMountainsCrateJumpScript[];
 
 // Felix pushes the pillar or the crate off its ledge in the north room. The
 // pillar lands in the middle of the dog's run, metatile (47, 28), shutting the
@@ -276,7 +276,7 @@ extern Sint32 KibomboMountainsCrateJumpScript[];
 // and is trapped, the crate rocking as he struggles; if not, the guard jumps,
 // looks at the crate puzzled, shakes his head and walks on, and the crate can
 // be pushed again.
-void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
+static void   scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
 {
     ACTOR saved;
 
@@ -372,7 +372,7 @@ void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
 // dog's run, facing it from the south or the west: the crate shakes, the bone
 // drops to the ground, and the dog, unless shut in south of the pillar, runs to
 // it and stays there eating, no longer watching the run.
-void scKibomboMountainsTremorDropsBone(void)
+static void scKibomboMountainsTremorDropsBone(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -398,21 +398,21 @@ void scKibomboMountainsTremorDropsBone(void)
 
 // Felix casts Whirlwind on the bush in the north room: the bush blows away, and
 // the opening behind it leads into the small cavern.
-void scKibomboMountainsBlowAwayBush(void)
+static void scKibomboMountainsBlowAwayBush(void)
 {
     slGameFlagSet(FLAG_KIBOMBO_BUSH_BLOWN_AWAY);
 }
 
 // Felix walks west off the edge at metatile (43, 30) in the north room and
 // jumps the gap ahead.
-void scKibomboMountainsJumpForward(void)
+static void scKibomboMountainsJumpForward(void)
 {
     fdTryJumpForward();
 }
 
 // Piers casts Frost on the puddle high in the north west of the south room,
 // metatile (4, 16): it freezes into an ice pillar Felix can hop across.
-void scKibomboMountainsFreezeFirstPuddle(void)
+static void scKibomboMountainsFreezeFirstPuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_FIRST_PUDDLE);
 
@@ -424,7 +424,7 @@ void scKibomboMountainsFreezeFirstPuddle(void)
 
 // Piers casts Frost on the puddle on the west path of the south room, metatile
 // (10, 30): it freezes into an ice pillar Felix can hop across.
-void scKibomboMountainsFreezeSecondPuddle(void)
+static void scKibomboMountainsFreezeSecondPuddle(void)
 {
     ACTOR *actor         = fdActorGet(ACTOR_SECOND_PUDDLE);
 
@@ -440,7 +440,8 @@ void scKibomboMountainsFreezeSecondPuddle(void)
 // 34) and (27, 33). The ground the pair stood on is laid back from the copy
 //     kept beside the map, so
 // that the metatiles they leave are ordinary ground again.
-void scKibomboMountainsStartPushingSouthRoomCrate(Sint32 unused, Sint32 id)
+static void scKibomboMountainsStartPushingSouthRoomCrate(Sint32 unused,
+                                                         Sint32 id)
 {
     if (id == ACTOR_LOWER_WEST_CRATE || id == ACTOR_LOWER_EAST_CRATE)
         fdMapGridCopyMetatileAttributes(120, 33, 8, 2, 20, 33);
@@ -450,7 +451,8 @@ void scKibomboMountainsStartPushingSouthRoomCrate(Sint32 unused, Sint32 id)
 
 // Copies the metatile at (srcX, srcY) of the map grid to the metatile actor
 // `id` stands on.
-void scKibomboMountainsSetCrateMetatile(Sint32 id, Sint32 srcX, Sint32 srcY)
+static void
+scKibomboMountainsSetCrateMetatile(Sint32 id, Sint32 srcX, Sint32 srcY)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -464,7 +466,8 @@ void scKibomboMountainsSetCrateMetatile(Sint32 id, Sint32 srcX, Sint32 srcY)
 // as a shortcut Felix can hop across; the pillar by the chest, dropped to
 // metatile (28, 30), lands where he can climb it. Where the two crates below
 // the second guard stop, Felix can hop across their tops.
-void scKibomboMountainsFinishPushingSouthRoomCrate(Sint32 unused, Sint32 id)
+static void scKibomboMountainsFinishPushingSouthRoomCrate(Sint32 unused,
+                                                          Sint32 id)
 {
     if (id == ACTOR_FIRST_DROPPED_PILLAR)
     {
@@ -515,10 +518,10 @@ void scKibomboMountainsFinishPushingSouthRoomCrate(Sint32 unused, Sint32 id)
     }
 }
 
-extern CUE KibomboMountainsCues[];
-extern CUE KibomboMountainsNorthCues[];
-extern CUE KibomboMountainsSouthCues[];
-extern CUE KibomboMountainsCavernCues[];
+static CUE KibomboMountainsCues[];
+static CUE KibomboMountainsNorthCues[];
+static CUE KibomboMountainsSouthCues[];
+static CUE KibomboMountainsCavernCues[];
 
 const CUE *scGetCues(void)
 {
@@ -533,14 +536,14 @@ const CUE *scGetCues(void)
     return KibomboMountainsCues;
 }
 
-void   scKibomboMountainsGuardsTurnPartyBack(void);
+static void scKibomboMountainsGuardsTurnPartyBack(void);
 
 // Sets up the room the party enters: in the north room the puddle, vine, pillar
 // and crate as this visit left them, the bone on its crate or in the dog's
 // mouth, and the bush unless blown away; in the south room the rope, the
 // puddles, the dropped pillars and the crates' metatiles, and the warriors
 // marching the party back if it was caught. Returns 0.
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     ACTOR *actor;
     Sint16 scene;
@@ -656,7 +659,7 @@ Sint32 scPrepareMap(void)
 // warrior comes asking "Is the way clear?", the second guard reports that the
 // strange one has not been seen, and the warrior hurries off to find whoever
 // attacked their guards, leaving him on watch.
-void scKibomboMountainsGuardsReport(void)
+static void scKibomboMountainsGuardsReport(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -713,7 +716,7 @@ void scKibomboMountainsGuardsReport(void)
 }
 
 // Sets an actor walking slowly, at half a pixel a tick.
-void scKibomboMountainsWalkSlowly(Sint32 id)
+static void scKibomboMountainsWalkSlowly(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -727,7 +730,7 @@ void scKibomboMountainsWalkSlowly(Sint32 id)
 // surrounded by six warriors: "Here! The intruder is here! Kibombo does not
 // permit visitors!" Two of them walk Felix down the stairs, and all of them
 // leave.
-void scKibomboMountainsGuardsTurnPartyBack(void)
+static void scKibomboMountainsGuardsTurnPartyBack(void)
 {
     Sint32 leader = MainRoutineStateWork.leaderActorId;
 
@@ -807,7 +810,7 @@ void scKibomboMountainsGuardsTurnPartyBack(void)
 
 // Sends the party back to the stairs below the second guard's gateway: the
 // first time on a visit to be met by the warriors, after that only put back.
-void scKibomboMountainsSendPartyBack(void)
+static void scKibomboMountainsSendPartyBack(void)
 {
     Sint32 moved = fdScriptGetFlag(FLAG_TURNED_BACK);
     Sint32 scene = SCENE_KIBOMBO_MOUNTAINS_SOUTH;
@@ -821,7 +824,7 @@ void scKibomboMountainsSendPartyBack(void)
 // A guard sees Felix: he starts, turns to face him, "Guards! An intruder!
 // Someone is trying to pass! To arms, Kibombo warriors! To arms!", and the
 // party is sent back to the stairs below the second guard's gateway.
-void scKibomboMountainsGuardSpotsParty(Sint32 id)
+static void scKibomboMountainsGuardSpotsParty(Sint32 id)
 {
     Sint32 leader = MainRoutineStateWork.leaderActorId;
 
@@ -848,7 +851,7 @@ void scKibomboMountainsGuardSpotsParty(Sint32 id)
 // The guard dog sees Felix: it starts, "Grrrrr! Rrrruff! Rrufff!", the upper
 // guard shouts "An intruder! Repel the intruder immediately!", and the party is
 // sent back to the stairs below the second guard's gateway.
-void scKibomboMountainsDogSpotsParty(Sint32 id)
+static void scKibomboMountainsDogSpotsParty(Sint32 id)
 {
     Sint32 leader = MainRoutineStateWork.leaderActorId;
 
@@ -875,7 +878,7 @@ void scKibomboMountainsDogSpotsParty(Sint32 id)
 // Felix steps onto the first guard's ledge west of where he paces, metatiles
 // (8, 18) to (10, 19): the guard sees him and the party is sent back, unless
 // the west crate stands just east of Felix in the same row, hiding him.
-void scKibomboMountainsStepWestOfFirstGuard(void)
+static void scKibomboMountainsStepWestOfFirstGuard(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR *crate  = fdActorGet(ACTOR_WEST_CRATE);
@@ -892,7 +895,7 @@ void scKibomboMountainsStepWestOfFirstGuard(void)
 // Felix steps onto the first guard's ledge east of where he paces, metatiles
 // (16, 18) to (19, 18): the guard sees him and the party is sent back, unless
 // the east crate stands just west of Felix in the same row, hiding him.
-void scKibomboMountainsStepEastOfFirstGuard(void)
+static void scKibomboMountainsStepEastOfFirstGuard(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR *crate  = fdActorGet(ACTOR_EAST_CRATE);
@@ -908,14 +911,14 @@ void scKibomboMountainsStepEastOfFirstGuard(void)
 
 // Felix steps east of the second guard, metatiles (18, 28) to (18, 30): the
 // guard sees him and the party is sent back.
-void scKibomboMountainsStepEastOfSecondGuard(void)
+static void scKibomboMountainsStepEastOfSecondGuard(void)
 {
     scKibomboMountainsGuardSpotsParty(ACTOR_SECOND_GUARD);
 }
 
 // Felix steps south of the second guard, metatiles (14, 30) to (17, 32), in
 // front of where he looks: the guard sees him and the party is sent back.
-void scKibomboMountainsStepSouthOfSecondGuard(void)
+static void scKibomboMountainsStepSouthOfSecondGuard(void)
 {
     scKibomboMountainsGuardSpotsParty(ACTOR_SECOND_GUARD);
 }
@@ -923,7 +926,7 @@ void scKibomboMountainsStepSouthOfSecondGuard(void)
 // Felix steps onto the line of the rope above the third guard, metatiles (26,
 // 12) and (27, 12): walking the rope he is not seen, but anywhere else there
 // the guard sees him and the party is sent back.
-void scKibomboMountainsStepOnRopeAboveThirdGuard(void)
+static void scKibomboMountainsStepOnRopeAboveThirdGuard(void)
 {
     if (MainRoutineStateWork.movementMode != LEADER_MOVEMENT_ROPE)
         scKibomboMountainsGuardSpotsParty(ACTOR_THIRD_GUARD);
@@ -931,21 +934,21 @@ void scKibomboMountainsStepOnRopeAboveThirdGuard(void)
 
 // Felix steps west of the third guard, metatiles (25, 15), (24, 16) and (25,
 // 16): the guard sees him and the party is sent back.
-void scKibomboMountainsStepWestOfThirdGuard(void)
+static void scKibomboMountainsStepWestOfThirdGuard(void)
 {
     scKibomboMountainsGuardSpotsParty(ACTOR_THIRD_GUARD);
 }
 
 // Felix steps south west of the upper guard in the north room, metatiles (35,
 // 21) to (35, 23): the guard sees him and the party is sent back.
-void scKibomboMountainsStepWestOfUpperGuard(void)
+static void scKibomboMountainsStepWestOfUpperGuard(void)
 {
     scKibomboMountainsGuardSpotsParty(ACTOR_UPPER_GUARD);
 }
 
 // Felix steps south east of the upper guard, metatiles (41, 23) to (41, 26):
 // the guard sees him and the party is sent back.
-void scKibomboMountainsStepEastOfUpperGuard(void)
+static void scKibomboMountainsStepEastOfUpperGuard(void)
 {
     scKibomboMountainsGuardSpotsParty(ACTOR_UPPER_GUARD);
 }
@@ -953,7 +956,7 @@ void scKibomboMountainsStepEastOfUpperGuard(void)
 // Felix steps by the north end of the dog's run, metatiles (49, 22) to (49,
 // 24), (45, 24) and (45, 25): the dog sees him and barks, and the party is sent
 // back, unless the dog is eating the bone or shut in south of the pillar.
-void scKibomboMountainsStepByNorthEndOfDogRun(void)
+static void scKibomboMountainsStepByNorthEndOfDogRun(void)
 {
     if (!fdScriptGetFlag(FLAG_DOG_EATING_BONE)
         && !fdScriptGetFlag(FLAG_DOG_SHUT_SOUTH))
@@ -963,7 +966,7 @@ void scKibomboMountainsStepByNorthEndOfDogRun(void)
 // Felix steps south of the lower guard's path, metatiles (51, 36) to (51, 38)
 // and (47, 38) to (47, 40): the guard sees him and the party is sent back,
 // unless the crate has trapped him.
-void scKibomboMountainsStepSouthOfLowerGuard(void)
+static void scKibomboMountainsStepSouthOfLowerGuard(void)
 {
     if (!fdScriptGetFlag(FLAG_GUARD_KNOCKED_OUT))
         scKibomboMountainsGuardSpotsParty(ACTOR_LOWER_GUARD);
@@ -972,7 +975,7 @@ void scKibomboMountainsStepSouthOfLowerGuard(void)
 // Felix steps south east of the lower guard's path, metatiles (54, 38) to (55,
 // 41): the guard sees him and the party is sent back, unless the crate has
 // trapped him.
-void scKibomboMountainsStepSouthEastOfLowerGuard(void)
+static void scKibomboMountainsStepSouthEastOfLowerGuard(void)
 {
     if (!fdScriptGetFlag(FLAG_GUARD_KNOCKED_OUT))
         scKibomboMountainsGuardSpotsParty(ACTOR_LOWER_GUARD);
@@ -981,18 +984,18 @@ void scKibomboMountainsStepSouthEastOfLowerGuard(void)
 // Felix steps by the south end of the dog's run, metatiles (50, 30) to (50,
 // 32): the dog sees him and barks, and the party is sent back, unless the dog
 // is eating the bone or shut in north of the pillar.
-void scKibomboMountainsStepBySouthEndOfDogRun(void)
+static void scKibomboMountainsStepBySouthEndOfDogRun(void)
 {
     if (!fdScriptGetFlag(FLAG_DOG_SHUT_NORTH)
         && !fdScriptGetFlag(FLAG_DOG_EATING_BONE))
         scKibomboMountainsDogSpotsParty(ACTOR_GUARD_DOG);
 }
 
-extern Sint32 KibomboMountainsFirstGuardPaceScript[];
+static Sint32 KibomboMountainsFirstGuardPaceScript[];
 
 // clang-format off
 // A torch burning.
-Sint32 KibomboMountainsTorchScript[] = {
+static Sint32 KibomboMountainsTorchScript[] = {
     SC_ANIMATION(2),
     SC_END,
 };
@@ -1072,18 +1075,18 @@ Uint32 SceneExits[] = {
 };
 
 // A crate or pillar held still until it is pushed.
-Sint32 KibomboMountainsCrateScript[] = {
+static Sint32 KibomboMountainsCrateScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_END,
 };
 
 // The mountain path's actors.
-ACTOR_PLACE KibomboMountainsPlacements[] = {
+static ACTOR_PLACE KibomboMountainsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // A guard keeping watch where he stands, looking about to the south.
-Sint32 KibomboMountainsWatchScript[] = {
+static Sint32 KibomboMountainsWatchScript[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.1),
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1101,7 +1104,7 @@ Sint32 KibomboMountainsWatchScript[] = {
 };
 
 // The lower guard pacing his path, looking about to the south at each end.
-Sint32 KibomboMountainsPaceScript[] = {
+static Sint32 KibomboMountainsPaceScript[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.1),
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1127,13 +1130,13 @@ Sint32 KibomboMountainsPaceScript[] = {
 };
 
 // The crate over the knocked-out guard, jumping and rocking as he struggles inside.
-Sint32 KibomboMountainsCrateJumpScript[] = {
+static Sint32 KibomboMountainsCrateJumpScript[] = {
     SC_CALL(scActorBob),
     SC_END,
 };
 
 // The guard dog running up and down its path, hopping as it goes.
-Sint32 KibomboMountainsDogRunScript[] = {
+static Sint32 KibomboMountainsDogRunScript[] = {
     SC_SPEED(1.25),
     SC_ACCELERATION(0.25),
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1182,7 +1185,7 @@ Sint32 KibomboMountainsDogRunScript[] = {
 };
 
 // The north room's actors, by KIBOMBO_MOUNTAINS_NORTH_ACTOR_ID.
-ACTOR_PLACE KibomboMountainsNorthPlacements[] = {
+static ACTOR_PLACE KibomboMountainsNorthPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KIBOMBO_WARRIOR, FLAG_KIBOMBO_LETS_PARTY_PASS,
                     KibomboMountainsWatchScript,
                     616, 0, 328, FACING_NORTH, TALK_FACING_KEEP, 0),
@@ -1213,7 +1216,7 @@ ACTOR_PLACE KibomboMountainsNorthPlacements[] = {
 };
 
 // The first guard pacing his ledge, looking about to the south at each end.
-Sint32 KibomboMountainsFirstGuardPaceScript[] = {
+static Sint32 KibomboMountainsFirstGuardPaceScript[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.1),
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1239,7 +1242,7 @@ Sint32 KibomboMountainsFirstGuardPaceScript[] = {
 };
 
 // The second guard pacing his ledge, looking about to the south at each end.
-Sint32 KibomboMountainsSecondGuardPaceScript[] = {
+static Sint32 KibomboMountainsSecondGuardPaceScript[] = {
     SC_SPEED(0.5),
     SC_ACCELERATION(0.1),
     SC_SET(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID | ACTOR_SOLID),
@@ -1265,7 +1268,7 @@ Sint32 KibomboMountainsSecondGuardPaceScript[] = {
 };
 
 // The south room's actors, by KIBOMBO_MOUNTAINS_SOUTH_ACTOR_ID.
-ACTOR_PLACE KibomboMountainsSouthPlacements[] = {
+static ACTOR_PLACE KibomboMountainsSouthPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     392, 0, 200, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1319,12 +1322,12 @@ ACTOR_PLACE KibomboMountainsSouthPlacements[] = {
 };
 
 // The mountain path's cues.
-CUE KibomboMountainsCues[] = {
+static CUE KibomboMountainsCues[] = {
     {CUE_TABLE_END},
 };
 
 // The north room's cues.
-CUE KibomboMountainsNorthCues[] = {
+static CUE KibomboMountainsNorthCues[] = {
     {CUE_EXIT,
      KIBOMBO_MOUNTAINS_NORTH_WORLD_MAP, CONDITION_ALWAYS,
      KIBOMBO_MOUNTAINS_NORTH_WORLD_MAP},
@@ -1414,7 +1417,7 @@ CUE KibomboMountainsNorthCues[] = {
 };
 
 // The south room's cues.
-CUE KibomboMountainsSouthCues[] = {
+static CUE KibomboMountainsSouthCues[] = {
     {CUE_EXIT,
      KIBOMBO_MOUNTAINS_SOUTH_WORLD_MAP, CONDITION_ALWAYS,
      KIBOMBO_MOUNTAINS_SOUTH_WORLD_MAP},
@@ -1497,7 +1500,7 @@ CUE KibomboMountainsSouthCues[] = {
 };
 
 // The small cavern's cues.
-CUE KibomboMountainsCavernCues[] = {
+static CUE KibomboMountainsCavernCues[] = {
     {CUE_EXIT,
      KIBOMBO_MOUNTAINS_CAVERN_KIBOMBO_MOUNTAINS_NORTH_NORTH, CONDITION_ALWAYS,
      KIBOMBO_MOUNTAINS_CAVERN_KIBOMBO_MOUNTAINS_NORTH_NORTH},

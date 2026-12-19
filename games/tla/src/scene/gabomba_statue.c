@@ -262,8 +262,105 @@ enum
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "scene/gabomba_statue.h"
+#include "resource_ids.h"
+
+// The C library's absolute value, which the channel puzzle measures its paths
+// with.
+#ifdef MODERN
+static inline Sint32 abs(Sint32 value)
+{
+    return value < 0 ? -value : value;
+}
+#else
+Sint32 abs(Sint32);
+#endif
+
+// Coils a rope at its first post (fdRopeCoil, through the overlay's own import
+// row).
+void scGabombaStatueCoilRope(Sint32 index, Sint32 firstPost, Sint32 secondPost);
+void scGabombaStatuePlaceRope(Sint32 index,
+                              Sint32 flag,
+                              Sint32 firstPost,
+                              Sint32 secondPost);
+
+static void   scGabombaStatueTurnCogs(Sint32 direction);
+static void   scGabombaStatueStopClock(void);
+static Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check);
+static void   scGabombaStatueTurnWithCog(void);
+static void   scGabombaStatueRideSlidingCog(void);
+static void   scGabombaStatueRideRoller(void);
+static void   scGabombaStatueHopAcrossEastOrWest(void);
+static void   scGabombaStatueHopAcrossNorthOrSouth(void);
+static void   scGabombaStatueHearTheOffering(void);
+static void   scGabombaStatueClimbDownCorridorsLadder(void);
+static void   scGabombaStatueClimbDownLowerCogsLadder(void);
+static void   scGabombaStatueClimbDownSteelNortheastLadder(void);
+static void   scGabombaStatueClimbDownSteelEastLadder(void);
+static void   scGabombaStatueClimbDownMouseNorthLadder(void);
+static void   scGabombaStatueClimbDownMouseWestLadder(void);
+static void   scGabombaStatueClimbDownUpperCogsLadder(void);
+static void   scGabombaStatueClimbDownEyesLadder(void);
+static void   scGabombaStatuePinionsThrowLeaderSouth(void);
+static void   scGabombaStatueCogsTurnBack(void);
+static void   scGabombaStatuePressLeftArrowPanel(void);
+static void   scGabombaStatueReleaseLeftArrowPanel(void);
+static void   scGabombaStatuePressRightArrowPanel(void);
+static void   scGabombaStatueReleaseRightArrowPanel(void);
+static Sint32 GabombaStatueFlashCogScript[];
+static Sint32 GabombaStatueTurnToothScript[];
+static Uint32 GabombaStatueJennaFocusScript[];
+static Uint32 GabombaStatuePiersFocusScript[];
+static Uint32 GabombaStatueKradenFocusScript[];
+static Uint32 GabombaStatueKradenPointsScript[];
+static Sint32 GabombaStatueLookNorthAndEastScript[];
+static Sint32 GabombaStatueLookNorthAndWestScript[];
+static Uint32 GabombaStatuePinionReleaseScript[];
+static Uint32 GabombaStatueJennaWatchesScript[];
+static Uint32 GabombaStatueAkafubuComesUpScript[];
+static void   scGabombaStatueRestartClock(void);
+static void   scGabombaStatueHideCorridorsLadderTopBlock(void);
+static void   scGabombaStatueHideLowerCogsLadderTopBlocks(void);
+static Sint32 scGabombaStatueGetPuzzleSeed(void);
+static Sint32
+scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id);
+static void   scGabombaStatueFindBrokenMetatile(Uint32 *columnOut,
+                                                Uint32 *rowOut);
+static Uint32 GabombaStatueLookAtChannelScript[];
+static void   scGabombaStatueDrawCogMetatiles(void);
+static void   scGabombaStatueInitCorridors(void);
+static void   scGabombaStatueInitLowerCogs(void);
+static void   scGabombaStatueInitSteel(void);
+static void   scGabombaStatueInitUpperCogs(void);
+static void   scGabombaStatueInitEyes(void);
+static void   scGabombaStatueInitEntrance(void);
+static void   scGabombaStatueStartClock(Sint32 shown);
+static void   scGabombaStatueResetClock(void);
+static Sint32 scGabombaStatueLayPath(Sint32 startX,
+                                     Sint32 startZ,
+                                     Sint32 endX,
+                                     Sint32 endZ,
+                                     Sint32 length,
+                                     Sint32 direction,
+                                     Sint32 lastHeading,
+                                     Sint32 pathBit);
+static void
+scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state);
+static Sint32
+scGabombaStatuePickPiece(Sint32 row, Sint32 column, Sint32 direction);
+static void   scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised);
+static void   scGabombaStatueLoadBlockPictures(void);
+static void   scGabombaStatueRedrawChannel(void);
+static Sint32 scGabombaStatueLayChannel(Sint32 value);
+static void   scGabombaStatueCountDownShowingClock(void);
+static void   scGabombaStatueCountDown(void);
+static void   scGabombaStatueFadeByDepth(void);
+static void   scGabombaStatueLandFromFall(void);
+static void   scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z);
+static Sint32 scGabombaStatueGetClock(void);
+static Uint32 GabombaStatueCogShapes[];
 #include "scene/scene_actors.h"
+
+static void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
 #include "scene/exits/gabomba.h"
 #include "scene/exits/kibombo.h"
 #include "field/field_psynergy_state.h"
@@ -286,13 +383,13 @@ typedef struct PUZZLE_METATILE
     Uint8 occupied;
 } PUZZLE_METATILE;
 
-void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
-void scGabombaStatuePlaceSwitchActors(const Uint16 *entry);
+void        fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
+static void scGabombaStatuePlaceSwitchActors(const Uint16 *entry);
 #if FIX_FUNCTION_SIGNATURES
-void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick);
-void slImportLeaderStopMoving(void);
+static void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick);
+void        slImportLeaderStopMoving(void);
 #else
-void scGabombaStatueRaiseBlocks();
+static void scGabombaStatueRaiseBlocks();
 #endif
 
 extern const Sint32 *FieldEffectDurationScripts[];
@@ -305,14 +402,14 @@ enum
 
 // Talking to Steel, beside whom Felix lands after riding a pink drum off the
 // mouse's room, starts its battle.
-void scGabombaStatueFightSteel(void)
+static void scGabombaStatueFightSteel(void)
 {
     fdRequestDjinnBattle(ACTOR_STEEL, DJINNI_STEEL);
 }
 
 // A member of the party looking about: it turns between its two headings every
 // 10 to 49 ticks.
-Sint32 scGabombaStatueLookAround(ACTOR *actor)
+static Sint32 scGabombaStatueLookAround(ACTOR *actor)
 {
     if (actor->lookTimer != 0)
     {
@@ -340,12 +437,12 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneEntrances;
 }
 
-extern SCENE_REGION GabombaStatueEntranceExitRegions[];
-extern SCENE_REGION GabombaStatueCorridorsExitRegions[];
-extern SCENE_REGION GabombaStatueLowerCogsExitRegions[];
-extern SCENE_REGION GabombaStatueSteelExitRegions[];
-extern SCENE_REGION GabombaStatueMouseExitRegions[];
-extern SCENE_REGION GabombaStatueUpperCogsExitRegions[];
+static SCENE_REGION GabombaStatueEntranceExitRegions[];
+static SCENE_REGION GabombaStatueCorridorsExitRegions[];
+static SCENE_REGION GabombaStatueLowerCogsExitRegions[];
+static SCENE_REGION GabombaStatueSteelExitRegions[];
+static SCENE_REGION GabombaStatueMouseExitRegions[];
+static SCENE_REGION GabombaStatueUpperCogsExitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
@@ -373,7 +470,7 @@ const Uint32 *scGetExits(void)
 
 // The flashing cog's update: its colours swap between two orders every ten
 // ticks.
-Sint32 scGabombaStatueFlashCog(ACTOR *actor)
+static Sint32 scGabombaStatueFlashCog(ACTOR *actor)
 {
     Uint32 frame = TickCount;
 
@@ -531,11 +628,11 @@ enum
 
 // A charge's step along the channel: where it heads and the piece under it.
 #define CHARGE_STEP(heading, piece) (((heading) << 8) + (piece))
-extern Sint32 GabombaStatueCogDirection;
+static Sint32 GabombaStatueCogDirection;
 
 // Where the cog's tooth an actor rides is now: the rope's target hook, so that
 // a rope tied to it follows the turning cog.
-void          scGabombaStatueGetToothPos(ACTOR *actor, FIXED *x, FIXED *z)
+static void   scGabombaStatueGetToothPos(ACTOR *actor, FIXED *x, FIXED *z)
 {
     FIXED  pos[3];
     Sint32 angle = actor->sceneCount * TRIG_TURN / COG_TOOTH_STEPS;
@@ -550,7 +647,7 @@ void          scGabombaStatueGetToothPos(ACTOR *actor, FIXED *x, FIXED *z)
 }
 
 // A cog tooth's update: it turns about the cog's centre by the cogs' direction.
-Sint32 scGabombaStatueTurnTooth(ACTOR *actor)
+static Sint32 scGabombaStatueTurnTooth(ACTOR *actor)
 {
     Uint8 *phase = &actor->sceneCount;
     Sint32 angle = *phase * TRIG_TURN / COG_TOOTH_STEPS;
@@ -608,7 +705,7 @@ typedef struct SCENE_STATE
 
 // The scene's view of SceneStateWork (system/globals.h).
 #define SceneStateWork (*(SCENE_STATE *)SceneStateWork)
-extern Sint8 GabombaStatueCogAnimations[];
+static Sint8 GabombaStatueCogAnimations[];
 
 // How far a charge circles its orb statue each tick, in 256ths of a turn.
 enum
@@ -617,7 +714,7 @@ enum
 };
 
 // Each tick, keeps an actor circling the actor it watches.
-Sint32 scGabombaStatueCircleOwner(ACTOR *actor)
+static Sint32 scGabombaStatueCircleOwner(ACTOR *actor)
 {
     ACTOR *owner = &actor->watchedActor->actor;
 
@@ -635,14 +732,14 @@ Sint32 scGabombaStatueCircleOwner(ACTOR *actor)
     return 1;
 }
 
-extern ACTOR_PLACE GabombaStatuePlacements[];
-extern ACTOR_PLACE GabombaStatueCorridorsActorPlacements[];
-extern ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[];
-extern ACTOR_PLACE GabombaStatueSteelActorPlacements[];
-extern ACTOR_PLACE GabombaStatueMouseActorPlacements[];
-extern ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[];
-extern ACTOR_PLACE GabombaStatueEyesActorPlacements[];
-extern ACTOR_PLACE GabombaStatueEntranceActorPlacements[];
+static ACTOR_PLACE GabombaStatuePlacements[];
+static ACTOR_PLACE GabombaStatueCorridorsActorPlacements[];
+static ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[];
+static ACTOR_PLACE GabombaStatueSteelActorPlacements[];
+static ACTOR_PLACE GabombaStatueMouseActorPlacements[];
+static ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[];
+static ACTOR_PLACE GabombaStatueEyesActorPlacements[];
+static ACTOR_PLACE GabombaStatueEntranceActorPlacements[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -666,7 +763,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return table;
 }
 
-extern Sint8 GabombaStatueRopeStopSteps[];
+static Sint8 GabombaStatueRopeStopSteps[];
 
 // The ticks the cog's tooth takes to settle as the rope pulls taut.
 enum
@@ -682,7 +779,7 @@ enum
 // between the posts at metatiles (18, 5) and (20, 5), ties it to a tooth of the
 // blue cog. As it pulls taut the tooth rocks to a halt, and every cog in the
 // room stops, so Felix can cross them to the ladder on the east side.
-void scGabombaStatueLashRope(void)
+static void scGabombaStatueLashRope(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_FIRST_ROPE_POST_B);
     Sint32 direction;
@@ -703,7 +800,7 @@ void scGabombaStatueLashRope(void)
 }
 
 // The cog of sprite id within 24 pixels of origin, or null.
-ACTOR *scGabombaStatueFindCogUnder(ACTOR *origin, Sint32 id)
+static ACTOR *scGabombaStatueFindCogUnder(ACTOR *origin, Sint32 id)
 {
     Sint32 i;
 
@@ -725,7 +822,7 @@ ACTOR *scGabombaStatueFindCogUnder(ACTOR *origin, Sint32 id)
 
 // As scGabombaStatueFindCogUnder, but around the point 16 pixels ahead of
 // origin in its facing.
-ACTOR *scGabombaStatueFindCogAhead(ACTOR *origin, Sint32 id)
+static ACTOR *scGabombaStatueFindCogAhead(ACTOR *origin, Sint32 id)
 {
     FIXED  pos[3];
     Sint32 i;
@@ -750,10 +847,8 @@ ACTOR *scGabombaStatueFindCogAhead(ACTOR *origin, Sint32 id)
 }
 
 // The leader hops off a cog by dx, dz.
-void scGabombaStatueHopOffCog(ACTOR *actor,
-                              Sint32 dx,
-                              Sint32 dz,
-                              Sint32 velocity)
+static void
+scGabombaStatueHopOffCog(ACTOR *actor, Sint32 dx, Sint32 dz, Sint32 velocity)
 {
     Uint8 *flags = &actor->motionFlags;
     Uint8  saved;
@@ -779,7 +874,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor,
 }
 
 // Standing on a green cog turns the leader with it.
-void scGabombaStatueTurnWithCog(void)
+static void scGabombaStatueTurnWithCog(void)
 {
     Sint32 step = GabombaStatueCogDirection;
 
@@ -803,7 +898,7 @@ void scGabombaStatueTurnWithCog(void)
 
 // Standing on a blue cog carries the leader round with it, unless a wall stops
 // him.
-void scGabombaStatueRideBlueCog(void)
+static void scGabombaStatueRideBlueCog(void)
 {
     ACTOR  *actor, *cog;
     VECTOR3 test;
@@ -872,7 +967,7 @@ void scGabombaStatueRideBlueCog(void)
 
 // Standing on a red cog carries the leader east or west as it slides, kept on
 // its middle; 20 pixels from its centre he hops off the end.
-void scGabombaStatueRideSlidingCog(void)
+static void scGabombaStatueRideSlidingCog(void)
 {
     Sint32 *speed = &GabombaStatueCogDirection;
 
@@ -919,7 +1014,7 @@ void scGabombaStatueRideSlidingCog(void)
 
 // The ride on a pink drum of the mouse's room ends at its south end: the leader
 // drops off it to the room below.
-void scGabombaStatueEndRide(ACTOR *actor)
+static void scGabombaStatueEndRide(ACTOR *actor)
 {
     Uint32              i;
     MAIN_ROUTINE_STATE *routine;
@@ -961,7 +1056,7 @@ void scGabombaStatueEndRide(ACTOR *actor)
 // pillar one way and a pink drum the other, kept on its middle; 20 pixels from
 // its centre he hops off the end. A drum of the mouse's room carries him off
 // its south end and down to Steel's room.
-void scGabombaStatueRideRoller(void)
+static void scGabombaStatueRideRoller(void)
 {
     ACTOR *actor, *roller;
     Sint32 speed;
@@ -1040,7 +1135,7 @@ void scGabombaStatueRideRoller(void)
 }
 
 // Walking east or west off a sliding cog hops the leader to the next.
-void scGabombaStatueHopAcrossEastOrWest(void)
+static void scGabombaStatueHopAcrossEastOrWest(void)
 {
     Sint32 *speed = &GabombaStatueCogDirection;
 
@@ -1065,7 +1160,7 @@ void scGabombaStatueHopAcrossEastOrWest(void)
 }
 
 // Walking north or south off a roller hops the leader to the next.
-void scGabombaStatueHopAcrossNorthOrSouth(void)
+static void scGabombaStatueHopAcrossNorthOrSouth(void)
 {
     Sint32 *speed = &GabombaStatueCogDirection;
 
@@ -1093,7 +1188,7 @@ void scGabombaStatueHopAcrossNorthOrSouth(void)
 // When Felix walks to the far west of the mouse's room, metatile (14, 10), a
 // little mouse pops up, squeaks, and hops from cog to cog, showing the way
 // across. It does so once.
-void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
+static void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1165,10 +1260,10 @@ void scGabombaStatueMouseShowsTheWay(ACTOR *actor)
     fdScriptEnd();
 }
 
-void scGabombaStatueSendCharge(Sint32 id,
-                               Sint32 colorMode,
-                               Sint32 statueId,
-                               Sint32 angle);
+static void scGabombaStatueSendCharge(Sint32 id,
+                                      Sint32 colorMode,
+                                      Sint32 statueId,
+                                      Sint32 angle);
 
 // How the charges reached the statue in the middle (scGabombaStatueRunCharges),
 // which decides how the ceremony outside goes on.
@@ -1181,7 +1276,7 @@ typedef enum CHARGE_ARRIVAL
 } CHARGE_ARRIVAL;
 
 // Takes charge id off the map, stopped.
-void scGabombaStatueResetCharge(Sint32 id)
+static void scGabombaStatueResetCharge(Sint32 id)
 {
     fdActorSetPos(id, 0, 0);
     scFieldActorStop(id);
@@ -1190,7 +1285,7 @@ void scGabombaStatueResetCharge(Sint32 id)
 
 // Sends the four charges circling out of the orb statues, the blue statue's
 // green-tinted and the red's red-tinted.
-void scGabombaStatueReleaseCharges(void)
+static void scGabombaStatueReleaseCharges(void)
 {
     scGabombaStatueResetCharge(ACTOR_CHARGE_A);
     scGabombaStatueResetCharge(ACTOR_CHARGE_B);
@@ -1216,7 +1311,7 @@ void scGabombaStatueReleaseCharges(void)
 // Gabomba! Please accept this, our humble gift!"), the orb statues send their
 // charges along the channel, and how they reach the statue in the middle
 // decides how the ceremony outside goes.
-void scGabombaStatueHearTheOffering(void)
+static void scGabombaStatueHearTheOffering(void)
 {
     Sint32 result;
 
@@ -1284,14 +1379,14 @@ void scGabombaStatueHearTheOffering(void)
     }
 }
 
-extern CUE GabombaStatueCues[];
-extern CUE GabombaStatueCorridorsCues[];
-extern CUE GabombaStatueLowerCogsCues[];
-extern CUE GabombaStatueSteelCues[];
-extern CUE GabombaStatueMouseCues[];
-extern CUE GabombaStatueUpperCogsCues[];
-extern CUE GabombaStatueEyesCues[];
-extern CUE GabombaStatueEntranceCues[];
+static CUE GabombaStatueCues[];
+static CUE GabombaStatueCorridorsCues[];
+static CUE GabombaStatueLowerCogsCues[];
+static CUE GabombaStatueSteelCues[];
+static CUE GabombaStatueMouseCues[];
+static CUE GabombaStatueUpperCogsCues[];
+static CUE GabombaStatueEyesCues[];
+static CUE GabombaStatueEntranceCues[];
 
 const CUE *scGetCues(void)
 {
@@ -1318,7 +1413,7 @@ const CUE *scGetCues(void)
 // Felix walks to the top of the ladder at x, z, turns his back and climbs down
 // it, and the screen closes on him as he leaves for the room below by the
 // ladder's exit.
-void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
+static void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1347,7 +1442,7 @@ void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z)
 // north. Brushing past it does nothing.
 #define DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(                                  \
     name, row, westColumn, eastColumn, southColumn, southRow, holeX, holeZ)    \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);        \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                       \
@@ -1385,7 +1480,7 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
                                                   eastColumn,                  \
                                                   holeX,                       \
                                                   holeZ)                       \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);        \
         Sint32 x      = FIELD_METATILE(leader->x.fixed);                       \
@@ -1416,7 +1511,7 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(
 // Felix climbs down the ladder in the north-east of Steel's room, at metatile
 // (33, 7), to the north-east of the lower cogs room below, when he walks into
 // it from the west or the south.
-void scGabombaStatueClimbDownSteelNortheastLadder(void)
+static void scGabombaStatueClimbDownSteelNortheastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
@@ -1437,7 +1532,7 @@ void scGabombaStatueClimbDownSteelNortheastLadder(void)
 // Felix climbs down the ladder in the west of Steel's room, at metatile (6,
 // 13), to the west of the lower cogs room below, when he walks into it from any
 // side.
-void scGabombaStatueClimbDownSteelWestLadder(void)
+static void scGabombaStatueClimbDownSteelWestLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
@@ -1463,7 +1558,7 @@ void scGabombaStatueClimbDownSteelWestLadder(void)
 // Felix climbs down the ladder in the east of Steel's room, at metatile (42,
 // 13), to the east of the lower cogs room below, when he walks into it from the
 // north, the west or the south.
-void scGabombaStatueClimbDownSteelEastLadder(void)
+static void scGabombaStatueClimbDownSteelEastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
@@ -1507,7 +1602,7 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
 // Felix climbs down the ladder in the east of the mouse's room, beside its east
 // blue cog at metatile (42, 9), to the east of Steel's room below, when he
 // walks into it from the east or the south.
-void scGabombaStatueClimbDownMouseEastLadder(void)
+static void scGabombaStatueClimbDownMouseEastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 x      = FIELD_METATILE(leader->x.fixed);
@@ -1529,7 +1624,7 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(
 // Felix climbs down the ladder in the north-east of the eyes room, at metatile
 // (29, 9), back to the small idol's chamber below, when he walks into it from
 // the west or the south.
-void scGabombaStatueClimbDownEyesLadder(void)
+static void scGabombaStatueClimbDownEyesLadder(void)
 {
     ACTOR       *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32       x     = FIELD_METATILE(actor->x.fixed);
@@ -1565,7 +1660,7 @@ void scGabombaStatueClimbDownEyesLadder(void)
 // Felix walks into the gap between two turning pinions, which grind and pull
 // him through to (x, z) on the other side.
 #define DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(name, x, z)                       \
-    void name(ACTOR *actor)                                                    \
+    static void name(ACTOR *actor)                                             \
     {                                                                          \
         fdScriptStart();                                                       \
         scFieldScriptEndLastingPsynergy(0);                                    \
@@ -1585,7 +1680,7 @@ DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatuePinionsCarryLeaderNorth,
 // Once the cogs turn the other way, the pinions in the south-west of the
 // entrance hall throw Felix back out to the south when he walks into their gap,
 // and he lands with a rattle, leaning back.
-void scGabombaStatuePinionsThrowLeaderSouth(void)
+static void scGabombaStatuePinionsThrowLeaderSouth(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
 
@@ -1626,7 +1721,7 @@ DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(
     scGabombaStatueUpperCogsPinionsCarryLeaderNorth, 440, 184)
 
 // Draws the room's ladder-top blocks, or hides them.
-void scGabombaStatueSetLadderTopBlocksDrawn(Sint32 show)
+static void scGabombaStatueSetLadderTopBlocksDrawn(Sint32 show)
 {
     if (MainRoutineStateWork.next == SCENE_GABOMBA_STATUE_CORRIDORS)
         scActorsSetDrawn(show, ACTOR_CORRIDORS_LADDER_TOP_BLOCK, 1);
@@ -1634,17 +1729,17 @@ void scGabombaStatueSetLadderTopBlocksDrawn(Sint32 show)
         scActorsSetDrawn(show, ACTOR_LOWER_COGS_WEST_LADDER_TOP_BLOCK, 2);
 }
 
-extern Sint16 GabombaStatueStakes[];
+static Sint16      GabombaStatueStakes[];
 
 // Unused: draws the ladder-top blocks.
-UNUSED void   scGabombaStatueDrawLadderTopBlocks(void)
+UNUSED static void scGabombaStatueDrawLadderTopBlocks(void)
 {
     scGabombaStatueSetLadderTopBlocksDrawn(1);
     fdScriptSetFlag(FLAG_LADDER_TOP_BLOCKS_DRAWN);
 }
 
 // Hides the ladder-top blocks.
-void scGabombaStatueHideLadderTopBlocks(void)
+static void scGabombaStatueHideLadderTopBlocks(void)
 {
     scGabombaStatueSetLadderTopBlocksDrawn(0);
     fdScriptClearFlag(FLAG_LADDER_TOP_BLOCKS_DRAWN);
@@ -1655,7 +1750,7 @@ void scGabombaStatueHideLadderTopBlocks(void)
 // Pound on one of the two stakes either side of the flashing cog in the south
 // of its room, metatiles (20, 30) and (24, 30), drives it into the floor. Once
 // both are down, the cogs turn the other way.
-void scGabombaStatuePoundStake(Sint32 landed, Sint32 tick)
+static void scGabombaStatuePoundStake(Sint32 landed, Sint32 tick)
 {
     fdPoundSinkTarget(GabombaStatueStakes, landed, tick);
     if (fdScriptGetFlag(FLAG_GABOMBA_FIRST_STAKE_POUNDED)
@@ -1666,7 +1761,7 @@ void scGabombaStatuePoundStake(Sint32 landed, Sint32 tick)
 // When the second stake by the flashing cog is Pounded, the view pans to the
 // cog between the two stakes, the cogs stop with a clank, the flashing cog bobs
 // up and settles, and every cog starts turning the other way.
-void scGabombaStatueCogsTurnBack(void)
+static void scGabombaStatueCogsTurnBack(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_FLASHING_COG);
 
@@ -1694,7 +1789,7 @@ void scGabombaStatueCogsTurnBack(void)
 // Pound on the eyes room's stake raises the channel's blocks. It passes
 // scGabombaStatueRaiseBlocks no tick, so how far the stake sinks before the
 // fist lands is left to whatever that argument holds.
-void scGabombaStatuePoundEyesStake(Sint32 landed)
+static void scGabombaStatuePoundEyesStake(Sint32 landed)
 {
 #if FIX_FUNCTION_SIGNATURES
     scGabombaStatueRaiseBlocks(landed, 0);
@@ -1707,7 +1802,7 @@ void scGabombaStatuePoundEyesStake(Sint32 landed)
 
 // Once the blocks have risen, the Pounded stake stands up again to a rising
 // chime.
-void scGabombaStatueStakeStandsUp(void)
+static void scGabombaStatueStakeStandsUp(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_EYES_STAKE);
 
@@ -1721,7 +1816,7 @@ void scGabombaStatueStakeStandsUp(void)
 }
 
 // Each tick: once the offering's clock has run out, the offering is made.
-void scGabombaStatueCheckOfferingClock(void)
+static void scGabombaStatueCheckOfferingClock(void)
 {
     if (scGabombaStatueGetClock() == 0)
         FieldStateWork->raisedCue = RAISED_OFFERING_HEARD;
@@ -1729,7 +1824,7 @@ void scGabombaStatueCheckOfferingClock(void)
 
 // Hides actor id (SPRITE_COLOR_HIDDEN) and fixes it in place, sorted behind the
 // others.
-void scGabombaStatueHideActor(Sint32 id)
+static void scGabombaStatueHideActor(Sint32 id)
 {
     fdActorDisableById(id);
     scFieldActorSetSpriteColor(fdActorGet(id), SPRITE_COLOR_HIDDEN);
@@ -1739,7 +1834,7 @@ void scGabombaStatueHideActor(Sint32 id)
 
 // Coming back to the same spot hides the ladder-top blocks again unless they
 // were drawn when the party left; otherwise they are drawn.
-void scGabombaStatueRestoreLadderTopBlocks(void)
+static void scGabombaStatueRestoreLadderTopBlocks(void)
 {
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
@@ -1755,7 +1850,7 @@ void scGabombaStatueRestoreLadderTopBlocks(void)
 // Gives a room's ladder-top blocks SPRITE_COLOR_HIDDEN and holds them 36 pixels
 // up.
 #define DEFINE_GABOMBA_STATUE_HIDE_LADDER_TOP_BLOCKS(name, first, count)       \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         Uint32 i;                                                              \
         for (i = 0; i < count; i++)                                            \
@@ -1783,7 +1878,7 @@ DEFINE_GABOMBA_STATUE_HIDE_LADDER_TOP_BLOCKS(
 
 // Each tick: while a menu or Psynergy is up, the cogs and the rope posts stand
 // still.
-void scGabombaStatuePauseCogsInMenus(void)
+static void scGabombaStatuePauseCogsInMenus(void)
 {
     Sint32       step  = ANIM_STEP_NORMAL;
     Sint32       open  = 0;
@@ -1868,7 +1963,7 @@ enum
 
 // Gives the metatiles under every cog of the room their shapes and the metatile
 // behaviors that carry the leader with it, and fixes the cogs in place.
-void scGabombaStatueDrawCogMetatiles(void)
+static void scGabombaStatueDrawCogMetatiles(void)
 {
     Uint32    *dest    = (Uint32 *)MapGridShapes + COG_SHAPE_FIRST;
     Uint32    *src     = GabombaStatueCogShapes;
@@ -2037,7 +2132,7 @@ void scGabombaStatueDrawCogMetatiles(void)
 
 // Blends the room's layers by how far south the camera is: from 232 pixels, a
 // step of the blend's sixteen every 8 pixels.
-void scGabombaStatueFadeByDepth(void)
+static void scGabombaStatueFadeByDepth(void)
 {
     Sint32 blend;
     ACTOR *camera = FieldStateWork->camera;
@@ -2052,7 +2147,7 @@ void scGabombaStatueFadeByDepth(void)
 // Sets the row of cogs led by id turning by direction, its current picture held
 // for `ticks` more ticks: each room gives its rows 0 to 4, so that they do not
 // all step on the same tick.
-void scGabombaStatueSetCogTurn(Sint32 id, Sint32 direction, Sint32 ticks)
+static void scGabombaStatueSetCogTurn(Sint32 id, Sint32 direction, Sint32 ticks)
 {
     ACTOR *actor     = fdActorGet(id);
     void  *animation = actor->sprite;
@@ -2064,7 +2159,7 @@ void scGabombaStatueSetCogTurn(Sint32 id, Sint32 direction, Sint32 ticks)
 }
 
 // Sets the cogs' direction and turns every cog of the room that way.
-void scGabombaStatueTurnCogs(Sint32 direction)
+static void scGabombaStatueTurnCogs(Sint32 direction)
 {
     Sint16 scene;
 
@@ -2136,11 +2231,11 @@ void scGabombaStatueTurnCogs(Sint32 direction)
     }
 }
 
-extern Sint32 GabombaStatueChargeScript[];
+static Sint32 GabombaStatueChargeScript[];
 
 // Sets charge id circling the orb statue statueId from the angle given, tinted
 // colorMode.
-void          scGabombaStatueSendCharge(Sint32 id,
+static void   scGabombaStatueSendCharge(Sint32 id,
                                         Sint32 colorMode,
                                         Sint32 statueId,
                                         Sint32 angle)
@@ -2174,7 +2269,7 @@ void          scGabombaStatueSendCharge(Sint32 id,
 // falls into Steel's room, landing with a thump in a ring of dust; he sits a
 // moment as the screen shakes, then stands. One of the two drums lands him
 // beside Steel, who can then be talked to.
-void scGabombaStatueLandFromFall(void)
+static void scGabombaStatueLandFromFall(void)
 {
     ACTOR         *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Uint32         i;
@@ -2239,11 +2334,11 @@ void scGabombaStatueLandFromFall(void)
     fdScriptEnd();
 }
 
-extern Uint32 GabombaStatueLeaderFocusScript[];
+static Uint32 GabombaStatueLeaderFocusScript[];
 
 // Coming up the hole into the eyes room as the ceremony starts below: Akafubu
 // calls "Focus your energies!", and Kraden calls the party over to watch.
-void          scGabombaStatueFocusEnergies(void)
+static void   scGabombaStatueFocusEnergies(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -2314,7 +2409,7 @@ void          scGabombaStatueFocusEnergies(void)
 
 // The party watches the orb statues' charges run along the broken channel, and
 // is sent back down as the ceremony fails.
-void scGabombaStatueWatchTheChargesStick(void)
+static void scGabombaStatueWatchTheChargesStick(void)
 {
     Sint32 south = FACING_SOUTH;
 
@@ -2391,11 +2486,11 @@ void scGabombaStatueWatchTheChargesStick(void)
         GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B);
 }
 
-extern Uint32 GabombaStatueChannelSeeds[16];
+static Uint32 GabombaStatueChannelSeeds[16];
 
 // Kraden sees how the statue works, and the party agrees to mend the channel
 // for Akafubu's ceremony.
-void          scGabombaStatueSeeHowItWorks(void)
+static void   scGabombaStatueSeeHowItWorks(void)
 {
     Sint32 piers = SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_PIERS;
 
@@ -2566,7 +2661,7 @@ void          scGabombaStatueSeeHowItWorks(void)
 
 // Once the Gabomba has responded, Akafubu comes up into the statue, and the
 // party tells him how it mended the channel and where the orb went.
-void scGabombaStatueSawEnergyFlow(void)
+static void scGabombaStatueSawEnergyFlow(void)
 {
     Sint32 index = scGabombaStatueGetPuzzleSeed();
     FIXED  x;
@@ -2694,7 +2789,7 @@ void scGabombaStatueSawEnergyFlow(void)
 // Back from a failed ceremony whose charges reached the statue in the middle
 // apart, Kraden notices it is their timing that matters, and the clock starts
 // again.
-void scGabombaStatueKradenNoticesTiming(void)
+static void scGabombaStatueKradenNoticesTiming(void)
 {
     scGabombaStatueStopClock();
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
@@ -2783,7 +2878,7 @@ Sint32 scPrepareMap(void)
 }
 
 // Sets up the corridors room.
-void scGabombaStatueInitCorridors(void)
+static void scGabombaStatueInitCorridors(void)
 {
     scGabombaStatueHideCorridorsLadderTopBlock();
 }
@@ -2800,7 +2895,7 @@ scFieldRopePlace(Sint32 index, Sint32 flag, Sint32 firstPost, Sint32 secondPost)
 // Sets up the lower cogs room: its pinions let go of the leader coming in from
 // the west or the east of Steel's room, the stakes, the flashing cog raised
 // until both are Pounded, and the two ropes.
-void scGabombaStatueInitLowerCogs(void)
+static void scGabombaStatueInitLowerCogs(void)
 {
     if (MainRoutineStateWork.entrance
             >= GABOMBA_STATUE_LOWER_COGS_GABOMBA_STATUE_STEEL_WEST
@@ -2830,7 +2925,7 @@ void scGabombaStatueInitLowerCogs(void)
 }
 
 // Sets up Steel's room: its rope, and the fall in from the mouse's room.
-void scGabombaStatueInitSteel(void)
+static void scGabombaStatueInitSteel(void)
 {
     fdRopeInit();
     scFieldRopePlace(FIRST_ROPE,
@@ -2852,7 +2947,7 @@ void scGabombaStatueInitSteel(void)
 
 // Sets up the upper cogs room, below the small idol's chamber: its rope,
 // coiled.
-void scGabombaStatueInitUpperCogs(void)
+static void scGabombaStatueInitUpperCogs(void)
 {
     fdRopeInit();
 #if FIX_FUNCTION_SIGNATURES
@@ -2868,7 +2963,7 @@ void scGabombaStatueInitUpperCogs(void)
 
 // Which of the channel's seeds this game lays it from: the letters of the
 // leader's name added up.
-Sint32 scGabombaStatueGetPuzzleSeed(void)
+static Sint32 scGabombaStatueGetPuzzleSeed(void)
 {
     UNIT  *leader = gmUnitGet(MainRoutineStateWork.leaderActorId);
     Sint32 sum    = 0;
@@ -2880,7 +2975,7 @@ Sint32 scGabombaStatueGetPuzzleSeed(void)
 }
 
 // Sets up the eyes room: its orb statues, its charges and the channel.
-void scGabombaStatueInitEyes(void)
+static void scGabombaStatueInitEyes(void)
 {
     ACTOR *leader;
     Sint32 seed;
@@ -2972,7 +3067,7 @@ void scGabombaStatueInitEyes(void)
 }
 
 // Sets up the entrance hall; coming in from outside, Retreat leads back to it.
-void scGabombaStatueInitEntrance(void)
+static void scGabombaStatueInitEntrance(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
@@ -2997,7 +3092,7 @@ enum
 };
 
 // Loads the blocks' pictures into the VRAM cache.
-void scGabombaStatueLoadBlockPictures(void)
+static void scGabombaStatueLoadBlockPictures(void)
 {
     SCENE_STATE *state = &SceneStateWork;
     void        *buf   = scMemAllocate(PIECE_KINDS * BLOCK_PICTURE_BYTES);
@@ -3012,7 +3107,7 @@ void scGabombaStatueLoadBlockPictures(void)
 
 // Whether channel metatile (x, z) is taken: blocked, holding a block, or a
 // stop; 0 outside the grid.
-Sint32 scGabombaStatueIsMetatileTaken(Uint32 x, Uint32 z)
+static Sint32 scGabombaStatueIsMetatileTaken(Uint32 x, Uint32 z)
 {
     Uint8 *metatiles = ((Uint8 *)&SceneStateWork);
 
@@ -3035,7 +3130,7 @@ Sint32 scGabombaStatueIsMetatileTaken(Uint32 x, Uint32 z)
 }
 
 // Whether a metatile beside channel metatile (x, z) is taken.
-Bool scGabombaStatueHasTakenNeighbor(Sint32 x, Sint32 z)
+static Bool scGabombaStatueHasTakenNeighbor(Sint32 x, Sint32 z)
 {
     if (scGabombaStatueIsMetatileTaken(x, z - 1)
         || scGabombaStatueIsMetatileTaken(x, z + 1)
@@ -3049,7 +3144,7 @@ Bool scGabombaStatueHasTakenNeighbor(Sint32 x, Sint32 z)
 // Redraws the channel as the party left it: a raised block's socket open, the
 // other blocks in place, and once the Gabomba has responded every block set
 // back in.
-void scGabombaStatueRedrawChannel(void)
+static void scGabombaStatueRedrawChannel(void)
 {
     SCENE_STATE *state = &SceneStateWork;
     Uint32       row;
@@ -3092,7 +3187,8 @@ void scGabombaStatueRedrawChannel(void)
         }
 }
 
-Sint32 scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction);
+static Sint32
+scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction);
 
 // The metatiles of the charges' paths to the statue in the middle: the two sent
 // east run EAST_PATH_METATILES and the two sent west WEST_PATH_METATILES, so
@@ -3110,7 +3206,7 @@ enum
 // path reaches the statue in the middle as the puzzle needs, then breaks the
 // circuit and loosens the seven blocks, turned at random. Returns the seed it
 // was laid from.
-Sint32 scGabombaStatueLayChannel(Sint32 seed)
+static Sint32 scGabombaStatueLayChannel(Sint32 seed)
 {
     SCENE_STATE *state = &SceneStateWork;
     // n first gathers the results of the paths laid, nonzero when one of them
@@ -3427,14 +3523,14 @@ enum
 
 // scGabombaStatueLayPath's steps so far: each step's heading, metatile, piece,
 // headings tried and the paths through its metatile before it was joined.
-Uint8        GabombaStatuePathHeadings[32] BSS_DATA;
-Uint8        GabombaStatuePathColumns[32] BSS_DATA;
-Uint8        GabombaStatuePathRows[32] BSS_DATA;
-Uint8        GabombaStatuePathPieces[32] BSS_DATA;
-Uint8        GabombaStatuePathTried[32] BSS_DATA;
-Uint8        GabombaStatuePathMetatilePaths[32] BSS_DATA;
-extern Sint8 GabombaStatuePathSteps[];
-extern Uint8 GabombaStatuePieceJoins[];
+Uint8         GabombaStatuePathHeadings[32] BSS_DATA;
+Uint8         GabombaStatuePathColumns[32] BSS_DATA;
+Uint8         GabombaStatuePathRows[32] BSS_DATA;
+Uint8         GabombaStatuePathPieces[32] BSS_DATA;
+Uint8         GabombaStatuePathTried[32] BSS_DATA;
+Uint8         GabombaStatuePathMetatilePaths[32] BSS_DATA;
+static Sint8  GabombaStatuePathSteps[4][2];
+static Uint8  GabombaStatuePieceJoins[];
 
 // Lays a random path of `length` metatiles across the channel from (startX,
 // startZ), heading `direction`, to (endX, endZ), which it leaves by
@@ -3442,18 +3538,18 @@ extern Uint8 GabombaStatuePieceJoins[];
 // marked with the path's bit, pathBit. It backs up a step when a metatile has
 // no free way on. Returns 0, or -1 when the distance's parity rules such a path
 // out or the search gives up.
-Sint32       scGabombaStatueLayPath(Sint32 startX,
-                                    Sint32 startZ,
-                                    Sint32 endX,
-                                    Sint32 endZ,
-                                    Sint32 length,
-                                    Sint32 direction,
-                                    Sint32 lastHeading,
-                                    Sint32 pathBit)
+static Sint32 scGabombaStatueLayPath(Sint32 startX,
+                                     Sint32 startZ,
+                                     Sint32 endX,
+                                     Sint32 endZ,
+                                     Sint32 length,
+                                     Sint32 direction,
+                                     Sint32 lastHeading,
+                                     Sint32 pathBit)
 {
     Uint8 *metatiles, *kinds;
     Sint32 piece;
-    Sint32 spare, step, heading, used, dz, index, one;
+    Sint32 spare, step, heading, used, dz, one;
     Uint32 x, z, nextX, nextZ, tries, attempts;
     Uint8  tried;
 
@@ -3512,11 +3608,8 @@ Sint32       scGabombaStatueLayPath(Sint32 startX,
                 if ((tried >> heading) & one)
                     continue;
                 {
-                    Sint8 *steps  = GabombaStatuePathSteps;
-                    index         = heading * 2;
-                    nextX         = x + steps[index];
-                    index        += 1;
-                    nextZ         = z + steps[index];
+                    nextX = x + GabombaStatuePathSteps[heading][0];
+                    nextZ = z + GabombaStatuePathSteps[heading][1];
                 }
                 if (nextX < CHANNEL_COLUMNS && nextZ < CHANNEL_ROWS
                     && !(step == length - 1
@@ -3587,12 +3680,13 @@ done:
     return 0;
 }
 
-extern Uint8 GabombaStatuePieceTable[];
-extern Uint8 GabombaStatueTurnedPieces[];
+static Uint8 GabombaStatuePieceTable[];
+static Uint8 GabombaStatueTurnedPieces[];
 
 // The piece joining the heading a path enters a metatile by to the one it
 // leaves by, merged with the piece already there.
-Sint32 scGabombaStatuePickPiece(Sint32 enter, Sint32 leave, Sint32 existing)
+static Sint32
+scGabombaStatuePickPiece(Sint32 enter, Sint32 leave, Sint32 existing)
 {
     Sint32 piece = GabombaStatuePieceTable[enter * 4 + leave];
 
@@ -3612,7 +3706,8 @@ Sint32 scGabombaStatuePickPiece(Sint32 enter, Sint32 leave, Sint32 existing)
 }
 
 // Puts piece kind, with the paths state, at channel metatile (x, z).
-void scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state)
+static void
+scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state)
 {
     SceneStateWork.metatiles[z][x].kind  = kind;
     SceneStateWork.metatiles[z][x].state = state;
@@ -3621,7 +3716,7 @@ void scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state)
 // Raises the blocks over the room, their sockets open, or sets them in place:
 // each block's actor, numbered from id, stands over its metatile while it is
 // raised.
-void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
+static void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
 {
     SCENE_STATE *state = &SceneStateWork;
     Sint32       row;
@@ -3680,7 +3775,8 @@ void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
 
 // Turns the block at channel metatile (x, z) a quarter turn, and returns its
 // new piece.
-Sint32 scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction)
+static Sint32
+scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction)
 {
     SceneStateWork.metatiles[z][x].kind =
         GabombaStatueTurnedPieces[SceneStateWork.metatiles[z][x].kind * 2
@@ -3690,7 +3786,7 @@ Sint32 scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction)
 
 // A step of the Pound on the eyes room's stake: it sinks, and as it ends the
 // blocks rise.
-void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick)
+static void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick)
 {
     ACTOR *actor = fdActorGet(ACTOR_EYES_STAKE);
 
@@ -3706,7 +3802,7 @@ void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick)
 
 // Pounding a raised block sets it back into its place in the channel as the
 // fist lands.
-void scGabombaStatuePoundBlock(Sint32 landed)
+static void scGabombaStatuePoundBlock(Sint32 landed)
 {
     SCENE_STATE     *state;
     ACTOR           *actor;
@@ -3751,13 +3847,13 @@ void scGabombaStatuePoundBlock(Sint32 landed)
 }
 
 // Sets the channel blocks' animation (BLOCK_ANIM_TURN_*).
-void scGabombaStatueSetBlockAnimation(Sint32 animation)
+static void scGabombaStatueSetBlockAnimation(Sint32 animation)
 {
     fdActorSetAnimationById(SceneStateWork.firstBlock, animation);
 }
 
 // Turns every raised block a quarter turn.
-void scGabombaStatueTurnBlocks(Sint32 direction)
+static void scGabombaStatueTurnBlocks(Sint32 direction)
 {
     SCENE_STATE *state = &SceneStateWork;
     Sint32       id;
@@ -3791,7 +3887,7 @@ enum
 
 // Stepping onto the left arrow panel presses it, and with the blocks raised
 // turns them a quarter turn counterclockwise.
-void scGabombaStatuePressLeftArrowPanel(void)
+static void scGabombaStatuePressLeftArrowPanel(void)
 {
     SCENE_STATE *state = &SceneStateWork;
     Sint32       i;
@@ -3826,7 +3922,7 @@ void scGabombaStatuePressLeftArrowPanel(void)
 }
 
 // Stepping off the left arrow panel raises it again.
-void scGabombaStatueReleaseLeftArrowPanel(void)
+static void scGabombaStatueReleaseLeftArrowPanel(void)
 {
     if (SceneStateWork.leftArrowDown != 0)
     {
@@ -3841,7 +3937,7 @@ void scGabombaStatueReleaseLeftArrowPanel(void)
 }
 
 // The right arrow panel: as the left, turning the blocks clockwise.
-void scGabombaStatuePressRightArrowPanel(void)
+static void scGabombaStatuePressRightArrowPanel(void)
 {
     SCENE_STATE *state = &SceneStateWork;
     Sint32       i;
@@ -3876,7 +3972,7 @@ void scGabombaStatuePressRightArrowPanel(void)
 }
 
 // Stepping off the right arrow panel raises it again.
-void scGabombaStatueReleaseRightArrowPanel(void)
+static void scGabombaStatueReleaseRightArrowPanel(void)
 {
     if (SceneStateWork.rightArrowDown != 0)
     {
@@ -3900,7 +3996,7 @@ enum
 
 // Each tick: draws the raised blocks over the room, turning while an arrow
 // panel turns them.
-void scGabombaStatueDrawRaisedBlocks(void)
+static void scGabombaStatueDrawRaisedBlocks(void)
 {
     Sint32       affine = 0;
     SCENE_STATE *state  = &SceneStateWork;
@@ -3956,7 +4052,7 @@ void scGabombaStatueDrawRaisedBlocks(void)
 // Sets up the channel puzzle on entering the eyes room: its grid from the map's
 // metatile (x, z), laid from seed, its blocks the actors from id. Coming back,
 // it is redrawn as the party left it. Returns the seed it was laid from.
-Sint32
+static Sint32
 scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id)
 {
     SCENE_STATE *state = &SceneStateWork;
@@ -3983,8 +4079,8 @@ scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id)
     return laidSeed;
 }
 
-extern Sint32 GabombaStatueChargeShrinkScript[];
-extern Uint32 GabombaStatueChargeBurstScript[];
+static Sint32 GabombaStatueChargeShrinkScript[];
+static Uint32 GabombaStatueChargeBurstScript[];
 
 // The ticks a charge takes to cross a metatile of the channel, and the
 // metatiles a run of the charges crosses at most.
@@ -3999,7 +4095,7 @@ enum
 // bursts where that piece does not go on its way, and shrinks away where it is
 // stopped short of the statue in the middle or reaches a raised block's socket.
 // The actor id scGabombaStatueRunCharges passes is never read.
-void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
+static void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
 {
     Sint16       *savedColumn  = &charge->chargeColumn;
     Sint32        column       = *savedColumn;
@@ -4191,7 +4287,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
 
 // Runs the four charges from the orb statues along the channel until each has
 // stopped and, with check, tells how they reached the statue in the middle.
-Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
+static Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
 {
     ACTOR *actor;
     Sint32 second = first + 1;
@@ -4327,7 +4423,7 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
 }
 
 // Finds the metatile where the circuit is broken: a block with no piece on it.
-void scGabombaStatueFindBrokenMetatile(Uint32 *columnOut, Uint32 *rowOut)
+static void scGabombaStatueFindBrokenMetatile(Uint32 *columnOut, Uint32 *rowOut)
 {
     Uint32 z;
     Uint32 x;
@@ -4387,7 +4483,7 @@ typedef struct CLOCK_WORK
     ((CLOCK_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE + 256))
 
 // Converts the remaining ticks into minutes, seconds and tenths (`MM:SS:T`).
-void scGabombaStatueFormatClock(Sint32 time, Uint8 *text)
+static void scGabombaStatueFormatClock(Sint32 time, Uint8 *text)
 {
     if (time < 0)
         time = 0;
@@ -4408,7 +4504,7 @@ void scGabombaStatueFormatClock(Sint32 time, Uint8 *text)
 // Plays the clock's tick each second and returns the scale of the changing
 // digits, which shrink out of sight and grow back over the last third of each
 // second, as the clock counts down to its tick.
-Sint32 scGabombaStatueTickClock(Sint32 time)
+static Sint32 scGabombaStatueTickClock(Sint32 time)
 {
     CLOCK_WORK *clock   = CLOCK_STATE;
     Sint32      tick    = time % TICKS_PER_SECOND;
@@ -4441,7 +4537,7 @@ Sint32 scGabombaStatueTickClock(Sint32 time)
 
 // Draws the clock's minutes and seconds, doubled in size, the colon and each
 // digit about to change taking the ticking scale.
-void scGabombaStatueDrawClock(void)
+static void scGabombaStatueDrawClock(void)
 {
     CLOCK_WORK      *clock = CLOCK_STATE;
     Uint8           *digit = clock->timeShown;
@@ -4502,7 +4598,7 @@ void scGabombaStatueDrawClock(void)
 }
 
 // Counts the clock down while no menu is open, and draws it.
-void scGabombaStatueCountDownShowingClock(void)
+static void scGabombaStatueCountDownShowingClock(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     CLOCK_WORK  *clock = CLOCK_STATE;
@@ -4514,7 +4610,7 @@ void scGabombaStatueCountDownShowingClock(void)
 }
 
 // Counts the clock down while no menu is open.
-void scGabombaStatueCountDown(void)
+static void scGabombaStatueCountDown(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     CLOCK_WORK  *clock = CLOCK_STATE;
@@ -4527,7 +4623,7 @@ void scGabombaStatueCountDown(void)
 // The counter survives a return to the room with the party in place.
 // The digit tiles and VRAM entry belong to the current visit and are
 // rebuilt even when the countdown runs hidden.
-void scGabombaStatueStartClock(Sint32 shown)
+static void scGabombaStatueStartClock(Sint32 shown)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
     Uint8      *tiles;
@@ -4553,7 +4649,7 @@ void scGabombaStatueStartClock(Sint32 shown)
 }
 
 // Stops the clock's countdown.
-void scGabombaStatueStopClock(void)
+static void scGabombaStatueStopClock(void)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
 
@@ -4564,7 +4660,7 @@ void scGabombaStatueStopClock(void)
 }
 
 // Starts the clock counting down from a minute.
-void scGabombaStatueRestartClock(void)
+static void scGabombaStatueRestartClock(void)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
 
@@ -4576,20 +4672,20 @@ void scGabombaStatueRestartClock(void)
 }
 
 // The ticks left on the clock.
-Sint32 scGabombaStatueGetClock(void)
+static Sint32 scGabombaStatueGetClock(void)
 {
     return CLOCK_STATE->timer;
 }
 
 // Sets the clock back to a minute.
-void scGabombaStatueResetClock(void)
+static void scGabombaStatueResetClock(void)
 {
     CLOCK_STATE->timer = TICKS_PER_SECOND * 60;
 }
 
 // Puts out the stakes of a table of rows (actor, kind, flag), ended by -1, each
 // standing or driven down as its flag says.
-void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
+static void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
 {
     Sint32 value;
 
@@ -4608,7 +4704,7 @@ void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
 
 // The shapes scGabombaStatueDrawCogMetatiles writes over the map's from
 // COG_SHAPE_FIRST.
-Uint32 GabombaStatueCogShapes[] = {
+static Uint32 GabombaStatueCogShapes[] = {
     [COG_SHAPE_GREEN_COG - COG_SHAPE_FIRST]           = MAP_SHAPE(7, 0, 2, 0),
     [COG_SHAPE_TOP - COG_SHAPE_FIRST]                 = MAP_SHAPE(0, 2, 0, 0),
     [COG_SHAPE_NORTHWEST - COG_SHAPE_FIRST]           = MAP_SHAPE(3, 0, 2, 0),
@@ -4625,14 +4721,14 @@ Uint32 GabombaStatueCogShapes[] = {
 
 // Each cog's animation by the cogs' direction + 1: turning back, stopped and
 // turning.
-Sint8 GabombaStatueCogAnimations[] = {
+static Sint8 GabombaStatueCogAnimations[] = {
     3,
     1,
     2,
     0,
 };
 
-Uint32 GabombaStatuePinionReleaseScript[] = {
+static Uint32 GabombaStatuePinionReleaseScript[] = {
     SC_RELEASE,
 };
 
@@ -4649,12 +4745,12 @@ LATE_DATA Uint8 GabombaStatueUnusedTurnedPieces[] = {
 };
 
 // The step along each heading as (column, row).
-LATE_DATA Sint8 GabombaStatuePathSteps[] = {
-    1, 0, 0, 1, -1, 0, 0, -1,
+static LATE_DATA Sint8 GabombaStatuePathSteps[4][2] = {
+    {1, 0}, {0, 1}, {-1, 0}, {0, -1},
 };
 
 // The headings each piece joins, a bit each; a crossing, two curves and a stop let no new path in.
-LATE_DATA Uint8 GabombaStatuePieceJoins[] = {
+static LATE_DATA Uint8 GabombaStatuePieceJoins[] = {
     [PIECE_NONE] = 0,
     [PIECE_NORTH_SOUTH] = HEADING_BIT(HEADING_SOUTH) | HEADING_BIT(HEADING_NORTH),
     [PIECE_EAST_WEST] = HEADING_BIT(HEADING_EAST) | HEADING_BIT(HEADING_WEST),
@@ -4669,7 +4765,7 @@ LATE_DATA Uint8 GabombaStatuePieceJoins[] = {
 };
 
 // The piece joining each heading a path enters a metatile by (a row of four) to each it leaves by.
-LATE_DATA Uint8 GabombaStatuePieceTable[] = {
+static LATE_DATA Uint8 GabombaStatuePieceTable[] = {
     // Heading east, in by the west side; out east, south, back west, north.
     PIECE_EAST_WEST, PIECE_SOUTH_WEST, PIECE_STOP, PIECE_WEST_NORTH,
     // Heading south, in by the north side.
@@ -4687,9 +4783,9 @@ LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 // The way the cogs turn, which each tooth an actor rides steps by.
-LATE_DATA Sint32 GabombaStatueCogDirection = 0;
+static LATE_DATA Sint32 GabombaStatueCogDirection = 0;
 
-LATE_DATA Uint32 GabombaStatueLeaderFocusScript[] = {
+static LATE_DATA Uint32 GabombaStatueLeaderFocusScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 184),
     SC_SYNC,
@@ -4697,7 +4793,7 @@ LATE_DATA Uint32 GabombaStatueLeaderFocusScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 GabombaStatueJennaFocusScript[] = {
+static LATE_DATA Uint32 GabombaStatueJennaFocusScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(488, 0, 176),
     SC_SYNC,
@@ -4708,7 +4804,7 @@ LATE_DATA Uint32 GabombaStatueJennaFocusScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 GabombaStatuePiersFocusScript[] = {
+static LATE_DATA Uint32 GabombaStatuePiersFocusScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(456, 0, 176),
     SC_SYNC,
@@ -4719,7 +4815,7 @@ LATE_DATA Uint32 GabombaStatuePiersFocusScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 GabombaStatueKradenFocusScript[] = {
+static LATE_DATA Uint32 GabombaStatueKradenFocusScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(464, 0, 208),
     SC_SYNC,
@@ -4730,7 +4826,7 @@ LATE_DATA Uint32 GabombaStatueKradenFocusScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 GabombaStatueKradenPointsScript[] = {
+static LATE_DATA Uint32 GabombaStatueKradenPointsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(432, 0, 286),
     SC_SYNC,
@@ -4743,7 +4839,7 @@ LATE_DATA Uint32 GabombaStatueKradenPointsScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 GabombaStatueLookAtChannelScript[] = {
+static LATE_DATA Uint32 GabombaStatueLookAtChannelScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(348, 0, 312),
     SC_SYNC,
@@ -4756,21 +4852,21 @@ LATE_DATA Uint32 GabombaStatueLookAtChannelScript[] = {
 // The party looking about as the charges run, each turning between north and north-east (or
 // north-west) by scGabombaStatueLookAround: the timer and user words are where the actor keeps
 // lookFacing and lookOtherFacing.
-LATE_DATA Sint32 GabombaStatueLookNorthAndEastScript[] = {
+static LATE_DATA Sint32 GabombaStatueLookNorthAndEastScript[] = {
     SC_SET(SW_TIMER, FACING_NORTH),
     SC_SET(SW_USER_VALUE, FACING_NORTHEAST),
     SC_SET(SW_SCENE_BYTE, 0),
     SC_CALL(scGabombaStatueLookAround),
 };
 
-LATE_DATA Sint32 GabombaStatueLookNorthAndWestScript[] = {
+static LATE_DATA Sint32 GabombaStatueLookNorthAndWestScript[] = {
     SC_SET(SW_TIMER, FACING_NORTH),
     SC_SET(SW_USER_VALUE, FACING_NORTHWEST),
     SC_SET(SW_SCENE_BYTE, 0),
     SC_CALL(scGabombaStatueLookAround),
 };
 
-LATE_DATA Uint32 GabombaStatueJennaWatchesScript[] = {
+static LATE_DATA Uint32 GabombaStatueJennaWatchesScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 308),
     SC_SYNC,
@@ -4783,7 +4879,7 @@ LATE_DATA Uint32 GabombaStatueJennaWatchesScript[] = {
     SC_END,
 };
 
-LATE_DATA Uint32 GabombaStatueAkafubuComesUpScript[] = {
+static LATE_DATA Uint32 GabombaStatueAkafubuComesUpScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(472, 0, 308),
     SC_SYNC,
@@ -4797,7 +4893,7 @@ LATE_DATA Uint32 GabombaStatueAkafubuComesUpScript[] = {
 };
 
 // The stakes beside the flashing cog: actor, its look, and the flag Pounding it sets.
-LATE_DATA Sint16 GabombaStatueStakes[] = {
+static LATE_DATA Sint16 GabombaStatueStakes[] = {
     ACTOR_FIRST_STAKE, STAKE_MOSSY_STONE, FLAG_GABOMBA_FIRST_STAKE_POUNDED,
     ACTOR_SECOND_STAKE, STAKE_MOSSY_STONE, FLAG_GABOMBA_SECOND_STAKE_POUNDED,
     -1, 0,
@@ -4805,7 +4901,7 @@ LATE_DATA Sint16 GabombaStatueStakes[] = {
 
 // The random seeds a game's channel is laid from, one picked by the leader's name
 // (scGabombaStatueGetPuzzleSeed).
-LATE_DATA Uint32 GabombaStatueChannelSeeds[] = {
+static LATE_DATA Uint32 GabombaStatueChannelSeeds[] = {
     36, 122, 201, 312, 431, 504,
     619, 712, 823, 908, 1054, 1121,
     1207, 1311, 1401, 1555,
@@ -4816,20 +4912,20 @@ LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueEntranceExitRegions[] = {
+static LATE_DATA SCENE_REGION GabombaStatueEntranceExitRegions[] = {
     {784, 16, 80, 800, 32, 96, CONDITION_ALWAYS, GABOMBA_STATUE_ENTRANCE_KIBOMBO_STATUE_GROUNDS},
     {80, 48, 368, 96, 64, 384, CONDITION_ALWAYS,
      GABOMBA_STATUE_ENTRANCE_GABOMBA_STATUE_CORRIDORS},
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueCorridorsExitRegions[] = {
+static LATE_DATA SCENE_REGION GabombaStatueCorridorsExitRegions[] = {
     {464, 16, 240, 480, 32, 256, CONDITION_ALWAYS,
      GABOMBA_STATUE_CORRIDORS_GABOMBA_STATUE_LOWER_COGS},
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueLowerCogsExitRegions[] = {
+static LATE_DATA SCENE_REGION GabombaStatueLowerCogsExitRegions[] = {
     {528, 16, 64, 544, 32, 80, CONDITION_ALWAYS,
      GABOMBA_STATUE_LOWER_COGS_GABOMBA_STATUE_STEEL_NORTHEAST},
     {96, 16, 160, 112, 32, 176, CONDITION_ALWAYS,
@@ -4839,7 +4935,7 @@ LATE_DATA SCENE_REGION GabombaStatueLowerCogsExitRegions[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueSteelExitRegions[] = {
+static LATE_DATA SCENE_REGION GabombaStatueSteelExitRegions[] = {
     {384, 16, 112, 400, 32, 128, CONDITION_ALWAYS,
      GABOMBA_STATUE_STEEL_GABOMBA_STATUE_MOUSE_NORTHWEST},
     {96, 16, 144, 112, 32, 160, CONDITION_ALWAYS,
@@ -4849,13 +4945,13 @@ LATE_DATA SCENE_REGION GabombaStatueSteelExitRegions[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueMouseExitRegions[] = {
+static LATE_DATA SCENE_REGION GabombaStatueMouseExitRegions[] = {
     {432, 16, 448, 448, 32, 464, CONDITION_ALWAYS,
      GABOMBA_STATUE_MOUSE_GABOMBA_STATUE_UPPER_COGS},
     {SCENE_TABLE_END},
 };
 
-LATE_DATA SCENE_REGION GabombaStatueUpperCogsExitRegions[] = {
+static LATE_DATA SCENE_REGION GabombaStatueUpperCogsExitRegions[] = {
     {304, 16, 144, 320, 32, 160, CONDITION_ALWAYS,
      GABOMBA_STATUE_UPPER_COGS_GABOMBA_STATUE_CHAMBER_IDOL},
     {SCENE_TABLE_END},
@@ -4945,23 +5041,23 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-LATE_DATA Sint32 GabombaStatueFlashCogScript[] = {
+static LATE_DATA Sint32 GabombaStatueFlashCogScript[] = {
     SC_CALL(scGabombaStatueFlashCog),
     SC_END,
 };
 
-LATE_DATA Sint32 GabombaStatueTurnToothScript[] = {
+static LATE_DATA Sint32 GabombaStatueTurnToothScript[] = {
     SC_CALL(scGabombaStatueTurnTooth),
     SC_END,
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueCorridorsActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueCorridorsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     472, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     296, 0, 88, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, (Sint32)GabombaStatueTurnToothScript,
@@ -5023,7 +5119,7 @@ LATE_DATA ACTOR_PLACE GabombaStatueLowerCogsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueSteelActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueSteelActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     56, 0, 168, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5098,7 +5194,7 @@ LATE_DATA ACTOR_PLACE GabombaStatueSteelActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueMouseActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueMouseActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     56, 0, 152, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_GREEN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5192,7 +5288,7 @@ LATE_DATA ACTOR_PLACE GabombaStatueMouseActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     312, 0, 232, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5210,12 +5306,12 @@ LATE_DATA ACTOR_PLACE GabombaStatueUpperCogsActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA Sint32 GabombaStatueChargeScript[] = {
+static LATE_DATA Sint32 GabombaStatueChargeScript[] = {
     SC_CALL(scGabombaStatueCircleOwner),
     SC_END,
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueEyesActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueEyesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CARVED_FACE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     392, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_ORB_PEDESTAL, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5259,7 +5355,7 @@ LATE_DATA ACTOR_PLACE GabombaStatueEyesActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatueEntranceActorPlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatueEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     616, 0, 288, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BROWN_COG, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -5277,26 +5373,26 @@ LATE_DATA ACTOR_PLACE GabombaStatueEntranceActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-LATE_DATA ACTOR_PLACE GabombaStatuePlacements[] = {
+static LATE_DATA ACTOR_PLACE GabombaStatuePlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // How the tooth the first rope is tied to rocks as the rope pulls taut, a step of its turn each
 // tick.
-LATE_DATA Sint8 GabombaStatueRopeStopSteps[] = {
+static LATE_DATA Sint8 GabombaStatueRopeStopSteps[] = {
     1, 1, 1, 0, 0, 0, -1, -1,
     -1, 0, 0, 0, 1, 1, 0, 0,
     -1, -1, 0, 0, 1, 0, -1, 0,
     0, 0, 0, 0,
 };
 
-LATE_DATA CUE GabombaStatueCorridorsCues[] = {
+static LATE_DATA CUE GabombaStatueCorridorsCues[] = {
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueClimbDownCorridorsLadder)},
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueLowerCogsCues[] = {
+static LATE_DATA CUE GabombaStatueLowerCogsCues[] = {
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueClimbDownLowerCogsLadder)},
     {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS,
@@ -5315,7 +5411,7 @@ LATE_DATA CUE GabombaStatueLowerCogsCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueSteelCues[] = {
+static LATE_DATA CUE GabombaStatueSteelCues[] = {
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueClimbDownSteelNortheastLadder)},
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_SECOND_LADDER_DOWN, CONDITION_ALWAYS,
@@ -5343,7 +5439,7 @@ LATE_DATA CUE GabombaStatueSteelCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueMouseCues[] = {
+static LATE_DATA CUE GabombaStatueMouseCues[] = {
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueClimbDownMouseNorthLadder)},
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_SECOND_LADDER_DOWN, CONDITION_ALWAYS,
@@ -5370,7 +5466,7 @@ LATE_DATA CUE GabombaStatueMouseCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueUpperCogsCues[] = {
+static LATE_DATA CUE GabombaStatueUpperCogsCues[] = {
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueClimbDownUpperCogsLadder)},
     {CUE_STEP, METATILE_BEHAVIOR_GREEN_COG, CONDITION_ALWAYS,
@@ -5396,7 +5492,7 @@ LATE_DATA CUE GabombaStatueUpperCogsCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueEyesCues[] = {
+static LATE_DATA CUE GabombaStatueEyesCues[] = {
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_FIRST_LADDER_DOWN, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatueClimbDownEyesLadder)},
     {CUE_STEP, METATILE_BEHAVIOR_AROUND_LEFT_ARROW, CONDITION_ALWAYS,
@@ -5430,7 +5526,7 @@ LATE_DATA CUE GabombaStatueEyesCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueEntranceCues[] = {
+static LATE_DATA CUE GabombaStatueEntranceCues[] = {
     {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP, CONDITION_ALWAYS,
      SCRIPT_REF(scGabombaStatuePinionsCarryLeaderNorth)},
     {CUE_STEP, METATILE_BEHAVIOR_PINION_GAP_TURNED_BACK, CONDITION_ALWAYS,
@@ -5438,13 +5534,13 @@ LATE_DATA CUE GabombaStatueEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-LATE_DATA CUE GabombaStatueCues[] = {
+static LATE_DATA CUE GabombaStatueCues[] = {
     {CUE_TABLE_END},
 };
 
 // Each piece turned a quarter turn counterclockwise and clockwise, a pair a piece in
 // CHANNEL_PIECE's order.
-LATE_DATA Uint8 GabombaStatueTurnedPieces[] = {
+static LATE_DATA Uint8 GabombaStatueTurnedPieces[] = {
     PIECE_NONE, PIECE_NONE,
     PIECE_EAST_WEST, PIECE_EAST_WEST,
     PIECE_NORTH_SOUTH, PIECE_NORTH_SOUTH,
@@ -5459,7 +5555,7 @@ LATE_DATA Uint8 GabombaStatueTurnedPieces[] = {
     PIECE_SOCKET, PIECE_SOCKET,
 };
 
-LATE_DATA Uint32 GabombaStatueChargeBurstScript[] = {
+static LATE_DATA Uint32 GabombaStatueChargeBurstScript[] = {
     SC_ANIMATION(ANIM_CHARGE_BURSTING),
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, toFIXED(5) / 128),
@@ -5474,7 +5570,7 @@ LATE_DATA Uint32 GabombaStatueChargeBurstScript[] = {
     SC_END,
 };
 
-LATE_DATA Sint32 GabombaStatueChargeShrinkScript[] = {
+static LATE_DATA Sint32 GabombaStatueChargeShrinkScript[] = {
     SC_ANIMATION(ANIM_CHARGE_CIRCLING),
     SC_SET(SW_SCALE_X, toFIXED(2)),
     SC_SET(SW_SCALE_Y, toFIXED(2)),

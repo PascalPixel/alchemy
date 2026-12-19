@@ -55,22 +55,29 @@
 #include "scene/exits/crossbone_isle.h"
 #include "scene/pushed_actor.h"
 
-extern Sint32         CrossboneIsleKeysBaneSquashScript[];
-extern Sint32         CrossboneIsleKeysBaneWalkTargets[][2];
-extern SCENE_ENTRANCE CrossboneIsleKeysRoomEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleStatuesEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleBaneEntrances[];
-extern Uint32         CrossboneIsleKeysExits[];
-extern ACTOR_PLACE    CrossboneIsleKeysActorPlacementsOther[];
-extern ACTOR_PLACE    CrossboneIsleKeysRoomActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleStatuesActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleBaneActorPlacements[];
-extern CUE            CrossboneIsleKeysCuesOther[];
-extern CUE            CrossboneIsleKeysRoomCues[];
-extern CUE            CrossboneIsleStatuesCues[];
-extern CUE            CrossboneIsleBaneCues[];
-extern Uint32         CrossboneIsleKeysStatueColumns[];
-extern Sint32         CrossboneIsleKeysIconTimer;
+static Sint32 CrossboneIsleKeysBaneSquashScript[];
+
+typedef struct BANE_WALK_TARGET
+{
+    Sint32 x;
+    Sint32 z;
+} BANE_WALK_TARGET;
+
+static BANE_WALK_TARGET CrossboneIsleKeysBaneWalkTargets[];
+static SCENE_ENTRANCE   CrossboneIsleKeysRoomEntrances[];
+static SCENE_ENTRANCE   CrossboneIsleStatuesEntrances[];
+static SCENE_ENTRANCE   CrossboneIsleBaneEntrances[];
+static Uint32           CrossboneIsleKeysExits[];
+static ACTOR_PLACE      CrossboneIsleKeysActorPlacementsOther[];
+static ACTOR_PLACE      CrossboneIsleKeysRoomActorPlacements[];
+static ACTOR_PLACE      CrossboneIsleStatuesActorPlacements[];
+static ACTOR_PLACE      CrossboneIsleBaneActorPlacements[];
+static CUE              CrossboneIsleKeysCuesOther[];
+static CUE              CrossboneIsleKeysRoomCues[];
+static CUE              CrossboneIsleStatuesCues[];
+static CUE              CrossboneIsleBaneCues[];
+static Uint32           CrossboneIsleKeysStatueColumns[];
+static Sint32           CrossboneIsleKeysIconTimer;
 
 // Bane's room: the pillar on the raised platform in the south-west has been
 // pushed off it and stands lower down, until the party leaves the cave's area
@@ -358,8 +365,6 @@ static inline void scCrossboneIsleKeysLiftFirstPillar(Sint32 column,
     fdActorGet(ACTOR_FIRST_PILLAR)->y.fixed     = toFIXED(32);
 }
 
-#include "shared/pushed_actor.c"
-
 // Talking to Bane on the spiked ledge in the south-east of Bane's room while
 // Halt holds it still: Bane, a Venus Djinni, joins the party.
 static void scCrossboneIsleKeysBaneJoins(void)
@@ -391,7 +396,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SceneFallbackEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -609,8 +614,8 @@ static void scCrossboneIsleKeysBaneKeepsAway(void)
             djinni->acceleration  = fdActorGet(ACTOR_PARTY_LEADER)->speedLimit;
             target               -= METATILE_BEHAVIOR_BANE_CORNER_FIRST;
             fdActorWalkTo(ACTOR_BANE,
-                          CrossboneIsleKeysBaneWalkTargets[target][0],
-                          CrossboneIsleKeysBaneWalkTargets[target][1]);
+                          CrossboneIsleKeysBaneWalkTargets[target].x,
+                          CrossboneIsleKeysBaneWalkTargets[target].z);
         }
     }
 }
@@ -1897,7 +1902,7 @@ static void scCrossboneIsleKeysInitBane(void)
 
 // clang-format off
 
-Sint32 CrossboneIsleKeysBaneSquashScript[] = {
+static Sint32 CrossboneIsleKeysBaneSquashScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),
     SC_WAIT(2),
@@ -1928,7 +1933,7 @@ Sint32 CrossboneIsleKeysBaneSquashScript[] = {
 // Where Bane runs to, in pixels, when Isaac steps onto each of the twelve metatiles round the three
 // spikes on the south-east ledge, from METATILE_BEHAVIOR_BANE_CORNER_FIRST on: always the spot
 // across the spikes from him.
-Sint32 CrossboneIsleKeysBaneWalkTargets[][2] = {
+static BANE_WALK_TARGET CrossboneIsleKeysBaneWalkTargets[] = {
     { 888, 856 },
     { 872, 856 },
     { 856, 856 },
@@ -1945,7 +1950,7 @@ Sint32 CrossboneIsleKeysBaneWalkTargets[][2] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_ENTRANCE CrossboneIsleKeysRoomEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleKeysRoomEntrances[] = {
     { CROSSBONE_ISLE_KEYS_CROSSBONE_ISLE_THIRD_FLOOR_EAST, CONDITION_ALWAYS,
       200, 0, 968, FACING_NORTH, 0, 24, 560, 504, 1008, 0 },
     { CROSSBONE_ISLE_KEYS_CROSSBONE_ISLE_THIRD_FLOOR_WEST, CONDITION_ALWAYS,
@@ -1953,7 +1958,7 @@ SCENE_ENTRANCE CrossboneIsleKeysRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleStatuesEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleStatuesEntrances[] = {
     { CROSSBONE_ISLE_STATUES_CROSSBONE_ISLE_FOURTH_FLOOR_EAST, CONDITION_ALWAYS,
       200, 0, 408, FACING_NORTH, 0, 40, 0, 464, 440, 0 },
     { CROSSBONE_ISLE_STATUES_CROSSBONE_ISLE_FOURTH_FLOOR_WEST, CONDITION_ALWAYS,
@@ -1961,7 +1966,7 @@ SCENE_ENTRANCE CrossboneIsleStatuesEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleBaneEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleBaneEntrances[] = {
     { CROSSBONE_ISLE_BANE_CROSSBONE_ISLE_SIXTH_FLOOR_EAST, CONDITION_ALWAYS,
       776, 0, 952, FACING_NORTH, 0, 512, 544, 928, 992, 0 },
     { CROSSBONE_ISLE_BANE_CROSSBONE_ISLE_SIXTH_FLOOR_WEST, CONDITION_ALWAYS,
@@ -1969,7 +1974,7 @@ SCENE_ENTRANCE CrossboneIsleBaneEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 CrossboneIsleKeysExits[] = {
+static Uint32 CrossboneIsleKeysExits[] = {
     SCENE_EXITS(CrossboneIsleKeys),
     SCENE_EXIT(CROSSBONE_ISLE_KEYS_CROSSBONE_ISLE_THIRD_FLOOR_EAST,
                CrossboneIsleThirdFloor,
@@ -1994,11 +1999,11 @@ Uint32 CrossboneIsleKeysExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE CrossboneIsleKeysActorPlacementsOther[] = {
+static ACTOR_PLACE CrossboneIsleKeysActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleKeysRoomActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleKeysRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         80, 0, 1016, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2012,7 +2017,7 @@ ACTOR_PLACE CrossboneIsleKeysRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleStatuesActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleStatuesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 152, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LADY_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2026,7 +2031,7 @@ ACTOR_PLACE CrossboneIsleStatuesActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleBaneActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleBaneActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         616, 0, 680, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2047,11 +2052,11 @@ ACTOR_PLACE CrossboneIsleBaneActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE CrossboneIsleKeysCuesOther[] = {
+static CUE CrossboneIsleKeysCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleKeysRoomCues[] = {
+static CUE CrossboneIsleKeysRoomCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_KEYS_CROSSBONE_ISLE_THIRD_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_KEYS_CROSSBONE_ISLE_THIRD_FLOOR_WEST },
     { PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS), 0, CONDITION_ALWAYS,
@@ -2094,7 +2099,7 @@ CUE CrossboneIsleKeysRoomCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleStatuesCues[] = {
+static CUE CrossboneIsleStatuesCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_STATUES_CROSSBONE_ISLE_FOURTH_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_STATUES_CROSSBONE_ISLE_FOURTH_FLOOR_WEST },
     { CUE_STEP, METATILE_BEHAVIOR_STATUES_BEFORE_THIRD_STATUE, CONDITION_ALWAYS,
@@ -2136,7 +2141,7 @@ CUE CrossboneIsleStatuesCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleBaneCues[] = {
+static CUE CrossboneIsleBaneCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_BANE_CROSSBONE_ISLE_SIXTH_FLOOR_EAST },
     { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_BANE_CROSSBONE_ISLE_SIXTH_FLOOR_WEST },
     { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_THIRD_PILLAR, CONDITION_ALWAYS,
@@ -2217,11 +2222,11 @@ CUE CrossboneIsleBaneCues[] = {
 
 // The column the third and fourth statues stand in as they slide to stay in
 // front of Isaac; the third entry is the fifth statue's, which nothing slides.
-Uint32 CrossboneIsleKeysStatueColumns[] = {
+static Uint32 CrossboneIsleKeysStatueColumns[] = {
     16,
     21,
     0,
 };
 
 // Unused: the tick counter of scCrossboneIsleKeysUnusedRedrawKeyActors.
-Sint32 CrossboneIsleKeysIconTimer = 0;
+static Sint32 CrossboneIsleKeysIconTimer = 0;

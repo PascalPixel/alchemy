@@ -67,12 +67,12 @@ typedef enum YALLAM_ROOMS_SHOPS_ACTOR_ID
     ACTOR_ITEM_COUNTER
 } YALLAM_ROOMS_SHOPS_ACTOR_ID;
 
-extern ACTOR_PLACE    YallamRoomsPlacements[];
-extern ACTOR_PLACE    YallamRoomsInnPlacements[];
-extern ACTOR_PLACE    YallamRoomsShopsPlacements[];
-extern CUE            YallamRoomsCues[];
-extern CUE            YallamRoomsInnCues[];
-extern CUE            YallamRoomsShopsCues[];
+static ACTOR_PLACE    YallamRoomsPlacements[];
+static ACTOR_PLACE    YallamRoomsInnPlacements[];
+static ACTOR_PLACE    YallamRoomsShopsPlacements[];
+static CUE            YallamRoomsCues[];
+static CUE            YallamRoomsInnCues[];
+static CUE            YallamRoomsShopsCues[];
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -102,7 +102,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Sunshine the blacksmith thinks of the swamp he cannot reach without rain, and
 // once the party has had him forge, of his joy at working.
-Sint32 scYallamRoomsMindReadSunshine(void)
+static Sint32 scYallamRoomsMindReadSunshine(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -125,7 +125,7 @@ Sint32 scYallamRoomsMindReadSunshine(void)
 
 // Sunshine's wife thinks him stubborn, and once he forges, wonders what came
 // over him.
-Sint32 scYallamRoomsMindReadSunshinesWife(void)
+static Sint32 scYallamRoomsMindReadSunshinesWife(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -148,7 +148,7 @@ Sint32 scYallamRoomsMindReadSunshinesWife(void)
 
 // Sunshine's child thinks of the artist in Dad, and once he forges, of Dad at
 // work again.
-Sint32 scYallamRoomsMindReadSunshinesChild(void)
+static Sint32 scYallamRoomsMindReadSunshinesChild(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -170,7 +170,7 @@ Sint32 scYallamRoomsMindReadSunshinesChild(void)
 
 // "Dad's not doing any work right now, but I'm making some basic things for the
 // villagers."
-Sint32 scYallamRoomsTalkToSunshinesChild(void)
+static Sint32 scYallamRoomsTalkToSunshinesChild(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -192,7 +192,7 @@ Sint32 scYallamRoomsTalkToSunshinesChild(void)
 
 // The weapon merchant, read across the counter, thinks of the money Sunshine
 // could make.
-Sint32 scYallamRoomsMindReadWeaponMerchant(void)
+static Sint32 scYallamRoomsMindReadWeaponMerchant(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -204,7 +204,7 @@ Sint32 scYallamRoomsMindReadWeaponMerchant(void)
 }
 
 // The armor merchant, read across the counter, finds his own stock boring.
-Sint32 scYallamRoomsMindReadArmorMerchant(void)
+static Sint32 scYallamRoomsMindReadArmorMerchant(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -217,7 +217,7 @@ Sint32 scYallamRoomsMindReadArmorMerchant(void)
 
 // The item merchant, read across the counter, wonders what Sunshine wants in
 // Taopo Swamp.
-Sint32 scYallamRoomsMindReadItemMerchant(void)
+static Sint32 scYallamRoomsMindReadItemMerchant(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -243,7 +243,7 @@ const CUE *scGetCues(void)
 // door asks "Do you like children's songs?". Yes, and she says she doesn't care
 // for them herself, lyrics that make no sense and a stupid dance; no, and she
 // agrees she hates them and will write a better one some day.
-void scYallamRoomsAskLikeChildrensSongs(void)
+static void scYallamRoomsAskLikeChildrensSongs(void)
 {
     Sint32 msg;
 
@@ -283,7 +283,7 @@ enum
 
 // Yallam's weapon merchant sells across the counter, and otherwise wishes
 // Sunshine would work.
-void scYallamRoomsTalkToWeaponMerchant(Sint32 actor)
+static void scYallamRoomsTalkToWeaponMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -305,7 +305,7 @@ void scYallamRoomsTalkToWeaponMerchant(Sint32 actor)
 
 // Yallam's armor merchant sells across the counter, and otherwise sends the
 // party to Sunshine for something special.
-void scYallamRoomsTalkToArmorMerchant(Sint32 actor)
+static void scYallamRoomsTalkToArmorMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -327,7 +327,7 @@ void scYallamRoomsTalkToArmorMerchant(Sint32 actor)
 
 // Yallam's item merchant sells across the counter, and otherwise points the way
 // to Taopo Swamp.
-void scYallamRoomsTalkToItemMerchant(Sint32 actor)
+static void scYallamRoomsTalkToItemMerchant(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -348,7 +348,7 @@ void scYallamRoomsTalkToItemMerchant(Sint32 actor)
 
 // Yallam's innkeeper takes the party in across the counter, and otherwise talks
 // of the town that never gets tourists.
-void scYallamRoomsTalkToInnkeeper(Sint32 actor)
+static void scYallamRoomsTalkToInnkeeper(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -373,7 +373,7 @@ void scYallamRoomsTalkToInnkeeper(Sint32 actor)
 // scMikasallaRoomsTalkToYallamHealer runs it, and nothing in Yallam's rooms
 // calls this copy. The healer tends the party across the counter, and otherwise
 // speaks of the hope a Sanctum brings to far-off shores.
-UNUSED void scYallamRoomsTalkToHealer(Sint32 actor)
+static UNUSED void scYallamRoomsTalkToHealer(Sint32 actor)
 {
     Uint16 facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
 
@@ -396,7 +396,7 @@ UNUSED void scYallamRoomsTalkToHealer(Sint32 actor)
 // Unused: Sunshine asks whether the party wants something forged, and either
 // way will only work in the rain; no cue runs it. "Ah, so you want me to make
 // you a little something special?"
-UNUSED void scYallamRoomsOfferToForge(void)
+static UNUSED void scYallamRoomsOfferToForge(void)
 {
     Sint32 msg;
 
@@ -423,7 +423,7 @@ UNUSED void scYallamRoomsOfferToForge(void)
 
 // Whether anyone in the party carries something Sunshine can forge: a rusty
 // weapon, or a material from Tear Stone to Orihalcon.
-Bool scYallamRoomsPartyHasForgeMaterial(void)
+static Bool scYallamRoomsPartyHasForgeMaterial(void)
 {
     Sint32 item;
 
@@ -448,7 +448,7 @@ Bool scYallamRoomsPartyHasForgeMaterial(void)
 // steps aside. While he works, or while his wife holds what he made, he says
 // so. The forge stays open (`FLAG_FORGE_OPEN`) while he works or his wife holds
 // the item, even once the party carries no more material.
-void scYallamRoomsTalkToSunshine(void)
+static void scYallamRoomsTalkToSunshine(void)
 {
     Sint32 msg;
 
@@ -561,7 +561,7 @@ void scYallamRoomsTalkToSunshine(void)
 // Sunshine's wife keeps the smithy: she explains the forge, hands over what
 // Sunshine made and takes the payment. "This? This is the blacksmith Sunshine's
 // smithy, the best forge in Weyard!"
-void scYallamRoomsTalkToSunshinesWife(Sint32 actor)
+static void scYallamRoomsTalkToSunshinesWife(Sint32 actor)
 {
     if (!fdScriptGetFlag(FLAG_FORGE_OPEN))
     {
@@ -770,14 +770,14 @@ Uint32 SceneExits[] = {
 
 // Unused: the actors of a room that is neither the inn nor the shops, which this overlay has none
 // of.
-ACTOR_PLACE YallamRoomsPlacements[] = {
+static ACTOR_PLACE YallamRoomsPlacements[] = {
     {SCENE_TABLE_END},
 };
 // clang-format on
 
 // The two houses, the inn and Sunshine's house and smithy, in
 // YALLAM_ROOMS_INN_ACTOR_ID order.
-ACTOR_PLACE YallamRoomsInnPlacements[] = {
+static ACTOR_PLACE YallamRoomsInnPlacements[] = {
 #if !YEPP_SONGS_VILLAGER_FURTHER_SOUTH
     ACTOR_PLACEMENT(SPRITE_SUNSHINES_CHILD,
                     CONDITION_ALWAYS,
@@ -885,7 +885,7 @@ ACTOR_PLACE YallamRoomsInnPlacements[] = {
 
 // clang-format off
 // The shops, in YALLAM_ROOMS_SHOPS_ACTOR_ID order.
-ACTOR_PLACE YallamRoomsShopsPlacements[] = {
+static ACTOR_PLACE YallamRoomsShopsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_GREY_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         144, 0, 188, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_WOMAN_WITH_HEADBAND, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -906,7 +906,7 @@ ACTOR_PLACE YallamRoomsShopsPlacements[] = {
 };
 
 // Unused: the exits of a room that is neither the inn nor the shops.
-CUE YallamRoomsCues[] = {
+static CUE YallamRoomsCues[] = {
     {CUE_EXIT, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
     {CUE_TABLE_END},
@@ -914,7 +914,7 @@ CUE YallamRoomsCues[] = {
 // clang-format on
 
 // The inn's exits, its people talked to and read, and the forge's oven.
-CUE YallamRoomsInnCues[] = {
+static CUE YallamRoomsInnCues[] = {
     {CUE_EXIT,
      YALLAM_ROOMS_INN_YALLAM_SOUTHEAST, CONDITION_ALWAYS,
      YALLAM_ROOMS_INN_YALLAM_SOUTHEAST},
@@ -995,7 +995,7 @@ CUE YallamRoomsInnCues[] = {
 
 // The shops' exits and their people, talked to and read; each merchant answers
 // across his counter too.
-CUE YallamRoomsShopsCues[] = {
+static CUE YallamRoomsShopsCues[] = {
     {CUE_EXIT,
      YALLAM_ROOMS_SHOPS_YALLAM_EAST, CONDITION_ALWAYS,
      YALLAM_ROOMS_SHOPS_YALLAM_EAST},

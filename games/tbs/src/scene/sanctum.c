@@ -59,30 +59,32 @@
 #include "text/msg_ids.h"
 
 const ACTOR_PLACE    *scGetActorPlacements(void);
-extern Uint32         SanctumLeaderCircleScript[];
-extern Uint32         SanctumGaretCircleScript[];
-extern Sint32         ItemIconGrowScript[];
-extern Sint32         SanctumItemIconEndScript[];
-extern SCENE_ENTRANCE SanctumEntrances[];
-extern Uint32         SanctumExits[];
-extern ACTOR_PLACE    SanctumNoActorPlacements[];
-extern ACTOR_PLACE    SanctumValeActorPlacements[];
-extern ACTOR_PLACE    SanctumIvanActorPlacement[];
-extern ACTOR_PLACE    SanctumVaultBilibinActorPlacements[];
-extern ACTOR_PLACE    SanctumQuestActorPlacements[];
-extern ACTOR_PLACE    SanctumAltinXianActorPlacements[];
-extern CUE            SanctumValeCues[];
-extern CUE            SanctumVaultCues[];
-extern CUE            SanctumVaultRevisitCues[];
-extern CUE            SanctumQuestCues[];
-extern CUE            SanctumValeCuesAfterLeaving[];
-extern CUE            SanctumValeCuesAfterKalay[];
-extern CUE            SanctumAltinCues[];
-extern CUE            SanctumBilibinCues[];
-extern CUE            SanctumXianCues[];
-extern Sint32         SanctumCursorOffsets[];
-extern Sint32         SanctumOrbitingSparkleScript[];
-extern Sint32         SanctumSparkEndScript[];
+static Uint32         SanctumLeaderCircleScript[];
+static Uint32         SanctumGaretCircleScript[];
+static Sint32         ItemIconGrowScript[];
+static Sint32         SanctumItemIconEndScript[];
+static SCENE_ENTRANCE SanctumEntrances[];
+static Uint32         SanctumExits[];
+static ACTOR_PLACE    SanctumNoActorPlacements[];
+static ACTOR_PLACE    SanctumValeActorPlacements[];
+#if IVAN_REACTS_TO_NEW_FRIENDS_QUESTION
+static ACTOR_PLACE SanctumIvanActorPlacement[];
+#endif
+static ACTOR_PLACE SanctumVaultBilibinActorPlacements[];
+static ACTOR_PLACE SanctumQuestActorPlacements[];
+static ACTOR_PLACE SanctumAltinXianActorPlacements[];
+static CUE         SanctumValeCues[];
+static CUE         SanctumVaultCues[];
+static CUE         SanctumVaultRevisitCues[];
+static CUE         SanctumQuestCues[];
+static CUE         SanctumValeCuesAfterLeaving[];
+static CUE         SanctumValeCuesAfterKalay[];
+static CUE         SanctumAltinCues[];
+static CUE         SanctumBilibinCues[];
+static CUE         SanctumXianCues[];
+static Sint32      SanctumCursorOffsets[];
+static Sint32      SanctumOrbitingSparkleScript[];
+static Sint32      SanctumSparkEndScript[];
 
 // The metatiles the room's step cues answer.
 typedef enum SANCTUM_METATILE_BEHAVIOR
@@ -190,7 +192,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return SanctumEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2329,7 +2331,7 @@ static void scSanctumTalkAboutJourneyFromXian(void)
 }
 
 // clang-format off
-Uint32 SanctumLeaderCircleScript[] = {
+static Uint32 SanctumLeaderCircleScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(2.5),
     SC_ACCELERATION(0.5),
@@ -2355,7 +2357,7 @@ Uint32 SanctumLeaderCircleScript[] = {
     SC_END,
 };
 
-Uint32 SanctumGaretCircleScript[] = {
+static Uint32 SanctumGaretCircleScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(2.5),
     SC_ACCELERATION(0.5),
@@ -2383,12 +2385,12 @@ Uint32 SanctumGaretCircleScript[] = {
 
 #include "shared/item_icon_grow_script.c"
 
-Sint32 SanctumItemIconEndScript[] = {
+static Sint32 SanctumItemIconEndScript[] = {
     SC_WAIT(60),
     SC_RELEASE,
 };
 
-SCENE_ENTRANCE SanctumEntrances[] = {
+static SCENE_ENTRANCE SanctumEntrances[] = {
     { SANCTUM_UNUSED, CONDITION_ALWAYS, 120, 0, 100, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SANCTUM_VALE, CONDITION_ALWAYS, 199, 0, 246, FACING_NORTH, 0, 64, 8, 336, 272, 0 },
     { SANCTUM_VALE_AFTER_DEFEAT, CONDITION_ALWAYS,
@@ -2408,7 +2410,7 @@ SCENE_ENTRANCE SanctumEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 SanctumExits[] = {
+static Uint32 SanctumExits[] = {
     SCENE_EXITS(Sanctum),
     SCENE_EXIT(SANCTUM_VALE, Vale, VALE_FROM_SANCTUM),
     SCENE_EXIT(SANCTUM_VAULT, Vault, VAULT_SANCTUM),
@@ -2422,11 +2424,11 @@ Uint32 SanctumExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SanctumNoActorPlacements[] = {
+static ACTOR_PLACE SanctumNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SanctumValeActorPlacements[] = {
+static ACTOR_PLACE SanctumValeActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2441,14 +2443,14 @@ ACTOR_PLACE SanctumValeActorPlacements[] = {
 };
 
 #if IVAN_REACTS_TO_NEW_FRIENDS_QUESTION
-ACTOR_PLACE SanctumIvanActorPlacement[] = {
+static ACTOR_PLACE SanctumIvanActorPlacement[] = {
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_PARTY, 0),
     { SCENE_TABLE_END },
 };
 #endif
 
-ACTOR_PLACE SanctumVaultBilibinActorPlacements[] = {
+static ACTOR_PLACE SanctumVaultBilibinActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_TALL_HAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 130, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_BEARDED_MAN_IN_LONG_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -2458,7 +2460,7 @@ ACTOR_PLACE SanctumVaultBilibinActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SanctumQuestActorPlacements[] = {
+static ACTOR_PLACE SanctumQuestActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         208, 0, 168, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_THEN_WATCH, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_IN_TALL_HAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2478,13 +2480,13 @@ ACTOR_PLACE SanctumQuestActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE SanctumAltinXianActorPlacements[] = {
+static ACTOR_PLACE SanctumAltinXianActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_IN_TALL_HAT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 132, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     { SCENE_TABLE_END },
 };
 
-CUE SanctumValeCues[] = {
+static CUE SanctumValeCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumOurPsynergyWasGivenToUs) },
     { CUE_TALK, ACTOR_EAST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumPsynergyIsAPowerThatShould) },
@@ -2492,7 +2494,7 @@ CUE SanctumValeCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumVaultCues[] = {
+static CUE SanctumVaultCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToVaultHealer) },
     { CUE_TALK, ACTOR_SANCTUM_MEMBER, FLAG_VAULT_THIEVES_JAILED,
       SCRIPT_REF(scSanctumTalkAboutGoldenStatue) },
@@ -2506,7 +2508,7 @@ CUE SanctumVaultCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumVaultRevisitCues[] = {
+static CUE SanctumVaultRevisitCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VAULT_REVISIT },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToVaultHealer) },
     { CUE_TALK, ACTOR_SANCTUM_MEMBER, CONDITION_ALWAYS,
@@ -2518,7 +2520,7 @@ CUE SanctumVaultRevisitCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumQuestCues[] = {
+static CUE SanctumQuestCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskQuestAgain) },
     { CUE_TALK, ACTOR_GARET, CONDITION_ALWAYS, MSGNO(MsgSanctumItIsATerribleBurdenTo) },
     { CUE_TALK, ACTOR_DORA, CONDITION_ALWAYS, MSGNO(MsgSanctumMotherWouldNeverDoubtYourCourage) },
@@ -2533,7 +2535,7 @@ CUE SanctumQuestCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumValeCuesAfterLeaving[] = {
+static CUE SanctumValeCuesAfterLeaving[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VALE },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, MSGNO(MsgSanctumThePowerOfMtAlephStems) },
@@ -2547,7 +2549,7 @@ CUE SanctumValeCuesAfterLeaving[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumValeCuesAfterKalay[] = {
+static CUE SanctumValeCuesAfterKalay[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_VALE },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkToHealer) },
     { CUE_TALK, ACTOR_WEST_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumAskAboutNewAdepts) },
@@ -2561,7 +2563,7 @@ CUE SanctumValeCuesAfterKalay[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumAltinCues[] = {
+static CUE SanctumAltinCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_ALTIN },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutAltinMonsters) },
     // Unused: a copy of the row above, which always answers first.
@@ -2573,7 +2575,7 @@ CUE SanctumAltinCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumBilibinCues[] = {
+static CUE SanctumBilibinCues[] = {
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutCurse) },
     { CUE_TALK, ACTOR_SANCTUM_MEMBER, FLAG_KOLIMA_CURSE_LIFTED,
       MSGNO(MsgSanctumPleaseGiveMeStrengthAtTimes) },
@@ -2591,7 +2593,7 @@ CUE SanctumBilibinCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE SanctumXianCues[] = {
+static CUE SanctumXianCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_SANCTUM_DOORWAY, CONDITION_ALWAYS, SANCTUM_TO_XIAN },
     { CUE_TALK, ACTOR_HEALER, CONDITION_ALWAYS, SCRIPT_REF(scSanctumTalkAboutJourneyFromXian) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
@@ -2602,7 +2604,7 @@ CUE SanctumXianCues[] = {
 
 // The choice cursor's offset to the right in pixels, swaying a step every two
 // ticks.
-Sint32 SanctumCursorOffsets[] = {
+static Sint32 SanctumCursorOffsets[] = {
     0,
     0,
     0,
@@ -2623,7 +2625,7 @@ Sint32 SanctumCursorOffsets[] = {
 
 // A sparkle circling the Great Healer rises half a pixel a tick for 96 ticks,
 // then is gone.
-Sint32 SanctumOrbitingSparkleScript[] = {
+static Sint32 SanctumOrbitingSparkleScript[] = {
     SC_ADD(SW_Y, -toFIXED(1) / 2),
     SC_ADD(SW_TARGET_Y, -toFIXED(1) / 2),
     SC_WAIT(1),
@@ -2631,6 +2633,6 @@ Sint32 SanctumOrbitingSparkleScript[] = {
     SC_RELEASE,
 };
 
-Sint32 SanctumSparkEndScript[] = {
+static Sint32 SanctumSparkEndScript[] = {
     SC_RELEASE,
 };

@@ -2,12 +2,10 @@
 #define ALCHEMY_SCENE_MAGMA_ROCK_H
 
 // What Magma Rock's outside (magma_rock.c) and inside (magma_rock_inside.c)
-// share: where a statue's fire stops, the flag set while its Burst plays, and
-// the outside's tables and scripts.
+// share: where a statue's fire stops, the flag set while its Burst plays,
+// crumbling pillars and the ember actor scripts.
 
 #include "types.h"
-
-struct ACTOR;
 
 // The collision codes a statue's fire stops at as it flies
 // (scMagmaRockFireFromStatue, scMagmaRockInsideFireFromStatue): the edge of its
@@ -32,72 +30,7 @@ typedef struct MAGMA_ROCK_CRUMBLING_PILLAR
     Uint16 flags;
 } MAGMA_ROCK_CRUMBLING_PILLAR;
 
-Sint32        scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
-
-extern Sint16 MagmaRockEntrancePillars[];
-
-extern Sint16 MagmaRockCliffHighWestPillars[];
-
-extern Sint16 MagmaRockCliffHighEastPillars[];
-extern Sint16 MagmaRockCliffLowWestPillars[];
-extern Sint16 MagmaRockCliffLowEastPillars[];
-
-void          scMagmaRockMoveFireball(struct ACTOR *actor);
-
 extern Uint32 MagmaRockEmberScript[];
-
-void          scMagmaRockBurnStatue(struct ACTOR *actor);
-
-extern Sint16 MagmaRockEntranceStatues[];
-extern Sint16 MagmaRockCliffHighWestStatues[];
-extern Sint16 MagmaRockCliffHighEastStatues[];
-extern Sint16 MagmaRockCliffLowWestStatues[];
-extern Sint16 MagmaRockCliffLowEastStatues[];
-extern Sint16 MagmaRockSummitStatues[];
-
-void          scStatueFlashUnderBurst(struct ACTOR *actor);
-
-void          scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
-void          scMagmaRockStartFallingRocks(void);
-
-void          scMagmaRockBurstCrackedPillar(Sint32 mode, Sint32 sound);
-
-void          fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
-
-struct ACTOR *scActorFindInMetatile(Sint32 *pos, struct ACTOR *self);
-
-extern Sint16 MagmaRockCrumblingPillars[];
-
-void          scMagmaRockRestoreCrumblingPillars(const Uint16 *table);
-
-// Lays a tightrope between its two posts (fdTightropePlace, through the
-// overlay's own import row).
-void          scMagmaRockPlaceTightrope();
-
-void          scDustScatter(Sint32 spread);
-extern Uint32 DustScatterScript[];
-
-extern Uint32 DustBurstScript[];
-
-void          scMagmaRockFireStatue(void);
-
-void          scMagmaRockIgniteStatue(void);
-void          scMagmaRockResetCaveDoor(void);
-
-void          scMagmaRockEnterCave(void);
-
-void          scMagmaRockResolveBeforeBurst(void);
-void          scMagmaRockCheckCrumblingPillars(void);
-
-void          scMagmaRockReadyHighWestStatue(void);
-
-void          scMagmaRockResetHighWestStatue(void);
-void          scMagmaRockKnockLeaderOffWall(void);
-void          scMagmaRockPushPillarEast(void);
-void          scMagmaRockPushPillarWest(void);
-
-extern Uint32 FieldEffectShortScript[];
-extern Uint32 FieldEffectMediumScript[];
-extern Uint32 FieldEffectLongScript[];
+extern Sint32 MagmaRockFlameEmberScript[];
 
 #endif

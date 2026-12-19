@@ -108,30 +108,30 @@
 #include "text/msg_ids.h"
 
 extern Sint16         IceKeyHeadings[];
-extern Sint16         ImilSlideHeadings[];
-extern Sint32         ImilTrembleScript[];
-extern Sint32         ImilOldWomanHurryScript[];
-extern Sint32         ImilLeaderStepAsideScript[];
-extern Sint32         ImilBobScript[];
-extern Sint32         ImilSparkScript[];
-extern Sint32         ImilMiaCheckRoomScript[];
-extern Sint32         ImilMiaRunOutScript[];
-extern Sint32         ImilFaceTargetScript[];
-extern Sint32         ImilFollowMiaOutScript[];
-extern SCENE_ENTRANCE ImilTownEntrances[];
-extern SCENE_ENTRANCE ImilRoomEntrances[];
-extern Uint32         ImilExits[];
-extern ACTOR_PLACE    ImilTownActorPlacements[];
-extern ACTOR_PLACE    ImilTownActorPlacementsCured[];
-extern ACTOR_PLACE    ImilRoomActorPlacements[];
-extern CUE            ImilTownCues[];
-extern CUE            ImilRoomCues[];
-extern Uint16        *ImilDoorMetatileSteps[];
-extern Sint16         ImilDoorMetatilePoints[][2];
-extern Uint16         ImilOldManSitUpSteps[];
-extern Uint16         ImilOldManLieBackSteps[];
+static Sint16         ImilSlideHeadings[];
+static Sint32         ImilTrembleScript[];
+static Sint32         ImilOldWomanHurryScript[];
+static Sint32         ImilLeaderStepAsideScript[];
+static Sint32         ImilBobScript[];
+static Sint32         ImilSparkScript[];
+static Sint32         ImilMiaCheckRoomScript[];
+static Sint32         ImilMiaRunOutScript[];
+static Sint32         ImilFaceTargetScript[];
+static Sint32         ImilFollowMiaOutScript[];
+static SCENE_ENTRANCE ImilTownEntrances[];
+static SCENE_ENTRANCE ImilRoomEntrances[];
+static Uint32         ImilExits[];
+static ACTOR_PLACE    ImilTownActorPlacements[];
+static ACTOR_PLACE    ImilTownActorPlacementsCured[];
+static ACTOR_PLACE    ImilRoomActorPlacements[];
+static CUE            ImilTownCues[];
+static CUE            ImilRoomCues[];
+static Uint16        *ImilDoorMetatileSteps[];
+static Sint16         ImilDoorMetatilePoints[][2];
+static Uint16         ImilOldManSitUpSteps[];
+static Uint16         ImilOldManLieBackSteps[];
 // The point (x, y, z) the unused spiral and sway move around.
-extern Sint32         ImilEffectCenter[];
+Sint32                ImilEffectCenter[3];
 
 // The village's actors (Imil), numbering ImilTownActorPlacements' rows, and
 // ImilTownActorPlacementsCured's, from ACTOR_FIRST_PLACED.
@@ -364,7 +364,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ImilTownEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1841,11 +1841,9 @@ static void scImilMiaSaysFarewellToApprentices(void)
 #include "shared/leader_slide_on_ice.c"
 
 // clang-format off
-#include "shared/ice_key_headings.c"
-
 // The way the leader slides on the ice for each combination of held directions (DPAD_INDEX); a
 // diagonal slides east or west.
-Sint16 ImilSlideHeadings[] = {
+static Sint16 ImilSlideHeadings[] = {
     KEY_HEADING_NONE, FACING_EAST, FACING_WEST, KEY_HEADING_NONE,
     FACING_NORTH, FACING_EAST, FACING_WEST, FACING_NORTH,
     FACING_SOUTH, FACING_EAST, FACING_WEST, FACING_SOUTH,
@@ -1855,12 +1853,12 @@ Sint16 ImilSlideHeadings[] = {
 #include "shared/tremble_script.c"
 
 // A sick person trembles (scImilUpdateTremble) for as long as it runs.
-Sint32 ImilTrembleScript[] = {
+static Sint32 ImilTrembleScript[] = {
     SC_CALL(scImilUpdateTremble),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 ImilOldWomanHurryScript[] = {
+static Sint32 ImilOldWomanHurryScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(136, 0, 192),
     SC_SYNC,
@@ -1873,7 +1871,7 @@ Sint32 ImilOldWomanHurryScript[] = {
     SC_END,
 };
 
-Sint32 ImilLeaderStepAsideScript[] = {
+static Sint32 ImilLeaderStepAsideScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(155, 0, 135),
     SC_SYNC,
@@ -1894,7 +1892,7 @@ Sint32 ImilLeaderStepAsideScript[] = {
 
 // Stretches an actor three eighths taller and lets it settle back, twice: the old man and the sick
 // sellers bob up as they talk.
-Sint32 ImilBobScript[] = {
+static Sint32 ImilBobScript[] = {
     SC_ADD(SW_SCALE_Y, toFIXED(3) / 8),
     SC_WAIT(2),
     SC_ADD(SW_SCALE_Y, -toFIXED(3) / 16),
@@ -1909,14 +1907,14 @@ Sint32 ImilBobScript[] = {
 
 // A sparkle scImilSwayAndSpark sheds sinks two fifths of a pixel a tick for 72 ticks, then is
 // released.
-Sint32 ImilSparkScript[] = {
+static Sint32 ImilSparkScript[] = {
     SC_ADD(SW_Y, -toFIXED(2) / 5),
     SC_WAIT(1),
     SC_LOOP(72, SC_TOP),
     SC_RELEASE,
 };
 
-Sint32 ImilMiaCheckRoomScript[] = {
+static Sint32 ImilMiaCheckRoomScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(177, 0, 136),
     SC_SYNC,
@@ -1931,7 +1929,7 @@ Sint32 ImilMiaCheckRoomScript[] = {
     SC_END,
 };
 
-Sint32 ImilMiaRunOutScript[] = {
+static Sint32 ImilMiaRunOutScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(165, 0, 207),
     SC_SYNC,
@@ -1945,12 +1943,12 @@ Sint32 ImilMiaRunOutScript[] = {
     SC_END,
 };
 
-Sint32 ImilFaceTargetScript[] = {
+static Sint32 ImilFaceTargetScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 ImilFollowMiaOutScript[] = {
+static Sint32 ImilFollowMiaOutScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(132, 0, 206),
     SC_SYNC,
@@ -1959,7 +1957,7 @@ Sint32 ImilFollowMiaOutScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE ImilTownEntrances[] = {
+static SCENE_ENTRANCE ImilTownEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 380, 0, 433, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { IMIL_HOUSE_SOUTHWEST, CONDITION_ALWAYS,
       288, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
@@ -1977,7 +1975,7 @@ SCENE_ENTRANCE ImilTownEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE ImilRoomEntrances[] = {
+static SCENE_ENTRANCE ImilRoomEntrances[] = {
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 136, 0, 248, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { ICE_ROOMS_HOUSE_SOUTHWEST, CONDITION_ALWAYS,
       144, 0, 242, FACING_NORTH, 0, 32, 52, 256, 280, 0 },
@@ -1996,7 +1994,7 @@ SCENE_ENTRANCE ImilRoomEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 ImilExits[] = {
+static Uint32 ImilExits[] = {
     SCENE_EXITS(Imil),
     SCENE_EXIT(IMIL_HOUSE_SOUTHWEST, IceRooms, ICE_ROOMS_HOUSE_SOUTHWEST),
     SCENE_EXIT(IMIL_TO_INN, IceRooms, ICE_ROOMS_INN),
@@ -2019,7 +2017,7 @@ Uint32 ImilExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE ImilTownActorPlacements[] = {
+static ACTOR_PLACE ImilTownActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, (Sint32)ActorTrembleScript,
         99, 0, 234, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -2031,7 +2029,7 @@ ACTOR_PLACE ImilTownActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilTownActorPlacementsCured[] = {
+static ACTOR_PLACE ImilTownActorPlacementsCured[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         99, 0, 234, FACING_EAST_NORTHEAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_BOY_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
@@ -2043,7 +2041,7 @@ ACTOR_PLACE ImilTownActorPlacementsCured[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ImilRoomActorPlacements[] = {
+static ACTOR_PLACE ImilRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_WOMAN, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         111, 0, 215, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_WITH_CANE, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -2081,7 +2079,7 @@ ACTOR_PLACE ImilRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ImilTownCues[] = {
+static CUE ImilTownCues[] = {
     { CUE_EXIT, 60, CONDITION_ALWAYS, IMIL_TO_WORLD_MAP_SOUTH },
     { CUE_EXIT, 61, CONDITION_ALWAYS, IMIL_TO_WORLD_MAP_NORTH },
     { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
@@ -2138,7 +2136,7 @@ CUE ImilTownCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ImilRoomCues[] = {
+static CUE ImilRoomCues[] = {
     { CUE_TALK,
       ACTOR_OLD_WOMAN, FLAG_IMIL_MIA_SENT_FOR, MSGNO(MsgImilTheresBeenAnEpidemicGoingAround) },
     { CUE_TALK, ACTOR_OLD_WOMAN, FLAG_IMIL_MET_MIA, MSGNO(MsgImilGetMiaHurry) },
@@ -2291,7 +2289,7 @@ Uint16 ImilHouseNortheastDoorSteps[] = {
 
 // Each door's opening, in the order of its exit (IMIL_HOUSE_SOUTHWEST first), as
 // scImilOpenDoorAndExit reads it.
-Uint16 *ImilDoorMetatileSteps[] = {
+static Uint16 *ImilDoorMetatileSteps[] = {
     ImilHouseSouthwestDoorSteps,
     ImilInnDoorSteps,
     ImilHouseWestDoorSteps,
@@ -2301,21 +2299,19 @@ Uint16 *ImilDoorMetatileSteps[] = {
 };
 
 // The metatile (x, y) where each door's opening is drawn, in the same order.
-Sint16 ImilDoorMetatilePoints[][2] = {
+static Sint16 ImilDoorMetatilePoints[][2] = {
     { 50, 24 }, { 57, 22 }, { 59, 13 }, { 54, 10 }, { 38, 8 }, { 34, 19 },
 };
 // clang-format on
 
 // The old man's bed as he sits up in it, and as he lies back.
-Uint16 ImilOldManSitUpSteps[] = {
+static Uint16 ImilOldManSitUpSteps[] = {
     MAP_EDIT_STEP_ROW(1, 125, 1, 2, 10),
     MAP_EDIT_STEP_ROW(0, 125, 1, 2, 10),
     MAP_EDIT_STEPS_END,
 };
-Uint16 ImilOldManLieBackSteps[] = {
+static Uint16 ImilOldManLieBackSteps[] = {
     MAP_EDIT_STEP_ROW(1, 125, 1, 2, 10),
     MAP_EDIT_STEP_ROW(2, 125, 1, 2, 10),
     MAP_EDIT_STEPS_END,
 };
-
-Sint32 ImilEffectCenter[3];

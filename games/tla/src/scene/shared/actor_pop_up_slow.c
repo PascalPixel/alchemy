@@ -3,7 +3,7 @@
 // animation and flashes white every other two ticks for half a second more;
 // then that one takes its first animation again with a pop, and the actor drops
 // to the ground. 1 while it runs.
-Bool scActorPopUpSlow(ACTOR *actor)
+UNUSED static Bool scActorPopUpSlow(ACTOR *actor)
 {
     Sint32 frame = actor->timer;
 

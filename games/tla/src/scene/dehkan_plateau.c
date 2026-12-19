@@ -23,7 +23,96 @@
 #include "item_ids.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "scene/dehkan_plateau.h"
+#include "scene/scene_puzzles.h"
+#include "field/field_effect.h"
+
+// A crack record's halfwords: a crack in a room's floor that Felix can fall
+// through, and the hole it leaves in the ceiling of the cave below.
+typedef enum DEHKAN_PLATEAU_CRACK_FIELD
+{
+    CRACK_STARTS_CRACKED, // nonzero: cracked when the room is first entered
+    CRACK_X,              // its map metatile
+    CRACK_Z,
+    CRACK_HOLE,           // its hole picture, a pair of the room's hole
+                          // pictures
+    CRACK_HOLE_X,         // the map metatile the hole is drawn at
+    CRACK_HOLE_Z,
+    CRACK_FIELDS
+} DEHKAN_PLATEAU_CRACK_FIELD;
+
+// Sets up the field engine's ropes for the scene (fdRopeInit).
+void          scDehkanPlateauInitRopes(void);
+
+static void   scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
+static void   fdActorDropAndWait(struct ACTOR *actor);
+static void   scCrumblingPillarPrepare(Sint32 id);
+static void   scCrumblingPillarPlace(Uint16 *list);
+static void   scDustScatter(Sint32 spread);
+static void   scDustBurst(void);
+static void   fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
+static void   fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);
+
+static Uint16 DehkanPlateauPoundCubeCrackPictures[2][2];
+static Uint16 DehkanPlateauPoundCubeCracks[][CRACK_FIELDS];
+static Uint16 DehkanPlateauEntranceHolePictures[];
+static Uint16 DehkanPlateauPillarsHolePictures[];
+static Uint16 DehkanPlateauTightropesHolePictures[];
+static Uint16 DehkanPlateauPoundCubeHolePictures[];
+
+static void   scDehkanPlateauMeetCannon(void);
+static void   scDehkanPlateauCannonLeapsAway(void);
+static void   scDehkanPlateauCannonFleesOverCracks(void);
+static void   scDehkanPlateauCannonPoundsStake(void);
+static void   scDehkanPlateauCannonCracksPillars(void);
+static void   scDehkanPlateauCannonCastsPound(void);
+static void   scDehkanPlateauCannonCastsPoundOnLeader(void);
+static void   scDehkanPlateauCannonPoundsLeaderThrough(void);
+static void   scDehkanPlateauPoundLeaderThrough(void);
+static void   scDehkanPlateauJoltCamera(void);
+static void   scDehkanPlateauCannonCornered(void);
+static void   scDehkanPlateauFightCannon(void);
+static void   scDehkanPlateauCannonDropsPoundCube(void);
+static void   scDehkanPlateauDrawPoundCubeFallLanding(void);
+static void   scDehkanPlateauCreatePoundCube(void);
+static void   scDehkanPlateauTakePoundCube(void);
+static void   scDehkanPlateauStepOnEntrancePillars(void);
+static void   scDehkanPlateauStepOnPillarsCrumblingPillars(void);
+static void   scDehkanPlateauStepOnTightropesPillars(void);
+static void   scDehkanPlateauStepOnCannonPillar(void);
+static void
+scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag);
+static void scDehkanPlateauSetPillarsStandingPillarMetatiles(void);
+static void scDehkanPlateauSetTightropesStandingPillarMetatiles(void);
+static void scDehkanPlateauDropEntrancePillarIntoGap(void);
+static void scDehkanPlateauLiftPillarsStonePillar(void);
+static void scDehkanPlateauPlacePillarsStonePillar(void);
+static void scDehkanPlateauLiftTightropesPillar(void);
+static void scDehkanPlateauPushTightropesSecondPillar(void);
+static void scDehkanPlateauSetTightropesSecondPillarInPlace(void);
+static void scDehkanPlateauPushVinePillar(void);
+static void scDehkanPlateauLiftTightropesVinePillar(void);
+static void scDehkanPlateauFinishMovingVinePillar(void);
+static void scDehkanPlateauStepOnCrack(void);
+static void scDehkanPlateauStepOffCrack(void);
+static void scDehkanPlateauRestoreTightropesCracks(void);
+static void scDehkanPlateauRestorePoundCubeCracks(void);
+static void scDehkanPlateauLandFromFall(void);
+static void scDehkanPlateauEnterLowerPath(void);
+static void scDehkanPlateauLeaveRoom(void);
+static void scDehkanPlateauSetBlocksShown(Sint32 show);
+static void scDehkanPlateauShowBlocks(void);
+static void scDehkanPlateauHideBlocks(void);
+static void scDehkanPlateauHideEntranceBlocks(void);
+static void scDehkanPlateauHidePillarsBlocks(void);
+static void scDehkanPlateauHideTightropesBlocks(void);
+static void scDehkanPlateauHideCavesBlocks(void);
+static void scDehkanPlateauHideCannonBlocks(void);
+static void scDehkanPlateauInitEntrance(void);
+static void scDehkanPlateauInitPillars(void);
+static void scDehkanPlateauInitTightropes(void);
+static void scDehkanPlateauInitCaves(void);
+static void scDehkanPlateauInitPoundCube(void);
+static void scDehkanPlateauInitCannon(void);
 #include "scene/exits/dehkan_plateau.h"
 #include "scene/exits/world_map.h"
 #include "scene/scene_actors.h"
@@ -336,11 +425,11 @@ enum
     JOINED_HOLE                 = 4
 };
 
-extern Sint16 DehkanPlateauEntranceCrumblingPillars[];
+static Sint16 DehkanPlateauEntranceCrumblingPillars[];
 // The Pound Cube Cannon drops, while it lies on the ground.
-extern ACTOR *DehkanPlateauDroppedPoundCube;
-void          scDehkanPlateauLeaveLowerPath(void);
-void          scDehkanPlateauForgetFall(void);
+static ACTOR *DehkanPlateauDroppedPoundCube;
+static void   scDehkanPlateauLeaveLowerPath(void);
+static void   scDehkanPlateauForgetFall(void);
 
 #include "shared/crumbling_pillar.c"
 #include "shared/field_effect_advance_motion_priority.c"
@@ -359,22 +448,22 @@ void          scDehkanPlateauForgetFall(void);
 
 #undef EFFECT_SET_SCRIPT
 
-extern Uint16 DehkanPlateauEntranceCrackPictures[];
-extern Uint16 DehkanPlateauEntranceCracks[][CRACK_FIELDS];
+static Uint16 DehkanPlateauEntranceCrackPictures[2][2];
+static Uint16 DehkanPlateauEntranceCracks[][CRACK_FIELDS];
 
-extern Sint16 DehkanPlateauPillarsCrumblingPillars[];
-extern Sint16 DehkanPlateauTightropesCrumblingPillars[];
-extern Sint16 DehkanPlateauCannonCrumblingPillar[];
-extern Sint16 DehkanPlateauEntranceStakes[];
-extern Sint16 DehkanPlateauPillarsStakes[];
-extern Sint16 DehkanPlateauTightropesStakes[];
-extern Sint16 DehkanPlateauPoundCubeStakes[];
-extern Sint16 DehkanPlateauCannonStakes[];
-extern Sint16 DehkanPlateauPillarsBlocks[];
-extern Sint16 DehkanPlateauTightropesPillars[];
+static Sint16 DehkanPlateauPillarsCrumblingPillars[];
+static Sint16 DehkanPlateauTightropesCrumblingPillars[];
+static Sint16 DehkanPlateauCannonCrumblingPillar[];
+static Sint16 DehkanPlateauEntranceStakes[];
+static Sint16 DehkanPlateauPillarsStakes[];
+static Sint16 DehkanPlateauTightropesStakes[];
+static Sint16 DehkanPlateauPoundCubeStakes[];
+static Sint16 DehkanPlateauCannonStakes[];
+static Sint16 DehkanPlateauPillarsBlocks[];
+static Sint16 DehkanPlateauTightropesPillars[];
 
 // Talking to Cannon in his cave starts the battle with him.
-void          scDehkanPlateauFightCannon(void)
+static void   scDehkanPlateauFightCannon(void)
 {
     slGameFlagSet(FLAG_CANNON_MET);
     fdRequestDjinnBattle(ACTOR_CANNON, DJINNI_CANNON);
@@ -395,20 +484,20 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE DehkanPlateauPlacements[];
-extern ACTOR_PLACE DehkanPlateauEntrancePlacements[];
-extern ACTOR_PLACE DehkanPlateauPillarsPlacements[];
-extern ACTOR_PLACE DehkanPlateauTightropesPlacements[];
-extern ACTOR_PLACE DehkanPlateauCavesPlacements[];
-extern ACTOR_PLACE DehkanPlateauPoundCubePlacements[];
-extern ACTOR_PLACE DehkanPlateauCannonPlacements[];
-extern CUE         DehkanPlateauCues[];
-extern CUE         DehkanPlateauEntranceCues[];
-extern CUE         DehkanPlateauPillarsCues[];
-extern CUE         DehkanPlateauTightropesCues[];
-extern CUE         DehkanPlateauCavesCues[];
-extern CUE         DehkanPlateauPoundCubeCues[];
-extern CUE         DehkanPlateauCannonCues[];
+static ACTOR_PLACE DehkanPlateauPlacements[];
+static ACTOR_PLACE DehkanPlateauEntrancePlacements[];
+static ACTOR_PLACE DehkanPlateauPillarsPlacements[];
+static ACTOR_PLACE DehkanPlateauTightropesPlacements[];
+static ACTOR_PLACE DehkanPlateauCavesPlacements[];
+static ACTOR_PLACE DehkanPlateauPoundCubePlacements[];
+static ACTOR_PLACE DehkanPlateauCannonPlacements[];
+static CUE         DehkanPlateauCues[];
+static CUE         DehkanPlateauEntranceCues[];
+static CUE         DehkanPlateauPillarsCues[];
+static CUE         DehkanPlateauTightropesCues[];
+static CUE         DehkanPlateauCavesCues[];
+static CUE         DehkanPlateauPoundCubeCues[];
+static CUE         DehkanPlateauCannonCues[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
@@ -450,14 +539,14 @@ const CUE *scGetCues(void)
 
 // Felix steps onto one of the three gray pillars of the first stretch: the
 // first step cracks it, and the next crumbles it under him.
-void scDehkanPlateauStepOnEntrancePillars(void)
+static void scDehkanPlateauStepOnEntrancePillars(void)
 {
     scCrumblingPillarStep(DehkanPlateauEntranceCrumblingPillars);
 }
 
 // Gives the metatiles of four of the pillars stretch's crumbling pillars, while
 // each stands, the attributes of metatile (0, 0).
-void scDehkanPlateauSetPillarsStandingPillarMetatiles(void)
+static void scDehkanPlateauSetPillarsStandingPillarMetatiles(void)
 {
     if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(1)) == 0)
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 9, 18);
@@ -472,7 +561,7 @@ void scDehkanPlateauSetPillarsStandingPillarMetatiles(void)
 // Felix steps onto one of the gray pillars of the pillars stretch, which cracks
 // and then crumbles as in the first; on the low ones he is drawn behind the
 // ledge.
-void scDehkanPlateauStepOnPillarsCrumblingPillars(void)
+static void scDehkanPlateauStepOnPillarsCrumblingPillars(void)
 {
     FIXED y;
 
@@ -489,7 +578,7 @@ void scDehkanPlateauStepOnPillarsCrumblingPillars(void)
 
 // The same for two of the rope bridge's stretch's crumbling pillars, from
 // metatile (63, 0).
-void scDehkanPlateauSetTightropesStandingPillarMetatiles(void)
+static void scDehkanPlateauSetTightropesStandingPillarMetatiles(void)
 {
     if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(1)) == 0)
         fdMapGridCopyMetatileAttributes(63, 0, 1, 1, 50, 20);
@@ -499,7 +588,7 @@ void scDehkanPlateauSetTightropesStandingPillarMetatiles(void)
 
 // Felix steps onto one of the gray pillars of the rope bridge's stretch, which
 // cracks and then crumbles; below the ledge he is drawn behind it.
-void scDehkanPlateauStepOnTightropesPillars(void)
+static void scDehkanPlateauStepOnTightropesPillars(void)
 {
     scCrumblingPillarStep(DehkanPlateauTightropesCrumblingPillars);
     scDehkanPlateauSetTightropesStandingPillarMetatiles();
@@ -515,7 +604,7 @@ void scDehkanPlateauStepOnTightropesPillars(void)
 // Felix steps onto the gray pillar in Cannon's cave, which cracks and then
 // crumbles; once he is up on it he no longer counts as on the cave's lower
 // floor (scDehkanPlateauLeaveLowerPath).
-void scDehkanPlateauStepOnCannonPillar(void)
+static void scDehkanPlateauStepOnCannonPillar(void)
 {
     FIXED y;
 
@@ -530,7 +619,7 @@ void scDehkanPlateauStepOnCannonPillar(void)
 // in SPRITE_COLOR_HIDDEN, colour 0 in every pixel, and photos of the first
 // stretch from entrances 0 and 7, with its blocks drawn and with them hidden,
 // are the same pixel for pixel.
-void scDehkanPlateauSetBlocksShown(Sint32 show)
+static void scDehkanPlateauSetBlocksShown(Sint32 show)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -555,7 +644,7 @@ void scDehkanPlateauSetBlocksShown(Sint32 show)
 // drawing them (scDehkanPlateauHideBlocks), and the blocks stand on the terrace
 // between metatiles (38, 25) and (46, 21), see-through and without collision
 // (scActorHide).
-void scDehkanPlateauShowBlocks(void)
+static void scDehkanPlateauShowBlocks(void)
 {
     scDehkanPlateauSetBlocksShown(1);
     slGameFlagSet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
@@ -564,7 +653,7 @@ void scDehkanPlateauShowBlocks(void)
 // Felix steps onto the metatiles beside those of scDehkanPlateauShowBlocks
 // while the blocks are drawn (in the first stretch, (35, 13) to (35, 18)): the
 // room's unseen blocks stop being drawn.
-void scDehkanPlateauHideBlocks(void)
+static void scDehkanPlateauHideBlocks(void)
 {
     scDehkanPlateauSetBlocksShown(0);
     slGameFlagClear(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
@@ -573,27 +662,27 @@ void scDehkanPlateauHideBlocks(void)
 #include "shared/actors_set_hidden.c"
 
 // Pound on the stake in the first stretch sinks it into the ground.
-void scDehkanPlateauPoundEntranceStake(Sint32 mode, Sint32 frame)
+static void scDehkanPlateauPoundEntranceStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(DehkanPlateauEntranceStakes, mode, frame);
 }
 
 // Pound on the stake in the pillars stretch sinks it into the ground.
-void scDehkanPlateauPoundPillarsStake(Sint32 mode, Sint32 frame)
+static void scDehkanPlateauPoundPillarsStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(DehkanPlateauPillarsStakes, mode, frame);
 }
 
 // Pound on the stake by the rope bridge, if Cannon has not already sunk it,
 // sinks it into the ground.
-void scDehkanPlateauPoundTightropesStake(Sint32 mode, Sint32 frame)
+static void scDehkanPlateauPoundTightropesStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(DehkanPlateauTightropesStakes, mode, frame);
 }
 
 // Pound on the stake in the cave where Cannon drops the Pound Cube sinks it
 // into the ground.
-void scDehkanPlateauPoundPoundCubeStake(Sint32 mode, Sint32 frame)
+static void scDehkanPlateauPoundPoundCubeStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(DehkanPlateauPoundCubeStakes, mode, frame);
 }
@@ -601,7 +690,7 @@ void scDehkanPlateauPoundPoundCubeStake(Sint32 mode, Sint32 frame)
 // Pound on the stake in Cannon's cave, from the lower floor below his ledge,
 // sinks it into the ground: with it gone Cannon has nothing to leap onto and is
 // cornered.
-void scDehkanPlateauPoundCannonStake(Sint32 mode, Sint32 frame)
+static void scDehkanPlateauPoundCannonStake(Sint32 mode, Sint32 frame)
 {
     fdPoundSinkTarget(DehkanPlateauCannonStakes, mode, frame);
 }
@@ -611,7 +700,7 @@ void scDehkanPlateauPoundCannonStake(Sint32 mode, Sint32 frame)
 // Moved or pushed to the gap's edge in the first stretch, the stone pillar
 // drops into the gap and stays there, bridging it
 // (FLAG_ENTRANCE_PILLAR_IN_GAP).
-void scDehkanPlateauDropEntrancePillarIntoGap(void)
+static void scDehkanPlateauDropEntrancePillarIntoGap(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_ENTRANCE_PILLAR);
     Sint32 x;
@@ -629,14 +718,14 @@ void scDehkanPlateauDropEntrancePillarIntoGap(void)
 }
 
 // Move takes hold of the pillars stretch's stone pillar.
-void scDehkanPlateauLiftPillarsStonePillar(void)
+static void scDehkanPlateauLiftPillarsStonePillar(void)
 {
     fdActorLiftTargetBlock(DehkanPlateauPillarsBlocks);
 }
 
 // Moved or pushed to the gap's edge in the pillars stretch, the stone pillar
 // drops into the gap for good, bridging it (FLAG_PILLARS_STONE_PILLAR_PLACED).
-void scDehkanPlateauPlacePillarsStonePillar(void)
+static void scDehkanPlateauPlacePillarsStonePillar(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_PILLARS_STONE_PILLAR);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -656,14 +745,14 @@ void scDehkanPlateauPlacePillarsStonePillar(void)
 }
 
 // Move takes hold of the rope bridge's stretch's stone pillar.
-void scDehkanPlateauLiftTightropesPillar(void)
+static void scDehkanPlateauLiftTightropesPillar(void)
 {
     fdActorLiftTargetBlock(DehkanPlateauTightropesPillars);
 }
 
 // Moved or pushed to the gap's edge on the raised ground of the rope bridge's
 // stretch, the stone pillar drops into the gap below.
-void scDehkanPlateauPlaceTightropesPillar(void)
+static void scDehkanPlateauPlaceTightropesPillar(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_TIGHTROPES_PILLAR);
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
@@ -689,7 +778,7 @@ void scDehkanPlateauPlaceTightropesPillar(void)
 // Puts the rope bridge's stretch's second stone pillar a column west, off the
 // vine it stood before, with the metatiles that let it be walked over and the
 // vine climbed.
-void scDehkanPlateauSetTightropesSecondPillarInPlace(void)
+static void scDehkanPlateauSetTightropesSecondPillarInPlace(void)
 {
     fdActorSetPos(ACTOR_TIGHTROPES_SECOND_PILLAR, 600, 536);
     fdMapGridCopyMetatileAttributes(38, 32, 1, 1, 37, 33);
@@ -700,7 +789,7 @@ void scDehkanPlateauSetTightropesSecondPillarInPlace(void)
 
 // Move on the rope bridge's stretch's second stone pillar: a column west, it
 // settles there.
-void scDehkanPlateauMoveTightropesSecondPillar(void)
+static void scDehkanPlateauMoveTightropesSecondPillar(void)
 {
     if (FIELD_METATILE(fdActorGetById(ACTOR_TIGHTROPES_SECOND_PILLAR)->x.fixed)
         == 37)
@@ -709,7 +798,7 @@ void scDehkanPlateauMoveTightropesSecondPillar(void)
 
 // Walking west into the rope bridge's stretch's second stone pillar pushes it a
 // column west.
-void scDehkanPlateauPushTightropesSecondPillar(void)
+static void scDehkanPlateauPushTightropesSecondPillar(void)
 {
     Uint8 *flags;
 
@@ -731,13 +820,13 @@ void scDehkanPlateauPushTightropesSecondPillar(void)
 }
 
 // Stepping off a crack opened on this visit lets it be stepped on again.
-void scDehkanPlateauStepOffCrack(void)
+static void scDehkanPlateauStepOffCrack(void)
 {
     slGameFlagClear(FLAG_STANDING_ON_OPENED_CRACK);
 }
 
 // Forgets which crack the party fell through.
-void scDehkanPlateauForgetFall(void)
+static void scDehkanPlateauForgetFall(void)
 {
     Sint32 flag;
 
@@ -756,7 +845,7 @@ void scDehkanPlateauForgetFall(void)
 // otherwise each crack listed as cracked sets its flag, and the fall is
 // forgotten.
 #define DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS(name, cracks, count, pictures)    \
-    void name(void)                                                            \
+    static void name(void)                                                     \
     {                                                                          \
         const Uint16 *metatile = &cracks[0][CRACK_STARTS_CRACKED];             \
         Sint32        flag     = FLAG_CRACK_OPENED_FIRST;                      \
@@ -773,7 +862,7 @@ void scDehkanPlateauForgetFall(void)
                     x        = *metatile++;                                    \
                     y        = *metatile++;                                    \
                     fdMapGridCopyMetatileTilesIndicesRect(                     \
-                        pictures[0], pictures[1], x, y, 1, 1);                 \
+                        pictures[0][0], pictures[0][1], x, y, 1, 1);           \
                 }                                                              \
             }                                                                  \
             else                                                               \
@@ -795,8 +884,8 @@ DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS(scDehkanPlateauRestoreEntranceCracks,
                                      ENTRANCE_CRACKS,
                                      DehkanPlateauEntranceCrackPictures)
 
-extern Uint16 DehkanPlateauPillarsCrackPictures[];
-extern Uint16 DehkanPlateauPillarsCracks[][CRACK_FIELDS];
+static Uint16 DehkanPlateauPillarsCrackPictures[2][2];
+static Uint16 DehkanPlateauPillarsCracks[][CRACK_FIELDS];
 
 // Restores the pillars stretch's eight cracks, as the first stretch's.
 DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS(scDehkanPlateauRestorePillarsCracks,
@@ -804,8 +893,8 @@ DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS(scDehkanPlateauRestorePillarsCracks,
                                      PILLARS_CRACKS,
                                      DehkanPlateauPillarsCrackPictures)
 
-extern Uint16 DehkanPlateauTightropesCrackPictures[];
-extern Uint16 DehkanPlateauTightropesCracks[][CRACK_FIELDS];
+static Uint16 DehkanPlateauTightropesCrackPictures[2][2];
+static Uint16 DehkanPlateauTightropesCracks[][CRACK_FIELDS];
 
 // Restores the rope bridge's stretch's six cracks, as the first stretch's.
 DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS(scDehkanPlateauRestoreTightropesCracks,
@@ -815,7 +904,7 @@ DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS(scDehkanPlateauRestoreTightropesCracks,
 
 // As the other rooms' (DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS) for the Pound
 // Cube's cave's sixteen cracks.
-void scDehkanPlateauRestorePoundCubeCracks(void)
+static void scDehkanPlateauRestorePoundCubeCracks(void)
 {
     Uint16 *record = &DehkanPlateauPoundCubeCracks[0][CRACK_STARTS_CRACKED];
     Sint32  flag   = FLAG_CRACK_OPENED_FIRST;
@@ -834,8 +923,8 @@ void scDehkanPlateauRestorePoundCubeCracks(void)
                 x      = *record++;
                 y      = *record++;
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauPoundCubeCrackPictures[0],
-                    DehkanPlateauPoundCubeCrackPictures[1],
+                    DehkanPlateauPoundCubeCrackPictures[0][0],
+                    DehkanPlateauPoundCubeCrackPictures[0][1],
                     x,
                     y,
                     1,
@@ -861,7 +950,7 @@ Sint32 DehkanPlateauCrackX BSS_DATA;
 // cracks open under him with a rattle. One already open gives way: he raises
 // his arms and sinks through it, the screen closes in on him, and he drops into
 // the cave below, by the exit of the crack's number.
-void                       scDehkanPlateauStepOnCrack(void)
+static void                scDehkanPlateauStepOnCrack(void)
 {
     FIELD_STATE *state   = RamHeapSlots->fieldState;
     ACTOR       *leader  = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -929,32 +1018,32 @@ void                       scDehkanPlateauStepOnCrack(void)
             y            = *record++;
             if (scene == SCENE_DEHKAN_PLATEAU_ENTRANCE)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauEntranceCrackPictures[2],
-                    DehkanPlateauEntranceCrackPictures[3],
+                    DehkanPlateauEntranceCrackPictures[1][0],
+                    DehkanPlateauEntranceCrackPictures[1][1],
                     x,
                     y,
                     1,
                     1);
             else if (scene == SCENE_DEHKAN_PLATEAU_PILLARS)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauPillarsCrackPictures[2],
-                    DehkanPlateauPillarsCrackPictures[3],
+                    DehkanPlateauPillarsCrackPictures[1][0],
+                    DehkanPlateauPillarsCrackPictures[1][1],
                     x,
                     y,
                     1,
                     1);
             else if (scene == SCENE_DEHKAN_PLATEAU_TIGHTROPES)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauTightropesCrackPictures[2],
-                    DehkanPlateauTightropesCrackPictures[3],
+                    DehkanPlateauTightropesCrackPictures[1][0],
+                    DehkanPlateauTightropesCrackPictures[1][1],
                     x,
                     y,
                     1,
                     1);
             else if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauPoundCubeCrackPictures[2],
-                    DehkanPlateauPoundCubeCrackPictures[3],
+                    DehkanPlateauPoundCubeCrackPictures[1][0],
+                    DehkanPlateauPoundCubeCrackPictures[1][1],
                     x,
                     y,
                     1,
@@ -1073,32 +1162,32 @@ void                       scDehkanPlateauStepOnCrack(void)
             Sint16 scene = MainRoutineStateWork.next;
             if (scene == SCENE_DEHKAN_PLATEAU_ENTRANCE)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauEntranceCrackPictures[0],
-                    DehkanPlateauEntranceCrackPictures[1],
+                    DehkanPlateauEntranceCrackPictures[0][0],
+                    DehkanPlateauEntranceCrackPictures[0][1],
                     x,
                     y,
                     1,
                     1);
             else if (scene == SCENE_DEHKAN_PLATEAU_PILLARS)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauPillarsCrackPictures[0],
-                    DehkanPlateauPillarsCrackPictures[1],
+                    DehkanPlateauPillarsCrackPictures[0][0],
+                    DehkanPlateauPillarsCrackPictures[0][1],
                     x,
                     y,
                     1,
                     1);
             else if (scene == SCENE_DEHKAN_PLATEAU_TIGHTROPES)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauTightropesCrackPictures[0],
-                    DehkanPlateauTightropesCrackPictures[1],
+                    DehkanPlateauTightropesCrackPictures[0][0],
+                    DehkanPlateauTightropesCrackPictures[0][1],
                     x,
                     y,
                     1,
                     1);
             else if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE)
                 fdMapGridCopyMetatileTilesIndicesRect(
-                    DehkanPlateauPoundCubeCrackPictures[0],
-                    DehkanPlateauPoundCubeCrackPictures[1],
+                    DehkanPlateauPoundCubeCrackPictures[0][0],
+                    DehkanPlateauPoundCubeCrackPictures[0][1],
                     x,
                     y,
                     1,
@@ -1122,7 +1211,7 @@ void                       scDehkanPlateauStepOnCrack(void)
 
 // The rope bridge's stretch's and the Pound Cube's cave's event: once the
 // leader steps off the crack he opened, it can be stepped on again.
-void scDehkanPlateauForgetCrackOnLeaving(void)
+static void scDehkanPlateauForgetCrackOnLeaving(void)
 {
     ACTOR *actor;
 
@@ -1139,7 +1228,7 @@ void scDehkanPlateauForgetCrackOnLeaving(void)
 
 // Back from a battle or a menu, stops drawing the room's unseen blocks again
 // unless they were shown; otherwise notes them shown.
-void scDehkanPlateauRestoreBlocks(void)
+static void scDehkanPlateauRestoreBlocks(void)
 {
     if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
@@ -1153,7 +1242,7 @@ void scDehkanPlateauRestoreBlocks(void)
 }
 
 // Hides the first stretch's unseen blocks as it opens.
-void scDehkanPlateauHideEntranceBlocks(void)
+static void scDehkanPlateauHideEntranceBlocks(void)
 {
     Uint32 i;
 
@@ -1163,7 +1252,7 @@ void scDehkanPlateauHideEntranceBlocks(void)
 }
 
 // Hides the pillars stretch's unseen blocks as it opens.
-void scDehkanPlateauHidePillarsBlocks(void)
+static void scDehkanPlateauHidePillarsBlocks(void)
 {
     Uint32 i;
 
@@ -1173,7 +1262,7 @@ void scDehkanPlateauHidePillarsBlocks(void)
 }
 
 // Hides the rope bridge's stretch's unseen blocks as it opens.
-void scDehkanPlateauHideTightropesBlocks(void)
+static void scDehkanPlateauHideTightropesBlocks(void)
 {
     Uint32 i;
 
@@ -1183,7 +1272,7 @@ void scDehkanPlateauHideTightropesBlocks(void)
 }
 
 // Hides the unseen blocks of the caves below the cracks as they open.
-void scDehkanPlateauHideCavesBlocks(void)
+static void scDehkanPlateauHideCavesBlocks(void)
 {
     Uint32 i;
 
@@ -1193,7 +1282,7 @@ void scDehkanPlateauHideCavesBlocks(void)
 }
 
 // Hides Cannon's cave's unseen blocks as it opens.
-void scDehkanPlateauHideCannonBlocks(void)
+static void scDehkanPlateauHideCannonBlocks(void)
 {
     Uint32 i;
 
@@ -1205,12 +1294,12 @@ void scDehkanPlateauHideCannonBlocks(void)
 // Sets the metatiles under a vine pillar of the rope bridge's stretch once it
 // is pushed or Moved: off the ledge at column 12 it drops to the ground below,
 // and at columns 18, 54 and 55 it bridges the way.
-void scDehkanPlateauPlaceVinePillar(ACTOR *actor)
+static void scDehkanPlateauPlaceVinePillar(ACTOR *actor)
 {
     Sint32        x;
     MAP_METATILE *metatile;
 
-    scHeldActorRaiseMetatile(actor);
+    scHeldActorRaiseMetatile();
     x = FIELD_METATILE(actor->x.fixed);
     if (x == 12)
     {
@@ -1242,11 +1331,11 @@ void scDehkanPlateauPlaceVinePillar(ACTOR *actor)
     }
 }
 
-extern Sint16 DehkanPlateauTightropesVinePillars[];
+static Sint16 DehkanPlateauTightropesVinePillars[];
 
 // Walking into one of the rope bridge's stretch's vine pillars pushes it a
 // metatile on.
-void          scDehkanPlateauPushVinePillar(void)
+static void   scDehkanPlateauPushVinePillar(void)
 {
     ACTOR *actor;
 
@@ -1261,13 +1350,13 @@ void          scDehkanPlateauPushVinePillar(void)
 }
 
 // Move takes hold of one of the rope bridge's stretch's vine pillars.
-void scDehkanPlateauLiftTightropesVinePillar(void)
+static void scDehkanPlateauLiftTightropesVinePillar(void)
 {
     scPillarLowerHeldMetatiles(DehkanPlateauTightropesVinePillars);
 }
 
 // Move lets go of one of the rope bridge's stretch's vine pillars.
-void scDehkanPlateauFinishMovingVinePillar(void)
+static void scDehkanPlateauFinishMovingVinePillar(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *active;
@@ -1285,7 +1374,7 @@ void scDehkanPlateauFinishMovingVinePillar(void)
 // step onto it is answered as one on the pillar
 // (scDehkanPlateauStepOnCannonPillar). Stepping off the lower floor puts the
 // metatile back (scDehkanPlateauLeaveLowerPath).
-void scDehkanPlateauEnterLowerPath(void)
+static void scDehkanPlateauEnterLowerPath(void)
 {
     Sint32 set = slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED);
 
@@ -1300,7 +1389,7 @@ void scDehkanPlateauEnterLowerPath(void)
 // Nothing visible happens when Felix steps off the lower floor of Cannon's cave
 // (metatiles (44, 16) to (44, 18), or (52, 15) to (54, 15)) before the stake is
 // Pounded: the game gives the stake's metatile back its own attributes.
-void scDehkanPlateauLeaveLowerPath(void)
+static void scDehkanPlateauLeaveLowerPath(void)
 {
     if (slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) == 0)
     {
@@ -1311,7 +1400,7 @@ void scDehkanPlateauLeaveLowerPath(void)
 
 // Jolts the camera down eight pixels and back over eight ticks, as the ground
 // gives way.
-void scDehkanPlateauJoltCamera(void)
+static void scDehkanPlateauJoltCamera(void)
 {
     ACTOR *actor = fdCameraGetActor();
     Uint32 i;
@@ -1337,7 +1426,7 @@ scActorPlaceFacing(Sint32 id, FIXED x, FIXED z, Uint16 angle)
 // pans north to him, he starts, and he runs north across the cracks, cracking
 // one open and breaking through another into a hole, before he hops off to the
 // east.
-void scDehkanPlateauCannonFleesOverCracks(void)
+static void scDehkanPlateauCannonFleesOverCracks(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1370,7 +1459,7 @@ void scDehkanPlateauCannonFleesOverCracks(void)
 // Felix reaches the east end of the pillars stretch (metatiles (56, 13) to (59,
 // 13)): the view pans to Cannon by the cliff's edge, who starts and runs off
 // east out of sight.
-void scDehkanPlateauCannonFleesEast(void)
+static void scDehkanPlateauCannonFleesEast(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1395,7 +1484,7 @@ void scDehkanPlateauCannonFleesEast(void)
 // Felix comes to the west end of the rope bridge (metatiles (6, 6) and (7, 6)):
 // Cannon, standing on the bridge, starts at the sight of him, leaps along it
 // and runs off east across.
-void scDehkanPlateauCannonLeapsAway(void)
+static void scDehkanPlateauCannonLeapsAway(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1425,7 +1514,7 @@ void scDehkanPlateauCannonLeapsAway(void)
 // the south at (25, 16) to (27, 17)): Cannon starts, casts Pound on the stake
 // in his way so that a great fist drives it into the ground, and runs on south
 // over it, cracking open a crack behind him.
-void scDehkanPlateauCannonPoundsStake(void)
+static void scDehkanPlateauCannonPoundsStake(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1460,7 +1549,7 @@ void scDehkanPlateauCannonPoundsStake(void)
 
 // The event of Cannon's Pound in the rope bridge's stretch: the stake sinks,
 // and once the Psynergy ends it is down for good.
-void scDehkanPlateauSinkPoundedStake(void)
+static void scDehkanPlateauSinkPoundedStake(void)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
     ACTOR              *actor = fdActorGetById(ACTOR_TIGHTROPES_STAKE);
@@ -1479,7 +1568,7 @@ void scDehkanPlateauSinkPoundedStake(void)
 }
 
 // Cannon casts Pound on the rope bridge's stretch's stake.
-void scDehkanPlateauCannonCastsPound(void)
+static void scDehkanPlateauCannonCastsPound(void)
 {
     fdPsynergyLoadResources(ABILITY_POUND, 1);
     scFieldSetTickEvent(scDehkanPlateauSinkPoundedStake, EVENT_PASS_TICK);
@@ -1496,11 +1585,12 @@ void scDehkanPlateauCannonCastsPound(void)
 #undef DEFINE_DEHKAN_PLATEAU_RESTORE_CRACKS
 #undef EFFECT_SET_MODE
 
-extern Uint32 DehkanPlateauDustScript[];
+static Uint32 DehkanPlateauDustScript[];
 
 // Cracks a crumbling pillar as Cannon lands on it: it flashes white and takes
 // its cracked look, and eight puffs of dust rise about the one standing on it.
-void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
+static void
+scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
 {
     ACTOR *standing;
     void  *vramEntry;
@@ -1556,7 +1646,7 @@ void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
 // (36, 12) to (36, 16), (35, 16) and (35, 17)): Cannon starts, leaps across the
 // pillars, cracking two as he lands on them, and runs off north over a crack,
 // which opens into a hole as he goes, and he is gone.
-void scDehkanPlateauCannonCracksPillars(void)
+static void scDehkanPlateauCannonCracksPillars(void)
 {
     ACTOR *actor;
 
@@ -1636,7 +1726,7 @@ void scDehkanPlateauCannonCracksPillars(void)
 // where Cannon drops it (metatile (15, 8)), before he has fallen in beside
 // Cannon: Cannon starts and casts Pound on him, a great fist slams down, and
 // Felix sinks through the floor and lands in Cannon's cave below.
-void scDehkanPlateauCannonPoundsLeaderThrough(void)
+static void scDehkanPlateauCannonPoundsLeaderThrough(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Uint32 i;
@@ -1686,7 +1776,7 @@ void scDehkanPlateauCannonPoundsLeaderThrough(void)
 }
 
 // The event of Cannon's Pound on the leader: the floor under him opens.
-void scDehkanPlateauPoundLeaderThrough(void)
+static void scDehkanPlateauPoundLeaderThrough(void)
 {
     if (((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->stage != 0)
     {
@@ -1699,7 +1789,7 @@ void scDehkanPlateauPoundLeaderThrough(void)
 }
 
 // Cannon casts Pound on the leader in the Pound Cube's cave.
-void scDehkanPlateauCannonCastsPoundOnLeader(void)
+static void scDehkanPlateauCannonCastsPoundOnLeader(void)
 {
     fdPsynergyLoadResources(ABILITY_POUND, 1);
     scFieldSetTickEvent(scDehkanPlateauPoundLeaderThrough, EVENT_PASS_TICK);
@@ -1715,7 +1805,7 @@ void scDehkanPlateauCannonCastsPoundOnLeader(void)
 // Felix falls through a crack in the north of the rope bridge's stretch and
 // lands beside Cannon in the cave below; both bounce apart, Cannon drops the
 // Pound Cube in his fright, glares at Felix and runs off north.
-void scDehkanPlateauCannonDropsPoundCube(void)
+static void scDehkanPlateauCannonDropsPoundCube(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     ACTOR *cannon = fdActorGetById(ACTOR_POUND_CUBE_CANNON);
@@ -1778,7 +1868,7 @@ void scDehkanPlateauCannonDropsPoundCube(void)
 // While the stake stands, Cannon sees Felix coming along the ledge, leaps onto
 // the stake, then onto the gray pillar beyond it, which flashes and cracks
 // under him, and on to the far ledge, where he waits.
-void scDehkanPlateauCannonCracksLastPillar(void)
+static void scDehkanPlateauCannonCracksLastPillar(void)
 {
     ACTOR *actor;
 
@@ -1820,7 +1910,7 @@ void scDehkanPlateauCannonCracksLastPillar(void)
 
 // Once the stake is down, Cannon sees Felix coming and finds he has nowhere to
 // leap: he looks about him and turns to face Felix.
-void scDehkanPlateauCannonCornered(void)
+static void scDehkanPlateauCannonCornered(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1841,7 +1931,7 @@ void scDehkanPlateauCannonCornered(void)
 // 12) and (43, 13)), once a visit. While the stake stands Cannon leaps away
 // over the stake and the gray pillar, cracking it; once Felix has Pounded the
 // stake into the ground Cannon is cornered and turns to face him.
-void scDehkanPlateauMeetCannon(void)
+static void scDehkanPlateauMeetCannon(void)
 {
     if (slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) != 0)
         scDehkanPlateauCannonCornered();
@@ -1852,7 +1942,7 @@ void scDehkanPlateauMeetCannon(void)
 
 // Felix examines the Pound Cube where Cannon dropped it, north of the crack
 // Cannon Pounds him through (metatile (15, 5)), and takes it.
-void scDehkanPlateauTakePoundCube(void)
+static void scDehkanPlateauTakePoundCube(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1872,7 +1962,7 @@ void scDehkanPlateauTakePoundCube(void)
 // plays, the screen fades to black, and he comes out in the caves below the
 // cracks. Both metatiles are on the upper level, whose columns the map numbers
 // from 64.
-void scDehkanPlateauLeaveRoom(void)
+static void scDehkanPlateauLeaveRoom(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -1909,7 +1999,7 @@ Sint32 scInit(void)
 // The first stretch's event: draws the chest on the ledge at the leader's
 // sprite priority each tick, so it stays in front of or behind him with the
 // ground.
-void scDehkanPlateauKeepPriorityWithLeader(void)
+static void scDehkanPlateauKeepPriorityWithLeader(void)
 {
     fdActorSetSpritePriority(ACTOR_FULL_METAL_VEST_CHEST,
                              fdActorGetById(MainRoutineStateWork.leaderActorId)
@@ -1918,7 +2008,7 @@ void scDehkanPlateauKeepPriorityWithLeader(void)
 
 // Sets up the first stretch: its pillars, the stone pillar already in the gap,
 // its cracks and unseen blocks, and the chest's event.
-void scDehkanPlateauInitEntrance(void)
+static void scDehkanPlateauInitEntrance(void)
 {
     scCrumblingPillarPlace(DehkanPlateauEntranceCrumblingPillars);
     fdActorSetSpritePriority(ACTOR_ENTRANCE_FIRST_CRUMBLING_PILLAR, 3);
@@ -1940,7 +2030,7 @@ void scDehkanPlateauInitEntrance(void)
 
 // Sets up the pillars stretch: its crumbling pillars, stake and stone pillar,
 // its cracks, and Cannon as far as he has fled.
-void scDehkanPlateauInitPillars(void)
+static void scDehkanPlateauInitPillars(void)
 {
     if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
@@ -1989,7 +2079,7 @@ void scDehkanPlateauInitPillars(void)
 // Sets up the rope bridge's stretch: its tightropes and the rope to Lash, its
 // stone, vine and stakes and crumbling pillars, its cracks, and Cannon as far
 // as he has gone.
-void scDehkanPlateauInitTightropes(void)
+static void scDehkanPlateauInitTightropes(void)
 {
     ACTOR *actor;
     FIXED  pillarX;
@@ -2100,21 +2190,22 @@ void scDehkanPlateauInitTightropes(void)
     slSetEvent(scDehkanPlateauForgetCrackOnLeaving, EVENT_PASS_TICK);
 }
 
-extern Uint16 DehkanPlateauFallLandingMetatiles[];
+static Uint16 DehkanPlateauFallLandingMetatiles[];
 
 // Defines a function that draws, in a cave below the cracks, where the party
 // landed under the crack it fell through (DehkanPlateauFallLandingMetatiles):
 // the floor metatile from (sourceX, sourceZ), a column of five metatiles from
 // (columnSourceX, columnSourceZ), and four metatiles from (sourceX,
 // belowSourceZ), belowOffsetZ rows below that column on the lower layer.
-#define DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(name,                          \
+#define DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(retType,                       \
+                                                name,                          \
                                                 sourceX,                       \
                                                 sourceZ,                       \
                                                 columnSourceX,                 \
                                                 columnSourceZ,                 \
                                                 belowOffsetZ,                  \
                                                 belowSourceZ)                  \
-    void name(void)                                                            \
+    retType name(void)                                                         \
     {                                                                          \
         Sint32 flag = FLAG_FELL_THROUGH_FIRST;                                 \
         while (1)                                                              \
@@ -2151,16 +2242,16 @@ extern Uint16 DehkanPlateauFallLandingMetatiles[];
 // Draws, in the caves below the cracks, the metatiles where the party landed
 // under the crack it fell through.
 DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(
-    scDehkanPlateauDrawCavesFallLanding, 3, 8, 67, 3, 66, 69)
+    static void, scDehkanPlateauDrawCavesFallLanding, 3, 8, 67, 3, 66, 69)
 
 // Draws, in the Pound Cube's cave, the metatiles where the party landed under
 // the crack it fell through.
 DEFINE_DEHKAN_PLATEAU_DRAW_FALL_LANDING(
-    scDehkanPlateauDrawPoundCubeFallLanding, 13, 5, 77, 0, 65, 65)
+    void, scDehkanPlateauDrawPoundCubeFallLanding, 13, 5, 77, 0, 65, 65)
 
 // Sets up the caves below the cracks: the floor Cannon opened, and the landing
 // of a fall.
-void scDehkanPlateauInitCaves(void)
+static void scDehkanPlateauInitCaves(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
@@ -2194,7 +2285,7 @@ void scDehkanPlateauInitCaves(void)
 
 // Felix drops in from the crack above in a shaft of light, landing in a ring of
 // dust.
-void scDehkanPlateauLandFromFall(void)
+static void scDehkanPlateauLandFromFall(void)
 {
     ACTOR         *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     EFFECT_OPTIONS options;
@@ -2263,7 +2354,7 @@ void scDehkanPlateauLandFromFall(void)
 
 // Sets up the Pound Cube's cave: the Pound Cube where Cannon dropped it, its
 // cracks, and the landing of a fall, beside Cannon the first time.
-void scDehkanPlateauInitPoundCube(void)
+static void scDehkanPlateauInitPoundCube(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 entrance;
@@ -2316,7 +2407,7 @@ void scDehkanPlateauInitPoundCube(void)
 }
 
 // Creates the Pound Cube Cannon drops, drawn with the item's own icon.
-void scDehkanPlateauCreatePoundCube(void)
+static void scDehkanPlateauCreatePoundCube(void)
 {
     ACTOR **slot  = &DehkanPlateauDroppedPoundCube;
     Uint8   clear = 0;
@@ -2345,7 +2436,7 @@ void scDehkanPlateauCreatePoundCube(void)
 
 // Sets up Cannon's cave: its stake and crumbling pillar, Cannon met already if
 // he is in the party, and the landing of a fall.
-void scDehkanPlateauInitCannon(void)
+static void scDehkanPlateauInitCannon(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
@@ -2383,7 +2474,7 @@ extern Uint32 FieldEffectLongScript[];
 // clang-format off
 
 // The puffs of dust a crumbling pillar raises.
-Uint32 DehkanPlateauDustScript[] = {
+static Uint32 DehkanPlateauDustScript[] = {
     SC_WAIT(33),
     SC_SET(SW_HOOK, 0),
     SC_POSITION_ORIGIN,
@@ -2399,13 +2490,13 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // Each room's crumbling pillars, with the first of the two flags that remember each one cracked and
 // crumbled.
-Sint16 DehkanPlateauEntranceCrumblingPillars[] = {
+static Sint16 DehkanPlateauEntranceCrumblingPillars[] = {
     ACTOR_ENTRANCE_FIRST_CRUMBLING_PILLAR, FLAG_PILLAR_CRACKED(0),
     ACTOR_ENTRANCE_FIRST_CRUMBLING_PILLAR + 1, FLAG_PILLAR_CRACKED(1),
     ACTOR_ENTRANCE_FIRST_CRUMBLING_PILLAR + 2, FLAG_PILLAR_CRACKED(2),
     ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauPillarsCrumblingPillars[] = {
+static Sint16 DehkanPlateauPillarsCrumblingPillars[] = {
     ACTOR_PILLARS_FIRST_CRUMBLING_PILLAR, FLAG_PILLAR_CRACKED(0),
     ACTOR_PILLARS_FIRST_CRUMBLING_PILLAR + 1, FLAG_PILLAR_CRACKED(1),
     ACTOR_PILLARS_FIRST_CRUMBLING_PILLAR + 2, FLAG_PILLAR_CRACKED(2),
@@ -2419,89 +2510,89 @@ Sint16 DehkanPlateauPillarsCrumblingPillars[] = {
     ACTOR_PILLARS_FIRST_CRUMBLING_PILLAR + 10, FLAG_PILLAR_CRACKED(10),
     ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauTightropesCrumblingPillars[] = {
+static Sint16 DehkanPlateauTightropesCrumblingPillars[] = {
     ACTOR_TIGHTROPES_FIRST_CRUMBLING_PILLAR, FLAG_PILLAR_CRACKED(0),
     ACTOR_TIGHTROPES_FIRST_CRUMBLING_PILLAR + 1, FLAG_PILLAR_CRACKED(1),
     ACTOR_TIGHTROPES_FIRST_CRUMBLING_PILLAR + 2, FLAG_PILLAR_CRACKED(2),
     ACTOR_TIGHTROPES_FIRST_CRUMBLING_PILLAR + 3, FLAG_PILLAR_CRACKED(3),
     ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauCannonCrumblingPillar[] = {
+static Sint16 DehkanPlateauCannonCrumblingPillar[] = {
     ACTOR_CANNON_ROOM_CRUMBLING_PILLAR, FLAG_PILLAR_CRACKED(0), ACTOR_LIST_END,
 };
 
 // Each room's stakes, with the flag that remembers each one Pounded.
-Sint16 DehkanPlateauEntranceStakes[] = {
+static Sint16 DehkanPlateauEntranceStakes[] = {
     ACTOR_ENTRANCE_STAKE, 1,
     FLAG_ENTRANCE_STAKE_POUNDED, ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauPillarsStakes[] = {
+static Sint16 DehkanPlateauPillarsStakes[] = {
     ACTOR_PILLARS_STAKE, 1, FLAG_PILLARS_STAKE_POUNDED,
     ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauTightropesStakes[] = {
+static Sint16 DehkanPlateauTightropesStakes[] = {
     ACTOR_TIGHTROPES_STAKE, 1, FLAG_TIGHTROPES_STAKE_POUNDED,
     ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauPoundCubeStakes[] = {
+static Sint16 DehkanPlateauPoundCubeStakes[] = {
     ACTOR_POUND_CUBE_STAKE, 1, FLAG_POUND_CUBE_STAKE_POUNDED,
     ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauCannonStakes[] = {
+static Sint16 DehkanPlateauCannonStakes[] = {
     ACTOR_CANNON_ROOM_STAKE, 1, FLAG_CANNON_ROOM_STAKE_POUNDED,
     ACTOR_LIST_END,
 };
 
 // The stone pillars Move takes hold of.
-Sint16 DehkanPlateauPillarsBlocks[] = {
+static Sint16 DehkanPlateauPillarsBlocks[] = {
     ACTOR_PILLARS_STONE_PILLAR, ACTOR_LIST_END,
 };
-Sint16 DehkanPlateauTightropesPillars[] = {
+static Sint16 DehkanPlateauTightropesPillars[] = {
     ACTOR_TIGHTROPES_PILLAR, ACTOR_LIST_END,
 };
 
 // The rope bridge's stretch's vine pillars.
-Sint16 DehkanPlateauTightropesVinePillars[] = {
+static Sint16 DehkanPlateauTightropesVinePillars[] = {
     ACTOR_TIGHTROPES_FIRST_VINE_PILLAR,  ACTOR_TIGHTROPES_SECOND_VINE_PILLAR,
     ACTOR_TIGHTROPES_THIRD_VINE_PILLAR,  ACTOR_TIGHTROPES_FOURTH_VINE_PILLAR,
     ACTOR_LIST_END,
 };
 
 // The map pictures a room's crack is drawn with: cracked open, then as a hole.
-Uint16 DehkanPlateauEntranceCrackPictures[] = {
-    4, 33, 5, 33,
+static Uint16 DehkanPlateauEntranceCrackPictures[2][2] = {
+    {4, 33}, {5, 33},
 };
-Uint16 DehkanPlateauPillarsCrackPictures[] = {
-    68, 33, 69, 33,
+static Uint16 DehkanPlateauPillarsCrackPictures[2][2] = {
+    {68, 33}, {69, 33},
 };
-Uint16 DehkanPlateauTightropesCrackPictures[] = {
-    69, 51, 70, 51,
+static Uint16 DehkanPlateauTightropesCrackPictures[2][2] = {
+    {69, 51}, {70, 51},
 };
-Uint16 DehkanPlateauPoundCubeCrackPictures[] = {
-    65, 64, 64, 64,
+static Uint16 DehkanPlateauPoundCubeCrackPictures[2][2] = {
+    {65, 64}, {64, 64},
 };
 
 // The pictures of the hole under each crack, drawn as the leader falls.
-Uint16 DehkanPlateauEntranceHolePictures[] = {
+static Uint16 DehkanPlateauEntranceHolePictures[] = {
     1, 36, 2, 36, 3, 36, 4, 36,
     5, 36, 6, 36, 7, 36, 8, 36,
 };
-Uint16 DehkanPlateauPillarsHolePictures[] = {
+static Uint16 DehkanPlateauPillarsHolePictures[] = {
     65, 36, 66, 36, 67, 36, 68, 36,
     69, 36, 70, 36, 71, 36, 72, 36,
 };
-Uint16 DehkanPlateauTightropesHolePictures[] = {
+static Uint16 DehkanPlateauTightropesHolePictures[] = {
     66, 54, 67, 54, 68, 54, 69, 54,
     70, 54, 71, 54, 72, 54, 73, 54,
 };
-Uint16 DehkanPlateauPoundCubeHolePictures[] = {
+static Uint16 DehkanPlateauPoundCubeHolePictures[] = {
     64, 66, 65, 66, 66, 66, 67, 66,
     68, 66,
 };
 
 // Each room's cracks: whether it starts cracked, its metatile, its hole picture and where the hole
 // is drawn below.
-Uint16 DehkanPlateauEntranceCracks[][CRACK_FIELDS] = {
+static Uint16 DehkanPlateauEntranceCracks[][CRACK_FIELDS] = {
     {0, 76, 12, 0, 76, 48},
     {0, 77, 13, 0, 77, 49},
     {1, 79, 12, 0, 79, 48},
@@ -2517,7 +2608,7 @@ Uint16 DehkanPlateauEntranceCracks[][CRACK_FIELDS] = {
     {1, 122, 16, 0, 122, 52},
     {0, 122, 18, 5, 122, 54},
 };
-Uint16 DehkanPlateauPillarsCracks[][CRACK_FIELDS] = {
+static Uint16 DehkanPlateauPillarsCracks[][CRACK_FIELDS] = {
     {1, 105, 4, 0, 41, 36},
     {0, 109, 17, 0, 45, 49},
     {0, 110, 19, 3, 46, 51},
@@ -2527,7 +2618,7 @@ Uint16 DehkanPlateauPillarsCracks[][CRACK_FIELDS] = {
     {0, 114, 18, 0, 50, 50},
     {0, 105, 6, 0, 41, 38},
 };
-Uint16 DehkanPlateauTightropesCracks[][CRACK_FIELDS] = {
+static Uint16 DehkanPlateauTightropesCracks[][CRACK_FIELDS] = {
     {1, 91, 11, 0, 27, 43},
     {0, 92, 11, 0, 28, 43},
     {1, 93, 9, 0, 29, 41},
@@ -2535,7 +2626,7 @@ Uint16 DehkanPlateauTightropesCracks[][CRACK_FIELDS] = {
     {1, 109, 7, 0, 45, 39},
     {1, 112, 6, 0, 48, 38},
 };
-Uint16 DehkanPlateauPoundCubeCracks[][CRACK_FIELDS] = {
+static Uint16 DehkanPlateauPoundCubeCracks[][CRACK_FIELDS] = {
     {1, 13, 8, 2, 13, 72},
     {0, 13, 9, 0, 13, 73},
     {0, 13, 11, 1, 13, 75},
@@ -2556,7 +2647,7 @@ Uint16 DehkanPlateauPoundCubeCracks[][CRACK_FIELDS] = {
 
 // Where each fall lands in the caves below, four to a landing entrance from FIRST_LANDING_ENTRANCE:
 // the floor metatile the party lands on, then the top of the shaft of light drawn above it.
-Uint16 DehkanPlateauFallLandingMetatiles[] = {
+static Uint16 DehkanPlateauFallLandingMetatiles[] = {
     4, 7, 68, 2, 5, 8, 69, 3,
     7, 7, 71, 2, 7, 9, 71, 4,
     9, 7, 73, 2, 40, 12, 104, 7,
@@ -2586,7 +2677,7 @@ Uint16 DehkanPlateauFallLandingMetatiles[] = {
     0, 0, 0, 0, 0,
 };
 
-ACTOR *DehkanPlateauDroppedPoundCube = NULL;
+static ACTOR *DehkanPlateauDroppedPoundCube = NULL;
 
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 752, 0, 348, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
@@ -2780,13 +2871,13 @@ Uint32 SceneExits[] = {
 };
 
 // The placements of a room with none of its own.
-ACTOR_PLACE DehkanPlateauPlacements[] = {
+static ACTOR_PLACE DehkanPlateauPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // Each room's actors (DEHKAN_PLATEAU_ENTRANCE_ACTOR_ID and the rest); the rows at scene points
 // stand where the map's points put them.
-ACTOR_PLACE DehkanPlateauEntrancePlacements[] = {
+static ACTOR_PLACE DehkanPlateauEntrancePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_COLUMN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 632, 0, 232,
                     FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_COLUMN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 616, 0, 280,
@@ -2828,7 +2919,7 @@ ACTOR_PLACE DehkanPlateauEntrancePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE DehkanPlateauPillarsPlacements[] = {
+static ACTOR_PLACE DehkanPlateauPillarsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_COLUMN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10, 0, 10,
                     FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_COLUMN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10, 0, 10,
@@ -2892,7 +2983,7 @@ ACTOR_PLACE DehkanPlateauPillarsPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE DehkanPlateauTightropesPlacements[] = {
+static ACTOR_PLACE DehkanPlateauTightropesPlacements[] = {
     {SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1, 0, 0, FACING_SOUTH,
      TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 2, 0, 0, FACING_SOUTH,
@@ -2952,7 +3043,7 @@ ACTOR_PLACE DehkanPlateauTightropesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE DehkanPlateauCavesPlacements[] = {
+static ACTOR_PLACE DehkanPlateauCavesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 760, 0, 232,
                     FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_BLOCK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 760, 0, 216,
@@ -2962,7 +3053,7 @@ ACTOR_PLACE DehkanPlateauCavesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE DehkanPlateauPoundCubePlacements[] = {
+static ACTOR_PLACE DehkanPlateauPoundCubePlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 120, 0, 536, FACING_SOUTH,
                     TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 248, 0, 120,
@@ -2970,7 +3061,7 @@ ACTOR_PLACE DehkanPlateauPoundCubePlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE DehkanPlateauCannonPlacements[] = {
+static ACTOR_PLACE DehkanPlateauCannonPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 760, 0, 200, FACING_SOUTH,
                     TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_COLUMN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 200,
@@ -2993,12 +3084,12 @@ ACTOR_PLACE DehkanPlateauCannonPlacements[] = {
 };
 
 // The cues of a room with none of its own.
-CUE DehkanPlateauCues[] = {
+static CUE DehkanPlateauCues[] = {
     {CUE_TABLE_END},
 };
 
 // Each room's exits, cracks, pillars, unseen blocks and Cannon's flight.
-CUE DehkanPlateauEntranceCues[] = {
+static CUE DehkanPlateauEntranceCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_STEP, DEHKAN_PLATEAU_ENTRANCE_DEHKAN_PLATEAU_CAVES_WEST_A, CONDITION_ALWAYS,
      SCRIPT_REF(scDehkanPlateauLeaveRoom)},
@@ -3052,7 +3143,7 @@ CUE DehkanPlateauEntranceCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE DehkanPlateauPillarsCues[] = {
+static CUE DehkanPlateauPillarsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_STEP, DEHKAN_PLATEAU_PILLARS_DEHKAN_PLATEAU_CAVES_SOUTHEAST_A, CONDITION_ALWAYS,
@@ -3103,7 +3194,7 @@ CUE DehkanPlateauPillarsCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE DehkanPlateauTightropesCues[] = {
+static CUE DehkanPlateauTightropesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
@@ -3183,7 +3274,7 @@ CUE DehkanPlateauTightropesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE DehkanPlateauCavesCues[] = {
+static CUE DehkanPlateauCavesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
@@ -3201,7 +3292,7 @@ CUE DehkanPlateauCavesCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE DehkanPlateauPoundCubeCues[] = {
+static CUE DehkanPlateauPoundCubeCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
@@ -3253,7 +3344,7 @@ CUE DehkanPlateauPoundCubeCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE DehkanPlateauCannonCues[] = {
+static CUE DehkanPlateauCannonCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},

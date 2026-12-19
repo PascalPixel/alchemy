@@ -114,19 +114,19 @@
 // pillar's hidden target, 32 pixels below the pillar.
 #define FLAG_TUNNEL_RUINS_DOUSE_FROST_TARGET_FROZEN FLAG_SCENE_TEMP(0x04)
 
-extern Uint32            BalancePlatformHeights[];
-extern Sint32            TunnelRuinsDouseSplashScript[];
-extern Uint16            TunnelRuinsDoorOpenSteps[];
-extern Uint16            TunnelRuinsDoorCloseSteps[];
-extern SCENE_ENTRANCE    TunnelRuinsEntrancesOther[];
-extern SCENE_ENTRANCE    TunnelRuinsGreatStatueEntrances[];
-extern SCENE_ENTRANCE    TunnelRuinsLadyStatuesEntrances[];
-extern SCENE_EXIT_REGION TunnelRuinsLadyStatuesRegions[];
-extern Uint32            TunnelRuinsExits[];
-extern ACTOR_PLACE       TunnelRuinsGreatStatueActorPlacements[];
-extern ACTOR_PLACE       TunnelRuinsActorPlacementsOther[];
-extern CUE               TunnelRuinsGreatStatueCues[];
-extern CUE               TunnelRuinsCuesOther[];
+static Uint32         BalancePlatformHeights[];
+static Sint32         TunnelRuinsDouseSplashScript[];
+static Uint16         TunnelRuinsDoorOpenSteps[];
+static Uint16         TunnelRuinsDoorCloseSteps[];
+static SCENE_ENTRANCE TunnelRuinsEntrancesOther[];
+static SCENE_ENTRANCE TunnelRuinsGreatStatueEntrances[];
+static SCENE_ENTRANCE TunnelRuinsLadyStatuesEntrances[];
+static SCENE_REGION   TunnelRuinsLadyStatuesRegions[];
+static Uint32         TunnelRuinsExits[];
+static ACTOR_PLACE    TunnelRuinsGreatStatueActorPlacements[];
+static ACTOR_PLACE    TunnelRuinsActorPlacementsOther[];
+static CUE            TunnelRuinsGreatStatueCues[];
+static CUE            TunnelRuinsCuesOther[];
 
 // The metatile behaviors TunnelRuinsGreatStatue's cues answer, past its exits.
 enum
@@ -632,7 +632,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TunnelRuinsEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     if (MainRoutineStateWork.next == SCENE_TUNNEL_RUINS_LADY_STATUES)
     {
@@ -2177,7 +2177,7 @@ Sint32 TunnelRuinsStretchScript[] = {
 
 // Douse splashes on the pillar from tick 35 for 130 ticks, and leaves it full
 // of water.
-Sint32 TunnelRuinsDouseSplashScript[] = {
+static Sint32 TunnelRuinsDouseSplashScript[] = {
     SC_WAIT(35),
     SC_SET(SW_HOOK, (Sint32)scTunnelRuinsSplashDousedPillar),
     SC_WAIT(130),
@@ -2188,13 +2188,13 @@ Sint32 TunnelRuinsDouseSplashScript[] = {
 
 // The east wall's door opening once all five statues stand on their marks, and
 // shutting again.
-Uint16 TunnelRuinsDoorOpenSteps[] = {
+static Uint16 TunnelRuinsDoorOpenSteps[] = {
     MAP_EDIT_STEP_ROW(28, 59, 1, 2, 4),
     MAP_EDIT_STEP_ROW(26, 59, 1, 2, 4),
     MAP_EDIT_STEP_ROW(24, 59, 1, 2, 4),
     MAP_EDIT_STEPS_END,
 };
-Uint16 TunnelRuinsDoorCloseSteps[] = {
+static Uint16 TunnelRuinsDoorCloseSteps[] = {
     MAP_EDIT_STEP_ROW(26, 59, 1, 2, 4),
     MAP_EDIT_STEP_ROW(28, 59, 1, 2, 4),
     MAP_EDIT_STEP_ROW(30, 59, 1, 2, 4),
@@ -2204,7 +2204,7 @@ Uint16 TunnelRuinsDoorCloseSteps[] = {
 // Unused: the entrances of any scene but the two this overlay serves, so no
 // scene reads them. Entrance 10 would set the party at (440, 552), facing
 // south.
-SCENE_ENTRANCE TunnelRuinsEntrancesOther[] = {
+static SCENE_ENTRANCE TunnelRuinsEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 744,
      0, 104,
@@ -2218,7 +2218,7 @@ SCENE_ENTRANCE TunnelRuinsEntrancesOther[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE TunnelRuinsGreatStatueEntrances[] = {
+static SCENE_ENTRANCE TunnelRuinsGreatStatueEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 744,
      0, 104,
@@ -2357,7 +2357,7 @@ SCENE_ENTRANCE TunnelRuinsGreatStatueEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE TunnelRuinsLadyStatuesEntrances[] = {
+static SCENE_ENTRANCE TunnelRuinsLadyStatuesEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -2489,7 +2489,7 @@ SCENE_ENTRANCE TunnelRuinsLadyStatuesEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_EXIT_REGION TunnelRuinsLadyStatuesRegions[] = {
+static SCENE_REGION TunnelRuinsLadyStatuesRegions[] = {
     {624,
      16,     336,
      640,            32,
@@ -2508,7 +2508,7 @@ SCENE_EXIT_REGION TunnelRuinsLadyStatuesRegions[] = {
     {-1,  0, 0,   0, 0,  0, 0,  0                            },
 };
 
-Uint32 TunnelRuinsExits[] = {
+static Uint32 TunnelRuinsExits[] = {
     SCENE_EXITS(TunnelRuinsGreatStatue),
     SCENE_EXIT(TUNNEL_RUINS_GREAT_STATUE_BABI_LIGHTHOUSE_STONE_DOOR,
                BabiLighthouseStoneDoor,
@@ -2621,7 +2621,7 @@ Uint32 TunnelRuinsExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE TunnelRuinsGreatStatueActorPlacements[] = {
+static ACTOR_PLACE TunnelRuinsGreatStatueActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_CAPPED_PILLAR,
                     0,
                     MOVEMENT_TYPE_STAND,
@@ -2763,7 +2763,7 @@ ACTOR_PLACE TunnelRuinsGreatStatueActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TunnelRuinsActorPlacementsOther[] = {
+static ACTOR_PLACE TunnelRuinsActorPlacementsOther[] = {
     ACTOR_PLACEMENT(SPRITE_SINKING_PILLAR,
                     0,
                     MOVEMENT_TYPE_STAND,
@@ -2912,7 +2912,7 @@ ACTOR_PLACE TunnelRuinsActorPlacementsOther[] = {
 };
 
 // clang-format off
-CUE TunnelRuinsGreatStatueCues[] = {
+static CUE TunnelRuinsGreatStatueCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, TUNNEL_RUINS_GREAT_STATUE_BABI_LIGHTHOUSE_STONE_DOOR,
      CONDITION_ALWAYS, TUNNEL_RUINS_GREAT_STATUE_BABI_LIGHTHOUSE_STONE_DOOR},
     {CUE_EXIT, TUNNEL_RUINS_GREAT_STATUE_STATUE_FIRST_PILLARS,
@@ -3044,7 +3044,7 @@ CUE TunnelRuinsGreatStatueCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE TunnelRuinsCuesOther[] = {
+static CUE TunnelRuinsCuesOther[] = {
     {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_NORTH,
      CONDITION_ALWAYS, TUNNEL_RUINS_LADY_STATUES_TO_TUNNEL_RUINS_GREAT_STATUE_NORTH},
     {CUE_EXIT, TUNNEL_RUINS_LADY_STATUES_TO_PATHS_NORTHWEST,

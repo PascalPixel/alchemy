@@ -1,5 +1,5 @@
 // scActorPopUpSlow without the wait before it rises.
-Bool scActorPopUp(ACTOR *actor)
+UNUSED static Bool scActorPopUp(ACTOR *actor)
 {
     Sint32 frame = actor->timer;
 

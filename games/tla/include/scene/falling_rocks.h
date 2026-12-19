@@ -71,4 +71,6 @@ typedef struct PARTICLE_STATE
     Uint16       tile;
 } PARTICLE_STATE;
 
+void scParticleUpdateFalling(void);
+
 #endif

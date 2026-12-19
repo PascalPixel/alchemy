@@ -96,32 +96,32 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern Sint32         CottageRoomsBLeaveHouseScript[];
-extern Sint32         CottageRoomsBDoraLeavesScript[];
-extern Sint32         CottageRoomsBIsaacLeavesScript[];
-extern Sint32         CottageRoomsBDoraRunsAheadScript[];
-extern Sint32         CottageRoomsBIsaacRunsAheadScript[];
-extern Sint32         CottageRoomsBDoraRunsBackScript[];
-extern Sint32         CottageRoomsBIsaacRunsBackScript[];
-extern Sint32         CottageRoomsBRunToPlazaScript[];
-extern Sint32         CottageRoomsBFlameShakesScript[];
-extern Sint32         CottageRoomsBFlameRisesScript[];
-extern Sint32         CottageRoomsBDoraFacesIsaacScript[];
-extern Sint32         CottageRoomsBMythrilBagRisesScript[];
-extern Sint32         CottageRoomsBMythrilBagWobblesScript[];
-extern SCENE_ENTRANCE CottageRoomsBEntrances[];
-extern Uint32         CottageRoomsBExits[];
-extern Uint32         CottageRoomsBStormExits[];
-extern ACTOR_PLACE    CottageRoomsBActorPlacements[];
-extern ACTOR_PLACE    CottageRoomsBActorPlacementsAfterLeaving[];
-extern ACTOR_PLACE    CottageRoomsBActorPlacementsAfterKalay[];
-extern ACTOR_PLACE    CottageRoomsBBabiScholarsActorPlacements[];
-extern CUE            CottageRoomsBStormCues[];
-extern CUE            CottageRoomsBCues[];
-extern CUE            CottageRoomsBCuesAfterLeaving[];
-extern CUE            CottageRoomsBCuesAfterKalay[];
-extern CUE            CottageRoomsBBabiScholarsCues[];
-extern CUE            CottageRoomsBBabiScholarsLaterCues[];
+static Sint32         CottageRoomsBLeaveHouseScript[];
+static Sint32         CottageRoomsBDoraLeavesScript[];
+static Sint32         CottageRoomsBIsaacLeavesScript[];
+static Sint32         CottageRoomsBDoraRunsAheadScript[];
+static Sint32         CottageRoomsBIsaacRunsAheadScript[];
+static Sint32         CottageRoomsBDoraRunsBackScript[];
+static Sint32         CottageRoomsBIsaacRunsBackScript[];
+static Sint32         CottageRoomsBRunToPlazaScript[];
+static Sint32         CottageRoomsBFlameShakesScript[];
+static Sint32         CottageRoomsBFlameRisesScript[];
+static Sint32         CottageRoomsBDoraFacesIsaacScript[];
+static Sint32         CottageRoomsBMythrilBagRisesScript[];
+static Sint32         CottageRoomsBMythrilBagWobblesScript[];
+static SCENE_ENTRANCE CottageRoomsBEntrances[];
+static Uint32         CottageRoomsBExits[];
+static Uint32         CottageRoomsBStormExits[];
+static ACTOR_PLACE    CottageRoomsBActorPlacements[];
+static ACTOR_PLACE    CottageRoomsBActorPlacementsAfterLeaving[];
+static ACTOR_PLACE    CottageRoomsBActorPlacementsAfterKalay[];
+static ACTOR_PLACE    CottageRoomsBBabiScholarsActorPlacements[];
+static CUE            CottageRoomsBStormCues[];
+static CUE            CottageRoomsBCues[];
+static CUE            CottageRoomsBCuesAfterLeaving[];
+static CUE            CottageRoomsBCuesAfterKalay[];
+static CUE            CottageRoomsBBabiScholarsCues[];
+static CUE            CottageRoomsBBabiScholarsLaterCues[];
 
 static void           scCottageRoomsBDoraWakesIsaac(void);
 static void           scCottageRoomsBHurryToThePlaza(void);
@@ -338,7 +338,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return CottageRoomsBEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -1441,7 +1441,7 @@ static void scCottageRoomsBDemonstrateCatch(void)
 }
 
 // Dora, then Isaac, walk across the bedroom towards the stairs.
-Sint32 CottageRoomsBLeaveHouseScript[] = {
+static Sint32 CottageRoomsBLeaveHouseScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(522, 0, 748),
     SC_SYNC,
@@ -1454,7 +1454,7 @@ Sint32 CottageRoomsBLeaveHouseScript[] = {
 };
 
 // Dora goes on to the stairs and off the stage.
-Sint32 CottageRoomsBDoraLeavesScript[] = {
+static Sint32 CottageRoomsBDoraLeavesScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(387, 0, 661),
     SC_SYNC,
@@ -1463,7 +1463,7 @@ Sint32 CottageRoomsBDoraLeavesScript[] = {
 };
 
 // Isaac follows Dora to the stairs and off the stage.
-Sint32 CottageRoomsBIsaacLeavesScript[] = {
+static Sint32 CottageRoomsBIsaacLeavesScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(408, 0, 661),
     SC_SYNC,
@@ -1474,7 +1474,7 @@ Sint32 CottageRoomsBIsaacLeavesScript[] = {
 };
 
 // Downstairs, Dora runs from the foot of the stairs into the room.
-Sint32 CottageRoomsBDoraRunsAheadScript[] = {
+static Sint32 CottageRoomsBDoraRunsAheadScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(468, 0, 390),
     SC_SYNC,
@@ -1485,7 +1485,7 @@ Sint32 CottageRoomsBDoraRunsAheadScript[] = {
 };
 
 // Isaac runs after Dora, stopping a step behind her.
-Sint32 CottageRoomsBIsaacRunsAheadScript[] = {
+static Sint32 CottageRoomsBIsaacRunsAheadScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(431, 0, 391),
     SC_SYNC,
@@ -1498,7 +1498,7 @@ Sint32 CottageRoomsBIsaacRunsAheadScript[] = {
 };
 
 // As Kyle runs back out, Dora runs across the room towards the front door.
-Sint32 CottageRoomsBDoraRunsBackScript[] = {
+static Sint32 CottageRoomsBDoraRunsBackScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(525, 0, 414),
     SC_SYNC,
@@ -1511,7 +1511,7 @@ Sint32 CottageRoomsBDoraRunsBackScript[] = {
 };
 
 // Isaac runs after Dora, stopping beside her.
-Sint32 CottageRoomsBIsaacRunsBackScript[] = {
+static Sint32 CottageRoomsBIsaacRunsBackScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(525, 0, 414),
     SC_SYNC,
@@ -1524,7 +1524,7 @@ Sint32 CottageRoomsBIsaacRunsBackScript[] = {
 };
 
 // Dora and Isaac run out of the front door and down the path towards the plaza.
-Sint32 CottageRoomsBRunToPlazaScript[] = {
+static Sint32 CottageRoomsBRunToPlazaScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(428, 0, 460),
     SC_SYNC,
@@ -1536,7 +1536,7 @@ Sint32 CottageRoomsBRunToPlazaScript[] = {
 };
 
 // The candle flame flickers, squeezed and let out every four ticks.
-Sint32 CottageRoomsBFlameShakesScript[] = {
+static Sint32 CottageRoomsBFlameShakesScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(9) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_WAIT(4),
@@ -1548,7 +1548,7 @@ Sint32 CottageRoomsBFlameShakesScript[] = {
 
 // The candle flame flares up, then turns to smoke that rises 18 pixels as it
 // shrinks away.
-Sint32 CottageRoomsBFlameRisesScript[] = {
+static Sint32 CottageRoomsBFlameRisesScript[] = {
     SC_ANIMATION(FLAME_AND_SMOKE_ANIMATION_GOES_OUT),
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(6) / 5),
@@ -1584,7 +1584,7 @@ Sint32 CottageRoomsBFlameRisesScript[] = {
 // Keeps Dora turned toward Isaac. Nothing reaches the two moves after the
 // endless loop, which lead from Isaac's bed to where he stands beside it in
 // scCottageRoomsBDoraWakesIsaac.
-Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
+static Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
     SC_MOVE(567, 0, 690),
@@ -1596,14 +1596,14 @@ Sint32 CottageRoomsBDoraFacesIsaacScript[] = {
 
 // The Mythril Bag rises 8 pixels over 16 ticks.
 // FALLTHROUGH: runs on into CottageRoomsBMythrilBagWobblesScript.
-Sint32 CottageRoomsBMythrilBagRisesScript[] = {
+static Sint32 CottageRoomsBMythrilBagRisesScript[] = {
     SC_ADD(SW_Y, toFIXED(1) / 2),
     SC_WAIT(1),
     SC_LOOP(16, SC_TOP),
 };
 
 // The Mythril Bag squashes and springs back twice.
-Sint32 CottageRoomsBMythrilBagWobblesScript[] = {
+static Sint32 CottageRoomsBMythrilBagWobblesScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
     SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),
     SC_WAIT(2),
@@ -1631,7 +1631,7 @@ Sint32 CottageRoomsBMythrilBagWobblesScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE CottageRoomsBEntrances[] = {
+static SCENE_ENTRANCE CottageRoomsBEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 120,
      0, 100,
@@ -1763,7 +1763,7 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 CottageRoomsBExits[] = {
+static Uint32 CottageRoomsBExits[] = {
     SCENE_EXITS(CottageRoomsB),
     SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST,
                ValePlaza,
@@ -1810,7 +1810,7 @@ Uint32 CottageRoomsBExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 CottageRoomsBStormExits[] = {
+static Uint32 CottageRoomsBStormExits[] = {
     SCENE_EXITS(CottageRoomsB),
     SCENE_EXIT(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST,
                ValePlaza,
@@ -1855,7 +1855,7 @@ Uint32 CottageRoomsBStormExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE CottageRoomsBActorPlacements[] = {
+static ACTOR_PLACE CottageRoomsBActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_DORA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_KYLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1881,7 +1881,7 @@ ACTOR_PLACE CottageRoomsBActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CottageRoomsBActorPlacementsAfterLeaving[] = {
+static ACTOR_PLACE CottageRoomsBActorPlacementsAfterLeaving[] = {
     ACTOR_PLACEMENT(SPRITE_DORA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_KYLE, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -1901,7 +1901,7 @@ ACTOR_PLACE CottageRoomsBActorPlacementsAfterLeaving[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CottageRoomsBActorPlacementsAfterKalay[] = {
+static ACTOR_PLACE CottageRoomsBActorPlacementsAfterKalay[] = {
     ACTOR_PLACEMENT(SPRITE_DORA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         586, 0, 406, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_KYLE, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -1925,7 +1925,7 @@ ACTOR_PLACE CottageRoomsBActorPlacementsAfterKalay[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CottageRoomsBBabiScholarsActorPlacements[] = {
+static ACTOR_PLACE CottageRoomsBBabiScholarsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_BLUE_CAP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         792, 0, 336, FACING_NORTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_GLASSES, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1939,7 +1939,7 @@ ACTOR_PLACE CottageRoomsBBabiScholarsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE CottageRoomsBStormCues[] = {
+static CUE CottageRoomsBStormCues[] = {
     { CUE_STEP, COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST, CONDITION_ALWAYS,
       SCRIPT_REF(scCottageRoomsBExitToValePlazaNorthwest) },
     { CUE_STEP, COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH, CONDITION_ALWAYS,
@@ -1987,7 +1987,7 @@ CUE CottageRoomsBStormCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsBCues[] = {
+static CUE CottageRoomsBCues[] = {
     { CUE_TALK, ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeMyFatherAlsoDiedInThat) },
     { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeMySonIsStillYoungSo) },
     { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS, MSGNO(MsgValeOneOfTheMenFromThat) },
@@ -2042,7 +2042,7 @@ CUE CottageRoomsBCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsBCuesAfterLeaving[] = {
+static CUE CottageRoomsBCuesAfterLeaving[] = {
     { CUE_TALK, ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeComeBackAsAStrongWarrior) },
     { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS, MSGNO(MsgValeIWantedJennaToBeMy) },
     { CUE_TALK, ACTOR_YOUNG_MAN_SAW_MASK, CONDITION_ALWAYS,
@@ -2106,7 +2106,7 @@ CUE CottageRoomsBCuesAfterLeaving[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsBCuesAfterKalay[] = {
+static CUE CottageRoomsBCuesAfterKalay[] = {
     { CUE_TALK, ACTOR_YOUNG_SMITH, CONDITION_ALWAYS, MSGNO(MsgValeOwItsGonnaBeYearsBefore) },
     { CUE_TALK, ACTOR_YOUNG_SMITHS_MOTHER, CONDITION_ALWAYS,
       MSGNO(MsgValeWelcomeHomeIsaacOhWhatHappened) },
@@ -2196,7 +2196,7 @@ CUE CottageRoomsBCuesAfterKalay[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsBBabiScholarsCues[] = {
+static CUE CottageRoomsBBabiScholarsCues[] = {
     { CUE_TALK, ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS,
       MSGNO(MsgBabiOriginallyThereWereAncientRuinsAt) },
     { CUE_TALK, ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS, MSGNO(MsgBabiNoMatterHowManyTimesI) },
@@ -2228,7 +2228,7 @@ CUE CottageRoomsBBabiScholarsCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CottageRoomsBBabiScholarsLaterCues[] = {
+static CUE CottageRoomsBBabiScholarsLaterCues[] = {
     { CUE_TALK, ACTOR_SCHOLAR_ANCIENT_RUINS, CONDITION_ALWAYS,
       MSGNO(MsgBabiOnceBabiLighthouseIsCompleteId) },
     { CUE_TALK, ACTOR_SCHOLAR_EXPERIMENT, CONDITION_ALWAYS,

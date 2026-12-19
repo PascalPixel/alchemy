@@ -82,34 +82,34 @@ enum
     COLOSSEUM_ENTRANCE_AT_GATES             = 2
 };
 
-extern Sint32         ColosseumEntranceGatherIntoIsaacScript[];
-extern Sint32         ColosseumEntranceGatherIntoGaretScript[];
-extern Sint32         ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[];
-extern Sint32         ColosseumEntranceEnterGatesScript[];
-extern Sint32         ColosseumEntranceApproachFinalsGroupScript[];
-extern Sint32         ColosseumEntranceJoinFinalsFromEastScript[];
-extern Sint32         ColosseumEntranceJoinFinalsFromSouthScript[];
-extern Sint32         ColosseumEntranceEnterFinalsScript[];
-extern Sint32         ColosseumEntranceQuiverScript[];
-extern SCENE_ENTRANCE ColosseumEntranceEntrancesOther[];
-extern SCENE_ENTRANCE ColosseumEntrances[];
-extern SCENE_ENTRANCE ColosseumEntranceEntrances[];
-extern Uint32         ColosseumEntranceExits[];
-extern ACTOR_PLACE    ColosseumEntranceActorPlacementsOther[];
-extern ACTOR_PLACE    ColosseumStandsActorPlacements[];
-extern ACTOR_PLACE    ColosseumTrialGroundsActorPlacements[];
-extern ACTOR_PLACE    ColosseumActorPlacements[];
-extern ACTOR_PLACE    ColosseumSoldiersActorPlacements[];
-extern ACTOR_PLACE    ColosseumActorPlacementsFromColosseumAzartMatchWest[];
-extern ACTOR_PLACE    ColosseumActorPlacementsFromColosseumNavampaMatch[];
-extern ACTOR_PLACE    ColosseumEntranceActorPlacements[];
-extern ACTOR_PLACE    ColosseumEntranceActorPlacementsFinalsDay[];
-extern ACTOR_PLACE    ColosseumEntranceActorPlacementsAfterColosso[];
-extern CUE            ColosseumEntranceCuesOther[];
-extern CUE            ColosseumTunnelCues[];
-extern CUE            ColosseumCues[];
-extern CUE            ColosseumEntranceCues[];
-extern CUE            ColosseumCuesFromColosseumAzartMatchWest[];
+static Sint32         ColosseumEntranceGatherIntoIsaacScript[];
+static Sint32         ColosseumEntranceGatherIntoGaretScript[];
+static Sint32         ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[];
+static Sint32         ColosseumEntranceEnterGatesScript[];
+static Sint32         ColosseumEntranceApproachFinalsGroupScript[];
+static Sint32         ColosseumEntranceJoinFinalsFromEastScript[];
+static Sint32         ColosseumEntranceJoinFinalsFromSouthScript[];
+static Sint32         ColosseumEntranceEnterFinalsScript[];
+static Sint32         ColosseumEntranceQuiverScript[];
+static SCENE_ENTRANCE ColosseumEntranceEntrancesOther[];
+static SCENE_ENTRANCE ColosseumEntrances[];
+static SCENE_ENTRANCE ColosseumEntranceEntrances[];
+static Uint32         ColosseumEntranceExits[];
+static ACTOR_PLACE    ColosseumEntranceActorPlacementsOther[];
+static ACTOR_PLACE    ColosseumStandsActorPlacements[];
+static ACTOR_PLACE    ColosseumTrialGroundsActorPlacements[];
+static ACTOR_PLACE    ColosseumActorPlacements[];
+static ACTOR_PLACE    ColosseumSoldiersActorPlacements[];
+static ACTOR_PLACE    ColosseumActorPlacementsFromColosseumAzartMatchWest[];
+static ACTOR_PLACE    ColosseumActorPlacementsFromColosseumNavampaMatch[];
+static ACTOR_PLACE    ColosseumEntranceActorPlacements[];
+static ACTOR_PLACE    ColosseumEntranceActorPlacementsFinalsDay[];
+static ACTOR_PLACE    ColosseumEntranceActorPlacementsAfterColosso[];
+static CUE            ColosseumEntranceCuesOther[];
+static CUE            ColosseumTunnelCues[];
+static CUE            ColosseumCues[];
+static CUE            ColosseumEntranceCues[];
+static CUE            ColosseumCuesFromColosseumAzartMatchWest[];
 
 static void           scColosseumEntranceApplyArrivalState(void);
 static void           scColosseumEntranceShowMessageAndPause(Sint32 speaker);
@@ -381,7 +381,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return ColosseumEntranceEntrancesOther;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -2146,7 +2146,7 @@ static void scColosseumEntranceInitContestants(void)
     fdActorSetAnimationSpeedById(ACTOR_BUFORD, 60);
 }
 
-Sint32 ColosseumEntranceGatherIntoIsaacScript[] = {
+static Sint32 ColosseumEntranceGatherIntoIsaacScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(262, 0, 188),
     SC_SYNC,
@@ -2155,7 +2155,7 @@ Sint32 ColosseumEntranceGatherIntoIsaacScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceGatherIntoGaretScript[] = {
+static Sint32 ColosseumEntranceGatherIntoGaretScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(246, 0, 200),
     SC_SYNC,
@@ -2164,7 +2164,7 @@ Sint32 ColosseumEntranceGatherIntoGaretScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[] = {
+static Sint32 ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 120),
     SC_SYNC,
@@ -2173,7 +2173,7 @@ Sint32 ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceEnterGatesScript[] = {
+static Sint32 ColosseumEntranceEnterGatesScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(268, 0, 146),
     SC_SYNC,
@@ -2183,7 +2183,7 @@ Sint32 ColosseumEntranceEnterGatesScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceApproachFinalsGroupScript[] = {
+static Sint32 ColosseumEntranceApproachFinalsGroupScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 120),
     SC_SYNC,
@@ -2193,7 +2193,7 @@ Sint32 ColosseumEntranceApproachFinalsGroupScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
+static Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(894, 0, 106),
     SC_SYNC,
@@ -2209,7 +2209,7 @@ Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
+static Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(840, 0, 136),
     SC_SYNC,
@@ -2221,7 +2221,7 @@ Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
     SC_END,
 };
 
-Sint32 ColosseumEntranceEnterFinalsScript[] = {
+static Sint32 ColosseumEntranceEnterFinalsScript[] = {
     SC_SPEED(0.8),
     SC_ACCELERATION(0.4),
     SC_ANIMATION(ANIM_WALK),
@@ -2236,7 +2236,7 @@ Sint32 ColosseumEntranceEnterFinalsScript[] = {
 
 // A trial warrior quivering at the pillar before the flash: his sprite jumps an
 // eighth taller and narrower and settles back, every six ticks.
-Sint32 ColosseumEntranceQuiverScript[] = {
+static Sint32 ColosseumEntranceQuiverScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_WAIT(2),
@@ -2255,7 +2255,7 @@ Sint32 ColosseumEntranceQuiverScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
+static SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 72,
      0, 72,
@@ -2282,7 +2282,7 @@ SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE ColosseumEntrances[] = {
+static SCENE_ENTRANCE ColosseumEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 56,
      0, 296,
@@ -2421,7 +2421,7 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
+static SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
     {COLOSSEUM_ENTRANCE_TOLBI,
      CONDITION_ALWAYS, 96,
      0, 288,
@@ -2439,7 +2439,7 @@ SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 ColosseumEntranceExits[] = {
+static Uint32 ColosseumEntranceExits[] = {
     SCENE_EXITS(ColosseumTunnel),
     SCENE_EXIT(
         COLOSSEUM_TUNNEL_BABI_PALACE, BabiPalace, BABI_PALACE_COLOSSEUM_TUNNEL),
@@ -2509,7 +2509,7 @@ Uint32 ColosseumEntranceExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE ColosseumEntranceActorPlacementsOther[] = {
+static ACTOR_PLACE ColosseumEntranceActorPlacementsOther[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         168, 0, 184, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2521,7 +2521,7 @@ ACTOR_PLACE ColosseumEntranceActorPlacementsOther[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumStandsActorPlacements[] = {
+static ACTOR_PLACE ColosseumStandsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         496, 0, 120, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2574,7 +2574,7 @@ ACTOR_PLACE ColosseumStandsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumTrialGroundsActorPlacements[] = {
+static ACTOR_PLACE ColosseumTrialGroundsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         250, 0, 846, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_TORCH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2606,7 +2606,7 @@ ACTOR_PLACE ColosseumTrialGroundsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumActorPlacements[] = {
+static ACTOR_PLACE ColosseumActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         200, 0, 72, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2616,7 +2616,7 @@ ACTOR_PLACE ColosseumActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumSoldiersActorPlacements[] = {
+static ACTOR_PLACE ColosseumSoldiersActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2634,7 +2634,7 @@ ACTOR_PLACE ColosseumSoldiersActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumActorPlacementsFromColosseumAzartMatchWest[] = {
+static ACTOR_PLACE ColosseumActorPlacementsFromColosseumAzartMatchWest[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         808, 0, 72, FACING_SOUTH_SOUTHWEST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2660,7 +2660,7 @@ ACTOR_PLACE ColosseumActorPlacementsFromColosseumAzartMatchWest[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumActorPlacementsFromColosseumNavampaMatch[] = {
+static ACTOR_PLACE ColosseumActorPlacementsFromColosseumNavampaMatch[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         536, 0, 408, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_STATUE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2676,7 +2676,7 @@ ACTOR_PLACE ColosseumActorPlacementsFromColosseumNavampaMatch[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumEntranceActorPlacements[] = {
+static ACTOR_PLACE ColosseumEntranceActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 168, FACING_NORTH_NORTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2715,7 +2715,7 @@ ACTOR_PLACE ColosseumEntranceActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumEntranceActorPlacementsFinalsDay[] = {
+static ACTOR_PLACE ColosseumEntranceActorPlacementsFinalsDay[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2768,7 +2768,7 @@ ACTOR_PLACE ColosseumEntranceActorPlacementsFinalsDay[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE ColosseumEntranceActorPlacementsAfterColosso[] = {
+static ACTOR_PLACE ColosseumEntranceActorPlacementsAfterColosso[] = {
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER,
         80, 0, 238, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2776,11 +2776,11 @@ ACTOR_PLACE ColosseumEntranceActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE ColosseumEntranceCuesOther[] = {
+static CUE ColosseumEntranceCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-CUE ColosseumTunnelCues[] = {
+static CUE ColosseumTunnelCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_BABI_PALACE,
       CONDITION_ALWAYS, COLOSSEUM_TUNNEL_BABI_PALACE },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_COLOSSEUM,
@@ -2788,7 +2788,7 @@ CUE ColosseumTunnelCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ColosseumCues[] = {
+static CUE ColosseumCues[] = {
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_STANDS_NORTH,
       CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_STANDS_NORTH },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_STANDS_WEST,
@@ -2824,7 +2824,7 @@ CUE ColosseumCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE ColosseumEntranceCues[] = {
+static CUE ColosseumEntranceCues[] = {
     { CUE_EXIT, COLOSSEUM_ENTRANCE_TOLBI, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TOLBI },
     { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_COLOSSEUM,
       CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_COLOSSEUM },
@@ -2898,7 +2898,7 @@ CUE ColosseumEntranceCues[] = {
 };
 // clang-format on
 
-CUE ColosseumCuesFromColosseumAzartMatchWest[] = {
+static CUE ColosseumCuesFromColosseumAzartMatchWest[] = {
     {CUE_TALK,
      ACTOR_MORGAN, CONDITION_ALWAYS,
      MSGNO(MsgColosseumEntranceIAmMorganIAmThe)},

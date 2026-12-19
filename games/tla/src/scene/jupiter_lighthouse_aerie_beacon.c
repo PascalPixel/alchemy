@@ -7,12 +7,6 @@
 // elevator whether the party wins (scJupiterLighthouseWeBeatThem) or loses
 // (scJupiterLighthouseKarstAndAgatioRetreat).
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "item_ids.h"
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -112,7 +106,7 @@ enum
 
 // An actor-script call: plays the jump sound and drops the actor's shadow as it
 // hops onto the next floating platform.
-Sint32 scJupiterLighthouseJumpWithoutShadow(ACTOR *actor)
+static Sint32 scJupiterLighthouseJumpWithoutShadow(ACTOR *actor)
 {
     fdScriptPlaySound(SE_JUMP);
     fdActorSetSpriteFlags(actor, 0);
@@ -120,7 +114,7 @@ Sint32 scJupiterLighthouseJumpWithoutShadow(ACTOR *actor)
 }
 
 // An actor-script call: gives the actor its shadow back once it has landed.
-Sint32 scJupiterLighthouseShowShadow(ACTOR *actor)
+static Sint32 scJupiterLighthouseShowShadow(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
     return 0;
@@ -151,7 +145,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Turns a particle round the column of light's bottom (ACTOR_BEAM_BOTTOM) by
 // its circleAngle, a thirty-second of a turn a tick, as far across as its speed
 // and two pixels deep.
-void scJupiterLighthouseCircleBeacon(ACTOR *self)
+static void scJupiterLighthouseCircleBeacon(ACTOR *self)
 {
     ACTOR *center = fdActorGet(ACTOR_BEAM_BOTTOM);
     Uint16 angle  = self->circleAngle;
@@ -172,7 +166,7 @@ void scJupiterLighthouseCircleBeacon(ACTOR *self)
 
 // Turns a spark round the beacon's rising light (ACTOR_BEACON_ORB), wider
 // across than deep, its radius from its speed and its sceneCount.
-void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
+static void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
 {
     ACTOR *center  = fdActorGet(ACTOR_BEACON_ORB);
     Uint16 angle   = self->circleAngle;
@@ -192,9 +186,9 @@ void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
 
-void scJupiterLighthouseKarstAndAgatioWait(void);
+static void scJupiterLighthouseKarstAndAgatioWait(void);
 
-void scActorStopWhereItStands(ACTOR *actor);
+static void scActorStopWhereItStands(ACTOR *actor);
 
 Sint32 JupiterLighthouseElevatorLevel BSS_DATA;
 // Unused: nothing reads these bytes.
@@ -218,8 +212,8 @@ METATILE_TARGET CrackedTiles           BSS_DATA;
 
 void scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-extern Sint32 JupiterLighthouseBeaconOrbBreathesScript[];
-extern Sint32 JupiterLighthouseBeaconSparkScript[];
+static Sint32 JupiterLighthouseBeaconOrbBreathesScript[];
+static Sint32 JupiterLighthouseBeaconSparkScript[];
 
 // Whom scJupiterLighthouseLowerElevator carries down, and where the camera
 // goes: Alex, Agatio and Karst with the camera moving south after them; Isaac,
@@ -241,23 +235,16 @@ typedef enum ELEVATOR_ASCENT
     ASCENT_RISING
 } ELEVATOR_ASCENT;
 
-void scJupiterLighthouseLowerElevator(Sint32 descent);
-void scJupiterLighthouseRaiseElevator(Sint32 ascent);
-void scJupiterLighthousePlaceRaisedActors(void);
-
-#if !FIX_FUNCTION_SIGNATURES
-// Declared without its parameters, and read back as a whole Sint32, as these
-// rooms call it; the field defines it taking three Sint32 values and returning
-// a Uint8.
-Sint32 fdMapGridGetMetatileBehavior();
-#endif
+static void        scJupiterLighthouseLowerElevator(Sint32 descent);
+static void        scJupiterLighthouseRaiseElevator(Sint32 ascent);
+void               scJupiterLighthousePlaceRaisedActors(void);
 
 // Unused: one tick of the beacon's rise as The Broken Seal's Venus Lighthouse
 // aerie plays it, counted by JupiterLighthouseBeaconRiseTick: the tower shakes
 // and flashes, the orb (ACTOR_BEACON_ORB) climbs from below the map shedding
 // sparks, and the screen fades to white; FLAG_BEACON_LIGHT_RISEN is set once it
 // is done. No script here starts it.
-UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
+UNUSED static void scJupiterLighthouseRaiseBeaconLight(void)
 {
     ACTOR *center;
     ACTOR *effect;
@@ -380,7 +367,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
 // Walking up towards the well in the aerie's center (metatiles (33, 21) and
 // (34, 21)) once Isaac and Ivan have fallen, Felix is met by Karst and Agatio
 // waiting there: "You're late, Felix!" and "Now light the beacon!".
-void scJupiterLighthouseKarstAndAgatioWait(void)
+static void scJupiterLighthouseKarstAndAgatioWait(void)
 {
     if (fdScriptGetFlag(FLAG_ISAAC_AND_IVAN_FELL))
     {
@@ -402,12 +389,12 @@ void scJupiterLighthouseKarstAndAgatioWait(void)
     }
 }
 
-extern Sint32 JupiterLighthouseBeaconParticleScript[];
+static Sint32 JupiterLighthouseBeaconParticleScript[];
 
 // Every third tick, or every tick with FLAG_BEACON_PARTICLES_EVERY_TICK, sends
 // up a particle from a random height on the first column of light, circling it
 // (scJupiterLighthouseCircleBeacon).
-void          scJupiterLighthouseSpawnBeaconParticle(void)
+static void   scJupiterLighthouseSpawnBeaconParticle(void)
 {
     ACTOR *center;
     ACTOR *effect;
@@ -465,7 +452,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
 // lies no further south than BEACON_ORB_VIEW_Z_MAX: full size on odd ticks, 1.3
 // times the size and 7 pixels lower on even ones. Further south it is put away
 // at the origin.
-void scJupiterLighthousePulseBeacon(void)
+static void scJupiterLighthousePulseBeacon(void)
 {
     UNUSED ACTOR *actor = fdActorGet(ACTOR_BEACON_ORB);
     MAP_STATE    *map   = RamHeapSlots->mapGrid;
@@ -502,7 +489,7 @@ void scJupiterLighthousePulseBeacon(void)
     }
 }
 
-extern Sint32 JupiterLighthouseBeamOpenScript[];
+static Sint32 JupiterLighthouseBeamOpenScript[];
 
 // Stepping up to the well in the aerie's center (metatiles (29, 18) to (34,
 // 18)) once Isaac and Ivan have fallen, Felix is asked whether to cast the
@@ -513,7 +500,7 @@ extern Sint32 JupiterLighthouseBeamOpenScript[];
 //
 // The party returns by JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT, where Karst
 // and Agatio turn on it (scJupiterLighthouseBeaconIsLit).
-void          scJupiterLighthouseCastTheJupiterStar(void)
+static void   scJupiterLighthouseCastTheJupiterStar(void)
 {
     Sint32         answer, floats;
     ACTOR         *felix, *star, *shadow, *bottom, *top;
@@ -756,7 +743,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
 // Back on the aerie beside the lit beacon, Karst and Agatio turn on Felix and
 // Piers, give back the Mythril Bag, and the first battle with them begins. The
 // party arrives by JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT.
-void scJupiterLighthouseBeaconIsLit(void)
+static void scJupiterLighthouseBeaconIsLit(void)
 {
     FIELD_STATE *state;
     Sint32       slot;
@@ -980,7 +967,7 @@ void scJupiterLighthouseBeaconIsLit(void)
 // After the first battle with Karst and Agatio on the aerie, Jenna comes to
 // help, joins Felix, and the second battle begins. The party arrives by
 // ENTRANCE_AFTER_FIRST_BATTLE.
-void scJupiterLighthouseJennaJoinsTheFight(void)
+static void scJupiterLighthouseJennaJoinsTheFight(void)
 {
     Sint32 northwest;
     Sint32 southeast;
@@ -1081,7 +1068,7 @@ void scJupiterLighthouseJennaJoinsTheFight(void)
 // After the second battle on the aerie, Sheba comes to help, joins the party,
 // and the last battle with Karst and Agatio begins. The party arrives by
 // ENTRANCE_AFTER_SECOND_BATTLE.
-void scJupiterLighthouseShebaJoinsTheFight(void)
+static void scJupiterLighthouseShebaJoinsTheFight(void)
 {
     Sint32 northwest = FACING_NORTHWEST;
     Sint32 southeast;
@@ -1190,7 +1177,7 @@ void scJupiterLighthouseShebaJoinsTheFight(void)
 
 // The caster's arcs of light reach a fallen actor and it stands up: Mia healing
 // Felix's party, or Alex healing Agatio and Karst.
-void scJupiterLighthouseHealActor(Sint32 casterId, Sint32 targetId)
+static void scJupiterLighthouseHealActor(Sint32 casterId, Sint32 targetId)
 {
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGet(casterId),
@@ -1203,16 +1190,16 @@ void scJupiterLighthouseHealActor(Sint32 casterId, Sint32 targetId)
     fdActorSetAnimation(targetId, ANIM_STAND);
 }
 
-extern Sint32 JupiterLighthouseJoinLeaderScript[];
-extern Sint32 JupiterLighthouseWalkToPlatformsScript[];
-extern Sint32 JupiterLighthouseHopWestOverPlatformsScript[];
-extern Sint32 JupiterLighthouseHopEastOverPlatformsScript[];
+static Sint32 JupiterLighthouseJoinLeaderScript[];
+static Sint32 JupiterLighthouseWalkToPlatformsScript[];
+static Sint32 JupiterLighthouseHopWestOverPlatformsScript[];
+static Sint32 JupiterLighthouseHopEastOverPlatformsScript[];
 
 // When the party loses the last battle on the aerie, Alex arrives and takes
 // Karst and Agatio down on the elevator; Isaac's party comes up, Mia heals
 // Felix's party, and both parties leave on the elevator. The party arrives by
 // ENTRANCE_LAST_BATTLE_LOST.
-void          scJupiterLighthouseKarstAndAgatioRetreat(void)
+static void   scJupiterLighthouseKarstAndAgatioRetreat(void)
 {
     Sint32       northwest;
     Sint32       southeast;
@@ -1737,7 +1724,7 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
 // When the party wins the last battle on the aerie, Alex heals Karst and Agatio
 // and takes them down on the elevator; Isaac's party comes up, and both parties
 // leave on the elevator. The party arrives by ENTRANCE_LAST_BATTLE_WON.
-void scJupiterLighthouseWeBeatThem(void)
+static void scJupiterLighthouseWeBeatThem(void)
 {
     Sint32       northwest;
     Sint32       southeast;
@@ -2232,7 +2219,8 @@ const CUE *scGetCues(void)
 // Unused: writes to out the slots of the actors standing on the elevator, which
 // lies in columns 4 to 8 and three rows down from row 72 less scrollZ's row, as
 // The Broken Seal's scMercuryLighthouseAerieFindActorsOnLift finds its lift's.
-UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
+UNUSED static void scJupiterLighthouseFindElevatorRiders(Sint32 *out,
+                                                         Sint32  scrollZ)
 {
     Sint32       z     = scrollZ;
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -2258,11 +2246,11 @@ UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
 // places.
 #define ELEVATOR_RIDERS_END FIELD_TREASURE_ACTOR
 
-extern Sint32 JupiterLighthouseFirstElevatorRiders[];
-extern Sint32 JupiterLighthouseSecondElevatorRiders[];
-extern Sint32 JupiterLighthouseThirdElevatorRiders[];
-extern Sint32 JupiterLighthouseFourthElevatorRiders[];
-extern Sint32 JupiterLighthouseFloatingPlatforms[];
+static Sint32 JupiterLighthouseFirstElevatorRiders[];
+static Sint32 JupiterLighthouseSecondElevatorRiders[];
+static Sint32 JupiterLighthouseThirdElevatorRiders[];
+static Sint32 JupiterLighthouseFourthElevatorRiders[];
+static Sint32 JupiterLighthouseFloatingPlatforms[];
 
 // The ticks the elevator takes to sink all the way, the tick of a ride at which
 // the camera sets off after it, and the tick at which a rise and every descent
@@ -2273,7 +2261,7 @@ extern Sint32 JupiterLighthouseFloatingPlatforms[];
 
 // The elevator, drawn on the map's overhead layer, sinks with the riders of its
 // descent, speeding up a tenth of a pixel every fourth tick.
-void scJupiterLighthouseLowerElevator(Sint32 descent)
+static void scJupiterLighthouseLowerElevator(Sint32 descent)
 {
     FIXED      speed;
     Uint32     count;
@@ -2367,7 +2355,7 @@ void scJupiterLighthouseLowerElevator(Sint32 descent)
     }
 }
 
-extern Sint32 JupiterLighthouseRisingElevatorRiders[];
+static Sint32 JupiterLighthouseRisingElevatorRiders[];
 
 // The rising elevator keeps (ELEVATOR_DRAG - 1) / ELEVATOR_DRAG of its speed
 // every fourth tick once it is less than ELEVATOR_SLOWING_TICKS ticks' travel
@@ -2377,7 +2365,7 @@ extern Sint32 JupiterLighthouseRisingElevatorRiders[];
 
 // The elevator rises back to where it was before it sank, slowing as it nears
 // it, or with ASCENT_AT_ONCE is only put back.
-void scJupiterLighthouseRaiseElevator(Sint32 ascent)
+static void scJupiterLighthouseRaiseElevator(Sint32 ascent)
 {
     MAP_LAYER *elevator =
         &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
@@ -2542,15 +2530,15 @@ void                 scFieldEffectSpawn(Sint32                x,
 
 // Who the elevator carries down, by scJupiterLighthouseLowerElevator's descent:
 // Alex, Agatio and Karst; Isaac; Felix; no one.
-Sint32               JupiterLighthouseFirstElevatorRiders[] = {
+static Sint32        JupiterLighthouseFirstElevatorRiders[] = {
     ACTOR_ALEX, ACTOR_AGATIO, ACTOR_KARST, ELEVATOR_RIDERS_END};
-Sint32        JupiterLighthouseSecondElevatorRiders[] = {ACTOR_ISAAC,
+static Sint32 JupiterLighthouseSecondElevatorRiders[] = {ACTOR_ISAAC,
                                                          ELEVATOR_RIDERS_END};
-Sint32        JupiterLighthouseThirdElevatorRiders[]  = {ACTOR_FELIX,
+static Sint32 JupiterLighthouseThirdElevatorRiders[]  = {ACTOR_FELIX,
                                                          ELEVATOR_RIDERS_END};
-Sint32        JupiterLighthouseFourthElevatorRiders[] = {ELEVATOR_RIDERS_END};
+static Sint32 JupiterLighthouseFourthElevatorRiders[] = {ELEVATOR_RIDERS_END};
 // Who rides the elevator back up (scJupiterLighthouseRaiseElevator): no one.
-Sint32        JupiterLighthouseRisingElevatorRiders[] = {ELEVATOR_RIDERS_END};
+static Sint32 JupiterLighthouseRisingElevatorRiders[] = {ELEVATOR_RIDERS_END};
 
 // clang-format off
 
@@ -2577,13 +2565,13 @@ LATE_DATA Sint32 JupiterLighthouseRockScript[] = {
 };
 
 // A party member walks into the leader it was sent to and is released there.
-LATE_DATA Sint32 JupiterLighthouseJoinLeaderScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseJoinLeaderScript[] = {
     SC_SYNC,
     SC_RELEASE,
 };
 
 // Walks west round the well to the western floating platforms.
-LATE_DATA Sint32 JupiterLighthouseWalkToPlatformsScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseWalkToPlatformsScript[] = {
     SC_SPEED(1),
     SC_ACCELERATION(1),
     SC_ANIMATION(ANIM_WALK),
@@ -2602,7 +2590,7 @@ LATE_DATA Sint32 JupiterLighthouseWalkToPlatformsScript[] = {
 };
 
 // Hops west over the three western floating platforms.
-LATE_DATA Sint32 JupiterLighthouseHopWestOverPlatformsScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseHopWestOverPlatformsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(3.5),
     SC_ACCELERATION(1),
@@ -2642,7 +2630,7 @@ LATE_DATA Sint32 JupiterLighthouseHopWestOverPlatformsScript[] = {
 };
 
 // Hops east over the three eastern floating platforms.
-LATE_DATA Sint32 JupiterLighthouseHopEastOverPlatformsScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseHopEastOverPlatformsScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(3.5),
     SC_ACCELERATION(1),
@@ -2683,7 +2671,7 @@ LATE_DATA Sint32 JupiterLighthouseHopEastOverPlatformsScript[] = {
 
 // The column of light widens by a sixteenth of its picture's width a tick for 32 ticks. Past its
 // end are the scripts that narrow the column and lift it away, which nothing here runs.
-LATE_DATA Sint32 JupiterLighthouseBeamOpenScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseBeamOpenScript[] = {
     SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
     SC_WAIT(1),
     SC_LOOP(32, SC_TOP),
@@ -2711,7 +2699,7 @@ LATE_DATA Sint32 JupiterLighthouseBeamOpenScript[] = {
 };
 
 // The lit beacon's orb breathes: narrower for four ticks, wider for four, again and again.
-LATE_DATA Sint32 JupiterLighthouseBeaconOrbBreathesScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseBeaconOrbBreathesScript[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, -toFIXED(3) / 128),
     SC_WAIT(1),
@@ -2725,7 +2713,7 @@ LATE_DATA Sint32 JupiterLighthouseBeaconOrbBreathesScript[] = {
 
 // A spark shed by the rising orb (scJupiterLighthouseRaiseBeaconLight): it drops a pixel a tick for
 // 16 ticks and is released.
-LATE_DATA Sint32 JupiterLighthouseBeaconSparkScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseBeaconSparkScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(0.8)),
     SC_SET(SW_SCALE_Y, toFIXED(0.8)),
     SC_ANIMATION(1),
@@ -2843,7 +2831,7 @@ LATE_DATA ACTOR_PLACE ActorPlacements[] = {
 
 // A particle of the column of light (scJupiterLighthouseSpawnBeaconParticle): it climbs a pixel a
 // tick for 16 ticks and is released. Past its end are two more, which nothing here runs.
-LATE_DATA Sint32 JupiterLighthouseBeaconParticleScript[] = {
+static LATE_DATA Sint32 JupiterLighthouseBeaconParticleScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(0.8)),
     SC_SET(SW_SCALE_Y, toFIXED(0.8)),
     SC_ANIMATION(1),
@@ -2871,7 +2859,7 @@ LATE_DATA Sint32 JupiterLighthouseBeaconParticleScript[] = {
 };
 // clang-format on
 
-void          scJupiterLighthouseCastTheJupiterStar(void);
+static void   scJupiterLighthouseCastTheJupiterStar(void);
 
 LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT,
@@ -2899,7 +2887,7 @@ LATE_DATA CUE SceneCues[] = {
 
 // The aerie's six floating platforms.
 // clang-format off
-LATE_DATA Sint32 JupiterLighthouseFloatingPlatforms[] = {
+static LATE_DATA Sint32 JupiterLighthouseFloatingPlatforms[] = {
     ACTOR_FLOATING_PLATFORM_A, ACTOR_FLOATING_PLATFORM_B, ACTOR_FLOATING_PLATFORM_C,
     ACTOR_FLOATING_PLATFORM_D, ACTOR_FLOATING_PLATFORM_E, ACTOR_FLOATING_PLATFORM_F,
 };

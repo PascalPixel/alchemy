@@ -67,10 +67,8 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
 
     // The spray's colours and pictures, the column of water and the motes.
     palette = slResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
-    slDMAXCopy(palette,
-               (void *)BG_PLTT,
-               DMA_COPY_WORDS(SHEET_PALETTE_BYTES / 4),
-               REG_DMA3);
+    slDMAXCopy(
+        palette, BG_PLTT, DMA_COPY_WORDS(SHEET_PALETTE_BYTES / 4), REG_DMA3);
     palette += SHEET_PALETTE_BYTES;
     slDecompressTaggedLZ(palette, state->sheet);
     palette  = slResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
@@ -598,7 +596,7 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     }
 
     slCloseEvent(btEffectTransferCanvas);
-    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
     EFFECT_RELEASE_BLITTERS();
 }
 
@@ -676,9 +674,9 @@ void btPaletteBrightenSavedBattleBg(Sint32 redDelta,
                                     Sint32 greenDelta,
                                     Sint32 blueDelta)
 {
-    Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(6, 0);
-    Uint16 *src   = RamHeapSlots->battleState->palette;
-    Sint32  i;
+    volatile Uint16 *color = &BG_PLTT_COLOR(6, 0);
+    Uint16          *src   = RamHeapSlots->battleState->palette;
+    Sint32           i;
 
     for (i = 0; i != BATTLE_BACKGROUND_COLORS; i++)
     {
@@ -715,10 +713,8 @@ void btEffectArmPaletteHBlankDMA(void)
     channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
     channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_ENABLE;
     (void)channel[DMA_CONTROL_HALF];
-    slDMAXCopy(state->backdropLines,
-               (void *)BG_PLTT,
-               DMA_HBLANK_HALFWORD_PER_LINE,
-               (volatile Uint32 *)channel);
+    slDMAXCopy(
+        state->backdropLines, BG_PLTT, DMA_HBLANK_HALFWORD_PER_LINE, channel);
 }
 
 // The battle dissolves into a starfield and a meteor falls through it in flames
@@ -753,7 +749,7 @@ void btEffectRunOuterSpace(BATTLE_EFFECT_PARM *args)
 void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     Uint8                offsets[128];
-    void                *canvas;
+    Uint8               *canvas;
     DRAW_RECTANGLE       draw;
     Sint32               direction;
     BATTLE_EFFECT_STATE *state;
@@ -841,8 +837,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         for (i = 0; i != 2; i++)
         {
-            SPR *sprite = (SPR *)fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON
-                                                    + i * SPRITE_SECOND_PART);
+            SPR *sprite       = fdSpriteCreateStub(SPRITE_BATTLE_FUSION_DRAGON
+                                             + i * SPRITE_SECOND_PART);
 
             state->sprites[i] = sprite;
             if (sprite != 0)
@@ -860,15 +856,14 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The starfield.
     btResourceLoadAndDecompress(RESOURCE_FLAME_SHEET_B, state->sheet, 1, 1);
     if (mode == STARFIELD_FALL_OUTER_SPACE)
-        slWordsCopy((void *)BG_PLTT,
+        slWordsCopy(BG_PLTT,
                     slResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
                     SHEET_PALETTE_BYTES);
 
     // BG1's picture all colour 1, black, for the dissolve to erase.
     IWRAM_FILL_WORDS(RamMapMetatileBuffer, 256 * 128, CANVAS_FILL_WORD(1));
-    slWordsCopy((void *)BG_CHAR_BLOCK(2),
-                RamMapMetatileBuffer,
-                BATTLE_BACKGROUND_BYTES);
+    slWordsCopy(
+        BG_CHAR_BLOCK(2), RamMapMetatileBuffer, BATTLE_BACKGROUND_BYTES);
     slSynch(1);
     REG_BLDCNT = 0;
     REG_BG2PA  = Q_8_8(1);
@@ -890,13 +885,13 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     for (i = 0; i != STARFIELD_FALL_STARS; i++)
     {
-        Sint32 x     = slRandom() & (CANVAS_SIZE - 1);
-        Sint32 y     = slRandom() & (CANVAS_SIZE - 1);
-        Sint32 shade = (slRandom() & 63) + 64;
+        Sint32 x                          = slRandom() & (CANVAS_SIZE - 1);
+        Sint32 y                          = slRandom() & (CANVAS_SIZE - 1);
+        Sint32 shade                      = (slRandom() & 63) + 64;
 
-        ((Uint8 *)canvas)[CANVAS_PIXEL_OFFSET(x, y)] = shade;
+        canvas[CANVAS_PIXEL_OFFSET(x, y)] = shade;
     }
-    slWordsCopy((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
+    slWordsCopy(BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
     // The dissolve: the battle background is erased from the top in ragged
     // columns, uncovering the starfield behind it.
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;

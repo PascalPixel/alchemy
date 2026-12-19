@@ -1,6 +1,6 @@
 // Adds one white puff of chimney smoke at (x, y, z), which scSmokeDrift moves
 // for SMOKE_TICKS.
-void scSmokeSpawn(Sint32 x, Sint32 y, Sint32 z)
+static void scSmokeSpawn(Sint32 x, Sint32 y, Sint32 z)
 {
     ACTOR *actor = scFieldActorCreate(SPRITE_DUST_CLOUD, x, y, z);
 

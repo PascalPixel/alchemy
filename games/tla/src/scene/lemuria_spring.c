@@ -187,23 +187,23 @@ enum
 // How far the water sinks before it fades.
 #define WATER_SHIFT_PIXELS    16
 
-Sint32        scLemuriaSpringRunSpringGame(void);
+static Sint32 scLemuriaSpringRunSpringGame(void);
 
-extern Uint16 LemuriaSpringCoinPrizes[];
-extern Uint32 LemuriaSpringMedalPrizes[MEDAL_PRIZE_COUNT];
+static Uint16 LemuriaSpringCoinPrizes[];
+static Uint32 LemuriaSpringMedalPrizes[MEDAL_PRIZE_COUNT];
 
-Sint32        scLemuriaSpringRunToss();
+static Sint32 scLemuriaSpringRunToss(Sint32 tossKind);
 
-void          scLemuriaSpringGivePrize(Sint32 item);
+static void   scLemuriaSpringGivePrize(Sint32 item);
 
-extern Uint8  LemuriaSpringCrabColorModes[];
-extern Uint8  LemuriaSpringTurtleColorModes[];
-extern Uint8  LemuriaSpringObstacleStartX[];
-extern Uint8  LemuriaSpringObstacleStartZ[];
+static Uint8  LemuriaSpringCrabColorModes[];
+static Uint8  LemuriaSpringTurtleColorModes[];
+static Uint8  LemuriaSpringObstacleStartX[];
+static Uint8  LemuriaSpringObstacleStartZ[];
 
-extern Uint16 LemuriaSpringObstacleHeadings[];
+static Uint16 LemuriaSpringObstacleHeadings[];
 
-void          scLemuriaSpringSetSpriteStorageKind(Sint32 actor, Sint32 active);
+static void   scLemuriaSpringSetSpriteStorageKind(Sint32 actor, Sint32 active);
 
 SPRING_TOSS_MOTION LemuriaSpringToss BSS_DATA ALIGNED(16);
 Sint32 LemuriaSpringTossKind                  BSS_DATA;
@@ -237,7 +237,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Felix checks the rim of the spring, any of its edges round the pool, before
 // the target has been shown this visit: "Felix and the others drank of the
 // spring. Their HP and PP were fully replenished!"
-void scLemuriaSpringDrinkFromSpring(void)
+static void scLemuriaSpringDrinkFromSpring(void)
 {
     // "Felix and the others drank of the spring. Their HP and PP were fully..."
     mnMessageShowCentered((Sint32)MsgAndTheOthers, 1);
@@ -245,12 +245,12 @@ void scLemuriaSpringDrinkFromSpring(void)
     gmPartyRestoreHpPp(1);
 }
 
-extern Uint16 LemuriaSpringAlphaSteps[];
+static Uint16 LemuriaSpringAlphaSteps[];
 
 // The spring's water, the overhead layer, sinks 16 pixels, a pixel every four
 // ticks, then fades away in eight steps to show the target at the bottom of the
 // spring, as Tolbi's does.
-void          scLemuriaSpringDrainSpring(void)
+static void   scLemuriaSpringDrainSpring(void)
 {
     MAP_STATE *map = RamHeapSlots->mapGrid;
     MAP_LAYER *layer;
@@ -276,7 +276,7 @@ void          scLemuriaSpringDrainSpring(void)
 // two signs, metatile (7, 8) or (7, 10): he turns his back to the spring to
 // toss a coin or a Lucky Medal into it. The first time each visit, the spring's
 // water first fades to show the target of rings at its bottom.
-void scLemuriaSpringTossCoinOrMedal(void)
+static void scLemuriaSpringTossCoinOrMedal(void)
 {
     Sint32 actor = MainRoutineStateWork.leaderActorId;
 
@@ -298,12 +298,12 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-void   scLemuriaSpringInitTossSimulation(void);
+static void scLemuriaSpringInitTossSimulation(void);
 
 // Starts the scene: the water blended over the target, the slabs at the signs'
 // feet drawn underfoot; arriving from Lemuria, the toss is set up, and the
 // water stays faded once the target has been shown.
-Sint32 scInit(void)
+Sint32      scInit(void)
 {
     ACTOR *leader;
     Sint32 blend;
@@ -355,7 +355,7 @@ Sint32 scPrepareMap(void)
 
 // The toss: the party picks a coin or a Lucky Medal, throws it, and what lands
 // in the spring's rings wins its prize, as in Tolbi's spring game.
-Sint32 scLemuriaSpringRunSpringGame(void)
+static Sint32 scLemuriaSpringRunSpringGame(void)
 {
     Sint32 choice;
 #if LANGUAGE == LANGUAGE_JAPANESE
@@ -627,7 +627,7 @@ static inline void scLemuriaSpringShowPrizePicture(Sint32 srcColumn,
 // What rises is the pictures: each is 3 by 8 metatiles copied over the spring's
 // middle from spare metatiles of the map, one every 8 ticks, in order as it
 // comes and back in reverse as it goes.
-void scLemuriaSpringGivePrize(Sint32 item)
+static void scLemuriaSpringGivePrize(Sint32 item)
 {
     ACTOR *prize;
 
@@ -700,7 +700,7 @@ void scLemuriaSpringGivePrize(Sint32 item)
 
 // Sets an actor of the toss where the simulation has it: its position, facing,
 // colour mode and animation step.
-void scLemuriaSpringSetActorAppearance(
+static void scLemuriaSpringSetActorAppearance(
     Sint32 id, Sint32 *pos, Sint32 facing, Sint32 colorMode, Sint32 step)
 {
     ACTOR          *actor = fdActorGet(id);
@@ -737,7 +737,7 @@ void scLemuriaSpringSetActorAppearance(
 }
 
 // Sets how actor `id` keeps its sprites (ACTOR.spriteStorageKind).
-void scLemuriaSpringSetSpriteStorageKind(Sint32 id, Sint32 kind)
+static void scLemuriaSpringSetSpriteStorageKind(Sint32 id, Sint32 kind)
 {
     ACTOR *actor;
 
@@ -750,7 +750,7 @@ void scLemuriaSpringSetSpriteStorageKind(Sint32 id, Sint32 kind)
 
 // An event: moves the tossed coin or medal a tick, its trail and shadow behind
 // it, and the crabs and turtles that swim in the spring.
-void scLemuriaSpringUpdateTossSimulation(void)
+static void scLemuriaSpringUpdateTossSimulation(void)
 {
     SPRING_TOSS_MOTION *toss;
     SPRING_OBSTACLE    *obstacle;
@@ -1342,11 +1342,11 @@ void scLemuriaSpringUpdateTossSimulation(void)
 #undef TOSS_WINDOW_WIDTH
 #undef WEIGHT
 
-void scLemuriaSpringUpdateTossSimulation(void);
+static void scLemuriaSpringUpdateTossSimulation(void);
 
 // Puts the crabs and turtles where they start, the token out of sight west of
 // the spring, and starts the event that moves them.
-void scLemuriaSpringInitTossSimulation(void)
+static void scLemuriaSpringInitTossSimulation(void)
 {
     SPRING_TOSS_MOTION *toss = &LemuriaSpringToss;
     SPRING_OBSTACLE    *obstacle;
@@ -1384,7 +1384,7 @@ void scLemuriaSpringInitTossSimulation(void)
 
 // Tosses the chosen coin or medal and waits for it to come to rest; returns the
 // ring it rests in.
-Sint32 scLemuriaSpringRunToss(Sint32 tossKind)
+static Sint32 scLemuriaSpringRunToss(Sint32 tossKind)
 {
     SPRING_TOSS_MOTION *toss;
 
@@ -1667,7 +1667,7 @@ ACTOR_PLACE ActorPlacements[] = {
 // clang-format off
 // The blend weights the spring fades in through, eight steps from 10/9 to 0/16 (first target over
 // second, in sixteenths).
-Uint16 LemuriaSpringAlphaSteps[] = {
+static Uint16 LemuriaSpringAlphaSteps[] = {
     BLEND_ALPHA(10, 9), BLEND_ALPHA(8, 10), BLEND_ALPHA(6, 11), BLEND_ALPHA(4, 12),
     BLEND_ALPHA(3, 13), BLEND_ALPHA(2, 14), BLEND_ALPHA(1, 15),
     BLEND_ALPHA(0, BLEND_WEIGHT_MAX),
@@ -1694,7 +1694,7 @@ CUE SceneCues[] = {
 
 // The items a medal can win, drawn by the weights in MainRoutineStateWork: the middle ring draws
 // from the first three, each ring further out from three more.
-Uint32 LemuriaSpringMedalPrizes[MEDAL_PRIZE_COUNT] = {
+static Uint32 LemuriaSpringMedalPrizes[MEDAL_PRIZE_COUNT] = {
     ITEM_HESTIA_BLADE, ITEM_AEGIS_SHIELD, ITEM_EREBUS_ARMOR,
     ITEM_MINERVA_HELM, ITEM_MIGHTY_AXE, ITEM_FLORAL_DRESS,
     ITEM_CROWN_OF_GLORY, ITEM_LEDAS_BRACELET, ITEM_FIREMANS_POLE,
@@ -1703,33 +1703,33 @@ Uint32 LemuriaSpringMedalPrizes[MEDAL_PRIZE_COUNT] = {
 };
 
 // The coins a coin wins by where it lands, the middle first; 0 for a miss.
-Uint16 LemuriaSpringCoinPrizes[] = {
+static Uint16 LemuriaSpringCoinPrizes[] = {
     20, 10, 2, 1, 0,
 };
 
 // The crabs' colour modes, by speed.
-Uint8 LemuriaSpringCrabColorModes[] = {
+static Uint8 LemuriaSpringCrabColorModes[] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_GRB, SPRITE_COLOR_BLUE_TINT,
 };
 
 // The turtles' colour modes, by speed.
-Uint8 LemuriaSpringTurtleColorModes[] = {
+static Uint8 LemuriaSpringTurtleColorModes[] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_BGR, SPRITE_COLOR_GBR,
 };
 
 // Where each obstacle starts, across.
-Uint8 LemuriaSpringObstacleStartX[] = {
+static Uint8 LemuriaSpringObstacleStartX[] = {
     80, 160, 80, 72,
 };
 
 // Where each obstacle starts, down.
-Uint8 LemuriaSpringObstacleStartZ[] = {
+static Uint8 LemuriaSpringObstacleStartZ[] = {
     32, 104, 68, 72,
 };
 
 // The way each obstacle starts heading: the crabs east or west, the turtles by their angle round
 // their loops.
-Uint16 LemuriaSpringObstacleHeadings[] = {
+static Uint16 LemuriaSpringObstacleHeadings[] = {
     CRAB_HEADING_EAST, CRAB_HEADING_WEST, 0, DEGtoANG(180),
 };
 // clang-format on

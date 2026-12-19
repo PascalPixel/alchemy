@@ -12,12 +12,6 @@
 // room of the pit, the stone pillar pushed or Moved one metatile west onto the
 // purple button lays the bridge across the pit for good, a shortcut.
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "field/field_effect.h"
 #include "field/field_engine.h"
 #include "field/script_inline.h"
@@ -35,11 +29,11 @@
 void          fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void          scLightSpritesSetPriority(Sint32 value);
 
-extern Sint16 JupiterLighthouseWestPathMetatiles[][2];
+static Sint16 JupiterLighthouseWestPathMetatiles[][2];
 
-void          scJupiterLighthouseLightWestPath(Sint32 how);
-void          scJupiterLighthouseThrowOutBlock(
-             Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz);
+static void   scJupiterLighthouseLightWestPath(Sint32 how);
+static void   scJupiterLighthouseThrowOutBlock(
+      Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz);
 void scLeaderCenterInMetatile(void);
 
 // Where the first two path blocks lie, each block in each of the east hall's
@@ -176,7 +170,7 @@ typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_ACTOR_ID
     ACTOR_WHORL
 } JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_ACTOR_ID;
 
-extern Sint16                JupiterLighthouseRightTowerLowerPoundTargets[];
+static Sint16                JupiterLighthouseRightTowerLowerPoundTargets[];
 extern Sint32                PaletteCyclePausesInScripts;
 // The state of the code every Jupiter Lighthouse room's overlay keeps its own
 // copy of: a whirlwind's ride (shared/whirlwind_*.c), the palette cycle
@@ -197,13 +191,13 @@ LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
-void                         scJupiterLighthouseLayBridge(Sint32 how);
-void                         scJupiterLighthouseStandBridgeUp(void);
-void                         scJupiterLighthouseCheckPillarOnButton(void);
+static void                  scJupiterLighthouseLayBridge(Sint32 how);
+static void                  scJupiterLighthouseStandBridgeUp(void);
+static void                  scJupiterLighthouseCheckPillarOnButton(void);
 
 // Felix talks to Whorl on its ledge in the east hall, facing north: the Jupiter
 // Djinni fights the party.
-void                         scJupiterLighthouseFightWhorl(void)
+static void                  scJupiterLighthouseFightWhorl(void)
 {
     fdRequestDjinnBattle(ACTOR_WHORL, DJINNI_WHORL);
 }
@@ -230,7 +224,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // The bridge's two panels, standing on end at the pit's sides, swing down to
 // lie across it: with a thud and a picture halfway down, or at once.
-void scJupiterLighthouseLayBridge(Sint32 how)
+static void scJupiterLighthouseLayBridge(Sint32 how)
 {
     if (how == SHOW_GRADUALLY)
     {
@@ -243,7 +237,7 @@ void scJupiterLighthouseLayBridge(Sint32 how)
 }
 
 // The bridge's two panels swing back up on end with a heavy thud.
-void scJupiterLighthouseStandBridgeUp(void)
+static void scJupiterLighthouseStandBridgeUp(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
@@ -253,7 +247,7 @@ void scJupiterLighthouseStandBridgeUp(void)
 }
 
 // Lays the bridge across the pit for good once the pillar stands on the button.
-void scJupiterLighthouseCheckPillarOnButton(void)
+static void scJupiterLighthouseCheckPillarOnButton(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_BUTTON_PILLAR);
 
@@ -268,7 +262,7 @@ void scJupiterLighthouseCheckPillarOnButton(void)
 
 // Felix steps onto the purple button by the pit, metatile (8, 37): the bridge's
 // panels swing down across the pit with a thud, and stay while he stands there.
-void scJupiterLighthouseStepOnButton(void)
+static void scJupiterLighthouseStepOnButton(void)
 {
     if (!fdScriptGetFlag(FLAG_BRIDGE_BUTTON_HELD))
     {
@@ -280,7 +274,7 @@ void scJupiterLighthouseStepOnButton(void)
 // Felix steps off the purple button by the pit: the bridge's panels swing back
 // up on end with a heavy thud. If the stone pillar has just been pushed onto
 // the button, the bridge stays across the pit for good instead.
-void scJupiterLighthouseStepOffButton(void)
+static void scJupiterLighthouseStepOffButton(void)
 {
     if (fdScriptGetFlag(FLAG_BRIDGE_BUTTON_HELD) == 1)
     {
@@ -294,7 +288,7 @@ void scJupiterLighthouseStepOffButton(void)
 // onto the button at metatile (8, 37), holds the bridge across the pit for
 // good, a shortcut back through the tower. Moved anywhere else, it does
 // nothing.
-void scJupiterLighthouseMoveButtonPillar(void)
+static void scJupiterLighthouseMoveButtonPillar(void)
 {
     slSynch(10);
     scJupiterLighthouseCheckPillarOnButton();
@@ -302,7 +296,7 @@ void scJupiterLighthouseMoveButtonPillar(void)
 
 // Marks the gap the first two blocks have just come to rest in; returns where
 // the block lies, or -1 for no gap.
-Sint32 scJupiterLighthouseFindBlockGap(void)
+static Sint32 scJupiterLighthouseFindBlockGap(void)
 {
     Sint32 x, z, place;
     ACTOR *corner;
@@ -356,7 +350,7 @@ Sint32 scJupiterLighthouseFindBlockGap(void)
 }
 
 // How many of the first two blocks lie in gaps.
-Sint32 scJupiterLighthouseCountBlocksInGaps(void)
+static Sint32 scJupiterLighthouseCountBlocksInGaps(void)
 {
     Sint32 count = 0;
 
@@ -373,7 +367,7 @@ Sint32 scJupiterLighthouseCountBlocksInGaps(void)
 
 // Draws the east hall's floor for the blocks that lie in gaps: each filled gap,
 // the path lit between them, and the Hover tiles that path reaches.
-void scJupiterLighthouseDrawBlocksInGaps(void)
+static void scJupiterLighthouseDrawBlocksInGaps(void)
 {
     // Every gap empty, two height steps deep, and no Hover tile.
     fdMapGridCopyMetatilesLayered(94, 60, 9, 8, 94, 10);
@@ -475,7 +469,7 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
 }
 
 // Whether the actor stands on one of the metatiles of the west hall's path.
-Bool scJupiterLighthouseIsOnWestPath(ACTOR *actor)
+static Bool scJupiterLighthouseIsOnWestPath(ACTOR *actor)
 {
     Sint32 i;
 
@@ -492,7 +486,7 @@ Bool scJupiterLighthouseIsOnWestPath(ACTOR *actor)
 
 // Lights or darkens the west hall's path as the third block lies in its gap or
 // not, raising the grey blocks that stand on it or letting them down.
-void scJupiterLighthouseLightWestPath(Sint32 how)
+static void scJupiterLighthouseLightWestPath(Sint32 how)
 {
     ACTOR *actor;
     Sint32 i, frame;
@@ -569,7 +563,7 @@ void scJupiterLighthouseLightWestPath(Sint32 how)
 // Nothing visible happens as Felix starts to push or Move an energy path block.
 // When it is the west hall's block, the metatile it leaves becomes plain floor
 // again, no longer a step to jump onto.
-void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -584,7 +578,7 @@ void scJupiterLighthouseLiftPathBlock(Sint32 unused, Sint32 id)
     }
 }
 
-Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
+Sint32      fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 
 // An energy path block, pushed or Moved, comes to rest, landing with a thump if
 // it dropped off a ledge. In one of the east hall's three gaps, (35, 15), (31,
@@ -594,7 +588,7 @@ Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 // metatile (8, 12), lights the path under the grey blocks and raises the west
 // stake. Set down anywhere else, the west hall's block stands as a step Felix
 // can jump onto.
-void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 place;
@@ -705,21 +699,21 @@ void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
 // Nothing visible happens as Felix starts to cast Pound on the east hall's
 // stake; whatever the hall was still doing is settled first
 // (`fdScriptEndLastingPsynergy`).
-void scJupiterLighthouseStartPound(void)
+static void scJupiterLighthouseStartPound(void)
 {
     fdScriptEndLastingPsynergy(0);
 }
 
 // Pound hammers the cone-shaped stake in the east or the west hall down into
 // the floor.
-void scJupiterLighthouseSinkPoundTarget(Sint32 stage, Sint32 tick)
+static void scJupiterLighthouseSinkPoundTarget(Sint32 stage, Sint32 tick)
 {
     fdPoundSinkTarget(
         JupiterLighthouseRightTowerLowerPoundTargets, stage, tick);
 }
 
 // Throws a block up out of its gap at metatile (x, z) to land beside it.
-void scJupiterLighthouseThrowOutBlock(
+static void scJupiterLighthouseThrowOutBlock(
     Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz)
 {
     ACTOR *actor = fdActorGet(id);
@@ -737,7 +731,7 @@ void scJupiterLighthouseThrowOutBlock(
 // Once Pound has hammered the east hall's stake down, the camera turns to the
 // gaps and the two energy path blocks fly up out of them with a rush of wind,
 // each landing on the floor beside its gap, and the path goes dark.
-void scJupiterLighthouseRaiseBlocksFromGaps(void)
+static void scJupiterLighthouseRaiseBlocksFromGaps(void)
 {
     ACTOR *actor;
     Sint32 i;
@@ -833,7 +827,7 @@ void scJupiterLighthouseRaiseBlocksFromGaps(void)
 // Once Pound has hammered the west hall's stake down, its energy path block
 // flies up out of its gap at metatile (8, 12) and lands beside it, and the path
 // under the grey blocks goes dark, letting them down.
-void scJupiterLighthouseRaiseThirdBlockFromGap(void)
+static void scJupiterLighthouseRaiseThirdBlockFromGap(void)
 {
     ACTOR *actor;
     Sint32 i;
@@ -861,7 +855,7 @@ void scJupiterLighthouseRaiseThirdBlockFromGap(void)
 // round the west hall's gap: a block in front of him he pushes; an empty gap he
 // jumps across, where there is floor to land on; over a gap a block fills, he
 // walks on.
-void scJupiterLighthouseJumpOrPushBlock(void)
+static void scJupiterLighthouseJumpOrPushBlock(void)
 {
     ACTOR *leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
     ACTOR *straight = fdActorGet(ACTOR_STRAIGHT_PATH_BLOCK);
@@ -918,7 +912,7 @@ void scJupiterLighthouseJumpOrPushBlock(void)
 // Felix walks among the raised grey blocks in the west hall, between metatiles
 // (8, 16) and (15, 20), while its path is lit: he jumps forward onto the next
 // block, where there is one to land on.
-void scJupiterLighthouseJumpForward(void)
+static void scJupiterLighthouseJumpForward(void)
 {
     fdTryJumpForward();
 }
@@ -1050,11 +1044,6 @@ Sint32 scPrepareMap(void)
 extern Sint32 PaletteCycleTick;
 
 extern Sint32 WhirlwindEndScript[];
-#if !FIX_FUNCTION_SIGNATURES
-// These rooms read the metatile behavior back as a whole Sint32; the field
-// defines it returning a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
 
 struct METATILE_TARGET;
 struct METATILE_TARGET_ENTRY;
@@ -1095,7 +1084,7 @@ void                    scFieldEffectSpawn(Sint32                x,
 
 // The metatiles of the west hall's path, ending at an x of -1.
 // clang-format off
-Sint16 JupiterLighthouseWestPathMetatiles[][2] = {
+static Sint16 JupiterLighthouseWestPathMetatiles[][2] = {
     {8, 16}, {10, 16}, {11, 16}, {12, 16}, {14, 16}, {15, 16}, {10, 18},
     {12, 18}, {13, 18}, {8, 20},  {10, 20}, {13, 20}, {15, 20}, {-1, 0},
 };
@@ -1104,7 +1093,7 @@ Sint16 JupiterLighthouseWestPathMetatiles[][2] = {
 // clang-format off
 
 // The two stakes Pound sinks: each stake, its kind and the flag set once it is sunk, ended by -1.
-LATE_DATA Sint16 JupiterLighthouseRightTowerLowerPoundTargets[] = {
+static LATE_DATA Sint16 JupiterLighthouseRightTowerLowerPoundTargets[] = {
     ACTOR_EAST_STAKE, STAKE_STONE, FLAG_EAST_STAKE_SUNK,
     ACTOR_WEST_STAKE, STAKE_STONE, FLAG_WEST_STAKE_SUNK,
     -1, 0,

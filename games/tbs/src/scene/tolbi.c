@@ -68,15 +68,15 @@
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
 
-extern Sint32         TolbiOlderBrotherRun[];
-extern Sint32         TolbiYoungerSisterRun[];
-extern SCENE_ENTRANCE TolbiEntrances[];
-extern Uint32         TolbiExits[];
-extern ACTOR_PLACE    TolbiActorPlacements[];
-extern CUE            TolbiCuesFestival[];
-extern CUE            TolbiCuesFinalsDay[];
-extern CUE            TolbiCuesAfterColosso[];
-extern MAP_EDIT       TolbiDoors[];
+static Sint32         TolbiOlderBrotherRun[];
+static Sint32         TolbiYoungerSisterRun[];
+static SCENE_ENTRANCE TolbiEntrances[];
+static Uint32         TolbiExits[];
+static ACTOR_PLACE    TolbiActorPlacements[];
+static CUE            TolbiCuesFestival[];
+static CUE            TolbiCuesFinalsDay[];
+static CUE            TolbiCuesAfterColosso[];
+static MAP_EDIT       TolbiDoors[];
 
 // Growth has raised the sprout on the town's east side into a vine the leader
 // can climb.
@@ -327,7 +327,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return TolbiEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -956,7 +956,7 @@ Sint32 TolbiSleepingScalper[] = {
 
 // The older brother runs a loop of eight points, 32 pixels across, south-east
 // of the fountain (around metatile (22, 21)).
-Sint32 TolbiOlderBrotherRun[] = {
+static Sint32 TolbiOlderBrotherRun[] = {
     SC_ANIMATION(ANIM_WALK),       SC_SPEED(0.8),
     SC_ACCELERATION(0.2),          SC_LABEL(1),
     SC_MOVE(352, 0, 352),          SC_SYNC,
@@ -971,7 +971,7 @@ Sint32 TolbiOlderBrotherRun[] = {
 };
 
 // The younger sister runs the same loop half a lap ahead.
-Sint32 TolbiYoungerSisterRun[] = {
+static Sint32 TolbiYoungerSisterRun[] = {
     SC_ANIMATION(ANIM_WALK),       SC_SPEED(0.8),
     SC_ACCELERATION(0.2),          SC_LABEL(1),
     SC_MOVE(368, 0, 320),          SC_SYNC,
@@ -985,7 +985,7 @@ Sint32 TolbiYoungerSisterRun[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-SCENE_ENTRANCE TolbiEntrances[] = {
+static SCENE_ENTRANCE TolbiEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 296,
      0, 232,
@@ -1133,7 +1133,7 @@ SCENE_ENTRANCE TolbiEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 TolbiExits[] = {
+static Uint32 TolbiExits[] = {
     SCENE_EXITS(Tolbi),
     SCENE_EXIT(
         TOLBI_TO_HOUSE_NORTHWEST, StuccoRoomsB, STUCCO_ROOMS_B_HOUSE_NORTHWEST),
@@ -1165,7 +1165,7 @@ Uint32 TolbiExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE TolbiActorPlacements[] = {
+static ACTOR_PLACE TolbiActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         552, 0, 288, FACING_SOUTH_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1221,7 +1221,7 @@ ACTOR_PLACE TolbiActorPlacements[] = {
 };
 
 // During the festival, before the finals.
-CUE TolbiCuesFestival[] = {
+static CUE TolbiCuesFestival[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_TOLBI_SPROUT, FLAG_TOLBI_SPROUT_GROWN,
       SCRIPT_REF(scTolbiGrowSprout) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_TO_HOUSE_NORTHWEST, CONDITION_ALWAYS,
@@ -1344,7 +1344,7 @@ CUE TolbiCuesFestival[] = {
     { CUE_TABLE_END },
 };
 
-CUE TolbiCuesFinalsDay[] = {
+static CUE TolbiCuesFinalsDay[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_TOLBI_SPROUT, FLAG_TOLBI_SPROUT_GROWN,
       SCRIPT_REF(scTolbiGrowSprout) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_TO_HOUSE_NORTHWEST, CONDITION_ALWAYS,
@@ -1464,7 +1464,7 @@ CUE TolbiCuesFinalsDay[] = {
 };
 
 // After Colosso has ended.
-CUE TolbiCuesAfterColosso[] = {
+static CUE TolbiCuesAfterColosso[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_TOLBI_SPROUT, FLAG_TOLBI_SPROUT_GROWN,
       SCRIPT_REF(scTolbiGrowSprout) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), TOLBI_TO_HOUSE_NORTHWEST, CONDITION_ALWAYS,
@@ -1568,7 +1568,7 @@ Uint16 TolbiDoorOpening[] = {
 };
 
 // The doors, in the order of their metatile behaviors 1 to 9, by map metatile.
-MAP_EDIT TolbiDoors[] = {
+static MAP_EDIT TolbiDoors[] = {
     {TolbiDoorOpening, 48, 6 },
     {TolbiDoorOpening, 63, 4 },
     {TolbiDoorOpening, 71, 8 },

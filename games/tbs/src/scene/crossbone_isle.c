@@ -79,23 +79,23 @@
 #include "scene/floating_nut.h"
 #include "scene/pushed_actor.h"
 
-extern Uint16         CrossboneIsleDoorOpens[];
-extern SCENE_ENTRANCE CrossboneIsleIsleEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleCaveEntranceEntrances[];
-extern SCENE_ENTRANCE CrossboneIsleFloatingLogsEntrances[];
-extern SCENE_ENTRANCE CrossboneIslePierEntrances[];
-extern SCENE_ENTRANCE CrossboneIslePirateShipEntrances[];
-extern Uint32         CrossboneIsleExits[];
-extern ACTOR_PLACE    CrossboneIsleNoActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleIsleActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleFloatingLogsActorPlacements[];
-extern ACTOR_PLACE    CrossboneIsleFloorActorPlacements[];
-extern CUE            CrossboneIsleFloorCues[];
-extern CUE            CrossboneIsleCaveEntranceCues[];
-extern CUE            CrossboneIsleIsleCues[];
-extern CUE            CrossboneIsleFloatingLogsCues[];
-extern CUE            CrossboneIslePierCues[];
-extern CUE            CrossboneIslePirateShipCues[];
+static Uint16         CrossboneIsleDoorOpens[];
+static SCENE_ENTRANCE CrossboneIsleIsleEntrances[];
+static SCENE_ENTRANCE CrossboneIsleCaveEntranceEntrances[];
+static SCENE_ENTRANCE CrossboneIsleFloatingLogsEntrances[];
+static SCENE_ENTRANCE CrossboneIslePierEntrances[];
+static SCENE_ENTRANCE CrossboneIslePirateShipEntrances[];
+static Uint32         CrossboneIsleExits[];
+static ACTOR_PLACE    CrossboneIsleNoActorPlacements[];
+static ACTOR_PLACE    CrossboneIsleIsleActorPlacements[];
+static ACTOR_PLACE    CrossboneIsleFloatingLogsActorPlacements[];
+static ACTOR_PLACE    CrossboneIsleFloorActorPlacements[];
+static CUE            CrossboneIsleFloorCues[];
+static CUE            CrossboneIsleCaveEntranceCues[];
+static CUE            CrossboneIsleIsleCues[];
+static CUE            CrossboneIsleFloatingLogsCues[];
+static CUE            CrossboneIslePierCues[];
+static CUE            CrossboneIslePirateShipCues[];
 
 // Crossbone Isle's placed actors, numbered in the order of
 // CrossboneIsleIsleActorPlacements.
@@ -396,7 +396,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return &CrossboneIslePirateShipEntrances[2];
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -2855,13 +2855,9 @@ static void scCrossboneIsleRideLogIEast(void)
     fdMapGridCopyMetatileAttributes(0, 0, 1, 3, column, row - 1);
 }
 
-#include "shared/pushed_actor_tables.c"
 // clang-format off
-
-#include "shared/field_effect_duration_scripts.c"
-
 // A floor's side-room door opening with a rumble, a column of two metatiles at a time.
-Uint16 CrossboneIsleDoorOpens[] = {
+static Uint16 CrossboneIsleDoorOpens[] = {
     MAP_EDIT_STEP_ROW(58, 23, 1, 2, 5), MAP_EDIT_STEP_ROW(59, 23, 1, 2, 5),
     MAP_EDIT_STEPS_END,
 };
@@ -2874,7 +2870,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 #include "shared/scene_entrances_default.c"
 
-SCENE_ENTRANCE CrossboneIsleIsleEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleIsleEntrances[] = {
     { CROSSBONE_ISLE_WORLD_MAP, CONDITION_ALWAYS, 280, 0, 544, FACING_NORTH, 0, 0, 0, 512, 560,
       0 },
     { CROSSBONE_ISLE_CROSSBONE_ISLE_CAVE_ENTRANCE, CONDITION_ALWAYS, 136, 0, 360, FACING_SOUTH,
@@ -2882,7 +2878,7 @@ SCENE_ENTRANCE CrossboneIsleIsleEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleCaveEntranceEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleCaveEntranceEntrances[] = {
     { CROSSBONE_ISLE_CAVE_ENTRANCE_CROSSBONE_ISLE, CONDITION_ALWAYS, 312, 0, 520, FACING_NORTH,
       0, 16, 64, 416, 544, 0 },
     { CROSSBONE_ISLE_CAVE_ENTRANCE_CROSSBONE_ISLE_FIRST_FLOOR, CONDITION_ALWAYS, 280, 0, 144,
@@ -2890,7 +2886,7 @@ SCENE_ENTRANCE CrossboneIsleCaveEntranceEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIsleFloatingLogsEntrances[] = {
+static SCENE_ENTRANCE CrossboneIsleFloatingLogsEntrances[] = {
     { CROSSBONE_ISLE_FLOATING_LOGS_CROSSBONE_ISLE_NINTH_FLOOR_EAST, CONDITION_ALWAYS, 312, 0,
       408, FACING_NORTH, 0, 0, 16, 640, 464, 0 },
     { CROSSBONE_ISLE_FLOATING_LOGS_CROSSBONE_ISLE_NINTH_FLOOR_WEST, CONDITION_ALWAYS, 200, 0,
@@ -2900,7 +2896,7 @@ SCENE_ENTRANCE CrossboneIsleFloatingLogsEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIslePierEntrances[] = {
+static SCENE_ENTRANCE CrossboneIslePierEntrances[] = {
     { CROSSBONE_ISLE_PIER_CROSSBONE_ISLE_NINTH_FLOOR, CONDITION_ALWAYS, 184, 0, 136,
       FACING_WEST, 0, -1, -1, -1, -1, 0 },
     { CROSSBONE_ISLE_PIER_PIRATE_SHIP, CONDITION_ALWAYS, 40, 0, 184, FACING_EAST, 0, -1, -1,
@@ -2908,7 +2904,7 @@ SCENE_ENTRANCE CrossboneIslePierEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-SCENE_ENTRANCE CrossboneIslePirateShipEntrances[] = {
+static SCENE_ENTRANCE CrossboneIslePirateShipEntrances[] = {
     { PIRATE_SHIP_CROSSBONE_ISLE_PIER, CONDITION_ALWAYS, 312, 0, 656, FACING_WEST, 0, -1, -1,
       -1, -1, 0 },
     { ENTRANCE_AFTER_BATTLE, CONDITION_ALWAYS, 216, 0, 544, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
@@ -2926,7 +2922,7 @@ SCENE_ENTRANCE CrossboneIslePirateShipEntrances[] = {
     { SCENE_TABLE_END },
 };
 
-Uint32 CrossboneIsleExits[] = {
+static Uint32 CrossboneIsleExits[] = {
     SCENE_EXITS(CrossboneIsle),
     SCENE_EXIT(CROSSBONE_ISLE_WORLD_MAP, WorldMap, WORLD_MAP_FROM_CROSSBONE_ISLE),
     SCENE_EXIT(CROSSBONE_ISLE_CROSSBONE_ISLE_CAVE_ENTRANCE, CrossboneIsleCaveEntrance,
@@ -3049,11 +3045,11 @@ Uint32 CrossboneIsleExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE CrossboneIsleNoActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleNoActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleIsleActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleIsleActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BLANK, FLAG_CROSSBONE_ISLE_NUT_CAUGHT, MOVEMENT_TYPE_RESET_ACTION,
         344, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -3077,7 +3073,7 @@ ACTOR_PLACE CrossboneIsleIsleActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleFloatingLogsActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleFloatingLogsActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         408, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
@@ -3105,13 +3101,13 @@ ACTOR_PLACE CrossboneIsleFloatingLogsActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE CrossboneIsleFloorActorPlacements[] = {
+static ACTOR_PLACE CrossboneIsleFloorActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         632, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 
-CUE CrossboneIsleFloorCues[] = {
+static CUE CrossboneIsleFloorCues[] = {
     { CUE_EXIT, FLOOR_TO_PREVIOUS_ROOM, CONDITION_ALWAYS, FLOOR_TO_PREVIOUS_ROOM },
     { CUE_EXIT, FLOOR_TO_NEXT_ROOM, CONDITION_ALWAYS, FLOOR_TO_NEXT_ROOM },
     { STEP_CUE_WALKING_INTO(FACING_NORTH), FLOOR_TO_SIDE_ROOM_EAST, CONDITION_ALWAYS,
@@ -3127,7 +3123,7 @@ CUE CrossboneIsleFloorCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleCaveEntranceCues[] = {
+static CUE CrossboneIsleCaveEntranceCues[] = {
     { CUE_EXIT, CROSSBONE_ISLE_CAVE_ENTRANCE_CROSSBONE_ISLE, CONDITION_ALWAYS,
       CROSSBONE_ISLE_CAVE_ENTRANCE_CROSSBONE_ISLE },
     { CUE_EXIT, CROSSBONE_ISLE_CAVE_ENTRANCE_CROSSBONE_ISLE_FIRST_FLOOR, CONDITION_ALWAYS,
@@ -3135,7 +3131,7 @@ CUE CrossboneIsleCaveEntranceCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleIsleCues[] = {
+static CUE CrossboneIsleIsleCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_CATCH), ACTOR_ISLE_NUT, FLAG_CROSSBONE_ISLE_NUT_CAUGHT,
       SCRIPT_REF(scCrossboneIsleCatchNut) },
     { PSYNERGY_ON_ACTOR(ABILITY_GROWTH), ACTOR_FIRST_PLANT, FLAG_CROSSBONE_ISLE_FIRST_PLANT_GROWN,
@@ -3178,7 +3174,7 @@ CUE CrossboneIsleIsleCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE CrossboneIsleFloatingLogsCues[] = {
+static CUE CrossboneIsleFloatingLogsCues[] = {
     { CUE_EXIT, CROSSBONE_ISLE_FLOATING_LOGS_CROSSBONE_ISLE_NINTH_FLOOR_EAST, CONDITION_ALWAYS,
       CROSSBONE_ISLE_FLOATING_LOGS_CROSSBONE_ISLE_NINTH_FLOOR_EAST },
     { CUE_EXIT, CROSSBONE_ISLE_FLOATING_LOGS_CROSSBONE_ISLE_NINTH_FLOOR_WEST, CONDITION_ALWAYS,
@@ -3323,7 +3319,7 @@ CUE CrossboneIsleFloatingLogsCues[] = {
 };
 // clang-format on
 
-CUE CrossboneIslePierCues[] = {
+static CUE CrossboneIslePierCues[] = {
     {CUE_EXIT,
      CROSSBONE_ISLE_PIER_CROSSBONE_ISLE_NINTH_FLOOR, CONDITION_ALWAYS,
      CROSSBONE_ISLE_PIER_CROSSBONE_ISLE_NINTH_FLOOR},
@@ -3333,7 +3329,7 @@ CUE CrossboneIslePierCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE CrossboneIslePirateShipCues[] = {
+static CUE CrossboneIslePirateShipCues[] = {
     {CUE_EXIT,
      PIRATE_SHIP_CROSSBONE_ISLE_PIER, CONDITION_ALWAYS,
      PIRATE_SHIP_CROSSBONE_ISLE_PIER},

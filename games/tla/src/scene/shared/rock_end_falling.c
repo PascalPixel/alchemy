@@ -2,9 +2,8 @@
 // state.
 #include "field/script_inline.h"
 #include "scene/falling_rocks.h"
+#include "scene/scene_effects.h"
 #include "system.h"
-
-void scParticleUpdateFalling(void);
 
 void scRockEndFalling(void)
 {

@@ -22,17 +22,17 @@
 #include "window/text_font.h"
 
 Sint32             scInit(void);
-extern Uint32      FileScreenExits[];
-extern ACTOR_PLACE FileScreenActorPlacements[];
-extern CUE         FileScreenCues[];
-extern Sint16      FileScreenBlendTick;
-extern Sint16      FileScreenCodeUnlocked;
-extern Sint16      FileScreenExtraCodeUnlocked;
-extern Sint16      FileScreenCodeProgress;
-extern Sint16      FileScreenExtraCodeProgress;
-extern Sint16      FileScreenCodeHeld;
-extern Sint32      FileScreenExtraCodeHeld;
-extern Uint16      FileScreenPasswordStackItems[];
+static Uint32      FileScreenExits[];
+static ACTOR_PLACE FileScreenActorPlacements[];
+static CUE         FileScreenCues[];
+static Sint16      FileScreenBlendTick;
+static Sint16      FileScreenCodeUnlocked;
+static Sint16      FileScreenExtraCodeUnlocked;
+static Sint16      FileScreenCodeProgress;
+static Sint16      FileScreenExtraCodeProgress;
+static Sint16      FileScreenCodeHeld;
+static Sint32      FileScreenExtraCodeHeld;
+static Uint16      FileScreenPasswordStackItems[];
 
 // The password buffer: a Gold password is 260 symbols
 // (scFileScreenEncodePassword) in every edition, which the Japanese buffer
@@ -134,7 +134,7 @@ extern Uint16      FileScreenPasswordStackItems[];
 #define PASSWORD_FLAGS            6
 #define PASSWORD_KEY_ITEMS        8
 
-extern Uint32 FileScreenPasswordMembers[PASSWORD_MEMBERS];
+static Uint32 FileScreenPasswordMembers[PASSWORD_MEMBERS];
 extern Uint16 FileScreenPasswordFlags[PASSWORD_FLAGS];
 extern Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS];
 
@@ -188,7 +188,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 }
 
 // The File Screen has no exit regions.
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return 0;
 }
@@ -1536,44 +1536,42 @@ static Uint16 scFileScreenCalculatePasswordCrc16(Uint32 byteCount, Uint8 *data)
     return ~crc;
 }
 
-#include "shared/scene_entrances_mapless.c"
-
-Uint32 FileScreenExits[] = {
+static Uint32 FileScreenExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE FileScreenActorPlacements[] = {
+static ACTOR_PLACE FileScreenActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE FileScreenCues[] = {
+static CUE FileScreenCues[] = {
     {CUE_TABLE_END},
 };
 
 // Ticks since scFileScreenFadeInBlend began; the blend level is half of it.
-Sint16 FileScreenBlendTick         = 0;
+static Sint16 FileScreenBlendTick         = 0;
 
 // Set once FileScreenButtonCode has been entered; nothing here clears it.
-Sint16 FileScreenCodeUnlocked      = 0;
+static Sint16 FileScreenCodeUnlocked      = 0;
 
 // Set once FileScreenExtraButtonCode has been entered.
-Sint16 FileScreenExtraCodeUnlocked = 0;
+static Sint16 FileScreenExtraCodeUnlocked = 0;
 
 // The index in FileScreenButtonCode of the key to press next.
-Sint16 FileScreenCodeProgress      = 0;
+static Sint16 FileScreenCodeProgress      = 0;
 
 // The index in FileScreenExtraButtonCode of the key to press next.
-Sint16 FileScreenExtraCodeProgress = 0;
+static Sint16 FileScreenExtraCodeProgress = 0;
 
 // Set while the first code's last correct key is still held.
-Sint16 FileScreenCodeHeld          = 0;
+static Sint16 FileScreenCodeHeld          = 0;
 
 // The same for the second code: a word, of which only the low halfword is used.
-Sint32 FileScreenExtraCodeHeld     = 0;
+static Sint32 FileScreenExtraCodeHeld     = 0;
 
 // clang-format off
 // The party members the password packs: Isaac, Garet, Ivan and Mia.
-Uint32 FileScreenPasswordMembers[PASSWORD_MEMBERS] = {
+static Uint32 FileScreenPasswordMembers[PASSWORD_MEMBERS] = {
     ISAAC, GARET, IVAN, MIA,
 };
 
@@ -1594,7 +1592,7 @@ ALIGNED(4) Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS] = {
 };
 
 // The items whose quantity a Gold password keeps for each party member.
-Uint16 FileScreenPasswordStackItems[PASSWORD_STACK_ITEMS] = {
+static Uint16 FileScreenPasswordStackItems[PASSWORD_STACK_ITEMS] = {
     ITEM_HERB, ITEM_NUT, ITEM_VIAL, ITEM_POTION, ITEM_PSY_CRYSTAL,
     ITEM_ANTIDOTE, ITEM_ELIXIR, ITEM_WATER_OF_LIFE, ITEM_POWER_BREAD,
     ITEM_COOKIE, ITEM_APPLE, ITEM_HARD_NUT, ITEM_MINT, ITEM_LUCKY_PEPPER,

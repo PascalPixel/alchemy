@@ -38,23 +38,23 @@ typedef struct AQUA_ROCK_BUBBLES
     BUBBLE bubbles[STREAM_BUBBLE_COUNT];
 } AQUA_ROCK_BUBBLES;
 
-UNREAD_RESULT       scActorEmitMist(ACTOR *actor);
+static UNREAD_RESULT scActorEmitMist(ACTOR *actor);
 
-void                scAquaRockTurnFish(ACTOR *actor);
-void                scAquaRockFlowSparkleUpStream(ACTOR *actor);
-void                scAquaRockDrawRisingBubbles(void);
-void                scAquaRockDrawFallingBubbles(void);
-void                scAquaRockDrawBubbles(void);
+static void          scAquaRockTurnFish(ACTOR *actor);
+static void          scAquaRockFlowSparkleUpStream(ACTOR *actor);
+static void          scAquaRockDrawRisingBubbles(void);
+static void          scAquaRockDrawFallingBubbles(void);
+static void          scAquaRockDrawBubbles(void);
 
-extern Uint32       WadingSplashScript[];
-extern Uint32       RippleScript[];
+extern Uint32        WadingSplashScript[];
+extern Uint32        RippleScript[];
 // The bubbles' four pictures, compressed (graphics/aqua_rock/tiles.list.tsv).
-extern const Uint8  AquaRockBubbleTiles[];
-extern SCENE_REGION AquaRockSlopesRegions[];
-extern SCENE_REGION AquaRockSummitRegions[];
-extern ACTOR_PLACE  AquaRockPlacements[];
-extern ACTOR_PLACE  AquaRockSlopesPlacements[];
-extern ACTOR_PLACE  AquaRockSummitPlacements[];
+extern const Uint8   AquaRockBubbleTiles[];
+static SCENE_REGION  AquaRockSlopesRegions[];
+static SCENE_REGION  AquaRockSummitRegions[];
+static ACTOR_PLACE   AquaRockPlacements[];
+static ACTOR_PLACE   AquaRockSlopesPlacements[];
+static ACTOR_PLACE   AquaRockSummitPlacements[];
 
 // Aqua Rock's lasting flags outside: the slopes' second pillar Moved into the
 // hole in its ledge, the two rocks Moved into the summit's stream, the guardian
@@ -183,9 +183,9 @@ typedef enum AQUA_ROCK_SUMMIT_WAY
     WAY_SUMMIT_EAST_TO_WEST
 } AQUA_ROCK_SUMMIT_WAY;
 
-extern CUE AquaRockCues[];
-extern CUE AquaRockSlopesCues[];
-extern CUE AquaRockSummitCues[];
+static CUE AquaRockCues[];
+static CUE AquaRockSlopesCues[];
+static CUE AquaRockSummitCues[];
 
 #include "flags.h"
 #include "scene/exits/apojii.h"
@@ -197,7 +197,8 @@ extern CUE AquaRockSummitCues[];
 
 // Unused: creates an unseen, still actor of `kind` at a point, untargeted and
 // drawn underfoot.
-UNUSED ACTOR *scAquaRockCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
+UNUSED static ACTOR *
+scAquaRockCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
 {
     ACTOR *actor = slImportActorCreate(kind, x, y, z);
 
@@ -225,29 +226,29 @@ UNUSED ACTOR *scAquaRockCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
 struct ACTOR;
 
 void          scGroundParticlesSetAnchor(Sint32 id);
-void          scAquaRockSetBubbleAnchor(Sint32 id);
-void          scLeaderFlowWithStream(void);
-void          scActorSpawnWadingSplash(ACTOR *actor);
-void          scAquaRockAddMoaiWater(Sint32 id);
-void          scActorEmitRipples(ACTOR *actor);
+static void   scAquaRockSetBubbleAnchor(Sint32 id);
+static void   scLeaderFlowWithStream(void);
+static void   scActorSpawnWadingSplash(ACTOR *actor);
+static void   scAquaRockAddMoaiWater(Sint32 id);
+static void   scActorEmitRipples(ACTOR *actor);
 
-void          scAquaRockKeepLeaderPriority(void);
-Sint32        scAquaRockStartBubbles(void);
-void          scAquaRockMoaiStepAside(void);
-void          scAquaRockSetUpStreams(void);
-void          scAquaRockArriveFromPassage(void);
-void          scAquaRockArriveFromInside(void);
-void          scAquaRockArriveUpStream(void);
+static void   scAquaRockKeepLeaderPriority(void);
+static Sint32 scAquaRockStartBubbles(void);
+static void   scAquaRockMoaiStepAside(void);
+static void   scAquaRockSetUpStreams(void);
+static void   scAquaRockArriveFromPassage(void);
+static void   scAquaRockArriveFromInside(void);
+static void   scAquaRockArriveUpStream(void);
 
 extern Sint16 GroundParticleFrames[];
 
-Sint32        scAquaRockStartFish(ACTOR *actor);
-void          scAquaRockRideStreamUp(void);
-void          scAquaRockStepIntoCurrent(void);
+static Sint32 scAquaRockStartFish(ACTOR *actor);
+static void   scAquaRockRideStreamUp(void);
+static void   scAquaRockStepIntoCurrent(void);
 
-void          scAquaRockDouseDryMoai(void);
+static void   scAquaRockDouseDryMoai(void);
 
-void          scAquaRockDropDownFalls(void);
+static void   scAquaRockDropDownFalls(void);
 
 // One of the streams the moai pour, which stops and starts with its flag: each
 // change runs down it as a wave, copying three metatiles a row from the flowing
@@ -300,7 +301,7 @@ const Uint32 *scGetExits(void)
 
 // A fish's script call: picks a random spot ahead within 16 pixels of its home
 // and swims there; after three misses it turns around.
-Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
+static Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
 {
     VECTOR3        spot;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never
@@ -340,7 +341,7 @@ found:
 }
 
 // A fish's update: its sprite turns with its facing.
-void scAquaRockTurnFish(ACTOR *actor)
+static void scAquaRockTurnFish(ACTOR *actor)
 {
     SPR   *sprite;
     Sint32 angle;
@@ -352,7 +353,7 @@ void scAquaRockTurnFish(ACTOR *actor)
 
 // A fish's script call: takes away its shadow and gives it its speed and its
 // turning update.
-Sint32 scAquaRockStartFish(ACTOR *actor)
+static Sint32 scAquaRockStartFish(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
     actor->speedLimit     = toFIXED(1);
@@ -375,7 +376,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Unused: a sparkle's update. It rises to the water's surface and then flows
 // north up the stream, until it reaches the top or the stream's end.
-void scAquaRockFlowSparkleUpStream(ACTOR *actor)
+static void scAquaRockFlowSparkleUpStream(ACTOR *actor)
 {
     if (fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)
         > actor->y.fixed)
@@ -390,7 +391,7 @@ void scAquaRockFlowSparkleUpStream(ACTOR *actor)
 
 // Unused: now and then a sparkle starts up the stream from somewhere along the
 // actor's 48-pixel width.
-UNUSED void scAquaRockSpawnSparkleAtRandom(ACTOR *actor)
+UNUSED static void scAquaRockSpawnSparkleAtRandom(ACTOR *actor)
 {
     if ((Uint32)slRandom() < 4096)
     {
@@ -413,7 +414,7 @@ UNUSED void scAquaRockSpawnSparkleAtRandom(ACTOR *actor)
 // A moai's stream stops or starts as a wave running down it from the moai's
 // mouth, a row every four ticks. It runs every tick, sending a wave down each
 // stream whose flag has changed.
-void scAquaRockUpdateStreams(void)
+static void scAquaRockUpdateStreams(void)
 {
     AQUA_ROCK_STREAM *entry;
     Sint32            n, i, flag;
@@ -478,10 +479,10 @@ void scAquaRockUpdateStreams(void)
     }
 }
 
-extern Sint32 AquaRockFirstStreamTimer;
-extern Sint32 AquaRockSecondStreamTimer;
-extern Sint32 AquaRockThirdStreamTimer;
-extern Sint32 AquaRockFourthStreamTimer;
+static Sint32 AquaRockFirstStreamTimer;
+static Sint32 AquaRockSecondStreamTimer;
+static Sint32 AquaRockThirdStreamTimer;
+static Sint32 AquaRockFourthStreamTimer;
 
 // The ticks of a red moai's stream's cycle, and the last of them it stops for.
 #define STREAM_CYCLE_TICKS 240
@@ -492,7 +493,7 @@ extern Sint32 AquaRockFourthStreamTimer;
 // stands before them. It runs every tick while no script runs, setting each
 // stream's stopped flag, which scAquaRockUpdateStreams turns into the wave down
 // the stream.
-void scAquaRockTimeStreams(void)
+static void scAquaRockTimeStreams(void)
 {
     if (slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         return;
@@ -566,7 +567,7 @@ void scAquaRockTimeStreams(void)
 
 // Sets the five streams with their pictures, metatiles and flags, stops at once
 // the top two the pillar stands before, and starts the streams' events.
-void scAquaRockSetUpStreams(void)
+static void scAquaRockSetUpStreams(void)
 {
     AQUA_ROCK_STREAM *entry = AquaRockStreams;
 
@@ -682,7 +683,7 @@ void scAquaRockSetUpStreams(void)
 #include "shared/actor_flash_white.c"
 
 // Unused: a moai's update while it flashes, grey every other two ticks.
-UNUSED void scAquaRockFlashMoai(ACTOR *actor)
+UNUSED static void scAquaRockFlashMoai(ACTOR *actor)
 {
     if (TickCount & 2)
         fdActorSetSpriteColorMode(actor, SPRITE_COLOR_GREY);
@@ -691,7 +692,7 @@ UNUSED void scAquaRockFlashMoai(ACTOR *actor)
 }
 
 // A flashing actor's last update: its sprite's colour back to normal.
-void scAquaRockStopFlashing(ACTOR *actor)
+static void scAquaRockStopFlashing(ACTOR *actor)
 {
     fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
     actor->update = 0;
@@ -700,7 +701,7 @@ void scAquaRockStopFlashing(ACTOR *actor)
 // Douse on the slopes' Water Stone: it flickers, the screen flashes four
 // colours and turns white, and the streams turn back to run uphill, bubbles
 // rising from the stone; Doused again, they run downhill once more.
-void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
+static void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 i;
@@ -759,7 +760,7 @@ void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
 // Move on a pillar. The pillar by the top's red moai keeps its metatile in the
 // area's flags, and stopped before one of them stops that moai's stream; the
 // ledge's pillar, pushed onto its hole, drops into it.
-void scAquaRockMovePillar(Sint32 unused, Sint32 id)
+static void scAquaRockMovePillar(Sint32 unused, Sint32 id)
 {
     if (id == ACTOR_MOAI_PILLAR)
     {
@@ -793,7 +794,7 @@ void scAquaRockMovePillar(Sint32 unused, Sint32 id)
 }
 
 // Unused: waits until the actor has come down to `height`, a second at most.
-UNUSED void scActorWaitBelowHeight(ACTOR *actor, FIXED height)
+UNUSED static void scActorWaitBelowHeight(ACTOR *actor, FIXED height)
 {
     Sint32 ticks = 60;
 
@@ -813,7 +814,7 @@ UNUSED void scActorWaitBelowHeight(ACTOR *actor, FIXED height)
 // (scLeaderFlowWithStream). It runs every tick he stands on the stream's
 // metatiles, moving him and the camera two pixels north, and leaping him up
 // each ledge the stream climbs.
-void scAquaRockRideStreamUp(void)
+static void scAquaRockRideStreamUp(void)
 {
     ACTOR       *leader, *carried;
     VECTOR3      ahead;
@@ -917,7 +918,7 @@ static inline Uint8 scAquaRockGetMetatileAttribute(MAP_METATILE *metatiles,
 // (scAquaRockDropDownFalls). It runs every tick he stands on the stream's
 // metatiles while it flows; the top two moai's streams take him only while the
 // pillar does not stop them.
-void scAquaRockStepIntoCurrent(void)
+static void scAquaRockStepIntoCurrent(void)
 {
     MAP_STATE   *map   = RamHeapSlots->mapGrid;
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -947,7 +948,7 @@ void scAquaRockStepIntoCurrent(void)
 
 // Douse on the dry moai: it fills, turns blue and pours, and its stream down
 // the slopes starts to flow.
-void scAquaRockDouseDryMoai(void)
+static void scAquaRockDouseDryMoai(void)
 {
     fdMapGridCopyMetatileAttributes(62, 41, 1, 2, 33, 41);
     fdMapGridCopyDrawnPicturesRect(125, 32, 3, 13, 96, 32);
@@ -959,7 +960,7 @@ void scAquaRockDouseDryMoai(void)
 
 // The leader drops down the falls, flailing, and lands, for at most three
 // seconds.
-void scAquaRockDropDownFalls(void)
+static void scAquaRockDropDownFalls(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 saved = actor->gravity;
@@ -990,7 +991,7 @@ void scAquaRockDropDownFalls(void)
 // Defines Frost on a puddle: it freezes into a step, its metatile taking the
 // attributes of the frozen metatile at (sourceX, row), and its flag is set.
 #define DEFINE_AQUA_ROCK_FREEZE_PUDDLE(name, sourceX, row, column, flag)       \
-    void name(Sint32 unused, Sint32 id)                                        \
+    static void name(Sint32 unused, Sint32 id)                                 \
     {                                                                          \
         ACTOR *actor         = fdActorGetById(id);                             \
         actor->priorityFlags = 0;                                              \
@@ -1015,7 +1016,7 @@ DEFINE_AQUA_ROCK_FREEZE_PUDDLE(
 // is set and its metatile in `row` takes the attributes of the stream's
 // rock-filled metatile.
 #define DEFINE_AQUA_ROCK_DROP_AT_COLUMN(name, flag, row)                       \
-    void name(Sint32 unused, Sint32 id)                                        \
+    static void name(Sint32 unused, Sint32 id)                                 \
     {                                                                          \
         ACTOR *actor  = fdActorGetById(id);                                    \
         Sint32 column = FIELD_METATILE(actor->x.fixed);                        \
@@ -1042,7 +1043,7 @@ DEFINE_AQUA_ROCK_DROP_AT_COLUMN(scAquaRockDropSecondRock,
 // white, the stone's bubbles start, the pool's metatiles change and the camera
 // pans down to the pool, where rings of water start to rise over the way
 // inside.
-void scAquaRockDouseSummitWaterStone(Sint32 unused, Sint32 id)
+static void scAquaRockDouseSummitWaterStone(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
     Sint32 i;
@@ -1109,7 +1110,7 @@ const CUE *scGetCues(void)
 // On the slopes Felix is drawn behind the falls while a current carries him,
 // and in front of them otherwise. It runs every tick, giving his sprite
 // priority 2 while he is carried and 1 otherwise.
-void scAquaRockKeepLeaderPriority(void)
+static void scAquaRockKeepLeaderPriority(void)
 {
     ACTOR *actor = fdActorGetById(fdPartyGetLeaderActor());
 
@@ -1131,7 +1132,7 @@ void scAquaRockKeepLeaderPriority(void)
 
 // Arriving from the inside entrance below: the leader spins up out of the pool
 // and lands, going on north or south by the key held.
-void scAquaRockArriveFromInside(void)
+static void scAquaRockArriveFromInside(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 saved = actor->motionFlags;
@@ -1171,7 +1172,7 @@ void scAquaRockArriveFromInside(void)
 
 // Arriving by the slopes' stream turned back: it throws the leader spinning up
 // out of the water, and he walks out onto the bank.
-void scAquaRockArriveUpStream(void)
+static void scAquaRockArriveUpStream(void)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 saved = actor->motionFlags;
@@ -1206,7 +1207,7 @@ void scAquaRockArriveUpStream(void)
 
 // A guardian moai's update as it moves aside: it shakes, the swing growing over
 // 16 ticks to MOAI_SHAKE.
-void scAquaRockShakeMoai(ACTOR *actor)
+static void scAquaRockShakeMoai(ACTOR *actor)
 {
     SPR *sprite         = actor->sprite;
 
@@ -1220,7 +1221,7 @@ void scAquaRockShakeMoai(ACTOR *actor)
 
 // A guardian moai's update once it has moved: the swing dies away over 32
 // ticks.
-void scAquaRockStopShakingMoai(ACTOR *actor)
+static void scAquaRockStopShakingMoai(ACTOR *actor)
 {
     SPR *sprite         = actor->sprite;
 
@@ -1241,7 +1242,7 @@ void scAquaRockStopShakingMoai(ACTOR *actor)
 #define MOAI_LEAN         (TRIG_TURN * 3 / 128)
 
 // The last guardian moai's update: it keeps rocking gently, leaning a little.
-void scAquaRockRockMoai(ACTOR *actor)
+static void scAquaRockRockMoai(ACTOR *actor)
 {
     SPR *sprite        = actor->sprite;
 
@@ -1253,7 +1254,7 @@ void scAquaRockRockMoai(ACTOR *actor)
 // five guardian moai shake and move aside into a row clear of the way in, the
 // last left rocking, and the party goes back to the Apojii Islands where it
 // stood.
-void scAquaRockMoaiStepAside(void)
+static void scAquaRockMoaiStepAside(void)
 {
     Sint32 i;
 
@@ -1505,7 +1506,7 @@ Sint32 scPrepareMap(void)
 
 // Gives a moai its water: the pool in the top of its head, pouring from its
 // mouth.
-void scAquaRockAddMoaiWater(Sint32 id)
+static void scAquaRockAddMoaiWater(Sint32 id)
 {
     ACTOR *actor = fdActorGetById(id);
 
@@ -1524,7 +1525,7 @@ void scAquaRockAddMoaiWater(Sint32 id)
 // Once the Water Stone is Doused, stepping on the way inside: the leader
 // tumbles and spins down into the pool and leaves by `exit`, to the inside
 // entrance.
-void scAquaRockSinkInside(Sint32 exit)
+static void scAquaRockSinkInside(Sint32 exit)
 {
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 i;
@@ -1558,7 +1559,7 @@ void scAquaRockSinkInside(Sint32 exit)
 
 // The leader walks into the sparkling passage in a mist and leaves by
 // `entrance`.
-void scAquaRockEnterSparklingPassage(Sint32 entrance)
+static void scAquaRockEnterSparklingPassage(Sint32 entrance)
 {
     ACTOR  *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 *owner  = &MainRoutineStateWork.leaderActorId;
@@ -1583,7 +1584,7 @@ void scAquaRockEnterSparklingPassage(Sint32 entrance)
 
 // Arriving from the sparkling passage, unless the party's place is kept: the
 // leader walks out of the mist.
-void scAquaRockArriveFromPassage(void)
+static void scAquaRockArriveFromPassage(void)
 {
     ACTOR  *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32  flag   = slGameFlagGet(FLAG_KEEP_PARTY_POSITION);
@@ -1621,7 +1622,7 @@ void scAquaRockArriveFromPassage(void)
 // Each tick, for bubbles going up: now and then one starts from the actor they
 // come from, and each rises up the stream, north, until it reaches the top;
 // those in view are drawn.
-void scAquaRockDrawRisingBubbles(void)
+static void scAquaRockDrawRisingBubbles(void)
 {
     MAP_STATE         *map   = RamHeapSlots->mapGrid;
     Sint32             viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
@@ -1692,7 +1693,7 @@ void scAquaRockDrawRisingBubbles(void)
 // Each tick, for bubbles going down: now and then one starts from the actor
 // they come from, and each falls down the stream, south, until it reaches the
 // bottom; those in view are drawn.
-void scAquaRockDrawFallingBubbles(void)
+static void scAquaRockDrawFallingBubbles(void)
 {
     MAP_STATE         *map   = RamHeapSlots->mapGrid;
     Sint32             viewX = fdMapStateView(map)[0] & FIELD_PIXEL_MASK;
@@ -1756,7 +1757,7 @@ void scAquaRockDrawFallingBubbles(void)
 }
 
 // Each tick: the bubbles go up or down the stream, as their direction says.
-void scAquaRockDrawBubbles(void)
+static void scAquaRockDrawBubbles(void)
 {
     if (AquaRockBubbles.direction > 0)
         scAquaRockDrawRisingBubbles();
@@ -1766,7 +1767,7 @@ void scAquaRockDrawBubbles(void)
 
 // Clears the bubbles, loads their tiles into VRAM and starts their drawing;
 // returns the drawing event (slSetEvent).
-Sint32 scAquaRockStartBubbles(void)
+static Sint32 scAquaRockStartBubbles(void)
 {
     AQUA_ROCK_BUBBLES *state = &AquaRockBubbles;
     void              *buf;
@@ -1782,7 +1783,7 @@ Sint32 scAquaRockStartBubbles(void)
 
 // Sets the actor the bubbles come from, or with 0 none: they fall from the
 // summit's Water Stone and rise from any other.
-void scAquaRockSetBubbleAnchor(Sint32 id)
+static void scAquaRockSetBubbleAnchor(Sint32 id)
 {
     AQUA_ROCK_BUBBLES *state = &AquaRockBubbles;
 
@@ -1878,7 +1879,7 @@ LATE_DATA const Sint32 *FieldEffectDurationScripts[] = {
 #include "shared/scene_entrances_default.c"
 
 // The slopes' exit regions: the two ways up to the summit.
-LATE_DATA SCENE_REGION AquaRockSlopesRegions[] = {
+static LATE_DATA SCENE_REGION AquaRockSlopesRegions[] = {
     {176, 424, 544, 192, 440, 560, CONDITION_ALWAYS,
      AQUA_ROCK_ENTRANCE_AQUA_ROCK_SUMMIT_A},
     {272, 424, 544, 288, 440, 560, CONDITION_ALWAYS,
@@ -1887,7 +1888,7 @@ LATE_DATA SCENE_REGION AquaRockSlopesRegions[] = {
 };
 
 // The summit's exit regions: the ways back down to the slopes.
-LATE_DATA SCENE_REGION AquaRockSummitRegions[] = {
+static LATE_DATA SCENE_REGION AquaRockSummitRegions[] = {
     {48, -56, 960, 64, -40, 976, CONDITION_ALWAYS,
      AQUA_ROCK_SUMMIT_AQUA_ROCK_ENTRANCE_A},
     {144, -56, 960, 160, -40, 976, CONDITION_ALWAYS,
@@ -1938,12 +1939,12 @@ LATE_DATA Uint32 SceneExits[] = {
 };
 
 // The scene's other rooms' actors.
-LATE_DATA ACTOR_PLACE AquaRockPlacements[] = {
+static LATE_DATA ACTOR_PLACE AquaRockPlacements[] = {
     {SCENE_TABLE_END},
 };
 
 // The slopes' actors, in AQUA_ROCK_SLOPES_ACTOR_ID's order.
-LATE_DATA ACTOR_PLACE AquaRockSlopesPlacements[] = {
+static LATE_DATA ACTOR_PLACE AquaRockSlopesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         120, 0, 551, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1992,7 +1993,7 @@ LATE_DATA ACTOR_PLACE AquaRockSlopesPlacements[] = {
 };
 
 // The summit's actors, in AQUA_ROCK_SUMMIT_ACTOR_ID's order.
-LATE_DATA ACTOR_PLACE AquaRockSummitPlacements[] = {
+static LATE_DATA ACTOR_PLACE AquaRockSummitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         264, 0, 584, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -2013,19 +2014,19 @@ LATE_DATA ACTOR_PLACE AquaRockSummitPlacements[] = {
 };
 
 // The tick counts of the four red moai's streams' cycles (scAquaRockTimeStreams).
-LATE_DATA Sint32 AquaRockFirstStreamTimer = 0;
-LATE_DATA Sint32 AquaRockSecondStreamTimer = 0;
-LATE_DATA Sint32 AquaRockThirdStreamTimer = 0;
-LATE_DATA Sint32 AquaRockFourthStreamTimer = 0;
+static LATE_DATA Sint32 AquaRockFirstStreamTimer = 0;
+static LATE_DATA Sint32 AquaRockSecondStreamTimer = 0;
+static LATE_DATA Sint32 AquaRockThirdStreamTimer = 0;
+static LATE_DATA Sint32 AquaRockFourthStreamTimer = 0;
 
 // The scene's other rooms' cues.
-LATE_DATA CUE AquaRockCues[] = {
+static LATE_DATA CUE AquaRockCues[] = {
     {CUE_TABLE_END},
 };
 
 // The slopes' exits, currents and streams, Move on the pillars and Douse on the dry moai and the
 // Water Stone.
-LATE_DATA CUE AquaRockSlopesCues[] = {
+static LATE_DATA CUE AquaRockSlopesCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, AQUA_ROCK_ENTRANCE_WORLD_MAP_SOUTH},
     {STEP_CUE_FACING(FACING_NORTH), METATILE_BEHAVIOR_SPARKLING_PASSAGE, CONDITION_ALWAYS,
      SCRIPT_REF(scAquaRockEnterSparklingPassage)},
@@ -2056,7 +2057,7 @@ LATE_DATA CUE AquaRockSlopesCues[] = {
 
 // The summit's way inside, exits, streams, puddles to Frost, rocks to drop
 // and Water Stone to Douse.
-LATE_DATA CUE AquaRockSummitCues[] = {
+static LATE_DATA CUE AquaRockSummitCues[] = {
     {CUE_STEP, AQUA_ROCK_SUMMIT_AQUA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
      SCRIPT_REF(scAquaRockSinkInside)},
     {CUE_EXIT, 2, CONDITION_ALWAYS, AQUA_ROCK_SUMMIT_AQUA_ROCK_ENTRANCE_A},

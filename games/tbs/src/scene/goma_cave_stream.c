@@ -42,13 +42,13 @@
 #include "scene/field_effect_spawn.h"
 #include "scene/goma_cave.h"
 
-extern SCENE_ENTRANCE GomaCaveStreamEntrances[];
-extern SCENE_ENTRANCE GomaCaveBridgeEntrances[];
-extern Uint32         GomaCaveStreamAndBridgeExits[];
-extern ACTOR_PLACE    GomaCaveStreamActorPlacements[];
-extern ACTOR_PLACE    GomaCaveBridgeActorPlacements[];
-extern CUE            GomaCaveStreamCues[];
-extern CUE            GomaCaveBridgeCues[];
+static SCENE_ENTRANCE GomaCaveStreamEntrances[];
+static SCENE_ENTRANCE GomaCaveBridgeEntrances[];
+static Uint32         GomaCaveStreamAndBridgeExits[];
+static ACTOR_PLACE    GomaCaveStreamActorPlacements[];
+static ACTOR_PLACE    GomaCaveBridgeActorPlacements[];
+static CUE            GomaCaveStreamCues[];
+static CUE            GomaCaveBridgeCues[];
 
 // SceneIdGomaCaveStream's actors, numbering its actor placement rows from
 // ACTOR_FIRST_PLACED.
@@ -79,7 +79,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return GomaCaveStreamEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -168,7 +168,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-SCENE_ENTRANCE GomaCaveStreamEntrances[] = {
+static SCENE_ENTRANCE GomaCaveStreamEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -223,7 +223,7 @@ SCENE_ENTRANCE GomaCaveStreamEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE GomaCaveBridgeEntrances[] = {
+static SCENE_ENTRANCE GomaCaveBridgeEntrances[] = {
     {GOMA_CAVE_BRIDGE_GOMA_CAVE_STREAM,
      CONDITION_ALWAYS, 154,
      0, 350,
@@ -241,7 +241,7 @@ SCENE_ENTRANCE GomaCaveBridgeEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 GomaCaveStreamAndBridgeExits[] = {
+static Uint32 GomaCaveStreamAndBridgeExits[] = {
     SCENE_EXITS(GomaCaveStream),
     SCENE_EXIT(GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE,
                GomaCaveEntrance,
@@ -268,18 +268,18 @@ Uint32 GomaCaveStreamAndBridgeExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE GomaCaveStreamActorPlacements[] = {
+static ACTOR_PLACE GomaCaveStreamActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_STUMP, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         400, 0, 288, FACING_SOUTH, TALK_FACING_KEEP, 0),
     { SCENE_TABLE_END },
 };
 // clang-format on
 
-ACTOR_PLACE GomaCaveBridgeActorPlacements[] = {
+static ACTOR_PLACE GomaCaveBridgeActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-CUE GomaCaveStreamCues[] = {
+static CUE GomaCaveStreamCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_STREAM_CHEST_CAVE_VALE_PLAZA},
     {CUE_EXIT, 5, CONDITION_ALWAYS, GOMA_CAVE_STREAM_GOMA_CAVE_ENTRANCE},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
@@ -298,7 +298,7 @@ CUE GomaCaveStreamCues[] = {
     {CUE_TABLE_END},
 };
 
-CUE GomaCaveBridgeCues[] = {
+static CUE GomaCaveBridgeCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, GOMA_CAVE_BRIDGE_GOMA_CAVE_STREAM},
     {CUE_EXIT, 2, CONDITION_ALWAYS, GOMA_CAVE_BRIDGE_WORLD_MAP},
     {CUE_TABLE_END},

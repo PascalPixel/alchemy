@@ -15,12 +15,6 @@
 // rises to join them as a bridge to the room's east side
 // (scJupiterLighthouseRaiseSocketBlock).
 
-#include "fixes.h"
-#if !FIX_FUNCTION_SIGNATURES
-// This file declares fdMapGridGetMetatileBehavior its own way, below.
-#    define OWN_fdMapGridGetMetatileBehavior
-#endif
-
 #include "field/field_engine.h"
 #include "flags.h"
 #include "field/field_effect.h"
@@ -128,14 +122,9 @@ Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
 
-#if !FIX_FUNCTION_SIGNATURES
-// These rooms read the metatile behavior back as a whole Sint32; the field
-// defines it returning a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-#endif
-Sint32 scPosFlatDistance(FIXED *a, FIXED *b);
+Sint32                       scPosFlatDistance(FIXED *a, FIXED *b);
 
-void   scLeaderCenterInMetatile(void);
+void                         scLeaderCenterInMetatile(void);
 
 // The Cyclone pads' metatiles, which are also the cues their Psynergy raises
 // (FIELD_STATE.raisedCue): the west pad at metatile (9, 36) and the east one at
@@ -149,16 +138,16 @@ enum
     CUE_CYCLONE_DOWN_EAST
 };
 
-void                  scJupiterLighthouseCycloneUpOnWestPad(void);
-void                  scJupiterLighthouseCycloneUpOnEastPad(void);
+static void           scJupiterLighthouseCycloneUpOnWestPad(void);
+static void           scJupiterLighthouseCycloneUpOnEastPad(void);
 
-void                  scJupiterLighthouseCycloneDownOnEastPad(void);
+static void           scJupiterLighthouseCycloneDownOnEastPad(void);
 
-void                  scJupiterLighthouseRideTheBeam(void);
+static void           scJupiterLighthouseRideTheBeam(void);
 
-void                  scJupiterLighthouseStartHover(void);
+static void           scJupiterLighthouseStartHover(void);
 
-void                  scJupiterLighthouseEndHover(void);
+static void           scJupiterLighthouseEndHover(void);
 
 extern Uint32         FieldEffectShortScript[];
 extern Uint32         FieldEffectMediumScript[];
@@ -186,7 +175,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 // Lets Cyclone on either pad take Felix the other way from where he stands: on
 // the high ledge it carries him down, below it lifts him up.
-void scJupiterLighthouseSetCyclonePadsForLeader(void)
+static void scJupiterLighthouseSetCyclonePadsForLeader(void)
 {
     ACTOR *actor;
 
@@ -216,7 +205,7 @@ void scJupiterLighthouseSetCyclonePadsForLeader(void)
 }
 
 // An event: draws the glow over the Cyclone pad in use.
-void scJupiterLighthouseDrawGlow(void)
+static void scJupiterLighthouseDrawGlow(void)
 {
     fdEffectSpriteDrawAtWorldXYZ(&JupiterLighthouseGlowSprite,
                                  JupiterLighthouseGlowPosition[0],
@@ -227,7 +216,7 @@ void scJupiterLighthouseDrawGlow(void)
 // Felix casts Cyclone standing on a purple pad up on the high ledge north of
 // the beam (`kind` says the west or east pad): he sinks, and a whirlwind spins
 // him down to the pad on the floor below.
-void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
+static void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
 {
     Sint32  owner  = MainRoutineStateWork.leaderActorId;
     ACTOR  *leader = fdActorGet(owner);
@@ -295,7 +284,7 @@ void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
 // 35) (`kind` says which): a whirlwind spins him up the wall, the camera rising
 // with him, and he vanishes into it and reappears small on the pad on the high
 // ledge 144 pixels above, growing back to his size.
-void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
+static void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
 {
     Sint32  owner  = MainRoutineStateWork.leaderActorId;
     ACTOR  *leader = fdActorGet(owner);
@@ -381,7 +370,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
 // Nothing is seen yet: Cyclone is told to leave him on the pad (sceneVariant 1)
 // rather than sweep him up itself, and the room's own whirlwind lifts him to
 // the ledge (scJupiterLighthouseCycloneLiftsLeader).
-void scJupiterLighthouseCycloneUpOnWestPad(void)
+static void scJupiterLighthouseCycloneUpOnWestPad(void)
 {
     FIELD_STATE        *event  = RamHeapSlots->fieldState;
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
@@ -392,7 +381,7 @@ void scJupiterLighthouseCycloneUpOnWestPad(void)
 
 // Felix casts Cyclone on the east pad below the ledge, metatile (16, 35); as on
 // the west pad, the room's own whirlwind lifts him.
-void scJupiterLighthouseCycloneUpOnEastPad(void)
+static void scJupiterLighthouseCycloneUpOnEastPad(void)
 {
     FIELD_STATE        *event  = RamHeapSlots->fieldState;
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
@@ -404,14 +393,14 @@ void scJupiterLighthouseCycloneUpOnEastPad(void)
 // Felix casts Cyclone on the west pad up on the ledge. Nothing is seen yet; the
 // whirlwind that takes him down follows
 // (scJupiterLighthouseCycloneDropsLeader).
-void scJupiterLighthouseCycloneDownOnWestPad(void)
+static void scJupiterLighthouseCycloneDownOnWestPad(void)
 {
     FieldStateWork->raisedCue = CUE_CYCLONE_DOWN_WEST;
 }
 
 // Felix casts Cyclone on the east pad up on the ledge. Nothing is seen yet; the
 // whirlwind that takes him down follows.
-void scJupiterLighthouseCycloneDownOnEastPad(void)
+static void scJupiterLighthouseCycloneDownOnEastPad(void)
 {
     FieldStateWork->raisedCue = CUE_CYCLONE_DOWN_EAST;
 }
@@ -422,7 +411,7 @@ void scJupiterLighthouseCycloneDownOnEastPad(void)
 //     room of the locked
 // doors. Walking onto the beam's floor without Hover (less than 32 pixels up)
 // does nothing.
-void scJupiterLighthouseRideTheBeam(void)
+static void scJupiterLighthouseRideTheBeam(void)
 {
     ACTOR *actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     Sint32 i;
@@ -454,7 +443,7 @@ void scJupiterLighthouseRideTheBeam(void)
 // ledge, by walking into it or with Move. The block stops following the ground
 // while it slides, and it and Felix are raised a step in the sprites' drawing
 // order (`scFieldActorSetSpritePriority`) for the push.
-void scJupiterLighthousePushEnergyBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthousePushEnergyBlock(Sint32 unused, Sint32 id)
 {
     fdActorGet(id)->motionFlags = 0;
     scFieldActorSetSpritePriority(id, 1);
@@ -465,7 +454,7 @@ void scJupiterLighthousePushEnergyBlock(Sint32 unused, Sint32 id)
 // Pushed on into the gap at the head of the path below, metatile (20, 39), it
 // fills the gap and the path lights up a stretch at a time, with a sound each,
 // down to the purple Hover pad at its end, metatile (21, 41).
-void scJupiterLighthouseDropEnergyBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseDropEnergyBlock(Sint32 unused, Sint32 id)
 {
     ACTOR              *actor = fdActorGet(id);
     MAIN_ROUTINE_STATE *party;
@@ -532,7 +521,7 @@ void scJupiterLighthouseDropEnergyBlock(Sint32 unused, Sint32 id)
 // Nothing visible happens as Move takes hold of the rightmost of the five grey
 // blocks in the north room; its sprite's drawing order is set
 // (`fdActorSetSpritePriority`) for the slide onto the empty socket.
-void scJupiterLighthouseMoveSocketBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseMoveSocketBlock(Sint32 unused, Sint32 id)
 {
     fdActorSetSpritePriority(id, 2);
 }
@@ -540,7 +529,7 @@ void scJupiterLighthouseMoveSocketBlock(Sint32 unused, Sint32 id)
 // The rightmost grey block in the north room, Moved one metatile west onto the
 // empty socket at metatile (18, 6) once the lighthouse is activated, rises to
 // hover in line with the other four, a bridge to the room's east side.
-void scJupiterLighthouseRaiseSocketBlock(Sint32 unused, Sint32 id)
+static void scJupiterLighthouseRaiseSocketBlock(Sint32 unused, Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 frame;
@@ -565,7 +554,7 @@ void scJupiterLighthouseRaiseSocketBlock(Sint32 unused, Sint32 id)
 // Nothing visible happens when Felix starts to Hover anywhere in the room; the
 // central room's east doorway, metatile (21, 37), is walled off while he
 // floats, so that he cannot drift out through it.
-void scJupiterLighthouseStartHover(void)
+static void scJupiterLighthouseStartHover(void)
 {
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -578,7 +567,7 @@ void scJupiterLighthouseStartHover(void)
 
 // Nothing visible happens when Felix's Hover ends; the central room's east
 // doorway leads out again.
-void scJupiterLighthouseEndHover(void)
+static void scJupiterLighthouseEndHover(void)
 {
     fdMapGridSetMetatileBehavior(toFIXED(336),
                                  toFIXED(592),
@@ -594,7 +583,7 @@ const CUE *scGetCues(void)
 // A spark's update: it circles the beam at its own speed, rising until it
 // reaches the top and starts again from the floor, in front of the beam on the
 // near half of the circle and behind it on the far half.
-void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
+static void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
 {
     Sint16 angle  = actor->beamAngle;
     Sint16 height = actor->beamClimb;
@@ -619,7 +608,7 @@ void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
 
 // Places the pink sparks round the beam, each circling it at a random speed and
 // radius, each risen five ticks' climb above the one before.
-void scJupiterLighthouseSpawnBeamParticles(void)
+static void scJupiterLighthouseSpawnBeamParticles(void)
 {
     Sint32 i;
     Sint32 phase;

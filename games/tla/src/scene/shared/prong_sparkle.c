@@ -1,7 +1,7 @@
 // A Prong's update while it waits to be taken, the Left Prong in Ankohl Ruins
 // and the Right Prong in the Shrine of the Sea God: every eighth tick a sparkle
 // rises somewhere about it.
-void scProngSparkle(ACTOR *actor)
+static void scProngSparkle(ACTOR *actor)
 {
     EFFECT_OPTIONS options;
     Uint32         phase = TickCount & 7;

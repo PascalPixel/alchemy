@@ -1,5 +1,5 @@
 // Unused: sets the actor the flames check against in slot `index`.
-UNUSED void scFlameThrowersSetStop(Uint32 index, Sint32 value)
+UNUSED static void scFlameThrowersSetStop(Uint32 index, Sint32 value)
 {
     FLAME_HIT_STATE *state = FLAME_THROWERS_STATE;
 

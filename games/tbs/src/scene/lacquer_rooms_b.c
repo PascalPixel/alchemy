@@ -32,12 +32,12 @@
 #include "shop/shop.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE LacquerRoomsBEntrances[];
-extern Uint32         LacquerRoomsBExits[];
-extern ACTOR_PLACE    LacquerRoomsBActorPlacements[];
-extern ACTOR_PLACE    LacquerRoomsBSchoolRoomActorPlacements[];
-extern CUE            LacquerRoomsBCues[];
-extern CUE            LacquerRoomsBSchoolRoomCues[];
+static SCENE_ENTRANCE LacquerRoomsBEntrances[];
+static Uint32         LacquerRoomsBExits[];
+static ACTOR_PLACE    LacquerRoomsBActorPlacements[];
+static ACTOR_PLACE    LacquerRoomsBSchoolRoomActorPlacements[];
+static CUE            LacquerRoomsBCues[];
+static CUE            LacquerRoomsBSchoolRoomCues[];
 
 // The actors of the houses, shops and inn, numbered by the rows of
 // LacquerRoomsBActorPlacements. Each villager is named by what they talk of
@@ -98,7 +98,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     return LacquerRoomsBEntrances;
 }
 
-const SCENE_EXIT_REGION *scGetExitRegions(void)
+const SCENE_REGION *scGetExitRegions(void)
 {
     return NULL;
 }
@@ -343,7 +343,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-SCENE_ENTRANCE LacquerRoomsBEntrances[] = {
+static SCENE_ENTRANCE LacquerRoomsBEntrances[] = {
     {ENTRANCE_DEFAULT,
      CONDITION_ALWAYS, 172,
      0, 149,
@@ -412,7 +412,7 @@ SCENE_ENTRANCE LacquerRoomsBEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-Uint32 LacquerRoomsBExits[] = {
+static Uint32 LacquerRoomsBExits[] = {
     SCENE_EXITS(LacquerRoomsB),
     SCENE_EXIT(LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_XIAN,
                Xian,
@@ -437,7 +437,7 @@ Uint32 LacquerRoomsBExits[] = {
 };
 
 // clang-format off
-ACTOR_PLACE LacquerRoomsBActorPlacements[] = {
+static ACTOR_PLACE LacquerRoomsBActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_TOPKNOT, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
         144, 0, 152, FACING_SOUTH, TALK_FACING_PARTY, 0),
     ACTOR_PLACEMENT(SPRITE_WOMAN_IN_GREEN_APRON, CONDITION_IN_VIEW, MOVEMENT_TYPE_STAND,
@@ -465,7 +465,7 @@ ACTOR_PLACE LacquerRoomsBActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-ACTOR_PLACE LacquerRoomsBSchoolRoomActorPlacements[] = {
+static ACTOR_PLACE LacquerRoomsBSchoolRoomActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_FEH, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MOVEMENT_TYPE_STAND,
         224, 0, 656, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_FEIZHI, IF_FLAG_SET(FLAG_XIAN_HEARD_HSU_TRAPPED), MOVEMENT_TYPE_STAND,
@@ -475,7 +475,7 @@ ACTOR_PLACE LacquerRoomsBSchoolRoomActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-CUE LacquerRoomsBCues[] = {
+static CUE LacquerRoomsBCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, LACQUER_ROOMS_B_WEAPON_AND_ARMOR_SHOP_TO_XIAN },
     { CUE_EXIT, 2, CONDITION_ALWAYS, LACQUER_ROOMS_B_HOUSE_NORTH_TO_XIAN },
     { CUE_EXIT, 3, CONDITION_ALWAYS, LACQUER_ROOMS_B_XIAN_EAST },
@@ -603,7 +603,7 @@ CUE LacquerRoomsBCues[] = {
     { CUE_TABLE_END },
 };
 
-CUE LacquerRoomsBSchoolRoomCues[] = {
+static CUE LacquerRoomsBSchoolRoomCues[] = {
     { CUE_EXIT, 8, CONDITION_ALWAYS, LACQUER_ROOMS_B_LACQUER_ROOMS_A_FEHS_SCHOOL },
     { CUE_TALK, ACTOR_FEH,
         FLAG_HSU_RESCUED_WITHOUT_PARTY, MSGNO(MsgXianInteriorsFeizhisPredictionCameTrueNowI) },

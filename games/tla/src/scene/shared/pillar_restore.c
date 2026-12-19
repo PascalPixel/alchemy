@@ -5,7 +5,7 @@
 // first loads the stand-in's and the two pictures' sprites beside the leader,
 // the cracked one showing its cracks, then puts them out of sight; a cracked
 // pillar takes the cracked picture.
-UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
+UNUSED static void scMagmaRockInsideRestorePillars(Uint16 *list)
 {
     MAP_STATE    *map = RamHeapSlots->mapGrid;
     ACTOR        *actor;

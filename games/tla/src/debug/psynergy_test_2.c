@@ -52,10 +52,11 @@ typedef struct ROCK_PARTICLE_STATE
     Sint16     resource;
 } ROCK_PARTICLE_STATE;
 
-void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
+static void
+dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count);
 
-void dbPsynergyTest2StartRocks(void);
-void dbPsynergyTest2EndRocks(void);
+static void           dbPsynergyTest2StartRocks(void);
+static void           dbPsynergyTest2EndRocks(void);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -78,25 +79,25 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 // Douse on ACTOR_FIRE takes it off the map.
-void dbPsynergyTest2DouseFire(void)
+static void dbPsynergyTest2DouseFire(void)
 {
     fdActorSetPos(ACTOR_FIRE, 0, 0);
 }
 
 // So does Pound, as its fist lands.
-void dbPsynergyTest2PoundFire(Sint32 stage)
+static void dbPsynergyTest2PoundFire(Sint32 stage)
 {
     if (stage == POUND_STAGE_LANDED)
         fdActorSetPos(ACTOR_FIRE, 0, 0);
 }
 
 // The script for Tremor on ACTOR_STAKE, which does nothing.
-void dbPsynergyTest2IgnoreTremor(void)
+static void dbPsynergyTest2IgnoreTremor(void)
 {
 }
 
 // Grind on ACTOR_STAKE stands the stone stake up again.
-void dbPsynergyTest2GrindStake(void)
+static void dbPsynergyTest2GrindStake(void)
 {
     fdActorSetAnimationById(ACTOR_STAKE, 3);
 }
@@ -104,7 +105,7 @@ void dbPsynergyTest2GrindStake(void)
 // Burst at METATILE_BEHAVIOR_HOLE_SPOT, as its great blast dies down, copies
 // the 1 by 2 block of metatiles at (49, 1) over (34, 1), and its metatile
 // behaviors over (34, 3).
-void dbPsynergyTest2BurstMetatiles(Sint32 stage)
+static void dbPsynergyTest2BurstMetatiles(Sint32 stage)
 {
     if (stage == BURST_STAGE_DYING_DOWN)
     {
@@ -115,7 +116,7 @@ void dbPsynergyTest2BurstMetatiles(Sint32 stage)
 
 // Stepping onto METATILE_BEHAVIOR_BATTLE_STEP starts a battle, the first time
 // only; no metatile holds it, so it never runs.
-void dbPsynergyTest2StepIntoBattle(void)
+static void dbPsynergyTest2StepIntoBattle(void)
 {
     if (!fdScriptGetFlag(FLAG_BATTLE_FOUGHT))
     {
@@ -127,7 +128,7 @@ void dbPsynergyTest2StepIntoBattle(void)
 
 // Talking to ACTOR_STAKE: twenty rocks burst out around it and fall for 20
 // ticks.
-void dbPsynergyTest2ScatterRocks(Sint32 id)
+static void dbPsynergyTest2ScatterRocks(Sint32 id)
 {
     ACTOR *actor = fdActorGet(id);
 
@@ -171,7 +172,7 @@ Sint32 scPrepareMap(void)
 
 // Each tick of the rocks: each rock younger than ROCK_TICKS is drawn, its
 // picture one of eight as it ages, and falls.
-void dbPsynergyTest2UpdateRocks(void)
+static void dbPsynergyTest2UpdateRocks(void)
 {
     ROCK_PARTICLE_STATE *state    = RamHeapSlots->menuState;
     PARTICLE            *particle = state->rocks;
@@ -186,7 +187,7 @@ void dbPsynergyTest2UpdateRocks(void)
             sprite->oam.index =
                 state->tileBase + ((particle->variant >> 2) & 7) * 8;
             fdEffectSpriteDrawAtWorldPos(sprite, particle);
-            fdBattleEffectStepVector3((Sint32 *)particle, 63, step);
+            fdBattleEffectStepVector3(&particle->x, 63, step);
             particle->variant++;
         }
         sprite++;
@@ -271,7 +272,8 @@ CUE SceneCues[] = {
 
 // Throws `count` rocks out of (x, y, z): each starts 8 pixels or more away at a
 // random angle and flies up and outward.
-void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
+static void
+dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 {
     ROCK_PARTICLE_STATE *state = RamHeapSlots->menuState;
     PARTICLE            *rock;
@@ -305,7 +307,7 @@ void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 
 // Loads the rocks' tiles, hides every rock and starts
 // dbPsynergyTest2UpdateRocks.
-void dbPsynergyTest2StartRocks(void)
+static void dbPsynergyTest2StartRocks(void)
 {
     ROCK_PARTICLE_STATE *state =
         slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_PARTICLE_STATE));
@@ -337,7 +339,7 @@ void dbPsynergyTest2StartRocks(void)
 }
 
 // Stops the rocks and frees their tiles and state.
-void dbPsynergyTest2EndRocks(void)
+static void dbPsynergyTest2EndRocks(void)
 {
     ROCK_PARTICLE_STATE *state = RamHeapSlots->menuState;
 
@@ -347,20 +349,20 @@ void dbPsynergyTest2EndRocks(void)
 }
 
 // Unused: the Psynergy test's dbPsynergyTestDigMetatiles again.
-UNUSED void dbPsynergyTest2DigMetatiles(Sint32 stage,
-                                        Sint32 srcX,
-                                        Sint32 srcY,
-                                        Sint32 width,
-                                        Sint32 height,
-                                        Sint32 destX,
-                                        Sint32 destY)
+UNUSED static void dbPsynergyTest2DigMetatiles(Sint32 stage,
+                                               Sint32 srcX,
+                                               Sint32 srcY,
+                                               Sint32 width,
+                                               Sint32 height,
+                                               Sint32 destX,
+                                               Sint32 destY)
 {
     if (stage == SCOOP_STAGE_DUG)
         fdMapGridCopyMetatiles(srcX, srcY, width, height, destX, destY);
 }
 
 // Unused: the Psynergy test's dbPsynergyTestGrowActor again.
-UNUSED void
+UNUSED static void
 dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
@@ -389,7 +391,7 @@ dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 }
 
 // Unused: the Psynergy test's dbPsynergyTestDropActor again.
-UNUSED void
+UNUSED static void
 dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 {
     ACTOR *actor;
@@ -406,7 +408,7 @@ dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
 }
 
 // Unused: the Psynergy test's dbPsynergyTestRaiseStatue again.
-UNUSED void dbPsynergyTest2RaiseStatue(
+UNUSED static void dbPsynergyTest2RaiseStatue(
     Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sint32 column)
 {
     ACTOR *actor;

@@ -122,19 +122,19 @@ Sint32 fdGetCollisionAheadOfLeader(void)
 // the scene.
 void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
 {
-    Sint32                   exitValue;
-    FIELD_STATE             *state;
-    FIXED                    fixedZ;
-    FIXED                    fixedY;
-    FIXED                    fixedX;
-    Sint16                   condition;
-    Sint16                   minZ;
-    Sint16                   maxY;
-    Sint16                   minY;
-    Sint32                   maxZ;
-    Sint16                   maxX;
-    Sint16                   minX;
-    const SCENE_EXIT_REGION *region;
+    Sint32              exitValue;
+    FIELD_STATE        *state;
+    FIXED               fixedZ;
+    FIXED               fixedY;
+    FIXED               fixedX;
+    Sint16              condition;
+    Sint16              minZ;
+    Sint16              maxY;
+    Sint16              minY;
+    Sint32              maxZ;
+    Sint16              maxX;
+    Sint16              minX;
+    const SCENE_REGION *region;
 
     fixedX = posX;
     fixedY = posY;

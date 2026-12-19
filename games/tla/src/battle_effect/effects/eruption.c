@@ -81,9 +81,9 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else
     {
-        slWordsCopyEntry((void *)BG_PLTT,
-                         slResourceGetTableEntry(RESOURCE_FIRE_STREAK_SHEET),
-                         SHEET_PALETTE_BYTES);
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_FIRE_STREAK_SHEET),
+                    SHEET_PALETTE_BYTES);
         variant = args->variant;
     }
 
@@ -147,7 +147,7 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 Sint32 size;
 
-                btEffectPosProjectPoint((Sint32 *)mote, &screen);
+                btEffectPosProjectPoint(mote, &screen);
                 screen.x >>= 1;
                 screen.x  += args->side * 32 - 16;
                 CLAMP(screen.depth,
@@ -179,7 +179,7 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                 if (i < frame && puff->y >= 0)
                 {
-                    btEffectPosProjectPoint((Sint32 *)puff, &screen);
+                    btEffectPosProjectPoint(puff, &screen);
                     screen.x >>= 1;
                     screen.x  += args->side * 32 - 16;
                     if (puff->variant >= 0
@@ -260,7 +260,7 @@ void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority)
         return;
     for (; i != count; i++)
     {
-        SPR *sprite       = (SPR *)fdSpriteCreateStub(spriteId);
+        SPR *sprite       = fdSpriteCreateStub(spriteId);
 
         state->sprites[i] = sprite;
         if (sprite != NULL)

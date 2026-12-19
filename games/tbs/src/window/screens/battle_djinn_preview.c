@@ -1,6 +1,29 @@
 // The preview of what setting or removing a Djinni changes.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "battle/battle_action.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "window/djinn_preview.h"
+
+// The tile column for the Djinni preview's old HP and PP.
+#define DJINN_PREVIEW_VITALS_X   JAPANESE_OR(4, 5)
+
+// Where a widened number's last four characters start, room for 9999, and its
+// last three, room for 999 (the Djinni preview's numberText).
+#define NUMBER_TEXT_FOUR_PLACES  7
+#define NUMBER_TEXT_THREE_PLACES 8
+
+// Where the Djinni preview's old stats start in their number text, and their
+// column.
+#define DJINN_PREVIEW_STAT_DIGIT_OFFSET                                        \
+    JAPANESE_OR(NUMBER_TEXT_FOUR_PLACES, NUMBER_TEXT_THREE_PLACES)
+#define DJINN_PREVIEW_STAT_X      JAPANESE_OR(4, 6)
+
+// The x of the preview's ":Psynergy Gained" prompt, in pixels.
+#define DJINN_PREVIEW_HELP_X      JAPANESE_OR(40, 24)
 
 // How many bytes of NumberBuffer are widened: the eleven characters
 // slStringFormatDecimal writes, its terminator and the two bytes after.

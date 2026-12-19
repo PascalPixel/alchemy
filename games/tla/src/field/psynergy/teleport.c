@@ -2,6 +2,12 @@
 // them, and the cast that opens the picture of the world.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "field/script.h"
+#include "field/stubs.h"
+#include "graphics/graphics.h"
 
 #define WHIRL_COUNT                100 // sparks that whirl round the leader
 // The ticks a spark flies before it vanishes.
@@ -391,9 +397,3 @@ void fdPsynergyTeleport(void)
     fdActorLookup(fdPartyGetLeaderActor());
     FieldStateWork->raisedCue = FIELD_RAISED_CUE_TELEPORT;
 }
-
-#undef WHIRL_COUNT
-#undef TELEPORT_SPARK_TICKS
-#undef TELEPORT_SPIN_TICKS
-#undef TELEPORT_SPIN_ACCELERATION
-#undef TELEPORT_SPARK_COUNT

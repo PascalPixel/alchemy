@@ -3,6 +3,22 @@
 // watch.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "psynergy_state.h"
+#include "status_state.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "macros.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 
 // The status panel's name and status column starts further left in the
 // international editions, whose status labels are longer, and so does "Can't
@@ -1408,15 +1424,3 @@ void mnWindowPaletteSetLowHpTextColor(void)
 {
     mnTextSetColorStub(TEXT_COLOR_LOW_HP);
 }
-
-#undef STATUS_PANEL_TEXT_X
-#undef STATUS_PANEL_CANNOT_EQUIP_X
-#undef STATUS_PANEL_LEARN_NAME_Y
-#undef STATUS_PANEL_LEARN_STATUS_Y
-#undef WINDOW_KEEP_EXISTING
-#undef WINDOW_ATTRS_MASK
-#undef NUMBER_PIXELS_PER_DIGIT
-#undef CURSOR_BOB_STEP
-#undef PAGE_LABEL_FIRST
-#undef PARTY_FIGURE_GROUND_Y
-#undef LIST_ORDER_MAX_LENGTH

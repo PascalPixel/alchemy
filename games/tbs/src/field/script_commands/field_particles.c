@@ -1,6 +1,7 @@
 // Field effect sprites: the particles field Psynergy moves and draws.
 
 #include "../script_commands_internal.h"
+#include "field/sprite.h"
 
 // Updates one field effect sprite: counts its age, runs its callback (after any
 // delay), moves it and draws it.

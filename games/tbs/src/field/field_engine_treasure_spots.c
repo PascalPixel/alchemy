@@ -1,6 +1,11 @@
 // The map's treasure spots: chests and Psynergy Stones.
 
 #include "field_engine_internal.h"
+#include "sounds.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
 
 // Sets an actor's y and groundHeight to the map's height at its x and z.
 void fdActorSnapToTerrain(void *object)

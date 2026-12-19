@@ -1,6 +1,10 @@
 // Sizing windows to their text and fitting them on the screen.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "flags.h"
+#include "graphics/glyph.h"
+#include "window/text_font.h"
 
 void mnTextMeasureAllPages(Sint32  entryIndex,
                            Uint32 *outWidth,
@@ -525,6 +529,3 @@ done:
     }
     mnTextResetStyle();
 }
-
-#undef DEFINE_MESSAGE_SIZE
-#undef MEASURE_CHARACTER

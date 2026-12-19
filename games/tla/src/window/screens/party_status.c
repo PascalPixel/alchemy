@@ -1,6 +1,20 @@
 // The party status window.
 
 #include "../screens_internal.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "window/battle_status.h"
+
+// The standby Djinn counts 10 to 18, one tile each, from BG tile
+// DJINN_COUNT_TENS_TILE: the party status window loads them
+// (PartyStatusDigitTiles) when a count passes 9.
+extern const Uint8 PartyStatusDigitTiles[];
+
+// VRAM address of the standby Djinn tiles.
+#define DJINN_COUNT_TENS_VRAM                                                  \
+    ((void *)(BG_CHAR_BLOCK(0) + DJINN_COUNT_TENS_TILE * TILE_SIZE_4BPP))
 
 // The party status window's column for each party member, in tiles.
 #define PARTY_STATUS_COLUMN_WIDTH 6
@@ -438,15 +452,3 @@ void mnPartyStatusClose(void)
     mnWindowClose(*(void **)RamHeapSlots->partyStatus, 1);
     slHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
 }
-
-#undef TILE_ROW_FROM_BOTTOM
-#undef PARTY_STATUS_BAR_LENGTH
-#undef BAR_TILE_COLOR
-#undef BAR_TILE_SHADOW_COLOR
-#undef BAR_FILLED_COLOR
-#undef BAR_FILLED_SHADOW_COLOR
-#undef BAR_EMPTY_COLOR
-#undef BAR_EMPTY_SHADOW_COLOR
-#undef TILE_ROW_BITS
-#undef PARTY_STATUS_DJINN_WIDTH
-#undef PARTY_STATUS_COLUMN_WIDTH

@@ -1,6 +1,12 @@
 // Battle objects made and placed on the battlefield.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "item_ids.h"
+#include "sprite_ids.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
 
 // The fdActorCreate kind a battle object's actor is made with: one that makes
 // no sprite, its battle sprites being attached afterwards.

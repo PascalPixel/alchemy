@@ -37,11 +37,13 @@ void scGarohCheckThirdPillar(void);
 void scGarohSinkFourthPillarOnMetatile(void);
 void scGarohScatterDustRing(Sint32 id);
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/osenia.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "scene/scene_actors.h"
 #include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "game/game.h"
-#include "field/call.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
@@ -192,11 +194,11 @@ typedef enum GAROH_METATILE_BEHAVIOR
 // in the code sets it, so they keep their own colours.
 #define FLAG_NIGHT_TINTS_ACTORS      FLAG_AREA_TEMP(0x11)
 
-// The passages within the werewolves' cave (scene_exits.h names only the exits
-// between scenes). An exit and the entrance on its side share a number. Two
-// doorways in the north wall of its south half, the way in from Garoh, lead up
-// to its north half; and behind the round grey rock there, which Reveal opens
-// (scGarohEnterOpening), a passage leads to the little room beyond it.
+// The passages within the werewolves' cave (scene/exits/osenia.h names only the
+// exits between scenes). An exit and the entrance on its side share a number.
+// Two doorways in the north wall of its south half, the way in from Garoh, lead
+// up to its north half; and behind the round grey rock there, which Reveal
+// opens (scGarohEnterOpening), a passage leads to the little room beyond it.
 typedef enum GAROH_WEREWOLF_CAVE_PASSAGE
 {
     GAROH_WEREWOLF_CAVE_SOUTH_TO_NORTH_EAST = 2,

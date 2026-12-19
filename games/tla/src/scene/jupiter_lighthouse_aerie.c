@@ -10,16 +10,27 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_effect.h"
 #include "macros.h"
 #include "field/script_inline.h"
 #include "scene/jupiter_lighthouse_aerie.h"
-#include "scene/scene.h"
-#include "field/call.h"
+#include "scene/exits/jupiter_lighthouse.h"
+#include "scene/scene_effects.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
 #include "shop/shop.h"
+
+// A spark of the aerie's beam: where it is, how fast it drifts up and its age
+// in ticks.
+typedef struct BEAM_SPARK
+{
+    Sint32 pos[3];
+    Sint32 unusedBeforeDrift; // no code names it
+    Sint32 drift;             // taken off its height each tick
+    Sint32 unusedAfterDrift;  // no code names it
+    Uint32 age;
+} BEAM_SPARK;
 
 // The placed actors between the archers and the lid (ACTOR_RIGHT_ARCHER and
 // ACTOR_LID, scene/jupiter_lighthouse_aerie.h).

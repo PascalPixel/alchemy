@@ -12,7 +12,6 @@
 
 #include "battle/battle.h"
 #include "battle/arena_link.h"
-#include "window/window.h"
 #include "field/field_state.h"
 #include "sound/sound_driver_symbols.h"
 #include "field/field_engine.h"

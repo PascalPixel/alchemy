@@ -16,11 +16,14 @@
 
 #include "field/field_engine.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
 #include "field/field_sprite.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/atteka.h"
+#include "scene/exits/lemurian_ship.h"
+#include "scene/exits/world_map.h"
+#include "scene/scene_effects.h"
 #include "scene/ground_effects.h"
 #include "text/msg_ids.h"
 

@@ -1,6 +1,11 @@
 // Arrow: the unused "A??" field Psynergy's bow and flaming arrow.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_state.h"
+#include "field/script.h"
 
 // Moves the state on to its next phase, its timer restarted.
 #define BOW_NEXT_PHASE(state) ((state)->phase++, (state)->timer = -1)
@@ -443,5 +448,3 @@ void fdPsynergyArrow(void)
     fdBattleEffectEndCanvasSprite();
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
-
-#undef BOW_NEXT_PHASE

@@ -1,6 +1,16 @@
 // Battle objects made and placed on the battlefield.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "item_ids.h"
+#include "battle/battle_actor.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+
+// The script a battle object starts with: none.
+extern const Sint32 BattleObjectEmptyScript[];
 
 // The fdActorCreate kind a battle object's actor is made with: one that makes
 // no sprite, its battle sprites being attached afterwards.

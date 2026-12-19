@@ -1,4 +1,13 @@
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_engine_script.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/game.h"
+#include "macros.h"
 
 // The drops Douse rains: cast at nothing, cast on a target, and cast on a
 // target where they sway down (FIELD_EFFECT_STATE.lit).
@@ -199,8 +208,3 @@ void fdPsynergyDouse(void)
     fdActorReleaseStub((ACTOR *)cloud);
     fdPsynergyFadeFromCastColor();
 }
-
-#undef DOUSE_DROPS_AT_NOTHING
-#undef DOUSE_DROPS_ON_TARGET
-#undef DOUSE_SWAYING_DROPS_ON_TARGET
-#undef DOUSE_TARGET_DROP

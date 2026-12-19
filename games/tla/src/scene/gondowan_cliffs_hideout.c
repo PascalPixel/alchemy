@@ -2,9 +2,9 @@
 // round a fire, until Briggs is caught (FLAG_BRIGGS_CAUGHT).
 
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/gondowan.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"
 

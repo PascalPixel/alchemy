@@ -2,6 +2,11 @@
 // columns shifted by a wave.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_engine_script.h"
+#include "field/script.h"
 
 // The sparks of Pound's shine; the first 12 are drawn.
 #define POUND_SPARK_COUNT    32
@@ -437,8 +442,3 @@ void fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
         }
     }
 }
-
-#undef POUND_SHINE_COLORS
-#undef POUND_SHATTER_PIECES
-#undef POUND_GLOW_SIZE
-#undef WAVE_PICTURE_SIZE

@@ -2,6 +2,32 @@
 // in a sphere of water and bursts it over them.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// Spawns the battle objects of a list of units.
+void               btObjectSpawnObjectsForListStub(Sint16 *unitIds,
+                                                   Sint32  refreshPoses,
+                                                   Sint32  releaseOthers);
+
+void               fdSpriteRemoveAnimationStub(void *record, Sint32 entry);
+
+// Azul: the points of the battlefield's shattered parts, and the serpent's
+// sprites, early and late.
+extern const Uint8 AzulPartPoints[][2];
+extern const SCALE AzulUnitScale;
+extern const Uint8 AzulObjectX[];
+extern const Uint8 AzulObjectZ[];
+extern const SCALE AzulLateUnitScale;
+extern const Sint8 AzulLateObjectX[];
+extern const Sint8 AzulLateObjectZ[];
 
 struct MESH_TRIANGLE;
 struct STRIP_QUAD;
@@ -1038,50 +1064,3 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     }
     btEffectEndCanvasLayer();
 }
-
-#undef CLAMP_Y
-#undef AZUL_TICKS
-#undef AZUL_SHATTER_TICK
-#undef AZUL_BUBBLES_TICK
-#undef AZUL_SWIM_TICK
-#undef AZUL_SPHERE_TICK
-#undef AZUL_DART_TICK
-#undef AZUL_SWIRL_TICK
-#undef AZUL_DEEPEN_TICK
-#undef AZUL_RISE_TICK
-#undef AZUL_BURST_TICK
-#undef AZUL_DAMAGE_TICK
-#undef AZUL_SERPENT_OBJECTS
-#undef AZUL_BODY_SEGMENT
-#undef AZUL_BODY_COPIES
-#undef AZUL_OBJECTS
-#undef AZUL_SWIMMING_OBJECTS
-#undef AZUL_TAIL_OBJECT
-#undef AZUL_PARTS
-#undef AZUL_PART_POINTS
-#undef AZUL_SHATTER_CENTER
-#undef AZUL_BUBBLE_COUNT
-#undef AZUL_FACES
-#undef AZUL_SPHERE
-#undef AZUL_GRID
-#undef AZUL_BLUE_BEAM
-#undef AZUL_BUBBLE
-#undef AZUL_BUBBLE_WIDTH
-#undef AZUL_BUBBLE_HEIGHT
-#undef AZUL_WISPS
-#undef AZUL_WISP_WIDTH
-#undef AZUL_WISP_HEIGHT
-#undef AZUL_WISP_PICTURES
-#undef AZUL_SPHERE_RINGS
-#undef AZUL_SPHERE_RING_VERTICES
-#undef AZUL_SPHERE_RADIUS
-#undef AZUL_BUBBLE_PHASE_STEP
-#undef AZUL_BUBBLE_DELAY
-#undef AZUL_WATER_BLUE
-#undef AZUL_WATER_GREEN
-#undef AZUL_WATER_RED
-#undef AZUL_WATER_DEPTH
-#undef AZUL_WATER_DEEPEST
-#undef AZUL_DROPS
-#undef AZUL_RING_TURN
-#undef AZUL_TEXTURES

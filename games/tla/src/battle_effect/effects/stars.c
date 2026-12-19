@@ -1,6 +1,14 @@
 // Astral Blast and Shining Star.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+
+// The star's ring: its points and radii, alternating.
+extern const Sint32    StarPoints[];
+extern ROM_TABLE Uint8 StarRadii[];
 
 #define SHINING_STAR_TICKS         128
 #define ASTRAL_BLAST_TICKS         60
@@ -371,15 +379,3 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef SHINING_STAR_TICKS
-#undef ASTRAL_BLAST_TICKS
-#undef STAR_CORNERS
-#undef STAR_CORNER_ANGLE
-#undef ASTRAL_BLAST_TURN_SPEED
-#undef ASTRAL_BLAST_STAR_INTERVAL
-#undef ASTRAL_BLAST_SPIN
-#undef ASTRAL_BLAST_DEPTH_MAX
-#undef ASTRAL_BLAST_EDGE_MOTES
-#undef SHINING_STAR_EDGE_MOTES
-#undef SHINING_STAR_SPIN

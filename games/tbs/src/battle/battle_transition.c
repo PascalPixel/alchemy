@@ -1,6 +1,17 @@
 // The opening transition: the curtain, or the Venus Lighthouse storm.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "resource_ids.h"
+#include "battle/battle_camera.h"
+#include "battle/formations.h"
+#include "battle/staging.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+// The opening curtain's tiles: 4-bit tiles 128 to 136 of character block 1,
+// which BG1 shows from its map in screen block 12.
+#define CURTAIN_TILE(n)               (BG_CHAR_BLOCK(1) + (128 + (n)) * TILE_SIZE_4BPP)
 
 // The curtain's first tile, CURTAIN_TILE(0), as BG1 numbers it from character
 // block 1.
@@ -450,27 +461,3 @@ void btTransitionRun(Sint32 enemyCount, Sint32 encounterId)
                 | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     slHeapSlotRelease(HEAP_SLOT_BATTLE_ENTRY_TIMER);
 }
-
-#undef TRANSITION_CURTAIN_FIRST_TILE
-#undef TRANSITION_CURTAIN_ENTRY
-#undef TRANSITION_CURTAIN_COLOR
-#undef TRANSITION_CURTAIN_SCREEN
-#undef TRANSITION_CURTAIN_MIDDLE_ROW
-#undef TRANSITION_CURTAIN_LAST_ROW
-#undef TRANSITION_OPEN_TICKS
-#undef TRANSITION_CURTAIN_VARIANTS
-#undef TRANSITION_VARIANT_TICKS
-#undef TRANSITION_BG0_BAND
-#undef TRANSITION_TURN_SPEED
-#undef TRANSITION_START_YAW
-#undef MOSAIC_SIZE_MAX
-#undef MAP_ROW_WORDS
-#undef AFFINE_MAP_ENTRIES
-#undef BACKGROUND_TILE_ROWS
-#undef BACKGROUND_TILES
-#undef BACKGROUND_UPPER_TILES
-#undef BACKGROUND_LOWER_TILES
-#undef BACKGROUND_AFFINE_MAP_BYTES
-#undef BACKGROUND_BG1_FIRST_TILE
-#undef BG1_EDGE_TILE
-#undef BACKGROUND_SCROLL_X

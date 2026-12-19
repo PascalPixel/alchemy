@@ -1,6 +1,12 @@
 // Ragnarok.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // FlameBladeSheet's blade, then FlashBurstSheet's pictures.
 #define RAGNAROK_BLADE_WIDTH       64
@@ -319,24 +325,3 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
     fdActorSetAnimationSpeedStub(user, ANIM_STEP_NORMAL);
     EFFECT_FINISH_CANVAS();
 }
-
-#undef RAGNAROK_BLADE_WIDTH
-#undef RAGNAROK_BLADE_HEIGHT
-#undef RAGNAROK_FLASH_PICTURES
-#undef RAGNAROK_BLADE_HOLD_TOP
-#undef RAGNAROK_BLADE_FLOOR
-#undef RAGNAROK_FLASH_LIFE
-#undef RAGNAROK_FLASH_BURN_TICKS
-#undef RAGNAROK_GROUND_Y
-#undef RAGNAROK_COLUMNS
-#undef RAGNAROK_SEEDED
-#undef RAGNAROK_FLASHES
-#undef RAGNAROK_RING
-#undef RAGNAROK_SPARKS
-#undef RAGNAROK_DRAWN_SPARKS
-#undef RAGNAROK_TICKS
-#undef RAGNAROK_BLADE_SWING_TICKS
-#undef RAGNAROK_BLADE_HOLD_TICK
-#undef RAGNAROK_BLADE_LAST_TICK
-#undef RAGNAROK_FIRST_STRIKE_TICK
-#undef RAGNAROK_DAMAGE_TICK

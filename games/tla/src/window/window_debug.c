@@ -4,9 +4,21 @@
 
 #include "window_internal.h"
 #include "item_ids.h"
+#include "sounds.h"
+#include "debug/debug.h"
 #include "field/engine_stubs.h"
 #include "field/field_engine.h"
 #include "field/field_state.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "scene/exits/alhafra.h"
+#include "scene/exits/champa.h"
+#include "scene/exits/mars_lighthouse.h"
+#include "scene/exits/northern_reaches.h"
+#include "scene/exits/shaman_village.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 #include "window/settings_menu.h"
 
 extern const SOUND_TEST_VALUES DebugSoundTestStartValues;

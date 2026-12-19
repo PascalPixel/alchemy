@@ -2,6 +2,16 @@
 // which ends when the leader walks out of it or its time runs out.
 
 #include "../script_commands_internal.h"
+#include "ability_ids.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/main_routine_state.h"
+#include "graphics/display_transition.h"
+#include "graphics/palette_buffers.h"
+#include "sprite_ids.h"
 
 // Draws every live actor whose sprite shows a rock (SPRITE_ROCK) in the colour
 // mode value: Reveal greys the rocks with the backgrounds as it starts

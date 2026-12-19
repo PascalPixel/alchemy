@@ -2,6 +2,16 @@
 // through an exit and arriving.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "macros.h"
+#include "sprite_ids.h"
+#include "window/window.h"
 
 // Finds where an actor is on screen: position[0] and position[1] receive its x
 // and y in pixels, y at the top of its sprite.
@@ -231,7 +241,3 @@ Sint32 fdEntrancePlayArrival(void)
     }
     return result;
 }
-
-#undef ENCOUNTER_CLOSE_TICKS
-#undef ENCOUNTER_FADE_TICKS
-#undef ENCOUNTER_FADE_STEP

@@ -2,8 +2,19 @@
 // sprites on screen.
 
 #include "field_internal.h"
-#include "field/facing.h"
+#include "field_animation.h"
 #include "macros.h"
+#include "field/facing.h"
+#include "field/scene_tables.h"
+#include "sound/stubs.h"
+
+// A facing table entry's offset of its picture from the base picture.
+#define ANIM_FACING_PICTURE_MASK 7
+// A facing table entry's bit that mirrors its picture.
+#define ANIM_FACING_MIRRORED     (1 << 7)
+// The sector a facing angle lies in, a turn cut into `sectors`.
+#define FACING_SECTOR(direction, sectors)                                      \
+    ((direction) / (TRIG_TURN / (sectors)) % (sectors))
 
 // SPR_ANIMATION.mode: how a layer's pictures are packed, each with its decoder.
 typedef enum SPR_PICTURE_CODEC
@@ -326,7 +337,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                 Uint32       rows   = sprite->sunkRows;
                 Uint32       height = sprite->height;
                 Uint32       width  = sprite->width;
-                const Uint8 *shade  = SpriteColorTintTables;
+                const Uint8 *shade  = SpriteColorTintTables[0];
                 Uint8       *p;
                 Sint32       n;
 
@@ -808,5 +819,3 @@ void fdSpriteSetAnimationColorModes(SPR *sprite, Uint32 colorMode)
         sprite->dirty = 1;
     }
 }
-
-#undef FACING_TABLE_ENTRY

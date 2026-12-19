@@ -2,6 +2,14 @@
 // motes, rising sparkles, and the flashes of the palettes.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_blend.h"
+#include "field/map_grid.h"
+#include "field/speaker.h"
+#include "field/weather.h"
+#include "flags.h"
+#include "game/stubs.h"
+#include "graphics/palette_buffers.h"
 
 // A particle's first word, seen as a value or a link.
 typedef union PARTICLE_LINK_WORD

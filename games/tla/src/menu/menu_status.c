@@ -2,6 +2,98 @@
 // status, Psynergy, range and equipment pages.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "psynergy_state.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "flags.h"
+#include "game/inventory.h"
+#include "game/stubs.h"
+#include "graphics/display_transition.h"
+#include "macros.h"
+#include "menu/djinn_menu.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
+#include "menu/status.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/screens.h"
+#include "window/stubs.h"
+
+// The state of the party member chooser and the Status menu (HEAP_SLOT_MENU),
+// which each takes as it opens and frees before it returns. The Broken Seal's
+// STATUS_SCREEN_STATE, laid out as ITEM_MENU_STATE is here.
+typedef struct STATUS_SCREEN_STATE
+{
+    Uint8       unused[8];      // No view of the menu state names it.
+    Sint32      selectedMember; // The party member chosen.
+    // SHOP_STATE's; not named here.
+    WINDOW     *moneyWindow;
+    WINDOW     *memberWindow;
+    WINDOW_SPR *memberCursors[2];
+    Sint8       memberIndex[2]; // Each side's party member, in memberIds.
+    Sint8       memberCount[2]; // Party members each side chooses from.
+    // No view of the menu state names it.
+    Uint8       unusedAfterSides[4];
+    WINDOW     *actionWindow;
+    WINDOW     *statusWindow;
+    WINDOW     *unopenedWindow;  // Never given a window; only cleared.
+    WINDOW     *helpWindow;
+    Uint8       itemWindows[24]; // ITEM_MENU_STATE's equipWindow to gridCursor;
+                                 // not named here.
+    WINDOW_SPR *entryIcons[MENU_ENTRY_ICONS];
+    // No view of the menu state names it.
+    Uint8       unusedAfterIcons[36];
+    WINDOW     *selectorWindow;
+    Uint8       selectedColumn;
+    Uint8       selectedRow;
+    Uint8       columnCount;
+    Uint8       rowCount;
+    void       *memberSprites[8];
+    Sint16      memberX[8];     // Screen pixels.
+    Sint16      memberY[8];
+    FIXED       memberScale[8]; // 16.16 fixed point, toFIXED(1) full size.
+    // ITEM_MENU_STATE's; not named here.
+    Sint16      memberSpriteIds[8];
+    Uint16      selectedSlots[2];
+    Uint16      selectedActions[2];
+    WINDOW_SPR *statusCursor;
+    Uint8       unusedBeforeArrows[4]; // No view of the menu state names it.
+    WINDOW_SPR *pageArrows[2];         // The up and down arrows beside the
+                                       // party row (mnCursorCreate).
+    Uint8       aroundBackdrop[68];    // DJINN_MENU_STATE's backdrop pointer at
+                                       // offset 384; no view names the rest.
+    Uint16      entries[32];
+    // The party in order (gmPartyListMembersStub).
+    Uint16      memberIds[8];
+    Uint8       entryCount;
+    Uint8       partyCount;
+    Uint8       selectedIds[2]; // Each side's party member.
+    WINDOW_SPR *selectedIcon;
+    Uint16      page;           // 3 for the party member chooser, 0 for the
+                                // Status menu.
+    Sint16      completionFlag; // ITEM_MENU_STATE's; not named here.
+    void       *rowSprites[4];
+    Sint16      rowX[4];        // Screen pixels.
+    Sint16      rowY[4];
+} STATUS_SCREEN_STATE;
+
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberWindow) == 16);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, actionWindow) == 36);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, entryIcons) == 76);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectorWindow) == 240);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedColumn) == 244);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberY) == 296);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedSlots) == 360);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, statusCursor) == 368);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, pageArrows) == 376);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, memberIds) == 516);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, selectedIds) == 534);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, page) == 540);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, rowSprites) == 544);
+STATIC_ASSERT(offsetof(STATUS_SCREEN_STATE, rowX) == 560);
+STATIC_ASSERT(sizeof(STATUS_SCREEN_STATE) == 576);
 
 // The steps of the Status menu (mnStatusScreenRunPages).
 typedef enum STATUS_SCREEN_STEP
@@ -1072,21 +1164,19 @@ extern const Uint8 MenuLvString[];
 // Djinn count.
 extern const Uint8 MenuSlashString[];
 
-void   mnStatusScreenDrawTopRows(WINDOW *window, Sint32 owner, Sint32 flags);
+void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 owner, Sint32 flags);
 
-void   mnPanelDrawEntryList(WINDOW      *panel,
-                            Sint32       x,
-                            Sint32       y,
-                            const Uint8 *enabled);
-
-Sint32 gmUnitGetElementLevelStub(Sint32 ownerId, Sint32 element);
+void mnPanelDrawEntryList(WINDOW      *panel,
+                          Sint32       x,
+                          Sint32       y,
+                          const Uint8 *enabled);
 
 // Draws party member memberId's status page into window: the top rows
 // (mnStatusScreenDrawTopRows), the status list or "Normal", and except on the
 // chooser page the Djinn counts by element and, on the full page
 // (STATUS_PAGE_FULL), the elemental levels, Power and Resist. With
 // STATUS_PAGE_NO_CLEAR in mode the window is not cleared first.
-void   mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 ownerId, Sint32 mode)
+void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 ownerId, Sint32 mode)
 {
     STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
     UNIT                *unit;

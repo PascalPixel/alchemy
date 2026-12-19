@@ -1,7 +1,27 @@
 // Actions and Psynergy lists, characters, experience and levelling up.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
 #include "text/msg_ids.h"
+
+// The marks on a unit's Psynergy slot of an action its class or an item gives
+// it, cleared before the class's own are listed again.
+enum
+{
+    OWNER_ACTION_CLASS = 0x8000,
+    OWNER_ACTION_ITEM  = 0x4000
+};
+
+// Scratch for gmUnitLevelUp, which takes it from EWRAM first
+// (slHeapAllocateEWRAM) and frees it before returning.
+typedef struct LEVEL_UP_STATE
+{
+    Sint32                      classIndex; // the unit's class, written and not
+                                            // read again
+    Sint32                      level;      // the level before this one
+    const CHARACTER_DEFINITION *growth;     // the character's growth curves
+    Uint8                       unused[32]; // never written
+} LEVEL_UP_STATE;
 
 // Slots are four-byte entries, read as halfwords; UBFIX reads each entry
 // through its own type.
@@ -488,5 +508,3 @@ void gmUnitLevelUpTo(Sint32 unitId, Sint32 targetLevel)
     }
     gmUnitCalculate(unitId);
 }
-
-#undef PSYNERGY_ACTION_AT

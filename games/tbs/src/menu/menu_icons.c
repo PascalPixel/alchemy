@@ -2,6 +2,10 @@
 // blocks.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "system.h"
 
 // Loads the Djinn menu's up and down arrows (djinn_arrow_up and
 // djinn_arrow_down) into two free VRAM blocks, kept in the state's

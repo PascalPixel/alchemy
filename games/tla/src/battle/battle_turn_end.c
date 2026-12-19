@@ -5,6 +5,16 @@
 // Reaper).
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
+#include "sounds.h"
+#include "battle/battle_camera.h"
+#include "battle/range_falloff.h"
+#include "field/actor.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/window.h"
 
 // How much likelier, in percent, each lowered stat and status is to end early
 // (btUnitRollCounterEarlyEnd's bias).

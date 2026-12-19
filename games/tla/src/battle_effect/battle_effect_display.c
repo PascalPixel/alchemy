@@ -1,6 +1,6 @@
 // Display, scroll and window HBlank DMA helpers.
 
-#include "battle_effect_internal.h"
+#include "effect_canvas.h"
 
 // Puts the battle screen back into the display state every effect starts from
 // and ends with.

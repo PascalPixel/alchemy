@@ -2,6 +2,8 @@
 // and the pair table.
 
 #include "field_engine_internal.h"
+#include "sounds.h"
+#include "field/speaker.h"
 
 // The rows of SpeakerDefinitions fdSpeakerFindDefinition searches; the row
 // after them is the default.

@@ -4,7 +4,42 @@
 // Coins or Lucky Medals use it.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "flags.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "battle/battle_sprites.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "field/field.h"
+#include "game/stubs.h"
+#include "graphics/display_transition.h"
 #include "menu/djinn_menu.h"
+#include "menu/menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/icon_menu.h"
+#include "window/scales.h"
+
+// One line's horizontal window edges, each a WIN_RANGE value.
+typedef struct WINDOW_LINE
+{
+    Uint16 win0; // for WIN0H
+    Uint16 win1; // for WIN1H
+} WINDOW_LINE;
+
+// A page of the icon menu's window shape: one WINDOW_LINE for each of the
+// screen's 160 lines.
+typedef struct WINDOW_BUFFER
+{
+    Uint8       windowInOut[4]; // WININ and WINOUT, not touched here
+    WINDOW_LINE lines[160];
+} WINDOW_BUFFER;
+
+// The File Screen's icon menu: the action at each icon position.
+extern Sint8 MenuSaveSlotActionByPosition[];
 
 // While a party member's commands are chosen (mnBattleCollectPartyCommands),
 // where the Japanese layout differs: the chosen summon's window and the columns
@@ -1882,24 +1917,3 @@ UNUSED void mnDebugSceneSelectSchedule(void)
 {
     slSetEvent(mnDebugSceneSelectRun, EVENT_PASS_TICK);
 }
-
-#undef LABEL_RIGHT
-#undef HELP_X
-#undef ENTRY_WIDTH
-#undef PASSWORD_UPPER_X
-#undef PASSWORD_UPPER_WIDTH
-#undef PASSWORD_LOWER_X
-#undef PASSWORD_LOWER_WIDTH
-#undef TRANSFER_UPPER_X
-#undef TRANSFER_UPPER_WIDTH
-#undef TRANSFER_TITLE_X
-#undef TRANSFER_LOWER_X
-#undef TRANSFER_LOWER_WIDTH
-#undef PASSWORD_TEXT_X
-#undef PASSWORD_TEXT_Y
-#undef PASSWORD_LINE_HEIGHT
-#undef PAIR_WIDTH
-#undef ICON_MENU_BOTTOM_ROW
-#undef ICON_ROW_LINES
-#undef PULSE_OVERHANG_X
-#undef PULSE_OVERHANG_LINES

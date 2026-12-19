@@ -1,6 +1,14 @@
 // Characters drawn into windows, and the per-tick sprite update.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "graphics/graphics.h"
+#include "window/articles.h"
+#include "window/glyph_arm.h"
+#include "window/scales.h"
+#include "window/text_font.h"
 
 // Pixels added to the page arrow's and the sprite glyphs' screen y, which
 // differ by language.
@@ -660,14 +668,3 @@ void mnWindowSpriteUpdateAll(void)
         }
     }
 }
-
-#undef PAGE_ARROW_Y_OFFSET
-#undef GLYPH_SPRITE_Y_OFFSET
-#undef GLYPH_SPRITE_SIZE
-#undef TILEMAP_ENTRIES
-#undef BOUNCE_SCALE_STEPS
-#undef PAGE_ARROW_FRAME_BYTES
-#undef WOBBLE_STEPS
-#undef HOP_STEPS
-#undef VOICED_MARK_OVER_BORDER_TILE
-#undef VOICED_MARK_OVER_DIVIDER_TILE

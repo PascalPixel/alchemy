@@ -1,4 +1,14 @@
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_engine_script.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/game.h"
+#include "macros.h"
 
 // Runs Force cast on a target, through fdPsynergyForce.
 void fdPsynergyForceOnTarget(Sint32 unused)

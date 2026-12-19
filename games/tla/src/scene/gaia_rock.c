@@ -21,7 +21,7 @@
 
 #include "scene/gaia_rock.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/call.h"
@@ -30,6 +30,8 @@
 #include "field/map_grid.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
+#include "scene/exits/gaia_rock.h"
+#include "scene/exits/world_map.h"
 
 // Set once Susa has said he only needs rest ("I'm not dying... I'm just so
 // tired...").

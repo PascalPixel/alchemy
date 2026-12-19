@@ -7,10 +7,13 @@
 // of the explorer who founded the village (southwest). The same scene holds the
 // old couple's house on the East Tundaria Islet.
 
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine_script.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/apojii.h"
+#include "scene/exits/islets.h"
+#include "scene/exits/osenia.h"
+#include "scene/exits/yallam.h"
 #include "field/actor_script.h"
 #include "field/field_engine.h"
 #include "shop/shop.h"

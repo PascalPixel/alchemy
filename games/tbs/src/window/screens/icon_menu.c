@@ -1,6 +1,69 @@
 // The command icon menus of the field, title and transfer screens.
 
 #include "../screens_internal.h"
+#include "macros.h"
+#include "resource_ids.h"
+#include "sounds.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "graphics/display_transition.h"
+#include "menu/menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/icon_menu.h"
+#include "window/scales.h"
+
+// The password level menu (mnIconMenuChooseSendOption,
+// SEND_OPTION_PASSWORD_LEVEL): its heading window ("Password Selection") and,
+// outside the Japanese edition, the explanation window under it.
+#if LANGUAGE == LANGUAGE_ENGLISH || LANGUAGE == LANGUAGE_GERMAN                \
+    || LANGUAGE == LANGUAGE_ITALIAN
+#    define PASSWORD_LEVEL_WINDOW_X     7
+#    define PASSWORD_LEVEL_WINDOW_WIDTH 17
+#elif LANGUAGE == LANGUAGE_SPANISH
+#    define PASSWORD_LEVEL_WINDOW_X     5
+#    define PASSWORD_LEVEL_WINDOW_WIDTH 21
+#elif LANGUAGE == LANGUAGE_FRENCH
+#    define PASSWORD_LEVEL_WINDOW_X     5
+#    define PASSWORD_LEVEL_WINDOW_WIDTH 22
+#else
+#    define PASSWORD_LEVEL_WINDOW_X     9
+#    define PASSWORD_LEVEL_WINDOW_WIDTH 13
+#endif
+
+// The password level menu's explanation window ("The data stored in your
+// password depends on which level you select:"), in tiles.
+#define PASSWORD_HELP_WINDOW_X       GERMAN_OR(1, 3)
+#define PASSWORD_HELP_WINDOW_WIDTH   GERMAN_OR(28, 25)
+
+// The transfer method menu (mnIconMenuChooseSendOption,
+// SEND_OPTION_TRANSFER_METHOD): its heading window ("Transfer Method"), the
+// heading's x in it in pixels, and the help window.
+#define TRANSFER_METHOD_WINDOW_X     BY_LANGUAGE(9, 6, 6, 4, 5, 5)
+#define TRANSFER_METHOD_WINDOW_WIDTH BY_LANGUAGE(13, 18, 18, 21, 20, 20)
+
+// The x of "Transfer Method" in its heading window, in pixels.
+#define TRANSFER_METHOD_LABEL_X      JAPANESE_OR(0, 2)
+
+// The transfer method menu's help window, in tiles.
+#if LANGUAGE == LANGUAGE_ENGLISH || LANGUAGE == LANGUAGE_SPANISH               \
+    || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
+#    define TRANSFER_HELP_WINDOW_X     1
+#    define TRANSFER_HELP_WINDOW_WIDTH 28
+#elif LANGUAGE == LANGUAGE_GERMAN
+#    define TRANSFER_HELP_WINDOW_X     0
+#    define TRANSFER_HELP_WINDOW_WIDTH 30
+#else
+#    define TRANSFER_HELP_WINDOW_X     5
+#    define TRANSFER_HELP_WINDOW_WIDTH 21
+#endif
+
+// The width inside the border of the name window under the shop's commands and
+// the Sanctum's services.
+#define SHOP_COMMAND_LABEL_WIDTH    BY_LANGUAGE(6, 7, 8, 7, 7, 7)
+
+// The width of the Sanctum's service label window, in tiles.
+#define SANCTUM_SERVICE_LABEL_WIDTH JAPANESE_OR(8, 10)
 
 // How the transfer method's help is drawn ("Use a password to..." and "Use a
 // Game Link cable to connect..."), and where its lines go, in pixels.
@@ -936,10 +999,3 @@ Sint32 mnSelectCoinsOrMedals(Sint32 selection)
     mnIconMenuClose();
     return result;
 }
-
-#undef TRANSFER_CABLE_HELP_SECOND_Y
-#undef ICON_MENU_BOTTOM_ROW
-#undef ICON_ROW_LINES
-#undef ICON_MENU_MAX_ICONS
-#undef PULSE_OVERHANG_X
-#undef PULSE_OVERHANG_LINES

@@ -2,7 +2,18 @@
 // entrance.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "graphics/palette_buffers.h"
 #include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 extern Uint8 MapGridMetatileBuffer[];
 
@@ -176,13 +187,15 @@ Sint32 fdEngineRun(void)
         value = state->transitionActive;
         if (value == 0)
         {
-            // XXX: why a Teleport arrival holds 6584 bytes of the battle
-            // effect's slot through its two 20-tick pauses. No state of that
-            // size is known (Teleport's own take 7824), and what the scene's
-            // events take from the heap in those ticks is freed with it
-            // (slHeapSlotRelease). A trace of HEAP_SLOTS.nextIwram through a
-            // Teleport chosen on the map screen, which no render here stages,
-            // would settle it.
+            // Before Teleport's sparks, each pause reserves IWRAM. In
+            // tla-en, choosing Mikasalla on the map outside Madra advances
+            // nextIwram from 0x03005414 to 0x03006dcc, leaving 500 bytes.
+            // The picture decoder (712 bytes) and OAM buffer (1024) then
+            // take HEAP_SLOT_TICK_SCRATCH in EWRAM each tick. Skipping
+            // just the two allocation and release pairs in mGBA put both
+            // back in IWRAM with identical frames through the arrival.
+            // XXX: why reserve exactly 6584 bytes? The sparks and the
+            // whirl each take 7824.
             if (MainRoutineStateWork.teleportState == TELEPORT_CHOSEN)
             {
                 slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, 6584);
@@ -901,14 +914,3 @@ void fdApplyEntrance(void)
     if (done == 0)
         fdPlaceAtEntranceRow(FALSE);
 }
-
-#undef NIBBLE_LOW
-#undef NIBBLE_HIGH
-#undef HAZARD_LIMIT_DEFAULT
-#undef PLACE_MARKER_ON_FOOT
-#undef PLACE_MARKER_ABOARD
-#undef PAUSE_MENU_VRAM_BLOCKS
-#undef MAP_ENTRANCE_FACING_MASK
-#undef MAP_ENTRANCE_RAISED
-#undef MAP_ENTRANCE_KEEP_BOUNDS
-#undef MAP_ENTRANCE_ROW_BYTES

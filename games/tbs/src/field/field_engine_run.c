@@ -2,6 +2,18 @@
 // entrance.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "resource_ids.h"
+#include "sounds.h"
+#include "field/map_grid.h"
+#include "field/script_commands.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/palette_buffers.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // The hazard count's limit each scene starts with, in steps on hazard
 // metatiles: the hazard deals its damage each time the count reaches it.
@@ -601,9 +613,3 @@ void fdApplyEntrance(void)
     if (grid->minY + toFIXED(DISPLAY_HEIGHT) > grid->maxY)
         grid->minY = grid->maxY - toFIXED(DISPLAY_HEIGHT);
 }
-
-#undef HAZARD_LIMIT_DEFAULT
-#undef FIELD_TALK_REQUEST
-#undef ANIM_LEADER_LIE_FLAT
-#undef ISAAC_CHILD_ANIMATION_STAND_BRACED
-#undef PAUSE_MENU_VRAM_BLOCKS

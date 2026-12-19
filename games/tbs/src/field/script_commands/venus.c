@@ -1,6 +1,15 @@
 // A Venus Djinni joining the party.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "../psynergy_effects.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
+#include "graphics/palette_buffers.h"
+#include "shop/stubs.h"
+#include "sprite_ids.h"
 
 // The motes that circle down onto the leader, evenly spread round a circle.
 #define VENUS_DESCENDING_MOTES  24
@@ -31,7 +40,7 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdEffectInitSlots();
     effectState = FieldEffectStateWork;
     // Tint the screen green: PALETTE_TINT_CUSTOM | RGB(4, 16, 4), the form
-    // script_commands_mercury.c spells out for its blue.
+    // mercury.c spells out for its blue.
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(4, 16, 4));
     slSynch(30);
     djinni->paused = 0;
@@ -218,6 +227,3 @@ void fdEffectHalveDistanceToTarget(ACTOR *actor)
 {
     fdEffectMoveAfterimageHalfway(actor);
 }
-
-#undef VENUS_DESCENDING_MOTES
-#undef DJINNI_ANIMATION_BOUNCE

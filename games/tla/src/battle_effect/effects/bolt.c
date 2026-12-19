@@ -1,6 +1,14 @@
 // Bolt, Flash Bolt and Blue Bolt: lightning strikes each target in turn.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// Bolt: its sparks, glints, spread and bolts by strength, and how its glints
+// are flipped and blended.
+extern const Uint8 BoltCounts[];
+extern const Uint8 BoltGlintFlips[];
+extern const Uint8 BoltGlintModes[];
 
 #define BOLT_INTERVAL 8 // ticks between one target's bolt and the next's
 #define BOLT_SPARKS_PER_TARGET                                                 \
@@ -204,12 +212,3 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef BOLT_INTERVAL
-#undef BOLT_SPARKS_PER_TARGET
-#undef BOLT_GROUND_Y
-#undef BOLT_FLASH_LEVEL
-#undef BOLT_SPARK_SIZE_TICKS
-#undef BOLT_GLINT_BLITTER
-#undef BOLT_COUNT
-#undef BOLT_PICTURES

@@ -3,10 +3,21 @@
 // Djinn balanced.
 
 #include "menu_internal.h"
+#include "djinn_internal.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "macros.h"
+#include "menu/menu.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/screens.h"
+#include "window/stubs.h"
 
-Sint32 mnWrapIndex(Sint32 value, Sint32 modulus) __attribute__((const));
-
-void   mnCreatePairFigures(Sint32 first, Sint32 second);
+void mnCreatePairFigures(Sint32 first, Sint32 second);
 
 // The Djinni figures of a give or trade preview hop across between the two
 // party members once every DJINN_PREVIEW_HOP_PERIOD ticks, a few ticks into it:

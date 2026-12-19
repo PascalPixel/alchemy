@@ -4,6 +4,10 @@
 
 #include "battle_internal.h"
 #include "battle/message_prompt.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
+#include "window/menu_list.h"
+#include "window/stubs.h"
 
 // Clears every status and stat change of a unit that goes down and works out
 // its stats again.

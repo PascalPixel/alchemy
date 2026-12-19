@@ -2,6 +2,12 @@
 // the target.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+#define FIRE_BURST_WIDTH   40
+#define FIRE_BURST_HEIGHT  80
 
 // The shards the burst throws.
 #define SHARD_COUNT        64
@@ -198,13 +204,3 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef SHARD_COUNT
-#undef SHARD_LIFE
-#undef BURST_STRIP_BYTES
-#undef ANNIHILATION_TICKS
-#undef STREAK_TICK
-#undef HIT_TICK
-#undef FLASH_TICK
-#undef BURST_TICK
-#undef BURST_LAST_TICK

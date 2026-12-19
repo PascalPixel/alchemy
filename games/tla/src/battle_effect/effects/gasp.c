@@ -2,6 +2,17 @@
 // them.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+
+// The Gasp family: the streak's steps and mesh, and the counts by variant.
+extern const Sint8  GaspFamilyStreakSteps[];
+extern const Uint16 GaspFamilyStreakMesh[];
+extern const Uint8  GaspFamilyCounts[];
 
 // Where the small Djinni sprite sheet is decoded in the effect's pictures, as
 // The Broken Seal places it.
@@ -1936,6 +1947,3 @@ void btEffectRunGaspFamily(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef SMALL_DJINNI
-#undef PLACE_PARTICLE

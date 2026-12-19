@@ -1,6 +1,14 @@
 // The name entry screen.
 
 #include "../screens_internal.h"
+#include "sounds.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "window/cursor.h"
+#include "window/text_font.h"
 
 #if LANGUAGE != LANGUAGE_JAPANESE
 // The international name entry screen has no voicing marks: where the Japanese

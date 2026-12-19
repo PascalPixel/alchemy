@@ -1,6 +1,10 @@
 // Prism.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "battle/battle_camera.h"
+#include "sound/stubs.h"
 
 #define PRISM_SHARDS_PER_CRYSTAL  16
 // y 56, where the crystals shatter.
@@ -252,17 +256,3 @@ void btEffectUpdatePhasePalette(Sint32 frame,
     // render tells the two apart.
     slWordsCopy(&BG_PLTT[1], palette, sizeof(palette));
 }
-
-#undef PRISM_SHARDS_PER_CRYSTAL
-#undef PRISM_GROUND_Y
-#undef PRISM_SHARD_PICTURES
-#undef PRISM_SHATTERED
-#undef PRISM_SHARD_START_MIDDLE
-#undef PRISM_SHARD_KINDS
-#undef PRISM_SHARD_SPIN_PICTURES
-#undef PRISM_SHARD_SPIN_STEP
-#undef PRISM_TURN_TICKS
-#undef PRISM_TURN_SPEED
-#undef PRISM_TURN_SLOWING_TICKS
-#undef PRISM_TURN_SLOWDOWN
-#undef PHASE_SWAY_LEVELS

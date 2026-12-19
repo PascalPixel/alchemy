@@ -79,7 +79,10 @@ quarter dimmer.**
 
 | File(s)                                          | Role                                                                             |
 | ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `battle_effect_internal.h`                       | Shared internal header included by each `battle_effect_*.c` and `effects/*.c` unit |
+| `battle_effect_internal.h`                       | Shared drawing and timing helpers for effect handlers                              |
+| `effect_canvas.h`, `effect_modes.h`              | Canvas operations and effect variants                                              |
+| `effect_pictures.h`                              | Pictures used by several effects                                                   |
+| `effect_projection.h`                            | Projection helpers for placing effects on the battlefield                          |
 | `effects/*.c`                                    | Per-ability and summon visual handlers (named for their primary ability)          |
 | [`battle_effect_table.c`](battle_effect_table.c) | Ability-to-`(effectId, variant)` dispatch and asset lookup tables                |
 | `blitter_*.s`, `stubs.s`                         | Assembly canvas blitters and jump-table stubs                                    |

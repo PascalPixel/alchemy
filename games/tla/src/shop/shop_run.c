@@ -2,9 +2,19 @@
 // and the message helpers every counter uses.
 
 #include "shop_internal.h"
-#include "item_ids.h"
-#include "sounds.h"
+#include "shop_state.h"
 #include "field/engine_stubs.h"
+#include "field/field_engine.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "menu/menu.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // Lists the current shop's artifacts: every item of the shop's type whose
 // shared stock counter is above zero, or of any type at a general store. Writes

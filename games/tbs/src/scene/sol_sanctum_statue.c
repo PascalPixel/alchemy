@@ -56,12 +56,11 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "macros.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "scene/exits/sol_sanctum.h"
 #include "scene/walk_into_leader.h"
-#include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE SolSanctumStatueEntrances[];

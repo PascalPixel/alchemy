@@ -67,6 +67,7 @@
 // file should not name another file's path where that can be avoided.
 
 #include "../shared/shared.h"
+#include "declarations.h"
 #include <ctype.h>
 #include <stdarg.h>
 
@@ -365,6 +366,8 @@ static void checkLines(const char *path, const char *kind, long limit)
     char  *text = readText(path, &size);
     if (!text)
         return;
+    if (!strcmp(kind, "c") || !strcmp(kind, "h"))
+        noteDeclarations(path, text);
     long lines = 0;
     for (size_t i = 0; i < size; i++)
         lines += text[i] == '\n';
@@ -720,6 +723,7 @@ int main(int argc, char **argv)
     }
     checkNames();
     checkStubs();
+    violations += checkDeclarations();
     if (alarms)
         for (size_t i = 0; i < tallyCount; i++)
             printf("ags-check: alarm: %d x %s\n",

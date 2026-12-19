@@ -2,6 +2,11 @@
 // positions on the screen.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_effect_state.h"
+#include "field/field.h"
+#include "field/stubs.h"
 
 // The motion values below are per tick; gravity is taken from a hop's speed
 // each tick.
@@ -366,6 +371,3 @@ Sint32 btUnitGetEffectHeight(Sint32 unitId)
     }
     return height;
 }
-
-#undef EFFECT_HEIGHT_SMALL
-#undef EFFECT_HEIGHT_LARGE

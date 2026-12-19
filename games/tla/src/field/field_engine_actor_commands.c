@@ -1,7 +1,12 @@
 // Script commands on actors: placing, moving and animating them.
 
 #include "field_engine_internal.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle.h"
 #include "field/field_effect.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Returns an actor, or NULL if it does not exist.
 ACTOR *fdActorGetById(Uint32 actorId)
@@ -461,9 +466,9 @@ void fdActorJump(Sint32 actorId, Sint32 speed, Sint32 ticks)
 }
 
 // The most squash-and-spring motions RepeatedSquashScript holds: it plays the
-// motion that many times over, REPEATED_MOTION_SCRIPT_BYTES (32 words) each.
+// motion that many times over, REPEATED_MOTION_SCRIPT_WORDS (32 words) each.
 #define REPEATED_MOTION_MAX          3
-#define REPEATED_MOTION_SCRIPT_BYTES (32 * sizeof(Sint32))
+#define REPEATED_MOTION_SCRIPT_WORDS 32
 
 // The script command "start repeated motion": the actor squashes and springs
 // back count times (1 to REPEATED_MOTION_MAX), through RepeatedSquashScript.
@@ -479,11 +484,10 @@ void fdActorStartRepeatedMotion(Uint32 actorId, Sint32 count)
             count = REPEATED_MOTION_MAX;
         }
         // Start count motions from the script's end.
-        fdActorStartScriptStub(
-            actor,
-            (const Sint32 *)(RepeatedSquashScript
-                             + (REPEATED_MOTION_MAX - count)
-                                   * REPEATED_MOTION_SCRIPT_BYTES));
+        fdActorStartScriptStub(actor,
+                               RepeatedSquashScript
+                                   + (REPEATED_MOTION_MAX - count)
+                                         * REPEATED_MOTION_SCRIPT_WORDS);
     }
 }
 

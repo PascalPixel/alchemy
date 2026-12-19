@@ -3,7 +3,8 @@
 // name, the id adds what tells them apart and a comment above the row gives the
 // name the player sees.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
 
 // clang-format off
 // The 734 abilities, by ability id.

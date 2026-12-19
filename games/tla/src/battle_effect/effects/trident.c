@@ -1,8 +1,22 @@
 // Trident.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
 
-extern const SCALE TridentUnitScale;
+// Trident: its rings, each trident's spin, the prong's corners and the glints'
+// flips.
+extern const Uint8        TridentRingStarts[];
+extern const Uint8        TridentRingGrowth[];
+extern const Sint8        TridentRingHeights[];
+extern const Sint32       TridentSpins[];
+extern const MODEL_VERTEX TridentProngCorners[];
+extern const Uint8        TridentGlintFlips[];
+
+extern const SCALE        TridentUnitScale;
 
 #define TRIDENT_TICKS             104
 // The Trident drops into place over its first 10 ticks, and its strike lands at
@@ -595,34 +609,3 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     }
     btEffectEndCanvasLayer();
 }
-
-#undef TRIDENT_TICKS
-#undef TRIDENT_STRIKE_TICK
-#undef TRIDENT_SPRITES
-#undef TRIDENT_SPRITE_HEIGHT
-#undef TRIDENT_HEIGHT
-#undef TRIDENT_WINDOW_TOP
-#undef TRIDENT_WINDOW_BOTTOM
-#undef TRIDENT_WINDOW_HEIGHT
-#undef TRIDENT_SPARKS
-#undef TRIDENT_SPARK_COUNT
-#undef TRIDENT_PARTICLES
-#undef TRIDENT_DISCS
-#undef TRIDENT_DISC_TICKS
-#undef TRIDENT_FLASH_TICKS
-#undef TRIDENT_DISC_SIZES
-#undef TRIDENT_DISC_PICTURES
-#undef TRIDENT_DISC_TABLE
-#undef TRIDENT_GROUND_DISC
-#undef TRIDENT_JAGGED_STREAKS
-#undef TRIDENT_BOLTS
-#undef TRIDENT_BOLT_SPINS
-#undef TRIDENT_FIRST_BOLT_TICK
-#undef TRIDENT_BOLT_SHADE
-#undef TRIDENT_RING_TILT
-#undef TRIDENT_RINGS
-#undef TRIDENT_FLAME_ZIGZAG
-#undef TRIDENT_BILLOW
-#undef TRIDENT_FLASH_BURST
-#undef CYLINDER_RING_START_SCALE
-#undef CYLINDER_RING_GROWTH

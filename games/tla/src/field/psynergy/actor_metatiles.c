@@ -2,6 +2,10 @@
 // cleared, the actor at a position, and effect sprites filled and queued.
 
 #include "../field_psynergy_internal.h"
+#include "field/field_engine_functions.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
 
 // A 16.16 height in the 8-pixel steps a shape entry's height counts.
 #define HEIGHT_STEPS(height) (FIXEDtoINT(height) >> 3)
@@ -356,8 +360,3 @@ void fdEffectSpriteDrawAtWorldPos(EFFECT_SPR *sprite, void *rawPos)
         fdEffectSpriteDraw(sprite);
     }
 }
-
-#undef HEIGHT_STEPS
-#undef BLOCK_HEIGHT_STEPS
-#undef OBJ_SIZE_SHIFT
-#undef OBJ_SHAPE_SHIFT

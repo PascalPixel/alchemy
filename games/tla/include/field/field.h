@@ -89,12 +89,12 @@ typedef Sint32      (*SCRIPT_COMMAND_FN)();
 // The actor scripts the field starts: the idle script, the camera, and one for
 // each way the leader moves, each looping on one of the leader's controls
 // (SC_PLAYER and those after it).
-extern Uint16       ActorScriptIdleScript[];
+extern const Sint32 ActorScriptIdleScript[];
 // A script that ends at once.
 extern const Sint32 ActorScriptEndScript[];
 // The camera following the leader within the map's bounds.
 extern const Sint32 ActorCameraScript[];
-extern const Uint8  ActorStepAngleScript[];
+extern const Sint32 ActorStepAngleScript[];
 extern const Sint32 ActorApproachWatchedScript[];
 extern const Sint32 ActorKeyCheckScript[];
 extern const Sint32 ActorPlayerScript[];
@@ -166,9 +166,9 @@ Uint8             *fdDecompressLZ(const Uint8 *src, Uint8 *dest);
 
 // The sprites' colour tables: the order a dissolve clears each tile's pixels
 // in, the grey a sprite turns, and the tint of a shaded sprite's foot.
-extern Uint8              SpriteDissolvePixelOrder[];
-extern Uint8              SpriteColorGreyTable[];
-extern const Uint8        SpriteColorTintTables[];
+extern const Uint8        SpriteDissolvePixelOrder[];
+extern const Uint8        SpriteColorGreyTable[];
+extern const Uint8        SpriteColorTintTables[][256];
 
 // Every sprite animation's metadata, by number (graphics/sprite/sprites.s).
 extern ANIMATION_METADATA SpriteAnimationMetadata[];

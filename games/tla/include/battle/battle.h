@@ -261,14 +261,13 @@ typedef enum BATTLE_POSE
 // The tables other modules lend the battle, in the order they are declared.
 extern const Sint8  HaltFlickerColorModes[];
 extern const Sint8  BattlePlacementSpots[];
-extern Uint8        EncounterDjinnBattles[];
 extern Uint16       BattleUnitWeaponKinds[];
 // The 32x16 spark the swelling arcs over a caster are drawn with
 // (field_effects.list.tsv).
 extern const Uint8  FieldEffectSparkTiles[];
 extern const Uint16 InputDpadAnglesEightWay[];
 extern const Sint32 ItemDisplaySparkleScript[];
-extern const Uint8  MindReadCrescentEndScript[];
+extern const Sint32 MindReadCrescentEndScript[];
 extern const Uint8  ColorBufferDarkenOneLevelMap[32];
 extern const Uint8  ColorBufferDarkenTwoLevelsMap[32];
 extern const Uint8  ColorBufferDarkenFourLevelsMap[32];
@@ -496,10 +495,10 @@ void   fdActorSetPosAndResetMotionStub(struct ACTOR *actor,
 // Sets the timer step of every sprite of an actor (16 is normal speed).
 void   fdActorSetAnimationSpeedStub(void *actor, Sint32 value);
 void   fdActorReleaseStub(struct ACTOR *actor);
-void   fdRenderApplyProjectedPlacementStub(void  *sprite,
-                                           void  *pos,
-                                           void  *scale,
-                                           Sint32 mode);
+void   fdRenderApplyProjectedPlacementStub(void       *sprite,
+                                           void       *pos,
+                                           const void *scale,
+                                           Sint32      mode);
 Sint32 fdSpriteDissolveRunStub(void *object);
 void   fdSpriteDissolveRunManyStub(void **sprites, Sint32 count);
 void   fdSpriteDissolveStepStub(void *record, Sint32 step);

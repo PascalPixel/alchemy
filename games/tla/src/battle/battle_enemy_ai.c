@@ -1,4 +1,17 @@
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
+#include "battle/battle_sprites.h"
+#include "game/character.h"
+#include "game/stubs.h"
+
+// An ENEMY_DEFINITION as btAIChooseAction reads its abilities: through a
+// pointer two bytes past its start.
+typedef struct AI_ENEMY_REST
+{
+    Uint8  unused[44];   // the rest of the definition before its abilities
+    Uint16 abilities[8]; // ENEMY_DEFINITION.abilities
+} AI_ENEMY_REST;
 
 // The battle's state, as the forms of Poseidon and the Doom Dragon read it
 // before btAIChooseAction sets its own battle further on.

@@ -3,8 +3,29 @@
 // held and PerWork.push the keys pressed this tick, SGL's PerDigital names.
 
 #include "field_internal.h"
-#include "edition.h"
+#include "field_movement.h"
+#include "macros.h"
+#include "sounds.h"
+#include "field/facing.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "game/game.h"
 #include "scene/ground_effects.h"
+#include "sound/stubs.h"
+
+#define FIELD_RUN_SPEED (toFIXED(3) / 2) // 1.5, with a dash key held
+
+// A sprite (SPR) whose image priority, its layer, is copied a byte at a time,
+// under SPR's names: a wading splash's.
+typedef struct SPR_LAYER_VIEW
+{
+    Uint8 unused[9];              // no code names it
+    Uint8 tileHigh : 2;           // tile number bits 9..8
+    Uint8 layer    : 2;
+    Uint8 palette  : 4;
+    Uint8 unusedAfterPalette[16]; // no code names it
+    Uint8 flags;
+} SPR_LAYER_VIEW;
 
 // What a shortcut key's assignment requests, bits 15..14 (fdRequestShortcut),
 // as The Broken Seal's.

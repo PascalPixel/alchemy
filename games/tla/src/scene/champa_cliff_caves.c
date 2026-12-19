@@ -205,8 +205,9 @@ typedef enum CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID
 } CHAMPA_CLIFF_CAVES_HOMES_ACTOR_ID;
 
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
-#include "game/game.h"
+#include "scene/exits/champa.h"
+#include "scene/scene_effects.h"
+#include "flags.h"
 #include "edition.h"
 
 #include "field/call.h"

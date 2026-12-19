@@ -19,9 +19,12 @@
 #include "field/field_effect.h"
 #include "edition.h"
 #include "field/call.h"
-#include "scene/scene.h"
+#include "scene/exits/jupiter_lighthouse.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "scene/scene_actors.h"
+#include "scene/scene_effects.h"
 #include "scene/jupiter_lighthouse_aerie.h"
-#include "window/window.h"
 #include "field/actor_script.h"
 
 // The placed actors this file moves by number, besides the angels, the archers

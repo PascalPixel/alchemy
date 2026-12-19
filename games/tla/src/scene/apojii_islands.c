@@ -9,7 +9,6 @@
 #include "flags.h"
 #include "field/field_engine.h"
 #include "field/actor_script.h"
-#include "scene/dust.h"
 #include "shop/shop.h"
 
 // Set once Douse has woken the Aqua Stone.
@@ -226,7 +225,10 @@ extern Uint32                                    WadingSplashScript[];
 extern Uint32                                    RippleScript[];
 
 #include "field/field_script.h"
-#include "scene/scene.h"
+#include "scene/exits/apojii.h"
+#include "scene/exits/islets.h"
+#include "scene/exits/osenia.h"
+#include "scene/exits/world_map.h"
 #include "scene/ground_effects.h"
 #include "field/map.h"
 #include "graphics/palette_buffers.h"

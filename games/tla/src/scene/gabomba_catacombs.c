@@ -22,10 +22,18 @@
 #include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
-#include "game/game.h"
+#include "scene/exits/gabomba.h"
+#include "flags.h"
 #include "edition.h"
 #include "field/actor_script.h"
+
+// A script's message counter, read as a word or as its halfword (Gabomba
+// Catacombs' centred lines).
+typedef union SCRIPT_LINE
+{
+    Sint32 word;
+    Uint16 line;
+} SCRIPT_LINE;
 
 // Set once the Great Gabomba has given the party its power, the Tomegathericon
 // (scGabombaCatacombsGabombaBestowsPower).

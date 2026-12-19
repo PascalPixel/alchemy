@@ -4,10 +4,7 @@
 #include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "field/script_inline.h"
-#include "game/game.h"
-#include "field/actor_script.h"
-#include "field/call.h"
-#include "scene/scene.h"
+#include "field/map_grid.h"
 #include "text/msg_ids.h"
 
 // The summit, by the rows of ActorPlacements.

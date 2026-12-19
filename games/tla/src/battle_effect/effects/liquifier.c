@@ -2,6 +2,20 @@
 // flames and sparks.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+
+// Liquifier's fan of flames: a flame's corners, and when each starts and how
+// high it rises.
+extern const MODEL_VERTEX LiquifierSplashCorners[];
+extern const Uint8        LiquifierSplashStarts[];
+extern const Uint8        LiquifierSplashHeights[];
+// The canvas burst's flame picture for each three ticks of its life.
+extern const Uint8        CanvasBurstFlamePictures[];
 
 #define LIQUIFIER_TICKS                111
 // The state's particles: the sparks, then the beams.
@@ -864,33 +878,3 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         slSynch(1);
     }
 }
-
-#undef LIQUIFIER_TICKS
-#undef LIQUIFIER_SPARKS
-#undef LIQUIFIER_FIRST_BEAM
-#undef LIQUIFIER_BEAMS
-#undef LIQUIFIER_STRIKE_TICK
-#undef LIQUIFIER_BEAM_INTERVAL
-#undef LIQUIFIER_BEAM_TICKS
-#undef LIQUIFIER_STRIKES
-#undef LIQUIFIER_STRIKE_INTERVAL
-#undef LIQUIFIER_FLAMES
-#undef LIQUIFIER_FLAME_TICKS
-#undef LIQUIFIER_BURST_SHIFT
-#undef LIQUIFIER_FLASH_BURST_PICTURES
-#undef LIQUIFIER_GLOW_BAND
-#undef CANVAS_BURST_BALL
-#undef CANVAS_BURST_FLASH_BURST_PICTURES
-#undef CANVAS_BURST_RAYS
-#undef CANVAS_BURST_FLAMES
-#undef CANVAS_BURST_FIRST_SPARK
-#undef CANVAS_BURST_SPARKS
-#undef CANVAS_BURST_LIFE
-#undef CANVAS_BURST_DISCS
-#undef CANVAS_BURST_GLOW_SIZE
-#undef CANVAS_BURST_SMALL_BALL_SIZE
-#undef CANVAS_BURST_LARGE_BALL_SIZE
-#undef CANVAS_BURST_RAY_MOTES
-#undef CANVAS_BURST_RAY_FIRST
-#undef CANVAS_BURST_RAY_LAST
-#undef CANVAS_BURST_BALL_STEP_SHIFT

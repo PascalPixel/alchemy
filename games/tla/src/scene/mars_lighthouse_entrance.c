@@ -27,16 +27,18 @@
 #include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/mars_lighthouse_entrance.h"
-#include "scene/scene.h"
+#include "scene/exits/mars_lighthouse.h"
+#include "scene/exits/world_map.h"
+#include "field/field_psynergy_state.h"
+#include "scene/scene_actors.h"
+#include "scene/scene_puzzles.h"
 #include "field/field_effect.h"
 #include "scene/mars_lighthouse_shared.h"
 #include "edition.h"
-#include "field/call.h"
 #include "macros.h"
 #include "scene/script_check_spheres_overlap.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
-#include "window/window.h"
 
 #if FIX_FUNCTION_SIGNATURES
 void scFieldEffectSpawn(Sint32                x,
@@ -120,10 +122,10 @@ enum
     DRAGON_FACE_NORTH_FROM_MIDDLE_WEST     = 11
 };
 
-// The passages between the parts of a scene's map (scene_exits.h names only the
-// exits between scenes). An exit and the entrance on its side share a number;
-// most join a doorway in one part's north wall to the foot of a passage leading
-// south out of another.
+// The passages between the parts of a scene's map
+// (scene/exits/mars_lighthouse.h names only the exits between scenes). An exit
+// and the entrance on its side share a number; most join a doorway in one
+// part's north wall to the foot of a passage leading south out of another.
 
 // The ice shaft scene's passages between its parts: the east room, where the
 // shaft stands, the west room and the corridors north-west and north-east of

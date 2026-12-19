@@ -1,6 +1,13 @@
 // Enemy units, the active party, coins and counters, and summons.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "battle/battle_side.h"
+#include "enemy_ids.h"
+#include "field/script.h"
+#include "flags.h"
+#include "macros.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // The letter that tells apart enemies of one kind: digits from 1 abroad, the
 // alphabet in Japan.
@@ -254,7 +261,3 @@ const SUMMON_DEFINITION *gmSummonDefinitionGetNear(Uint32 summonId)
         return NULL;
     return &SummonDefinitionTable[summonId];
 }
-
-#undef ENEMY_SUFFIX_FIRST
-#undef ENEMY_SUFFIX_LAST
-#undef PARTY_DEFINE_ADJUST

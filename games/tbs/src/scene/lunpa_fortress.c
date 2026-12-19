@@ -84,15 +84,16 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script_inline.h"
-#include "graphics/graphics.h"
-#include "scene/walk_into_leader.h"
-#include "sound/sound_driver_symbols.h"
-#include "text/msg_ids.h"
-#include "scene/pushed_actor.h"
 #include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "scene/exits/kalay.h"
+#include "scene/exits/lunpa.h"
+#include "scene/exits/world_map.h"
+#include "scene/pushed_actor.h"
+#include "scene/walk_into_leader.h"
+#include "text/msg_ids.h"
 
 extern Sint32         LunpaFortressRandomPick;
 extern SCENE_ENTRANCE LunpaFortressGroundFloorEntrances[];

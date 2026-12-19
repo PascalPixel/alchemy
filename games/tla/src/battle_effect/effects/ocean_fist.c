@@ -1,6 +1,11 @@
 // Ocean Fist.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// Ocean Fist's early drops: their gravities.
+extern const Sint32 OceanFistDropGravity[4];
 
 #define OCEAN_FIST_TICKS           92
 // The drops stop rising and the target is struck; the column fades from here
@@ -313,24 +318,3 @@ void btEffectRunOceanFist(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef OCEAN_FIST_TICKS
-#undef OCEAN_FIST_STRIKE_TICK
-#undef OCEAN_FIST_FADE_TICKS
-#undef OCEAN_FIST_DAMAGE_TICK
-#undef OCEAN_FIST_COLUMN_WIDTH
-#undef OCEAN_FIST_COLUMN_HEIGHT
-#undef OCEAN_FIST_COLUMN_PICTURES
-#undef OCEAN_FIST_COLUMN_BANDS
-#undef OCEAN_FIST_COLUMN_TICKS
-#undef OCEAN_FIST_COLUMN_RISE
-#undef OCEAN_FIST_COLUMN_FOOT_Y
-#undef OCEAN_FIST_DROP_FLOOR
-#undef OCEAN_FIST_SPRAY_SHEET
-#undef OCEAN_FIST_SPRAY_SLOTS
-#undef OCEAN_FIST_SPRAYS
-#undef OCEAN_FIST_SPRAY_TICKS
-#undef OCEAN_FIST_DROPS
-#undef OCEAN_FIST_DROPS_A_TICK
-#undef OCEAN_FIST_FOUNTAIN_DROPS
-#undef OCEAN_FIST_FOUNTAIN_TICK

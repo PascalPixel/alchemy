@@ -1,8 +1,39 @@
 // Save files, the file list and the saving screen's progress bar.
 
 #include "../screens_internal.h"
-#include "game/stubs.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "field/field_sprite.h"
+#include "field/scene_tables.h"
 #include "field/stubs.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "menu/stubs.h"
+#include "sound/sound.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+
+// The menus' state (heap slot HEAP_SLOT_MENU) as the file list reads it: the
+// party row of the shop's SHOP_STATE (shop/shop_internal.h), holding the party
+// sprites of the file under the cursor, where each stands and its scale.
+typedef struct FILE_LIST_STATE
+{
+    Uint8  menuScreens[248];    // the windows and lists before the party row
+    void  *partyMemberIcons[8]; // up to four party sprites, null for none; row
+                                // has room for eight
+    Sint16 partyMemberX[8];     // pixels
+    Sint16 partyMemberY[8];     // pixels
+    FIXED  partyMemberScale[4]; // 16.16 fixed point, toFIXED(1) full size
+} FILE_LIST_STATE;
+
+// The saving screen's progress bar: its seven stages, a row of tile numbers
+// each.
+extern const Uint8 WindowProgressBarRows[];
+
+// The progress bar's tiles, compressed.
+extern const Uint8 WindowProgressBarTiles[];
 
 // What mnSaveFindFreeFile returns when all BUP_FILE_COUNT files are in use.
 #define SAVE_NO_FREE_FILE 999
@@ -1375,20 +1406,3 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 purpose)
 done:
     return result;
 }
-
-#undef SAVING_X
-#undef ERASING_X
-#undef COPYING_X
-#undef DMA_STOP
-#undef ERASE_CONFIRM_X
-#undef SUMMARY_LEVEL_X
-#undef SUMMARY_COINS_X
-#undef FILE_LIST_LEADER_X
-#undef FILE_LIST_AREA_X
-#undef SAVE_MENU_NO_FILE
-#undef FILE_LIST_SKIP_FILES
-#undef FILE_LIST_HIGHLIGHT_TILE
-#undef BUP_CHECKSUM_WORDS
-#undef FILE_LIST_GLOW_RED
-#undef FILE_LIST_GLOW_GREEN
-#undef FILE_LIST_GLOW_BLUE

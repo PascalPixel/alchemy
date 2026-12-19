@@ -5,8 +5,32 @@
 // actor's tick.
 
 #include "field_internal.h"
-#include "engine/wander.h"
+#include "field_movement.h"
+#include "macros.h"
 #include "sounds.h"
+#include "battle/battle_unit.h"
+#include "engine/wander.h"
+#include "field/actor_script.h"
+#include "field/facing.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script_operands.h"
+#include "sound/stubs.h"
+
+// The actor as SC_SYNC clears it when it gives up waiting: its target, arrival
+// axis and blocked count.
+typedef struct WAITING_ACTOR
+{
+    // No code names it.
+    Uint8  unused[56];
+    Sint32 targetX;
+    Sint32 targetY;
+    Sint32 targetZ;
+    Uint8  unusedAfterTargetZ[18];    // No code names it.
+    Uint8  arrivalAxis;
+    Uint8  unusedAfterArrivalAxis[9]; // No code names it.
+    Uint8  refused;
+} WAITING_ACTOR;
 
 // The actor script commands' limits, angles and distances.
 enum
@@ -402,7 +426,7 @@ Sint32 fdActorScriptEnd(ACTOR *interpreter)
 {
     Sint32 result;
 
-    interpreter->script       = (const Sint32 *)ActorScriptIdleScript;
+    interpreter->script       = ActorScriptIdleScript;
     interpreter->scriptCursor = (result = 0);
     return result;
 }
@@ -1626,6 +1650,3 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
     }
     return TRUE;
 }
-
-#undef DISTANCE
-#undef SCRIPT_LABEL_KEY_MASK

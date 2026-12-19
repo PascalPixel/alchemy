@@ -1,6 +1,14 @@
 // The Nereid summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Nereid's drops burst up from the targets, fall back and later rise away; one
 // that falls back into the waves frees its slot. The Titan Blade throws its
@@ -271,17 +279,3 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
     }
     btEffectEndCanvasLayer();
 }
-
-#undef NEREID_TICKS
-#undef NEREID_COLUMNS_TICK
-#undef NEREID_COLUMNS_END_TICK
-#undef NEREID_OBJECTS
-#undef NEREID_COLUMNS
-#undef NEREID_DROPS
-#undef NEREID_COLUMN_PICTURE
-#undef NEREID_BURST_DROPS
-#undef NEREID_DROPS_A_TICK
-#undef NEREID_WAVES_Y
-#undef NEREID_UNREAD_FIRST
-#undef NEREID_UNREAD_COUNT
-#undef NEREID_THROW_DROP

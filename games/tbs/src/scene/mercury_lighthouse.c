@@ -70,24 +70,27 @@
 //   (FLAG_HERMES_WATER_TAKEN). The waterfall still carries the leader up,
 //   alone.
 
-#include "scene/mercury_lighthouse.h"
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
+#include "macros.h"
+#include "sounds.h"
 #include "field/facing.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
-#include "scene/mercury_lighthouse_lights.h"
-#include "scene/mercury_lighthouse_column.h"
-#include "scene/walk_into_leader.h"
+#include "field/script.h"
 #include "game/system_call.h"
-#include "text/msg_ids.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/mercury_lighthouse.h"
+#include "scene/exits/world_map.h"
 #include "scene/field_effect_spawn.h"
+#include "scene/mercury_lighthouse.h"
+#include "scene/mercury_lighthouse_column.h"
+#include "scene/mercury_lighthouse_lights.h"
 #include "scene/pushed_actor.h"
-#include "macros.h"
+#include "scene/walk_into_leader.h"
+#include "text/msg_ids.h"
 
 extern Sint32         MercuryLighthouseRippleScript[];
 extern Sint32         GlintTwinkleScript[];

@@ -25,12 +25,13 @@
 #include "scene/script_check_spheres_overlap.h"
 #include "field/field_engine.h"
 #include "edition.h"
-#include "game/game.h"
-#include "field/call.h"
-#include "window/window.h"
+#include "flags.h"
 #include "text/msg_ids.h"
 #include "scene/falling_rocks.h"
-#include "scene/scene.h"
+#include "scene/exits/northern_reaches.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "shop/shop.h"
 
 // The people at the south gate for the farewell after the ending, numbering the

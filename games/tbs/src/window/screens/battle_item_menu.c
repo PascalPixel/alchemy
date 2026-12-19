@@ -1,6 +1,14 @@
 // The battle item menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
 
 // Says whether party member `unit` can use inventory entry `itemId` in battle
 // (BATTLE_ITEM_USE).

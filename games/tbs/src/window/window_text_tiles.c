@@ -1,15 +1,22 @@
 // Text drawn as tiles, text tile ownership and divider lines.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "resource_ids.h"
+#include "graphics/graphics.h"
+#include "window/text_font.h"
+
+// A byte string widened to codes: 255 bytes and the terminator.
+#define TEXT_WIDE_STRING_BUFFER_SIZE 512
 
 // A new line in tile text advances by a space's width: tile text is one line.
-#define TILE_TEXT_NEWLINE_WIDTH JAPANESE_OR(8, FontGlyphWidths[0])
+#define TILE_TEXT_NEWLINE_WIDTH      JAPANESE_OR(8, FontGlyphWidths[0])
 
 // Tile text is drawn into a canvas of one byte a pixel, a tile tall, then
 // packed into 4bpp tiles in place: row `row` of its tile `tile` is then a word
 // of eight pixels.
-#define TILE_TEXT_CANVAS_WIDTH  256
-#define TILE_TEXT_CANVAS_SIZE   (TILE_TEXT_CANVAS_WIDTH * 8)
+#define TILE_TEXT_CANVAS_WIDTH       256
+#define TILE_TEXT_CANVAS_SIZE        (TILE_TEXT_CANVAS_WIDTH * 8)
 #define TILE_TEXT_PACKED_ROW(tile, row)                                        \
     (((Uint32 *)canvas)[(tile) + (row) * TILE_TEXT_CANVAS_WIDTH / 4])
 
@@ -852,16 +859,3 @@ void mnTextDrawPrefixedNumberAtOffset(Sint32        value,
             (Uint16 *)output, (Uint16 *)src, (Uint16 *)dest, phase);
     }
 }
-
-#undef TILE_TEXT_NEWLINE_WIDTH
-#undef TILE_TEXT_CANVAS_WIDTH
-#undef TILE_TEXT_CANVAS_SIZE
-#undef TILE_TEXT_PACKED_ROW
-#undef TILE_TEXT_NARROW_LAST
-#undef TILE_TEXT_VOICED_MARK_GLYPH
-#undef TILE_TEXT_SEMIVOICED_MARK_GLYPH
-#undef TILE_TEXT_MARK_WIDTH
-#undef PIXEL_4BPP_MASK
-#undef TEXT_TILE_TAKEN
-#undef TEXT_TILE_SHOWN
-#undef TEXT_TILE_STATE_INDEX

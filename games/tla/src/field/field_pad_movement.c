@@ -2,29 +2,44 @@
 // map, and the configured keys checked from a script.
 
 #include "field_internal.h"
+#include "field_movement.h"
+#include "flags.h"
+#include "macros.h"
+#include "field/facing.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
 #include "game/stubs.h"
+
+// Speeds and accelerations in 16.16 pixels per tick.
+#define FIELD_FAST_WALK_SPEED        toFIXED(4) // 4, B held with FLAG_FAST_WALK
+#define FIELD_FAST_WALK_ACCELERATION toFIXED(1)
+#define WORLD_MAP_WALK_SPEED         (toFIXED(1) / 2) // half a pixel a tick
+#define WORLD_MAP_RUN_SPEED          toFIXED(1)       // 1, with a dash key held
+#define WORLD_MAP_RUN_ACCELERATION   (toFIXED(1) / 2)
+#define WORLD_MAP_ACCELERATION       (toFIXED(1) / 4)
 
 // The flying ship's animation once it is 4 pixels up: its picture moved 10
 // pixels (ANIMCMD_OFFSET_Y) and its wings beating, the seventh of
 // winged_ship_flying_small.tsv.
-#define ANIM_SHIP_FLY_HIGH         6
+#define ANIM_SHIP_FLY_HIGH           6
 
 // The flying ship's camera turns toward the pad's yaw by at most this a tick.
-#define FLYING_YAW_STEP_MAX        (TRIG_TURN / 2048)
+#define FLYING_YAW_STEP_MAX          (TRIG_TURN / 2048)
 // How high the flying ship climbs, in pixels, and the height from which it
 // flies high: wings beating (ANIM_SHIP_FLY_HIGH), its shadow flickering and no
 // ripples left on the water.
-#define FLYING_SHIP_CEILING        12
-#define FLYING_SHIP_HIGH           4
+#define FLYING_SHIP_CEILING          12
+#define FLYING_SHIP_HIGH             4
 
 // SPRITE_SPLASH_RING's two rings, each widening over 30 ticks
 // (splash_ring.tsv): a pale one that fades, drawn semi-transparent where the
 // leader wades and under the low-flying ship, and a blue one behind the sailing
 // ship.
-#define SPLASH_RING_ANIMATION_PALE 1
-#define SPLASH_RING_ANIMATION_BLUE 2
+#define SPLASH_RING_ANIMATION_PALE   1
+#define SPLASH_RING_ANIMATION_BLUE   2
 // Ticks between two rings left behind.
-#define SPLASH_RING_INTERVAL       10
+#define SPLASH_RING_INTERVAL         10
 
 // SC_WORLD: moves the player on the world map by the direction pad, as
 // SC_PLAYER does on the field, and turns the world map camera with the pad. In

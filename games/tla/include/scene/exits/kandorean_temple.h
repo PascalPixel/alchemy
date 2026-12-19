@@ -1,0 +1,98 @@
+#ifndef ALCHEMY_SCENE_EXITS_KANDOREAN_TEMPLE_H
+#define ALCHEMY_SCENE_EXITS_KANDOREAN_TEMPLE_H
+
+// SceneIdKandoreanTempleLifts's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_LIFTS_KANDOREAN_TEMPLE_FOG_WEST             = 1,
+    KANDOREAN_TEMPLE_LIFTS_KANDOREAN_TEMPLE_FOG_EAST             = 2,
+    KANDOREAN_TEMPLE_LIFTS_KANDOREAN_TEMPLE_CURRENT              = 3,
+    KANDOREAN_TEMPLE_LIFTS_KANDOREAN_TEMPLE_VENTS_NORTH          = 4,
+    KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_WEST_LIFT = 5,
+    KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_EAST_LIFT = 6,
+};
+
+// SceneIdKandoreanTempleLifts's exits that no entrance shares a number with.
+enum
+{
+    KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_SHAFT     = 5,
+    KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_WEST_LIFT = 6,
+    KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_EAST_LIFT = 7,
+};
+
+// SceneIdKandoreanTempleMimic's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_MIMIC_KANDOREAN_TEMPLE_POI          = 1,
+    KANDOREAN_TEMPLE_MIMIC_KANDOREAN_TEMPLE_FOG_SOUTH    = 2,
+    KANDOREAN_TEMPLE_MIMIC_KANDOREAN_TEMPLE_CHESTBEATERS = 3,
+    KANDOREAN_TEMPLE_MIMIC_KANDOREAN_TEMPLE_FOG_NORTH    = 4,
+};
+
+// SceneIdKandoreanTempleChestbeaters's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    KANDOREAN_TEMPLE_CHESTBEATERS_KANDOREAN_TEMPLE_MIMIC = 1,
+    KANDOREAN_TEMPLE_CHESTBEATERS_KANDOREAN_TEMPLE_POI   = 2,
+};
+
+// SceneIdKandoreanTempleVents's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_CURRENT          = 1,
+    KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_LIFTS_NORTH      = 2,
+    KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT  = 3,
+    KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT  = 4,
+    KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_SHAFT = 5,
+};
+
+// SceneIdKandoreanTempleStream's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_STREAM_KANDOREAN_TEMPLE_GATE_WEST = 1,
+    KANDOREAN_TEMPLE_STREAM_KANDOREAN_TEMPLE_GATE_EAST = 2,
+};
+
+// SceneIdKandoreanTempleCurrent's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    KANDOREAN_TEMPLE_CURRENT_KANDOREAN_TEMPLE_LIFTS = 1,
+    KANDOREAN_TEMPLE_CURRENT_KANDOREAN_TEMPLE_VENTS = 2,
+};
+
+// SceneIdKandoreanTempleFog's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_FOG_KANDOREAN_TEMPLE_LIFTS_WEST  = 1,
+    KANDOREAN_TEMPLE_FOG_KANDOREAN_TEMPLE_MIMIC_NORTH = 2,
+    KANDOREAN_TEMPLE_FOG_KANDOREAN_TEMPLE_LIFTS_EAST  = 3,
+    KANDOREAN_TEMPLE_FOG_KANDOREAN_TEMPLE_MIMIC_SOUTH = 4,
+};
+
+// SceneIdKandoreanTempleGate's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_GATE_WORLD_MAP                    = 1,
+    KANDOREAN_TEMPLE_GATE_KANDOREAN_TEMPLE_POI         = 2,
+    KANDOREAN_TEMPLE_GATE_KANDOREAN_TEMPLE_STREAM_WEST = 3,
+    KANDOREAN_TEMPLE_GATE_KANDOREAN_TEMPLE_STREAM_EAST = 4,
+};
+
+// SceneIdKandoreanTemplePoi's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_GATE         = 1,
+    KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_CHESTBEATERS = 8,
+    KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_MIMIC        = 9,
+};
+
+#endif

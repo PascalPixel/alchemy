@@ -1,6 +1,12 @@
 // The view bounds, zoom transitions and actors that ride another.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
+#include "field/sprite.h"
+#include "sprite_ids.h"
 
 // The high byte of the first sprite part's OAM attribute 2, which holds its
 // priority and palette.
@@ -136,7 +142,9 @@ UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
 }
 
 // The script command "actor show emote": shows an emote bubble (SPRITE_EMOTE)
-// over an actor, then waits the given number of ticks.
+// over an actor, then waits the given number of ticks. EMOTE_WINCE shows
+// a wince in English, a sweat drop in Japanese and a frown in Italian.
+// The unused EMOTE_SWEAT_DROP has no frame on the Japanese sheet.
 void fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 {
     ACTOR *target;
@@ -291,9 +299,3 @@ void fdEffectSetAttached(Sint32 actorId, Sint32 flags)
         SPRITE_ATTR2_HIGH(visual)  = mask;
     }
 }
-
-#undef SPRITE_ATTR2_HIGH
-#undef ATTR2_HIGH_PRIORITY_MASK
-#undef EMOTE_BUBBLE_MASK
-#undef EMOTE_ANIMATION_MASK
-#undef ATTACHED_EFFECT_KIND_MASK

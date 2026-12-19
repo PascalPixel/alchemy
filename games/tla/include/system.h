@@ -301,7 +301,7 @@ struct SPR_ANIMATION *fdSpriteAnimationAllocate(Sint32 id);
 Sint32                fdSpritePictureCacheFindByTag(Sint32 key);
 // Five tables that map a picture's 256 colour indices onto a sprite's palette,
 // one for each palette a field sprite can take (field/sprite_color_tables.c).
-extern Uint8          SpriteColorTables[][256];
+extern const Uint8    SpriteColorTables[][256];
 Sint32                slPaletteGetBasicSpriteColors(void);
 // Two 16-entry colour maps for 4bpp pixels: the first draws colour 1 as colour
 // 10, the second leaves every colour as it is.

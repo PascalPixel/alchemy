@@ -1,42 +1,12 @@
 #ifndef ALCHEMY_BATTLE_INTERNAL_H
 #define ALCHEMY_BATTLE_INTERNAL_H
 
-// What every part of the battle object shares: its includes, in their original
-// order, and the names two or more parts use. battle.c includes it before the
-// parts, and each part includes it too, so that a part read on its own still
-// resolves. It places no bytes.
+// Battle state and constants shared across the battle engine.
 
-#include "ability_ids.h"
-#include "debug/debug.h"
-#include "enemy_ids.h"
-#include "flags.h"
-#include "item_ids.h"
-#include "macros.h"
-#include "resource_ids.h"
-#include "battle/ability_staging.h"
-#include "battle/battle_actor.h"
-#include "battle/battle_camera.h"
-#include "battle/battle_effect_state.h"
-#include "battle/battle_random.h"
+#include "battle/battle.h"
 #include "battle/battle_side.h"
-#include "battle/blitter.h"
-#include "battle/debug_parameter_set.h"
-#include "battle/first_strike.h"
-#include "battle/formations.h"
-#include "battle/range_falloff.h"
-#include "battle/weapon_kind.h"
-#include "battle_effect/stubs.h"
-#include "field/engine_stubs.h"
-#include "field/script.h"
-#include "field/map_grid.h"
-#include "field/stubs.h"
-#include "game/inventory.h"
+#include "battle/battle_state.h"
 #include "game/stubs.h"
-#include "graphics/graphics.h"
-#include "sound/sound_driver_symbols.h"
-#include "window/battle_status.h"
-#include "window/stubs.h"
-#include "text/msg_ids.h"
 
 // The battle's windows: window 0 shows BG0 to BG2, sprites and blending, window
 // 1 BG0, BG2, sprites and blending, and outside them only BG0 and blending.
@@ -49,10 +19,6 @@
 // The battle background's colours: BG palettes 6 to 13, filled from
 // BATTLE_STATE.palette, darkened or not.
 #define BATTLE_BG_PALETTE ((Uint16 *)&BG_PLTT_COLOR(6, 0))
-
-// The opening curtain's tiles: 4-bit tiles 128 to 136 of character block 1,
-// which BG1 shows from its map in screen block 12.
-#define CURTAIN_TILE(n)   (BG_CHAR_BLOCK(1) + (128 + (n)) * TILE_SIZE_4BPP)
 
 // BG1 during a battle: 256 colours, priority 3, its map in screen block
 // BATTLE_BG1_SCREEN_BLOCK.
@@ -111,68 +77,30 @@
 #define ACTION_REPORTED              -1
 #define ACTION_NOTHING_TO_SHOW       -2 // nothing to stage or show
 
-// btStagingRunFullScreen's mode: a summon hides its user too.
-#define STAGING_HIDE_ACTOR           1
-
-// btStagingRunPsynergyCast's mode: what is cast, which decides the glow.
-typedef enum BATTLE_CAST_KIND
-{
-    CAST_PSYNERGY = 0, // the star field gathers on the caster
-    CAST_DJINNI   = 1, // no glow; the effect plays its prelude
-    CAST_ENEMY    = 2  // the element's streaks
-} BATTLE_CAST_KIND;
-
 // An HP change that defeats any unit: the Grim Reaper's call deals it, and the
 // debug defeat.
-#define DEFEAT_HP_CHANGE       0xc0000000
+#define DEFEAT_HP_CHANGE             0xc0000000
 
 // btAIChooseTarget's results when it picks no one: the side it may target lists
 // no one, or no one there is worth the ability.
-#define TARGET_PICK_SIDE_EMPTY -2
-#define TARGET_PICK_NONE       -1
-
-// BATTLE_ACTION.target of a held unit's lost action (COMMAND_NONE, from
-// btBuildEnemyActions and btBuildPartyActions): as a place code, place 0 of the
-// other side, the party's for an enemy and the enemies' for a party member.
-#define TARGET_NONE_ENEMY      PLACE_PARTY
-#define TARGET_NONE_PARTY      PLACE_ENEMY
-
-// The camera's yaw while a party member acts, and while an enemy does, in
-// 1/65536 turns: an eighth of a turn either side of 0. The camera event eases
-// toward it (btCameraUpdate).
-#define YAW_PARTY_ACTION       (DEGtoANG(45))
-#define YAW_ENEMY_ACTION       (-(DEGtoANG(45)))
-
-// The camera's yaw from behind the enemies, which an enemy's staged effect and
-// cast take in place of YAW_ENEMY_ACTION.
-#define YAW_BEHIND_ENEMIES     (TRIG_TURN * 5 / 16)
-
-// REG_BLDCNT: blend the semi-transparent sprites (SPRITE_SEMI_TRANSPARENT) over
-// every layer, to fade them.
-#define BLEND_SPRITES_OVER_ALL (BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL)
-
-// Runs a battle effect by its ability's effect word (Ability.battleEffect):
-// with EFFECT_BY_ID_RANGE from the second range of kinds
-// (btEffectRunByIdRangeStub), otherwise from the handler table.
-#define BATTLE_EFFECT_RUN(args, battleEffect)                                  \
-    ((battleEffect) & EFFECT_BY_ID_RANGE ? btEffectRunByIdRangeStub(args)      \
-                                         : btEffectRunFromTableStub(args))
+#define TARGET_PICK_SIDE_EMPTY       -2
+#define TARGET_PICK_NONE             -1
 
 // The keys that take the player on past a message: A, B, L and R.
-#define KEY_ADVANCE        (KEY_A | KEY_B | KEYS_SHOULDERS)
+#define KEY_ADVANCE                  (KEY_A | KEY_B | KEYS_SHOULDERS)
 
 // A stat stage changes the stat by an eighth of it (gmUnitCalculate), from half
 // at the lowest to one and a half at the highest.
-#define STAT_STAGE_MIN     -4
-#define STAT_STAGE_MAX     4
+#define STAT_STAGE_MIN               -4
+#define STAT_STAGE_MAX               4
 
 // UNIT.psySeal's low three bits, Bind's turns left; Luff's seal above them
 // loses PSY_SEAL_LUFF_TURN a turn.
-#define PSY_SEAL_BIND_MASK 7
-#define PSY_SEAL_LUFF_TURN 8
+#define PSY_SEAL_BIND_MASK           7
+#define PSY_SEAL_LUFF_TURN           8
 // UNIT.psySeal as a seal starts: Bind's lasts seven turns and may end sooner;
 // Luff's lasts two and never ends early.
-#define PSY_SEAL_BIND      7
-#define PSY_SEAL_LUFF      (2 * PSY_SEAL_LUFF_TURN)
+#define PSY_SEAL_BIND                7
+#define PSY_SEAL_LUFF                (2 * PSY_SEAL_LUFF_TURN)
 
 #endif

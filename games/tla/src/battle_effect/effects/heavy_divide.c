@@ -3,6 +3,34 @@
 // bolt trail.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// Stop the VBlank transfer while leaving the canvas layer in place.
+#define EFFECT_STOP_TRANSFER()                                                 \
+    do                                                                         \
+    {                                                                          \
+        slCloseEvent(btEffectTransferCanvas);                                  \
+    } while (0)
+
+// The heavy blow: its strike tick and chips, by mode, and a chip's two pixels.
+extern const Uint8  HeavyBlowStrikeTicks[];
+extern const Uint8  HeavyBlowChipCounts[];
+extern const Uint8  HeavyBlowChipPixels[];
+// Cool: its columns of ice and its sparks.
+extern const Sint16 CoolColumnX[];
+extern const Uint8  CoolColumnStarts[];
+extern const Uint8  CoolColumnHeights[];
+extern const Uint8  CoolColumnLeans[];
+extern const Uint16 CoolSparkPictures[];
+extern const Uint16 CoolSparkSizes[];
+// Wyrd Curse's drops: their bounce speeds.
+extern const Sint8  WyrdCurseDropBounces[];
+// The heavy blow's sword mesh.
+extern const Uint16 HeavyBlowSwordMesh[];
 
 // GreatSwordSheet's sword, point up, and the HEAVY_DIVIDE_AFTER_IMAGES copies
 // the effect makes after it, each a silhouette in one colour of its own, BG
@@ -98,7 +126,8 @@ void btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     for (frame = 0; frame != ticks; frame++)
     {
-        Sint32 shade = 0;
+        const Uint8 *strikeTicks;
+        Sint32       shade = 0;
 
         if (frame == 0)
         {
@@ -290,8 +319,9 @@ void btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         slHeapRelease(model);
         slHeapRelease(vertices);
+        strikeTicks = HeavyBlowStrikeTicks;
 
-        if (frame == HeavyBlowStrikeTicks[mode])
+        if (frame == strikeTicks[mode])
         {
             EFFECT_SHOW_DAMAGE(SE_CLATTER);
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
@@ -301,7 +331,7 @@ void btEffectRunHeavyBlow(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         // The chips fly from the strike on, each drawn and moved three times a
         // tick; a bounce costs a chip eight ticks of its life.
-        if (frame >= HeavyBlowStrikeTicks[mode])
+        if (frame >= strikeTicks[mode])
         {
             for (i = 0; i != HeavyBlowChipCounts[mode]; i++)
             {
@@ -1287,6 +1317,3 @@ void btEffectRunThunderMine(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunBallLightning(args, BALL_LIGHTNING_THUNDER_MINE);
 }
-
-#undef BURNING_SKULL_WIDTH
-#undef BURNING_SKULL_HEIGHT

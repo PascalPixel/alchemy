@@ -1,6 +1,15 @@
 // The party status window.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "window/battle_status.h"
+#include "window/menu_list.h"
 
 // UB: the standby counts pass four of mnWindowPutGlyph's five arguments, so its
 // mode is whatever the stack slot of the fifth holds; UBFIX passes 0, as the
@@ -463,5 +472,3 @@ UNUSED void mnWindowSetInteriorPaletteBit(const WINDOW *window,
         state->dirty = 1;
     }
 }
-
-#undef PARTY_STATUS_PUT_DIGIT

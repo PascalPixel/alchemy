@@ -20,12 +20,10 @@
 // behind it, to SE_STAIRS_DOWN. He comes out walking down from a doorway in the
 // room of steps.
 
-#include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script.h"
-#include "graphics/graphics.h"
 #include "flags.h"
+#include "item_ids.h"
+#include "field/script.h"
+#include "scene/exits/sol_sanctum.h"
 
 extern SCENE_ENTRANCE SolSanctumMazeEntrances[];
 extern Uint32         SolSanctumMazeExits[];

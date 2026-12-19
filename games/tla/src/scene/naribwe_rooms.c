@@ -14,11 +14,10 @@
 // villagers have other things to say (`NaribweRoomsCuesOnReturn`).
 
 #include "graphics/palette_buffers.h"
-#include "window/window.h"
 #include "game/game.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/gondowan.h"
 #include "field/script_inline.h"
 #include "edition.h"
 #include "field/call.h"

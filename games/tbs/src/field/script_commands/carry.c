@@ -1,6 +1,12 @@
 // Carry: two hands lift the target, move it with the d-pad and drop it.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_hands.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "field/scene_tables.h"
+#include "macros.h"
 
 STATIC_ASSERT(sizeof(VECTOR3) == 12);
 
@@ -317,5 +323,3 @@ ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     }
     return hand;
 }
-
-#undef CARRY_SPARKLE_COUNT

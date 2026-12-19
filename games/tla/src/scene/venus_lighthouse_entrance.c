@@ -17,9 +17,24 @@
 #include "field/field.h"
 #include "field/field_engine_script.h"
 #include "field/field_sprite.h"
-#include "game/game.h"
-#include "scene/scene.h"
+#include "flags.h"
+#include "game/character_ids.h"
+#include "scene/exits/prologue.h"
+#include "scene/scene_effects.h"
 #include "text/msg_ids.h"
+
+// A spark of Venus Lighthouse's entrance: its position and velocity in 16.16
+// pixels, and its tick.
+typedef struct SPARK_STATE
+{
+    Sint32 x;
+    Sint32 y;
+    Sint32 z;
+    Sint32 velocityX;
+    Sint32 velocityY;
+    Sint32 velocityZ;
+    Sint32 frame;
+} SPARK_STATE;
 
 void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id);
 
@@ -34,7 +49,8 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id);
 // he then lies beaten by the road.
 #define FLAG_VENUS_LIGHTHOUSE_RUFFIAN_BEATEN 0x893
 
-// The ways into the scene that its set-up answers, besides scene_exits.h's.
+// The ways into the scene that its set-up answers, besides
+// scene/exits/prologue.h's.
 typedef enum VENUS_LIGHTHOUSE_ENTRANCE_ENTRANCE
 {
     ENTRANCE_LIGHTHOUSE_DOOR      = 1,  // The map's own way in, in the

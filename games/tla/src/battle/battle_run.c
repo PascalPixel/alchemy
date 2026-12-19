@@ -3,7 +3,29 @@
 // that fight.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "macros.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_random.h"
+#include "battle/first_strike.h"
+#include "battle/formations.h"
+#include "battle/range_falloff.h"
+#include "battle/staging.h"
 #include "field/engine_stubs.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/stubs.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/djinn_menu.h"
+#include "sound/sound_driver_symbols.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The six enemy units, which gmUnitGet reads for unit ids 128 to 133 while the
 // battle lasts (heap slot HEAP_SLOT_ENEMY_UNITS).

@@ -10,12 +10,37 @@
 #include "macros.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
-#include "window/window.h"
+#include "scene/exits/lemuria.h"
+#include "field/map_grid.h"
 #include "edition.h"
 #include "field/call.h"
 #include "field/field_engine.h"
 #include "text/msg_ids.h"
+
+// Lemuria spring's toss (LemuriaSpringToss): the tick the coin is let go, its
+// trail of positions and its shadow, its velocity, and the ticks the spring
+// still draws it in.
+typedef struct SPRING_TOSS_MOTION
+{
+    Uint8   unused[2];
+    Sint16  launchFrame;
+    VECTOR3 trail[4];
+    VECTOR3 shadow;
+    VECTOR3 velocity;
+    Sint32  attractionFrame;
+} SPRING_TOSS_MOTION;
+
+// One of the spring's moving obstacles: its position and heading, and the
+// timers its motion and its hits keep.
+typedef struct SPRING_OBSTACLE
+{
+    VECTOR3 pos;
+    Sint16  heading;
+    Sint16  pauseOrPhase;
+    Sint16  speedMode;
+    Sint16  reactionFrame;
+    Sint16  hitCooldownFrame;
+} SPRING_OBSTACLE;
 
 // The spring's actors, as The Broken Seal numbers Tolbi's spring, by the rows
 // of ActorPlacements.

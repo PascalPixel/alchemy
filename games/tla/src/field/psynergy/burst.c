@@ -1,6 +1,11 @@
 // Burst: its glow and sparks, and its explosions on the target.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_engine_script.h"
+#include "field/script.h"
 
 // The sparks that fly into Burst's glow, and its explosions round the target.
 #define BURST_SPARK_COUNT             32

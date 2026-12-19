@@ -12,11 +12,13 @@
 // Karst, come looking for Menardi, confronts him.
 
 #include "item_ids.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
 #include "field/field_script.h"
-#include "scene/scene.h"
-#include "window/window.h"
+#include "scene/exits/madra.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "scene/scene_actors.h"
 #include "field/field_engine.h"
 #include "text/msg_ids.h"
 #include "shop/shop.h"

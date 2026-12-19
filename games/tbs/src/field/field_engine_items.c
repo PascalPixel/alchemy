@@ -1,6 +1,14 @@
 // Using an item on the field.
 
 #include "field_engine_internal.h"
+#include "ability_ids.h"
+#include "flags.h"
+#include "field/script_commands.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The function a scene's item cue may name instead of a message, called with
 // the item, its user and its inventory slot; its result is not read.

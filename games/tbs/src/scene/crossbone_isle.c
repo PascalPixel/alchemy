@@ -37,7 +37,7 @@
 // the way back east no longer needs the side room. On the first floor the chest
 // in front of the west door is a Mimic.
 //
-//       scene_exits.h names each floor's doors floor by floor
+//       scene/exits/crossbone_isle.h names the doors on each floor
 //       (CROSSBONE_ISLE_FIRST_FLOOR_CROSSBONE_ISLE_CAVE_ENTRANCE and
 //       CROSSBONE_ISLE_FIRST_FLOOR_CROSSBONE_ISLE_SECOND_FLOOR on the
 // first), and the side rooms of the first eight floors are in
@@ -69,15 +69,15 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
-#include "graphics/graphics.h"
-#include "scene/floating_nut.h"
-#include "scene/catch_nut.h"
-#include "scene/pushed_actor.h"
-#include "scene/field_effect_spawn.h"
+#include "sounds.h"
 #include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "scene/catch_nut.h"
+#include "scene/exits/crossbone_isle.h"
+#include "scene/exits/world_map.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/floating_nut.h"
+#include "scene/pushed_actor.h"
 
 extern Uint16         CrossboneIsleDoorOpens[];
 extern SCENE_ENTRANCE CrossboneIsleIsleEntrances[];
@@ -280,7 +280,7 @@ typedef enum CROSSBONE_ISLE_FLOOR_ACTOR_ID
 
 // The nine floors' entrances, as the code the floors share names them.
 //
-// Every floor numbers them alike. scene_exits.h names each floor's own
+// Every floor numbers them alike. Each floor has its own names
 // (CROSSBONE_ISLE_FIRST_FLOOR_CROSSBONE_ISLE_CAVE_ENTRANCE to
 // CROSSBONE_ISLE_FIRST_FLOOR_CROSSBONE_ISLE_STEPPING_STONES_WEST in the
 // first).

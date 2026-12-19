@@ -15,11 +15,12 @@
 // (scAquaRockInsideFightSteam).
 
 #include "macros.h"
-#include "window/window.h"
 #include "item_ids.h"
 #include "field/field_engine.h"
 #include "field/actor_script.h"
-#include "scene/scene.h"
+#include "scene/exits/aqua_rock.h"
+#include "scene/orbit.h"
+#include "scene/vents.h"
 #include "graphics/palette_buffers.h"
 
 // A water pillar or spout drawn over its metatile: its place, height and

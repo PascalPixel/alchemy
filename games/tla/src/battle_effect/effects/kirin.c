@@ -1,6 +1,19 @@
 // The Kirin summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "sprite_ids.h"
+
+#define FIRE_BLOB_WIDTH  48
+#define FIRE_BLOB_HEIGHT 32
+
+// Kirin: the row's x offsets and heights.
+extern const Uint8     KirinColumns[];
+extern const Uint8     KirinRows[];
 
 extern const SPR_SCALE KirinSweepScale;
 extern const SPR_SCALE KirinChargeScale;
@@ -453,20 +466,3 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef KIRIN_CHARGE_TICKS
-#undef KIRIN_SWEEP_TICKS
-#undef KIRIN_BLOB_BYTES
-#undef KIRIN_SPRITES
-#undef KIRIN_FOREST_SPEED_MAX
-#undef KIRIN_BOUND_HEIGHT
-#undef KIRIN_LEAP_AWAY_HEIGHT
-#undef KIRIN_CHARGE_LEAP_HEIGHT
-#undef KIRIN_HOOP_MOTES
-#undef KIRIN_HOOP_HALF_WIDTH
-#undef KIRIN_HOOP_HALF_HEIGHT
-#undef KIRIN_TRAIL_MOTES
-#undef KIRIN_BLOB_SLIDE_MAX
-#undef KIRIN_BURST_MOTES
-#undef KIRIN_BURSTS_FREED
-#undef KIRIN_BURSTS_DRAWN

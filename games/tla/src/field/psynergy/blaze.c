@@ -2,6 +2,12 @@
 // blocks it.
 
 #include "../field_psynergy_internal.h"
+#include "blaze.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 extern const Sint32 BlazeTintColors[];
 
@@ -304,6 +310,3 @@ Sint32 fdActorCheckBlocked(ACTOR *actor)
     }
     return result;
 }
-
-#undef BLAZE_SPRAY_TICKS
-#undef BLAZE_FLAME_DEPTH

@@ -1,4 +1,13 @@
+#include "metatile.h"
 #include "../field_psynergy_internal.h"
+#include "cyclone.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_engine_script.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // Finds what Cyclone reaches: of the 21 metatiles round the caster
 // (FieldPsynergyNearbyMetatileOffsets) on its layer, those of a
@@ -82,12 +91,9 @@ void fdPsynergyGatherNearbyMetatiles(void)
     points[count * 2 + 1] = -1;
 }
 
-// Read here as a word, though the definition returns a Uint8.
-Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
-
 // Runs the place's Psynergy script once for each kind of metatile Cyclone
 // touched (FIELD_STATE.psynergyMetatiles), lowest metatile behaviour first.
-void   fdPsynergyRunTouchedScripts(void)
+void fdPsynergyRunTouchedScripts(void)
 {
     FIELD_EFFECT_STATE *effectState = RamHeapSlots->fieldEffectState;
     TOUCH_METATILE     *metatiles =
@@ -429,7 +435,3 @@ void fdParticleBurstStart(void)
     slSoundPlayStub(SE_SHIMMER);
     slSetEvent(fdParticleBurstUpdate, EVENT_PASS_TICK);
 }
-
-#undef MAD_PLANT_LEAP_TICKS
-#undef CYCLONE_ARC_PIXELS
-#undef CYCLONE_ARC_PIXEL_STEP

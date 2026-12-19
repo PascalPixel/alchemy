@@ -3,8 +3,7 @@
 
 // The rooms inside the Gabomba Statue (gabomba_statue.c): their scripts, and
 // the functions of the cogs, the ladders, the offering's clock and the channel
-// puzzle; with fdActorSetMetatileOpen and scActorsSetDrawn, which other scenes
-// keep copies of.
+// puzzle.
 
 #include "types.h"
 #include "resource_ids.h"
@@ -116,17 +115,14 @@ Sint32 scGabombaStatueLayChannel(Sint32 value);
 
 void   scGabombaStatueCountDownShowingClock(void);
 void   scGabombaStatueCountDown(void);
-void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
-void scGabombaStatueFadeByDepth(void);
+void   scGabombaStatueFadeByDepth(void);
 
-void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
+void   scGabombaStatueLandFromFall(void);
 
-void scGabombaStatueLandFromFall(void);
+void   scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z);
 
-void scGabombaStatueClimbDownLadder(Sint32 x, Sint32 z);
-
-Sint32        scGabombaStatueGetClock(void);
+Sint32 scGabombaStatueGetClock(void);
 extern Uint32 GabombaStatueCogShapes[];
 
 // Coils a rope at its first post (fdRopeCoil, through the overlay's own import

@@ -1,6 +1,10 @@
 // The preview of what setting or removing a Djinni changes.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "battle/battle.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
 #include "window/djinn_preview.h"
 
 // How many bytes of NumberTextBuffer are widened: the eleven characters
@@ -485,10 +489,3 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
     slHeapRelease(numberText);
     return window;
 }
-
-#undef TOTAL_LABEL_X
-#undef STAT_WINDOW_WIDTH
-#undef OLD_VALUE_X
-#undef OLD_DEFENSE_AGILITY_TEXT
-#undef OLD_DEFENSE_AGILITY_X
-#undef PSYNERGY_PROMPT_X

@@ -43,14 +43,14 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
-#include "sound/sound_driver_symbols.h"
+#include "field/map_grid.h"
+#include "field/script.h"
 #include "game/system_call.h"
+#include "scene/exits/vale.h"
 #include "scene/field_effect_spawn.h"
 #include "scene/pushed_actor.h"
-#include "field/map_grid.h"
 
 extern Sint32         ValeCaveWalkTargets[][2];
 extern SCENE_ENTRANCE ValeCaveMouthEntrances[];

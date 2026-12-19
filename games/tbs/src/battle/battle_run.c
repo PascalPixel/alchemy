@@ -1,6 +1,22 @@
 // A whole battle, btRun, and the lists of the units in it.
 
 #include "battle_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_random.h"
+#include "battle/first_strike.h"
+#include "battle/formations.h"
+#include "battle/staging.h"
+#include "field/engine_stubs.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "sound/sound_driver_symbols.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
 
 // A name letter past every edition's last (Z, the Japanese edition's 26th),
 // which leaves an enemy's name bare, as The Lost Age names it.

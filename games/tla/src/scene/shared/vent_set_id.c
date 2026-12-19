@@ -1,6 +1,6 @@
 // Sets a vent's actor.
 #include "game/game.h"
-#include "scene/scene_effects.h"
+#include "scene/vents.h"
 
 void scVentSetId(Sint32 i, Sint32 id)
 {

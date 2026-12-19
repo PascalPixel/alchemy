@@ -1,6 +1,10 @@
 // Monster bites and slashes on one target.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The motes in PARTICLES, 128 for each target, then the strike sparks.
 #define TARGET_STRIKE_MOTES_PER_TARGET 128
@@ -656,19 +660,3 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef TARGET_STRIKE_SPARKS
-#undef TARGET_STRIKE_VALUE
-#undef TARGET_STRIKE_SMOKE_PICTURES
-#undef TARGET_STRIKE_SMOKE_PUFFS
-#undef TARGET_STRIKE_SMOKE_TICKS
-#undef TARGET_STRIKE_SPARKS_PER_SLASH
-#undef TARGET_STRIKE_SPARKS_PER_BITE
-#undef TARGET_STRIKE_SPARKS_SHOWN
-#undef TARGET_STRIKE_PUFFS_PER_HIT
-#undef TARGET_STRIKE_HIT_BLOCK
-#undef TARGET_STRIKE_HIT
-#undef TARGET_STRIKE_DRAIN_MOTES
-#undef TARGET_STRIKE_MOTE_FLIGHT_TICKS
-#undef TARGET_STRIKE_BITE_Y
-#undef TARGET_STRIKE_FANGS_MET

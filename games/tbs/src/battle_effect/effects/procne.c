@@ -1,6 +1,12 @@
 // The Procne summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Ticks of Procne.
 #define PROCNE_TICKS            400
@@ -680,34 +686,3 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef PROCNE_TICKS
-#undef PROCNE_ARRIVAL_TICK
-#undef PROCNE_DROP_TICK
-#undef PROCNE_COMET_TICK
-#undef PROCNE_COMET_INTERVAL
-#undef PROCNE_SPRITES
-#undef PROCNE_WHIRLWIND_WIDTH
-#undef PROCNE_WHIRLWIND_HEIGHT
-#undef PROCNE_WHIRLWIND_PICTURE
-#undef PROCNE_WHIRLWIND_FOOT_HEIGHT
-#undef PROCNE_DUST
-#undef PROCNE_COMET_PICTURES
-#undef PROCNE_DUST_MOTES
-#undef PROCNE_DUST_SPIN_GAIN
-#undef PROCNE_DUST_SPIN_MAX
-#undef PROCNE_CORE_RADIUS
-#undef PROCNE_SPIN_GAIN
-#undef PROCNE_SKY_SPIN
-#undef PROCNE_SWAY
-#undef PROCNE_BOB
-#undef PROCNE_GATHERING_SPARKS
-#undef PROCNE_RING
-#undef PROCNE_RING_MOTES
-#undef PROCNE_COMET_PARTICLES
-#undef PROCNE_STRIKES
-#undef PROCNE_STRIKE_SPARKS
-#undef PROCNE_STRIKE_SPARK_ROWS
-#undef PROCNE_DEPTH_NEAR
-#undef PROCNE_DEPTH_FAR
-#undef PROCNE_SPARK_SIZE

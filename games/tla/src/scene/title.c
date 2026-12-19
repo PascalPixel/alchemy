@@ -10,10 +10,10 @@
 #include "field/script_inline.h"
 #include "field/field.h"
 #include "field/field_engine_script.h"
-#include "game/game.h"
 #include "macros.h"
 #include "menu/menu.h"
-#include "scene/scene.h"
+#include "scene/exits/prologue.h"
+#include "field/map_grid.h"
 #include "scene/title.h"
 
 extern Sint16 TitleVramBlock;

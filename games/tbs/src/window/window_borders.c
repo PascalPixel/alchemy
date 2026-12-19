@@ -1,6 +1,10 @@
 // Window zoom and borders, and opening and waiting on message windows.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "battle/battle_state.h"
+#include "field/engine_stubs.h"
+#include "game/main_routine_state.h"
 
 // The pixels between sprite glyphs at a message's start.
 #define TEXT_DEFAULT_LETTER_SPACING 9

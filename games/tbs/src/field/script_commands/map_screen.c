@@ -2,6 +2,18 @@
 // name of the area nearest it.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
+#include "field/scene_tables.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "resource_ids.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The generated marker pictures: four 16-colour 8 by 8 tiles, 32 bytes each.
 #define MAP_SCREEN_MARKER_TILES      4
@@ -619,28 +631,3 @@ void fdWorldMapZoomOutWhileLHeld(void)
         slResumeOverlayEvents();
     }
 }
-
-#undef MAP_SCREEN_MARKER_TILES
-#undef MAP_SCREEN_MARKER_TILE_BYTES
-#undef MAP_SCREEN_MARKER_ROW
-#undef MAP_SCREEN_AREA_MARKER_TILE
-#undef MAP_SCREEN_PALETTE_BYTES
-#undef MAP_SCREEN_CURSOR_DEPTH
-#undef MAP_SCREEN_WIDTH
-#undef MAP_SCREEN_HEIGHT
-#undef WORLD_MAP_WORLD_SIZE
-#undef WORLD_MAP_X_ORIGIN
-#undef WORLD_MAP_FIRST_AREA_ACTOR
-#undef MAP_SCREEN_MARKER_CAPACITY
-#undef MAP_SCREEN_CURSOR_PART
-#undef MAP_SCREEN_CURSOR_MIN_SPEED
-#undef MAP_SCREEN_CURSOR_MAX_SPEED
-#undef MAP_SCREEN_CURSOR_ACCELERATION
-#undef MAP_SCREEN_MARKER_BLEND_STEPS
-#undef MAP_SCREEN_CURSOR_MIN_X
-#undef MAP_SCREEN_CURSOR_MAX_X
-#undef MAP_SCREEN_CURSOR_MAX_Y
-#undef MAP_SCREEN_MARKER_ALLOCATION_SIZE
-#undef MAP_SCREEN_CURSOR_SNAPS
-#undef MAP_SCREEN_NAME_RANGE
-#undef MAP_SCREEN_NAME_LEFT

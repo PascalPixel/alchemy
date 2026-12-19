@@ -145,11 +145,7 @@ build of _The Broken Seal_ rather than the later international builds:
   [`scene_items.s`](../../games/tla/src/field/scene_items.s) anchored to map
   `points.tsv`, standardises 12 windows across all editions, and expands the
   international text decoder for grammatical articles and plurals.
-- **What stayed 100% shared (`games/common/`):** Outside the GBA SDK Flash and
-  MusicPlayer2000 libraries (`games/common/sdk/`), only a handful of low-level
-  primitives stayed byte-for-byte identical across both cartridges and live in
-  [`games/common/`](../../games/common/README.md) (`stddef.h`, `features.h`,
-  `static_assert.h`, `engine/rom_start.c`, `engine/move_to_front.inc`,
-  `engine/background_decode.inc`, and `engine/blitter_color_fragments.s`). All
-  diverging Camelot game code remains in separate `games/tbs/` and `games/tla/`
-  trees with no `#ifdef GAME_TBS` merging.
+- **Shared code.** The two games use the same packed Djinn entries and the
+  same inventory compaction routine. Their party sizes, menu layouts and
+  shop stock differ. The [shared code guide](../../games/common/README.md)
+  covers these boundaries, the engine routines and the SDK libraries.

@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_SCENE_EFFECTS_H
 #define ALCHEMY_SCENE_EFFECTS_H
 
-// Shared scene visual effects, particles, geysers, vents, smoke, lightning,
+// Shared scene visual effects, particles, geysers, smoke, lightning,
 // whirlwinds, sparks and cached tile tables.
 
 #include "fixed_math.h"
@@ -31,29 +31,6 @@ typedef struct LIGHT_OAM
     Uint16 attr3; // no code names it
 } LIGHT_OAM;
 
-// A spark of the aerie's beam: where it is, how fast it drifts up and its age
-// in ticks.
-typedef struct BEAM_SPARK
-{
-    Sint32 pos[3];
-    Sint32 unusedBeforeDrift; // no code names it
-    Sint32 drift;             // taken off its height each tick
-    Sint32 unusedAfterDrift;  // no code names it
-    Uint32 age;
-} BEAM_SPARK;
-
-// The sprite words as one stored pair, or the attributes field by field.
-typedef union SPARK_OAM
-{
-    struct
-    {
-        Uint32 first;
-        Uint32 second;
-    } words;
-
-    OAM_DATA oam;
-} SPARK_OAM;
-
 // The field effect state as the Golden Rings read it: the VRAM cache entry
 // their sprites share, in bytes FIELD_EFFECT_STATE leaves unnamed.
 typedef struct LINKED_EFFECT_STATE
@@ -61,19 +38,6 @@ typedef struct LINKED_EFFECT_STATE
     Uint8  beforeVramBlock[1984];
     Uint16 vramBlock;
 } LINKED_EFFECT_STATE;
-
-// A spark of Venus Lighthouse's entrance: its position and velocity in 16.16
-// pixels, and its tick.
-typedef struct SPARK_STATE
-{
-    Sint32 x;
-    Sint32 y;
-    Sint32 z;
-    Sint32 velocityX;
-    Sint32 velocityY;
-    Sint32 velocityZ;
-    Sint32 frame;
-} SPARK_STATE;
 
 // The pictures of Gabomba Statue's channel pieces, 16 pixels square in 256
 // colours, one for each piece in the order of the statue's CHANNEL_PIECE
@@ -89,10 +53,6 @@ extern Uint8        FieldPathGlowTiles[];
 // The energy block's glow, 32 by 64 pixels in 256 colours
 // (graphics/field/cached_c.png).
 extern Uint8        FieldEnergyBlockGlowTiles[];
-
-// Compressed tiles the Dullahan's room unpacks into the VRAM cache for its glow
-// sprites (graphics/field/cached_d.png).
-extern Uint8        FieldCachedTilesD[];
 
 // Compressed ground tiles (graphics/field/ground_tiles.png).
 extern const Uint8  FieldGroundTiles[];
@@ -179,51 +139,6 @@ extern const Uint8 FieldGeyserTiles[];
 // scAirsRockInsideRideWhirlwind.
 #define RAISED_RIDE_WHIRLWIND  200
 
-// The vents of Aqua Rock and Taopo Swamp (VENT_WORK, shared/vent_*.c): the most
-// vents a room has, and the most actors besides the leader their puffs land on.
-#define VENT_MAX               16
-#define VENT_IDS_MAX           4
-
-// One vent: whether it blows, the ticks to its next puff, its position and its
-// gust's speed, in 16.16 pixels a tick.
-typedef struct VENT_ENTRY
-{
-    Sint16 active;
-    Sint16 timer;
-    FIXED  x;
-    FIXED  y;
-    FIXED  z;
-    FIXED  value;
-} VENT_ENTRY;
-
-// The vents of the room, in the inventory snapshot's spare space (VENT_STATE):
-// their tick counter, the room's hook run each tick, its vents and the actors
-// their puffs land on, besides the leader.
-typedef struct VENT_WORK
-{
-    Sint32     count;
-    Sint32     (*hook)(void);
-    VENT_ENTRY entries[VENT_MAX];
-    Uint16     ids[VENT_IDS_MAX];
-} VENT_WORK;
-
-// The vents' state, kept in the inventory snapshot's spare space.
-#define VENT_STATE    ((VENT_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
-
-// How far apart a and b are, never negative, as a vent's thrown object tests
-// whether it rests on another in x and z (scene/shared/actor_vent_bounce.c).
-// Each is read twice.
-#define DIFF(a, b)    ((a) - (b) >= 0 ? (a) - (b) : (b) - (a))
-// The names scene/shared/actor_vent_bounce.c's two functions take in both
-// rooms' copies: whether a thrown object rests on another, and its motion.
-#define VENT_TOUCHING VentIsTouching
-#define VENT_BOUNCE   scVentBounce
-
-// Vent index's entry: `state` moved on by index entries and read as the first,
-// as the vents' accessors (scVentSetBlowing, scVentSetGust) read it.
-#define VENT_AT(state, index)                                                  \
-    ((VENT_WORK *)((Uint8 *)(state) + (index) * sizeof(VENT_ENTRY)))
-
 void          scPaletteCycleSetPausesInScripts(Sint32 value);
 void          scJupiterLighthouseLoadPalettes(Sint32 mode);
 void          scActorRaiseFromMetatile(Sint32 id);
@@ -251,7 +166,5 @@ struct ACTOR *scCreateImportedActor(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
 void          scRockEndFalling(void);
 void          fdGroundParticlesDraw(void);
 void          scGroundParticlesSetAnchor(Sint32 id);
-Sint32        scVentAdvanceCounter(Sint32 limit);
-void          scVentSetGust(Sint32 index, Sint32 value);
-void          scVentSetId(Sint32 i, Sint32 id);
+
 #endif

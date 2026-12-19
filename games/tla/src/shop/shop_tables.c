@@ -4,7 +4,9 @@
 // shop's pictures, apart from its code.
 
 #include "shop_internal.h"
+#include "forge.h"
 #include "item_ids.h"
+#include "shop/sanctum.h"
 #include "sounds.h"
 
 // clang-format off

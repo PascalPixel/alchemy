@@ -2,6 +2,12 @@
 // until it is ready.
 
 #include "battle_internal.h"
+#include "sounds.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Unused: makes three empty DMA3 transfers after a multiplication whose result
 // it drops.

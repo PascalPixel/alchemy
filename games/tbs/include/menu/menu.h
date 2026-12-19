@@ -4,6 +4,7 @@
 // The menus: the field menu's Item, Psynergy, Status and Djinn screens, the
 // title and the credits, with the tables, strings and pictures they share.
 
+#include "rom_table.h"
 #include "fixed_math.h"
 #include "types.h"
 #include "edition.h"
@@ -19,9 +20,9 @@ extern Uint8       MenuListOrderEquippedThenItems[];
 extern Uint8       MenuListOrderEquippedThenEquipment[];
 extern Uint8       MenuListOrderEquipmentFirst[];
 // `-`, before a stat change that is not a gain (mnItemMenuDrawStat).
-extern Uint8       MenuMinusSignString;
+extern const Uint8 MenuMinusSignString[];
 // `+`, before a stat gain.
-extern Uint8       MenuPlusSignString;
+extern const Uint8 MenuPlusSignString[];
 // The field menu's command by icon position plus one, a row of 6 with the Djinn
 // icon and one without: 1 Psynergy, 2 Djinn, 3 Item, 4 Status
 // (mnFieldMenuSelectCommand).
@@ -35,7 +36,6 @@ extern Uint8       ShopGlyphBytes[];
 extern const Uint8 StatusScreenLevelLetterString[];
 
 struct SPR;
-struct ACTOR_SYSTEM_STATE;
 struct SELECTION_MENU_STATE;
 struct MENU_CURSOR;
 
@@ -58,100 +58,97 @@ extern Uint8       MenuDjinnArrowDownTiles[];
 // The item menu's quantity picture (quantity.4bpp).
 extern const Uint8 MenuQuantityTiles[];
 // The Djinn menu's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern const char  DjinnMenuTextLevel[];
+extern const Uint8 DjinnMenuTextLevel[];
 // `/`, between the Djinn menu's numbers.
-extern const char  DjinnMenuTextSlash[];
-// HEAP_SLOT_ACTOR_SYSTEM: the actor system's state (ACTOR_SYSTEM_STATE).
-#define ActorSystemStateWork                                                   \
-    (*(struct ACTOR_SYSTEM_STATE **)&HeapSlots[HEAP_SLOT_ACTOR_SYSTEM])
+extern const Uint8 DjinnMenuTextSlash[];
 // HEAP_SLOT_SELECTION_MENU: the selection screen while it runs.
 #define SelectionMenuStateWork                                                 \
     (*(struct SELECTION_MENU_STATE **)&HeapSlots[HEAP_SLOT_SELECTION_MENU])
 // Nonzero offers Battle on the File Screen, when a file has any of game flags
 // 48 to 127 set.
-extern Sint16       TitleBattleOptionEnabled;
+extern Sint16          TitleBattleOptionEnabled;
 // The Japanese item menu's help: `L+A:`, before the arrange help.
-extern Uint8        ItemMenuArrangeKeysString[];
+extern const Uint8     ItemMenuArrangeKeysString[];
 // The item command cursor's x in pixels, three columns on each of two rows (not
 // in Japanese).
-extern Sint32       ItemMenuCommandColumnXTable[];
+extern Sint32          ItemMenuCommandColumnXTable[];
 // The Japanese item menu's help: `R:`.
-extern Uint8        ItemMenuEquipmentKeyString[];
+extern const Uint8     ItemMenuEquipmentKeyString[];
 // One 4-bit tile (backdrop.4bpp), a down arrow: the Djinn screens draw it
 // between a thing and what a change makes of it (a Djinni set and on standby, a
 // class and the next), and the Djinn preview blinks it, drawing it and a fill
 // of the window background (TEXT_CANVAS_BACKGROUND_WORD) in turn every four
 // ticks.
-extern const Uint8  MenuChangeArrowTile[];
+extern const Uint8     MenuChangeArrowTile[];
 // The colon the debug menus' scene and flag rows draw (window/screens/debug.c):
 // `:`.
-extern const Uint8  MenuColonString[];
+extern const Uint8     MenuColonString[];
 // The selection screen's left arrow, 8 by 16 at 256 colours
 // (graphics/ui/sprite_cursors/left).
-extern Uint8        MenuCursorLeftActorTiles[];
+extern Uint8           MenuCursorLeftActorTiles[];
 // `0123456789ABCDEF`, drawn by a debug window.
-extern const Uint8  MenuHexDigitsString[];
+extern const Uint8     MenuHexDigitsString[];
 // The HP label: `HP`; `KP` in German, `PV` in Spanish and French, `PS` in
 // Italian.
-extern const Uint8  MenuHpString[];
+extern const Uint8     MenuHpString[];
 // The Status screen's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern const Uint8  MenuLvString[];
+extern const Uint8     MenuLvString[];
 // The four Djinn sprites, one per element from SPRITE_VENUS_DJINNI to
 // SPRITE_JUPITER_DJINNI, that mnFileListShowDjinnSprites shows in a row.
-extern const Sint32 FileListDjinnSpriteIds[4];
+extern const Sint32    FileListDjinnSpriteIds[4];
 // `.`, the decimal point of an item's stat multiplier (`x1.2`).
-extern Uint8        MenuPointString[];
+extern const Uint8     MenuPointString[];
 // The PP label: `PP`; `EP` in Japanese.
-extern const Uint8  MenuPpString[];
+extern const Uint8     MenuPpString[];
 // The File Screen's action by icon position, a row of 6 for each layout: 0 New
 // Game, 1 Continue, 2 Copy, 3 Erase, 4 Battle, 5 Send.
-extern Sint8        FileListActionByPosition[];
+extern Sint8           FileListActionByPosition[];
 // Ticks mnIconMenuAnimateTo waits at each icon on its way, by icons still to
 // go.
-extern Uint8        MenuSelectionStepDelays[];
+extern Uint8           MenuSelectionStepDelays[];
 // `L:`, the Japanese Psynergy menu's first shortcut label.
-extern const Uint8  MenuShortcutLColonString[];
+extern const Uint8     MenuShortcutLColonString[];
 // `L`, the first shortcut's label beside an ability name wider than 11
 // (Japanese only).
-extern const Uint8  MenuShortcutLString[];
+extern const Uint8     MenuShortcutLString[];
 // `R:`, the second shortcut's label (Japanese only).
-extern const Uint8  MenuShortcutRColonString[];
+extern const Uint8     MenuShortcutRColonString[];
 // `R`, the second shortcut's label beside an ability name wider than 11
 // (Japanese only).
-extern const Uint8  MenuShortcutRString[];
+extern const Uint8     MenuShortcutRString[];
 // `/`, between a current and a maximum.
-extern const Uint8  MenuSlashString[];
+extern const Uint8     MenuSlashString[];
 // `x`, before an item's stat multiplier (not in Japanese).
-extern Uint8        MenuTimesString[];
+extern const Uint8     MenuTimesString[];
 // The command icons of the settings menu's choices: sleep's two, the voice's
 // two and the message speed's three.
-extern Sint8        SettingsMenuSleepIcons[];
-extern Sint8        SettingsMenuSpeechIcons[];
-extern Sint8        SettingsMenuSpeedIcons[];
+extern ROM_TABLE Sint8 SettingsMenuSleepIcons[];
+extern ROM_TABLE Sint8 SettingsMenuSpeechIcons[];
+extern ROM_TABLE Sint8 SettingsMenuSpeedIcons[];
 // The status panel's level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern Uint8        StatusPanelLevelString[];
+extern const Uint8     StatusPanelLevelString[];
 // Pixels: the menu cursor's bob to the right and up, one step at a time.
-extern Uint8        MenuCursorBobX[];
-extern Uint8        MenuCursorBobY[];
+extern Uint8           MenuCursorBobX[];
+extern Uint8           MenuCursorBobY[];
 // A debug window's title: `ENERGY`.
-extern Uint8        DebugMenuEnergyTitle[];
+extern const Uint8     DebugMenuEnergyTitle[];
 // A debug window's title: `ITEM`.
-extern Uint8        DebugMenuItemTitle[];
+extern const Uint8     DebugMenuItemTitle[];
 // A debug window's label: `PAGE:`.
-extern Uint8        DebugMenuPageLabel[];
+extern const Uint8     DebugMenuPageLabel[];
 // `-`, between the first and last entry numbers of a debug window's page (32 a
 // page).
-extern Uint8        DebugMenuRangeDash[];
+extern const Uint8     DebugMenuRangeDash[];
 // A debug window's title: `STATUS`.
-extern Uint8        DebugMenuStatusTitle[];
+extern const Uint8     DebugMenuStatusTitle[];
 // The settings menu's slider colours (graphics/ui/slider_palette).
-extern const Uint16 SettingsMenuSliderPalette[];
+extern const Uint16    SettingsMenuSliderPalette[];
 // The settings menu's slider, 32 by 8 (slider.4bpp32x8).
-extern const Uint8  SettingsMenuSliderTiles[];
+extern const Uint8     SettingsMenuSliderTiles[];
 // The title's imports of mnTitleShowCamelotLogoStub and mnCreditsRunStub,
 // called with an argument the functions do not take.
-void                slImportTitleShowCamelotLogo(Sint32 mode);
-void                slImportCreditsRun(Sint32 mode);
+void                   slImportTitleShowCamelotLogo(Sint32 mode);
+void                   slImportCreditsRun(Sint32 mode);
 
 struct UNIT;
 struct DJINN_LIST_TABLE;

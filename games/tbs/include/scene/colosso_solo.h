@@ -9,9 +9,8 @@
 #include "types.h"
 
 // The exits shared/colosso_solo.c takes, numbered alike in the three Colosso
-// match scenes (scene_exits.h): its way from lending a hand to the race (such
-// as COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE), and its way back out to the
-// Colosseum.
+// match scenes (scene/exits/colosseum.h). One leads from lending a hand to
+// the race, the other back to the Colosseum.
 typedef enum COLOSSO_SOLO_EXIT
 {
     COLOSSO_SOLO_TO_RACE      = 10,

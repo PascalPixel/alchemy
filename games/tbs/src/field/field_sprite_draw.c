@@ -1,6 +1,10 @@
 // Drawing sprites: composing their animations and placing them on screen.
 
 #include "field_internal.h"
+#include "field_animation.h"
+#include "macros.h"
+#include "field/facing.h"
+#include "graphics/graphics.h"
 
 // Draws one sprite animation's picture into a sprite's pixel buffer
 // (fdRenderDecodePicture, run from RAM).

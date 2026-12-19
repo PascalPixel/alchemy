@@ -1,6 +1,13 @@
 // Move: a hand pushes the target, steered with the d-pad.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "../psynergy_hands.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "field/scene_tables.h"
+#include "macros.h"
 
 // Returns the direction of the d-pad (TRIG_TURN a full turn): right
 // FACING_EAST, down FACING_SOUTH, left FACING_WEST, up FACING_NORTH;

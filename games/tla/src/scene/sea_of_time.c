@@ -21,8 +21,33 @@
 #include "field/actor_script.h"
 #include "macros.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
-#include "game/game.h"
+#include "scene/exits/lemuria.h"
+#include "scene/exits/lemurian_ship.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "flags.h"
+
+// A place on the Sea of Time's lap, in 16.16 pixels.
+typedef struct SPOT
+{
+    Sint32 x;
+    Sint32 z;
+} SPOT;
+
+// The six places of the Sea of Time's lap where spray rises once the lap has
+// been run more than three times.
+typedef struct SPOTS
+{
+    SPOT spot[6];
+} SPOTS;
+
+// The 14 colours of BG palette 3 (entries 1 to 14) that the fade returns to,
+// copied from palette RAM by scInit and rotated by scSeaOfTimeAnimateSea in
+// step with BG palette entries 49 to 62.
+typedef struct SAVED_COL
+{
+    Uint16 colors[14];
+} SAVED_COL;
 
 extern volatile Uint32 SeaOfTimeLastSwirlStepTick;
 extern Uint32          SeaOfTimeSwirlStepTicks;

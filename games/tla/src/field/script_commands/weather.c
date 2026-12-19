@@ -2,7 +2,14 @@
 // rain, and the storm's lightning.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_blend.h"
+#include "field/map_grid.h"
 #include "field/weather.h"
+#include "flags.h"
+#include "graphics/palette_buffers.h"
+
+#define OAM_SIZE_32X16 2
 
 // The Broken Seal's rain each tick (fdGroundParticlesStart, which nothing
 // calls), kept whole: each drop falls from up to the right, splashes and plays

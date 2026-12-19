@@ -1,7 +1,19 @@
 // Running a field Psynergy by its kind, and helpers its kinds share.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "macros.h"
 #include "scene/actor_polar_target.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Runs one step of the current field Psynergy: an FIELD_PSYNERGY_HANDLER.
 void fdPsynergyRunHandler(Sint32 kind)

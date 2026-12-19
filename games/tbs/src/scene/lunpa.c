@@ -59,11 +59,15 @@
 #include "macros.h"
 #include "sounds.h"
 #include "field/field_effect.h"
-#include "scene/floating_nut.h"
-#include "scene/catch_nut.h"
+#include "field/script.h"
 #include "game/system_call.h"
-#include "text/msg_ids.h"
+#include "scene/catch_nut.h"
+#include "scene/exits/lunpa.h"
+#include "scene/exits/vault.h"
+#include "scene/exits/world_map.h"
 #include "scene/field_effect_spawn.h"
+#include "scene/floating_nut.h"
+#include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE LunpaEntrances[];
 extern SCENE_ENTRANCE LunpaFortressGatesEntrances[];
@@ -74,8 +78,6 @@ extern ACTOR_PLACE    LunpaFortressGatesActorPlacements[];
 extern CUE            LunpaSealedCues[];
 extern CUE            LunpaReopenedCues[];
 extern CUE            LunpaFortressGatesCues[];
-
-// Lunpa's and the gates' entrances and exits are in scene_exits.h.
 
 // Unused: the exit of a third road out of the gates
 // (METATILE_BEHAVIOR_LUNPA_FORTRESS_GATES_THIRD_ROAD), which no metatile of the

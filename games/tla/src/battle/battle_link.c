@@ -1,6 +1,13 @@
 // Link battles: the parties and Djinn exchanged, and the turn handshake.
 
 #include "battle_internal.h"
+#include "edition_values.h"
+#include "macros.h"
+#include "game/game.h"
+#include "text/msg_ids.h"
+
+// The length of a unit's name, its terminator excluded.
+#define UNIT_NAME_LENGTH 14
 
 // What a link battle sends of each party member, and of the Djinn recovery
 // list, in bytes.

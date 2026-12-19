@@ -1,6 +1,12 @@
 // Showing a found item, and Reveal's sparkles on hidden things.
 
 #include "field_engine_internal.h"
+#include "field/map_grid.h"
+#include "field/script_commands.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "window/stubs.h"
 
 // Keeps the party leader off the treasure spots: a leader within 16 pixels of a
 // treasure spot's centre is moved 20 pixels from that centre, in the direction

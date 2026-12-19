@@ -2,6 +2,13 @@
 // a whirl of sparks, and the field particles that fly to their targets.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_engine.h"
+#include "field/stubs.h"
+#include "graphics/graphics.h"
+#include "window/window.h"
 
 // Moves a 2D point by its velocity, damped and pulled by gravity
 // (fdAdvanceWithGravity2D).

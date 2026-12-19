@@ -1,6 +1,33 @@
 // The battle Djinn menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "djinn_ids.h"
+#include "sounds.h"
+#include "battle/battle_action.h"
+#include "battle/battle_side.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/menu_list.h"
+
+// The Djinn menu's blinking arrow (djinn_blink.list.tsv), and where each
+// element's standby count sits in the party status window (icon_menu_tables.c).
+// The arrow tile mnBattleDjinnMenuRun copies to the two BG tiles from
+// DJINN_MENU_ARROW_TILE each tick: the first blinks (four ticks shown, four
+// blank), the second stays.
+extern const Uint8 DjinnMenuBlinkTile[32];
+
+#define DJINN_MENU_ARROW_VRAM                                                  \
+    (BG_CHAR_BLOCK(0) + DJINN_MENU_ARROW_TILE * TILE_SIZE_4BPP)
+// Where each element's standby Djinn count sits in the party status window's
+// Djinn column, a two-by-two grid of tiles: it blinks while the Djinni under
+// the Djinn menu's cursor is of that element, on standby and ready to summon.
+extern Uint8 DjinnMenuElementXOffsets[4];
+extern Uint8 DjinnMenuElementYOffsets[4];
 
 // A recovering Djinni's turns left: its digits and their x in the list, in
 // pixels.

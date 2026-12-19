@@ -17,10 +17,11 @@
 // tree in the southeast digs up a Psy Crystal.
 
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_script.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/daila.h"
+#include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"

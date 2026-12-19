@@ -15,12 +15,11 @@
 // stands in the arranging, and trade their parties before the battle.
 
 #include "flags.h"
-#include "battle/battle.h"
 #include "battle/arena_link.h"
+#include "battle/battle.h"
 #include "battle/battle_side.h"
-#include "debug/debug.h"
 #include "field/script_inline.h"
-#include "graphics/graphics.h"
+#include "shop/shop.h"
 #include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
 

@@ -10,12 +10,27 @@
 #include "field/field_sprite.h"
 #include "graphics/palette_buffers.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine_script.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/northern_reaches.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
+
+// The sprite words as one stored pair, or the attributes field by field.
+typedef union SPARK_OAM
+{
+    struct
+    {
+        Uint32 first;
+        Uint32 second;
+    } words;
+
+    OAM_DATA oam;
+} SPARK_OAM;
 
 // The Magma Ball has shattered the ice wall.
 #define FLAG_ICE_WALL_SHATTERED 0x90e

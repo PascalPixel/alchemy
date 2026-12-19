@@ -19,7 +19,6 @@
 #include "macros.h"
 #include "field/actor_script.h"
 #include "scene/airs_rock.h"
-#include "scene/gabomba_statue.h"
 #include "graphics/palette_buffers.h"
 #include "window/window.h"
 
@@ -308,7 +307,10 @@ Sint32 AirsRockInsideStampedHeight BSS_DATA;
 Sint32 AirsRockInsideStampedX      BSS_DATA;
 Sint32 AirsRockInsideStampedZ      BSS_DATA;
 
-#include "scene/scene.h"
+#include "scene/exits/airs_rock.h"
+#include "scene/orbit.h"
+#include "scene/scene_puzzles.h"
+#include "scene/scene_effects.h"
 #include "field/call.h"
 #include "game/game.h"
 #include "edition.h"

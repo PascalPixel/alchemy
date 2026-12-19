@@ -56,13 +56,14 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "field/speaker.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
+#include "game/system_call.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/kolima.h"
 #include "scene/kolima_palette.h"
 #include "scene/party_nod.h"
-#include "game/system_call.h"
 #include "text/msg_ids.h"
 
 extern Sint32            KolimaForestTreeGaretApproachActions[];

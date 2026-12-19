@@ -2,8 +2,23 @@
 // set, put on standby, give or trade.
 
 #include "menu_internal.h"
+#include "djinn_internal.h"
+#include "ability_ids.h"
+#include "battle/battle.h"
+#include "battle/stubs.h"
+#include "field/engine_stubs.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 #include "window/djinn_counts.h"
 #include "window/grid.h"
+#include "window/message_speed.h"
 
 // The highlight over a Djinni's name in the Djinn list, in tiles: wider outside
 // Japanese, for the longer names.
@@ -16,7 +31,7 @@
 // The Djinni of a list entry as gmDjinnSetStub and the other Djinn routines
 // take it: its party member, element and number.
 #define DJINN_OF_ENTRY(entry)                                                  \
-    DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry)
+    DJINN_MEMBER(entry), DJINN_ENTRY_ELEMENT_OF(entry), DJINN_NUMBER(entry)
 
 // Whether a list entry's Djinni can be set now, and whether it is set or can
 // be: the Djinn the list does not show in yellow as recovering.
@@ -586,7 +601,7 @@ MENU_BACKDROP_RESULT mnOpenBackdropScreen(void)
     mnGraphicsExpandVRAMTilesByColorTableStub(
         (Uint16 *)(BG_CHAR_BLOCK(1)
                    + DJINN_BACKDROP_DIGIT_TILE * TILE_SIZE_4BPP));
-    slWordsCopy(BG_CHAR_BLOCK(1) + DJINN_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
+    slWordsCopy(BG_CHAR_BLOCK(1) + DJINN_BACKDROP_BORDER_TILE * TILE_SIZE_4BPP,
                 MenuChangeArrowTile,
                 TILE_SIZE_4BPP);
     slDMAXCopy(slPaletteGetBasicSpriteColors(),
@@ -748,7 +763,7 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
             for (listIndex = 0; listIndex < table->counts[memberColumn];
                  listIndex++)
             {
-                if (element != DJINN_ELEMENT(entries[listIndex]))
+                if (element != DJINN_ENTRY_ELEMENT_OF(entries[listIndex]))
                     continue;
                 // TEXT_COLOR_RED when not set; TEXT_COLOR_YELLOW over it when
                 // it is neither set nor ready to set, that is recovering (or
@@ -762,7 +777,8 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
                     mnTextSetColorStub(TEXT_COLOR_YELLOW);
                 mnWindowSetTilemapEntryStub(
                     menu->listWindow,
-                    DJINN_ELEMENT(entries[listIndex]) + DJINN_ELEMENT_TILE,
+                    DJINN_ENTRY_ELEMENT_OF(entries[listIndex])
+                        + DJINN_ELEMENT_TILE,
                     memberColumn * DJINN_COLUMN_TILES + 1,
                     lineIndex + 2,
                     TILEMAP_ENTRY_PLAIN);
@@ -774,7 +790,7 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
                         x, y, memberColumn, lineIndex, DJINN_COLUMN_WIDTH, 8);
                     mnTextDrawMessageAsTilesStub(
                         MsgDjinnName
-                            + DJINN_ELEMENT(entries[listIndex])
+                            + DJINN_ENTRY_ELEMENT_OF(entries[listIndex])
                                   * DJINN_PER_ELEMENT
                             + DJINN_NUMBER(entries[listIndex]),
                         menu->listWindow,
@@ -1267,16 +1283,18 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             {
 #if LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH                \
     || LANGUAGE == LANGUAGE_ITALIAN
-                mnWindowSetTilemapEntryStub(menu->helpWindow,
-                                            DJINN_ELEMENT(menu->pairEntries[0])
-                                                + DJINN_ELEMENT_TILE,
-                                            0,
-                                            0,
-                                            TILEMAP_ENTRY_PLAIN);
+                mnWindowSetTilemapEntryStub(
+                    menu->helpWindow,
+                    DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0])
+                        + DJINN_ELEMENT_TILE,
+                    0,
+                    0,
+                    TILEMAP_ENTRY_PLAIN);
                 mnMessageArgumentPushStub(menu->shownMember[0],
                                           MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(
-                    DJINN_ELEMENT(menu->pairEntries[0]) * DJINN_PER_ELEMENT
+                    DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0])
+                            * DJINN_PER_ELEMENT
                         + DJINN_NUMBER(menu->pairEntries[0])
                         + ABILITY_DJINNI_FIRST,
                     MESSAGE_ARGUMENT_ABILITY);
@@ -1288,16 +1306,18 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 mnTextDrawMessageAsTilesStub(
                     MsgDjinnOwnerLabel, menu->helpWindow, 0, 0);
                 mnMessageArgumentPushStub(
-                    DJINN_ELEMENT(menu->pairEntries[0]) * DJINN_PER_ELEMENT
+                    DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0])
+                            * DJINN_PER_ELEMENT
                         + DJINN_NUMBER(menu->pairEntries[0])
                         + ABILITY_DJINNI_FIRST,
                     MESSAGE_ARGUMENT_ABILITY);
-                mnWindowSetTilemapEntryStub(menu->helpWindow,
-                                            DJINN_ELEMENT(menu->pairEntries[0])
-                                                + DJINN_ELEMENT_TILE,
-                                            6,
-                                            0,
-                                            TILEMAP_ENTRY_PLAIN);
+                mnWindowSetTilemapEntryStub(
+                    menu->helpWindow,
+                    DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0])
+                        + DJINN_ELEMENT_TILE,
+                    6,
+                    0,
+                    TILEMAP_ENTRY_PLAIN);
                 // The Djinni's name, as the ability argument.
                 mnTextDrawMessageAsTilesStub(
                     MsgDjinnOwnerLabel + 1, menu->helpWindow, 56, 0);
@@ -1334,10 +1354,12 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     {
                         if (DJINN_CAN_SET(djinn))
                             mnDjinnFiguresReplaceSlot(
-                                mode, DJINN_ELEMENT(djinn), ANIM_STAND);
+                                mode,
+                                DJINN_ENTRY_ELEMENT_OF(djinn),
+                                ANIM_STAND);
                         else
                             mnDjinnFiguresReplaceSlot(
-                                mode, DJINN_ELEMENT(djinn), ANIM_WALK);
+                                mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_WALK);
                         mnDjinnFiguresSetSlotPos(
                             mode, DJINN_FIGURE_X(memberColumn), 62, 0);
                     }
@@ -1346,7 +1368,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         mnTextDrawMessageAsTilesStub(
                             MsgDjinnRecovering, menu->helpWindow, 0, 16);
                         mnDjinnFiguresReplaceSlot(
-                            mode, DJINN_ELEMENT(djinn), ANIM_STAND);
+                            mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_STAND);
                         mnDjinnFiguresSetSlotPos(
                             mode, DJINN_FIGURE_X(memberColumn), 62, 1);
                     }
@@ -1365,7 +1387,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             mnTextDrawMessageAsTilesStub(
                                 MsgDjinnChoose + 3, menu->helpWindow, 0, 16);
                             mnDjinnFiguresReplaceSlot(
-                                mode, DJINN_ELEMENT(djinn), ANIM_STAND);
+                                mode,
+                                DJINN_ENTRY_ELEMENT_OF(djinn),
+                                ANIM_STAND);
                         }
                         else
                         {
@@ -1373,7 +1397,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             mnTextDrawMessageAsTilesStub(
                                 MsgDjinnChoose + 2, menu->helpWindow, 0, 16);
                             mnDjinnFiguresReplaceSlot(
-                                mode, DJINN_ELEMENT(djinn), ANIM_WALK);
+                                mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_WALK);
                         }
                         mnDjinnFiguresSetSlotPos(
                             mode, DJINN_FIGURE_X(memberColumn), 62, 0);
@@ -1384,7 +1408,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         mnTextDrawMessageAsTilesStub(
                             MsgDjinnChoose + 4, menu->helpWindow, 0, 16);
                         mnDjinnFiguresReplaceSlot(
-                            mode, DJINN_ELEMENT(djinn), ANIM_STAND);
+                            mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_STAND);
                         mnDjinnFiguresSetSlotPos(
                             mode, DJINN_FIGURE_X(memberColumn), 62, 1);
                     }
@@ -1398,17 +1422,17 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 {
                     if (DJINN_CAN_SET(djinn))
                         mnDjinnFiguresReplaceSlot(
-                            mode, DJINN_ELEMENT(djinn), ANIM_STAND);
+                            mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_STAND);
                     else
                         mnDjinnFiguresReplaceSlot(
-                            mode, DJINN_ELEMENT(djinn), ANIM_WALK);
+                            mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_WALK);
                     mnDjinnFiguresSetSlotPos(
                         mode, DJINN_FIGURE_X(memberColumn), 54, 0);
                 }
                 else
                 {
                     mnDjinnFiguresReplaceSlot(
-                        mode, DJINN_ELEMENT(djinn), ANIM_STAND);
+                        mode, DJINN_ENTRY_ELEMENT_OF(djinn), ANIM_STAND);
                     mnDjinnFiguresSetSlotPos(
                         mode, DJINN_FIGURE_X(memberColumn), 54, 1);
                 }
@@ -1424,18 +1448,18 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 mnWindowClearInteriorTilesStub(
                     menu->listWindow, 0, 96, 224, 104);
                 mnTextDrawMessageAsTilesStub(
-                    DJINN_ELEMENT(djinn) * DJINN_PER_ELEMENT
+                    DJINN_ENTRY_ELEMENT_OF(djinn) * DJINN_PER_ELEMENT
                         + DJINN_NUMBER(djinn) + MsgDjinnEffect,
                     menu->listWindow,
                     0,
                     96);
 #else
-                mnTextDrawMessageStub(DJINN_ELEMENT(djinn) * DJINN_PER_ELEMENT
-                                          + DJINN_NUMBER(djinn)
-                                          + MsgDjinnEffect,
-                                      menu->listWindow,
-                                      0,
-                                      96);
+                mnTextDrawMessageStub(
+                    DJINN_ENTRY_ELEMENT_OF(djinn) * DJINN_PER_ELEMENT
+                        + DJINN_NUMBER(djinn) + MsgDjinnEffect,
+                    menu->listWindow,
+                    0,
+                    96);
 #endif
             }
             if (!(columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER))
@@ -1862,7 +1886,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             backdrop->list.ids[memberColumn][selectedRow];
         entry                   = (Uint16)id;
         menu->pairIndex[mode]   = entry % (DJINN_ENTRY_INDEX + 1);
-        menu->pairElement[mode] = DJINN_ELEMENT(entry);
+        menu->pairElement[mode] = DJINN_ENTRY_ELEMENT_OF(entry);
         menu->pairMember[mode]  = DJINN_MEMBER(entry);
     }
     menu->selection[mode] = memberColumn + djinnRow * DJINN_CURSOR_ROW_STRIDE;
@@ -2194,7 +2218,7 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
                 mnWindowSetTilemapEntryStub(
                     window,
                     WINDOW_TILE(BG_CHAR_SIZE / TILE_SIZE_4BPP
-                                + DJINN_CHANGE_ARROW_TILE),
+                                + DJINN_BACKDROP_BORDER_TILE),
                     x + 2,
                     5,
                     TILEMAP_ENTRY_PLAIN);
@@ -2304,36 +2328,3 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
     slHeapRelease(originalUnit);
     return 1;
 }
-
-#undef DJINN_ENTRY_NONE
-#undef DJINN_LIST_ALL_ELEMENTS
-#undef DJINN_BACKDROP_DIGIT_TILE
-#undef DJINN_BACKDROP_PALETTE
-#undef DJINN_DIM_PALETTE
-#undef DJINN_WINDOW_COPY_PALETTE
-#undef DJINN_HELP_TOPICS
-#undef DJINN_MEMBER_FIGURE_X
-#undef DJINN_MEMBER_FIGURE_Y
-#undef DJINN_CURSOR_WIDTH
-#undef DJINN_GIVE_RECEIVER_PREVIEW_MODE
-#undef DJINN_PREVIEW_DIGITS
-#undef DJINN_PREVIEW_CURRENT_X
-#undef DJINN_PREVIEW_MAX_X
-#undef DJINN_PREVIEW_SLASH_X
-#undef DJINN_PREVIEW_LUCK_X
-#undef DJINN_PREVIEW_ARROW_X
-#undef DJINN_PREVIEW_PP_X
-#undef DJINN_RESELECT_PAIR_ENTRY
-#undef DJINN_PREVIEW_GAINED
-#undef DJINN_PREVIEW_LOST
-#undef DJINN_ENTRY_SET
-#undef DJINN_PACK_ELEMENT
-#undef DJINN_PACK_MEMBER
-#undef DJINN_CAN_SET
-#undef DJINN_NOT_RECOVERING
-#undef DJINN_COLUMN_TILES
-#undef DJINN_COLUMN_WIDTH
-#undef DJINN_FIGURE_X
-#undef DJINN_CURSOR_ROW_STRIDE
-#undef DJINN_PREVIEW_VALUE_X
-#undef DJINN_PREVIEW_DRAW_CHANGE

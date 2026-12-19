@@ -3,6 +3,10 @@
 // cycles, which nothing starts.
 
 #include "field_internal.h"
+#include "macros.h"
+#include "field/map_grid.h"
+#include "graphics/graphics.h"
+#include "graphics/palette_cycles.h"
 
 // A tileset animation script's commands, a halfword each where a source tile
 // would stand (fdTilesetAnimationUpdate and fdTilesetAnimationStartAll).
@@ -451,23 +455,3 @@ void fdPaletteCycleStep(void)
         }
     }
 }
-
-#undef TILESET_ANIM_LOOP
-#undef TILESET_ANIM_OPCODE_MASK
-#undef TILESET_ANIM_JUMP
-#undef TILESET_ANIM_STOP
-#undef TILESET_ANIM_ARGUMENT_MASK
-#undef TILESET_ANIM_MARKER
-#undef TILESET_ANIM_MARKER_PAUSED
-#undef TILESET_ANIM_MARKER_ANIMATION_MASK
-#undef TILESET_ANIM_RAM_TILE
-#undef TILESET_ANIM_RAM_WIDE_TILE
-#undef BLEND_SCRIPT_LOOP
-#undef BLEND_SCRIPT_OPCODE_MASK
-#undef BLEND_SCRIPT_JUMP
-#undef TILESET_ANIM_WIDE_TILE_BYTES
-#undef BLEND_SCRIPT_STOP
-#undef BLEND_SCRIPT_ARGUMENT_MASK
-#undef BLEND_SCRIPT_BLDCNT_MASK
-#undef BLEND_SCRIPT_BLDCNT
-#undef BLDCNT_EFFECT_MASK

@@ -2,6 +2,28 @@
 // Death and Sword Cards' entries into their own body.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle_effect/battle_effect_table.h"
+
+// The element cards (btEffectRunElementCards).
+typedef enum ELEMENT_CARD_KIND
+{
+    CARD_BRAMBLE, // Bramble Card: vines grow from the card.
+    CARD_FROST,   // Frost Card: the card throws crystal shards.
+    CARD_FLAME,   // Flame Card: the card throws smoke and flashes.
+    CARD_THUNDER, // Thunder Card: bolts strike from the card.
+} ELEMENT_CARD_KIND;
+
+void btEffectRunElementCards(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// A flame of Legend's fan: its corners.
+extern const MODEL_VERTEX     LegendFanFlameCorners[];
+// The element cards: each card's length and how its sparks move.
+extern ROM_TABLE Uint8        ElementCardsTicks[];
+extern ROM_TABLE SPARK_MOTION ElementCardsSparkMotions[];
 
 // Legend's sparks, and the cards', are the first LEGEND_SPARK_COUNT of
 // EXTRA_PARTICLES, 128 for each of Legend's swords; they bounce once on the
@@ -929,45 +951,3 @@ void btEffectRunSwordCard(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunCards(args, CARD_SWORD);
 }
-
-#undef LEGEND_SPARK_COUNT
-#undef SPARK_GROUND_Y
-#undef LEGEND_SWORD_SPARKS
-#undef LEGEND_BLADE_PICTURES
-#undef LEGEND_SWORD_WIDTH
-#undef LEGEND_SWORD_HEIGHT
-#undef LEGEND_FLAME_GRADIENT
-#undef LEGEND_FAN_FLAMES
-#undef LEGEND_FAN_TILT
-#undef LEGEND_FIRE_RING_GROWTH
-#undef LEGEND_SWORD_INTERVAL
-#undef LEGEND_SWORD_FALL_TICK
-#undef LEGEND_SWORD_SOUND_TICK
-#undef LEGEND_SWORD_STRIKE_TICK
-#undef LEGEND_SWORD_FALL_TICKS
-#undef LEGEND_SWORD_START_DISTANCE
-#undef LEGEND_TICKS
-#undef LEGEND_SWORDS_MAX
-#undef CARD_STREAK_WIDTH
-#undef CARD_STREAK_HEIGHT
-#undef ELEMENT_CARDS_PICTURES
-#undef CARD_PIECES
-#undef CARD_STRIKE_TIMERS
-#undef CARD_SPARKS_PER_TARGET
-#undef CARD_STRIKE_SPARKS
-#undef CARD_STRIKE_INTERVAL
-#undef CARD_STREAKS
-#undef CARD_STREAK_PICTURES
-#undef CARD_RISE_TICKS
-#undef CARD_SHRINK_TICK
-#undef CARD_TILT
-#undef CARD_GROUND_Y
-#undef CARD_SHARD_TUMBLE_SPEED
-#undef CARD_SHARD_TUMBLE_END
-#undef CARD_STRIKES_FROM
-#undef CARD_THUNDER_STRIKES_FROM
-#undef CARD_BRAMBLE_STRIKES_FROM
-#undef CARD_STRIKES_UNTIL
-#undef CARD_BRAMBLE_STRIKES_UNTIL
-#undef CARD_VINE_ANGLE
-#undef CARD_VINE_SWAY

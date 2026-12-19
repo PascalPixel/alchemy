@@ -20,12 +20,51 @@
 #include "field/script.h"
 #include "macros.h"
 
-#include "game/game.h"
+// One of the eight sprites the sand draws: where it starts, how the level moves
+// it, and its OAM entry as slOAMAddSpriteAtDepthClamped takes it.
+typedef struct ANKOHL_RUINS_SPR
+{
+    Sint32 x;
+    Sint32 z;
+    Sint32 y;
+    Uint32 kind; // which way the level moves it
+    Uint32 oam[3];
+} ANKOHL_RUINS_SPR;
+
+// Ankohl Ruins' sand (AnkohlRuinsSand): its sprites' VRAM cache entry, its
+// level, map layer 1's offset before it rose, and its eight sprites.
+typedef struct ANKOHL_RUINS_SPR_STATE
+{
+    Sint16           unused; // No code names it as the sand's; the entrance
+                             // tests read through the type so that their load
+                             // stays behind a store to the sand.
+    Sint16           tile;   // The VRAM cache entry of the sprites' tiles.
+    Sint32           level;  // 16.16 pixels the sand has risen.
+    // Map layer 1's offset when the sand started, which the level is added to.
+    FIXED            baseOffsetX;
+    FIXED            baseOffsetY;
+    ANKOHL_RUINS_SPR sprites[8];
+} ANKOHL_RUINS_SPR_STATE;
+
+// A block of metatiles the sand fills in Ankohl Ruins once its level reaches
+// `level`: `width` by `height` metatiles from (`x`, `z`).
+typedef struct ANKOHL_RUINS_SAND_ROW
+{
+    Uint8 level;
+    Uint8 width;
+    Uint8 height;
+    Uint8 x;
+    Uint8 z;
+    Uint8 unused[3];
+} ANKOHL_RUINS_SAND_ROW;
+
+#include "flags.h"
 #include "field/field_engine.h"
-#include "scene/scene.h"
+#include "scene/exits/ankohl_ruins.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
 #include "edition.h"
 #include "field/script_inline.h"
-#include "field/call.h"
 
 // The seven stone faces Move pushes off their ledge on the first floor, one
 // flag a face; the macro takes the face's actor.

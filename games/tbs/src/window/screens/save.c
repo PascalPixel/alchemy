@@ -3,6 +3,42 @@
 // party and its Djinn, in that file's own window colours.
 
 #include "../screens_internal.h"
+#include "djinn_ids.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle_side.h"
+#include "field/engine_stubs.h"
+#include "field/script.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "menu/menu.h"
+#include "shop/shop.h"
+#include "shop/stubs.h"
+#include "text/msg_ids.h"
+
+// The menus' state (heap slot HEAP_SLOT_MENU) as the file list reads it: the
+// party row and the four Djinn sprites of the file under the cursor.
+typedef struct FILE_LIST_STATE
+{
+    Uint8       menuScreens[276];    // the windows and lists before the party
+                                     // row
+    struct SPR *partyMemberIcons[8]; // up to four party sprites, null for none;
+                                     // room for eight
+    Sint16      partyMemberX[8];     // pixels
+    Sint16      partyMemberY[8];     // pixels
+    FIXED       partyMemberScale[8]; // 16.16 fixed point, toFIXED(1) full size
+    Uint8       betweenRows[176];    // menu fields between the party row and
+                                     // the Djinn row
+    struct SPR *figures[4];          // the four Djinn sprites, one per element
+    Sint16      figureX[4];          // pixels
+    Sint16      figureY[4];          // pixels
+} FILE_LIST_STATE;
+
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, partyMemberIcons) == 276);
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, figures) == 548);
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, figureX) == 564);
+STATIC_ASSERT(offsetof(FILE_LIST_STATE, figureY) == 572);
 
 // A file's half in bytes: the first is written to the file's own part, the
 // second to the part BUP_FILE_COUNT on.

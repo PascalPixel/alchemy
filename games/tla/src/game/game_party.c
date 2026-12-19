@@ -1,6 +1,9 @@
 // Enemy units, the active party, coins and counters, and summons.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "enemy_ids.h"
+#include "game/inventory.h"
+#include "macros.h"
 #include "text/msg_ids.h"
 #include "window/stubs.h"
 
@@ -243,5 +246,3 @@ void gmSummonLearn(Sint32 summonId)
 {
     gmDjinnGetRecoveryTable(DJINN_RECOVERY_PARTY)->summonMask |= 1 << summonId;
 }
-
-#undef NAME_SUFFIX_BASE

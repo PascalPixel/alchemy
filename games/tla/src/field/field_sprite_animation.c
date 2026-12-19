@@ -1,6 +1,37 @@
 // Sprites, their animations and the picture caches they draw from.
 
 #include "field_internal.h"
+#include "field_animation.h"
+#include "field/field_state.h"
+
+enum
+{
+    SPRITE_PICTURE_CACHE_COUNT = 8, // ACTOR_SYSTEM_STATE.pictureCaches
+};
+
+// A row of SpritePictureCacheSources: the packed resource that holds an
+// animation number's pictures, which fdSpritePictureCacheLoad decodes into a
+// sprite picture cache; a number of 0 ends the table.
+typedef struct SPR_PICTURE_CACHE_SOURCE
+{
+    Uint16 resource;
+    Sint16 number;
+} SPR_PICTURE_CACHE_SOURCE;
+
+// Each animation number's packed pictures, ending at number 0
+// (sprite_sources.s).
+extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
+
+// The sprites' shadow, 16 by 8 at 256 colours, loaded into VRAM cache entry
+// VRAM_CACHE_ENTRY_ACTOR_SHADOW (actor_shadow.list.tsv).
+extern const Uint8              ActorShadowTiles[];
+
+// The strided copy's Thumb entry and ARM code (map_grid_convert.s), copied to
+// RAM to run.
+extern Uint8                    fdRenderCopyStridedCode[];
+
+// The size of fdRenderCopyStridedCode (map_grid_convert.s).
+extern Uint8                    fdRenderCopyStridedCodeSize[];
 
 // A sprite size as one number, width in the high byte and height in the low, to
 // pick its OAM shape and size with one switch.
@@ -47,7 +78,7 @@ Sint32 fdSpritePictureCacheLoad(Uint32  slot,
     Uint32                   *offset;
     Uint8                    *pixel;
     Uint8                    *end;
-    Uint8                    *table;
+    const Uint8              *table;
     Uint32                    size;
     Uint32                    count;
     Uint32                    index;
@@ -630,8 +661,8 @@ struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
         *attribute =
             (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
             | ANIM_OAM_FIELD_PRIORITY;
-        // DEAD: The ROM builds -1 after the call. Even with all four
-        // animation slots taken, the sprite is returned.
+        // DEAD: even when all animation slots are full the sprite is
+        // returned, but the ROM keeps the -1 built after the call.
         if (fdSpriteAddAnimation(sprite, id) == -1)
             return (struct RESOURCE_OBJECT *)freeSprite;
     }

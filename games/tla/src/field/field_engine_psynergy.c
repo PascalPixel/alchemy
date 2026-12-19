@@ -1,7 +1,15 @@
 // Using Psynergy on the field.
 
 #include "field_engine_internal.h"
+#include "battle/battle.h"
+#include "battle/range_falloff.h"
+#include "field/field_engine_script.h"
 #include "field/field_psynergy_state.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Shows message with the user's and the Psynergy's names, and waits.
 #define PSYNERGY_MESSAGE(user, ability, message)                               \

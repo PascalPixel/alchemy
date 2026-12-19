@@ -2,10 +2,23 @@
 // into a BG map.
 
 #include "field_internal.h"
+#include "world_map_graphics.h"
+#include "macros.h"
 #include "battle/battle_camera.h"
+#include "field/facing.h"
+#include "field/map.h"
+#include "field/perspective.h"
 #include "field/world_map.h"
-#include "window/window.h"
 #include "graphics/palette_buffers.h"
+#include "window/window.h"
+
+#define WORLD_MAP_VIEW_LAYER_BYTES                                             \
+    (WORLD_MAP_VIEW_METATILES * WORLD_MAP_VIEW_METATILES                       \
+     * sizeof(WORLD_MAP_METATILE))
+
+// The size of fdWorldMapUpdateAffineLinesCode, an address equal to the size
+// (ld_script.ld).
+extern Uint8 fdWorldMapUpdateAffineLinesCodeSize[];
 
 #define WORLD_MAP_BG_PALETTE ((Sint16 *)BG_PLTT)
 

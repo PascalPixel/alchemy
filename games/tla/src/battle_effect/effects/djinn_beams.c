@@ -1,6 +1,16 @@
 // Canvas blitter setup and Djinn beams (Revive, Dew, Spark).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The Djinn beams: the motes' pictures as they sway, and the beam head's three
+// pictures.
+extern const Uint8      DjinnBeamsMotePictures[];
+extern ROM_TABLE Uint16 DjinnBeamsHeadPictures[];
+extern const Uint8      DjinnBeamsHeadWidths[];
+extern const Uint8      DjinnBeamsHeadHeights[];
 
 // Builds the two usual canvas blitters, clipped and mirrored when flip is
 // nonzero: out[0] keeps the brighter level, out[1] adds the levels.
@@ -289,20 +299,20 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
                         picture = (picture & 1) + 1;
                     if (frame < start + 100)
                     {
+                        const Uint8 *headHeights = DjinnBeamsHeadHeights;
+                        const Uint8 *headWidths  = DjinnBeamsHeadWidths;
                         draw[0](canvas,
                                 state->sheet + DjinnBeamsHeadPictures[picture],
-                                screenPos.x - DjinnBeamsHeadWidths[picture],
-                                screenPos.y - DjinnBeamsHeadHeights[picture]
-                                    + 8,
-                                DjinnBeamsHeadWidths[picture],
-                                DjinnBeamsHeadHeights[picture]);
+                                screenPos.x - headWidths[picture],
+                                screenPos.y - headHeights[picture] + 8,
+                                headWidths[picture],
+                                headHeights[picture]);
                         draw[1](canvas,
                                 state->sheet + DjinnBeamsHeadPictures[picture],
                                 screenPos.x,
-                                screenPos.y - DjinnBeamsHeadHeights[picture]
-                                    + 8,
-                                DjinnBeamsHeadWidths[picture],
-                                DjinnBeamsHeadHeights[picture]);
+                                screenPos.y - headHeights[picture] + 8,
+                                headWidths[picture],
+                                headHeights[picture]);
                     }
                     // Every row of the column, from the top down to the feet,
                     // is the same strip.
@@ -331,17 +341,3 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef DJINN_BEAMS_MOTES
-#undef DJINN_BEAMS_TARGET_MOTES
-#undef DJINN_BEAMS_MOTES_DRAWN
-#undef DJINN_BEAMS_TARGET_TICKS
-#undef DJINN_BEAMS_MOTE_SWAY
-#undef DJINN_BEAMS_DJINNI_SWAY_X
-#undef DJINN_BEAMS_DJINNI_SWAY_Y
-#undef DJINN_BEAMS_MOTE_PICTURES
-#undef DJINN_BEAMS_MOTE_WIDTH
-#undef DJINN_BEAMS_MOTE_HEIGHT
-#undef DJINN_BEAMS_DJINNI_PICTURE
-#undef DJINN_BEAMS_COLUMN_STRIP
-#undef DJINN_BEAMS_COLUMN_STRIP_WIDTH

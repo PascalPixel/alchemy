@@ -1,4 +1,13 @@
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "game/game.h"
+#include "graphics/display_transition.h"
+#include "graphics/palette_buffers.h"
 
 // Reveal's colour for the rocks it shows (sprite 200), given at its start and
 // taken back at its end. Only the loop over the actors is left; value goes

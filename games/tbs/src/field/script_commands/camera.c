@@ -2,6 +2,10 @@
 // the map, and waiting for it to arrive.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "macros.h"
 
 // Makes the camera, the script's view centre, follow actorId.
 void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)

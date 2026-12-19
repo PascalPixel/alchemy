@@ -2,6 +2,12 @@
 // by an event and eased in and out.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "system.h"
 
 // Where a new row's figures stand until their screen places them: the top row's
 // at (FIGURE_START_X, TOP_ROW_START_Y), the bottom row's at FIGURE_START_X,
@@ -250,9 +256,3 @@ UNUSED void mnStartPartyFiguresStanding(void)
         fdSpriteStartAnimationStub(menu->memberSprites[index], ANIM_STAND);
     }
 }
-
-#undef DJINN_FIGURES_DEFINE_RELEASE
-#undef FIGURE_FULL_SCALE
-#undef FIGURE_ORIGIN_Y
-#undef FIGURE_START_X
-#undef TOP_ROW_START_Y

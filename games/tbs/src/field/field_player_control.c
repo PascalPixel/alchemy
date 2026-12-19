@@ -1,6 +1,22 @@
 // Player control: the configured keys and moving actors by the pad.
 
 #include "field_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "sounds.h"
+#include "field/facing.h"
+#include "field/map_grid.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+
+// Sprite ids the field engine's own code creates actors of.
+enum
+{
+    FIELD_SPRITE_RIPPLE    = 24, // the ripple behind the leader in shallow
+                                 // water
+    FIELD_SPRITE_FOOTPRINT = 25  // a footprint, on maps that show them
+};
 
 // On the World Map, the keys whose R and L open the map screen and the zoomed
 // map (newly pressed in every edition but the Japanese, held before), and how
@@ -1009,23 +1025,3 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
     actor->scriptCursor++;
     return 1;
 }
-
-#undef FIELD_SHORTCUT_KEYS
-#undef WORLD_MAP_PROBE_RADIUS
-#undef FIELD_PROBE_ANGLE
-#undef FIELD_BLOCKED_TURN_MAX
-#undef WORLD_MAP_YAW_STEP_MAX
-#undef FOOTPRINT_RUN_INTERVAL
-#undef FOOTPRINT_WALK_INTERVAL
-#undef FIELD_WALK_SPEED
-#undef FIELD_RUN_SPEED
-#undef FIELD_ACCELERATION
-#undef FIELD_FAST_WALK_SPEED
-#undef FIELD_FAST_WALK_ACCELERATION
-#undef WORLD_MAP_WALK_SPEED
-#undef WORLD_MAP_RUN_SPEED
-#undef WORLD_MAP_RUN_ACCELERATION
-#undef WORLD_MAP_ACCELERATION
-#undef WORLD_MAP_FAST_SPEED
-#undef FIELD_SHORTCUT_ID_MASK
-#undef PROBE_FROM

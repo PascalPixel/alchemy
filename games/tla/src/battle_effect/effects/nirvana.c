@@ -2,6 +2,22 @@
 // Hit's ways into the heavy blow.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+
+// Soul Shatter's sparks: their pictures and sizes.
+extern const Uint16 SoulShatterSparkPictures[];
+extern const Uint16 SoulShatterSparkSizes[];
+// Serac: the spire's rings, and the ripples of mist.
+extern const Sint8  SeracRowHeights[];
+extern const Sint8  SeracRowRadii[];
+extern const Uint8  SeracRingStarts[];
+extern const Uint8  SeracRingGrowth[];
+extern const Sint8  SeracRingHeights[];
 
 #define NIRVANA_TICKS          80
 // The orb is drawn as two rings of NIRVANA_SPARKS / 2 sparks, a quarter turn
@@ -1149,38 +1165,3 @@ void btEffectRunStrongHit(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunHeavyBlow(args, HEAVY_BLOW_STRONG_HIT);
 }
-
-#undef NIRVANA_TICKS
-#undef NIRVANA_SPARKS
-#undef NIRVANA_RING_RADIUS
-#undef NIRVANA_PULL
-#undef STONE_JUSTICE_ROCKS
-#undef STONE_JUSTICE_TICKS
-#undef STONE_JUSTICE_HURL_TICK
-#undef STONE_JUSTICE_SPIN_STEP
-#undef SOUL_SHATTER_TICKS
-#undef SOUL_SHATTER_COLUMN_WIDTH
-#undef SOUL_SHATTER_COLUMN_HEIGHT
-#undef SOUL_SHATTER_SPARK_PICTURES
-#undef SOUL_SHATTER_SPARKS
-#undef SOUL_SHATTER_SPARK_TICKS
-#undef SOUL_SHATTER_MOTES
-#undef SERAC_SPIRE_CORNERS
-#undef SERAC_SPIRE_MESH
-#undef SERAC_MERCURY_DJINN_PICTURES
-#undef SERAC_TICKS
-#undef SERAC_CLOUD_PUFFS
-#undef SERAC_MIST
-#undef SERAC_SPIRE_RINGS
-#undef SERAC_SPIRE_SIDES
-#undef SERAC_SPIRE_QUAD_TEXELS
-#undef SERAC_SPIRE_GROWTH
-#undef SERAC_SPIRE_SCALE
-#undef SERAC_CAMERA_TURN
-#undef SERAC_CAMERA_YAW_MAX
-#undef SERAC_DUST_PUFFS
-#undef SERAC_DUST_PUFF_TICKS
-#undef SERAC_RINGS_TICK
-#undef SERAC_RING_START_SCALE
-#undef SERAC_RING_GROWTH
-#undef SERAC_SHARD_SPEED_BIAS

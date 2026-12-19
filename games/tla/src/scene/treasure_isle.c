@@ -15,14 +15,25 @@
 #include "edition.h"
 #include "macros.h"
 #include "field/actor_script.h"
-#include "field/call.h"
 #include "field/metatile_target.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "graphics/palette_buffers.h"
-#include "scene/scene.h"
+#include "scene/exits/treasure_isle.h"
+#include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
+
+// A spiky rock's metatile on Treasure Isle (scTreasureIsleRaiseSpikyRock).
+typedef struct TREASURE_ISLE_METATILE
+{
+    Sint32 x;                // in 16-pixel metatiles
+    Sint32 z;                // in 16-pixel metatiles
+    Sint32 unusedAfterZ;     // no code names it; 12 onwards, one a rock
+    Uint16 flags;            // set once the rock has risen
+                             // (scTreasureIsleSetSpikyRock)
+    Uint16 unusedAfterFlags; // no code names it
+} TREASURE_ISLE_METATILE;
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript

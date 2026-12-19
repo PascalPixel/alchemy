@@ -1,6 +1,9 @@
 // Flare.
 
 #include "../battle_effect_internal.h"
+#include "resource_ids.h"
+#include "game/character.h"
+#include "sound/stubs.h"
 
 // Ticks of the flare.
 #define FLARE_TICKS          80
@@ -215,10 +218,3 @@ UNUSED Sint32 btEffectBuildCenteredIndexList(BATTLE_EFFECT_INDEX_WINDOW *window,
     }
     return outputCount;
 }
-
-#undef FLARE_TICKS
-#undef FLARE_ARC_COUNT
-#undef FLARE_ARC_RADIUS_X
-#undef FLARE_ARC_RADIUS_Y
-#undef FLARE_FLAME_PICTURES
-#undef FLARE_PICTURE_TICKS

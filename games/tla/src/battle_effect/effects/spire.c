@@ -1,6 +1,15 @@
 // Spire.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// Spire: where each shard sits in the boulder, the boulders' x and drop ticks,
+// and how many by variant.
+extern const Uint8     SpireShardOffsets[];
+extern ROM_TABLE Sint8 SpireRockX[];
+extern ROM_TABLE Uint8 SpireDropTicks[];
+extern const Uint8     SpireRockCounts[];
 
 #define SPIRE_SHARDS 21 // shards per rock
 #define SPIRE_FALL_TICKS                                                       \
@@ -95,13 +104,14 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
             {
                 for (j = 0; j != SPIRE_SHARDS; j++)
                 {
+                    const Uint8 *shardHeights = SpireShardHeights;
                     shard   = &PARTICLES[i * SPIRE_SHARDS + j];
                     picture = (j % 5) * 3 + shard->variant / SHARD_TURN % 3;
                     // UB: width is assigned in one argument and read in
                     // another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
                     width  = SpireShardWidths[picture];
-                    height = SpireShardHeights[picture];
+                    height = shardHeights[picture];
                     blit(canvas,
                          state->sheet + SpireShardPictures[picture]
                              + BOULDER_SHARD_PICTURES,
@@ -116,7 +126,7 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
                          FIXED_INTEGER_PART(shard->x)
                              - ((width = SpireShardWidths[picture]) >> 1),
                          FIXED_INTEGER_PART(shard->y)
-                             - ((height = SpireShardHeights[picture]) >> 1),
+                             - ((height = shardHeights[picture]) >> 1),
                          width,
                          height);
 #endif
@@ -157,6 +167,3 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef SPIRE_SHARDS
-#undef SPIRE_FALL_TICKS

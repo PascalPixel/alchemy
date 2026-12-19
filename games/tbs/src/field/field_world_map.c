@@ -2,6 +2,11 @@
 // view BG1 shows while a menu or script runs.
 
 #include "field_internal.h"
+#include "macros.h"
+#include "resource_ids.h"
+#include "battle/battle_camera.h"
+#include "field/map_grid.h"
+#include "field/world_map_affine.h"
 
 // IO_WRITE16 as an inline function.
 static __inline__ void fdIOWrite16Inline(Sint32 value, volatile Uint16 *reg)
@@ -885,22 +890,3 @@ void fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void)
     slResumeEvent(fdTilesetAnimationUpdate);
     slSynch(1);
 }
-
-#undef WORLD_MAP_BG_PALETTE
-#undef WORLD_MAP_METATILES
-#undef WORLD_MAP_TILE_METATILES
-#undef WORLD_MAP_TILES_ACROSS
-#undef WORLD_MAP_LAYER_TILES
-#undef WORLD_MAP_ALTERNATE_TILES
-#undef WORLD_MAP_FIXED_TO_TILE
-#undef WORLD_MAP_BUFFER_METATILES
-#undef WORLD_MAP_METATILE_ROW_BYTES
-#undef WORLD_MAP_LAYER_METATILE_BYTES
-#undef WORLD_MAP_SCREEN_WIDTH
-#undef WORLD_MAP_SCREEN_ROW_HALFWORDS
-#undef WORLD_MAP_LAYER_SCREEN_BYTES
-#undef WORLD_MAP_WIDE_TILES
-#undef WORLD_MAP_STILL_WINDOW_TOP
-#undef WORLD_MAP_STILL_WINDOW_BOTTOM
-#undef WORLD_MAP_STILL_TILES
-#undef WORLD_MAP_USE_ALTERNATE_TILE

@@ -3,7 +3,36 @@
 // and text colours.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "psynergy_state.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "graphics/glyph.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "shop/stubs.h"
+#include "sound/sound.h"
 #include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/screens.h"
+#include "window/stubs.h"
+
+// The Japanese status panel's PP row, "EP    /": label and slash in one string,
+// drawn by the unit summary.
+extern const Uint8 StatusPanelPpRowString[];
+// The Japanese status panel's HP row, "HP    /", the slash already in its cell
+// at 48.
+extern const Uint8 StatusPanelHpRowString[];
+// The HP label outside Japan, in each language's form ("KP" in German, "PV" in
+// Spanish and French, "PS" in Italian).
+extern const Uint8 StatusPanelHpString[];
+// The PP label outside Japan, which every language writes "PP".
+extern const Uint8 StatusPanelPpString[];
+// The slash between a current and maximum figure on the status panel, outside
+// Japan.
+extern const Uint8 StatusPanelSlashString[];
 
 // mnWindowUpdateOrCreate: keep an existing window as it is, without redrawing
 // its saved rectangle. The low byte of its flags is the new window's
@@ -721,8 +750,6 @@ void mnCursorSlide(Sint32 x, Sint32 y)
             slSynch(1);
     } while (steps != 0);
 }
-
-void        mnPsynergyMenuPlaceEntryIcons(Sint32 x, Sint32 y, Sint32 width);
 
 // Unused: lays the entry icons out eight to a row from (108, 40).
 UNUSED void mnPsynergyMenuPlaceEntryIconsDefault(void)

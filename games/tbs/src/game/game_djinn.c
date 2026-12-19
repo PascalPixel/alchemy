@@ -1,6 +1,10 @@
 // Djinn: definitions, setting and standby, and their counts.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "battle/battle_side.h"
+#include "field/script.h"
+#include "flags.h"
 
 // The most Djinn of one element a party member holds or sets.
 #define DJINN_HELD_PER_ELEMENT_MAX 10

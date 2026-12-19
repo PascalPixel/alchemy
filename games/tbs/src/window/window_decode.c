@@ -1,6 +1,42 @@
 // The message decoder: articles, names and numbers written out.
 
 #include "window_internal.h"
+#include "message_codes.h"
+#include "decoded_text.h"
+#include "enemy_ids.h"
+#include "field/engine_stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "text/msg_ids.h"
+#include "window/articles.h"
+#include "window/message_reader.h"
+#include "window/text_font.h"
+
+// Writes code at position in the ring of decoded text and steps position on,
+// wrapping at the ring's end.
+#define TEXT_APPEND(entries, position, code)                                   \
+    ((entries)[position] = (code),                                             \
+     (position)          = ((position) + 1) & TEXT_BUFFER_MASK)
+
+// The possessives an item's name can take: two in Spanish, four in the other
+// languages.
+#define ITEM_POSSESSIVE_TEXT_COUNT SPANISH_OR(2, 4)
+
+// What a message's em dash (MESSAGE_EM_DASH) draws before its hyphen. In
+// English it is the font's code 143, a 9-pixel line at the hyphen's height that
+// runs into it as one long dash; German, Spanish, French and Italian write a
+// space, and a space after the hyphen.
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
+#    define TEXT_EM_DASH_LEAD ' '
+#else
+#    define TEXT_EM_DASH_LEAD 143
+#endif
+
+// A name the decoder writes out into a message, decoded first into a buffer of
+// this many halfwords.
+#define MESSAGE_NAME_HALFWORDS   24
 
 // The most letters of an article mnMessageAppendArticleName writes, and of a
 // possessive or pronoun before an item's name.
@@ -310,7 +346,7 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
 #    if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH            \
         || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
 #        if LANGUAGE == LANGUAGE_FRENCH
-extern Sint8 LocalizedWordItemPronoun[];
+extern const Sint8 LocalizedWordItemPronoun[];
 #        else
 // The possessive written before an item's name, chosen by the item's gender or
 // by number.
@@ -353,9 +389,9 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 #        if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_ITALIAN
     Sint32 running = TRUE;
 #        endif
-    Sint8 *word;
-    Sint8  letter;
-    Uint32 writePos = start;
+    const Sint8 *word;
+    Sint8        letter;
+    Uint32       writePos = start;
 #    endif
     Uint16 *entry    = state->textBuf;
     Bool    overflow = FALSE;
@@ -1204,14 +1240,3 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 
 #    undef MYSTERY_PERSON_NAME_CODES
 #endif
-
-#undef ARTICLE_MAX_LETTERS
-#undef POSSESSIVE_MAX_LETTERS
-#undef CHARACTER_CODE_MAX
-#undef KANA_FIRST_CODE
-#undef HALTING_SPEECH_MAX_CODES
-#undef BUTTON_ICON_FIRST_CODE
-#undef OPERAND_VALUE
-#undef UNIT_NAME_WIDEN
-#undef HALTING_SPEECH_PAUSE
-#undef VOICED_SPEECH_MARK

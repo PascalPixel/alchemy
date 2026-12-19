@@ -1,6 +1,8 @@
 // An enemy's choice of action, btAIChooseAction.
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "game/character.h"
 
 // The choices an enemy may fail to carry out before it defends instead.
 #define AI_MAX_FAILED_CHOICES 16
@@ -291,5 +293,3 @@ next_candidate:
 done:
     return;
 }
-
-#undef AI_MAX_FAILED_CHOICES

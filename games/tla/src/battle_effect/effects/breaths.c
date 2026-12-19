@@ -3,6 +3,21 @@
 // four-way mirrored blit many effects draw their glows with.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+
+void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// The breaths: their lengths, bursts, glows, jaws and the ticks they hit.
+extern ROM_TABLE Uint8 BreathTicks[];
+extern ROM_TABLE Uint8 BreathBurstTicks[];
+extern const Uint8     BreathMaxSizes[];
+extern const Uint8     BreathRingStarts[];
+extern const Uint8     BreathRingGrowth[];
+extern const Sint8     BreathRingX[];
+extern const Uint8     BreathFlashTicks[];
 
 // The crescent slash's modes (btEffectRunCrescentSlash).
 typedef enum CRESCENT_SLASH_MODE
@@ -872,24 +887,3 @@ void btCanvasBlitMirroredQuarters(void *src, Sint32 x, Sint32 y, Sint32 size)
     (RamHeapSlots->ramCodePaired)(canvas, src, x, y, half, size);
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 }
-
-#undef FLAME_RING_TEXTURE
-#undef BEAM_RING_SIZE
-#undef BEAM_RING_COUNT
-#undef BEAM_RING_BYTES
-#undef BREATH_GLOW
-#undef BREATH_MOTES
-#undef BREATH_MOTE_COUNT
-#undef DUST_BALL_WIDTH
-#undef DUST_BALL_HEIGHT
-#undef BLAST_BREATH_GLOW_SIZE
-#undef BREATH_FLASH_FULL
-#undef BREATH_FLASH_GROWTH
-#undef BREATH_FLASH_SLANT
-#undef BREATH_RING_SLANT
-#undef BREATH_RING_START_SCALE
-#undef BREATH_RING_GROWTH
-#undef BLAST_BREATH_JET_ANGLE
-#undef CRESCENT_SLASH_TICKS
-#undef GREY_CRESCENT_SIZE
-#undef ECHO_CUT_Y

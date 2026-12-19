@@ -2,6 +2,9 @@
 // background's darkening behind it, the targets' flash timers, and lines.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
+#include "effect_sprites.h"
+#include "battle/battle_state.h"
 
 // Copies the canvas to VRAM once the effect has finished a tick, then clears,
 // fades, darkens or brightens it as transferMode says.
@@ -749,13 +752,3 @@ void btEffectDrawClippedCanvasLine(
         }
     }
 }
-
-#undef BG1_MAP_ROW
-#undef AFFINE_TILE_PAIR
-#undef BACKGROUND_RESTORE_STEP
-#undef CANVAS_BG1_BLANK_TILE
-#undef CANVAS_BG1_FIRST_TILE
-#undef CANVAS_BG1_TOP_ROW
-#undef LINE_FRACTION_BITS
-#undef LINE_PIXEL
-#undef LINE_FRACTION_SHIFT

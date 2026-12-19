@@ -1,0 +1,107 @@
+#ifndef ALCHEMY_SCENE_EXITS_FUCHIN_TEMPLE_H
+#define ALCHEMY_SCENE_EXITS_FUCHIN_TEMPLE_H
+
+// SceneIdFuchinTempleGrounds's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    FUCHIN_TEMPLE_GROUNDS_WORLD_MAP                  = 1,
+    FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A            = 2,
+    FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE = 3,
+    FUCHIN_TEMPLE_GROUNDS_AFTER_DEFEAT =
+        5, // In front of the traveling healer, where a party defeated anywhere
+           // at Fuchin Temple wakes (its return point in field/return_rules.s).
+};
+
+// SceneIdLacquerRoomsA's doors and entrances: a door's one number names both
+// ways.
+enum
+{
+    LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS  = 1,
+    LACQUER_ROOMS_A_FEHS_SCHOOL_XIAN       = 2,
+    LACQUER_ROOMS_A_HAMAS_ROOM_LAMA_TEMPLE = 3,
+    LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE      = 4,
+};
+
+// SceneIdFuchinFallsCaveEntrance's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_TEMPLE_GROUNDS                = 1,
+    FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_FALLS_CAVE_ZEPHYR             = 2,
+    FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_FALLS_CAVE_ARCTIC_BLADE       = 3,
+    FUCHIN_FALLS_CAVE_ENTRANCE_SOUTH_HALF_NORTH_HALF                = 4,
+    FUCHIN_FALLS_CAVE_ENTRANCE_NORTH_HALF_SOUTH_HALF                = 5,
+    FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_FALLS_CAVE_DRAGONS_EYE        = 6,
+    FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_FALLS_CAVE_DRAGON_STATUE_WEST = 7,
+    FUCHIN_FALLS_CAVE_ENTRANCE_FUCHIN_FALLS_CAVE_DRAGON_STATUE_EAST = 8,
+};
+
+// SceneIdFuchinFallsCaveZephyr's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    FUCHIN_FALLS_CAVE_ZEPHYR_FUCHIN_FALLS_CAVE_DRAGONS_EYE = 1,
+    FUCHIN_FALLS_CAVE_ZEPHYR_FUCHIN_FALLS_CAVE_ENTRANCE    = 2,
+};
+
+// SceneIdFuchinFallsCaveDragonsEye's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    FUCHIN_FALLS_CAVE_DRAGONS_EYE_CHAMBER_LOGS                    = 1,
+    FUCHIN_FALLS_CAVE_DRAGONS_EYE_FUCHIN_FALLS_CAVE_DRAGON_STATUE = 2,
+    FUCHIN_FALLS_CAVE_DRAGONS_EYE_LOGS_CHAMBER                    = 3,
+    FUCHIN_FALLS_CAVE_DRAGONS_EYE_FUCHIN_FALLS_CAVE_ENTRANCE      = 4,
+    FUCHIN_FALLS_CAVE_DRAGONS_EYE_FUCHIN_FALLS_CAVE_ZEPHYR        = 5,
+};
+
+// SceneIdFuchinFallsCaveArcticBlade's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    FUCHIN_FALLS_CAVE_ARCTIC_BLADE_FUCHIN_FALLS_CAVE_DRAGON_STATUE = 1,
+    FUCHIN_FALLS_CAVE_ARCTIC_BLADE_NORTH_HALF_SOUTH_HALF           = 2,
+    FUCHIN_FALLS_CAVE_ARCTIC_BLADE_SOUTH_HALF_NORTH_HALF           = 3,
+    FUCHIN_FALLS_CAVE_ARCTIC_BLADE_FUCHIN_FALLS_CAVE_ENTRANCE      = 4,
+};
+
+// SceneIdFuchinFallsCaveOrbOfForce's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_NORTH_HALF_SOUTH_HALF                = 1,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_SOUTH_HALF_NORTH_HALF                = 2,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_FUCHIN_FALLS_CAVE_DRAGON_STATUE_WEST = 3,
+    FUCHIN_FALLS_CAVE_ORB_OF_FORCE_FUCHIN_FALLS_CAVE_DRAGON_STATUE_EAST = 4,
+};
+
+// SceneIdFuchinFallsCaveDragonStatue's doors and entrances: a door's one number
+// names both ways.
+enum
+{
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_EAST =
+        1,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FROM_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST =
+        2,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FUCHIN_FALLS_CAVE_ARCTIC_BLADE  = 3,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_SOUTH_HALF_WEST      = 4,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_SOUTH_HALF_MIDDLE    = 5,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_SOUTH_HALF_EAST      = 6,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_NORTH_HALF_WEST      = 7,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_NORTH_HALF_MIDDLE    = 8,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_NORTH_HALF_EAST      = 9,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FUCHIN_FALLS_CAVE_DRAGONS_EYE   = 10,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FUCHIN_FALLS_CAVE_ENTRANCE_EAST = 11,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_FUCHIN_FALLS_CAVE_ENTRANCE_WEST = 12,
+};
+
+// SceneIdFuchinFallsCaveDragonStatue's exits that no entrance shares a number
+// with.
+enum
+{
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST = 1,
+    FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_EAST = 2,
+};
+
+#endif

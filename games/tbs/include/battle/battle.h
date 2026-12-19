@@ -1,9 +1,8 @@
 #ifndef ALCHEMY_BATTLE_H
 #define ALCHEMY_BATTLE_H
 
-// The battle module's functions and globals, as the other modules see them: its
-// tables, types and constants, then its functions, grouped by the part of
-// battle.c that holds them.
+// Battle tables, types, constants and functions used by other modules.
+// Functions are grouped by their source file in src/battle/.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -94,8 +93,6 @@ extern Sint32       ElementGlowRingPictures[];
 // The highlighted units' BLDY lightening: 15 down to 0 once, then the second
 // sixteen (a pulse up to 8 and back) over and over.
 extern Sint8        BattleHighlightBlendRamp[];
-// The 104 encounter zones (encounter_zones.c), read as ENCOUNTER_ZONE rows.
-extern Uint16       EncounterZones[];
 // The HEAP_SLOT_MIND_READ heap slot: Mind Read's wave state while its effect
 // runs.
 #define MindReadStateWork                                                      \

@@ -2,6 +2,9 @@
 // Force, Onslaught, Headbutt).
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
 
 // Squeezes the six yellow orb pictures to half width, keeping every second
 // pixel, for the ring that flares where a rushing strike hits. It always packs
@@ -250,14 +253,3 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef RUSHING_STRIKE_SPARK_COUNT
-#undef RUSHING_STRIKE_SPARK_TICKS
-#undef RUSHING_STRIKE_BURST_TICKS
-#undef RUSHING_STRIKE_RING_TICK
-#undef RUSHING_STRIKE_RING_TICKS
-#undef RUSHING_STRIKE_RING_BYTES
-#undef RUSHING_STRIKE_TICKS
-#undef RUSHING_STRIKE_TICK
-#undef BLUE_BURST_WIDTH
-#undef BLUE_BURST_HEIGHT

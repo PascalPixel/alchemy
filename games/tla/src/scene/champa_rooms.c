@@ -7,12 +7,13 @@
 // (FLAG_BRIGGS_SAILED_FROM_ALHAFRA) the village is hungry, its fish gone since
 // the tidal wave; after, the people talk of the jewels he brought home.
 
-#include "game/game.h"
+#include "flags.h"
 #include "edition.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/champa.h"
+#include "scene/exits/islets.h"
 #include "shop/shop.h"
 
 extern ACTOR_PLACE ChampaRoomsActorPlacements[];

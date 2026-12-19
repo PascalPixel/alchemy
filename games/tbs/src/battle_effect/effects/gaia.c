@@ -1,6 +1,11 @@
 // The Gaia and Rockfall Psynergy.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Ticks of Gaia.
 #define GAIA_TICKS             192
@@ -449,20 +454,3 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     btEffectEndCanvasLayer();
 }
-
-#undef GAIA_TICKS
-#undef GAIA_WALL_WIDEN_TICK
-#undef GAIA_WALL_STAND_TICK
-#undef GAIA_WALL_SINK_TICK
-#undef GAIA_ROCKS
-#undef GAIA_EARLY_ROCKS
-#undef GAIA_FIRST_ROCK
-#undef GAIA_LATE_ROCK_COLUMNS
-#undef GAIA_ROCK_STAGGER
-#undef GAIA_DUST
-#undef GAIA_DUST_SHOWN
-#undef GAIA_ROW_HEIGHT
-#undef GAIA_WALL_TOP_WIDTH
-#undef GAIA_WALL_TOP_HEIGHT
-#undef GAIA_WALL_FOOT_WIDTH
-#undef GAIA_WALL_FOOT_HEIGHT

@@ -35,16 +35,14 @@
 
 #include "ability_ids.h"
 #include "flags.h"
-#include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script_inline.h"
-#include "graphics/graphics.h"
-#include "scene/floating_nut.h"
-#include "scene/catch_nut.h"
-#include "text/msg_ids.h"
 #include "field/facing.h"
+#include "field/script_inline.h"
+#include "scene/catch_nut.h"
+#include "scene/exits/bilibin.h"
+#include "scene/floating_nut.h"
+#include "text/msg_ids.h"
 
 extern Uint16         McCoyPalaceGroundsDoorOpenSteps[];
 extern Sint32         McCoyPalaceGroundsGuardWatchesParty[];

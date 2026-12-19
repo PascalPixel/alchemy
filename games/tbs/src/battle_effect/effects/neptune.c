@@ -1,6 +1,13 @@
 // The Neptune summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Ticks of the first stage, Neptune's leap, which A or B cuts short after its
 // first 16, and of the second, the columns of water.
@@ -760,36 +767,3 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef NEPTUNE_LEAP_TICKS
-#undef NEPTUNE_COLUMN_TICKS
-#undef NEPTUNE_FLARES_TICK
-#undef NEPTUNE_FLARES_WINDOW
-#undef NEPTUNE_BEAM_TICK
-#undef NEPTUNE_SWELL_TICK
-#undef NEPTUNE_SECOND_SWELL_TICK
-#undef NEPTUNE_SPLASH_TICK
-#undef NEPTUNE_BURST_TICK
-#undef NEPTUNE_FLARE_SHEET
-#undef NEPTUNE_SPLASH
-#undef NEPTUNE_COLUMN_HEAD
-#undef NEPTUNE_SPRITES
-#undef NEPTUNE_FIRST_SPRAY_DROPS
-#undef NEPTUNE_SEA_Y
-#undef NEPTUNE_NARROW_LINES
-#undef NEPTUNE_FLARE_COUNT
-#undef NEPTUNE_FLARE_TICKS
-#undef NEPTUNE_FLARES_X
-#undef NEPTUNE_FLARES_Y
-#undef NEPTUNE_BURST_SPARKS
-#undef NEPTUNE_BEAM_THIN
-#undef NEPTUNE_BEAM_WIDE
-#undef NEPTUNE_BEAM_FLASH
-#undef NEPTUNE_BEAM_LEVEL_MIN
-#undef NEPTUNE_COLUMN_SLOTS
-#undef NEPTUNE_COLUMNS
-#undef NEPTUNE_COLUMN_INTERVAL
-#undef NEPTUNE_COLUMN_SPEED
-#undef NEPTUNE_COLUMN_GROUND
-#undef NEPTUNE_COLUMN_LANDED_TICKS
-#undef NEPTUNE_COLUMN_SHAKE_TICKS

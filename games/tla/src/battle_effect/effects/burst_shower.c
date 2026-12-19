@@ -3,6 +3,14 @@
 // HBlank DMAs that wave a layer line by line from the effect's line table.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+
+// The burst shower's glint flips.
+extern const Uint8 BurstShowerGlintFlips[];
 
 // Where the burst shower keeps its pictures in the effect's sprite sheet: the
 // notes, hearts or smoke of the modes that load them first, at 0.
@@ -1257,21 +1265,3 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
         }
     }
 }
-
-#undef VIOLET_LIGHTNING_WIDTH
-#undef VIOLET_LIGHTNING_HEIGHT
-#undef VIOLET_LIGHTNING_BYTES
-#undef MUSIC_NOTE_WIDTH
-#undef MUSIC_NOTE_HEIGHT
-#undef MUSIC_NOTE_COUNT
-#undef DEMON_FACE_WIDTH
-#undef DEMON_FACE_HEIGHT
-#undef MUSIC_NOTE_DIMMING
-#undef FLASH_BURST_HOLES
-#undef SMOKE_PUFF_HOLES
-#undef BURST_SHOWER_BURSTS
-#undef BURST_SHOWER_BURST_LIFE
-#undef BURST_SHOWER_NOTE_LIFE
-#undef AGING_GAS_BURSTS
-#undef AGING_GAS_MOTES
-#undef AGING_GAS_DRAWN_MOTES

@@ -1,6 +1,10 @@
 // Frost.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // One row of FrostTimings, for each variant.
 enum
@@ -354,11 +358,3 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef FROST_MOUND_WIDTH
-#undef FROST_BURST_MOTES
-#undef FROST_MOTE_DEPTH
-#undef FROST_CHIPS
-#undef FROST_CHIPS_DRAWN
-#undef FROST_SPARKLES
-#undef FROST_SPARKLE_LIFE

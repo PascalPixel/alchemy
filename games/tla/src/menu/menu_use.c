@@ -2,6 +2,15 @@
 // sound it plays.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "battle/battle.h"
+#include "field/field_script.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "menu/item_use.h"
+#include "sounds.h"
 
 // Uses the item in memberId's inventory slot on targetId, or on the whole party
 // when its ability's range is ABILITY_RANGE_ALL. An item heals by its ability's

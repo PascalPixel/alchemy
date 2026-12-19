@@ -2,6 +2,13 @@
 // entry points of the rushing strikes.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
 
 #define STAR_MINE_TICKS                144
 #define STAR_MINE_STARS                6
@@ -872,37 +879,3 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef STAR_MINE_TICKS
-#undef STAR_MINE_STARS
-#undef STAR_MINE_FLASH_BURSTS
-#undef STAR_MINE_SPARKS
-#undef STAR_MINE_PULL
-#undef STAR_MINE_STAR_PICTURES
-#undef STAR_MINE_FLASH_BURST_PICTURES
-#undef STAR_WIDTH
-#undef STAR_HEIGHT
-#undef STAR_HALF
-#undef STAR_BURST_FLASH_BURSTS
-#undef STAR_BURST_SPARKS
-#undef FLASH_BURST_PICTURE_TICKS
-#undef BACKDROP_FIRST_TILE
-#undef BACKDROP_ROWS
-#undef BACKDROP_RIGHT_HALF
-#undef RISING_DRAGON_ENEMY_SPARK_COUNT
-#undef TRAIL_SPARKS
-#undef RISING_DRAGON_ENEMY_VERTICES
-#undef RISING_DRAGON_ENEMY_STRIP
-#undef RISING_DRAGON_ENEMY_SEGMENTS
-#undef RISING_DRAGON_ENEMY_BODY_WIDTH
-#undef RISING_DRAGON_ENEMY_ROW_PHASE
-#undef RISING_DRAGON_ENEMY_BODY_SCALE
-#undef RISING_DRAGON_ENEMY_SWAY_STEP
-#undef RISING_DRAGON_ENEMY_FLASH_BURST_PICTURES
-#undef RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES
-#undef RISING_DRAGON_ENEMY_BURST_TICKS
-#undef RISING_DRAGON_ENEMY_BURSTS_A_TICK
-#undef RISING_DRAGON_ENEMY_FLASH_BURSTS
-#undef RISING_DRAGON_ENEMY_HAZE_SPEED
-#undef RISING_DRAGON_ENEMY_FLASH_LEVEL
-#undef RISING_DRAGON_ENEMY_TICKS

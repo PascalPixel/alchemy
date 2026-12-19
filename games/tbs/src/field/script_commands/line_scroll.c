@@ -1,6 +1,7 @@
 // The line scroll: per-line scroll offsets fed by HBlank DMA.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
 
 // VBlank-pass event for the line scroll: restarts DMA 0 each VBlank to copy the
 // current page's BG1 to BG3 scroll offsets into the scroll registers one

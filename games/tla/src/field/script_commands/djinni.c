@@ -2,15 +2,33 @@
 // slots, and a Jupiter Djinni's light.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "battle/battle_unit.h"
+#include "field/emote.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/sprite.h"
+#include "flags.h"
 #include "game/stubs.h"
+#include "macros.h"
 
-#define DJINNI_AFTERIMAGES          8 // afterimages of the leaping Djinni
+// fdDjinnResolvePending reads MainRoutineStateWork.pendingDjinni as a
+// battle kind in bits 15..12 and a script or flag in bits 11..0.
+#define DJINN_PENDING_KIND_MASK          0xf000
+#define DJINN_PENDING_SCRIPT_MASK        0xfff
+// A Djinni battle's script without DJINN_NO_HOP.
+#define DJINN_PENDING_BATTLE_SCRIPT_MASK 0x7ff
+
+#define DJINNI_AFTERIMAGES               8 // afterimages of the leaping Djinni
 
 // The ticks a Jupiter Djinni's light widens, and later closes in over, so that
 // it ends where it began; and the ticks it circles and drifts.
-#define DJINNI_LIGHT_RADIUS_TICKS   60
-#define DJINNI_LIGHT_CIRCLING_TICKS 40
-#define DJINNI_LIGHT_DRIFTING_TICKS 40
+#define DJINNI_LIGHT_RADIUS_TICKS        60
+#define DJINNI_LIGHT_CIRCLING_TICKS      40
+#define DJINNI_LIGHT_DRIFTING_TICKS      40
 
 // The states of a Jupiter Djinni's light particle, in order.
 typedef enum DJINNI_LIGHT_STATE
@@ -484,9 +502,3 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     particle->x = pos.x;
     particle->z = pos.z;
 }
-
-#undef DJINNI_AFTERIMAGES
-#undef LEAP_SOUND
-#undef DJINNI_LIGHT_RADIUS_TICKS
-#undef DJINNI_LIGHT_CIRCLING_TICKS
-#undef DJINNI_LIGHT_DRIFTING_TICKS

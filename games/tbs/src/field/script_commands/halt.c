@@ -2,6 +2,12 @@
 // and the target stands frozen, its colours flickering.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/speaker.h"
+#include "game/main_routine_state.h"
+#include "sprite_ids.h"
 
 // The sparkles the stopwatch bursts into.
 #define HALT_SPARKLES 16
@@ -221,5 +227,3 @@ Sint32 fdPsynergyFilterHaltTarget(Sint32 id)
         return -1;
     return id;
 }
-
-#undef HALT_SPARKLES

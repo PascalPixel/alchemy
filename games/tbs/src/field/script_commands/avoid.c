@@ -2,6 +2,18 @@
 // less often until it wears off.
 
 #include "../script_commands_internal.h"
+#include "ability_ids.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "scene_ids.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // End of the Psynergy: switches the caster's sprite between SPRITE_FLAG_SHADOW
 // | SPRITE_FLAG_OUTLINED and SPRITE_FLAG_SHADOW on a 5-tick cycle, so it
@@ -136,7 +148,3 @@ void fdPsynergyAvoid(void)
     // "Monsters won't attack so often now."
     mnFieldMessageShowStub(MsgMonstersAttackLess, FIELD_MESSAGE_ZOOM);
 }
-
-#undef AVOID_FLASHES
-#undef AVOID_BLINK_TICKS
-#undef AVOID_NOTE_TICK

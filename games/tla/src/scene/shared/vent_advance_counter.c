@@ -2,7 +2,7 @@
 #include "field/script_inline.h"
 #include "flags.h"
 #include "game/game.h"
-#include "scene/scene_effects.h"
+#include "scene/vents.h"
 
 Sint32 scVentAdvanceCounter(Sint32 limit)
 {

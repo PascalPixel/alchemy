@@ -2,12 +2,90 @@
 // Zephyr and Blade Rain.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The columns of TargetStrikeStyles, one row a style.
+typedef enum TARGET_STRIKE_COLUMN
+{
+    TARGET_STRIKE_KIND,          // STRIKE_KIND_SLASH or STRIKE_KIND_BITE
+    TARGET_STRIKE_HITS,          // slashes or bites
+    TARGET_STRIKE_FLAGS,         // the extras (STRIKE_SMOKE and on)
+    TARGET_STRIKE_COLOR,         // the background's palette (STRIKE_COLOR_)
+    TARGET_STRIKE_PICTURE_TICKS, // ticks each picture shows
+    TARGET_STRIKE_COMPOSITE,     // the bites' blitter mode
+    TARGET_STRIKE_TICKS          // the effect's length
+} TARGET_STRIKE_COLUMN;
+
+// The two kinds of target strike (TargetStrikeStyles).
+#define STRIKE_KIND_SLASH 0 // sideways slashes
+#define STRIKE_KIND_BITE                                                       \
+    1                       // Rows of fangs above and below the target that
+                            // close on it
+
+// A target strike style's extras.
+#define STRIKE_SMOKE           1 // each hit raises smoke puffs from the target's feet
+#define STRIKE_ABSORB          2 // motes fly out of the target and back into the user
+#define STRIKE_GLINTS          4 // glints sparkle around the target
+#define STRIKE_SPARKS          8 // each hit scatters sparks
+#define STRIKE_HEAVY           16 // one heavy hit: a big shake and the target recoils
+#define STRIKE_FLASH           32 // as heavy, with flash pictures for the smoke
+#define STRIKE_STAR            64 // a star swells on the target
+
+// The palettes a target strike's background takes (TARGET_STRIKE_COLOR).
+#define STRIKE_COLOR_BLUE      0 // BlueBeamSheet's
+#define STRIKE_COLOR_LIME      1 // LimePalette
+#define STRIKE_COLOR_PINK      2 // PinkPalette
+#define STRIKE_COLOR_EMBER     3 // EmberStreakSheet's
+#define STRIKE_COLOR_MARS      4 // MarsDjinnSheet's
+#define STRIKE_COLOR_LIGHTNING 5 // LightningBoltSheet's
+#define STRIKE_COLOR_ORANGE    6 // OrangePaletteB
+
+// The target strike styles, rows of TargetStrikeStyles: The Broken Seal's
+// twelve, then this game's own.
+typedef enum TARGET_STRIKE_STYLE
+{
+    TARGET_STRIKE_STYLE_BLUE_SPARK_BITES,
+    TARGET_STRIKE_STYLE_LIME_SMOKE_BITE,
+    TARGET_STRIKE_STYLE_PINK_SMOKE_BITES,
+    TARGET_STRIKE_STYLE_EMBER_DRAIN_BITES,
+    TARGET_STRIKE_STYLE_MARS_DRAIN_BITES,
+    TARGET_STRIKE_STYLE_LIGHTNING_GLINT_BITES,
+    TARGET_STRIKE_STYLE_LIGHTNING_GLINT_SLASH,
+    TARGET_STRIKE_STYLE_LIGHTNING_SPARK_SLASHES,
+    TARGET_STRIKE_STYLE_MARS_HEAVY_SLASH,
+    TARGET_STRIKE_STYLE_LIME_SMOKE_SLASH,
+    TARGET_STRIKE_STYLE_MARS_SMOKE_BITE,
+    TARGET_STRIKE_STYLE_MARS_ADDITIVE_DRAIN_BITES,
+    TARGET_STRIKE_STYLE_LIGHTNING_FOUR_SPARK_SLASHES,
+    TARGET_STRIKE_STYLE_LIGHTNING_EIGHT_SPARK_SLASHES,
+    TARGET_STRIKE_STYLE_ORANGE_FLASH_GLINT_SLASH,
+    // the same row as TARGET_STRIKE_STYLE_MARS_ADDITIVE_DRAIN_BITES
+    TARGET_STRIKE_STYLE_MANEATER,
+    TARGET_STRIKE_STYLE_ORANGE_FLASH_SPARK_SLASH,
+    TARGET_STRIKE_STYLE_MARS_HEAVY_BITE,
+    TARGET_STRIKE_STYLE_ORANGE_FLASH_BITE,
+    TARGET_STRIKE_STYLE_MARS_STAR_SLASH,
+    TARGET_STRIKE_STYLE_BLUE_SPARK_BITE,
+} TARGET_STRIKE_STYLE;
+
+// The target strikes: their styles (TARGET_STRIKE_COLUMN), the slash pictures
+// and how far each reaches, the bite's stages and the glints' flips.
+extern ROM_TABLE Uint8 TargetStrikeStyles[][7];
+extern ROM_TABLE Uint8 TargetStrikeWidths[];
+extern const Uint8     TargetStrikeHeights[];
+extern const Uint16    TargetStrikePictures[];
+extern const Uint8     TargetStrikeReach[];
+extern const Uint8     TargetStrikeBiteStages[];
+extern const Uint8     TargetStrikeGlintDrawFlags[];
 
 // One slash, a beam thrust out across the first target, strikes it among
 // glints, in lightning colours.
 //
 // Abilities: Numbing Sting, Paralytail.
-void btEffectRunNumbingSting(BATTLE_EFFECT_PARM *args)
+void                   btEffectRunNumbingSting(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTargetStrike(args, TARGET_STRIKE_STYLE_LIGHTNING_GLINT_SLASH);
 }
@@ -1113,35 +1191,3 @@ UNUSED void btEffectRunBladeRain(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef BLITTER
-#undef TARGET_STRIKE_VALUE
-#undef TARGET_STRIKE_SLASH
-#undef TARGET_STRIKE_MOTES_PER_TARGET
-#undef TARGET_STRIKE_MOTE_SLOTS
-#undef TARGET_STRIKE_SPARK_COUNT
-#undef TARGET_STRIKE_HIT_SPARKS
-#undef TARGET_STRIKE_BITE_SPARKS
-#undef TARGET_STRIKE_BITE_MOTES
-#undef TARGET_STRIKE_DRAWN_MOTES
-#undef TARGET_STRIKE_FLASH_TICKS
-#undef TARGET_STRIKE_STAR_STEP_SHIFT
-#undef TARGET_STRIKE_STAR_SCALE
-#undef TARGET_STRIKE_SPARKS
-#undef TARGET_STRIKE_MOTE_FLIGHT_TICKS
-#undef TARGET_STRIKE_HIT_PICTURES
-#undef TARGET_STRIKE_BITE_PICTURES
-#undef TARGET_STRIKE_GLINT_TICK
-#undef TARGET_STRIKE_GLINT_END_TICK
-#undef TARGET_STRIKE_USER_FLASH_TICK
-#undef TARGET_STRIKE_USER_FLASH_END_TICK
-#undef TARGET_STRIKE_HIT_SLOTS
-#undef TARGET_STRIKE_HIT_PUFFS
-#undef TARGET_STRIKE_ANGLE_SPIKE_FLASHES
-#undef TARGET_STRIKE_BITE_CLOSED
-#undef BLADE_RAIN_TICKS
-#undef BLADE_RAIN_SWORDS
-#undef BLADE_RAIN_STEP_SHIFT
-#undef BLADE_RAIN_WAIT_Y
-#undef BLADE_RAIN_SWORD_WIDTH
-#undef BLADE_RAIN_SWORD_HEIGHT

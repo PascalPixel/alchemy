@@ -2,9 +2,18 @@
 // can now be used, each shown with the join jingle.
 
 #include "../screens_internal.h"
+#include "sounds.h"
+#include "field/scene_tables.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+
+// The ability of each summon, by its number.
+extern const Uint16 SummonAbilities[];
 
 // Returns 0; only the stub table refers to it.
-Sint32 mnScreensReturnZero(void)
+Sint32              mnScreensReturnZero(void)
 {
     return 0;
 }
@@ -356,9 +365,3 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     slVRAMCacheFreeEntry(resource);
 #endif
 }
-
-#undef DJINN_JOIN_X
-#undef DJINN_JOIN_WIDTH
-#undef TO_SUMMON_WINDOW_X
-#undef TO_SUMMON_WINDOW_WIDTH
-#undef TO_SUMMON_WINDOW_HEIGHT

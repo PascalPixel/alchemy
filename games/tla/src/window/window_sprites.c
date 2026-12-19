@@ -3,6 +3,12 @@
 // windows carry.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "window/articles.h"
+#include "window/scales.h"
+#include "window/text_font.h"
 
 // The glyph drawer a text canvas window runs from RAM: draws a character at
 // pixel (x, y) of the canvas in the given font and returns its width.
@@ -292,9 +298,8 @@ mnGlyphAddBlankSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
     windowSprite->y      = mnWindowSpriteGetSprite(windowSprite)->oam.y;
     windowSprite->index  = firstTile;
     windowSprite->next   = NULL;
-    // DEAD: motion stored a second time with the 1 it already holds; reload
-    // drops the store yet leaves its mov ip, r3; mov r2, ip copy of 1 in the
-    // ROM.
+    // DEAD: motion already holds 1. Reload drops the second store, but
+    // the ROM keeps the copy of 1 through mov ip, r3 and mov r2, ip.
     windowSprite->motion = WINDOW_SPRITE_MOTION_STILL;
     mnWindowSpriteAppendToList(&window->sprites, windowSprite);
     return vram;
@@ -788,5 +793,3 @@ void mnWindowSpriteUpdateAll(void)
 #    undef MARK_OVER_BORDER_TILE
 #    undef MARK_OVER_DIVIDER_TILE
 #endif
-#undef TILEMAP_WIDTH
-#undef TILEMAP_ENTRIES

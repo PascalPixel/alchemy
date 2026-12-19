@@ -2,6 +2,11 @@
 // the burst, and restoring the background palette.
 
 #include "battle_internal.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_effect_state.h"
+#include "battle/blitter.h"
+#include "battle_effect/stubs.h"
+#include "field/field.h"
 
 // One of the star field's sparks, drawn inward to the centre. Sixteen live in
 // STAR_FIELD_STATE.sparks; a spent one starts again while the field is young.

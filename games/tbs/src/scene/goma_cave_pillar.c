@@ -43,14 +43,13 @@
 
 #include "ability_ids.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "scene/exits/goma_cave.h"
 #include "scene/goma_cave.h"
-#include "text/msg_ids.h"
 #include "scene/pushed_actor.h"
+#include "text/msg_ids.h"
 
 extern EFFECT_DURATION_SCRIPTS GomaCavePillarFragmentScripts;
 extern Sint32                  GomaCavePillarFragmentScriptShort[];

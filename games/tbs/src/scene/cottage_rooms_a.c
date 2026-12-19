@@ -60,12 +60,13 @@
 #include "item_ids.h"
 #include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script.h"
-#include "field/script_inline.h"
-#include "field/field_blend.h"
-#include "scene/sleep_z.h"
-#include "text/msg_ids.h"
 #include "field/facing.h"
+#include "field/field_blend.h"
+#include "field/script_inline.h"
+#include "scene/exits/vale.h"
+#include "scene/sleep_z.h"
+#include "shop/shop.h"
+#include "text/msg_ids.h"
 
 extern Sint32         CottageRoomsAFaceTargetScript[];
 extern Sint32         CottageRoomsAFatherPacingScript[];

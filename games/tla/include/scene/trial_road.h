@@ -1,6 +1,4 @@
-// The Trial Road's race progress, kept in the inventory snapshot, and the
-// declarations the Trial Road shares with the Izumo Ruins and Magma Rock's
-// inside: the calls their overlays make, some through their own import rows.
+// Trial Road's race progress and the script commands the overlay imports.
 #ifndef ALCHEMY_TRIAL_ROAD_H
 #define ALCHEMY_TRIAL_ROAD_H
 
@@ -12,10 +10,16 @@
 #include "scene_ids.h"
 #include "field/script_inline.h"
 
+// The left and right paths use different puzzles at each stage. The
+// low three bits select a pattern in the placement, cue and replay tables.
+#define TRIAL_STAGES       4
+#define TRIAL_PATTERNS     (2 * TRIAL_STAGES)
+#define TRIAL_PATTERN_MASK (TRIAL_PATTERNS - 1)
+
 // Trial Road's progress, kept in the inventory snapshot while the trial runs.
 typedef struct TRIAL_ROAD_STATE
 {
-    Sint16 order[8];   // the dealt stage patterns, two to a stage
+    Sint16 order[TRIAL_PATTERNS]; // the dealt stage patterns, two to a stage
     Sint16 pattern;
     Sint16 mirrored;
     Sint16 rivalTimer; // ticks the rival has spent at its current chest
@@ -31,20 +35,18 @@ typedef struct TRIAL_ROAD_STATE
 #define TrialRoadStateWork                                                     \
     ((TRIAL_ROAD_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_TRIAL_ROAD))
 
-Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
-
 // Cyclone scatters the bushes or weeds it touches
 // (fdCycloneCopyTouchedMetatiles, through the overlay's own import row).
-void   scTrialRoadCopyTouchedMetatiles(Sint32 x,
-                                       Sint32 z,
-                                       Sint32 layerIndex,
-                                       Sint32 width,
-                                       Sint32 height,
-                                       Sint32 toX,
-                                       Sint32 toZ);
+void scTrialRoadCopyTouchedMetatiles(Sint32 x,
+                                     Sint32 z,
+                                     Sint32 layerIndex,
+                                     Sint32 width,
+                                     Sint32 height,
+                                     Sint32 toX,
+                                     Sint32 toZ);
 // A Mad Plant springs out of the cleared bushes and leaps at the leader
 // (fdMadPlantLeapAtLeader, through the overlay's own import row).
-void   slImportMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
+void slImportMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
 
 // Cyclone scatters the bushes or weeds it touches
 // (fdCycloneCopyTouchedMetatiles): script_inline.h's

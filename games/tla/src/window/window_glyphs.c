@@ -2,6 +2,9 @@
 // windows, and numbers written as text.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "graphics/glyph.h"
+#include "window/text_font.h"
 
 // The glyph's pixels, 16 to a line as its tiles are read: 16 lines for the
 // Japanese font, 24 for the other languages' taller one.
@@ -580,9 +583,3 @@ Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
         width = NUMBER_DIGITS;
     return buf + NUMBER_DIGITS + 1 - width;
 }
-
-#undef GLYPH_PIXELS_SIZE
-#undef GLYPH_PIXEL
-#undef GLYPH_BUFFER_WIDTH
-#undef GLYPH_PAIR_SECOND
-#undef FONT_GLYPH

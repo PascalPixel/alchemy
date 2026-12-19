@@ -17,13 +17,16 @@
 #include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/airs_rock.h"
-#include "scene/scene.h"
+#include "scene/exits/airs_rock.h"
+#include "scene/exits/world_map.h"
+#include "field/field_psynergy_state.h"
+#include "scene/scene_effects.h"
+#include "scene/scene_puzzles.h"
 #include "field/actor_script.h"
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 #include "text/msg_ids.h"
-#include "game/game.h"
-#include "field/call.h"
+#include "flags.h"
 
 // Set once the first of the cliff's pillars has dropped into its gap, by the
 // golden door, metatile (16, 43).

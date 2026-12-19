@@ -2,6 +2,11 @@
 // opening and closing windows, and starting a message typing into one.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+
+// Window animation lengths.
+#define WINDOW_OPEN_TICKS  8
+#define WINDOW_CLOSE_TICKS 4
 
 void mnWindowDrawOpened(WINDOW *window);
 void mnWindowWaitZoom(void *window);

@@ -1,14 +1,47 @@
 // Yellow orb packing and the summon Daedalus with its second strike.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "sprite_ids.h"
+#include "window/window.h"
+
+// The scales of the forest canopy Daedalus flies over, of his machine's pieces
+// and of his missiles.
+extern const SCALE  DaedalusCanopyScale;
+extern const SCALE  DaedalusMachineScale;
+extern const SCALE  DaedalusMissileScale;
+
+// Daedalus: the shake, the birds' wing beats and drifts, the clatters, the
+// rings, the leg, the splashes and the dives.
+extern const Sint8  DaedalusShakeOffsets[];
+extern const Uint8  DaedalusWingBeatPictures[];
+extern const Uint8  DaedalusBirdStarts[][2];
+extern const Sint32 DaedalusBirdSpeeds[][2];
+extern const Uint8  DaedalusBirdTicks[];
+extern const Uint16 DaedalusClatterTicks[];
+extern const Uint16 DaedalusRingStarts[];
+extern const Sint8  DaedalusRingX[];
+extern const Uint8  DaedalusRightLegPoints[][2];
+extern const Uint8  DaedalusSplashPoints[][6][2];
+extern const Uint16 DaedalusDiveStarts[];
+// The seven ticks Daedalus's strikes land on.
+extern const Uint8  DaedalusStrikeHitTicks[];
 
 // Packs YellowOrbSheet's six pictures to half width for the canvas, which holds
 // every other column: each row keeps its odd columns. stride is a source row's
 // bytes; a packed row takes half as many.
-void btEffectPackYellowOrbs(Uint8 *src,
-                            Uint8 *dest,
-                            Sint32 stride,
-                            Sint32 height)
+void                btEffectPackYellowOrbs(Uint8 *src,
+                                           Uint8 *dest,
+                                           Sint32 stride,
+                                           Sint32 height)
 {
     Sint32 row    = 0;
     Sint32 rows   = YELLOW_ORB_PICTURES * YELLOW_ORB_HEIGHT;
@@ -127,6 +160,7 @@ typedef struct SPR_ATTR
 // The tick the machine fires: a ring of fire and a ring of flames spread from
 // it, and two ticks later the rocket leaves.
 #define DAEDALUS_FIRE_TICK          568
+#define DAEDALUS_LAUNCH_TICK        (DAEDALUS_FIRE_TICK + 2)
 
 // The rocket: where it rests in the machine and leaves from, how far its nozzle
 // is from its middle, the pull of its flight, from which tick of it the camera
@@ -214,6 +248,8 @@ typedef struct SPR_ATTR
 #define FALL_BURST_SLOTS            8
 #define FALL_TRAILS                 256
 #define FALL_TRAIL_LENGTH           16
+// Each starting point is this many steps back along the dive path.
+#define FALL_APPROACH_TICKS         24
 // The angle a missile's dive turns by for each unit of its velocityZ, a spread
 // the fall leaves at 0.
 #define FALL_DIVE_SPREAD            40
@@ -287,12 +323,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
     Sint16                   targets[UNIT_MAX];
     SPR_PLACEMENT            canopyPlace;
     SPR_PLACEMENT            place;
-    SPR_PLACEMENT            missilePlace;
     SCALE                    canopyScale;
     DRAW_RECTANGLE           blit[2];
-    SCALE                    pieceScale;
-    MODEL_TEXTURE            fireRingTexture;
-    SCALE                    missileScale;
     Uint8                   *canvas;
     Sint32                   tick;
     Uint8                   *dimMotes;
@@ -308,12 +340,11 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
     Sint32                   savedScrollX;
     Sint32                   bgX;
     BATTLE_EFFECT_STATE     *state;
+    // The mote copies' spacing, in halfwords.
+    Sint32                   step = DAEDALUS_MOTE_BYTES / 2;
     Sint32                   k;
     Sint32                   i;
     Sint32                   j;
-    // The mote copies' spacing, in halfwords.
-    Sint32                   step = DAEDALUS_MOTE_BYTES / 2;
-    Sint32                   radius;
 
     canvas   = RamHeapSlots->battleCanvas;
     state    = RamHeapSlots->battleEffect;
@@ -335,6 +366,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
     savedScrollX = BgScrollWork[1].x;
     bgX          = -80;
 
+    // Behind the white band the sky replaces the battlefield and the
+    // advance arrow gives up its tile slot until the return.
     for (tick = 0; tick != SUMMON_OPENING_TICKS; tick++)
     {
         if (tick == SUMMON_OPENING_LOAD_TICK)
@@ -579,14 +612,16 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
+    // The flight uses both blitters for smoke and fire. Its tick count
+    // is separate from the dive, which always plays even after a skip.
     {
+        SCALE           pieceScale;
         DRAW_RECTANGLE *blits;
         Uint16         *palette;
         Sint32          swayX;
         Sint32          swayY;
         FIXED           bobX;
         FIXED           bobY;
-        Sint32         *ringX;
         void           *pixels;
 
         slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
@@ -998,7 +1033,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 p = &state->particles[DAEDALUS_ROCKET_MOTION];
                 if (tick > DAEDALUS_FLAME_COLORS)
                     btEffectStepPaletteToResource(RESOURCE_ORANGE_PALETTE_B);
-                if (tick == DAEDALUS_FIRE_TICK + 2)
+                if (tick == DAEDALUS_LAUNCH_TICK)
                 {
                     p->x = toFIXED(DAEDALUS_ROCKET_X);
                     p->y = toFIXED(DAEDALUS_ROCKET_Y
@@ -1205,6 +1240,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             // out over the next three.
             if (tick >= DAEDALUS_FIRE_TICK)
             {
+                MODEL_TEXTURE fireRingTexture;
                 RENDER_MODEL *fireRing;
                 void         *buf;
                 Sint32        v;
@@ -1248,14 +1284,14 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             // Only the first of DaedalusRingStarts' two rings is ever drawn.
             for (j = 0; j != 1; j++)
             {
-                ringX = &state->particles[DAEDALUS_RING_MOTION].x;
+                Sint32 *ringX = &state->particles[DAEDALUS_RING_MOTION].x;
+
                 if (tick >= DaedalusRingStarts[j]
                     && tick < DaedalusRingStarts[j] + FLAME_RING_TICKS)
                 {
-                    Sint32 n;
+                    Sint32 radius = FIXEDtoINT(*ringX);
+                    Sint32 n      = (tick - DaedalusRingStarts[j]) / 2;
 
-                    radius  = FIXEDtoINT(*ringX);
-                    n       = (tick - DaedalusRingStarts[j]) / 2;
                     *ringX += state->particles[DAEDALUS_RING_MOTION].velocityX;
                     state->particles[DAEDALUS_RING_MOTION].velocityX =
                         state->particles[DAEDALUS_RING_MOTION].velocityX * 48
@@ -1460,11 +1496,13 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         && tick < i * 2 + DAEDALUS_SPLASH_START
                                       + ROCKET_FLAME_COUNT * 2)
                     {
+                        const Uint8 (*splashPoints)[6][2] =
+                            DaedalusSplashPoints;
                         Sint32 x, y, n;
 
-                        x = DaedalusSplashPoints[j][i][0];
+                        x = splashPoints[j][i][0];
                         n = (tick - (i * 2 + DAEDALUS_SPLASH_START)) / 2;
-                        y = DaedalusSplashPoints[j][i][1] + (FIXEDtoINT(swayY))
+                        y = splashPoints[j][i][1] + (FIXEDtoINT(swayY))
                           - DaedalusShakeOffsets[state->shakeFrame];
                         blit[0](canvas,
                                 &state->sheet[n * PICTURE_BYTES(ROCKET_FLAME)],
@@ -1522,6 +1560,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 goto skyTick;
         }
 
+        // Return to the battlefield. The sky's sprites all go, including
+        // the missiles. The dive builds a fresh set from one missile image.
         slCloseEvent(btEffectAdvanceScrollOnInterval);
         BgScrollWork[1].x = savedScrollX;
         view->busy        = 0;
@@ -1546,7 +1586,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         REG_BLDALPHA                     = EFFECT_BLEND_ADD;
         args->targets[args->targetCount] = BATTLE_UNIT_LIST_END;
         btActorSpawnObjectsForListStub(args->targets, 0);
-        // The fall: sixteen missiles dive onto the foes.
+
         btEffectCreateSprites(1, SPRITE_DAEDALUS_MISSILE, 1);
         for (i = 0; i != DAEDALUS_MISSILE_COPIES; i++)
         {
@@ -1573,10 +1613,14 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             copy((void *)BG_PLTT, colors, SHEET_PALETTE_BYTES);
         }
 
+        // The fall uses the first sixteen state particles for the missiles
+        // and EXTRA_PARTICLES for their bursts and short flame trails.
         for (tick = 0; tick != DAEDALUS_FALL_TICKS; tick++)
         {
-            // Each missile dives at its own angle, eight pixels a tick, from
-            // where it reaches its point in 24 ticks.
+            SCALE         missileScale;
+            SPR_PLACEMENT missilePlace;
+
+            // Each missile dives at its own angle, eight pixels a tick.
             if (tick == 0)
             {
                 const Sint32 turnRate = 0;
@@ -1601,9 +1645,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         z - (p->velocityZ * FALL_DIVE_SPREAD) - TRIG_TURN / 32;
                     p->velocityX = -slCos(p->z) * 8;
                     p->velocityY = -slSin(p->z) * 8;
-                    p->x = INTtoFIXED(slRandom() % 80 + 80) - p->velocityX * 24;
-                    p->y =
-                        INTtoFIXED((slRandom() & 7) + 96) - p->velocityY * 24;
+                    p->x         = INTtoFIXED(slRandom() % 80 + 80)
+                         - p->velocityX * FALL_APPROACH_TICKS;
+                    p->y = INTtoFIXED((slRandom() & 7) + 96)
+                         - p->velocityY * FALL_APPROACH_TICKS;
                     DAEDALUS_SPRITE(i)->rotation = p->z;
                     DAEDALUS_SPRITE(i)->offsetX  = 0;
                     DAEDALUS_SPRITE(i)->offsetY  = 8;
@@ -1742,6 +1787,8 @@ extern const SCALE DaedalusStrikeRocketScale;
 #define DAEDALUS_STRIKE_TICKS       108
 // The rocket dives in over the strike's first DAEDALUS_STRIKE_DIVE_TICKS.
 #define DAEDALUS_STRIKE_DIVE_TICKS  92
+// The rocket slows from two pixels a tick to half a pixel at this tick.
+#define DAEDALUS_STRIKE_SINK_TICK   64
 // From DAEDALUS_STRIKE_GLOW_START a disc of light swells to
 // DAEDALUS_STRIKE_DISC_SIZE beneath it and its rays of light spin out: six of
 // the sixteen set up, each shown for DAEDALUS_STRIKE_RAY_LIFE steps, two a
@@ -1940,14 +1987,14 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
             place.groundHeight = 0;
             rocket->rotation   = TRIG_TURN * 17 / 32;
             place.height       = toFIXED(255);
-            if (tick <= 63)
+            if (tick < DAEDALUS_STRIKE_SINK_TICK)
             {
                 place.x = toFIXED(152 - tick / 4);
                 place.y = toFIXED(tick * 2) - toFIXED(64);
             }
-            else if ((Uint32)(tick - 64) <= 63)
+            else if ((Uint32)(tick - DAEDALUS_STRIKE_SINK_TICK) <= 63)
             {
-                Sint32 sinkTick = tick - 64;
+                Sint32 sinkTick = tick - DAEDALUS_STRIKE_SINK_TICK;
 
                 place.x         = toFIXED(136 - sinkTick / 16);
                 place.y         = toFIXED(sinkTick / 2) + toFIXED(64);
@@ -2063,58 +2110,3 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
     fdSpriteDestroyStub(state->sprites[0]);
     btEffectEndCanvasLayer();
 }
-
-#undef DECODE_BUFFER
-#undef DAEDALUS_STRIKE_TICKS
-#undef DAEDALUS_STRIKE_DIVE_TICKS
-#undef DAEDALUS_STRIKE_GLOW_START
-#undef DAEDALUS_STRIKE_DISC_SIZE
-#undef DAEDALUS_STRIKE_RAYS_SET_UP
-#undef DAEDALUS_STRIKE_RAYS
-#undef DAEDALUS_STRIKE_RAY_LIFE
-#undef DAEDALUS_STRIKE_SPARK_TICK
-#undef DAEDALUS_STRIKE_BURSTS
-#undef SPARKS_PER_BURST
-#undef DAEDALUS_STRIKE_SPARKS
-#undef BIRD_HEIGHT
-#undef BIRD_WIDTH
-#undef BIRD_WING_BEAT
-#undef CANOPY_PALETTE
-#undef CANOPY_PICTURES
-#undef CANOPY_PICTURE_SIZE
-#undef CANOPY_ROWS
-#undef CANOPY_ROW_BYTES
-#undef CANOPY_WRAP
-#undef CANOPY_Y
-#undef CORE_DARK
-#undef CORE_EMBER_RED
-#undef CORE_GLOW_BLUE
-#undef CORE_GLOW_GREEN
-#undef FALL_BURST_SLOTS
-#undef FALL_TRAILS
-#undef FALL_DIVE_SPREAD
-#undef FALL_TRAIL_LENGTH
-#undef FLAME_RING_COUNT
-#undef FLAME_RING_TICKS
-#undef FLAME_RING_STEP
-#undef FLAME_RING_Y
-#undef ROCKET_FLAME_COUNT
-#undef ROCKET_FLAME_HEIGHT
-#undef ROCKET_FLAME_WIDTH
-#undef ROCKET_GRAVITY
-#undef ROCKET_LEAD_START
-#undef ROCKET_NOZZLE
-#undef ROCKET_SCALE
-#undef ROCKET_THRUST_START
-#undef ROCKET_LIFT_START
-#undef ROCKET_NOSE_UP_START
-#undef ROCKET_NOSE_UP_END
-#undef ROCKET_LIFT_END
-#undef ROCKET_SINK_TICKS
-#undef ROCKET_TURN_START
-#undef ROCKET_BURSTS_START
-#undef ROCKET_DIP_START
-#undef ROCKET_DIP_END
-#undef ROCKET_TURN_END
-#undef ROCKET_SOAR_START
-#undef ROCKET_BURSTS_END

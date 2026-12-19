@@ -2,6 +2,15 @@
 // Lethe Albion, Poison Flow and Raging Flood.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "battle/battle_actor.h"
+
+// Light Surge's four rings: their full sizes, shades and sways.
+extern const Sint32 LightSurgeRingSizes[4];
+extern const Sint8  LightSurgeRingShades[4];
+extern const Sint8  LightSurgeRingSways[4];
 
 #define LIGHT_SURGE_TICKS        74
 // The tick the battle shows the damage.
@@ -403,14 +412,15 @@ void btEffectRunLightSurge(BATTLE_EFFECT_PARM *args)
             model->mesh       = BattleEffectSmallSquareMeshReversed;
             for (i = 0; i != SURGE_RINGS; i++)
             {
+                const Sint8 *ringSways = LightSurgeRingSways;
                 // Each sways along a line through the target, turned with the
                 // camera: across the screen, and into it drawn as up and down.
-                FIXED  sway = slSin((frame << 8) + TRIG_TURN / 16);
-                Sint32 x    = INTtoFIXED(center.x / 2 - CANVAS_SIZE / 2)
-                         - (LightSurgeRingSways[i] * sway / toFIXED(1))
-                               * slSin(camera->yaw);
-                Sint32 z = -((LightSurgeRingSways[i] * sway / toFIXED(1))
-                             * slCos(camera->yaw));
+                FIXED        sway      = slSin((frame << 8) + TRIG_TURN / 16);
+                Sint32       x =
+                    INTtoFIXED(center.x / 2 - CANVAS_SIZE / 2)
+                    - (ringSways[i] * sway / toFIXED(1)) * slSin(camera->yaw);
+                Sint32 z =
+                    -((ringSways[i] * sway / toFIXED(1)) * slCos(camera->yaw));
 
                 // FAKEMATCH(dead): a store both arms below overwrite.
                 // * Its reload of i advances 18.greg's round-robin cursor past
@@ -495,32 +505,3 @@ void btEffectRunRagingFlood(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTwistingColumn(args, TWISTING_COLUMN_RAGING_FLOOD);
 }
-
-#undef LIGHT_SURGE_TICKS
-#undef LIGHT_SURGE_DAMAGE_TICK
-#undef LIGHT_SURGE_RECOLOR_TICK
-#undef SURGE_FIRST_GLOW
-#undef SURGE_FIRST_BOLT
-#undef SURGE_BOLTS
-#undef SURGE_BOLT_INTERVAL
-#undef SURGE_BOLT_FALL
-#undef SURGE_BOLT_TAIL
-#undef SURGE_BOLT_GLOW
-#undef SURGE_BOLT_TICKS
-#undef SURGE_BOLT_HALF_WIDTH
-#undef SURGE_CIRCLES
-#undef SURGE_CIRCLE_SIZE_MAX
-#undef SURGE_DISCS
-#undef SURGE_DISC_TICKS
-#undef SURGE_SWING_START
-#undef SURGE_SWING_END
-#undef SURGE_SWING_TURN
-#undef SURGE_SWING_SLOWING
-#undef SURGE_RINGS
-#undef SURGE_RINGS_START
-#undef SURGE_RINGS_SHOWN
-#undef SURGE_RINGS_GROWN
-#undef SURGE_RINGS_DIMMING
-#undef SURGE_RINGS_END
-#undef LIGHT_SURGE_GLOW_ORB
-#undef LIGHT_SURGE_GLOW_BAND

@@ -2,6 +2,13 @@
 // Blast Breath.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+
+// Triple Chomp's three bites' ticks.
+extern const Uint8 TripleChompBiteTicks[];
 
 #define TRIPLE_CHOMP_TICKS            50
 // The bites, closing at TripleChompBiteTicks' three ticks.
@@ -242,14 +249,3 @@ void btEffectRunBlastBreath(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunBreaths(args, BREATH_BLAST);
 }
-
-#undef TRIPLE_CHOMP_TICKS
-#undef TRIPLE_CHOMP_BITES
-#undef TRIPLE_CHOMP_BITE_HEIGHT
-#undef TRIPLE_CHOMP_SPARK_COUNT
-#undef TRIPLE_CHOMP_BITE_SPARKS
-#undef TRIPLE_CHOMP_BITE_SPARK_SLOTS
-#undef BITE_RING
-#undef TRIPLE_CHOMP_RING_TICKS
-#undef TRIPLE_CHOMP_RING_GROWTH
-#undef TRIPLE_CHOMP_RING_FADE

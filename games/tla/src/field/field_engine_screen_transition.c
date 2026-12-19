@@ -2,6 +2,12 @@
 // by line, and the dissolve.
 
 #include "field_engine_internal.h"
+#include "field/map_grid.h"
+#include "field/screen_transition.h"
+#include "graphics/display_transition.h"
+#include "graphics/palette_buffers.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // A window transition's value: from 0, the screen covered, it opens to
 // TRANSITION_OPEN and closes again to TRANSITION_CLOSED; a mode draws the
@@ -971,13 +977,3 @@ void fdScreenTransitionStartDissolveHeld(Sint32 mode)
     slSetEvent(fdScreenTransitionUpdateDissolve, EVENT_PASS_TICK);
     slSynch(120);
 }
-
-#undef TRANSITION_OPEN
-#undef TRANSITION_CLOSED
-#undef TRANSITION_NOISE_EDGE_MAX
-#undef TRANSITION_RIPPLE_LINES_MAX
-#undef TRANSITION_EDGE_OFFSETS
-#undef CENTER_LINE_HIDDEN_FIRST
-#undef CENTER_LINE_HIDDEN_SECOND
-#undef DISSOLVE_COVER_COLOR
-#undef WINOUT_WINOBJ_MASK

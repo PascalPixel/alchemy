@@ -3,8 +3,15 @@
 // view (opening the whole map to it, swinging it and giving the bounds back).
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script.h"
 #include "field/view_move.h"
-#include "edition.h"
+#include "window/window.h"
 
 // The sparkles that rise round the caster as the Ring is drawn.
 #define RING_SPARK_COUNT    64
@@ -698,9 +705,3 @@ void fdViewMoveRestoreNearbySprites(void)
     for (i = 0; i < group->count; i++)
         ((SPR *)group->actors[i]->sprite)->rotation = group->spriteRotations[i];
 }
-
-#undef VIEW_EDGE_MARGIN
-#undef SWING_SINE
-#undef RING_RADIUS
-#undef RING_BAND_COLOR
-#undef RING_ARC_STEP

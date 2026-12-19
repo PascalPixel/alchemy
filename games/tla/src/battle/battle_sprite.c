@@ -2,6 +2,7 @@
 // sound and effect height getters.
 
 #include "battle_internal.h"
+#include "battle/battle_sprites.h"
 
 // Returns the enemy's defeat-sound kind, 0 to 4, or -1 for none; a fallen
 // enemy's sound is SE_ENEMY_CRY plus it. Reads any index unchecked.

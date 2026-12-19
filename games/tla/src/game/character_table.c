@@ -1,6 +1,8 @@
 // The eight characters' definitions, by character id.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "game/character_ids.h"
+#include "item_ids.h"
 
 // clang-format off
 // The eight characters' definitions, by character id.

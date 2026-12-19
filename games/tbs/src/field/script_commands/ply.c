@@ -2,6 +2,12 @@
 // sheds sparks and flies off.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/sprite.h"
+#include "macros.h"
+#include "sprite_ids.h"
 
 // Per-tick update: sways 4 pixels either side of anchorX, once every 128 ticks.
 void fdEffectSwayParticle(ACTOR *actor)
@@ -225,5 +231,3 @@ void fdPsynergyPly(void)
         effectState->finishCallback();
     fdPsynergyFadeFromCastColor();
 }
-
-#undef PLY_FLASH_STEPS

@@ -1,6 +1,11 @@
 // An unused Mercury Djinni heal, and the camera turn Fire and Froth share.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Sparks in PARTICLES, 64 for each target.
 #define DJINN_HEAL_SPARKS             512
@@ -312,14 +317,3 @@ void btCameraApplyPhasedDelta(void)
             *phase = CAMERA_PHASE_HALF_TURNED;
     }
 }
-
-#undef DJINN_HEAL_SWIRL_TICKS
-#undef DJINN_HEAL_SWIRL_MOTES
-#undef DJINN_HEAL_SWIRL_SLOTS
-#undef DJINN_HEAL_MOTE_SIZE_MAX
-#undef DJINN_HEAL_MOTE_DEPTH_NEAR
-#undef DJINN_HEAL_MOTE_DEPTH_STEP
-#undef DJINN_HEAL_MOTE_DEPTH_FAR
-#undef DJINN_HEAL_SPARKLE_DEPTH_NEAR
-#undef DJINN_HEAL_SPARKLE_DEPTH_STEP
-#undef DJINN_HEAL_SPARKLE_DEPTH_FAR

@@ -1,6 +1,21 @@
 // Plasma, and the spark groups of Blast and Dynamite.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle_effect/battle_effect_table.h"
+
+// Plasma: the sparks and shake of each lightning pillar, the columns, and the
+// counts, by variant.
+extern const Uint16     PlasmaSparks[];
+extern const Uint8      PlasmaColumns[];
+extern const Uint8      PlasmaCounts[];
+// The spark groups' shapes, by variant: sparks in a group, groups and each
+// group's x.
+extern ROM_TABLE Uint16 SparkGroupsShapes[][5];
+// Plasma's flash burst picture for each three ticks of a flash.
+extern const Uint8      PlasmaFlashPictures[];
 
 // The lightning pillars throw their sparks into one pool in PARTICLES, as
 // Volcano's fire pillars do.
@@ -510,22 +525,3 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef PLASMA_SPARK_COUNT
-#undef PLASMA_GROUND_Y
-#undef PLASMA_SPACING
-#undef PLASMA_SECOND_PICTURE
-#undef PLASMA_FLASH_LEVEL
-#undef PLASMA_COLUMN_X
-#undef PLASMA_SPARKS
-#undef PLASMA_SHAKE_TICKS
-#undef SPARK_GROUPS_SPARKS
-#undef SPARK_GROUPS_BURSTS
-#undef SPARK_GROUPS_OFFSET
-#undef SPARK_GROUPS_FLASHES
-#undef SPARK_GROUPS_SPACING
-#undef SPARK_GROUPS_RING
-#undef SPARK_GROUPS_FLASH_DRAWN
-#undef SPARK_GROUPS_FLASH_LIFE
-#undef SPARK_GROUPS_GROUND_Y
-#undef SPARK_GROUPS_CENTRE_SHIFT

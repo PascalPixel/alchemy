@@ -1,6 +1,11 @@
 // Swirling stars, orbiting skulls and target bursts.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
 
 // None of the three effects here is called or named by any table: nothing in
 // the game reaches them.
@@ -173,8 +178,8 @@ UNUSED void btEffectRunOrbitingSkulls(void)
             screen.x    += xOffset;
             if (memberFrame < 64)
             {
-                // DEAD: the ROM projects the actor's centre, but the skulls
-                // circle the scaled unit position in screen instead.
+                // DEAD: the skulls orbit the scaled unit position on screen,
+                // but the ROM keeps the projection of the actor's centre.
                 EFFECT_PROJECT_TO_CANVAS(
                     btEffectActorViewPoint(camera, actor, point),
                     center,
@@ -332,13 +337,3 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef SWIRLING_STARS_TICKS
-#undef SWIRLING_STARS_COUNT
-#undef SWIRLING_STARS_PLACED
-#undef SWIRLING_STAR_LARGEST
-#undef SWIRLING_STAR_DEPTH_NEAR
-#undef SWIRLING_STAR_DEPTH_FAR
-#undef SWIRLING_STAR_DEPTH_STEP
-#undef TARGET_BURST_PICTURES
-#undef TARGET_BURSTS_TICKS

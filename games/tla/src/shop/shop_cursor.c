@@ -3,7 +3,12 @@
 // into VRAM.
 
 #include "shop_internal.h"
+#include "shop_state.h"
+#include "field/field_engine.h"
+#include "field/field_script.h"
 #include "graphics/palette_buffers.h"
+#include "shop/shop.h"
+#include "window/stubs.h"
 
 // The ticks the field's colours take to fade to a tint and back.
 #define SHOP_TINT_TICKS 16
@@ -301,5 +306,3 @@ void mnVRAMBlockLoadResource(Sint32 entryId, Sint32 size, Sint32 resourceId)
     slVRAMCacheLoad(entryId, size, buf);
     slHeapRelease(buf);
 }
-
-#undef SHOP_TINT_TICKS

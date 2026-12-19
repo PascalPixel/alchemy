@@ -22,4 +22,7 @@ extern const WORLD_MAP_ENCOUNTER_RULE WorldMapEncounterRules[];
 // The same aboard the ship (LEADER_MOVEMENT_SHIP).
 extern const WORLD_MAP_ENCOUNTER_RULE WorldMapShipEncounterRules[];
 
+// Each Djinni's encounter zone and formation slot.
+extern const Uint16                   EncounterDjinnBattles[][2];
+
 #endif

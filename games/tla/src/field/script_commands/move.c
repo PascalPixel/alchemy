@@ -1,6 +1,13 @@
 // Move: steering a pushed target with the +Control Pad and the Move hand.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_hands.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_engine_script.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "macros.h"
 
 // The way the +Control Pad points, in four ways: FACING_EAST to FACING_NORTH,
 // or DPAD_ANGLE_NONE when none or a diagonal is held.

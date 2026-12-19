@@ -1,6 +1,10 @@
 // Fire.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The embers set up in PARTICLES: no row of FireCounts may ask for more.
 #define FIRE_EMBERS      64
@@ -192,6 +196,3 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef FIRE_EMBERS
-#undef FIRE_FLARE_TICKS

@@ -5,7 +5,34 @@
 // menu's loop, which runs the Psynergy, Djinn, Item and Status screens.
 
 #include "window_internal.h"
+#include "flags.h"
+#include "resource_ids.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "battle/stubs.h"
+#include "field/engine_stubs.h"
 #include "field/map_grid.h"
+#include "field/particle.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "menu/menu.h"
+#include "menu/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
+#include "window/scales.h"
+#include "window/select.h"
+
+// Entries a selection row can list.
+#define SELECTION_MENU_ENTRY_LIMIT 16
+
+// Which selection icon records mnSelectionMenuFindFreeIcon looks in.
+typedef enum SELECTION_ICON_GROUP
+{
+    SELECTION_ICON_ROW    = 0, // the seven icons of the row
+    SELECTION_ICON_CHOSEN = 1  // the five icons already chosen; any nonzero
+} SELECTION_ICON_GROUP;
 
 // The selection row's icons stand 16 pixels apart.
 #define SELECTION_ICON_SPACING   16

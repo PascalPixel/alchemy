@@ -1,6 +1,9 @@
 // Break and Drain.
 
 #include "../battle_effect_internal.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Break and Drain take the targets in turn, this many ticks apart.
 #define DRAIN_TARGET_TICKS      20
@@ -313,19 +316,3 @@ void btEffectRunDrain(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef DRAIN_TARGET_TICKS
-#undef BREAK_SHARDS_PER_TARGET
-#undef BREAK_FALL_TICKS
-#undef BREAK_HIT_TICK
-#undef BREAK_SHARD_GROUND
-#undef DRAIN_MOTES_PER_TARGET
-#undef DRAIN_DRAWN
-#undef DRAIN_MOTE_SIZE
-#undef DRAIN_END_TICKS
-#undef DRAIN_GLOW_TICK
-#undef DRAIN_GLOW_END_TICKS
-#undef DRAIN_HIT_TICK
-#undef DRAIN_PULL_DELAY
-#undef DRAIN_PULL
-#undef DRAIN_ARRIVAL_DISTANCE

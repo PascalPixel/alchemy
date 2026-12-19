@@ -2,7 +2,12 @@
 // advance messages, and queuing and running playback events.
 
 #include "battle_internal.h"
+#include "sounds.h"
 #include "battle/message_prompt.h"
+#include "field/actor.h"
+#include "sound/stubs.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Clears every status and stat change of a unit that goes down and works out
 // its stats again.

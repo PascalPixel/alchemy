@@ -1,6 +1,17 @@
 // Running summon and table effects, and shared target helpers.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
+#include "effect_pictures.h"
+#include "effect_summons.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+
+// One handler for each battle effect, by effect less one; 0 where none.
+extern void (*const BattleEffectHandlers[])(BATTLE_EFFECT_PARM *args);
+
+#define WINDOW_EDGE_LINES (WINDOW_EDGE_INSETS + WINDOW_EDGE_INSET_LINES)
 
 // Calls the empty btEffectNoOperation count times: a busy delay.
 void btEffectCallNoOperation(Sint32 count)

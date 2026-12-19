@@ -1,7 +1,16 @@
 // Ropes, tightropes and hanging vines: chains of nodes laid between two points
 // or round one, drawn and updated each tick, and the leader crossing them.
 
+#include "rom_table.h"
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/hanging_vine.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "macros.h"
 
 // The animations of a rope's or tightrope's post (SPRITE_TIGHTROPE_POST).
 typedef enum POST_ANIMATION
@@ -480,24 +489,24 @@ void fdRopeGetEndNodePos(Sint32 index, Sint32 *pos)
     SET_VECTOR(pos, node->x, node->y, node->z);
 }
 
-extern Sint32 RopeLashPhase;
+extern ROM_TABLE Sint32 RopeLashPhase;
 
-Sint32        fdRopeThrow(Sint32 index,
-                          Sint32 x,
-                          Sint32 y,
-                          Sint32 z,
-                          Sint32 toX,
-                          Sint32 toY,
-                          Sint32 toZ,
-                          Sint32 wave);
-Sint32        fdRopeRecoil(Sint32 index,
-                           Sint32 x,
-                           Sint32 y,
-                           Sint32 z,
-                           Sint32 toX,
-                           Sint32 toY,
-                           Sint32 toZ,
-                           Sint32 wave);
+Sint32                  fdRopeThrow(Sint32 index,
+                                    Sint32 x,
+                                    Sint32 y,
+                                    Sint32 z,
+                                    Sint32 toX,
+                                    Sint32 toY,
+                                    Sint32 toZ,
+                                    Sint32 wave);
+Sint32                  fdRopeRecoil(Sint32 index,
+                                     Sint32 x,
+                                     Sint32 y,
+                                     Sint32 z,
+                                     Sint32 toX,
+                                     Sint32 toY,
+                                     Sint32 toZ,
+                                     Sint32 wave);
 #if FIX_FUNCTION_SIGNATURES
 Sint32 fdTightropeThrow(Sint32 index,
                         Sint32 x,
@@ -573,7 +582,9 @@ void fdRopeLash(Sint32 index, Sint32 fromId, Sint32 toId)
                         to->y.fixed + toFIXED(8),
                         to->z.fixed,
                         slSin(RopeLashPhase) << 2);
+#if !FIX_ROPE_ROM_WRITES
             RopeLashPhase += TRIG_TURN / 16;
+#endif
             slSynch(6);
             fdActorSelectAnimationStub(from, ANIM_POST_TIE);
             fdActorSelectAnimationStub(to, ANIM_POST_TIE);
@@ -690,10 +701,10 @@ Sint32 fdRopeThrow(Sint32 index,
     return 0;
 }
 
-extern Sint32 RopeUntiePhase;
+extern ROM_TABLE Sint32 RopeUntiePhase;
 
 // Unties rope index between posts fromId and toId (fdRopeRecoil).
-void          fdRopeUntie(Sint32 index, Sint32 fromId, Sint32 toId)
+void                    fdRopeUntie(Sint32 index, Sint32 fromId, Sint32 toId)
 {
     ROPE_WORK *state;
     ACTOR     *from;
@@ -715,7 +726,9 @@ void          fdRopeUntie(Sint32 index, Sint32 fromId, Sint32 toId)
                      to->y.fixed + toFIXED(8),
                      to->z.fixed,
                      slSin(RopeUntiePhase) * 4);
+#if !FIX_ROPE_ROM_WRITES
         RopeUntiePhase += TRIG_TURN / 16;
+#endif
     }
 }
 
@@ -826,18 +839,20 @@ UNUSED void fdRopeReservedNoOperation(void)
 {
 }
 
-extern Sint32 RopeDebugSwinging;
+extern ROM_TABLE Sint32 RopeDebugSwinging;
 
 // Unused: nothing refers to it. An actor hook that, once L is pressed, lays
 // rope 0 again between DEBUG_FIRST_POST and DEBUG_SECOND_POST every tick.
-UNUSED void   fdRopeDebugSwing(ACTOR *actor)
+UNUSED void             fdRopeDebugSwing(ACTOR *actor)
 {
     SPR *sprite     = actor->sprite;
 
     sprite->offsetX = -3;
     sprite->offsetY = 12;
+#if !FIX_ROPE_ROM_WRITES
     if (PerWork.repeat & KEY_L)
         RopeDebugSwinging = 1;
+#endif
     if (RopeDebugSwinging != 0)
         fdRopeSwingBetween(0, DEBUG_FIRST_POST, DEBUG_SECOND_POST, 0);
 }
@@ -1329,11 +1344,11 @@ Sint32 fdTightropeLayCoil(Sint32 index,
     return result;
 }
 
-extern Sint32 TightropeLashPhase;
+extern ROM_TABLE Sint32 TightropeLashPhase;
 
 // Unused: nothing refers to it. fdRopeLash for a tightrope, without the short
 // rope's fall.
-UNUSED void   fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
+UNUSED void fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
 {
     ACTOR *first  = fdActorLookup(firstId);
     ACTOR *second = fdActorLookup(secondId);
@@ -1358,7 +1373,9 @@ UNUSED void   fdTightropeLash(Sint32 index, Sint32 firstId, Sint32 secondId)
                          second->z.fixed,
                          slSin(TightropeLashPhase) << 2);
 #endif
+#if !FIX_ROPE_ROM_WRITES
         TightropeLashPhase += TRIG_TURN / 16;
+#endif
         slSynch(6);
         fdActorSelectAnimationStub(first, ANIM_POST_TIE);
         fdActorSelectAnimationStub(second, ANIM_POST_TIE);
@@ -1459,10 +1476,10 @@ Sint32 fdTightropeThrow(Sint32 index,
     return 0;
 }
 
-extern Sint32 TightropeUntiePhase;
+extern ROM_TABLE Sint32 TightropeUntiePhase;
 
 // Unused: nothing refers to it. fdRopeUntie for a tightrope.
-UNUSED void   fdTightropeUntie(Sint32 index, Sint32 firstId, Sint32 secondId)
+UNUSED void fdTightropeUntie(Sint32 index, Sint32 firstId, Sint32 secondId)
 {
     TIGHTROPE_WORK *state;
     ACTOR          *first;
@@ -1484,7 +1501,9 @@ UNUSED void   fdTightropeUntie(Sint32 index, Sint32 firstId, Sint32 secondId)
                           second->y.fixed + toFIXED(8),
                           second->z.fixed,
                           slSin(TightropeUntiePhase) << 2);
+#if !FIX_ROPE_ROM_WRITES
         TightropeUntiePhase += TRIG_TURN / 16;
+#endif
     }
 }
 
@@ -1575,10 +1594,10 @@ Sint32 fdTightropeRecoil(Sint32 slot,
     return 0;
 }
 
-extern Sint32 TightropeDebugSwinging;
+extern ROM_TABLE Sint32 TightropeDebugSwinging;
 
 // Frees tightrope index's nodes; it is no longer drawn.
-void          fdTightropeRelease(Sint32 index)
+void                    fdTightropeRelease(Sint32 index)
 {
     TIGHTROPE_WORK *state = TIGHTROPE_STATE;
     TIGHTROPE_NODE *node;
@@ -1606,8 +1625,10 @@ UNUSED void fdTightropeDebugSwing(ACTOR *actor)
 
     sprite->offsetX = -3;
     sprite->offsetY = 12;
+#if !FIX_ROPE_ROM_WRITES
     if (PerWork.repeat & KEY_L)
         TightropeDebugSwinging = 1;
+#endif
     if (TightropeDebugSwinging != 0)
         fdTightropeWobbleBetween(0, DEBUG_FIRST_POST, DEBUG_SECOND_POST, 0);
 }
@@ -2233,5 +2254,3 @@ void fdHangingVinePlace(Sint32 id, Sint32 force)
         }
     }
 }
-
-#undef SIDE_TURN

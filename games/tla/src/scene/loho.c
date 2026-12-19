@@ -16,9 +16,12 @@
 #include "item_ids.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/northern_reaches.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"
 #include "text/msg_ids.h"
@@ -83,7 +86,7 @@ typedef enum LOHO_ROOMS_ACTOR_ID
 
 // The town's and the houses' own metatiles, as map.txt has them; a door's or
 // the ladder's metatile is the number of the exit it leaves by, named in
-// scene_exits.h.
+// scene/exits/northern_reaches.h.
 typedef enum LOHO_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_MYTHRIL_SILVER_SPOT = 101, // Below the stone wall in the
@@ -158,7 +161,7 @@ extern Sint32       LohoVillagerPaces[];
 extern Uint16       LohoDoorOpening[];
 
 // How long the blast throws sparks (EXPLOSION_SPARK_COUNT of them,
-// scene/scene.h), in ticks.
+// scene/scene_effects.h), in ticks.
 #define LOHO_BLAST_TICKS 120
 
 // One of the sparks the cannon's blast throws over the screen: the link the

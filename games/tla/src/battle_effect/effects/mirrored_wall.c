@@ -1,9 +1,29 @@
 // The mirrored wall of Spasm, Berserk, Recovery and Sack.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+
+// The mirrored wall's modes (btEffectRunMirroredWall), each named for the
+// effect that plays it.
+typedef enum MIRRORED_WALL_MODE
+{
+    MIRRORED_WALL_SPASM,    // actual size, a gentle shake for 32 ticks
+    MIRRORED_WALL_BERSERK,  // A ninth wider than Spasm's, a hard shake for 8
+                            // ticks
+    MIRRORED_WALL_RECOVERY, // A ninth wider than Spasm's, no shake, in the
+                            // Fireball colours
+    MIRRORED_WALL_SACK
+} MIRRORED_WALL_MODE;
+
+void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// The mirrored wall: its scale by mode and its bursts' shades.
+extern const Sint32 MirroredWallScales[];
+extern const Sint32 MirroredWallShades[];
 
 // Abilities: Spasm.
-void btEffectRunSpasm(BATTLE_EFFECT_PARM *args)
+void                btEffectRunSpasm(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunMirroredWall(args, MIRRORED_WALL_SPASM);
 }
@@ -179,18 +199,3 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }
-
-#undef MIRRORED_WALL_TICKS
-#undef MIRRORED_WALL_DRAW_TICKS
-#undef PICTURE_SLOT_SIZE
-#undef PICTURE_OFFSET
-#undef EARTH_WALL_LOW
-#undef EARTH_WALL_LOW_WIDTH
-#undef EARTH_WALL_LOW_HEIGHT
-#undef EARTH_WALL_MIDDLE
-#undef EARTH_WALL_MIDDLE_WIDTH
-#undef EARTH_WALL_MIDDLE_HEIGHT
-#undef EARTH_WALL_HIGH
-#undef EARTH_WALL_HIGH_WIDTH
-#undef EARTH_WALL_HIGH_HEIGHT
-#undef MIRROR_HALF

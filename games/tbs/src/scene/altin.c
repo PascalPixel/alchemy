@@ -50,11 +50,14 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
 #include "game/system_call.h"
+#include "scene/exits/altin.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/world_map.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE AltinNoEntrances[];

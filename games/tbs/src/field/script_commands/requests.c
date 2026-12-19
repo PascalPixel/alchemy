@@ -1,6 +1,11 @@
 // Battles and destinations a script requests, and the queued sound.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "game/main_routine_state.h"
+#include "resource_ids.h"
 
 // Sets up a battle with the formation in slot of encounter table zone.
 void fdRequestBattleFromEncounterTable(Sint32 zone, Sint32 slot)

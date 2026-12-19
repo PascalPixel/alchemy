@@ -2,6 +2,14 @@
 // lightning of the storm over Vale.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_blend.h"
+#include "field/map_grid.h"
+#include "field/speaker.h"
+#include "field/weather.h"
+#include "flags.h"
+#include "game/stubs.h"
+#include "graphics/palette_buffers.h"
 
 // Event of the rain: each drop splashes on the ground and starts again at a new
 // spot within 128 pixels of the leader.

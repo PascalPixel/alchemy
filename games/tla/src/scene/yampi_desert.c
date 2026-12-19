@@ -28,9 +28,39 @@
 #include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/glyph.h"
-#include "scene/scene.h"
+#include "scene/scene_actors.h"
+#include "scene/exits/world_map.h"
+#include "scene/exits/yampi_desert.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "game/system_call.h"
 #include "text/msg_ids.h"
+
+// A field sprite (FIELD_SPR) read a byte at a time, as Yampi Desert's scorpion
+// sets its colour mode and priority and loads its tiles.
+typedef struct YAMPI_DESERT_VISUAL
+{
+    Uint8 link[4];
+    Uint8 y;         // Attribute 0's y.
+    Uint8 attr0High; // Attribute 0's high byte: bit 5 is full colour.
+    Uint8 attr1[2];
+    Uint8 tileLow;   // Attribute 2's low byte.
+    // Attribute 2's high byte. bits: 7..4 palette | 3..2 priority | 1..0 tile
+    // bits 9..8
+    Uint8 attr2High;
+    Uint8 attr3[2];
+    Uint8 scale[4];
+    // VRAM cache entry holding its tiles.
+    Uint8 vramBlock;
+    Uint8 cacheFlags;
+    Uint8 rotation[2];
+    Uint8 size[4];       // Width, height and the x and y offsets.
+    Uint8 lastAnimation; // The animation number last selected.
+    Uint8 dirty;         // Nonzero redraws its pixels.
+    Uint8 flags;         // The sprite flags (SPR_FLAG).
+    Uint8 layerCount;
+} YAMPI_DESERT_VISUAL;
 
 // Set as Pound on a stake of the Psynergy Stone's room stirs the King Scorpion
 // out of the sand, and it flees into the King Scorpion's room.
@@ -144,7 +174,6 @@ void          scYampiDesertStepOntoStakeTops(void);
 void          scYampiDesertOpenLadderPit(void);
 void          scYampiDesertSetBlocksShown(Sint32 show);
 void          scYampiDesertHideBlocks(void);
-void          scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
 void          scYampiDesertUpdateSandFlow(void);
 void          scYampiDesertCheckUpperLevel(void);
 void          scYampiDesertOpenScoopHole(void);

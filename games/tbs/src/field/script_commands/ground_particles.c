@@ -1,6 +1,11 @@
 // The ground particles (rain) start and the floating motes' update.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/map_grid.h"
+#include "field/weather.h"
+#include "flags.h"
+#include "game/stubs.h"
 
 // mote.png's 16 by 16 pictures, four tiles each: two of each size, the motes
 // shrinking as they rise and flickering between the two.
@@ -140,8 +145,3 @@ void fdMotesUpdate(void)
         }
     }
 }
-
-#undef MOTE_PICTURE_TILES
-#undef MOTE_LARGE
-#undef MOTE_MEDIUM
-#undef MOTE_SMALL

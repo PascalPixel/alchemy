@@ -1,9 +1,11 @@
 // Showing a found item, and Reveal's sparkles on hidden things.
 
 #include "field_engine_internal.h"
-#include "graphics/glyph.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
 #include "field/screen_transition.h"
-#include "field/ground_mask.h"
+#include "field/stubs.h"
+#include "graphics/glyph.h"
 
 // Unused: only the stub table refers to it. Keeps the party leader off the
 // treasure spots: a leader within 16 pixels of a treasure spot's actor is moved

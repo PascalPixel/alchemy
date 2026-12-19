@@ -4,6 +4,13 @@
 // battle command row's icons on BG1 with its priority.
 
 #include "../screens_internal.h"
+#include "command_row.h"
+#include "flags.h"
+#include "resource_ids.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
 
 // A row of a command icon's 8x8 tiles, four across, as a sprite holds them.
 #define COMMAND_ICON_TILE_ROW_BYTES (4 * TILE_SIZE_8BPP)
@@ -584,8 +591,3 @@ UNUSED void mnGraphicsInstallBg1VCountHandler(void)
     IO_WRITE16(0, &REG_BG0VOFS);
     slIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
 }
-
-#undef COMMAND_ICON_TILE_ROW_BYTES
-#undef ROW_LAST_PIXEL_SHIFT
-#undef COMMAND_ICON_COLORS
-#undef COMMAND_ICON_BG_TILES

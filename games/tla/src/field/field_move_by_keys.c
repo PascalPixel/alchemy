@@ -2,8 +2,17 @@
 // tightrope, and moving as Sand, on a map and on the world map.
 
 #include "field_internal.h"
+#include "field_movement.h"
+#include "flags.h"
+#include "macros.h"
+#include "sounds.h"
 #include "field/engine_stubs.h"
-#include "field/map.h"
+#include "field/facing.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
+#include "sound/stubs.h"
 
 // SPRITE_SAND_RIPPLE's animations, the leader as Sand: the mound of sand
 // shifting as it moves, and standing upright as it climbs a face.
@@ -957,6 +966,3 @@ record_step:
     actor->scriptCursor++;
     return 1;
 }
-
-#undef SET_CLIMB_STEP
-#undef CLIMB_STEP_IS_CLEAR

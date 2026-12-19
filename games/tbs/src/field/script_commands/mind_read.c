@@ -1,6 +1,25 @@
 // Mind Read: scanline waves, shifting colours and flowing particles.
 
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "game/main_routine_state.h"
+#include "graphics/palette_buffers.h"
+#include "sprite_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+// Mind Read sets the particle sprite's priority and clears its flags.
+typedef struct WAVE_EFFECT_SPR
+{
+    Uint32 linkAndPos[2];    // image.link and its first two attributes
+    Uint8  tileLow;          // image.tile's low byte
+    Uint32 tileHigh    : 2;  // image.tile's high bits
+    Uint32 priority    : 2;  // image.priority
+    Uint32 paletteBits : 4;  // image.palette
+    Uint8  attr3ToDirty[28]; // image.attr3 to the sprite's dirty flag
+    Uint8  flags;            // 0 drops shadow and outline
+} WAVE_EFFECT_SPR;
 
 // The hue circle, in whole degrees and in degrees as 16.16.
 #define HUE_DEGREES 360
@@ -332,12 +351,3 @@ void fdPsynergyRestoreMindReadPalette(void)
                            MainRoutineStateWork.windowBrightness);
     ((WIN_STATE *)state)->mindRead = 0;
 }
-
-#undef MIND_READ_GREY
-#undef MIND_READ_WAVE_OFFSET
-#undef MIND_READ_CYCLE_LAST
-#undef MIND_READ_PARTICLE_GAP
-#undef MIND_READ_TINT_LEVEL_MIN
-
-#undef HUE_DEGREES
-#undef HUE_CIRCLE

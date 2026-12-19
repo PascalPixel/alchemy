@@ -331,8 +331,8 @@ void                            fdScreenTransitionUpdateDissolve(void);
 void fdScreenTransitionFillTilemapAndColorTile(Sint32 color);
 void fdPaletteFadeUpdate(void);
 
-// UB: script_commands.c calls fdPaletteFadeBuild with no declaration in scope,
-// as a function returning int. UBFIX declares it.
+// UB: script_commands/motes.c calls fdPaletteFadeBuild with no declaration
+// in scope, as a function returning int. UBFIX declares it.
 #if FIX_FUNCTION_SIGNATURES
 void fdPaletteFadeBuild();
 #endif

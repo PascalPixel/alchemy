@@ -1,4 +1,17 @@
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "field/scene_tables.h"
+#include "field/script.h"
+#include "field/stubs.h"
+
+// The states of a Retreat particle (fdRetreatUpdateSpark).
+typedef enum RETREAT_PARTICLE_STATE
+{
+    RETREAT_PARTICLE_AIM         = 0, // placed on the main actor and aimed
+    RETREAT_PARTICLE_FLYING      = 1, // back to RETREAT_PARTICLE_AIM on arrival
+    RETREAT_PARTICLE_LAST_FLIGHT = 2  // Set by fdPsynergyRetreat: freed on
+                                      // arrival
+} RETREAT_PARTICLE_STATE;
 
 // Per-tick update: spins by FACING_STEP + spinRampTicks * 80 a tick, speeding
 // up (spinRampTicks counts up) until spinRampTicks * 80 reaches FACING_STEP:

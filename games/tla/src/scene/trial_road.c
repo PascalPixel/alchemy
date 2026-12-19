@@ -19,7 +19,10 @@
 #include "field/field_engine.h"
 #include "game/game.h"
 #include "scene/ground_effects.h"
-#include "scene/scene.h"
+#include "scene/exits/shaman_village.h"
+#include "scene/exits/trial_road.h"
+#include "scene/scene_effects.h"
+#include "scene/scene_puzzles.h"
 #include "field/field_effect.h"
 #include "window/window.h"
 #include "text/msg_ids.h"
@@ -405,7 +408,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     Sint32 pattern = TrialRoadStateWork->pattern;
 
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_STAGES)
-        return (const ACTOR_PLACE *)TrialRoadStagesPlacements[pattern & 7];
+        return (const ACTOR_PLACE *)
+            TrialRoadStagesPlacements[pattern & TRIAL_PATTERN_MASK];
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE)
         return TrialRoadCavePlacements;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_GASP)
@@ -475,7 +479,7 @@ void scTrialRoadTakeStairs(Sint32 direction)
         || direction == METATILE_RIGHT_PATH_DOOR)
     {
         state->stage[0]++;
-        if (state->stage[0] > 3)
+        if (state->stage[0] >= TRIAL_STAGES)
         {
             if (fdScriptGetFlag(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT)
                 && scTrialRoadRivalIsAhead(0) == 0)
@@ -1914,7 +1918,7 @@ const CUE    *scGetCues(void)
     Sint32 pattern = TrialRoadStateWork->pattern;
 
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_STAGES)
-        return (const CUE *)TrialRoadStagesCues[pattern & 7];
+        return (const CUE *)TrialRoadStagesCues[pattern & TRIAL_PATTERN_MASK];
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_CAVE)
         return TrialRoadCaveCues;
     if (MainRoutineStateWork.next == SCENE_TRIAL_ROAD_GASP)
@@ -2415,7 +2419,8 @@ Sint32      scInit(void)
             fdScriptSetFlag(FLAG_RETREAT_BLOCKED);
             fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
                 ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
-            Value0((Sint32 (*)())TrialRoadStageSetUps[pattern & 7]);
+            Value0((Sint32 (*)())
+                       TrialRoadStageSetUps[pattern & TRIAL_PATTERN_MASK]);
         }
         else if (entrance == TRIAL_ROAD_RULES_COURSE)
         {
@@ -2491,7 +2496,7 @@ enum
 
 // Where Moapa's runs at the blue chests start in TrialRoadRivalRecordings,
 // after the eight stages'.
-#define RIVAL_CHESTS_RECORDINGS 8
+#define RIVAL_CHESTS_RECORDINGS TRIAL_PATTERNS
 
 // Each tick of the race, moves Moapa's party on by its recording, and opens his
 // door when he reaches it.
@@ -2500,8 +2505,12 @@ void scTrialRoadUpdateRival(void)
     TRIAL_ROAD_STATE *state = TrialRoadStateWork;
     Sint32            side;
 
-    if (state->stage[1] > 3)
+    if (state->stage[1] >= TRIAL_STAGES)
         return;
+
+    // The end of one recording starts the next. A zero chest timer
+    // means the stage run just ended. The chest recording ends with
+    // a nonzero timer and advances Moapa to the next stage.
     if (scTrialRoadRivalIsWaiting() != 0)
     {
         if (state->rivalTimer == 0)
@@ -2519,13 +2528,13 @@ void scTrialRoadUpdateRival(void)
         {
             if (state->stage[1] >= state->rivalBest)
                 state->rivalBest = state->stage[1] + 1;
-            if (++state->stage[1] <= 3)
+            if (++state->stage[1] < TRIAL_STAGES)
             {
                 Sint32 pattern = state->order[state->stage[1] * 2
                                               + (Sint16)(state->mirrored ^ 1)];
 
                 scTrialRoadPlayRivalRecording(
-                    TrialRoadRivalRecordings[pattern & 7]);
+                    TrialRoadRivalRecordings[pattern & TRIAL_PATTERN_MASK]);
                 fdActorGetById(ACTOR_MOAPA)->groundHeight = 0;
                 fdActorGetById(ACTOR_MOAPA)->y.fixed      = 0;
             }
@@ -2536,6 +2545,8 @@ void scTrialRoadUpdateRival(void)
             state->rivalTimer = 0;
         }
     }
+    // The recording advances off screen too. Show Moapa and play his
+    // chest and door cues only when both sides occupy the same stage.
     {
         Uint8 *kind = &fdActorGetById(ACTOR_MOAPA)->spriteStorageKind;
 
@@ -2663,7 +2674,7 @@ Sint32 scPrepareMap(void)
             state->rivalBest  = 0;
             value             = state->order[state->mirrored ^ 1];
             scTrialRoadPlayRivalRecording(
-                (Sint32)TrialRoadRivalRecordings[value & 7]);
+                (Sint32)TrialRoadRivalRecordings[value & TRIAL_PATTERN_MASK]);
             state->pattern =
                 state->order[state->stage[0] * 2 + state->mirrored];
             // From the village, in at the foot of the left or right path.
@@ -2683,19 +2694,19 @@ Sint32 scPrepareMap(void)
                 Sint16 side       = (entrance - 1) & 1;
 
                 state->mirrored   = side;
-                state->stage[0]   = 3;
-                state->stage[1]   = 3;
-                state->leaderBest = 4;
-                state->rivalBest  = 4;
+                state->stage[0]   = TRIAL_STAGES - 1;
+                state->stage[1]   = TRIAL_STAGES - 1;
+                state->leaderBest = TRIAL_STAGES;
+                state->rivalBest  = TRIAL_STAGES;
                 {
                     // The rival runs stage 3 on the other side of the course.
-                    Sint32 rivalSlot = 3 * 2 + (side ^ 1);
+                    Sint32 rivalSlot = (TRIAL_STAGES - 1) * 2 + (side ^ 1);
 
                     value            = state->order[rivalSlot];
                 }
             }
             scTrialRoadPlayRivalRecording(
-                (Sint32)TrialRoadRivalRecordings[value & 7]);
+                (Sint32)TrialRoadRivalRecordings[value & TRIAL_PATTERN_MASK]);
             state->pattern =
                 state->order[state->stage[0] * 2 + state->mirrored];
             // From the summit, in at the top of the left or right path.
@@ -2899,13 +2910,15 @@ Sint32 scPrepareMap(void)
 
 extern Sint8 TrialRoadKeyStages[];
 
-// Deals the Trial Road's stage order from a seed: shuffles 0 to 7 into the
-// eight slots at the start of the stage state, again until both the even and
-// the odd slots hold at least one of the four values in TrialRoadKeyStages; the
-// random state is restored after.
-void         scTrialRoadDealStageOrder(Uint32 seed)
+// Only the first four entries in TrialRoadKeyStages count. Each path
+// needs one of those puzzles. The left path takes even slots and the
+// right takes odd slots. Restore RandWork so the leader's name determines
+// the course without changing the next random draw in the field.
+#define TRIAL_KEY_PATTERNS 4
+
+void scTrialRoadDealStageOrder(Uint32 seed)
 {
-    Sint16 *order = (Sint16 *)TrialRoadStateWork;
+    Sint16 *order = TrialRoadStateWork->order;
     Uint32  saved = RandWork;
     Sint32  counts[2];
     Sint32  i;
@@ -2916,21 +2929,21 @@ void         scTrialRoadDealStageOrder(Uint32 seed)
     RandWork = seed;
     do
     {
-        for (i = 0; i <= 7; i++)
+        for (i = 0; i < TRIAL_PATTERNS; i++)
             order[i] = -1;
-        for (i = 0; i <= 7; i++)
+        for (i = 0; i < TRIAL_PATTERNS; i++)
         {
             do
             {
-                offset = slRandomBelow(8) * 2;
+                offset = slRandomBelow(TRIAL_PATTERNS) * 2;
             } while (*(Sint16 *)((Uint8 *)order + offset) != -1);
             *(Sint16 *)((Uint8 *)order + offset) = i;
         }
         counts[1] = 0;
         counts[0] = 0;
-        for (i = 0; i <= 7; i++)
+        for (i = 0; i < TRIAL_PATTERNS; i++)
         {
-            for (k = 0; k <= 3; k++)
+            for (k = 0; k < TRIAL_KEY_PATTERNS; k++)
             {
                 value = TrialRoadKeyStages[k];
                 if (order[i] == value)
@@ -4678,10 +4691,6 @@ Uint32 TrialRoadRightKnightLeavesScript[] = {
 // clang-format on
 
 #undef DEFINE_TRIAL_ROAD_SET_POOL_TILES
-
-// clang-format off
-
-// clang-format on
 
 // Unused: the digits 0 to 9 and A to F, four to a word.
 // clang-format off

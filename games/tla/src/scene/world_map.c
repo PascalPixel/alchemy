@@ -23,10 +23,103 @@
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "menu/menu.h"
-#include "scene/scene.h"
+#include "scene/exits/airs_rock.h"
+#include "scene/exits/alhafra.h"
+#include "scene/exits/ankohl_ruins.h"
+#include "scene/exits/apojii.h"
+#include "scene/exits/aqua_rock.h"
+#include "scene/exits/atteka.h"
+#include "scene/exits/caverns.h"
+#include "scene/exits/champa.h"
+#include "scene/exits/daila.h"
+#include "scene/exits/dehkan_plateau.h"
+#include "scene/exits/gaia_rock.h"
+#include "scene/exits/gondowan.h"
+#include "scene/exits/islets.h"
+#include "scene/exits/izumo.h"
+#include "scene/exits/jupiter_lighthouse.h"
+#include "scene/exits/kandorean_temple.h"
+#include "scene/exits/kibombo.h"
+#include "scene/exits/lemuria.h"
+#include "scene/exits/lemurian_ship.h"
+#include "scene/exits/madra.h"
+#include "scene/exits/magma_rock.h"
+#include "scene/exits/mars_lighthouse.h"
+#include "scene/exits/northern_reaches.h"
+#include "scene/exits/osenia.h"
+#include "scene/exits/prologue.h"
+#include "scene/exits/settlements.h"
+#include "scene/exits/shaman_village.h"
+#include "scene/exits/shrine_of_the_sea_god.h"
+#include "scene/exits/taopo_swamp.h"
+#include "scene/exits/treasure_isle.h"
+#include "scene/exits/tundaria_tower.h"
+#include "scene/exits/world_map.h"
+#include "scene/exits/yallam.h"
+#include "scene/exits/yampi_desert.h"
+#include "scene/scene_effects.h"
 #include "scene/staff_credit.h"
-#include "window/window.h"
 #include "text/msg_ids.h"
+
+// A coordinate as the scenes' actor views read it: FIELD_COORDINATE's layout as
+// a union, whose members may alias anything.
+typedef union VIEW_COORDINATE
+{
+    FIXED fixed;
+
+    struct
+    {
+        Uint16 decimal;
+        Sint16 integer;
+    } part[1];
+} VIEW_COORDINATE;
+
+// The World Map's Echo (scWorldMapCircleEcho), which circles and bobs where it
+// waits: ACTOR with its timer and userValue words named.
+typedef struct BOBBING_MARKER
+{
+    const Sint32   *script;
+    Sint16          scriptCursor;
+    Uint16          facing;
+    VIEW_COORDINATE x;
+    VIEW_COORDINATE y;
+    VIEW_COORDINATE z;
+    FIXED           groundHeight;
+    FIXED           scaleX;
+    FIXED           scaleY;
+    Uint16          radius;
+    Uint8           layer;
+    Uint8           priorityFlags;
+    FIXED           velocityX;
+    FIXED           velocityY;
+    FIXED           velocityZ;
+    FIXED           speedLimit;
+    FIXED           acceleration;
+    FIXED           targetX;
+    FIXED           targetY;
+    FIXED           targetZ;
+    FIXED           bounce;
+    FIXED           gravity;
+    Sint32          sceneWord;
+    void           *sprite;
+    Uint8           spriteStorageKind;
+    Uint8           motionFlags;
+    Uint8           arrivalAxis;
+    Uint8           conditionResult;
+    Uint8           snapToTarget;
+    Uint8           collisionFlags;
+    Uint8           steeringFlags;
+    Uint8           paused;
+    Uint8           retainSpriteCache;
+    Uint8           repeatCount;
+    Sint16          wait;
+    Uint8           refused;
+    Uint8           frozen;
+    Uint8           sceneCount;
+    Uint8           sceneByte;
+    Sint16          angle;   // its place on the circle, 1/65536 turns, in timer
+    Sint16          stopped; // nonzero holds it still, in userValue
+} BOBBING_MARKER;
 
 // Set by the two debug arrivals, WORLD_MAP_DEBUG_FLIGHT and
 // WORLD_MAP_DEBUG_SAILING; no code of this game reads it.
@@ -421,7 +514,7 @@ extern ACTOR_PLACE WorldMapFirstVoyagePlacements[];
 extern ACTOR_PLACE WorldMapDriftingIdejimaPlacements[];
 
 // The story's scenes the world map plays on arrival that no other scene's exit
-// leads to; the others it tests by scene_exits.h's names.
+// leads to; the others it tests by scene/exits/world_map.h's names.
 typedef enum WORLD_MAP_ENTRANCE
 {
     WORLD_MAP_PIERS_DJINN   = 70,
@@ -432,7 +525,8 @@ typedef enum WORLD_MAP_ENTRANCE
 } WORLD_MAP_ENTRANCE;
 
 // The exit the Venus Lighthouse's collapse leaves by, to the world map's own
-// entrance where Idejima drifts; the story's other exits are scene_exits.h's.
+// entrance where Idejima drifts; the story's other exits are
+// scene/exits/world_map.h's.
 typedef enum WORLD_MAP_EXIT
 {
     WORLD_MAP_TO_IDEJIMA_DRIFTING = 64

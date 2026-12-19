@@ -1,5 +1,6 @@
 // Sprite scales, motion curves and lookup tables of the window and menu code.
 
+#include "rom_table.h"
 #include "sprite_ids.h"
 #include "game/character_ids.h"
 #include "window/window.h"
@@ -38,18 +39,18 @@ const Uint8 WindowColorWaveTable[121] = {
 
 // The settings menu's command icons for each setting's choices: message speed Slow, Normal and
 // Fast; Speech Off and On; Auto-Sleep Off and On.
-const Sint8 SettingsMenuSpeedIcons[3] = {
+ROM_TABLE_IN_RODATA Sint8 SettingsMenuSpeedIcons[3] = {
     COMMAND_ICON_SPEED_SLOW,
     COMMAND_ICON_SPEED_NORMAL,
     COMMAND_ICON_SPEED_FAST,
 };
 
-const Sint8 SettingsMenuSpeechIcons[2] = {
+ROM_TABLE_IN_RODATA Sint8 SettingsMenuSpeechIcons[2] = {
     COMMAND_ICON_SPEECH_OFF,
     COMMAND_ICON_SPEECH_ON,
 };
 
-const Sint8 SettingsMenuSleepIcons[2] = {
+ROM_TABLE_IN_RODATA Sint8 SettingsMenuSleepIcons[2] = {
     COMMAND_ICON_AUTO_SLEEP_OFF,
     COMMAND_ICON_AUTO_SLEEP_ON,
 };

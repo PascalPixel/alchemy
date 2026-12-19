@@ -1,6 +1,17 @@
 // The Thor summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+extern const Sint16 ThorPoints[6][2]; // the three lines' end points
+
+// Thor: the palettes a struck target flashes in, and the crackles' flips.
+extern const Uint8  ThorTargetPalettes[];
+extern const Uint8  ThorCrackleFlips[];
 
 #define THOR_OPENING_TICKS 170 // ticks of the ring, triangle and beam
 #define THOR_STORM_TICKS   128 // ticks of the pillar, Thor and his bolts
@@ -790,45 +801,3 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
     }
     btEffectEndCanvasLayer();
 }
-
-#undef THOR_LAUNCH_SPARKS
-#undef THOR_PARTICLES
-#undef THOR_HAMMER_GLOW_PICTURE
-#undef THOR_DIMMED_MOTES
-#undef THOR_SPRITE_PICTURES
-#undef THOR_OPENING_TICKS
-#undef THOR_STORM_TICKS
-#undef THOR_BEAM_TICK
-#undef THOR_BOLTS_TICK
-#undef THOR_SPARK_COUNT
-#undef THOR_PILLAR_SPARKS
-#undef THOR_BOLT_SPARKS
-#undef THOR_HAMMER_GLOW_SPARKS
-#undef THOR_SPARK_SHRINK_TICKS
-#undef THOR_HAMMER_GLOW_PICTURE_HEIGHT
-#undef THOR_LIGHT_FAN_WIDTH
-#undef THOR_LIGHT_FAN_HEIGHT
-#undef THOR_BOLT_WIDTH
-#undef THOR_BOLT_HEIGHT
-#undef THOR_SPRITES
-#undef THOR_CANVAS_CENTER_X
-#undef THOR_CANVAS_CENTER_Y
-#undef THOR_RING_RADIUS
-#undef THOR_RING_MOTES
-#undef THOR_LINE_MOTES
-#undef THOR_LINES_TICK
-#undef THOR_BEAM_FLASH_LEVEL
-#undef THOR_BEAM_WIDTH
-#undef THOR_BEAM_X
-#undef THOR_BEAM_TOP
-#undef THOR_BEAM_TIP_ROWS
-#undef THOR_BEAM_SPEED
-#undef THOR_BEAM_LAST_TICK
-#undef THOR_PILLAR_INTERVAL
-#undef THOR_PILLAR_TICK
-#undef THOR_BOLTS
-#undef THOR_FLASHES
-#undef THOR_BOLT_FLASH_LEVEL
-#undef THOR_CRACKLE_RADIUS_X
-#undef THOR_CRACKLE_RADIUS_Y
-#undef THOR_STRAY_PARTICLES

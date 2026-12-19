@@ -31,6 +31,7 @@ $(OBJECTS): | dependencies
 
 SIMPLE := deps list maps check header enums
 $(foreach name,$(SIMPLE),$(eval $(OUT)/ags-$(name): $(OBJ)/ags-$(name)/ags-$(name).o $(SHARED)))
+$(OUT)/ags-check: $(OBJ)/ags-check/declarations.o
 $(OUT)/ags-graphics: $(patsubst tools/%.c,$(OBJ)/%.o,$(wildcard tools/ags-graphics/*.c)) $(SHARED) $(COMPRESS) $(ASSEMBLY)
 $(OUT)/ags-graphics $(OUT)/test-tools: LDLIBS := $(PNG_LIBS)
 $(OUT)/ags-audio: $(OBJ)/ags-audio/ags-audio.o $(SHARED)

@@ -3,7 +3,10 @@
 
 #include "../script_commands_internal.h"
 #include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
 #include "field/speaker.h"
+#include "field/sprite.h"
 #include "graphics/glyph.h"
 
 // Clears an actor's destination, starts its idle script and stands it still.
@@ -31,7 +34,7 @@ void fdActorFaceDirectionById(Sint32 actorId, Sint32 angle, Sint32 ticks)
     if (actor != NULL)
     {
         actor->faceAngle = angle;
-        fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
+        fdActorStartScriptStub(actor, ActorStepAngleScript);
         fdScriptWait(ticks);
     }
 }
@@ -45,7 +48,7 @@ void fdActorFaceDirectionAndRefreshById(Sint32 actorId, Sint32 angle)
     if (actor != NULL)
     {
         actor->faceAngle = angle;
-        fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
+        fdActorStartScriptStub(actor, ActorStepAngleScript);
         fdActorWaitForScriptEndById(actorId);
     }
 }

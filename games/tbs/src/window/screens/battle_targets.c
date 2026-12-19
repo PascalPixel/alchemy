@@ -1,6 +1,20 @@
 // Choosing a battle target.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "enemy_ids.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "field/particle.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/menu_list.h"
+#include "window/select.h"
 #include "window/target_track.h"
 
 // Widths in tiles that fit each language's text: the "Set Djinni" window
@@ -947,13 +961,3 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
 #    undef TARGET_SET_DJINNI_WIDTH_SPANISH
 #    undef TARGET_CONDITION_LIST_WIDTH_SPANISH
 #endif
-#undef TARGET_GAUGE_WIDTH
-#undef TARGET_ONE_LINE_WIDTH
-#undef TARGET_HELP_COLUMN
-#undef TARGET_CONDITION_LIST_WINDOW
-#undef TARGET_NAME_WINDOW_ROW
-#undef TARGET_NAME_INTERIOR_WIDTH
-#undef TARGET_VIEW_OFFSET_ENEMIES
-#undef TARGET_VIEW_OFFSET_PARTY
-#undef TARGET_REDRAW_SPREAD
-#undef TARGET_REDRAW_ALL

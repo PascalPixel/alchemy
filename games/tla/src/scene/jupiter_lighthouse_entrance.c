@@ -13,13 +13,15 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_effect.h"
 #include "macros.h"
-#include "scene/scene.h"
+#include "scene/exits/atteka.h"
+#include "scene/exits/jupiter_lighthouse.h"
+#include "scene/exits/world_map.h"
+#include "scene/scene_effects.h"
 #include "field/metatile_target.h"
 #include "field/actor_script.h"
-#include "field/call.h"
 #include "field/script_inline.h"
 
 Sint32 WhirlwindRiding       BSS_DATA;

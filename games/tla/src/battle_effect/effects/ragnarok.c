@@ -1,6 +1,14 @@
 // Ragnarok.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+
+// Ragnarok: the strikes' columns and the flash's pictures.
+extern const Uint8 RagnarokStrikeColumns[];
+extern const Uint8 RagnarokFlashPictures[];
 
 // A flash waits out its life, the ring's inner ones least, and in its last
 // FLASH_BURN_TICKS burns down from FlashBurstSheet's fireball to embers, a
@@ -301,24 +309,3 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
     fdActorSetAnimationSpeedStub(user, ANIM_STEP_NORMAL);
     EFFECT_FINISH_CANVAS();
 }
-
-#undef RAGNAROK_BLADE_WIDTH
-#undef RAGNAROK_BLADE_HEIGHT
-#undef RAGNAROK_FLASH_PICTURES
-#undef RAGNAROK_BLADE_HOLD_TOP
-#undef RAGNAROK_BLADE_FLOOR
-#undef RAGNAROK_COLUMNS
-#undef RAGNAROK_SEEDED
-#undef RAGNAROK_FLASHES
-#undef RAGNAROK_RING
-#undef RAGNAROK_SPARKS
-#undef RAGNAROK_DRAWN_SPARKS
-#undef RAGNAROK_TICKS
-#undef BLADE_SWING_TICKS
-#undef BLADE_HOLD_TICK
-#undef BLADE_LAST_TICK
-#undef FIRST_STRIKE_TICK
-#undef RESULT_TICK
-#undef FLASH_LIFE
-#undef FLASH_BURN_TICKS
-#undef SWORD_GROUND_Y

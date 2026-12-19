@@ -12,10 +12,9 @@
 // shakes, as the rest of the sanctum does.
 
 #include "flags.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "scene/exits/sol_sanctum.h"
 
 extern SCENE_ENTRANCE SolSanctumPsynergyStoneEntrances[];
 extern Uint32         SolSanctumPsynergyStoneExits[];

@@ -29,17 +29,18 @@
 // back on the bank, but a battle keeps it.
 
 #include "flags.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
+#include "field/map_grid.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "game/system_call.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/kolima.h"
+#include "scene/exits/world_map.h"
 #include "scene/kolima.h"
 #include "scene/kolima_curse_dust.h"
-#include "text/msg_ids.h"
 #include "scene/pushed_actor.h"
-#include "field/map_grid.h"
-#include "game/system_call.h"
+#include "text/msg_ids.h"
 
 extern Sint32         KolimaForestEntranceGaretAction[];
 extern Sint32         KolimaForestEntranceIvanAction[];

@@ -1,15 +1,24 @@
 // The ground heights and the collision of metatiles and the World Map.
 
 #include "field_internal.h"
+#include "world_map_graphics.h"
 #include "field/curve.h"
+#include "field/field_state.h"
+#include "field/map.h"
+
+// A world map collision tile: 4 by 4 values of 4 bits, each for 4 by 4 pixels,
+// in 8 bytes.
+#define WORLD_MAP_COLLISION_TILE_BYTES   8
+#define WORLD_MAP_COLLISION_TILES        256
+#define WORLD_MAP_COLLISION_FLYABLE_LAST 8
 
 // How the ground at a point stands to a height (fdMapGridCheckCollisionAt):
 // level enough to walk on, rising more than 8 pixels above it, falling more
 // than 12 below it, or a wall.
-#define GROUND_LEVEL 0
-#define GROUND_RISES 1
-#define GROUND_DROPS -1
-#define GROUND_WALL  2
+#define GROUND_LEVEL                     0
+#define GROUND_RISES                     1
+#define GROUND_DROPS                     -1
+#define GROUND_WALL                      2
 
 // The ground height functions (MapGridTerrainHeightFunctions): each takes a
 // metatile's height samples after its kind byte and a pixel (x, y) within the
@@ -297,7 +306,7 @@ FIXED fdTerrainGetSplitBottomStepHeight(const Sint8 *samples,
 
 typedef Sint32 (*TERRAIN_HEIGHT_FN)(Uint8 *heights, Sint32 x, Sint32 z);
 
-extern TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[16];
+extern const TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[16];
 
 // The ground height the shape at code gives at pixel (x, z) of its metatile, in
 // 16.16 pixels: its terrain kind's height function on its samples. UB: the kind

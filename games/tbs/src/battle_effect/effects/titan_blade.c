@@ -1,6 +1,9 @@
 // Titan Blade.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The sparks, in PARTICLES after the dust.
 #define TITAN_BLADE_SWORD_SPARKS                                               \
@@ -448,27 +451,3 @@ void btEffectRunTitanBlade(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef TITAN_BLADE_SWORD_SPARKS
-#undef TITAN_BLADE_TICKS
-#undef TITAN_BLADE_SWORD_PICTURE
-#undef TITAN_BLADE_FLASHES
-#undef TITAN_BLADE_DRAWN_FLASHES
-#undef TITAN_BLADE_DUST
-#undef TITAN_BLADE_FIRST_DUST
-#undef TITAN_BLADE_DRAWN_DUST
-#undef TITAN_BLADE_SPARKS
-#undef TITAN_BLADE_FLASH_PICTURES
-#undef TITAN_BLADE_FLASH_START
-#undef TITAN_BLADE_FLASH_SHOWN
-#undef TITAN_BLADE_FLASH_TICKS
-#undef TITAN_BLADE_GROUND_Y
-#undef TITAN_BLADE_RISE_START
-#undef TITAN_BLADE_RISE_TICKS
-#undef TITAN_BLADE_DUST_PER_TICK
-#undef TITAN_BLADE_PILLAR_SPEED
-#undef TITAN_BLADE_PILLAR_SCROLL_TICK
-#undef TITAN_BLADE_SWORD_WIDTH
-#undef TITAN_BLADE_SWORD_HEIGHT
-#undef TITAN_BLADE_SWORD_HOLD_TOP
-#undef TITAN_BLADE_LIGHT_DUST

@@ -1,6 +1,9 @@
 // Actor scripts: moving, turning and the built-in movement types.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
 
 // A following actor (MOVEMENT_TYPE_FOLLOW_WATCHED) stays its timer's distance
 // in pixels from the watched actor: from as far as that it walks toward a point
@@ -194,9 +197,3 @@ ACTOR *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 sprite)
         return NULL;
     return found;
 }
-
-#undef FOLLOW_STRIDE
-#undef FACING_TARGET_REACH
-#undef FACING_TARGET_HEIGHT
-#undef FACING_TARGET_NEAR
-#undef FACING_TARGET_ANGLE

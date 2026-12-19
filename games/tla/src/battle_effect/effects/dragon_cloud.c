@@ -1,6 +1,12 @@
 // Dragon Cloud and Epicenter, a flame flown at a foe.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "field/actor.h"
+
+// How many of Dragon Cloud's embers are sparks, by variant.
+extern const Uint8 DragonCloudSparkCounts[];
 
 #define DRAGON_CLOUD_TICKS               150
 // The flame leaves the user at DRAGON_CLOUD_LAUNCH_TICK; at
@@ -194,7 +200,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
 
     for (frame = 0; frame != DRAGON_CLOUD_TICKS; frame++)
     {
-        BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
+        const Uint8   *puffWidths = BattleEffectEmberStreakPictureWidths;
+        BATTLE_CAMERA *camera     = RamHeapSlots->cameraState;
 
         if (frame == DRAGON_CLOUD_STRIKE_TICK)
         {
@@ -224,28 +231,23 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         // Ticks 0 to 17: the puff arc rises, one picture every three ticks.
         if (frame <= 17)
         {
-            Sint32        picture = frame / 3;
-            UNUSED Sint32 width;
-            Sint32        offset;
+            Sint32 picture = frame / 3;
+            Sint32 offset;
 
             offset = BattleEffectEmberStreakPictures[picture];
-            // LEFTOVER(template): width, read from the puff table as
-            // * btEffectRunHaures and btEffectRunUlysses read it to draw
-            // * with, and unused here; as no width at all.
-            width  = BattleEffectEmberStreakPictureWidths[picture];
             draw[0](canvas,
                     &state->sheet[offset + DRAGON_CLOUD_PUFF_PICTURES],
-                    56 - BattleEffectEmberStreakPictureWidths[picture] / 2,
+                    56 - puffWidths[picture] / 2,
                     BattleEffectEmberStreakPictureBiasY[picture] + 60,
-                    BattleEffectEmberStreakPictureWidths[picture],
+                    puffWidths[picture],
                     BattleEffectEmberStreakPictureHeights[picture]);
-            DRAGON_CLOUD_DRAW_PUFF(
-                draw[1],
-                canvas,
-                state->sheet,
-                picture,
-                64 - BattleEffectEmberStreakPictureWidths[picture] / 2,
-                BattleEffectEmberStreakPictureBiasY[picture] + 60);
+            DRAGON_CLOUD_DRAW_PUFF(draw[1],
+                                   canvas,
+                                   state->sheet,
+                                   picture,
+                                   64 - puffWidths[picture] / 2,
+                                   BattleEffectEmberStreakPictureBiasY[picture]
+                                       + 60);
         }
 
         // Epicenter: a batch of sparks thrown up from the user's side at the
@@ -544,8 +546,7 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                         canvas,
                         state->sheet,
                         picture,
-                        particle->x
-                            - BattleEffectEmberStreakPictureWidths[picture] / 2,
+                        particle->x - puffWidths[picture] / 2,
                         particle->y
                             + BattleEffectEmberStreakPictureBiasY[picture]);
                 }
@@ -558,33 +559,3 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef DRAGON_CLOUD_TICKS
-#undef DRAGON_CLOUD_LAUNCH_TICK
-#undef DRAGON_CLOUD_PUFF_TICK
-#undef DRAGON_CLOUD_DIVE_TICK
-#undef DRAGON_CLOUD_STRIKE_TICK
-#undef DRAGON_CLOUD_TRAIL_WIDTH
-#undef DRAGON_CLOUD_TRAIL_HEIGHT
-#undef DRAGON_CLOUD_TRAIL_PICTURE_BYTES
-#undef DRAGON_CLOUD_FIRST_EMBER
-#undef DRAGON_CLOUD_FLAME_WIDTH
-#undef DRAGON_CLOUD_FLAME_HEIGHT
-#undef DRAGON_CLOUD_TRAIL_PICTURE
-#undef DRAGON_CLOUD_PUFF_PICTURES
-#undef DRAGON_CLOUD_PUFFS
-#undef DRAGON_CLOUD_EMBERS
-#undef DRAGON_CLOUD_FLASHES
-#undef DRAGON_CLOUD_TRAIL_LENGTH
-#undef DRAGON_CLOUD_TRAIL_BRIGHT
-#undef DRAGON_CLOUD_PUFF_RADIUS_X
-#undef DRAGON_CLOUD_PUFF_RADIUS_Y
-#undef DRAGON_CLOUD_EMBER_SIZE_MAX
-#undef DRAGON_CLOUD_EMBER_DEPTH_NEAR
-#undef DRAGON_CLOUD_EMBER_DEPTH_STEP
-#undef DRAGON_CLOUD_EMBER_DEPTH_FAR
-#undef DRAGON_CLOUD_ANIMATION_PICTURES
-#undef EPICENTER_SPARK_COUNT
-#undef EPICENTER_SPARK_BATCH
-#undef EPICENTER_SPARK_GROUND
-#undef DRAGON_CLOUD_DRAW_PUFF

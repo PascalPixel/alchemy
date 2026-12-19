@@ -1,15 +1,27 @@
 // The battle summon menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 #include "window/djinn_counts.h"
+#include "window/menu_list.h"
 #include "window/summon_order.h"
+
+// The summon list's window.
+#define SUMMON_MENU_WINDOW_X     JAPANESE_OR(16, 13)
+#define SUMMON_MENU_WINDOW_WIDTH JAPANESE_OR(14, 17)
 
 // The tile column of a summon's first Djinn cost in the list: its element icon,
 // the count after it, two tiles for each element it needs.
-#define SUMMON_COST_X    JAPANESE_OR(10, 13)
+#define SUMMON_COST_X            JAPANESE_OR(10, 13)
 
 // The summons a page of the list shows.
-#define SUMMON_LIST_ROWS 4
+#define SUMMON_LIST_ROWS         4
 
 // The battle summon list: the summons the party holds enough Djinn for
 // (gmSummonListLearnedStub, DJINN_RECOVERY_TABLE.summonMask), SUMMON_LIST_ROWS

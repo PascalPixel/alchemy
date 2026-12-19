@@ -34,13 +34,12 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "debug/debug.h"
-#include "field/script.h"
+#include "sounds.h"
 #include "field/map_grid.h"
-#include "field/speaker.h"
-#include "graphics/graphics.h"
-#include "scene/kolima_palette.h"
+#include "field/script.h"
 #include "game/system_call.h"
+#include "scene/exits/kolima.h"
+#include "scene/kolima_palette.h"
 #include "text/msg_ids.h"
 
 // Unused: eight bytes before the logs' records that nothing reads.

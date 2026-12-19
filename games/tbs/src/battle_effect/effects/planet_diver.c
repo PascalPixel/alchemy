@@ -1,6 +1,12 @@
 // Planet Diver.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // One chip of Planet Diver's impact. Chips are kept in particle-sized slots,
 // but with their own layout: the x velocity where a particle keeps z.
@@ -237,9 +243,3 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef PLANET_DIVER_IMPACT_CHIPS
-#undef PLANET_DIVER_TICKS
-#undef PLANET_DIVER_CLEARED_CHIPS
-#undef PLANET_DIVER_CHIPS
-#undef PLANET_DIVER_FLASH_BURSTS

@@ -58,13 +58,12 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/field_psynergy_state.h"
 #include "field/ground_mask.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
-#include "sound/sound_driver_symbols.h"
+#include "field/script_inline.h"
+#include "scene/exits/crossbone_isle.h"
 #include "text/msg_ids.h"
 
 extern Sint32         CrossboneIsleSteppingStonesIceShineScript[];

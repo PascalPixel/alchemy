@@ -1,7 +1,13 @@
 // The view bounds, zoom transitions and actors that ride another.
 
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/emote.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
 #include "field/perspective.h"
+#include "field/sprite.h"
 
 // fdActorShowEmoteById's emote: the bubble (EMOTE) in its low byte, of which
 // the low four bits pick its animation, then flags (EMOTE_IN_FRONT).
@@ -121,7 +127,7 @@ UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
     RETURN_UNREAD(0);
 }
 
-extern const Uint8 EmoteBubbleScript[];
+extern const Sint32 EmoteBubbleScript[];
 
 // The script command "actor show emote": shows an emote bubble (SPRITE_EMOTE)
 // over an actor, then waits the given number of ticks. Returns the bubble.
@@ -148,7 +154,7 @@ ACTOR *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
         {
             SPR *sprite;
 
-            fdActorStartScriptStub(bubble, (const Sint32 *)EmoteBubbleScript);
+            fdActorStartScriptStub(bubble, EmoteBubbleScript);
             fdActorSelectAnimationStub(bubble, emote & EMOTE_ANIMATION_MASK);
             bubble->motionFlags = 0;
             bubble->timer       = 0;

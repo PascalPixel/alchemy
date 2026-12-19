@@ -1,6 +1,23 @@
 // A field Psynergy's state: setting it up, its caster and target, cleaning up.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/scene_tables.h"
+#include "field/speaker.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
+#include "scene_ids.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The ticks fdPsynergyEnd waits at most for the swelling arcs to end.
 #define END_ARC_WAIT_TICKS       30
@@ -346,9 +363,3 @@ void fdCameraWorldToScreen(VECTOR3 *pos)
         pos->y                        = 0;
     }
 }
-
-#undef END_ARC_WAIT_TICKS
-#undef ANIM_CAST_PSYNERGY_START
-#undef ANIM_CAST_PSYNERGY_END
-#undef FADE_HALF_COLORS
-#undef FADE_HALF_CHANNELS

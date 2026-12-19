@@ -2,6 +2,15 @@
 // the party's battle state and Djinn as a battle starts and ends.
 
 #include "battle_internal.h"
+#include "djinn_ids.h"
+#include "flags.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_sprites.h"
+#include "battle/first_strike.h"
+#include "battle/formations.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Each tick of a turn the camera closes this share of the gap to its target
 // yaw, one sixteenth, so it slows as it nears it.
@@ -375,6 +384,3 @@ DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
 UNUSED void btSummonReservedNoOperation(void)
 {
 }
-
-#undef CAMERA_YAW_EASE
-#undef SUMMON_MASK_BITS

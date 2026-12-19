@@ -99,5 +99,3 @@ Uint8 *fdDecompressLZ(const Uint8 *src, Uint8 *dest)
     }
     return start;
 }
-
-#undef SPRITE_COUNT

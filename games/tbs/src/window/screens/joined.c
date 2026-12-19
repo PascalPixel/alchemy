@@ -1,10 +1,20 @@
 // The Colosso choice and the joined-party messages.
 
 #include "../screens_internal.h"
+#include "ability_ids.h"
+#include "flags.h"
+#include "sounds.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/cursor.h"
 
 // UB: the joined messages pass five of mnMessageStart's six arguments, so its
-// flags are whatever the sixth argument would have held; UBFIX passes 0, as the
-// window object's own messages do.
+// flags are whatever the sixth argument would have held. UBFIX passes 0,
+// matching the other window messages.
 #if FIX_FUNCTION_SIGNATURES
 #    define JOINED_QUEUE_TEXT(window, entry, x, y, spacing)                    \
         mnMessageStart(window, entry, x, y, (Uint16 *)(spacing), 0)
@@ -317,5 +327,3 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
         slVRAMCacheFreeEntry(secondHandle);
     }
 }
-
-#undef JOINED_QUEUE_TEXT

@@ -2,6 +2,15 @@
 // Venus Djinni's motes and particles.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
+#include "shop/stubs.h"
 
 // A Mars Djinni joins the party: it turns to the camera, bounces three times,
 // spins ever faster and shrinks away in a fountain of sparks

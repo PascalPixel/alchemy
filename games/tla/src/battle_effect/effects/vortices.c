@@ -1,6 +1,15 @@
 // Froth's bubbles that burst into vortices, and Whirlwind's tornadoes.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle_effect/battle_effect_table.h"
+
+// The vortices: Froth's counts and the whirlwind's shapes, by variant (the
+// FROTH_ and WHIRLWIND_ columns).
+extern const Uint8 VorticesCounts[][2];
+extern const Uint8 VorticesShapes[][3];
 
 #define WHIRLWIND_TICKS             80 // ticks of the tornadoes
 
@@ -363,20 +372,3 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef WHIRLWIND_TICKS
-#undef FROTH_VORTEX_HALF_WIDTH
-#undef FROTH_VORTEX_HALF_HEIGHT
-#undef FROTH_BUBBLE_PICTURE_WIDTH
-#undef FROTH_BUBBLE_PICTURE_HEIGHT
-#undef FROTH_BUBBLE_PICTURE
-#undef FROTH_BUBBLE_SLOTS
-#undef FROTH_FIRST_TARGET
-#undef FROTH_BUBBLE_DEPTH_NEAR
-#undef FROTH_BUBBLE_DEPTH_FAR
-#undef FROTH_VORTEX_TICKS
-#undef WHIRLWIND_GLINTS
-#undef WHIRLWIND_GLINT_LIFE
-#undef WHIRLWIND_SWEEP_SWAY
-#undef WHIRLWIND_TORNADO_PICTURES
-#undef WHIRLWIND_SECTION_BYTES

@@ -1,6 +1,16 @@
 // Bind and Triangle Strike.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
+
+// RamMapGridMetatileBuffer as the unused blue ramp uses it: a working copy of
+// the battle background's image.
+#define BLUE_RAMP_PIXELS           RamMapGridMetatileBuffer
 
 // Bind's sprite sheet: the rune, the flare pictures, then the Djinni.
 #define BIND_FLARE_PICTURES        4096
@@ -471,17 +481,3 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef BIND_FLARE_PICTURES
-#undef BIND_DJINNI_PICTURE
-#undef BIND_SLOTS_PER_TARGET
-#undef BIND_EDGE_FLARES
-#undef BIND_RUNE_TICK
-#undef BIND_DJINNI_SWAY
-#undef TRIANGLE_STRIKE_LEAP_TICKS
-#undef BLUE_RAMP_PALETTE
-#undef BLUE_RAMP_SECOND_PALETTE
-#undef BLUE_RAMP_COLORS
-#undef BLUE_RAMP_START_SPEED
-#undef BLUE_RAMP_TICKS
-#undef BLUE_RAMP_LAST_ROW

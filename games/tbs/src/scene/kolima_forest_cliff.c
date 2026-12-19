@@ -17,15 +17,14 @@
 // (places/kolima-forest-cliff_cursed/map-0.png).
 
 #include "flags.h"
-#include "debug/debug.h"
+#include "macros.h"
+#include "sounds.h"
+#include "field/map_grid.h"
 #include "field/script.h"
-#include "field/speaker.h"
-#include "graphics/graphics.h"
+#include "game/system_call.h"
+#include "scene/exits/kolima.h"
 #include "scene/kolima_palette.h"
 #include "scene/pushed_actor.h"
-#include "field/map_grid.h"
-#include "game/system_call.h"
-#include "macros.h"
 
 extern SCENE_ENTRANCE KolimaForestCliffEntrances[];
 extern Uint32         KolimaForestCliffExits[];

@@ -65,14 +65,18 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script.h"
+#include "sounds.h"
 #include "field/field_psynergy_state.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
 #include "game/system_call.h"
-#include "text/msg_ids.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/fuchin_temple.h"
+#include "scene/exits/lama_temple.h"
+#include "scene/exits/world_map.h"
+#include "scene/exits/xian.h"
 #include "scene/field_effect_spawn.h"
+#include "shop/shop.h"
+#include "text/msg_ids.h"
 
 extern Sint32         FuchinTempleJumpingStudentScript[];
 extern Uint16         FuchinTempleTempleDoorOpens[];

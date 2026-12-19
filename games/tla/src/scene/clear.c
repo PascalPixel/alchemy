@@ -15,10 +15,9 @@
 #include "menu/menu.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "field/map_grid.h"
 #include "scene/title.h"
 #include "window/screens.h"
-#include "window/window.h"
 #include "edition.h"
 #include "field/call.h"
 #include "macros.h"
@@ -2047,9 +2046,9 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
                         == ClearPasswordStackItems[m])
                         count = unit->inventory[n] >> INVENTORY_QUANTITY_SHIFT;
                 }
-                // DEAD: the ROM shifts the count into the high halfword before
-                // testing the offset and back down at each write. All five
-                // bits survive both shifts.
+                // DEAD: the five-bit count survives the round trip, but
+                // the ROM keeps the shift into the high halfword before
+                // the offset test and the shift back at each write.
                 quantity = (Uint32)count << 16;
                 if (bitOffset < 0)
                 {

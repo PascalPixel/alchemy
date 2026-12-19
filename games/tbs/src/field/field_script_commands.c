@@ -5,7 +5,13 @@
 // protocol is in this folder's README).
 
 #include "field_internal.h"
+#include "macros.h"
 #include "engine/wander.h"
+#include "field/actor_script.h"
+#include "field/facing.h"
+#include "field/map_grid.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
 
 // The script commands' limits, distances and turns.
 enum
@@ -1009,9 +1015,3 @@ Sint32 fdActorScriptApplyOperandCompare(ACTOR *actor)
 
     return fdActorScriptApplyOperandCommand(operands, SCRIPT_OPERAND_COMPARE);
 }
-
-#undef SCRIPT_DEFINE_FLAG_COMMAND
-#undef SCRIPT_DEFINE_OPERAND_WORD
-#undef SCRIPT_DEFINE_OPERAND_ADDRESS
-#undef SCRIPT_DEFINE_OPERAND_NARROW
-#undef SCRIPT_LABEL_KEY_MASK

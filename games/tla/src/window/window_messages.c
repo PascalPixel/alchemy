@@ -3,6 +3,24 @@
 // windows.
 
 #include "window_internal.h"
+#include "message_codes.h"
+#include "decoded_text.h"
+#include "macros.h"
+#include "sprite_ids.h"
+#include "game/character_ids.h"
+#include "graphics/glyph.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "window/message_reader.h"
+#include "window/scales.h"
+#include "window/text_font.h"
+
+// The window animation a message can start (its window-state code): the
+// window's frame flashes as it swells, for the message's countdown.
+#define WINDOW_ANIMATION_SWELL 4
+
+// The message argument table's places.
+#define MESSAGE_ARGUMENT_COUNT 8
 
 // The message decoder's ARM code, run from a RAM copy, and its size.
 extern const Uint8       TextDecodeSymbolCode[];
@@ -450,7 +468,7 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 style, Sint32 yOffset)
 }
 
 // Decodes message and empties the argument table; returns where its decoded
-// text starts. The Djinn and party join messages (screens_joined.c) use it.
+// text starts. The Djinn and party join messages (screens/joined.c) use it.
 Sint32 mnMessageDecodeAndClearArguments(Sint32 msg)
 {
     return mnMessageDecode(msg, TRUE);
@@ -948,9 +966,3 @@ void mnPortraitCloseWindow(Sint32 speaker)
         }
     }
 }
-
-#undef DECODE_EUROPEAN
-#undef PLOT_GLYPH_ROWS
-#undef SYMBOL_TREE_MASK
-#undef BIT_STREAM_STOP
-#undef MESSAGE_CAPACITY_UNLIMITED

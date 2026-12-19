@@ -1,6 +1,14 @@
 // Ice and Douse: shards and drops of water falling on the targets' side.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
+
+// A WIN0H value whose left edge is past its right edge, written only on lines
+// outside window 0.
+#define WINDOW_SPAN_INVERTED WIN_RANGE(1, 0)
 
 // Fills window 0's per-line edges: from line 8 to line last, slant, the band
 // the shards and drops fall down, which moves along as the lines go down until
@@ -505,20 +513,3 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
     btEffectConfigureEffectDisplay();
 }
-
-#undef FALLING_BUILD_SLANTED_WINDOW
-#undef FALLING_BAND
-#undef FALLING_LANDED_LAST_TICK
-#undef ICE_SHATTER_PICTURE_TICKS
-#undef ICE_PUFF_FIRST_TICK
-#undef ICE_PUFF_LAST_TICK
-#undef ICE_PUFF_TICKS
-#undef FALLING_LAND_Y
-#undef DOUSE_SPLASH_BUFFER
-#undef DOUSE_DROP_WIDTH
-#undef DOUSE_DROP_HEIGHT
-#undef DOUSE_BURST_PICTURE_WIDTH
-#undef DOUSE_BURST_PICTURE_HEIGHT
-#undef DOUSE_FALLING_PICTURE
-#undef DOUSE_FLASH_PICTURE
-#undef DOUSE_BURST_PICTURE

@@ -1,6 +1,11 @@
 // Battle sprites: enemy sprite slots and the party's weapon sprites.
 
 #include "battle_internal.h"
+#include "sprite_ids.h"
+#include "battle/weapon_kind.h"
+#include "field/sprite.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
 
 // Readies the sprite of every unit in the battle (releasing those of units that
 // left) and sets each one's display mode and motion afresh.
@@ -203,5 +208,3 @@ Sint32 btUnitGetWeaponSprite(Sint32 unitId)
     }
     return weaponSprite;
 }
-
-#undef ENEMY_SPRITE_SLOT_SIZE

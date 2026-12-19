@@ -1,6 +1,10 @@
 // Smoke Bomb and Blast.
 
 #include "../battle_effect_internal.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // The eruption's modes (btEffectRunEruption).
 typedef enum ERUPTION_MODE
@@ -282,8 +286,3 @@ void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority)
 void btEffectNoOperation(void)
 {
 }
-
-#undef ERUPTION_MOTE_PICTURES
-#undef ERUPTION_PUFFS
-#undef ERUPTION_PUFF_TICKS
-#undef ERUPTION_MOTE_LARGEST

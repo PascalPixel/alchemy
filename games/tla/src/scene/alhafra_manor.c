@@ -8,10 +8,12 @@
 
 #include "text/msg_ids.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "graphics/palette_buffers.h"
+#include "scene/exits/alhafra.h"
+#include "scene/exits/world_map.h"
 
 // Talks each person gives once, the first time spoken to: Madra's mayor
 // complains of Alhafra's, Jiya defends him, and Alhafra's mayor tells of the

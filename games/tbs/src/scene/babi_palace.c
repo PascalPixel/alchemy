@@ -37,13 +37,15 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
 #include "graphics/display_transition.h"
-#include "graphics/graphics.h"
+#include "scene/exits/colosseum.h"
+#include "scene/exits/tolbi.h"
+#include "scene/exits/vale.h"
 #include "scene/walk_into_leader.h"
-#include "sound/sound_driver_symbols.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern Uint16            BabiPalaceDoorMetatiles[];

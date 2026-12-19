@@ -1,6 +1,14 @@
 // The actor a field Psynergy or item aims at, and the helpers that follow it.
 
 #include "field_engine_internal.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/game.h"
+#include "sound/stubs.h"
 
 // Picks the actor nearest actor id, under 32 pixels away and 48 pixels in
 // height. Distances to treasure spots count double and to actors with
@@ -341,5 +349,3 @@ void fdLeaderPushObjectAhead(void)
         owner->acceleration = acceleration;
     }
 }
-
-#undef FACING_STEP_SHIFT

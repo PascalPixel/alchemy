@@ -2,6 +2,13 @@
 // Whirlwind orb.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "battle/battle_actor.h"
+#include "field/field_effect.h"
+#include "field/field_effect_scripts.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // Whirlwind: its leaves, their circling and wandering, the target's shrinking
 // and the orb's flight, in ticks.

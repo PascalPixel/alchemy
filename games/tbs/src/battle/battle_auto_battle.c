@@ -4,6 +4,15 @@
 // battle_staging.c's.
 
 #include "battle_internal.h"
+#include "battle/battle_camera.h"
+#include "battle/staging.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Gives every living unit a plain attack and sorts them into action order.
 // Returns how many actions there are.

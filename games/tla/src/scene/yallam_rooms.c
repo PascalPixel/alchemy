@@ -15,8 +15,7 @@
 #include "field/field_engine.h"
 #include "field/field_state.h"
 #include "game/game.h"
-#include "scene/scene.h"
-#include "window/window.h"
+#include "scene/exits/yallam.h"
 #include "text/msg_ids.h"
 #include "shop/shop.h"
 

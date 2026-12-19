@@ -2,6 +2,60 @@
 // they all play.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode);
+
+// btEffectRunFlurry's modes, by the abilities that play them: the rows of
+// FlurryStyles. Gust and Flying Attack take one, two or three strikes as a
+// double or triple blow raises their variant.
+typedef enum FLURRY_MODE
+{
+    FLURRY_BEAR_CLAW,            // five strikes; also Ransack
+    FLURRY_BACTERIA_RUSH,        // seven strikes, in lime
+    FLURRY_FREEBITE_RUSH,        // nine strikes, in blue
+    FLURRY_FLYING_ATTACK,        // one strike, in embers
+    FLURRY_FLYING_ATTACK_DOUBLE, // two
+    FLURRY_FLYING_ATTACK_TRIPLE, // three
+    FLURRY_GUST,                 // one strike, each filling the canvas
+    FLURRY_GUST_DOUBLE,          // two
+    FLURRY_GUST_TRIPLE,          // three
+    FLURRY_UR_FLASH,             // three strikes, in the Mars Djinni's colours
+    FLURRY_CRUSHER_GRIP,         // one strike, with glints
+    FLURRY_VANISH_CLAW,          // one strike, with a ripple and smoke
+    FLURRY_CLAW_ATTACK           // one strike after a longer lunge, in embers
+} FLURRY_MODE;
+
+// A flurry's arcs, its FLURRY_ARC_SHEET.
+typedef enum FLURRY_ARC
+{
+    FLURRY_ARCS_AND_WAVES, // blue arc A, with a wave for the third and fourth
+                           // of every four strikes
+    FLURRY_ARCS            // blue arc B for every strike
+} FLURRY_ARC;
+
+// Whose palette a flurry takes, its FLURRY_PALETTE.
+typedef enum FLURRY_PAL
+{
+    FLURRY_PALETTE_MARS_DJINNI, // the Mars Djinni sprite sheet's
+    FLURRY_PALETTE_LIME,
+    FLURRY_PALETTE_BLUE_ARC,
+    FLURRY_PALETTE_EMBER        // the ember streak sprite sheet's
+} FLURRY_PAL;
+
+// What else a flurry plays around its target, its FLURRY_EXTRA.
+typedef enum FLURRY_EXTRA_KIND
+{
+    FLURRY_EXTRA_NONE,
+    FLURRY_EXTRA_GLINTS, // three glints a tick until tick 31
+    FLURRY_EXTRA_RIPPLE  // BG2 swings on a sine wave and smoke rises
+} FLURRY_EXTRA_KIND;
+
+// The flurries: their styles (FLURRY_COLUMN) and the glints' flips.
+extern ROM_TABLE Uint8 FlurryStyles[][8];
+extern const Uint8     FlurryGlintFlips[];
 
 // Each plays the flurry mode `basic`, `stronger` or `strongest` as the effect's
 // variant (EFFECT_VARIANT) says.
@@ -512,15 +566,3 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef FLURRY_DEFINE_BY_VARIANT
-#undef FLURRY_MOTE_COUNT
-#undef FLURRY_STRIKE_MOTES
-#undef FLURRY_WAVE_PICTURES
-#undef FLURRY_SMOKE_PICTURES
-#undef FLURRY_BLUE_ARC_PICTURES
-#undef FLURRY_ORB_PICTURES
-#undef FLURRY_FLASH_LEVEL
-#undef FLURRY_SMOKE_PUFFS
-#undef FLURRY_SMOKE_PICTURE_TICKS
-#undef FLURRY_SMOKE_TICKS

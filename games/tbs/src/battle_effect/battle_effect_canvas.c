@@ -2,6 +2,21 @@
 // background's darkening behind it, the targets' flash timers, and lines.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_state.h"
+#include "sound/stubs.h"
+
+// Writes one row of BG2's map for the canvas, two tiles at a time.
+#define EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset)                       \
+    for ((column) = 0; (column) != 8; (column)++, (offset) += 2)               \
+    {                                                                          \
+        Sint32 tileIndex;                                                      \
+        Sint16 pair;                                                           \
+        tileIndex = (row) * 16 + (column) * 2;                                 \
+        pair      = ((tileIndex + 1) << 8) | tileIndex;                        \
+        *(volatile Sint16 *)((Uint8 *)BG_CANVAS_MAP + (offset)) = pair;        \
+    }
 
 // Copies the canvas to VRAM once the effect has finished a tick, then clears,
 // fades, darkens or brightens it as transferMode says.
@@ -591,11 +606,3 @@ void btEffectDrawClippedCanvasLine(
         }
     }
 }
-
-#undef BATTLE_BACKGROUND_PALETTE
-#undef BACKGROUND_RESTORE_STEP
-#undef CANVAS_BG1_SCREEN
-#undef BG1_MAP_ROW
-#undef CANVAS_BG1_BLANK_TILE
-#undef CANVAS_BG1_FIRST_TILE
-#undef CANVAS_BG1_TOP_ROW

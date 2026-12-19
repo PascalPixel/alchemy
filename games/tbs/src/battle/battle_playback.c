@@ -1,6 +1,11 @@
 // Playback over ticks, btPlaybackRun.
 
 #include "battle_internal.h"
+#include "field/sprite.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 void _call_via_r0(Uint32 routine);
 
@@ -515,8 +520,3 @@ UNREAD_RESULT btPlaybackWaitForReady(void)
     slCloseEvent(btPlaybackRun);
     btPlaybackReset();
 }
-
-#undef HIT_FLASH_TICKS
-#undef FELLED_FLASH_TICKS
-#undef FELLED_DISSOLVE_FIRST_TICK
-#undef FELLED_DISSOLVE_STEPS

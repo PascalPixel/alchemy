@@ -1,11 +1,46 @@
 // The party's units and their stats, a new game, HP and PP, and the data
 // transfer from The Broken Seal up to Isaac's party joining at Contigo.
 
-#include "game_internal.h"
-#include "macros.h"
+#include "element_group.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
 #include "field/engine_stubs.h"
+#include "field/field.h"
+#include "game/game_flags.h"
+#include "game/inventory.h"
+#include "item_ids.h"
+#include "macros.h"
 #include "window/stubs.h"
 #include "window/window.h"
+
+// The running totals gmUnitCalculate builds a unit's stats in.
+typedef struct STAT_STATE
+{
+    Sint32 hp;          // Maximum HP.
+    Sint32 pp;          // Maximum PP.
+    Sint32 attack;      // Attack, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 defense;     // Defense, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 agility;     // Agility, 0 to UNIT_STAT_MAX once clamped.
+    Sint32 unused;      // Never written; a gap between Agility and Luck.
+    Sint32 luck;        // Luck, 0 to UNIT_LUCK_MAX once clamped.
+    Sint32 actionCount; // Actions a turn.
+    Sint32 hpRegen;     // HP regained each turn.
+    Sint32 ppRegen;     // PP regained each turn.
+
+    struct              // Each element's power and resistance.
+    {
+        Sint32 power;
+        Sint32 resistance;
+    } element[ELEMENT_COUNT];
+
+    Sint32           kind;               // The item effect being applied.
+    Sint32           unusedAfterKind[2]; // Never written.
+    Sint32           amount;             // The amount of the item effect being
+                                         // applied.
+    ITEM_DEFINITION *item;               // The equipped item being applied.
+    Sint32           unusedAfterItem;    // Never written.
+} STAT_STATE;
 
 // Starts a new game: clears the main routine's state and restarts at the
 // opening.
@@ -1308,22 +1343,3 @@ UNIT_DEFINE_SET(gmUnitSetPp, pp, ppMax)
 
 UNIT_DEFINE_ADD(Sint32, gmUnitAddHp, hp, hpMax)
 UNIT_DEFINE_ADD(Sint16, gmUnitAddPp, pp, ppMax)
-
-#undef UNIT_DEFINE_SET
-#undef UNIT_DEFINE_ADD
-
-#undef UNIT_STAT_DIFF
-#undef SCALE_EFFECT
-#undef BUILD_STAMP_MARK
-#undef BUILD_STAMP_DEBUG
-#undef BUILD_STAMP_SECONDS_PER_MINUTE
-#undef BUILD_STAMP_MINUTES_PER_HOUR
-#undef SCENE_STATE_WORDS
-#undef NEW_GAME_COINS
-#undef SCENE_STATE_SNAPSHOT_SLOTS
-#undef SCENE_STATE_RANDOM_ROWS
-#undef SCENE_STATE_RANDOM_ROW_COUNT
-#undef SCENE_STATE_RANDOM_ROW_BYTES
-#undef SCENE_STATE_TABLE_COPY
-#undef DJINN_COUNT_ABOVE_ANY
-#undef DEFAULT_TRANSFER_DJINN

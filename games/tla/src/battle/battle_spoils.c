@@ -1,6 +1,13 @@
 // The spoils: coins, experience, items and level ups.
 
 #include "battle_internal.h"
+#include "sounds.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/window.h"
 
 // What a level up raised, as places in the halfwords gmUnitTryLevelUp fills
 // (LEVEL_UP_RESULT's fields, read here as an array): each is shown when it is
@@ -405,6 +412,3 @@ void btAwardSpoils(void)
         spoils->items[bestSlot] = 0;
     }
 }
-
-#undef FIRST_DIGIT_BASE
-#undef FIRST_DIGIT_COUNT

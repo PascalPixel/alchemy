@@ -2,6 +2,16 @@
 // crescent.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
 
 // The slash's and the critical hit's length.
 #define BEAM_TICKS              32
@@ -591,11 +601,3 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     }
     btEffectHideBg1AndRestoreBackdrop();
 }
-
-#undef BEAM_TICKS
-#undef BEAM_SPARKS
-#undef BEAM_SPARK_LIFE
-#undef BEAM_CANVAS_SCROLL_Y
-#undef CRITICAL_HIT_ZOOM
-#undef CRITICAL_HIT_MOTES
-#undef CRITICAL_HIT_MOTE_DEPTH

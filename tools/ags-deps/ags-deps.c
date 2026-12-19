@@ -200,9 +200,12 @@ int main(int argc, char **argv)
     for (at++; at < argc; at++)
     {
         char *stem = copyString(argv[at]), *dot = strrchr(stem, '.');
+        // The C rule records its last compile separately so an unchanged
+        // object can keep its timestamp through a source or header edit.
+        bool  isC = dot && !strcmp(dot, ".c");
         if (dot)
             *dot = 0;
-        print(&out, "%s/%s.o:", argv[3], stem);
+        print(&out, "%s/%s.o%s:", argv[3], stem, isC ? ".stamp" : "");
         free(stem);
         Strings files = dependenciesOf(&deps, argv[at]);
         for (size_t i = 0; i < files.len; i++)

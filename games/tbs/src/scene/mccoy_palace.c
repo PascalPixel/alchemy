@@ -47,13 +47,12 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script_inline.h"
-#include "graphics/graphics.h"
-#include "text/msg_ids.h"
 #include "field/facing.h"
+#include "field/script_inline.h"
+#include "scene/exits/bilibin.h"
+#include "text/msg_ids.h"
 
 extern Sint32         McCoyPalaceTurnTowardWatched[];
 extern Sint32         McCoyPalaceCaptainStepsBesideMcCoy[];

@@ -1,6 +1,24 @@
 // Sprites, their animations and the picture caches they draw from.
 
 #include "field_internal.h"
+#include "field_animation.h"
+#include "graphics/graphics.h"
+
+enum
+{
+    RESOURCE_SLOT_COUNT = 8,  // ACTOR_SYSTEM_STATE.pictureCaches
+    ANIM_OBJECT_COUNT   = 64, // sprites and sprite animations
+};
+
+// A row of SpritePictureCacheSources: the packed resource that holds an
+// animation number's pictures, ending at number 0.
+typedef struct SPR_PICTURE_CACHE_SOURCE
+{
+    Uint16 resource;
+    Sint16 number;
+} SPR_PICTURE_CACHE_SOURCE;
+
+extern SPR_PICTURE_CACHE_SOURCE SpritePictureCacheSources[];
 
 // A sprite size as one number, width in the high byte and height in the low, to
 // pick its OAM shape and size with one switch.
@@ -632,8 +650,8 @@ SPR *fdSpriteCreate(Sint32 id)
             (VramCacheEntries[VRAM_CACHE_ENTRY_ACTOR_SHADOW].offset >> 5)
             | ANIM_OAM_FIELD_PRIORITY;
 #endif
-        // DEAD: The ROM builds -1 after the call. Even with all four
-        // animation slots taken, the sprite is returned.
+        // DEAD: even when all animation slots are full the sprite is
+        // returned, but the ROM keeps the -1 built after the call.
         if (fdSpriteAddAnimation(sprite, id) == -1)
             return freeSprite;
     }

@@ -2,6 +2,13 @@
 // assigning their name suffixes.
 
 #include "battle_internal.h"
+#include "edition_values.h"
+#include "enemy_ids.h"
+#include "macros.h"
+#include "battle/formations.h"
+#include "battle/range_falloff.h"
+#include "game/game.h"
+#include "game/stubs.h"
 
 // The formation a battle falls back on when its own is out of range or has no
 // sure member: the unused Echo alone, the first of the Djinni battles.

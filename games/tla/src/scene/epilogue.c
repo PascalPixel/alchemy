@@ -9,11 +9,9 @@
 
 #include "field/field_engine.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "menu/menu.h"
 #include "macros.h"
-#include "scene/scene.h"
-#include "window/window.h"
 #include "field/script_inline.h"
 
 // Called here through an old-style declaration with an Sint32 result, though

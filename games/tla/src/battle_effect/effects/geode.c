@@ -1,6 +1,17 @@
 // Geode.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_state.h"
+
+// Geode's rings: when each starts, how fast it grows, and its height.
+extern const Uint8        GeodeWaveStarts[];
+extern const Uint8        GeodeWaveGrowth[];
+extern const Sint8        GeodeWaveHeights[];
+// Geode's ring's corners.
+extern const MODEL_VERTEX GeodeRingCorners[];
 
 #define GEODE_TICKS              74
 

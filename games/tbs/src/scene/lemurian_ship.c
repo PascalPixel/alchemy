@@ -26,12 +26,12 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script_inline.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
-#include "sound/sound_driver_symbols.h"
+#include "field/script_inline.h"
+#include "scene/exits/lalivero.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 Sint32                scInit(void);

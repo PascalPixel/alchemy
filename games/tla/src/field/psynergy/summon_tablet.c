@@ -2,7 +2,12 @@
 // placing the flag blocks.
 
 #include "../field_psynergy_internal.h"
+#include "battle/battle.h"
 #include "field/actor_script.h"
+#include "field/field_effect.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // The summon tablet's update while its runes fly: on the actor's timer, its
 // sprite flashes white and outlined, then outlined, white again, and plain,

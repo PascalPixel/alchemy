@@ -1,6 +1,18 @@
 // The inn: room prices, checking in and the night's sleep.
 
 #include "shop_internal.h"
+#include "shop_state.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/field_engine.h"
+#include "field/field_script.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "shop/shop.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // The innkeeper's lines, in message order from MsgInnWelcome ("Welcome to our
 // inn.").

@@ -50,9 +50,9 @@ extern Uint8       MenuListOrderEquippedThenItems[];
 extern Uint8       MenuListOrderEquippedThenEquipment[];
 extern Uint8       MenuListOrderEquipmentFirst[];
 // `-`, before a stat change that is not a gain (mnItemMenuDrawStat).
-extern Uint8       MenuMinusSignString;
+extern const Uint8 MenuMinusSignString[];
 // `+`, before a stat gain.
-extern Uint8       MenuPlusSignString;
+extern const Uint8 MenuPlusSignString[];
 // The field menu's four icons: the command at each place, and the place of each
 // command.
 extern Sint8       MenuTopEntryCommandByPosition[];

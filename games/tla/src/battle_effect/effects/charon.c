@@ -3,6 +3,40 @@
 // Cruel Ruin's ribbons, Megiddo's corona).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+
+// Steps a colour's levels, red, green and blue, down toward a target's by step
+// in each channel that is more than a step above it.
+#define COLOR_STEP_DOWN(                                                       \
+    red, green, blue, targetRed, targetGreen, targetBlue, step)                \
+    do                                                                         \
+    {                                                                          \
+        if ((blue) > (targetBlue) + (step) - 1)                                \
+        {                                                                      \
+            (blue) -= (step);                                                  \
+        }                                                                      \
+        if ((green) > (targetGreen) + (step) - 1)                              \
+        {                                                                      \
+            (green) -= (step);                                                 \
+        }                                                                      \
+        if ((red) > (targetRed) + (step) - 1)                                  \
+        {                                                                      \
+            (red) -= (step);                                                   \
+        }                                                                      \
+    } while (0)
+
+#define OBJ_64X64_4BPP_BYTES (64 * 64 / 2)
+
+// The ticks Charon's canvas flashes.
+extern const Uint8 CharonFlashTicks[];
 
 // The attack's particles in the effect state: the bubbles, each target's curse
 // (where on the screen it caught the target, and the ticks since, -1 before)
@@ -156,7 +190,12 @@ extern const SCALE CharonFinaleScale;
 
 // The ticks of Charon's coming, unless A or B skips it.
 #define CHARON_TICKS             394
-// Ticks of the attack that follows.
+// The attack starts its own count. A or B jumps to the end of the
+// sweep. The shadow closes into a disc and bursts before damage appears.
+#define CHARON_SWEEP_END_TICK    120
+#define CHARON_FINALE_TICK       140
+#define CHARON_SHADOW_END_TICK   148
+#define CHARON_DAMAGE_TICK       160
 #define CHARON_ATTACK_TICKS      180
 // The backdrop's flashes, at CharonFlashTicks.
 #define CHARON_FLASHES           3
@@ -233,11 +272,6 @@ extern const SCALE CharonFinaleScale;
 // back to the right, the foes are carried into it from the left, and it sweeps
 // back over the screen, closes into a disc and bursts, throwing them out.
 //
-// Structure:
-//   Setup - decode wasteland backdrop, shard sheets, and ring textures
-//   Act 1 - whirlpool, rising dome, shard burst, and Charon's slash
-//   Act 2 - shadow sweep over the battlefield, soul drain, and finale burst
-//
 // Abilities: Charon.
 void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
 {
@@ -272,16 +306,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     Sint32                   shadowEdge;
     Sint16                   savedYaw;
     Sint32                   i;
-    Sint32                   tinted;
     UNUSED Uint16           *palette;
     Uint8                   *src;
-    Sint32                   drainTick;
     SPR                    **shardSprites;
     VRAM_CACHE_ENTRY        *slots;
-    VRAM_CACHE_ENTRY        *objectSlots;
-    Sint32                   moteSize;
-    Sint32                   phase;
-    Sint32                   halfWidth;
     Sint32                   dimming;
     Sint32                   width;
 
@@ -379,7 +407,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, state->sheet, 0, 0);
     for (j = 0; j != CHARON_RING_SHADES; j++)
     {
-        moteSize = CHARON_RING_MOTE;
+        Sint32 moteSize = CHARON_RING_MOTE;
+
         for (i = 0; i != moteSize * moteSize * 2; i++)
         {
             Sint32 level =
@@ -406,15 +435,17 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     beastX     = 0;
     beastZ     = 0;
 
-    // --- Act 1: whirlpool, rising dome, dark shards, and Charon's slash ---
+    // Act 1. The dome owns the first sprite until Charon arrives. A or B
+    // leaves this loop at once, so either set of sprites may need freeing.
     for (tick = 0; tick != CHARON_TICKS && !(PerWork.repeat & (KEY_A | KEY_B));
          tick++)
     {
+        Sint32 tinted;
         Uint8 *indices;
         Sint32 revealOffset = (tick - CHARON_ORB_TICK) * 2;
+        Sint32 drainTick    = tick - CHARON_DRAIN_TICK;
 
         // The backdrop's red drains away and its blue comes back.
-        drainTick           = tick - CHARON_DRAIN_TICK;
         if (drainTick >= 0 && drainTick < 22)
         {
             btPaletteBrightenSavedBattleBg(
@@ -751,6 +782,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         {
             if (tick == CHARON_ARRIVAL_TICK)
             {
+                VRAM_CACHE_ENTRY *objectSlots;
+
                 fdSpriteDestroyStub((SPR *)SUMMON_SPRITES[0]);
                 src = (Uint8 *)slResourceGetTableEntry(
                     RESOURCE_CRIMSON_BEAST_TILES);
@@ -1675,7 +1708,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             fdSpriteDestroyStub((SPR *)SUMMON_SPRITES[i]);
         }
     }
-    // --- Act 2: return to battlefield, shadow sweep, and finale burst ---
+
+    // Act 2. Once the shards are gone their sprite list can give way to the
+    // burst pictures. The swarm's particle slots now hold the curse motes,
+    // bursts and sparks over the battlefield.
     for (i = 0; i != CHARON_SHARDS; i++)
     {
         fdSpriteDestroyStub((SPR *)SHARD_SPRITES[i]);
@@ -1692,8 +1728,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     camera                 = RamHeapSlots->cameraState;
     shadowEdge             = 0;
-    // The camera faces straight ahead (shadowEdge's 0) until tick 121 of the
-    // attack.
+    // The camera faces straight ahead through the last tick of the sweep.
     savedYaw               = camera->yaw;
     camera->yaw            = shadowEdge;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
@@ -1778,9 +1813,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     tick    = 0;
     do
     {
-        if ((PerWork.repeat & (KEY_A | KEY_B)) && tick < 120)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) && tick < CHARON_SWEEP_END_TICK)
         {
-            tick = 120;
+            tick = CHARON_SWEEP_END_TICK;
         }
         if (tick == 0)
         {
@@ -1807,7 +1842,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 actor->gravity = 0;
             }
         }
-        if (tick == 120)
+        if (tick == CHARON_SWEEP_END_TICK)
         {
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
             // The battle's own background comes back as dark as a canvas
@@ -1826,16 +1861,16 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 actor->gravity = 0;
             }
         }
-        if (tick == 160)
+        if (tick == CHARON_DAMAGE_TICK)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
-        // At tick 140 the shadow bursts: the canvas goes black, flash bursts
-        // and sparks fly from the middle, and the targets are thrown up,
-        // flashing white.
-        if (tick >= 140)
+
+        // The blast begins as the disc closes. Sparks fly from the
+        // middle and the targets are thrown up, flashing white.
+        if (tick >= CHARON_FINALE_TICK)
         {
-            if (tick == 140)
+            if (tick == CHARON_FINALE_TICK)
             {
                 for (i = 0; i != CHARON_BURST_COUNT; i++)
                 {
@@ -1953,18 +1988,18 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         }
         // The backdrop flashes white three times as the targets are drawn in.
-        if (tick < 120)
+        if (tick < CHARON_SWEEP_END_TICK)
         {
             for (i = 0; i != CHARON_FLASHES; i++)
             {
-                if (tick == CharonFlashTicks[i])
+                const Uint8 *flashTicks = CharonFlashTicks;
+                if (tick == flashTicks[i])
                 {
                     slWordsFill((Uint16 *)&BG_PLTT_COLOR(6, 0),
                                 BATTLE_BACKGROUND_COLORS * 2,
                                 COLOR_PAIR(RGB_WHITE));
                 }
-                if (tick >= CharonFlashTicks[i] + 1
-                    && tick < CharonFlashTicks[i] + 16)
+                if (tick >= flashTicks[i] + 1 && tick < flashTicks[i] + 16)
                 {
                     Uint16 *target = RamHeapSlots->battleState->palette;
                     Uint16 *color  = (Uint16 *)&BG_PLTT_COLOR(6, 0);
@@ -2011,17 +2046,20 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        if (tick > 120)
+
+        // Only the sweep scrolls the background. The disc closes with
+        // the camera back at its battle angle.
+        if (tick > CHARON_SWEEP_END_TICK)
         {
-            if (tick == 121)
+            if (tick == CHARON_SWEEP_END_TICK + 1)
             {
                 BgScrollWork[1].x    = savedScrollX;
                 backgroundView->busy = 0;
                 camera->yaw          = savedYaw;
             }
-            if (tick < 148)
+            if (tick < CHARON_SHADOW_END_TICK)
             {
-                Sint32 step   = 8 - (tick - 120) / 6;
+                Sint32 step   = 8 - (tick - CHARON_SWEEP_END_TICK) / 6;
                 Sint32 wave   = SHADOW_RADIUS;
 
                 SHADOW_RADIUS = wave - step;
@@ -2137,6 +2175,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                                     EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                                     BLITTER_MAX);
                 {
+                    Sint32    phase;
+                    Sint32    halfWidth;
                     PARTICLE *band;
                     Sint32    x;
                     Sint32    y;
@@ -2350,16 +2390,3 @@ void btRenderBuildQuadStrip(void  *rawQuad,
     }
     SET_VECTOR(quad[count].upper.vertex, 0, 0, 0);
 }
-
-#undef SHARD_SPRITES
-#undef BURST_PICTURES
-#undef HIDDEN_SPRITE_LIST
-#undef REVEAL_SOURCE
-#undef ORB_PICTURE
-#undef CHARON_SEAL_TILES
-#undef BUBBLES
-#undef CURSES
-#undef HOMES
-#undef SHADOW_BANDS
-#undef SHADOW_RADIUS
-#undef SUMMON_SPRITES

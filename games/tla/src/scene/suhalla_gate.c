@@ -22,8 +22,8 @@
 #include "field/script_inline.h"
 #include "field/field.h"
 #include "field/field_engine_script.h"
-#include "game/game.h"
-#include "scene/scene.h"
+#include "flags.h"
+#include "scene/exits/prologue.h"
 #include "text/msg_ids.h"
 
 // Set as the party comes back from beating the Ruffian on the road; he then

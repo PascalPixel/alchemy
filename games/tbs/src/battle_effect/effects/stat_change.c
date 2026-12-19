@@ -1,6 +1,11 @@
 // Stat boosts and reductions (Impact, Guard, Ward, Dull, Weaken ...).
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The stat boosts' modes (btEffectRunStatBoost), each named for the effect that
 // plays it.
@@ -772,22 +777,3 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef STAT_BOOST_BURST_TICK
-#undef STAT_BOOST_SPRITE_TICK
-#undef STAT_BOOST_TARGET_DELAY
-#undef STAT_CHANGE_PARTICLES
-#undef STAT_BOOST_TARGET_PARTICLES
-#undef STAT_BOOST_TARGET_FLARES
-#undef STAT_BOOST_FLARE_SPIN
-#undef STAT_BOOST_FLARE_SIZE_MAX
-#undef STAT_BOOST_FLARE_DEPTH_NEAR
-#undef STAT_BOOST_FLARE_DEPTH_STEP
-#undef STAT_BOOST_FLARE_DEPTH_FAR
-#undef STAT_BOOST_DJINNI_SWAY
-#undef STAT_BOOST_PARTY_CANVAS_X
-#undef STAT_REDUCTION_SHARD_PICTURES
-#undef STAT_REDUCTION_SHARD_BYTES
-#undef STAT_REDUCTION_TARGET_PARTICLES
-#undef STAT_REDUCTION_TARGET_SHARDS
-#undef STAT_REDUCTION_TARGET_DELAY

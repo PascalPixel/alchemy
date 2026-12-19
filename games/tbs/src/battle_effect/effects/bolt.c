@@ -1,6 +1,9 @@
 // Bolt.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The second blitter, made anew for each glint with its random flip.
 #define BOLT_GLINT_BLITTER EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)
@@ -201,10 +204,3 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef BOLT_GLINT_BLITTER
-#undef BOLT_PICTURES
-#undef BOLT_INTERVAL
-#undef BOLT_SPARKS_PER_TARGET
-#undef BOLT_GROUND_Y
-#undef BOLT_SPARK_SHRINK_TICKS

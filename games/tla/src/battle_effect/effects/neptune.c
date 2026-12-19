@@ -2,10 +2,26 @@
 // scale.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "window/window.h"
+
+#define WATER_SPLASH_WIDTH  48
+#define WATER_SPLASH_HEIGHT 48
+
+extern const SCALE  NeptuneUnitScale; // the serpent's scale
+
+// Neptune's spray: its four gravities.
+extern const Sint32 NeptuneGravity[];
 
 // Sets BG2's horizontal scale back to one texel a pixel above the stretched
 // lines.
-void btEffectResetBg2Pa(void)
+void                btEffectResetBg2Pa(void)
 {
     REG_BG2PA = Q_8_8(1);
 }
@@ -377,8 +393,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != NEPTUNE_BURST_SPARKS; i++)
             {
-                Uint16 *pictures = BattleEffectFlarePictures;
-                Sint32  r        = 1;
+                const Uint16 *pictures = BattleEffectFlarePictures;
+                Sint32        r        = 1;
 
                 if (frame >= i / 2 + NEPTUNE_BURST_TICK)
                 {
@@ -708,33 +724,3 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     EFFECT_FINISH_CANVAS();
 }
-
-#undef NEPTUNE_LEAP_TICKS
-#undef NEPTUNE_COLUMN_TICKS
-#undef NEPTUNE_FLARES_TICK
-#undef NEPTUNE_BURST_TICK
-#undef NEPTUNE_FLARE_SHEET
-#undef NEPTUNE_SPLASH
-#undef NEPTUNE_COLUMN_HEAD
-#undef NEPTUNE_SPRITES
-#undef NEPTUNE_SPRITE_ROW
-#undef NEPTUNE_SPRITE_SPACING
-#undef NEPTUNE_FIRST_SPRAY_DROPS
-#undef NEPTUNE_SEA_Y
-#undef NEPTUNE_NARROW_LINES
-#undef NEPTUNE_FLARE_COUNT
-#undef NEPTUNE_FLARE_TICKS
-#undef NEPTUNE_FLARES_X
-#undef NEPTUNE_FLARES_Y
-#undef NEPTUNE_BURST_SPARKS
-#undef NEPTUNE_BEAM_THIN
-#undef NEPTUNE_BEAM_WIDE
-#undef NEPTUNE_BEAM_FLASH
-#undef NEPTUNE_BEAM_LEVEL_MIN
-#undef NEPTUNE_COLUMN_SLOTS
-#undef NEPTUNE_COLUMNS
-#undef NEPTUNE_COLUMN_INTERVAL
-#undef NEPTUNE_COLUMN_SPEED
-#undef NEPTUNE_COLUMN_GROUND
-#undef NEPTUNE_COLUMN_LANDED_TICKS
-#undef NEPTUNE_COLUMN_SHAKE_TICKS

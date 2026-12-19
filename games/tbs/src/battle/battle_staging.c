@@ -2,6 +2,20 @@
 // or a flight is staged.
 
 #include "battle_internal.h"
+#include "item_ids.h"
+#include "battle/battle_camera.h"
+#include "battle/first_strike.h"
+#include "battle/staging.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
+
+// btStagingRunFullScreen's mode: a summon hides its user too.
+#define STAGING_HIDE_ACTOR  1
 
 // A critical hit's zoom on the attacker and its target, in percent: from
 // CRITICAL_ZOOM_START, CRITICAL_ZOOM_GAIN more by the end of the run up.
@@ -1085,6 +1099,3 @@ void btMotionShowDowned(Sint32 unitId)
         btObjectMarkForRelease(unitId);
     }
 }
-
-#undef CRITICAL_ZOOM_START
-#undef CRITICAL_ZOOM_GAIN

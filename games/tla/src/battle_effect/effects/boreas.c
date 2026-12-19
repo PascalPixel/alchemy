@@ -2,6 +2,33 @@
 // of ice crystals over the targets.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "sprite_ids.h"
+
+// Boreas: the crystals' points, the shake, his sprites' animations, and the
+// pictures of the crystals, debris, spray, rising crystals and falls.
+extern const Uint8  BoreasPoints[][2];
+extern const Sint8  BoreasShakeOffsets[];
+extern const Uint16 BoreasCrystalPictures[];
+extern const Uint8  BoreasCrystalWidths[];
+extern const Uint8  BoreasCrystalHeights[];
+extern const Uint8  BoreasAnimations[];
+extern const Uint8  BoreasDebrisWidths[];
+extern const Uint8  BoreasDebrisHeights[];
+extern const Uint16 BoreasDebrisPictures[];
+extern const Uint8  BoreasSprayWidths[];
+extern const Uint8  BoreasSprayHeights[];
+extern const Uint16 BoreasSprayPictures[];
+extern const Uint16 BoreasRisingCrystalPictures[];
+extern const Uint8  BoreasRisingCrystalWidths[];
+extern const Uint8  BoreasRisingCrystalHeights[];
+extern const Uint8  BoreasFallWidths[];
+extern const Uint8  BoreasFallHeights[];
+extern const Uint16 BoreasFallPictures[];
 
 // ticks of the crystals, block and spray
 #define BOREAS_OPENING_TICKS       288
@@ -635,18 +662,3 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef BOREAS_SPRAY_SPARKLES
-#undef BOREAS_SPRAY_SPARKLE_TICK
-#undef BOREAS_TORRENT_STREAK_TICK
-#undef BOREAS_TORRENT_DAMAGE_TICK
-#undef BOREAS_POINTS
-#undef BOREAS_POINT_X
-#undef BOREAS_POINT_Y
-#undef BOREAS_CRYSTALS_AFTER_CRUMBLE_A
-#undef BOREAS_CRYSTALS_AFTER_CRUMBLE_B
-#undef BOREAS_SPARKLE_LIFE
-#undef BOREAS_TARGETS_X_SHIFT
-#undef BOREAS_SPRAY_SIZE
-#undef BOREAS_SPRITE_ROWS
-#undef BOREAS_SPRITES

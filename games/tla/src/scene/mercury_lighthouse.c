@@ -3,12 +3,12 @@
 // the heroes far away, glints of light rising round them.
 
 #include "field/script_inline.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_sprite.h"
 #include "field/actor_script.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/mars_lighthouse.h"
 #include "text/msg_ids.h"
 #include "macros.h"
 

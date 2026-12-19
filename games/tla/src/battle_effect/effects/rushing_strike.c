@@ -2,9 +2,31 @@
 // Living Armor).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The rushing strike's sparks' palettes (btEffectRunRushingStrike), each named
+// for the effect that first plays it; Bone Charge plays Stun Muscle's.
+typedef enum RUSHING_STRIKE_MODE
+{
+    // Unused: no wrapper passes it; the fire pillar's colours.
+    RUSHING_STRIKE_UNUSED,
+    RUSHING_STRIKE_BRUTE_FORCE,
+    RUSHING_STRIKE_ONSLAUGHT,
+    RUSHING_STRIKE_HEADBUTT,
+    RUSHING_STRIKE_STUN_MUSCLE,
+    RUSHING_STRIKE_LIVING_ARMOR
+} RUSHING_STRIKE_MODE;
+
+void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// The rushing strike's streak scale, by mode.
+extern const Sint32 RushingStrikeScales[];
 
 // Abilities: Bone Charge.
-void btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
+void                btEffectRunBoneCharge(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunRushingStrike(args, RUSHING_STRIKE_STUN_MUSCLE);
 }
@@ -332,18 +354,3 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef RUSHING_STRIKE_TICKS
-#undef RUSHING_STRIKE_TICK
-#undef RUSHING_STRIKE_BURST_TICKS
-#undef RUSHING_STRIKE_RING_TICKS
-#undef RUSHING_STRIKE_SPARK_COUNT
-#undef RUSHING_STRIKE_SPARK_LIFE
-#undef RUSHING_STRIKE_EXPLOSIONS
-#undef RUSHING_STRIKE_EXPLOSION_SLOTS
-#undef RUSHING_STRIKE_EXPLOSION_PICTURE_TICKS
-#undef RUSHING_STRIKE_EXPLOSION_TICKS
-#undef RUSHING_STRIKE_BURST_WIDTH
-#undef RUSHING_STRIKE_BURST_HEIGHT
-#undef RUSHING_STRIKE_PLUME_SIZE
-#undef RUSHING_STRIKE_EXPLOSION_PICTURES

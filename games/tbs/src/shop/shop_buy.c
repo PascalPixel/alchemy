@@ -1,6 +1,26 @@
 // Buying: the stock list, the money and party windows, quantities and prices.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
+
+// An item's price and the word after it in the price window that the buy, sell
+// and repair lists share (mnShopDrawItemPrice, shop_buy.c), in pixels: French
+// moves both 8 left, Spanish the word 8 right.
+#define SHOP_PRICE_NUMBER_X FRENCH_OR(24, 32)
+#define SHOP_PRICE_LABEL_X  BY_LANGUAGE(72, 72, 72, 80, 64, 72)
+
+// International editions draw the item description as tiles.
+#define SHOP_DRAW_MESSAGE                                                      \
+    JAPANESE_OR(mnTextDrawMessageStub, mnTextDrawMessageAsTilesStub)
 
 // Runs the Buy and Artifacts counters: the player browses the stock seven items
 // a page, picks one, chooses who gets it and how many, and pays. Checks room in
@@ -911,6 +931,3 @@ Sint32 mnShopSalePrice(Sint32 inventoryEntry)
     }
     return salePrice;
 }
-
-#undef SHOP_QUANTITY_NUMBER_X
-#undef SHOP_QUANTITY_COIN_LABEL_X

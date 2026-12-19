@@ -24,10 +24,10 @@ expose **7 fixed-order stubs**, adding `scPrepareMap` over TBS's 6:
 
 1. **`scInit`:** Setup before fade-in, such as restoring ice pillars or
    positioning story NPCs.
-2. **`scGetEntrances`:** Spawn coordinates, facing, and camera bounds. Paired
-   doorways share one number across scenes in `include/scene_exits.h`: exit `a`
-   of one scene enters entrance `b` of the other, and exit `b` leads back to
-   `a`.
+2. **`scGetEntrances`:** Spawn coordinates, facing, and camera bounds. Each
+   scene numbers its own doors. For example, door 7 in flooded Daila leads to
+   entrance 1 in the Sanctum. Leaving through door 1 brings Felix back to
+   entrance 7.
 3. **`scGetExits`:** Conditional `(exitId → scene, entrance)` rows, with
    `EXIT_FLAG_NONE` (`-1`) as an unconditional fallback.
 4. **`scGetActorPlacements`:** Placed NPC and object table (`actor IDs 8+`).
@@ -43,6 +43,17 @@ expose **7 fixed-order stubs**, adding `scPrepareMap` over TBS's 6:
 
 Globals use `BSS_DATA` in C in ROM order. Import tables generate from
 [`../system/overlay/imports.inc`](../system/overlay/imports.inc).
+
+## Finding a doorway
+
+Look up both ends in the location headers under
+[`include/scene/exits/`](../../include/scene/exits/). The village and Sanctum
+numbers above both live in [`daila.h`](../../include/scene/exits/daila.h).
+[`daila.c`](daila.c) also includes
+[`world_map.h`](../../include/scene/exits/world_map.h) for the other end of
+each road out of town. Keep both includes when editing those routes.
+[`scene_exits.h`](../../include/scene_exits.h) covers the default entrance
+and the title, file menu and credits screens.
 
 ## Real TLA cue, exit, and script examples
 

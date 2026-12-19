@@ -1,6 +1,14 @@
 // Repairing broken items.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
 
 // Returns what a repair costs: a quarter of the price for a broken item,
 // nothing for one that is not broken.

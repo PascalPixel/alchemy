@@ -3,6 +3,12 @@
 // 0's ragged edge and the targets' sprites.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
 
 // Calls the empty btEffectNoOperation count times: a busy delay.
 void btEffectCallNoOperation(Sint32 count)
@@ -231,5 +237,3 @@ UNUSED void btEffectOpenAndCloseTiledCanvas(void)
     btEffectStartTiledCanvas(BGCNT_PRIORITY(1));
     btEffectEndCanvasLayer();
 }
-
-#undef WINDOW_EDGE_FIRST_LINE

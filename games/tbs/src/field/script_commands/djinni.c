@@ -2,6 +2,39 @@
 // effect sprites the joining lights are drawn with.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "battle/battle_unit.h"
+#include "djinn_ids.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/scene_tables.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "macros.h"
+#include "sprite_ids.h"
+#include "window/stubs.h"
+
+// fdDjinnResolvePending reads MainRoutineStateWork.pendingDjinni as a
+// battle kind in bits 15..12 and a script or flag in bits 11..0.
+#define DJINN_PENDING_KIND_MASK 0xf000
+
+// What waits in MainRoutineStateWork.pendingDjinni through a battle.
+typedef enum PENDING_BATTLE_KIND
+{
+    PENDING_DJINNI_BATTLE = 0, // A Djinni battle, by its
+                               // DJINNI_BATTLE_SCRIPT_FIRST script.
+    // A mimic chest's battle, by the chest's flag, which the field engine
+    // stores with CONDITION_FLAG_SET (field_engine_cues.c).
+    PENDING_MIMIC_CHEST   = CONDITION_FLAG_SET
+} PENDING_BATTLE_KIND;
+
+#define DJINN_PENDING_SCRIPT_MASK        0xfff
+// A Djinni battle's script without DJINN_NO_HOP.
+#define DJINN_PENDING_BATTLE_SCRIPT_MASK 0x7ff
 
 // Update function shared by the Djinni battle-start and Mercury afterimages.
 void fdActorMoveHalfwayTowardTarget(ACTOR *actor)
@@ -434,8 +467,3 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     particle->x = pos.x;
     particle->z = pos.z;
 }
-
-#undef DJINNI_AFTERIMAGES
-#undef DJINNI_LIGHT_RADIUS_TICKS
-#undef DJINNI_LIGHT_CIRCLING_TICKS
-#undef DJINNI_LIGHT_DRIFTING_TICKS

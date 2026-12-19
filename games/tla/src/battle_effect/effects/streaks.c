@@ -2,6 +2,13 @@
 // Star, Soothing Star, Slaver).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The streaks' styles, and the struck target's tremble.
+extern const Sint8 StreakStyles[];
+extern const Sint8 StreakTremble[];
 
 // Column `n` of style `mode`'s row of StreakStyles, four flags a style.
 #define STREAK_VALUE(mode, n) StreakStyles[(mode) * 4 + (n)]
@@ -590,22 +597,3 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectEndCanvasLayer();
     }
 }
-
-#undef STREAK_VALUE
-#undef STREAK_ANIMATE
-#undef STREAK_HIT
-#undef STREAK_MOTION
-#undef STREAK_SHAKE
-#undef STREAK_MAX
-#undef STREAK_WIDTH
-#undef STREAK_HEIGHT
-#undef STREAK_FRAME_BYTES
-#undef STREAK_SPACING
-#undef STREAK_FLIGHT
-#undef STREAK_TARGET_DELAY
-#undef MOTE_FOUNTAIN_TICKS
-#undef MOTE_FOUNTAIN_SLAVER_TICKS
-#undef FLARE_DEPTH_NEAR
-#undef FLARE_DEPTH_FAR
-#undef MOTE_FOUNTAIN_LARGEST
-#undef MOTE_FOUNTAIN_DEPTH_STEP

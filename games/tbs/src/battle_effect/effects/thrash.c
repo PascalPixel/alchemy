@@ -1,6 +1,10 @@
 // Thrash, Quick Strike and Vorpal Slash.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The flashing strike's ticks, from the user's arrival: four pictures flash
 // four ticks each, then the canvas floods at its brightest for four ticks, the
@@ -170,9 +174,3 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef FLASHING_STRIKE_TICKS
-#undef FLASHING_STRIKE_FLOOD_TICK
-#undef FLASHING_STRIKE_DAMAGE_TICK
-#undef FLASHING_STRIKE_HIT_TICK
-#undef FLASHING_STRIKE_PICTURE_BYTES

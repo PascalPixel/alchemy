@@ -2,6 +2,12 @@
 // on metatiles that allow it (METATILE_BEHAVIOR_CLOAK).
 
 #include "../script_commands_internal.h"
+#include "ability_ids.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
+#include "game/main_routine_state.h"
 
 // Event of Cloak: when the metatile under the leader is not
 // METATILE_BEHAVIOR_CLOAK, requests CLOAK_END. The behavior is byte 2 of a
@@ -155,5 +161,3 @@ void fdPsynergyStartCloak(void)
         state->psynergy = n;
     }
 }
-
-#undef WORLD_MAP_BLOCK

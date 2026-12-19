@@ -26,9 +26,11 @@
 #include "field/call.h"
 #include "field/flag_call.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "edition.h"
 #include "field/actor_script.h"
+#include "scene/exits/izumo.h"
+#include "scene/exits/world_map.h"
 
 // Set once the stone circle's guard has seen the stone back in its place.
 #define FLAG_GUARD_SAW_STONE_MOVED 0x924

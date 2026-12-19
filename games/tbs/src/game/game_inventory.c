@@ -1,6 +1,9 @@
 // Items and inventories: equipping, adding, removing, breaking and counting.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "field/engine_stubs.h"
+#include "field/script.h"
+#include "game/inventory_slots.h"
 
 // Returns an item's definition; an inventory entry's other bits are ignored.
 const ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)

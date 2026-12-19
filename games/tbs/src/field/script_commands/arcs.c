@@ -3,6 +3,10 @@
 // front half, the same arc upside down, in front.
 
 #include "../script_commands_internal.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/sprite.h"
+#include "sprite_ids.h"
 
 // A ring's life in ticks, over which its scale runs through half a sine wave:
 // it swells from nothing and shrinks again.
@@ -145,7 +149,3 @@ void fdEffectCycleActorAndSpawnArcs(ACTOR *actor)
         fdEffectSpawnScaledArcActors(actor);
     }
 }
-
-#undef CAST_RING_TICKS
-#undef CAST_RING_SCALE
-#undef CAST_RING_INTERVAL

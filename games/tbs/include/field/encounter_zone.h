@@ -13,8 +13,7 @@ enum
 };
 
 // An encounter zone, a row of EncounterZones: its rate, the level it is made
-// for, and the formations that can appear with their chances. 28 bytes, the 14
-// halfwords fdEncounterGetFormationAtSlot counts a zone as.
+// for, and the formations that can appear with their chances.
 typedef struct ENCOUNTER_ZONE
 {
     Uint16 rate;                              // The base encounter rate; 0 for
@@ -33,5 +32,7 @@ typedef struct ENCOUNTER_ZONE
 STATIC_ASSERT(sizeof(ENCOUNTER_ZONE) == 28);
 STATIC_ASSERT(offsetof(ENCOUNTER_ZONE, formations) == 4);
 STATIC_ASSERT(offsetof(ENCOUNTER_ZONE, weights) == 20);
+
+extern const ENCOUNTER_ZONE EncounterZones[];
 
 #endif

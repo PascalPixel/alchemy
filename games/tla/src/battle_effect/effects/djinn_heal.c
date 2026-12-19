@@ -2,6 +2,25 @@
 // the camera turn Fire and Froth share.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// Zagan's scale, one to one.
+extern const SCALE  ZaganUnitScale;
+
+// Zagan: where his sprites sit as he charges and as he gallops, and his dust
+// rings.
+extern const Uint16 ZaganChargePoints[][2];
+extern const Uint16 ZaganGallopPoints[][2];
+extern const Uint8  ZaganRingStarts[];
+extern const Uint8  ZaganRingGrowth[];
+extern const Sint8  ZaganRingHeights[];
 
 #define TUMBLING_QUADS_TICKS       64
 // The quads given a place at tick 0, of which the first TUMBLING_QUADS are
@@ -846,34 +865,3 @@ void btCameraApplyPhasedDelta(void)
             state->cameraPhase = CAMERA_PHASE_HALF_TURNED;
     }
 }
-
-#undef TUMBLING_QUADS_TICKS
-#undef TUMBLING_QUADS_PLACED
-#undef TUMBLING_QUADS
-#undef TUMBLING_QUADS_DELAY
-#undef TUMBLING_QUADS_FLASH_TICK
-#undef TUMBLING_QUADS_TILT
-#undef TUMBLING_QUADS_TEXTURE
-#undef TUMBLING_QUADS_DJINNI
-#undef TUMBLING_QUADS_DJINNI_SWAY
-#undef TUMBLING_QUADS_LINES
-#undef TUMBLING_QUADS_LINE_HEIGHT
-#undef TUMBLING_QUADS_LINE_LEVEL
-#undef ZAGAN_PARTS
-#undef ZAGAN_GALLOP_PICTURES
-#undef ZAGAN_SWING_PICTURES
-#undef ZAGAN_TICKS
-#undef ZAGAN_BLOW_TICK
-#undef ZAGAN_STRIKE_INTERVAL
-#undef ZAGAN_RING_TILT
-#undef ZAGAN_FLAME_BAND
-#undef ZAGAN_BLAZE_WIDTH
-#undef ZAGAN_BLAZE_HEIGHT
-#undef ZAGAN_STREAK
-#undef ZAGAN_STREAKS
-#undef ZAGAN_STREAK_WIDTH
-#undef ZAGAN_STREAK_LEVEL
-#undef ZAGAN_FAINT_MOTES
-#undef ZAGAN_DARKEN_RED
-#undef ZAGAN_DARKEN_GREEN
-#undef ZAGAN_DARKEN_BLUE

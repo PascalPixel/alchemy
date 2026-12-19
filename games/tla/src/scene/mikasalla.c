@@ -10,12 +10,14 @@
 // without a fight.
 
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"
 #include "field/map_grid.h"
 #include "text/msg_ids.h"
+#include "scene/exits/osenia.h"
+#include "scene/exits/world_map.h"
 
 // Set once Scoop has dug up the ladder down to the tunnels by the sheep; the
 // village redraws it on every visit.

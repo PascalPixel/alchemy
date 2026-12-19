@@ -8,17 +8,7 @@
 #include "types.h"
 #include "system.h"
 #include "window/window_sprite.h"
-
-// A Djinni's list entry, as mnDjinnListUnitEntries writes it into
-// DJINN_LIST_TABLE.ids. bits: 15 set | 11..8 member | 7..5 element | 4..0 index
-#define DJINN_ENTRY_INDEX   31     // its number within its element
-#define DJINN_ENTRY_ELEMENT 0xe0   // its element (ELEMENT)
-#define DJINN_ENTRY_MEMBER  0xf00  // the party member holding it
-#define DJINN_ENTRY_IS_SET  0x8000 // set; an unset one is drawn in colour 2
-
-#define DJINN_ELEMENTS      4      // Venus, Mercury, Mars and Jupiter (ELEMENT)
-#define DJINN_LIST_MEMBERS  8      // list columns: one per party member
-#define DJINN_LIST_ROWS     10     // entries one party member's list holds
+#include "menu/djinn_entry.h"
 
 // The Djinn menu's lists: each party member's Djinn entries and their count.
 typedef struct DJINN_LIST_TABLE

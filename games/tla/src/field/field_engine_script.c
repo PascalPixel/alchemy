@@ -1,6 +1,15 @@
 // Script commands: waits, received items, questions and destinations.
 
 #include "field_engine_internal.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // After a drop, "Felix gave <item> to <member>." shows zooming open alone in
 // German, waiting for the jingle as well in Japanese and English, and the
@@ -571,6 +580,3 @@ void fdScriptSetExitRequest(Uint16 exit)
     FIELD_STATE *state = FieldStateWork;
     state->exit        = exit;
 }
-
-#undef GIFT_RECEIVED_MESSAGE_MODE
-#undef YES_NO_BELOW_LAST_ROW

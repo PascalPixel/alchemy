@@ -1,6 +1,21 @@
 // Script commands: waits, received items, questions and destinations.
 
 #include "../script_commands_internal.h"
+#include "battle/battle_unit.h"
+#include "field/field.h"
+#include "field/field_engine_functions.h"
+#include "field/field_state.h"
+#include "field/scene_tables.h"
+#include "flags.h"
+#include "game/item.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "macros.h"
+#include "shop/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // When a gift goes to another party member, `<leader> gave <item> to <member>.`
 // follows `<leader> got <item>.`; it is MsgGaveItemToMember, the next message,
@@ -322,7 +337,8 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         {
             // A carried item was picked: drop it (the whole stack) and take the
             // new one.
-            // DEAD: the ROM looks up the unit without using the result.
+            // DEAD: the result goes unused, but the ROM keeps the unit
+            // lookup.
             gmUnitGetStub(member);
             // FAKEMATCH(dead): slot incremented and decremented before the
             // call; as gmInventoryGetQuantityStub(member, slot).
@@ -563,7 +579,3 @@ void fdScriptSetExitRequest(Uint16 request)
     FIELD_STATE *state = FieldStateWork;
     state->exit        = request;
 }
-
-#undef GIFT_RECEIVED_MESSAGE
-#undef GIFT_RECEIVED_MESSAGE_MODE
-#undef YES_NO_BELOW_LAST_ROW

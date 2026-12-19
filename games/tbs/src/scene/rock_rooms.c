@@ -43,6 +43,9 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "field/script.h"
+#include "scene/exits/lunpa.h"
+#include "scene/exits/suhalla.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 // The rooms by the entrance the party comes in by; each is also its door's cue

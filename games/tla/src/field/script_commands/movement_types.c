@@ -1,6 +1,11 @@
 // Actor movement helpers and movement types.
 
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/emote.h"
+#include "field/field.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
 
 extern const Sint32 ActorWaitScript[];
 
@@ -195,21 +200,21 @@ Sint32 fdActorTakeLeaderLayer(ACTOR *actor)
     return 0;
 }
 
-extern const Uint8 MovementTypeStandScript[];
-extern const Uint8 MovementTypeWanderScript[];
-extern const Uint8 MovementTypeWanderNearScript[];
-extern const Uint8 MovementTypeWanderCloseScript[];
-extern const Uint8 MovementTypeFollowWatchedScript[];
-extern const Uint8 MovementTypeFaceLeaderScript[];
-extern const Uint8 MovementTypeClearCollisionScript[];
-extern const Uint8 MovementTypeSquashScript[];
-extern const Uint8 MovementTypeTakeLeaderLayerScript[];
-extern const Uint8 MovementTypeIgnoreRisesScript[];
-extern const Uint8 MovementTypeClearSpriteFlagsScript[];
+extern const Sint32 MovementTypeStandScript[];
+extern const Sint32 MovementTypeWanderScript[];
+extern const Sint32 MovementTypeWanderNearScript[];
+extern const Sint32 MovementTypeWanderCloseScript[];
+extern const Sint32 MovementTypeFollowWatchedScript[];
+extern const Sint32 MovementTypeFaceLeaderScript[];
+extern const Sint32 MovementTypeClearCollisionScript[];
+extern const Sint32 MovementTypeSquashScript[];
+extern const Sint32 MovementTypeTakeLeaderLayerScript[];
+extern const Sint32 MovementTypeIgnoreRisesScript[];
+extern const Sint32 MovementTypeClearSpriteFlagsScript[];
 
 // Starts an actor's movement type: an MOVEMENT_TYPE, or any other value as the
 // actor script to run itself.
-void               fdActorSetMovementType(ACTOR *actor, Sint32 kind)
+void                fdActorSetMovementType(ACTOR *actor, Sint32 kind)
 {
     switch (kind)
     {

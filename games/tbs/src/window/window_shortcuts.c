@@ -2,14 +2,27 @@
 // and the unused selection state.
 
 #include "window_internal.h"
+#include "ability_ids.h"
+#include "sounds.h"
+#include "field/actor.h"
+#include "field/engine_stubs.h"
+#include "game/character_ids.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+
+// How long the area's name shows.
+#define AREA_NAME_WINDOW_TICKS 90
 
 // The entries of the debug shortcut picker's list, which mnFindShortcutEntries
 // searches whole.
-#define SHORTCUT_LIST_ENTRIES 448
+#define SHORTCUT_LIST_ENTRIES  448
 // A shortcut (MainRoutineStateWork.firstShortcut and secondShortcut) is member
 // << SHORTCUT_MEMBER_SHIFT | action, as mnDebugSelectShortcuts stores it.
-#define SHORTCUT_MEMBER_SHIFT 10
-#define SHORTCUT_ABILITY_MASK 0x3ff
+#define SHORTCUT_MEMBER_SHIFT  10
+#define SHORTCUT_ABILITY_MASK  0x3ff
 
 // Shows the area's name in a window centred in the screen's top ten rows, for
 // AREA_NAME_WINDOW_TICKS; a per-tick event closes it.
@@ -399,7 +412,3 @@ UNUSED void mnReleaseSelectionState(void)
     }
     slHeapSlotRelease(HEAP_SLOT_SELECTION_STATE);
 }
-
-#undef SHORTCUT_LIST_ENTRIES
-#undef SHORTCUT_MEMBER_SHIFT
-#undef SHORTCUT_ABILITY_MASK

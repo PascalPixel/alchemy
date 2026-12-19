@@ -1,9 +1,8 @@
 #ifndef ALCHEMY_SCRIPT_COMMANDS_H
 #define ALCHEMY_SCRIPT_COMMANDS_H
 
-// What script_commands.c declares for the files that use it: the commands
-// scripts run, moving on the field, weather and line scrolls, Djinn joining the
-// party, each field Psynergy and its effects, and the map screen.
+// Field script commands for movement, weather, line scrolls, Djinn joining the
+// party, field Psynergy and its effects, and the map screen.
 
 #include "fixed_math.h"
 #include "types.h"

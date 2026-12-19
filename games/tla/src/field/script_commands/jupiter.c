@@ -2,6 +2,15 @@
 // share: a pulse, a quickening spin, a slow shrink, and a Mars Djinni's sparks.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
+#include "shop/stubs.h"
 
 // A Jupiter Djinni joins the party: it bounces three times, spins, leaps out of
 // sight and bursts into PSYNERGY_EFFECT_SLOT_COUNT lights, which circle and

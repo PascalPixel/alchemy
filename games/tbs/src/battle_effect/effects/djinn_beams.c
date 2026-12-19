@@ -1,6 +1,12 @@
 // Revive, Water of Life, Quartz and Dew.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define DJINN_BEAMS_MOTES             512 // motes in PARTICLES
 // Each target's own run of the motes, of which the first
@@ -291,20 +297,3 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef DJINN_BEAMS_MOTE_PICTURES
-#undef DJINN_BEAMS_DJINNI_PICTURE
-#undef DJINN_BEAMS_MOTES
-#undef DJINN_BEAMS_MOTE_WIDTH
-#undef DJINN_BEAMS_MOTE_HEIGHT
-#undef DJINN_BEAMS_TARGET_MOTES
-#undef DJINN_BEAMS_TARGET_TICKS
-#undef DJINN_BEAMS_DRAWN_MOTES
-#undef DJINN_BEAMS_COLUMN_TICK
-#undef DJINN_BEAMS_NARROW_TICK
-#undef DJINN_BEAMS_COLUMN_END_TICK
-#undef DJINN_BEAMS_MOTE_SWAY
-#undef DJINN_BEAMS_DJINNI_SWAY_X
-#undef DJINN_BEAMS_DJINNI_SWAY_Y
-#undef DJINN_BEAMS_COLUMN_RAMP
-#undef DJINN_BEAMS_COLUMN_HALF_WIDTH

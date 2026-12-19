@@ -1,7 +1,8 @@
 // Each character's element group, what the data transfer from The Broken Seal
 // copies and hands out, and the experience each character needs for each level.
 
-#include "game_internal.h"
+#include "element_group.h"
+#include "game/game.h"
 
 // Each character's element group, as The Broken Seal has it.
 const Uint8 CharacterElementGroupTable[] = {

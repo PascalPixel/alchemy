@@ -1,9 +1,24 @@
 // Window zoom and borders, and opening and waiting on message windows.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "battle/battle_state.h"
 
-void mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos);
-void mnWindowDrawOpened(WINDOW *window);
+// The glyph spacing text starts with (WIN_STATE.letterSpacing): a glyph sprite
+// sits half of it right of its place in the line.
+#define TEXT_DEFAULT_GLYPH_SPACING 9
+// The glyph tiles' size in sprite VRAM: the four tiles of a 16x16 glyph for
+// each window sprite.
+#define GLYPH_TILES_SIZE           (WINDOW_SPRITE_COUNT * 4 * TILE_SIZE_4BPP)
+
+// Writes an actor's position on screen, in pixels, to out[0] and out[1];
+// returns -1 when the actor does not exist.
+Sint32 fdActorGetScreenPosStub(Sint32 object, Sint32 *out);
+// The party leader's actor id.
+Sint32 fdPartyGetLeaderActorStub(void);
+
+void   mnWindowDrawZoomBorder(WINDOW *window, Sint32 savePos);
+void   mnWindowDrawOpened(WINDOW *window);
 
 // A tilemap entry's tile number and flip bits, below its palette.
 #define TILE_NUMBER_AND_FLIPS (TILE_NUMBER_MASK | TILE_HFLIP | TILE_VFLIP)

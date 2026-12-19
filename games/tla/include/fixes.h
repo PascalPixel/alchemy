@@ -22,6 +22,7 @@
 #    define FIX_RAIN_STREAK_FIRST_TICK             1
 #    define FIX_RESIDENT_SPAWN_LEADER_ACTOR        1
 #    define FIX_RETURNED_STACK_BUFFER              1
+#    define FIX_ROPE_ROM_WRITES                    1
 #    define FIX_SEA_SAVED_COLORS_READ_BEFORE_ARRAY 1
 #    define FIX_SIGNED_OVERFLOW                    1
 #    define FIX_TYPE_PUNNING                       1
@@ -426,6 +427,13 @@
 // exists.
 #ifndef FIX_RETURNED_STACK_BUFFER
 #    define FIX_RETURNED_STACK_BUFFER 0
+#endif
+
+// The four wave phases and two debug flags in ropes.c occupy six words in
+// the cartridge. Their stores have no effect. Keep reading the zeroes and
+// skip the writes to read-only memory.
+#ifndef FIX_ROPE_ROM_WRITES
+#    define FIX_ROPE_ROM_WRITES 0
 #endif
 
 // When the Sea of Time's saved sea colours (BG palette 3's 14 colours, which

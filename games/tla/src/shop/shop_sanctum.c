@@ -1,16 +1,22 @@
 // The sanctum's services, their donations and their sparkles.
 
 #include "shop_internal.h"
-
-// The donations the sanctum asks, in coins: reviving and removing a curse ask
-// so many for each of the party member's levels.
-typedef enum SANCTUM_DONATION
-{
-    DONATION_REVIVE_PER_LEVEL       = 20,
-    DONATION_CURE_POISON            = 10,
-    DONATION_REPEL_EVIL             = 50,
-    DONATION_REMOVE_CURSE_PER_LEVEL = 10
-} SANCTUM_DONATION;
+#include "shop_state.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/field_engine.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+#include "graphics/palette_buffers.h"
+#include "menu/menu.h"
+#include "menu/stubs.h"
+#include "shop/sanctum.h"
+#include "shop/shop.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // Returns the sanctum's donation, in coins, for `serviceKind` on party member
 // `unitId`.

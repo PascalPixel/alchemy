@@ -3,6 +3,7 @@
 // which many effects share. Picture offsets count bytes from the start of a
 // sheet; widths and heights are pixels; corners are signed x, y and z bytes.
 
+#include "rom_table.h"
 #include "types.h"
 #include "fixed_math.h"
 #include "battle/battle_effect_state.h"
@@ -27,12 +28,12 @@
     (shatter), (blitter), (shells), (ticks)
 
 // Each mote size's picture: its byte offset in the particle sheet, by size.
-const Uint16 BattleEffectMotePictures[] = {
+ROM_TABLE Uint16 BattleEffectMotePictures[] = {
     0, 2, 10, 28, 60, 110, 182, 280, 408, 570};
 
 // Each flare size's picture: its byte offset in the spark sprite sheet, by size
 // less one.
-const Uint16 BattleEffectFlarePictures[] = {
+ROM_TABLE Uint16 BattleEffectFlarePictures[] = {
     0, 4, 20, 56, 120, 220, 364, 560, 816, 1140};
 
 // Each circle picture's byte offset in Cruel Ruin's sprite sheet.
@@ -45,34 +46,38 @@ const Uint16 BattleEffectSparklePictures[] = {
     0, 25, 74, 123, 172, 221, 246, 255, 256};
 
 // Each sparkle picture's side, in pixels.
-const Uint8  BattleEffectSparkleSizes[] = {5, 7, 7, 7, 7, 5, 3, 1, 1};
+const Uint8 BattleEffectSparkleSizes[] = {5, 7, 7, 7, 7, 5, 3, 1, 1};
 
 // EmberStreakSheet's six pictures, a puff of flame drawing out into a trail of
 // embers as it rises: each one's width, in pixels.
-const Uint8  BattleEffectEmberStreakPictureWidths[]  = {24, 29, 30, 27, 24, 16};
+const Uint8 BattleEffectEmberStreakPictureWidths[] = {24, 29, 30, 27, 24, 16};
 
 // Each ember streak picture's height, in pixels.
-const Uint8  BattleEffectEmberStreakPictureHeights[] = {23, 32, 37, 49, 53, 52};
+ROM_TABLE_IN_RODATA Uint8 BattleEffectEmberStreakPictureHeights[] = {
+    23, 32, 37, 49, 53, 52};
 
 // How far below its anchor each ember streak picture's top goes, in pixels: the
 // bottoms stay within ten pixels of 64 below.
-const Uint8  BattleEffectEmberStreakPictureBiasY[]   = {41, 32, 26, 11, 4, 2};
+ROM_TABLE_IN_RODATA Uint8 BattleEffectEmberStreakPictureBiasY[] = {
+    41, 32, 26, 11, 4, 2};
 
 // Each ember streak picture's byte offset in the sheet.
-const Uint16 BattleEffectEmberStreakPictures[]       = {
+ROM_TABLE_IN_RODATA Uint16 BattleEffectEmberStreakPictures[] = {
     0, 552, 1480, 2590, 3913, 5185};
 
 // Each glint picture's byte offset in the sprite sheet.
 const Uint16 BattleEffectGlintPictures[] = {0, 589, 1302, 2015, 2414, 2750};
 
 // Each glint picture's width, in pixels.
-const Uint8  BattleEffectGlintPictureWidths[]  = {19, 23, 23, 19, 16, 17};
+ROM_TABLE_IN_RODATA Uint8 BattleEffectGlintPictureWidths[] = {
+    19, 23, 23, 19, 16, 17};
 
 // Each glint picture's height, in pixels.
-const Uint8  BattleEffectGlintPictureHeights[] = {31, 31, 31, 21, 21, 24};
+ROM_TABLE_IN_RODATA Uint8 BattleEffectGlintPictureHeights[] = {
+    31, 31, 31, 21, 21, 24};
 
 // Each shard picture's width, in pixels.
-const Uint8  SpireShardWidths[]                = {
+const Uint8 SpireShardWidths[] = {
     5, 11, 10, 7, 7, 12, 13, 9, 19, 12, 17, 22, 15, 16, 14};
 
 // Each shard picture's height, in pixels.
@@ -80,33 +85,33 @@ const Uint8 SpireShardHeights[] = {
     11, 6, 10, 11, 10, 7, 17, 21, 12, 21, 17, 13, 16, 16, 15};
 
 // Each shard picture's byte offset in Spire's sprite sheet.
-const Uint16 SpireShardPictures[]      = {0,
-                                          55,
-                                          121,
-                                          221,
-                                          298,
-                                          368,
-                                          452,
-                                          673,
-                                          862,
-                                          1090,
-                                          1342,
-                                          1631,
-                                          1917,
-                                          2157,
-                                          2413,
-                                          2623};
+ROM_TABLE_IN_RODATA Uint16 SpireShardPictures[]      = {0,
+                                                        55,
+                                                        121,
+                                                        221,
+                                                        298,
+                                                        368,
+                                                        452,
+                                                        673,
+                                                        862,
+                                                        1090,
+                                                        1342,
+                                                        1631,
+                                                        1917,
+                                                        2157,
+                                                        2413,
+                                                        2623};
 
 // Each shard picture's byte offset in a shade of the stat change's sprite
 // sheet.
-const Uint16 StatChangeShardPictures[] = {
+const Uint16               StatChangeShardPictures[] = {
     0, 120, 180, 258, 298, 352, 408, 471, 567, 607, 631, 661};
 
 // Each shard picture's width, in pixels.
-const Uint8 StatChangeShardWidths[]  = {10, 5, 6, 5, 6, 7, 9, 8, 4, 6, 6, 7};
+const Uint8 StatChangeShardWidths[] = {10, 5, 6, 5, 6, 7, 9, 8, 4, 6, 6, 7};
 
 // Each shard picture's height, in pixels.
-const Uint8 StatChangeShardHeights[] = {
+ROM_TABLE_IN_RODATA Uint8 StatChangeShardHeights[] = {
     12, 12, 13, 8, 9, 8, 7, 12, 10, 4, 5, 5};
 
 // The reaper's seven panels: their x in the canvas, in pixels, seven for each
@@ -114,27 +119,27 @@ const Uint8 StatChangeShardHeights[] = {
 const Uint8 ReaperPictureX[] = {10, 30, 0, 0, 0, 6, 52, 60, 0, 0, 0, 0, 0, 0};
 
 // The reaper's seven panels: their y in the canvas, in pixels.
-const Uint8 ReaperPictureY[] = {0, 20, 2, 2, 34, 64, 68};
+ROM_TABLE_IN_RODATA Uint8 ReaperPictureY[] = {0, 20, 2, 2, 34, 64, 68};
 
 // Ice's shards and ticks, a pair for each variant (ICE_SHARDS, ICE_TICKS).
-const Uint8 IceCounts[]      = {16, 46, 20, 52, 32, 80};
+const Uint8               IceCounts[]      = {16, 46, 20, 52, 32, 80};
 
 // Douse's drops, four bytes for each variant: the drops that fall, the droplets
 // each splashes into, their spacing in pixels and the ticks
 // (effects/falling.c's DOUSE_ macros).
-const Uint8 DouseCounts[]    = {6, 8, 32, 80, 8, 16, 24, 80, 32, 4, 8, 80};
+const Uint8 DouseCounts[]   = {6, 8, 32, 80, 8, 16, 24, 80, 32, 4, 8, 80};
 
 // The streak styles, four flags for each (STREAK_ANIMATE, STREAK_HIT,
 // STREAK_MOTION, STREAK_SHAKE).
-const Sint8 StreakStyles[]   = {0,  1, 0, 0, 0,  1, 4, 0, 0, 1,
-                                -1, 1, 1, 1, -1, 1, 1, 1, 4, 0};
+const Sint8 StreakStyles[]  = {0,  1, 0, 0, 0,  1, 4, 0, 0, 1,
+                               -1, 1, 1, 1, -1, 1, 1, 1, 4, 0};
 
 // The struck target's sideways tremble, in pixels, one a tick.
-const Sint8 StreakTremble[]  = {-1, -1, 1, 1, 1, 1, -1, -1};
+const Sint8 StreakTremble[] = {-1, -1, 1, 1, 1, 1, -1, -1};
 
 // The target strike styles, one row a style (TARGET_STRIKE_STYLE), one byte a
 // column (TARGET_STRIKE_COLUMN).
-const Uint8 TargetStrikeStyles[][7] = {
+ROM_TABLE_IN_RODATA Uint8 TargetStrikeStyles[][7] = {
     {1, 2, 8,  0, 6, 0, 70},
     {1, 1, 1,  1, 6, 1, 54},
     {1, 3, 1,  2, 6, 1, 96},
@@ -159,10 +164,10 @@ const Uint8 TargetStrikeStyles[][7] = {
 };
 
 // Each slash picture's width, in pixels.
-const Uint8  TargetStrikeWidths[]     = {38, 54, 71, 74, 77, 65};
+ROM_TABLE_IN_RODATA Uint8 TargetStrikeWidths[]  = {38, 54, 71, 74, 77, 65};
 
 // Each slash picture's height, in pixels.
-const Uint8  TargetStrikeHeights[]    = {7, 9, 11, 13, 13, 11};
+const Uint8               TargetStrikeHeights[] = {7, 9, 11, 13, 13, 11};
 
 // Each Target Strike picture's byte offset in Target Strike's sprite sheet.
 const Uint16 TargetStrikePictures[]   = {3200, 3466, 3952, 4733, 5695, 6696};
@@ -353,7 +358,7 @@ const Uint8 PrismShardWidths[] = {
     5, 10, 11, 14, 12, 11, 19, 18, 23, 12, 22, 22};
 
 // Each shard picture's height, in pixels.
-const Uint8 PrismShardHeights[] = {
+ROM_TABLE_IN_RODATA Uint8 PrismShardHeights[] = {
     14, 10, 7, 13, 14, 14, 32, 30, 24, 38, 20, 20, 0, 0};
 
 // Each crystal shard picture's byte offset in Prism's sprite sheet.
@@ -362,24 +367,25 @@ const Sint32 PrismShardPictures[] = {
 
 // By mode: how many motes each target gets, and the ticks before the targets'
 // share.
-const Uint8  GatheringLightsCounts[]  = {16, 88, 8, 72, 12, 80, 16, 88};
+ROM_TABLE_IN_RODATA Uint8 GatheringLightsCounts[] = {
+    16, 88, 8, 72, 12, 80, 16, 88};
 
 // The mote's picture for each step of its sway.
-const Uint8  DjinnBeamsMotePictures[] = {2, 1, 0, 1, 2, 3, 4, 3};
+const Uint8                DjinnBeamsMotePictures[] = {2, 1, 0, 1, 2, 3, 4, 3};
 
 // The beam's head, EarthWallSheet's three half walls of flame (the mirrored
 // wall's EARTH_WALL_ pictures): their byte offsets in the sheet.
-const Uint16 DjinnBeamsHeadPictures[] = {2702, 3535, 4580};
+ROM_TABLE_IN_RODATA Uint16 DjinnBeamsHeadPictures[] = {2702, 3535, 4580};
 
 // Each head picture's width, in pixels.
-const Uint8  DjinnBeamsHeadWidths[]   = {17, 19, 20};
+const Uint8                DjinnBeamsHeadWidths[]   = {17, 19, 20};
 
 // Each head picture's height, in pixels.
-const Uint8  DjinnBeamsHeadHeights[]  = {49, 55, 64};
+const Uint8                DjinnBeamsHeadHeights[]  = {49, 55, 64};
 
 // The lobbed shells' styles, one LOBBED_SHELLS_STYLE row a mode (enum
 // LOBBED_SHELLS_MODE).
-const Sint8  LobbedShellsStyles[]     = {
+ROM_TABLE_IN_RODATA Sint8  LobbedShellsStyles[]     = {
     LOBBED_SHELLS_STYLE(0, 0, 1, 72), // Bone Chiller
     LOBBED_SHELLS_STYLE(0, 0, 1, 72), // Sticky Goo
     LOBBED_SHELLS_STYLE(0, 0, 1, 72), // Sticky Poison
@@ -426,63 +432,64 @@ const Uint16 LobbedShellsShardPictures[] = {0,
 const Uint8  CondemnPictureX[] = {10, 30, 0, 0, 0, 6, 52, 60, 0, 0, 0, 0, 0, 0};
 
 // The reaper's panels: their y in the canvas, in pixels, seven for each side.
-const Uint8  CondemnPictureY[] = {0, 20, 2, 2, 34, 64, 68, 0, 9, 4, 4, 4, 4, 4};
+ROM_TABLE_IN_RODATA Uint8 CondemnPictureY[] = {
+    0, 20, 2, 2, 34, 64, 68, 0, 9, 4, 4, 4, 4, 4};
 
 // The triangle's first corner, (0, 24, 0), in pixels.
-const Sint32 BindVertex[]      = {0, 24, 0};
+const Sint32              BindVertex[]               = {0, 24, 0};
 
 // The striking triangle's first corner, (0, 24, 0), in pixels; the same as
 // BindVertex, read by the strike's own code.
-const Sint32 BindTriangleStrikeVertex[] = {0, 24, 0};
+const Sint32              BindTriangleStrikeVertex[] = {0, 24, 0};
 
 // The two ring points, alternating, x, y and z in 16.16 pixels.
-const Sint32 StarPoints[]              = {0, toFIXED(48), 0, 0, toFIXED(28), 0};
+const Sint32              StarPoints[] = {0, toFIXED(48), 0, 0, toFIXED(28), 0};
 
 // The ring radii, alternating, in pixels.
-const Uint8  StarRadii[]               = {32, 16};
+ROM_TABLE_IN_RODATA Uint8 StarRadii[]  = {32, 16};
 
 // The grid Procne's nine sprites sit on: each one's x, in pixels.
-const Uint8  ProcneGridX[]             = {0, 32, 64, 0, 32, 64, 0, 32, 64};
+const Uint8               ProcneGridX[] = {0, 32, 64, 0, 32, 64, 0, 32, 64};
 
 // The grid Procne's nine sprites sit on: each one's depth, in pixels.
-const Uint8  ProcneGridY[]             = {0, 0, 0, 32, 32, 32, 64, 64, 64};
+const Uint8               ProcneGridY[] = {0, 0, 0, 32, 32, 32, 64, 64, 64};
 
 // The ticks of the four comet strikes.
-const Uint16 ProcneTicks[]             = {334, 347, 359, 372};
+const Uint16              ProcneTicks[] = {334, 347, 359, 372};
 
 // A strike's three pictures: their widths, in pixels.
-const Uint8  ProcnePictureWidths[]     = {14, 24, 48};
+const Uint8               ProcnePictureWidths[]      = {14, 24, 48};
 
 // A strike's three pictures: their heights, in pixels.
-const Uint8  ProcnePictureHeights[]    = {14, 19, 24};
+const Uint8               ProcnePictureHeights[]     = {14, 19, 24};
 
 // A strike's three pictures: how far each is raised above its mark, in pixels.
-const Uint8  ProcnePictureBiasY[]      = {8, 12, 17};
+const Uint8               ProcnePictureBiasY[]       = {8, 12, 17};
 
 // A strike's three pictures: their byte offsets in the sprite sheet.
-const Uint16 ProcnePictures[]          = {13824, 14020, 14476};
+const Uint16              ProcnePictures[]           = {13824, 14020, 14476};
 
 // What each grain adds to its random speed of 0 to 127, in 32nds of a pixel a
 // tick.
-const Uint8  TiamatEmberSpeeds[]       = {0, 8, 12, 16};
+ROM_TABLE_IN_RODATA Uint8 TiamatEmberSpeeds[]        = {0, 8, 12, 16};
 
 // A spark's picture: one pixel wide and two tall, both at level 32.
-const Uint8  TiamatSparkPixels[]       = {32, 32};
+const Uint8               TiamatSparkPixels[]        = {32, 32};
 
 // Each grain's size: the width of its mote picture, in pixels, which is twice
 // as tall.
-const Uint8  TiamatEmberSizes[]        = {1, 1, 2, 3};
+const Uint8               TiamatEmberSizes[]         = {1, 1, 2, 3};
 
 // The ember streak's pictures again, as Tiamat's fireballs read them: the same
 // as BattleEffectEmberStreakPictureWidths and the three tables after it, Tiamat
 // keeping its own copy among its tables. Each picture's width, in pixels.
-const Uint8  TiamatEmberStreakWidths[] = {24, 29, 30, 27, 24, 16};
+const Uint8               TiamatEmberStreakWidths[]  = {24, 29, 30, 27, 24, 16};
 
 // Each ember streak picture's height, in pixels.
-const Uint8  TiamatEmberStreakHeights[]  = {23, 32, 37, 49, 53, 52};
+const Uint8               TiamatEmberStreakHeights[] = {23, 32, 37, 49, 53, 52};
 
 // How far below its anchor each ember streak picture's top goes, in pixels.
-const Uint8  TiamatEmberStreakBiasY[]    = {41, 32, 26, 11, 4, 2};
+ROM_TABLE_IN_RODATA Uint8 TiamatEmberStreakBiasY[]   = {41, 32, 26, 11, 4, 2};
 
 // Each ember streak picture's byte offset in the sheet.
 const Uint16 TiamatEmberStreakPictures[] = {0, 552, 1480, 2590, 3913, 5185};
@@ -514,22 +521,22 @@ const Uint8 VorticesShapes[][3] = {
 
 // The crystals, the ticks and the tick the damage shows, three for each variant
 // (PRISM_CRYSTAL_COUNT, PRISM_TICKS, PRISM_DAMAGE_TICK).
-const Uint8  PrismCounts[]   = {1, 85, 30, 4, 124, 54, 12, 166, 86};
+ROM_TABLE_IN_RODATA Uint8 PrismCounts[]  = {1, 85, 30, 4, 124, 54, 12, 166, 86};
 
 // The sparks each lightning pillar throws and the ticks the screen shakes at
 // each strike, a pair for each variant (PLASMA_SPARKS, PLASMA_SHAKE_TICKS).
-const Uint16 PlasmaSparks[]  = {384, 2, 256, 3, 192, 4};
+const Uint16              PlasmaSparks[] = {384, 2, 256, 3, 192, 4};
 
 // The columns' x, in pixels, seven for each side.
-const Uint8  PlasmaColumns[] = {
+const Uint8               PlasmaColumns[] = {
     32, 64, 16, 48, 72, 96, 64, 88, 56, 104, 72, 48, 24, 56};
 
 // The lightning pillars, by variant.
-const Uint8  PlasmaCounts[]         = {1, 3, 7};
+const Uint8                PlasmaCounts[]         = {1, 3, 7};
 
 // Five halfwords for each variant: the sparks in each burst, the bursts, and
 // each burst's x offset in pixels.
-const Uint16 SparkGroupsShapes[][5] = {
+ROM_TABLE_IN_RODATA Uint16 SparkGroupsShapes[][5] = {
     {128, 1, 16, 0,  0 },
     {255, 1, 16, 0,  0 },
     {192, 3, 0,  24, 48},
@@ -552,13 +559,13 @@ const Sint8 VolcanoDepths[][4]    = {
 };
 
 // The tick each pillar erupts on.
-const Uint8  VolcanoStartTicks[]     = {8, 18, 24, 30, 34};
+ROM_TABLE_IN_RODATA Uint8 VolcanoStartTicks[]     = {8, 18, 24, 30, 34};
 
 // The flips a glint may be drawn with, one picked at random.
-const Uint8  TargetMotesGlintFlips[] = {0, 4, 8, 12};
+const Uint8               TargetMotesGlintFlips[] = {0, 4, 8, 12};
 
 // Where each sprite of the charging Zagan sits, x and y, in pixels.
-const Uint16 ZaganChargePoints[][2]  = {
+const Uint16              ZaganChargePoints[][2]  = {
     {0,  0 },
     {0,  32},
     {32, 0 },
@@ -931,43 +938,43 @@ void        (*const BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1])(
 };
 
 // The poses Cybele's sprites take, a pair for each pose.
-const Uint8  CybeleObjectPoses[]    = {8, 10, 9, 11, 3, 4};
+const Uint8  CybeleObjectPoses[]               = {8, 10, 9, 11, 3, 4};
 
 // Each thorn picture's byte offset in Cybele's sprite sheet.
-const Uint16 CybeleThornPictures[]  = {3920, 3932, 3947, 3955, 3970};
+const Uint16 CybeleThornPictures[]             = {3920, 3932, 3947, 3955, 3970};
 
 // Each thorn picture's width, in pixels.
-const Uint8  CybeleThornWidths[]    = {2, 5, 2, 5, 3};
+const Uint8  CybeleThornWidths[]               = {2, 5, 2, 5, 3};
 
 // Each thorn picture's height, in pixels.
-const Uint8  CybeleThornHeights[]   = {6, 3, 4, 3, 3};
+ROM_TABLE_IN_RODATA Uint8 CybeleThornHeights[] = {6, 3, 4, 3, 3};
 
 // Each flower picture's byte offset in Cybele's sprite sheet.
-const Uint16 CybeleFlowerPictures[] = {3456, 3712, 3856};
+const Uint16              CybeleFlowerPictures[] = {3456, 3712, 3856};
 
 // Each flower's size, in pixels.
-const Uint8  CybeleFlowerSizes[]    = {16, 12, 8};
+const Uint8               CybeleFlowerSizes[]    = {16, 12, 8};
 
 // The same five pictures as CybeleThornPictures and the two tables after it, as
 // the falling chips read them: each one's byte offset in Cybele's sprite sheet.
-const Uint16 CybeleChipPictures[]   = {3920, 3932, 3947, 3955, 3970};
+const Uint16              CybeleChipPictures[] = {3920, 3932, 3947, 3955, 3970};
 
 // Each chip picture's width, in pixels.
-const Uint8  CybeleChipWidths[]     = {2, 5, 2, 5, 3};
+const Uint8               CybeleChipWidths[]   = {2, 5, 2, 5, 3};
 
 // Each chip picture's height, in pixels.
-const Uint8  CybeleChipHeights[]    = {6, 3, 4, 3, 3};
+const Uint8               CybeleChipHeights[]  = {6, 3, 4, 3, 3};
 
 // Each spark picture's byte offset in Cybele's sprite sheet.
-const Uint16 CybeleSparkPictures[]  = {3979, 4043, 4268, 4389, 4470};
+const Uint16 CybeleSparkPictures[]             = {3979, 4043, 4268, 4389, 4470};
 
 // Each spark's size, in pixels.
-const Uint8  CybeleSparkSizes[]     = {8, 15, 11, 9, 5};
+const Uint8  CybeleSparkSizes[]                = {8, 15, 11, 9, 5};
 
 // BlastSheet's seven pictures, decoded behind YellowRingSheet at
 // CYBELE_BLAST_PICTURES: each one's byte offset from the start of Cybele's
 // pictures.
-const Uint16 CybeleBlastPictures[]  = {
+const Uint16 CybeleBlastPictures[]             = {
     5760, 6016, 7040, 9344, 11648, 13952, 16256};
 
 // Each blast picture's side, in pixels.
@@ -1083,24 +1090,24 @@ const Uint8  FireEmberStreakBiasY[]    = {41, 32, 26, 11, 4, 2};
 const Uint16 FireEmberStreakPictures[] = {0, 552, 1480, 2590, 3913, 5185};
 
 // Where each frost mound rises, x and its foot's y, in pixels.
-const Uint8  FrostMoundSpots[]  = {53, 108, 73, 110, 29, 110, 73, 108, 33, 104,
-                                   96, 106, 8,  109, 62, 98,  33, 100, 87, 100,
-                                   21, 95,  53, 90,  33, 90,  72, 91,  82, 91,
-                                   77, 86,  52, 84,  18, 92,  56, 81};
+const Uint8  FrostMoundSpots[] = {53, 108, 73, 110, 29, 110, 73, 108, 33, 104,
+                                  96, 106, 8,  109, 62, 98,  33, 100, 87, 100,
+                                  21, 95,  53, 90,  33, 90,  72, 91,  82, 91,
+                                  77, 86,  52, 84,  18, 92,  56, 81};
 
 // Each variant's timing, three bytes (FROST_TIMING_MOTES, FROST_TIMING_COLUMNS,
 // FROST_TIMING_BURST_TICK).
-const Uint8  FrostTimings[]     = {32, 8, 85, 48, 12, 97, 64, 19, 109};
+ROM_TABLE_IN_RODATA Uint8 FrostTimings[] = {32, 8, 85, 48, 12, 97, 64, 19, 109};
 
 // IceChipSheet's eight chips, after its three mounds, as Frost's motes read
 // them: each one's width, in pixels.
-const Uint8  FrostMoteWidths[]  = {12, 10, 7, 10, 8, 8, 8, 8};
+const Uint8               FrostMoteWidths[]  = {12, 10, 7, 10, 8, 8, 8, 8};
 
 // Each ice chip picture's height, in pixels.
-const Uint8  FrostMoteHeights[] = {9, 16, 14, 15, 8, 8, 8, 8};
+const Uint8               FrostMoteHeights[] = {9, 16, 14, 15, 8, 8, 8, 8};
 
 // Each ice chip picture's byte offset in the sheet.
-const Uint16 FrostMoteCells[]   = {
+const Uint16              FrostMoteCells[]   = {
     1792, 1900, 2060, 2158, 2308, 2372, 2436, 2500};
 
 // Each mound picture's byte offset in Frost's sprite sheet.
@@ -1130,7 +1137,7 @@ const Uint8 RaySparks[][2] = {
 
 // Eruption's counts, by variant: the motes, the puffs of smoke and the ticks
 // (ERUPTION_COUNT_).
-const Uint8 EruptionCounts[][3] = {
+ROM_TABLE_IN_RODATA Uint8 EruptionCounts[][3] = {
     {16,  8,  72},
     {32,  16, 80},
     {128, 32, 88}
@@ -1172,58 +1179,60 @@ const Uint8  GrowthColumnX[]         = {
     64, 72, 56, 80, 48, 88, 40, 96, 32, 104, 24, 72, 56, 80, 48, 88};
 
 // Each pillar picture's height, in pixels.
-const Sint8  GrowthPillarHeights[] = {100, 60, 88, 96, 64, 104, 82, 98};
+const Sint8 GrowthPillarHeights[] = {100, 60, 88, 96, 64, 104, 82, 98};
 
 // Each puff picture's width, in pixels.
-const Sint8  GrowthPuffWidths[]    = {5, 7, 11, 16, 23, 27, 16};
+const Sint8 GrowthPuffWidths[]    = {5, 7, 11, 16, 23, 27, 16};
 
 // Each puff picture's height, in pixels.
-const Uint8  GrowthPuffHeights[]   = {10, 14, 21, 32, 45, 50, 32};
+ROM_TABLE_IN_RODATA Uint8  GrowthPuffHeights[]  = {10, 14, 21, 32, 45, 50, 32};
 
 // Each dust puff picture's byte offset in Growth's sprite sheet.
-const Uint16 GrowthPuffPictures[]  = {0, 50, 148, 379, 891, 1926, 3276};
+ROM_TABLE_IN_RODATA Uint16 GrowthPuffPictures[] = {
+    0, 50, 148, 379, 891, 1926, 3276};
 
 // Each vine's x about the middle of the targets, in pixels.
-const Sint8  VineColumnOffsets[]   = {
+const Sint8 VineColumnOffsets[] = {
     0, 14, -32, 8, 32, -48, 4, 12, -24, 24, -12, -40, -4, -16, -32, 12};
 
 // Each thorn's kind: 0 and 1 large, 2 and 3 small; the odd ones grow to the
 // left.
-const Uint8  ThornKinds[]        = {0, 3, 2, 1, 2, 3, 2, 1};
+const Uint8                ThornKinds[]       = {0, 3, 2, 1, 2, 3, 2, 1};
 
 // Each thorn's root, its x in the canvas, in pixels.
-const Sint8  ThornX[]            = {24, 80, 24, 48, 88, 40, 8, 96};
+ROM_TABLE_IN_RODATA Sint8  ThornX[]           = {24, 80, 24, 48, 88, 40, 8, 96};
 
 // The thorns, by strength.
-const Uint8  ThornCounts[]       = {3, 5, 8};
+const Uint8                ThornCounts[]      = {3, 5, 8};
 
 // Each thorn puff picture's width, in pixels.
-const Sint8  ThornPuffWidths[]   = {5, 7, 11, 17, 32, 32, 19};
+const Sint8                ThornPuffWidths[]  = {5, 7, 11, 17, 32, 32, 19};
 
 // Each dust puff picture's height, in pixels, as a thorn bursts out.
-const Uint8  ThornPuffHeights[]  = {10, 14, 21, 34, 59, 60, 38};
+ROM_TABLE_IN_RODATA Uint8  ThornPuffHeights[] = {10, 14, 21, 34, 59, 60, 38};
 
 // Each thorn puff picture's byte offset in Growth's sprite sheet.
-const Uint16 ThornPuffPictures[] = {5888, 5938, 6036, 6267, 6845, 8733, 10653};
+ROM_TABLE_IN_RODATA Uint16 ThornPuffPictures[] = {
+    5888, 5938, 6036, 6267, 6845, 8733, 10653};
 
 // Four bytes for each strength: the sparks, the glints, the glints' spread and
 // the bolts.
-const Uint8  BoltCounts[]        = {16, 0, 15, 1, 32, 3, 31, 1, 128, 5, 48, 3};
+const Uint8 BoltCounts[]     = {16, 0, 15, 1, 32, 3, 31, 1, 128, 5, 48, 3};
 
 // The flips a glint may be drawn with, one picked at random.
-const Uint8  BoltGlintFlips[]    = {0, 4, 8, 12};
+const Uint8 BoltGlintFlips[] = {0, 4, 8, 12};
 
 // How the glints are blended, by variant.
-const Uint8  BoltGlintModes[]    = {1, 1, 0};
+const Uint8 BoltGlintModes[] = {1, 1, 0};
 
 // How tall each kind of comet is drawn above its point, in pixels.
-const Uint8  ProjectileVolleyCometHeights[]                     = {24, 36, 48};
+const Uint8 ProjectileVolleyCometHeights[] = {24, 36, 48};
 
 // The projectile volley's modes, one row a mode (PROJECTILE_VOLLEY_MODE), one
 // byte a column (VOLLEY_FIELD): the shots at each target, the ticks a shot
 // takes to reach it, the ticks between shots and between targets, and the
 // sparks each hit throws.
-const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
+ROM_TABLE_IN_RODATA Uint8 ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
     [PROJECTILE_VOLLEY_SLASH]         = {[PROJECTILE_VOLLEY_SHOTS]   = 6,
                                          [PROJECTILE_VOLLEY_STEPS]   = 10,
                                          [PROJECTILE_VOLLEY_STAGGER] = 3,
@@ -1245,7 +1254,7 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 5,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              4                          }, // Wing
+                                             4                           }, // Wing
                                                  // Flutter
     [PROJECTILE_VOLLEY_WING_BEAT]     = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
                                          [PROJECTILE_VOLLEY_STEPS]   = 10,
@@ -1258,7 +1267,7 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 0,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              80                         }, // Cutting
+                                             80                          }, // Cutting
                                                   // Edge
     [PROJECTILE_VOLLEY_HEAT_WAVE]     = {[PROJECTILE_VOLLEY_SHOTS]   = 7,
                                          [PROJECTILE_VOLLEY_STEPS]   = 8,
@@ -1287,14 +1296,14 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              4                          }, // Ice
+                                             4                           }, // Ice
                                                  // Blessing
     [PROJECTILE_VOLLEY_WING_STROKE]   = {[PROJECTILE_VOLLEY_SHOTS]   = 10,
                                          [PROJECTILE_VOLLEY_STEPS]   = 10,
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              4                          }, // Wing
+                                             4                           }, // Wing
                                                  // Stroke
     [PROJECTILE_VOLLEY_BLAZE_RUSH]    = {[PROJECTILE_VOLLEY_SHOTS]   = 7,
                                          [PROJECTILE_VOLLEY_STEPS]   = 8,
@@ -1307,28 +1316,28 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              40                         }, // Hydro
+                                             40                          }, // Hydro
                                                   // Slash
     [PROJECTILE_VOLLEY_DIAMOND_DUST]  = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
                                          [PROJECTILE_VOLLEY_STEPS]   = 24,
                                          [PROJECTILE_VOLLEY_STAGGER] = 2,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              8                          }, // Diamond
+                                             8                           }, // Diamond
                                                  // Dust
     [PROJECTILE_VOLLEY_BEAST_NEEDLE]  = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
                                          [PROJECTILE_VOLLEY_STEPS]   = 16,
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              8                          }, // Beast
+                                             8                           }, // Beast
                                                  // Needle
     [PROJECTILE_VOLLEY_POISON_STING]  = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
                                          [PROJECTILE_VOLLEY_STEPS]   = 16,
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              8                          }, // Poison
+                                             8                           }, // Poison
                                                  // Sting
     [PROJECTILE_VOLLEY_STUN_STING]    = {[PROJECTILE_VOLLEY_SHOTS]   = 30,
                                          [PROJECTILE_VOLLEY_STEPS]   = 16,
@@ -1341,54 +1350,57 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS] =
-                                              4                          }, // Chill
+                                             4                           }, // Chill
                                                  // Breath
 };
 
 // Each flash picture's width, in pixels.
-const Uint8  ProjectileVolleyFlashWidths[]   = {12, 18, 24, 30, 36, 39, 40};
+ROM_TABLE_IN_RODATA Uint8 ProjectileVolleyFlashWidths[] = {
+    12, 18, 24, 30, 36, 39, 40};
 
 // Each flash picture's height, in pixels.
-const Uint8  ProjectileVolleyFlashHeights[]  = {10, 15, 18, 22, 27, 28, 30};
+ROM_TABLE_IN_RODATA Uint8 ProjectileVolleyFlashHeights[] = {
+    10, 15, 18, 22, 27, 28, 30};
 
 // How far each step of the flash spreads, in pixels.
-const Uint8  ProjectileVolleyFlashSteps[]    = {2, 3, 4, 4, 5, 6, 6};
+const Uint8               ProjectileVolleyFlashSteps[] = {2, 3, 4, 4, 5, 6, 6};
 
 // How far each step of the flash rises, in pixels.
-const Uint8  ProjectileVolleyFlashRises[]    = {0, 3, 5, 7, 10, 12, 12, 0};
+ROM_TABLE_IN_RODATA Uint8 ProjectileVolleyFlashRises[] = {
+    0, 3, 5, 7, 10, 12, 12, 0};
 
 // Each flash picture's byte offset in Projectile Volley's sprite sheet.
-const Uint16 ProjectileVolleyFlashPictures[] = {
+ROM_TABLE_IN_RODATA Uint16 ProjectileVolleyFlashPictures[] = {
     8192, 8312, 8582, 9014, 9674, 10646, 11738};
 
 // The four small ice chip pictures, as HailPictures gives them, the volley
 // keeping its own copy: their byte offsets in the sheet.
-const Uint16 ProjectileVolleyPelletPictures[] = {2308, 2372, 2436, 2500};
+const Uint16 ProjectileVolleyPelletPictures[]  = {2308, 2372, 2436, 2500};
 
 // The glints' flips, one picked at random.
-const Uint8  ProjectileVolleyGlintFlips[]     = {0, 4, 8, 12};
+const Uint8  ProjectileVolleyGlintFlips[]      = {0, 4, 8, 12};
 
 // The ticks the Djinni throws its five flames on.
-const Uint8  DjinnAttacksLaunchTicks[]        = {4, 7, 10, 21, 34};
+const Uint8  DjinnAttacksLaunchTicks[]         = {4, 7, 10, 21, 34};
 
 // IceChipSheet's last four pictures, the small 8x8 ice chips, as Hail reads
 // them: their widths, in pixels; the tables after it give their heights and
 // offsets.
-const Uint8  HailPictureWidths[]              = {8, 8, 8, 8};
+const Uint8  HailPictureWidths[]               = {8, 8, 8, 8};
 
 // Each ice chip picture's height, in pixels.
-const Uint8  HailPictureHeights[]             = {8, 8, 8, 8};
+ROM_TABLE_IN_RODATA Uint8 HailPictureHeights[] = {8, 8, 8, 8};
 
 // Each ice chip picture's byte offset in the sheet, as FrostMoteCells' last
 // four give them.
-const Uint16 HailPictures[]                   = {2308, 2372, 2436, 2500};
+const Uint16              HailPictures[]       = {2308, 2372, 2436, 2500};
 
 // The chips' flips, a blitter's flags; the tables after it give, by shape,
 // their pictures, places and sizes.
-const Uint8  GroundCrackleFlips[]             = {3, 7, 11, 15};
+const Uint8               GroundCrackleFlips[] = {3, 7, 11, 15};
 
 // Each portal picture's width, in pixels.
-const Uint8  GroundPortalWidths[]             = {24, 7, 7, 8, 6, 13, 10, 11, 7};
+const Uint8  GroundPortalWidths[]   = {24, 7, 7, 8, 6, 13, 10, 11, 7};
 
 // Each portal picture's height, in pixels.
 const Uint8  GroundPortalHeights[]  = {48, 13, 14, 24, 24, 17, 20, 14, 20};
@@ -1417,17 +1429,17 @@ const Uint8 SpireShardOffsets[]  = {
     0,  0,   0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0};
 
 // Each boulder's x about the middle of the canvas, in pixels.
-const Sint8 SpireRockX[]      = {0, -12, 12, -8, 16};
+ROM_TABLE_IN_RODATA Sint8 SpireRockX[]      = {0, -12, 12, -8, 16};
 
 // The tick each boulder is dropped on; it lands SPIRE_FALL_TICKS later.
-const Uint8 SpireDropTicks[]  = {8, 16, 20, 24, 32};
+ROM_TABLE_IN_RODATA Uint8 SpireDropTicks[]  = {8, 16, 20, 24, 32};
 
 // The boulders, by variant.
-const Uint8 SpireRockCounts[] = {1, 3, 5};
+const Uint8               SpireRockCounts[] = {1, 3, 5};
 
 // A flurry's style, one row a mode (FLURRY_MODE), one byte a column (enum
 // FLURRY_COLUMN).
-const Uint8 FlurryStyles[][8] = {
+ROM_TABLE_IN_RODATA Uint8 FlurryStyles[][8] = {
     {1, 0, 5, 16, 12, 80,  0, 0},
     {1, 1, 7, 16, 12, 104, 0, 0},
     {1, 2, 9, 16, 12, 128, 0, 0},
@@ -1444,28 +1456,28 @@ const Uint8 FlurryStyles[][8] = {
 };
 
 // A glint's four flips.
-const Uint8  FlurryGlintFlips[] = {0, 4, 8, 12, 0};
+const Uint8                FlurryGlintFlips[] = {0, 4, 8, 12, 0};
 
 // Each row picture's byte offset in Gaia's sprite sheet.
-const Uint16 GaiaRowPictures[]  = {
+ROM_TABLE_IN_RODATA Uint16 GaiaRowPictures[]  = {
     0, 160, 352, 640, 1024, 1504, 2080, 2752, 3776};
 
 // The growing wall's nine rows: their widths, in pixels.
-const Uint8  GaiaRowWidths[]     = {5, 6, 9, 12, 15, 18, 21, 32, 40};
+ROM_TABLE_IN_RODATA Uint8  GaiaRowWidths[] = {5, 6, 9, 12, 15, 18, 21, 32, 40};
 
 // The flame, EarthWallSheet's three half walls of flame as
 // DjinnBeamsHeadPictures has them: their byte offsets where Gaia decodes the
 // sheet.
-const Uint16 GaiaFlamePictures[] = {10672, 11505, 12550};
+ROM_TABLE_IN_RODATA Uint16 GaiaFlamePictures[] = {10672, 11505, 12550};
 
 // The flame's three pictures: their widths, in pixels.
-const Uint8  GaiaFlameWidths[]   = {17, 19, 20};
+ROM_TABLE_IN_RODATA Uint8  GaiaFlameWidths[]   = {17, 19, 20};
 
 // The flame's three pictures: their heights, in pixels.
-const Uint8  GaiaFlameHeights[]  = {49, 55, 64};
+ROM_TABLE_IN_RODATA Uint8  GaiaFlameHeights[]  = {49, 55, 64};
 
 // The wall layer's shift, in pixels, by side and variant.
-const Sint8  GaiaBg2Shifts[][3]  = {
+const Sint8                GaiaBg2Shifts[][3]  = {
     {-8,  0,   12 },
     {-72, -40, -16}
 };
@@ -1694,48 +1706,48 @@ const Uint8  AzulPartPoints[][2]      = {
 };
 
 // The serpent's sprites' scale, one to one.
-const SCALE  AzulUnitScale = {toFIXED(1), toFIXED(1)};
+const SCALE AzulUnitScale = {toFIXED(1), toFIXED(1)};
 
 // Each sprite's x, in pixels.
-const Uint8  AzulObjectX[] = {35, 45, 14, 1, 1, 40, 9, 40, 9, 25, 39, 8};
+const Uint8 AzulObjectX[] = {35, 45, 14, 1, 1, 40, 9, 40, 9, 25, 39, 8};
 
 // Each sprite's depth, in pixels.
-const Uint8  AzulObjectZ[] = {0, 32, 32, 64, 96, 51, 51, 83, 83, 106, 129, 129};
+const Uint8 AzulObjectZ[] = {0, 32, 32, 64, 96, 51, 51, 83, 83, 106, 129, 129};
 
 // The late sprites' scale, one to one.
-const SCALE  AzulLateUnitScale               = {toFIXED(1), toFIXED(1)};
+const SCALE AzulLateUnitScale                 = {toFIXED(1), toFIXED(1)};
 
 // Each late sprite's x, in pixels.
-const Sint8  AzulLateObjectX[]               = {0, 32, 32, 64, 96, 50, 51, 82};
+const Sint8 AzulLateObjectX[]                 = {0, 32, 32, 64, 96, 50, 51, 82};
 
 // Each late sprite's depth, in pixels.
-const Sint8  AzulLateObjectZ[]               = {10, 0, 32, 45, 45, 5, 36, 5};
+const Sint8 AzulLateObjectZ[]                 = {10, 0, 32, 45, 45, 5, 36, 5};
 
 // The same six slash pictures as TargetStrikeWidths and the tables after it,
 // where the beam decodes BeamImage: each one's width, in pixels.
-const Uint8  BeamPictureWidths[]             = {38, 54, 71, 74, 77, 65};
+ROM_TABLE_IN_RODATA Uint8 BeamPictureWidths[] = {38, 54, 71, 74, 77, 65};
 
 // Each slash picture's height, in pixels.
-const Uint8  BeamPictureHeights[]            = {7, 9, 11, 13, 13, 11};
+const Uint8               BeamPictureHeights[] = {7, 9, 11, 13, 13, 11};
 
 // Each slash picture's byte offset in the beam's pictures.
-const Uint16 BeamPictures[]                  = {0, 266, 752, 1533, 2495, 3496};
+const Uint16              BeamPictures[] = {0, 266, 752, 1533, 2495, 3496};
 
 // How far each slash picture reaches past its middle, in pixels.
-const Uint8  BeamPictureReaches[]            = {58, 42, 25, 13, 5, 0};
+const Uint8               BeamPictureReaches[] = {58, 42, 25, 13, 5, 0};
 
 // The flips a glint may be drawn with, one picked at random.
-const Uint8  CastingImpactSquallGlintFlips[] = {0, 4, 8, 12};
+const Uint8               CastingImpactSquallGlintFlips[]     = {0, 4, 8, 12};
 
 // The flips a glint may be drawn with, one picked at random.
-const Uint8  CastingImpactSapGlintFlips[]    = {0, 4, 8, 12};
+const Uint8               CastingImpactSapGlintFlips[]        = {0, 4, 8, 12};
 
 // The fangs' picture for each two of their first eight ticks, by number.
-const Uint8  CastingImpactBitePictures[]     = {0, 1, 2, 3};
+const Uint8               CastingImpactBitePictures[]         = {0, 1, 2, 3};
 
 // Each Raiden's Wrath picture's byte offset in the casting impacts' sprite
 // sheet.
-const Uint16 CastingImpactRaidensWrathPictures[] = {
+const Uint16              CastingImpactRaidensWrathPictures[] = {
     8448, 8712, 11462, 16646, 16646, 24351, 24351, 28201, 28201, 28201};
 
 // Each Raiden's Wrath picture's width, in pixels.
@@ -1751,7 +1763,7 @@ const Uint16 CastingImpactRaidensWrathX[] = {
     58, 19, 0, 6, 6, 50, 50, 100, 100, 100};
 
 // Each Raiden's Wrath's y, in pixels.
-const Uint16 CastingImpactRaidensWrathY[] = {
+ROM_TABLE_IN_RODATA Uint16 CastingImpactRaidensWrathY[] = {
     17, 19, 24, 44, 44, 42, 42, 37, 37, 37};
 
 // Each Apocalypse picture's byte offset in the casting impacts' sprite sheet.
@@ -1768,7 +1780,8 @@ const Uint16 CastingImpactApocalypseHeights[] = {34, 53, 49, 61, 74, 53, 28};
 const Uint16 CastingImpactApocalypseX[]       = {85, 65, 50, 19, 0, 0, 58};
 
 // Each Apocalypse's y, in pixels.
-const Uint16 CastingImpactApocalypseY[]       = {62, 66, 78, 41, 19, 0, 5};
+ROM_TABLE_IN_RODATA Uint16 CastingImpactApocalypseY[] = {
+    62, 66, 78, 41, 19, 0, 5};
 
 // Each Apocalypse burst picture's byte offset in the casting impacts' sprite
 // sheet.
@@ -1861,13 +1874,14 @@ const Uint8 SummonFormationMegaeraZ[] = {
     0, 0, 0, 32, 32, 32, 50, 64, 64, 64, 96};
 
 // Each impact burst picture's width, in pixels.
-const Uint8  ImpactBurstPictureWidths[]  = {48, 48, 46, 36, 36, 32, 26, 6};
+const Uint8 ImpactBurstPictureWidths[] = {48, 48, 46, 36, 36, 32, 26, 6};
 
 // Each impact burst picture's height, in pixels.
-const Uint8  ImpactBurstPictureHeights[] = {96, 96, 90, 74, 74, 62, 52, 12};
+ROM_TABLE_IN_RODATA Uint8 ImpactBurstPictureHeights[] = {
+    96, 96, 90, 74, 74, 62, 52, 12};
 
 // Each impact burst picture's byte offset in Helm Splitter's sprite sheet.
-const Uint16 ImpactBurstPictures[]       = {
+const Uint16 ImpactBurstPictures[] = {
     0, 4608, 9216, 13356, 16020, 18684, 20668, 22020};
 
 // Each orbit's point, x, y and z, in pixels; x and z are halved.
@@ -1894,7 +1908,7 @@ const Sint16 StarfieldFallFireballPoints[][2] = {
 
 // BlastSheet's seven pictures, as EruptionPuffPictures gives them, the particle
 // streams keeping their own copy: each one's byte offset in the sheet.
-const Uint16 StarfieldFallFlashPictures[] = {
+ROM_TABLE_IN_RODATA Uint16 StarfieldFallFlashPictures[] = {
     0, 256, 1280, 3584, 5888, 8192, 10496};
 
 // Each blast picture's side, in pixels.
@@ -2431,10 +2445,11 @@ const Uint16 HeartbreakSparkBurstPictures[] = {0, 928, 2176, 4192};
 const Uint8  HeartbreakHeartBurnHeights[]   = {29, 37, 48, 47, 52, 32, 22, 17};
 
 // Each heart burn picture's y, in pixels.
-const Uint8  HeartbreakHeartBurnY[]         = {34, 26, 15, 14, 7, 11, 8, 6};
+ROM_TABLE_IN_RODATA Uint8 HeartbreakHeartBurnY[] = {
+    34, 26, 15, 14, 7, 11, 8, 6};
 
 // Each heart burn picture's byte offset in Heartbreak's sprite sheet.
-const Uint16 HeartbreakHeartBurnPictures[]  = {
+const Uint16 HeartbreakHeartBurnPictures[] = {
     0, 928, 2112, 3648, 5152, 6816, 7840, 8544};
 
 // By level (effect->variant): the sparks, their spread, the rings' size and the
@@ -2446,7 +2461,7 @@ const Uint8 RagingHeatStyles[][4] = {
 };
 
 // Juggle's style, one row a mode.
-const Uint8 JuggleStyles[][7] = {
+ROM_TABLE_IN_RODATA Uint8 JuggleStyles[][7] = {
     {1, 24, 4,  64, 32,  4,  0},
     {2, 32, 8,  32, 64,  8,  0},
     {2, 48, 16, 32, 128, 16, 0}
@@ -2658,7 +2673,7 @@ const Uint8  CoatlicuePictureWidths[] = {
     16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 4, 3};
 
 // Each Coatlicue picture's height, in pixels.
-const Uint8 CoatlicuePictureHeights[] = {
+ROM_TABLE_IN_RODATA Uint8 CoatlicuePictureHeights[] = {
     32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4};
 
 // Each Coatlicue picture's byte offset in Coatlicue's sprite sheet.
@@ -2713,48 +2728,48 @@ const Uint8  CoatlicuePictureBias[]    = {3, 5, 7, 9};
 const Uint16 CoatlicueRingTicks[]      = {81, 209, 518, 540};
 
 // The ticks the screen flashes on.
-const Uint16 CoatlicueFlashTicks[]     = {498, 503, 508};
+ROM_TABLE_IN_RODATA Uint16 CoatlicueFlashTicks[] = {498, 503, 508};
 
 // The tick the cog's glow starts on.
-const Uint16 CoatlicueGlowTicks[]      = {518};
+const Uint16               CoatlicueGlowTicks[]  = {518};
 
 // The tick each coil starts to grow on.
-const Uint8  CoatlicueCoilStarts[]     = {0, 82};
+const Uint8                CoatlicueCoilStarts[] = {0, 82};
 
 // Each coil's first scale, in 65,536ths.
-const Uint16 CoatlicueCoilScales[]     = {4096, 18384};
+const Uint16               CoatlicueCoilScales[] = {4096, 18384};
 
 // Each coil's roll as it starts; it turns a 256th of a turn a tick.
-const Uint16 CoatlicueCoilRolls[]      = {DEGtoANG(45), DEGtoANG(225)};
+const Uint16               CoatlicueCoilRolls[] = {DEGtoANG(45), DEGtoANG(225)};
 
 // How fast each coil grows, in 65,536ths of its scale a tick.
-const Uint16 CoatlicueCoilGrowth[]     = {256, 572};
+const Uint16               CoatlicueCoilGrowth[]     = {256, 572};
 
 // Each coil's largest scale, in 65,536ths.
-const Uint16 CoatlicueCoilMaxScales[]  = {44160, 52720};
+const Uint16               CoatlicueCoilMaxScales[]  = {44160, 52720};
 
 // The tick each flash of the first act starts on.
-const Uint16 CatastropheFlashTicks[]   = {4,
-                                          26,
-                                          30,
-                                          34,
-                                          104,
-                                          112,
-                                          116,
-                                          120,
-                                          150,
-                                          154,
-                                          202,
-                                          214,
-                                          244,
-                                          278,
-                                          400,
-                                          402,
-                                          404,
-                                          420};
+const Uint16               CatastropheFlashTicks[]   = {4,
+                                                        26,
+                                                        30,
+                                                        34,
+                                                        104,
+                                                        112,
+                                                        116,
+                                                        120,
+                                                        150,
+                                                        154,
+                                                        202,
+                                                        214,
+                                                        244,
+                                                        278,
+                                                        400,
+                                                        402,
+                                                        404,
+                                                        420};
 
 // How long each flash of the first act lasts, in ticks.
-const Uint16 CatastropheFlashLengths[] = {
+const Uint16               CatastropheFlashLengths[] = {
     8, 2, 2, 16, 2, 2, 2, 10, 2, 16, 4, 8, 10, 12, 2, 2, 10, 4};
 
 // Each of the demon's sprites: its x, in pixels.
@@ -2950,7 +2965,7 @@ const Uint8  HauresMoundShapes[] = {
     106, 102, 100, 97,  87,  30,  22,  15,  10,  8,   0};
 
 // How many ticks each morph of the wings takes.
-const Uint8 HauresMoundMorphSteps[] = {
+ROM_TABLE_IN_RODATA Uint8 HauresMoundMorphSteps[] = {
     27, 15, 13, 5, 14, 16, 11, 13, 8, 18, 24, 26, 100};
 
 // Each shard's points, its middle then its four corners, x and y in screen
@@ -2979,32 +2994,33 @@ const Uint8 HauresPartPoints[] = {
     169, 106, 185, 93,  175, 119, 137, 104, 137, 104};
 
 // The tick each band starts on.
-const Uint8  HauresBandStarts[]           = {10, 30};
+const Uint8 HauresBandStarts[]          = {10, 30};
 
 // Each Helm Splitter picture's width, in pixels.
-const Uint8  HelmSplitterPictureWidths[]  = {26, 46, 63, 77, 60, 39, 32};
+const Uint8 HelmSplitterPictureWidths[] = {26, 46, 63, 77, 60, 39, 32};
 
 // Each Helm Splitter picture's height, in pixels.
-const Uint8  HelmSplitterPictureHeights[] = {11, 20, 37, 65, 65, 54, 39, 0};
+ROM_TABLE_IN_RODATA Uint8 HelmSplitterPictureHeights[] = {
+    11, 20, 37, 65, 65, 54, 39, 0};
 
 // Each Helm Splitter picture's byte offset in Helm Splitter's sprite sheet.
 const Uint16 HelmSplitterPictures[] = {0, 286, 1206, 3537, 8542, 12442, 14548};
 
 // How far right of its anchor each picture is drawn, in pixels, mirrored on the
 // other side.
-const Sint8  HelmSplitterPictureBiasX[]       = {53, 36, 16, 2, 2, 2, 2};
+const Sint8  HelmSplitterPictureBiasX[]              = {53, 36, 16, 2, 2, 2, 2};
 
 // How far below its anchor each picture's top goes, in pixels.
-const Sint8  HelmSplitterPictureBiasY[]       = {2, 3, 3, 3, 4, 14, 29};
+ROM_TABLE_IN_RODATA Sint8 HelmSplitterPictureBiasY[] = {2, 3, 3, 3, 4, 14, 29};
 
 // How many of the 56 embers are sparks, by variant; the rest are flashes.
-const Uint8  DragonCloudSparkCounts[]         = {48, 40, 0, 0};
+const Uint8               DragonCloudSparkCounts[]   = {48, 40, 0, 0};
 
 // Each card's length, in ticks.
-const Uint8  ElementCardsTicks[]              = {124, 140, 132, 130};
+ROM_TABLE_IN_RODATA Uint8 ElementCardsTicks[]        = {124, 140, 132, 130};
 
 // How each card's sparks move.
-const SPARK_MOTION ElementCardsSparkMotions[] = {
+ROM_TABLE_IN_RODATA SPARK_MOTION ElementCardsSparkMotions[] = {
     {toFIXED(0.125),  62, 1},
     {toFIXED(0.125),  62, 1},
     {-toFIXED(0.125), 62, 1},
@@ -3012,17 +3028,17 @@ const SPARK_MOTION ElementCardsSparkMotions[] = {
 };
 
 // The three bites' ticks.
-const Uint8 TripleChompBiteTicks[] = {0, 12, 24};
+const Uint8               TripleChompBiteTicks[] = {0, 12, 24};
 
 // Each breath's length, the tick its burst starts, and the glow's widest size
 // by variant.
-const Uint8 BreathTicks[]          = {90, 38, 32, 48};
+ROM_TABLE_IN_RODATA Uint8 BreathTicks[]          = {90, 38, 32, 48};
 
 // The tick the burst starts on, by breath.
-const Uint8 BreathBurstTicks[]     = {56, 0, 0, 0};
+ROM_TABLE_IN_RODATA Uint8 BreathBurstTicks[]     = {56, 0, 0, 0};
 
 // The glow's widest size, in pixels, by variant.
-const Uint8 BreathMaxSizes[]       = {24, 32, 32, 24};
+const Uint8               BreathMaxSizes[]       = {24, 32, 32, 24};
 
 // The four jaws of variant 2, by breath: their start ticks; the tables after it
 // give their growth and their x from the mouth.

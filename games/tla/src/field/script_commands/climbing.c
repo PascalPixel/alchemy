@@ -1,6 +1,11 @@
 // Jumping, climbing and stepping onto and off ropes and tightropes.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
 
 // Whether the ground at position stops a jump: anything but flat ground or a
 // plain slope (TERRAIN_FLAT to TERRAIN_SLOPE_Y) on a field map; never on the

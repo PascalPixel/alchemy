@@ -1,6 +1,23 @@
 // The battle Djinn menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
+
+// The arrow tile mnBattleDjinnMenuRun copies to the two BG tiles from
+// DJINN_MENU_ARROW_TILE each tick: the first blinks (four ticks shown, four
+// blank), the second stays.
+extern const Uint8 DjinnMenuBlinkTile[32];
+
+// Where each element's icon and standby count sit in the party status window's
+// Djinn column, in tiles, for the Djinn menu to blink them.
+extern Uint8       DjinnMenuElementXOffsets[4];
+extern Uint8       DjinnMenuElementYOffsets[4];
 
 // The Japanese list window is 9 tiles wide from column 21 and a recovering
 // Djinni's turns stand at x 40.
@@ -685,7 +702,3 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
     slSynch(1);
     return encodedDjinn;
 }
-
-#undef DJINN_LIST_X
-#undef DJINN_LIST_WIDTH
-#undef DJINN_TURNS_X

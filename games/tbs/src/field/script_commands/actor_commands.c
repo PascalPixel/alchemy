@@ -1,6 +1,14 @@
 // Script commands on actors: placing, moving and animating them.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/scene_tables.h"
+#include "field/script.h"
+#include "field/sprite.h"
+#include "game/main_routine_state.h"
+#include "macros.h"
+#include "sprite_ids.h"
 
 // Returns an actor, or NULL if it does not exist.
 ACTOR *fdActorGetById(Sint32 actorId)
@@ -978,12 +986,3 @@ Sint32 fdActorFindBySprite(Sint32 sprite)
     }
     return result;
 }
-
-#undef DUST_PUFF_DRAG_X
-#undef DUST_PUFF_DRAG_Z
-#undef ACTOR_WATCH_ACTOR_MASK
-#undef FOLLOW_DISTANCE
-#undef REPEATED_MOTION_MAX
-#undef REPEATED_MOTION_SCRIPT_BYTES
-#undef LEDGE_JUMP_SINK_TICKS
-#undef LEDGE_JUMP_LANDING_TICKS

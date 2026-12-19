@@ -2,10 +2,32 @@
 // canvas.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// Cybele: her sprites' poses, and the pictures of her thorns, flowers, chips,
+// sparks and blasts.
+extern const Uint8     CybeleObjectPoses[];
+extern const Uint16    CybeleThornPictures[];
+extern const Uint8     CybeleThornWidths[];
+extern ROM_TABLE Uint8 CybeleThornHeights[];
+extern const Uint16    CybeleFlowerPictures[];
+extern const Uint8     CybeleFlowerSizes[];
+extern const Uint16    CybeleChipPictures[];
+extern const Uint8     CybeleChipWidths[];
+extern const Uint8     CybeleChipHeights[];
+extern const Uint16    CybeleSparkPictures[];
+extern const Uint8     CybeleSparkSizes[];
+extern const Uint16    CybeleBlastPictures[];
+extern const Uint16    CybeleBlastSizes[];
 
 // Opens the canvas layer on BG2, tiled across its map, and closes it again at
 // once.
-UNUSED void btEffectOpenAndCloseTiledCanvas(void)
+UNUSED void            btEffectOpenAndCloseTiledCanvas(void)
 {
     btEffectStartTiledCanvas(BGCNT_PRIORITY(1));
     btEffectEndCanvasLayer();
@@ -666,39 +688,3 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     btEffectEndCanvasLayer();
 }
-
-#undef CYBELE_TICKS
-#undef CYBELE_LANDING_TICK
-#undef CYBELE_DROP_TICK
-#undef CYBELE_BLAST_PICTURES
-#undef CYBELE_VINES
-#undef CYBELE_SPARKS
-#undef CYBELE_THORNS
-#undef CYBELE_CHIPS
-#undef CYBELE_FIRST_SPARK
-#undef CYBELE_FIRST_THORN
-#undef CYBELE_FIRST_CHIP
-#undef CYBELE_DUST_PICTURE
-#undef CYBELE_SPRITES
-#undef CYBELE_MOUTH_LEFT
-#undef CYBELE_MOUTH_RIGHT
-#undef CYBELE_CANVAS_X
-#undef CYBELE_DISSOLVE_RUNS
-#undef CYBELE_DISSOLVE_BAND
-#undef CYBELE_DISSOLVE_PIXELS
-#undef CYBELE_VINE_TICKS
-#undef CYBELE_VINE_GROW_TICKS
-#undef CYBELE_VINES_DRAWN
-#undef CYBELE_FLYING_CHIPS
-#undef CYBELE_FIRST_FLYING_CHIP
-#undef CYBELE_TARGET_SPARKS
-#undef CYBELE_SPARKS_END
-#undef CYBELE_TARGET_DUST
-#undef CYBELE_TARGET_DUST_DRAWN
-#undef CYBELE_DUST_SPREAD
-#undef CYBELE_DUST_LAST_TICK
-#undef CYBELE_VINE_WIDTH
-#undef CYBELE_VINE_TIP_HEIGHT
-#undef CYBELE_VINE_STEM_HEIGHT
-#undef CYBELE_RING_HALF_WIDTH
-#undef CYBELE_RING_HALF_HEIGHT

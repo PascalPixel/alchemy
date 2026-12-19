@@ -20,16 +20,16 @@
 
 #include "item_ids.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_effect.h"
 #include "field/script_inline.h"
 #include "macros.h"
-#include "scene/scene.h"
-#include "field/call.h"
+#include "scene/exits/jupiter_lighthouse.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "field/metatile_target.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
-#include "window/window.h"
 #include "scene/lighthouse_palettes.h"
 
 // Set as each locked door opens to its key.

@@ -3,6 +3,10 @@
 // targets react a few ticks later.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Puffs of dust in PARTICLES.
 #define GROWTH_DUST                          512
@@ -621,22 +625,3 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef GROWING_COLUMNS_VINE_DUST_PICTURES
-#undef GROWING_COLUMNS_PILLAR_DUST_PICTURES
-#undef THORN_SMALL_PICTURE
-#undef VINE_COLUMNS
-#undef VINE_TICKS
-#undef GREEN_VINE_WIDTH
-#undef GREEN_VINE_HEIGHT
-#undef GREEN_VINE_PICTURES
-#undef GROWTH_DUST
-#undef THORN_DUST
-#undef DUST_PUFF_TICKS
-#undef GROWING_COLUMNS
-#undef THORN_BIG_LEAN
-#undef THORN_SMALL_LEAN
-#undef THORN_BIG_WIDTH
-#undef THORN_BIG_HEIGHT
-#undef THORN_SMALL_PICTURE_WIDTH
-#undef THORN_SMALL_PICTURE_HEIGHT

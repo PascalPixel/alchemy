@@ -1,6 +1,8 @@
 // The debug palette editor.
 
 #include "field_engine_internal.h"
+#include "debug/debug.h"
+#include "window/window.h"
 
 // The palettes, as plain halfwords, and where the editor draws: from column 13
 // of row 1 of screen block 4.
@@ -185,10 +187,3 @@ redraw:
     slWindowLoadGraphics();
     slPrintClear();
 }
-
-#undef EDITOR_PALETTE
-#undef EDITOR_MAP
-#undef EDITOR_NUMBER_TILE
-#undef EDITOR_SWATCH_TILE
-#undef EDITOR_PALETTES
-#undef EDITOR_BLINK_TICKS

@@ -3,6 +3,11 @@
 // the centre line, or by a dissolve, which no scene uses.
 
 #include "field_engine_internal.h"
+#include "field/map_grid.h"
+#include "game/main_routine_state.h"
+#include "graphics/display_transition.h"
+#include "graphics/palette_buffers.h"
+#include "window/stubs.h"
 
 // The widest a line's window reaches from the left edge in
 // WINDOW_TRANSITION_NOISE: WIN0H's right edge is a byte.
@@ -1047,13 +1052,3 @@ void fdScreenTransitionStartDissolveHeld(Sint32 mode)
     slSetEvent(fdScreenTransitionUpdateDissolve, EVENT_PASS_TICK);
     slSynch(120);
 }
-
-#undef TRANSITION_NOISE_EDGE_MAX
-#undef TRANSITION_ELLIPSE_RISE
-#undef TRANSITION_EDGE_OFFSETS
-#undef TRANSITION_LOW_ELLIPSE_RISE
-#undef TRANSITION_RADIUS_STEP
-#undef CENTER_LINE_HIDDEN_FIRST
-#undef CENTER_LINE_HIDDEN_SECOND
-#undef DISSOLVE_COVER_COLOR
-#undef CLAMP_EDGES_TO_SCREEN

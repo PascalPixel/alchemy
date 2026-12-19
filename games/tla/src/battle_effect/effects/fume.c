@@ -1,6 +1,13 @@
 // Fume.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle_effect/battle_effect_table.h"
+
+// Fume's levels, one row a level (FUME_LEVEL_COLUMN).
+extern const Uint16 FumeLevels[][FUME_COLUMNS];
 
 #define FUME_TICKS                50
 // The tick the plume's head reaches the target and the target is hit.
@@ -308,22 +315,3 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef FUME_TICKS
-#undef FUME_HIT_TICK
-#undef FUME_SEGMENTS
-#undef FUME_CORNERS
-#undef FUME_QUADS
-#undef FUME_STRIP_VERTICES
-#undef FUME_STRIP_MESH
-#undef FUME_ARC_GROWTH
-#undef FUME_ARC_SPAN
-#undef FUME_THICKNESS
-#undef FUME_SWAY
-#undef FUME_DIM_TICK
-#undef FUME_HEAD_SCALE
-#undef FUME_BURSTS_MAX
-#undef FUME_BURST_PICTURE_TICKS
-#undef FUME_BURST_TICKS
-#undef FUME_FLASH_BURST_PICTURES
-#undef FUME_DRAGON_HEAD_PICTURES

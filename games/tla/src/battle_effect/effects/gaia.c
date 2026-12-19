@@ -1,6 +1,24 @@
 // Gaia, and the effect sprites with tiles of their own.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// The scale each of Gaia's rocks starts from before it grows.
+extern const SCALE      GaiaUnitScale;
+
+// Gaia: the growing wall's rows, the flame's pictures, the wall layer's shift
+// and the late rocks.
+extern ROM_TABLE Uint16 GaiaRowPictures[];
+extern ROM_TABLE Uint8  GaiaRowWidths[];
+extern ROM_TABLE Uint16 GaiaFlamePictures[];
+extern ROM_TABLE Uint8  GaiaFlameWidths[];
+extern ROM_TABLE Uint8  GaiaFlameHeights[];
+extern const Sint8      GaiaBg2Shifts[][3];
+extern const Uint8      GaiaLateRockColumns[];
 
 // Ticks of Gaia.
 #define GAIA_TICKS             192
@@ -592,22 +610,3 @@ void *btEffectSpriteCreateWithTiles(Sint32 width,
     sprite->oam.bits.tile  = entries[sprite->slot].offset >> 5;
     return found;
 }
-
-#undef GAIA_TICKS
-#undef GAIA_WALL_WIDEN_TICK
-#undef GAIA_WALL_STAND_TICK
-#undef GAIA_WALL_SINK_TICK
-#undef GAIA_ROCKS
-#undef GAIA_EARLY_ROCKS
-#undef GAIA_FIRST_ROCK
-#undef GAIA_LATE_ROCK_COLUMNS
-#undef GAIA_ROCK_STAGGER
-#undef GAIA_DUST
-#undef GAIA_DUST_SHOWN
-#undef GAIA_ROW_HEIGHT
-#undef GAIA_ROW_PICTURES
-#undef GAIA_FLAME_PICTURES
-#undef GAIA_WALL_TOP_WIDTH
-#undef GAIA_WALL_TOP_HEIGHT
-#undef GAIA_WALL_FOOT_WIDTH
-#undef GAIA_WALL_FOOT_HEIGHT

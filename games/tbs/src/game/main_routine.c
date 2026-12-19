@@ -305,7 +305,7 @@ void gmMainRoutineRun(Sint32 start)
         else if (MainRoutineStateWork.returnMusic != -1)
         {
             // Back where the party was: resume the music saved when the Pause
-            // menu last opened (field_engine.c).
+            // menu last opened (field_engine_run.c).
             slSoundPlayStub(MainRoutineStateWork.returnMusic);
         }
         else

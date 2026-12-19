@@ -1,6 +1,11 @@
 // Haunt and the orbiting spirals.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The particles Haunt scatters at random about its centre as it starts, up to
 // 64 pixels out along each axis.
@@ -263,12 +268,3 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef HAUNT_SCATTERED
-#undef HAUNT_SKULLS
-#undef HAUNT_SLOTS
-#undef ORBITING_SPIRALS
-#undef ORBITING_SPIRALS_RADIUS
-#undef ORBITING_SPIRALS_INTERVAL
-#undef ORBITING_SPIRALS_LIFE
-#undef ORBITING_SPIRALS_PARTY_START_X

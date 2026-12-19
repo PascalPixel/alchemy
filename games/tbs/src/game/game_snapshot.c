@@ -1,6 +1,10 @@
 // Equipping a given item, and the equipment put aside for the Colosso.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "field/script.h"
+#include "flags.h"
+#include "game/inventory_slots.h"
+#include "item_ids.h"
 
 // Gives a unit `itemId` and equips every exactly matching inventory entry.
 void gmInventoryAddAndEquip(Sint32 unitId, Sint32 itemId)
@@ -131,5 +135,3 @@ void gmInventorySnapshotRestore(void)
         gmFlagClear(FLAG_COLOSSO_HOLDS_EQUIPMENT);
     }
 }
-
-#undef INVENTORY_SNAPSHOT_SENTINEL

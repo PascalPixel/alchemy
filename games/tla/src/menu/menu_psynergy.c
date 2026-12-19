@@ -2,7 +2,24 @@
 // Psynergy lists, targets, and the L and R shortcuts.
 
 #include "menu_internal.h"
-#include "window/menu_selection.h"
+#include "item_state.h"
+#include "psynergy_state.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "field/field_script.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/item_use.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
+#include "menu/selection.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/screens.h"
+#include "window/select.h"
+#include "window/stubs.h"
 
 // The bits of a listed Psynergy the info window's description is found by:
 // nine, where the list's other reads take PSYNERGY_ABILITY_MASK's fourteen.
@@ -378,7 +395,6 @@ Sint32 mnPsynergyMenuClassifySelectedPsynergy(void)
     return classification;
 }
 
-Sint32 mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode);
 Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused);
 
 // Shows side partySlot's icon, collects the actions of the member chosen there
@@ -544,8 +560,6 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
     menu->pageArrows[1]->motion = ICON_HIDDEN;
     return result;
 }
-
-void mnPsynergyMenuDrawPsynergyIcons(Uint16 *psynergies);
 
 // Collects the owner's Psynergy and redraws the list, saying when it is empty.
 void mnPsynergyMenuRefreshMemberPsynergy(Sint32 ownerId)
@@ -1201,8 +1215,6 @@ mnPsynergyMenuDrawPage(WINDOW *window, Sint32 unused, const PAGED_LIST *state)
 
 // The Japanese list puts its cursor further right.
 #define PSYNERGY_LIST_CURSOR_X JAPANESE_OR(98, 88)
-
-Bool   mnPsynergyMenuIsActionRestricted(Sint32 actionEntry);
 
 // The Psynergy list of the party member in side paneIndex, five a page. Up and
 // Down move the cursor, Left and Right turn pages, L and R change party member,

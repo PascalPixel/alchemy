@@ -3,6 +3,54 @@
 // Daedalus, Megaera and Iris add, and a unit's motion graphics.
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
+#include "item_ids.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_effect_params.h"
+#include "battle/first_strike.h"
+#include "battle/staging.h"
+#include "battle_effect/battle_effect_ids.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/window.h"
+
+// What btMotionCallBeast saves of the battle object a called beast borrows, for
+// btMotionDismissBeast to put back.
+typedef struct SAVED_BATTLE_OBJECT
+{
+    BATTLE_OBJECT object;     // The borrowed object, copied whole.
+    Uint32       *buf;        // The beast's pictures: a heap block of its own,
+                              // or ActorSpriteSlots when the object borrowed is
+                              // another side's.
+    Uint8         unitId;     // The unit whose battle object the beast borrows.
+    Uint8         single;     // 1 when the caster and its first target are on
+                              // opposite sides: the beast takes the caster's
+                              // own object.
+    Uint8         reactivate; // 1 when the borrowed object had to be made
+                              // first.
+    Uint16        classId;    // The beast's enemy id (ENEMY_WILD_WOLF and so
+                              // on).
+} SAVED_BATTLE_OBJECT;
+
+// btStagingRunFullScreen's mode bit that hides the acting unit too, as the
+// summons do.
+#define STAGING_HIDE_ACTOR  1
+// btStagingRunFullScreen's mode bit for Daedalus's strike at the turn's end:
+// the acting unit plays no cast, with no pose, sound or star field.
+#define STAGING_NO_CAST     2
+
+// btStagingRunAttack's mode bit for Meld: BATTLE_PLAN.partnerId runs in beside
+// the attacker.
+#define ATTACK_WITH_PARTNER 32
 
 // The plan of the extra action Daedalus queues for the turn's end
 // (COMMAND_DAEDALUS): ABILITY_DAEDALUS_STRIKE from a random unit of the queuing

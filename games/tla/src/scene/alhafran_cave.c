@@ -17,11 +17,11 @@
 // This unit declares its own form of fdActorCycleSpriteColors, below.
 #define OWN_fdActorCycleSpriteColors
 
-#include "game/game.h"
+#include "flags.h"
 #include "macros.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/alhafra.h"
 #include "scene/ground_effects.h"
 #include "field/script_inline.h"
 #include "edition.h"

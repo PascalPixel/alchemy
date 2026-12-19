@@ -2,6 +2,8 @@
 // away from the left. Nothing calls these but the stub table.
 
 #include "field_engine_internal.h"
+#include "graphics/palette_buffers.h"
+#include "window/window.h"
 
 // A heading picture: 26 by 5 tiles of 16 colours, drawn from tile 16 of
 // character block 0 and shown in the window palette on BG0, 2 metatiles from
@@ -109,7 +111,7 @@ void fdHeadingWipeTilePixel(Sint32 x, Sint32 y, Uint32 pixel)
     }
 }
 
-extern Sint16 HeadingWipeSteps[];
+extern const Sint16 HeadingWipeSteps[];
 // HeadingWipeSteps' last entry, after its last diagonal.
 #define HEADING_WIPE_END (-9)
 
@@ -155,15 +157,3 @@ void fdHeadingClose(void)
                REG_DMA3);
     REG_DISPCNT ^= DISPCNT_BG0_ON;
 }
-
-#undef HEADING_COLUMNS
-#undef HEADING_ROWS
-#undef HEADING_LEFT
-#undef HEADING_TOP
-#undef HEADING_FIRST_TILE
-#undef HEADING_TILES
-#undef HEADING_TILE_BYTES
-#undef HEADING_BLANK_METATILE
-#undef HEADING_OPEN_TICKS
-#undef HEADING_OPEN_STEP
-#undef HEADING_WIPE_END

@@ -1,6 +1,13 @@
 // The Kirin summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 #define KIRIN_CHARGE_TICKS       96  // ticks of the charge and the wall of fire
 #define KIRIN_SWEEP_TICKS        120 // ticks of Kirin's bound through the hoop
@@ -504,17 +511,3 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef KIRIN_BLOB_BYTES
-#undef KIRIN_SPRITES
-#undef KIRIN_FOREST_SPEED_MAX
-#undef KIRIN_BOUND_HEIGHT
-#undef KIRIN_LEAP_AWAY_HEIGHT
-#undef KIRIN_CHARGE_LEAP_HEIGHT
-#undef KIRIN_HOOP_MOTES
-#undef KIRIN_TRAIL_MOTES
-#undef KIRIN_COLUMN_BLOBS
-#undef KIRIN_BLOB_SLIDE_MAX
-#undef KIRIN_BURST_MOTES
-#undef KIRIN_BURSTS_FREED
-#undef KIRIN_BURSTS_DRAWN

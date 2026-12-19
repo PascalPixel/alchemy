@@ -1,6 +1,10 @@
 // Fire Puppet and Whiplash.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
 
 #define FIRE_PUPPET_TICKS       103
 // The ghost's trail is PUPPET_SEGMENTS pairs of corners, laid in the map cell
@@ -495,45 +499,3 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef FIRE_PUPPET_TICKS
-#undef PUPPET_SEGMENTS
-#undef PUPPET_CORNERS
-#undef PUPPET_QUADS
-#undef PUPPET_STRIP_VERTICES
-#undef PUPPET_STRIP_MESH
-#undef PUPPET_TARGET_COPY
-#undef PUPPET_RISE_TICK
-#undef PUPPET_CURL_SPEED
-#undef PUPPET_CURL_MAX
-#undef PUPPET_STRIKE_TICK
-#undef PUPPET_RETURN_TICK
-#undef PUPPET_RETURN_TICKS
-#undef PUPPET_CASTER_RISE_TICK
-#undef PUPPET_SKULL_GROWTH
-#undef PUPPET_WIDTH
-#undef PUPPET_PINCH
-#undef PUPPET_PINCH_STEP
-#undef PUPPET_PINCH_START
-#undef PUPPET_SWAY
-#undef PUPPET_SKULL_TURN
-#undef FIRE_PUPPET_GHOST_SKULL
-#undef WHIPLASH_TICKS
-#undef WHIPLASH_HIT_TICK
-#undef WHIPLASH_LASH_A
-#undef WHIPLASH_LASH_A_WIDTH
-#undef WHIPLASH_LASH_A_HEIGHT
-#undef WHIPLASH_LASH_B
-#undef WHIPLASH_LASH_B_WIDTH
-#undef WHIPLASH_LASH_B_HEIGHT
-#undef WHIPLASH_LASH_C
-#undef WHIPLASH_LASH_C_WIDTH
-#undef WHIPLASH_LASH_C_HEIGHT
-#undef WHIPLASH_LASH_D
-#undef WHIPLASH_LASH_D_WIDTH
-#undef WHIPLASH_LASH_D_HEIGHT
-#undef WHIPLASH_LASH_E
-#undef WHIPLASH_LASH_E_WIDTH
-#undef WHIPLASH_LASH_E_HEIGHT
-#undef WHIPLASH_LASH_PICTURE_TICKS
-#undef WHIPLASH_MOTES

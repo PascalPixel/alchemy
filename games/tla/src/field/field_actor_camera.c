@@ -2,6 +2,28 @@
 // scrolling or the fixed camera.
 
 #include "field_internal.h"
+#include "flags.h"
+#include "field/facing.h"
+#include "field/map_grid.h"
+
+// A point the fixed camera looks from or at.
+typedef struct ACTOR_CAMERA_POINT
+{
+    FIXED x; // 16.16 fixed-point pixels
+    FIXED y; // 16.16 fixed-point pixels
+    FIXED z; // 16.16 fixed-point pixels
+} ACTOR_CAMERA_POINT;
+
+// The start of the 3D camera's state (heap slot cameraState), as the fixed
+// camera reads it: the eye and target it looks from and at, or the points that
+// stand in for them.
+typedef struct ACTOR_CAMERA_FIXED
+{
+    ACTOR_CAMERA_POINT  eye;
+    ACTOR_CAMERA_POINT  target;
+    ACTOR_CAMERA_POINT *followEye; // when set, used as the eye
+    ACTOR_CAMERA_POINT *followPos; // when set, used as the target
+} ACTOR_CAMERA_FIXED;
 
 // The sprite priority an actor takes on the metatile under a point.
 #define METATILE_PRIORITY(metatiles, x, z)                                     \

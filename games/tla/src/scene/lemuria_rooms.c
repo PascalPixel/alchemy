@@ -8,10 +8,11 @@
 // books, Lunpa hears the party out and bursts his stuck door open to take it to
 // the king.
 
-#include "game/game.h"
+#include "flags.h"
+#include "game/character_ids.h"
 #include "field/script_inline.h"
 #include "edition.h"
-#include "scene/scene.h"
+#include "scene/exits/lemuria.h"
 #include "field/field_script.h"
 #include "text/msg_ids.h"
 #include "scene/cycle_pictures.h"

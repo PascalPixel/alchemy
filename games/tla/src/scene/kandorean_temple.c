@@ -30,9 +30,11 @@
 #include "edition.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "graphics/glyph.h"
-#include "scene/scene.h"
+#include "scene/exits/kandorean_temple.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
 #include "field/call.h"
 #include "text/msg_ids.h"
 

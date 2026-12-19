@@ -3,6 +3,14 @@
 // particles.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "../psynergy_effects.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
+#include "graphics/palette_buffers.h"
+#include "shop/stubs.h"
+#include "sprite_ids.h"
 
 // A Mars Djinni joins the party: it turns to the camera, bounces three times,
 // spins ever faster and shrinks away in a fountain of 24 sparks

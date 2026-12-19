@@ -1,6 +1,11 @@
 // Ply: swaying particles, shrinking orbits and sparks.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/sprite.h"
 
 // Per-tick update: sways 4 pixels either side of targetX, once every 128 ticks.
 void fdEffectSwayParticle(ACTOR *actor)

@@ -2,6 +2,27 @@
 // markers, and zooming the view out while L is held.
 
 #include "../field_psynergy_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "field/facing.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
+#include "field/stubs.h"
+#include "field/world_map.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+// The map screen's marker tiles (fdMapScreenInit draws them).
+typedef enum WORLD_MARKER_TILE
+{
+    WORLD_MARKER_TILE_PARTY   = 0, // where the party is
+    WORLD_MARKER_TILE_SHIP    = 2,
+    WORLD_MARKER_TILE_NEAREST = 3  // the larger dot on the place nearest the
+                                   // cursor
+} WORLD_MARKER_TILE;
 
 // The map screen's image on BG1, in 256 colours. The large image
 // (RESOURCE_WORLD_MAP_PICTURE_LARGE) is 64 by 48 tiles, each row of tiles
@@ -1092,23 +1113,3 @@ const WORLD_MAP_PLACE *fdWorldMapPlacesGetTable(void)
 {
     return WorldMapPlaces;
 }
-
-#undef IMAGE_WIDTH
-#undef IMAGE_HEIGHT
-#undef IMAGE_TILES_ACROSS
-#undef IMAGE_ROW_BYTES
-#undef MAP_SCREEN_TILES
-#undef IMAGE_SCROLL_MAX_X
-#undef IMAGE_SCROLL_MAX_Y
-#undef IMAGE_DRAWN_COLUMNS
-#undef IMAGE_DRAWN_ROWS
-#undef WORLD_MAP_CURSOR_MIN_X
-#undef WORLD_MAP_CURSOR_MAX_X
-#undef WORLD_MAP_CURSOR_MAX_Y
-#undef WORLD_MAP_CURSOR_MIN_SPEED
-#undef WORLD_MAP_CURSOR_MAX_SPEED
-#undef WORLD_MAP_CURSOR_ACCELERATION
-#undef WORLD_MAP_NAME_REACH
-#undef WORLD_MAP_MARKER_BLEND_STEPS
-#undef SCROLL_X
-#undef SCROLL_Y

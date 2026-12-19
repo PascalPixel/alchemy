@@ -1,6 +1,47 @@
 // Collecting the party's battle commands.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "djinn_ids.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
+
+// While a party member's commands are chosen (mnBattleCollectPartyCommands):
+// the screen x of the party member's portrait sprite, in pixels.
+#define BATTLE_PORTRAIT_X            JAPANESE_OR(4, 0)
+
+// Where "Attack" is written in its window once chosen, in pixels.
+#define BATTLE_COMMAND_NAME_X        FRENCH_OR(14, 16)
+
+// The screen x of the chosen command's icon, in pixels, while the summon list
+// is open.
+#define BATTLE_SUMMON_ICON_X         JAPANESE_OR(104, 80)
+
+// The chosen summon's window, in tiles.
+#define BATTLE_SUMMON_WINDOW_WIDTH   JAPANESE_OR(14, 17)
+
+// The tile columns of a summon's first Djinn cost in the battle's summon
+// command: its element icon, then its count.
+#define BATTLE_SUMMON_ELEMENT_COLUMN JAPANESE_OR(10, 13)
+#define BATTLE_SUMMON_COST_COLUMN    JAPANESE_OR(11, 14)
+
+// The chosen item's window.
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
+#    define BATTLE_ITEM_WINDOW_WIDTH 16
+#else
+#    define BATTLE_ITEM_WINDOW_WIDTH 15
+#endif
+
+#define BATTLE_OK           0x80 // ABILITY_DEFINITION.flags: usable in battle
 
 // Flee's priority, above every other action's: the party flees first in the
 // turn.
@@ -953,6 +994,3 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
     slHeapSlotRelease(HEAP_SLOT_BATTLE_MENU);
     return commandCount;
 }
-
-#undef FLEE_PRIORITY
-#undef OVERFLOWED_PRIORITY

@@ -3,6 +3,8 @@
 // each one's sprite, animation, priority and colour mode.
 
 #include "field_internal.h"
+#include "field_animation.h"
+#include "field/field_state.h"
 
 void   fdSpriteViewerSetLayerPriority(Sint32 layerIndex, Sint32 priority);
 void   fdSpriteViewerSetLayerColorMode(Sint32 layerIndex, Sint32 colorMode);

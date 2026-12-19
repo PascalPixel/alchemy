@@ -1,6 +1,13 @@
 // The battle item menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
 
 // Says whether party member `unit` can use inventory entry `itemId` in battle:
 // ITEM_BATTLE_USE_OK; ITEM_BATTLE_USE_NO_EFFECT, "Using this will have no
@@ -403,5 +410,3 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     slSynch(1);
     return result;
 }
-
-#undef REFUSAL_TEXT_LENGTH

@@ -14,9 +14,9 @@
 
 #include "field/field_state.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/scene_actors.h"
 #include "text/msg_ids.h"
 
 // The ROM's callers here are compiled with no declaration in scope, as against

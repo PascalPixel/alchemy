@@ -1,6 +1,12 @@
 // The Boreas summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // The two parts' lengths in ticks: the opening, of the crystals, the block and
 // the spray; and the torrent.
@@ -695,43 +701,3 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef BOREAS_OPENING_TICKS
-#undef BOREAS_TORRENT_TICKS
-#undef BOREAS_CRUMBLE_A_TICK
-#undef BOREAS_CRUMBLE_B_TICK
-#undef BOREAS_CRUMBLE_C_TICK
-#undef BOREAS_BLOCK_DROP_TICK
-#undef BOREAS_BLOCK_LAND_TICK
-#undef BOREAS_BLOCK_SINK_TICK
-#undef BOREAS_SPRAY_TICK
-#undef BOREAS_SPARKLES_TICK
-#undef BOREAS_TORRENT_RISE_TICK
-#undef BOREAS_TORRENT_CRASH_TICK
-#undef BOREAS_TORRENT_DAMAGE_TICK
-#undef BOREAS_MASS_CRYSTALS
-#undef BOREAS_SHARDS
-#undef BOREAS_SPRAY
-#undef BOREAS_SPRAY_SPARKLES
-#undef BOREAS_TORRENT_CRYSTALS
-#undef BOREAS_TORRENT_SPARKLES
-#undef BOREAS_CRYSTAL_WIDTH
-#undef BOREAS_CRYSTAL_HEIGHT
-#undef BOREAS_BIG_BLOCK_WIDTH
-#undef BOREAS_BIG_BLOCK_HEIGHT
-#undef BOREAS_STREAK_WIDTH
-#undef BOREAS_STREAK_HEIGHT
-#undef BOREAS_POINTS
-#undef BOREAS_POINT_X
-#undef BOREAS_POINT_Y
-#undef BOREAS_CRYSTALS_AFTER_CRUMBLE_A
-#undef BOREAS_CRYSTALS_AFTER_CRUMBLE_B
-#undef BOREAS_SPARKLE_LIFE
-#undef BOREAS_RAIN_LAST_REFILL_TICK
-#undef BOREAS_SHATTER_FLOOR_Y
-#undef BOREAS_SPARKLE_SINK_TICK
-#undef BOREAS_SPARKLE_LAST_BIRTH
-#undef BOREAS_TARGETS_X_SHIFT
-#undef BOREAS_SPRAY_SIZE
-#undef BOREAS_SPRITE_ROWS
-#undef BOREAS_SPRITES

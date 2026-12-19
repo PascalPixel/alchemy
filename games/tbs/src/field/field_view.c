@@ -3,6 +3,9 @@
 // out a screen line at a time.
 
 #include "field_internal.h"
+#include "macros.h"
+#include "field/map_grid.h"
+#include "field/world_map_affine.h"
 
 // The longest fdMapGridWaitForShakeToSettle waits, five seconds.
 #define MAPGRID_SHAKE_SETTLE_TICKS         300
@@ -157,7 +160,3 @@ void fdWorldMapBuildScanlineTable(FIXED               pitchSlope,
         scanline++;
     }
 }
-
-#undef MAPGRID_SHAKE_SETTLE_TICKS
-#undef MAPGRID_SHAKE_SETTLE_MAX_AMPLITUDE
-#undef WORLD_MAP_TILE_MAP_BYTES

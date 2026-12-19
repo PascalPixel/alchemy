@@ -4,6 +4,13 @@
 // maps and HBlank scroll they show.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "resource_ids.h"
+#include "battle/battle_camera.h"
+#include "battle/formations.h"
+#include "battle/staging.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The curtain's first tile in BG character block 1.
 #define TRANSITION_CURTAIN_FIRST_TILE 128

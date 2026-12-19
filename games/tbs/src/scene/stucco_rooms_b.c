@@ -44,6 +44,8 @@
 #include "sounds.h"
 #include "field/actor_script.h"
 #include "field/script.h"
+#include "scene/exits/tolbi.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE StuccoRoomsBEntrances[];

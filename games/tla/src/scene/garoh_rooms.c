@@ -14,10 +14,10 @@
 
 #include "field/field_engine_script.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
 #include "text/msg_ids.h"
-#include "scene/scene.h"
+#include "scene/exits/osenia.h"
 #include "shop/shop.h"
 
 // The morning after a night at the inn (scGarohRoomsWakeAtInn).

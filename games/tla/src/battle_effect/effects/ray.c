@@ -1,6 +1,11 @@
 // Ray.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// The sparks each of Ray's bolts throws a tick, by variant.
+extern const Uint8 RaySparks[][2];
 
 #define RAY_TICKS       64
 
@@ -225,10 +230,3 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef RAY_TICKS
-#undef RAY_SPARK_COUNT
-#undef RAY_PICTURES
-#undef RAY_COUNT
-#undef RAY_FLASH_LEVEL
-#undef RAY_WIDE_CANVAS_SHIFT

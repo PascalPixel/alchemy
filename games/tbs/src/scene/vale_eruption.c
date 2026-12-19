@@ -33,11 +33,12 @@
 // Sanctum's entrance scene does (sol_sanctum_entrance.c).
 
 #include "flags.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/sol_sanctum.h"
 #include "text/msg_ids.h"
 
 extern Sint32         ValeEruptionLeaderWalksDown[];

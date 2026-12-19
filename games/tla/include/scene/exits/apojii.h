@@ -1,0 +1,57 @@
+#ifndef ALCHEMY_SCENE_EXITS_APOJII_H
+#define ALCHEMY_SCENE_EXITS_APOJII_H
+
+// SceneIdApojiiIslands's doors and entrances: a door's one number names both
+// ways.
+enum
+{
+    APOJII_ISLANDS_WORLD_MAP_A                    = 1,
+    APOJII_ISLANDS_APOJII_ISLANDS_HAZE_NORTH      = 2,
+    APOJII_ISLANDS_APOJII_ISLANDS_HAZE_SOUTH      = 3,
+    APOJII_ISLANDS_APOJII_ISLANDS_SHOPS_SOUTHEAST = 4,
+    APOJII_ISLANDS_APOJII_ISLANDS_SHOPS_SOUTHWEST = 5,
+    APOJII_ISLANDS_APOJII_ISLANDS_SHOPS_EAST      = 6,
+    APOJII_ISLANDS_APOJII_ISLANDS_SHOPS_WEST      = 7,
+    APOJII_ISLANDS_APOJII_ISLANDS_SHOPS_NORTHWEST = 8,
+    APOJII_ISLANDS_MIKASALLA_ROOMS_SANCTUM        = 9,
+};
+
+// SceneIdApojiiIslands's exits that no entrance shares a number with.
+enum
+{
+    APOJII_ISLANDS_TO_WORLD_MAP_AQUA_ROCK = 77,
+};
+
+// SceneIdApojiiIslandsHaze's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    APOJII_ISLANDS_HAZE_APOJII_ISLANDS_NORTH          = 1,
+    APOJII_ISLANDS_HAZE_APOJII_ISLANDS_SOUTH          = 2,
+    APOJII_ISLANDS_HAZE_APOJII_ISLANDS_CAVE_SOUTHWEST = 3,
+    APOJII_ISLANDS_HAZE_APOJII_ISLANDS_CAVE_SOUTHEAST = 4,
+    APOJII_ISLANDS_HAZE_APOJII_ISLANDS_CAVE_NORTH     = 5,
+};
+
+// SceneIdApojiiIslandsShops's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_SOUTHEAST = 1,
+    APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_SOUTHWEST = 2,
+    APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_EAST      = 3,
+    APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_WEST      = 4,
+    APOJII_ISLANDS_SHOPS_APOJII_ISLANDS_NORTHWEST = 5,
+    APOJII_ISLANDS_SHOPS_SEA_OF_TIME_ISLET        = 6,
+};
+
+// SceneIdApojiiIslandsCave's doors and entrances: a door's one number names
+// both ways.
+enum
+{
+    APOJII_ISLANDS_CAVE_APOJII_ISLANDS_HAZE_SOUTHWEST = 3,
+    APOJII_ISLANDS_CAVE_APOJII_ISLANDS_HAZE_SOUTHEAST = 4,
+    APOJII_ISLANDS_CAVE_APOJII_ISLANDS_HAZE_NORTH     = 5,
+};
+
+#endif

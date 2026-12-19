@@ -2,6 +2,9 @@
 // result.
 
 #include "shop_internal.h"
+#include "forge.h"
+#include "game/character.h"
+#include "menu/menu.h"
 
 // The forge's recipe for an item, or NULL when it has none; the table ends at
 // an item of -1.

@@ -18,16 +18,13 @@
 
 #include "ability_ids.h"
 #include "flags.h"
-#include "item_ids.h"
-#include "debug/debug.h"
+#include "macros.h"
 #include "field/script.h"
-#include "field/speaker.h"
-#include "graphics/graphics.h"
-#include "scene/floating_nut.h"
 #include "scene/catch_nut.h"
+#include "scene/exits/kolima.h"
+#include "scene/floating_nut.h"
 #include "scene/kolima_palette.h"
 #include "scene/pushed_actor.h"
-#include "macros.h"
 
 extern SCENE_ENTRANCE KolimaForestGladeEntrances[];
 extern Uint32         KolimaForestGladeExits[];

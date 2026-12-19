@@ -1,6 +1,8 @@
 // The walls of Berserk, Spasm and Recovery.
 
 #include "../battle_effect_internal.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define MIRRORED_WALL_TICKS 48 // ticks of the wall
 

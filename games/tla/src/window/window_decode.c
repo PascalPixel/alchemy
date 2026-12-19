@@ -3,11 +3,38 @@
 // articles, plurals and possessives each language puts around them.
 
 #include "window_internal.h"
+#include "message_codes.h"
+#include "decoded_text.h"
+#include "enemy_ids.h"
+#include "battle/battle_unit.h"
+#include "text/msg_ids.h"
+#include "window/articles.h"
+#include "window/message_reader.h"
+#include "window/text_font.h"
+
+// Writes code at position in the ring of decoded text and steps position on,
+// wrapping at the ring's end.
+#define TEXT_APPEND(entries, position, code)                                   \
+    ((entries)[position] = (code),                                             \
+     (position)          = ((position) + 1) & TEXT_BUFFER_MASK)
+
+// The space a decoded em dash opens with: a plain space in the European
+// editions, code 143 in the others.
+#if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
+    || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
+#    define TEXT_ARGUMENT_SPACE ' '
+#else
+#    define TEXT_ARGUMENT_SPACE 143
+#endif
+
+// A name the decoder writes out into a message, decoded first into a buffer of
+// this many halfwords.
+#define MESSAGE_NAME_HALFWORDS 24
 
 // The number of article kinds in each edition's table (articles.c), and the
 // mask a name's kind is read through.
-#define ARTICLE_KINDS     BY_LANGUAGE(8, 8, 8, 5, 8, 11)
-#define ARTICLE_KIND_MASK SPANISH_OR(15, 7)
+#define ARTICLE_KINDS          BY_LANGUAGE(8, 8, 8, 5, 8, 11)
+#define ARTICLE_KIND_MASK      SPANISH_OR(15, 7)
 
 // The article strings of one language, by kind, copied whole (articles.c).
 typedef struct ARTICLE_TABLE
@@ -1310,10 +1337,3 @@ Sint32 mnMessageDecode(Sint32 msg, Sint32 clear)
 }
 
 #endif
-
-#undef ARTICLE_KINDS
-#undef ARTICLE_KIND_MASK
-#undef PLURAL_ITEM_NAMES_OFFSET
-#undef SUFFIX_START
-#undef POSSESSIVE_COUNT
-#undef MYSTERY_MAN_MESSAGE

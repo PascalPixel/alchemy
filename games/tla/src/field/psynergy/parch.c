@@ -1,7 +1,14 @@
 // Parch, then two drawing helpers of the Ring's: a canvas pixel on a circle,
 // and its 16 by 16-tile picture copied to BG0 clipped to the screen.
 
+#include "metatile.h"
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/field_engine_script.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "window/window.h"
 
 // Parch cast on a target: runs fdPsynergyParch.
 void fdPsynergyParchOnTarget(void)
@@ -483,7 +490,3 @@ void fdBgMapDrawClipped16x16(Sint32 x, Sint32 y)
         }
     }
 }
-
-#undef PARCH_DISC_TILE_OFFSET
-#undef PARCH_GLOW_COLORS
-#undef CLIPPED_PICTURE_TILES

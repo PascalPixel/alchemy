@@ -1,6 +1,17 @@
 // Poison Beat, Spinning Beat, the swirl swipe and Spider Web.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "battle/battle_actor.h"
+
+void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// The swirl swipe's six pictures: their sizes, pictures, x and rise.
+extern const Uint8  SwirlSwipePictureWidths[];
+extern const Uint8  SwirlSwipePictureHeights[];
+extern const Uint16 SwirlSwipePictures[];
+extern const Uint8  SwirlSwipePictureX[];
+extern const Sint8  SwirlSwipePictureBiasY[];
 
 // The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect
 // that plays it.
@@ -229,8 +240,3 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectDarkenBackgroundStep);
     btEffectRunImpair(args);
 }
-
-#undef LOAD_QUARTER
-#undef DRAW_QUARTER
-#undef SPIDER_WEB_TICKS
-#undef SPIDER_WEB_QUARTER_SIZE

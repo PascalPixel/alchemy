@@ -1,6 +1,13 @@
 // The link battle timer and the no-flee check.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "game/main_routine_state.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 
 #define COUNTDOWN_START_TICKS (15 * TICKS_PER_SECOND)
 

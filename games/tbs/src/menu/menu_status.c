@@ -2,6 +2,22 @@
 // page, Psynergy page and equipment page.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "psynergy_state.h"
+#include "status_state.h"
+#include "battle/battle.h"
+#include "flags.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "macros.h"
+#include "menu/djinn_menu.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
+#include "menu/status.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
 
 // The party figures the chooser lowers before it raises the chosen one's: eight
 // outside Japan and four in the Japanese edition, as the Status menu's
@@ -2720,31 +2736,3 @@ Sint32 mnStatusScreenLoadStatusIcons(const Uint8 *enabled)
     }
     return 1;
 }
-
-#undef MEMBER_CHOOSER_MEMBER_COUNT
-#undef STATUS_SAVED_TILE_BYTES
-#undef STATUS_SAVED_PALETTE_BYTES
-#undef EQUIP_ROW_NAME_TILE_ROW
-#undef DJINN_LIST_DJINN_PER_ELEMENT
-#undef STATUS_HELP_TEXT_MAX
-#undef STATUS_STAT_DIGITS
-#undef STATUS_STAT_X
-#undef STATUS_EQUIP_PAGE_SIZE
-#undef STATUS_PSYNERGY_CURSOR_X
-#undef STATUS_PSYNERGY_CURSOR_Y
-#undef STATUS_EQUIP_SLOT_X
-#undef STATUS_EQUIP_SLOT_WIDTH
-#undef STATUS_ITEM_PAGE_ICONS_X
-#undef STATUS_ITEM_NAME_X
-#undef STATUS_ITEM_STAT_X
-#undef STATUS_ITEM_EMPTY_MESSAGE_X
-#undef STATUS_EQUIP_WINDOW_WIDTH
-#undef STATUS_EQUIPPED_NAME_X
-#undef SWITCH_HELP_Y
-#undef STATUS_AILMENT_Y
-#undef STATUS_ELEMENT_X
-#undef STATUS_ELEMENT_COLUMN
-#undef EQUIPPED_ICON_X
-#undef EQUIPPED_ICON_Y
-#undef EQUIPPED_ROW_Y
-#undef STAT_LABEL

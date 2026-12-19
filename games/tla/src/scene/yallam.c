@@ -17,9 +17,11 @@
 #include "field/field.h"
 #include "field/field_sprite.h"
 #include "field/field_engine_script.h"
-#include "game/game.h"
-#include "scene/scene.h"
-#include "window/window.h"
+#include "flags.h"
+#include "scene/exits/osenia.h"
+#include "scene/exits/world_map.h"
+#include "scene/exits/yallam.h"
+#include "field/map_grid.h"
 #include "text/msg_ids.h"
 
 // Set once Force has pushed the log off its ledge, to stand upright in the gap

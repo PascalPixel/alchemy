@@ -1,6 +1,11 @@
 // The healing motes of Ply, Wish, Cure, Cure Poison, Tonic and Psy Crystal.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define HEALING_SPARKS          512 // sparks in PARTICLES
 
@@ -485,11 +490,3 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef HEALING_DJINNI_PICTURE
-#undef HEALING_DJINNI_SWAY
-#undef HEALING_MOTES
-#undef HEALING_CURE_RING_LAG
-#undef HEALING_MOTE_DEPTH_NEAR
-#undef HEALING_MOTE_DEPTH_STEP
-#undef HEALING_MOTE_DEPTH_FAR

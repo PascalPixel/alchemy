@@ -22,8 +22,9 @@
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
 #include "field/field_sprite.h"
-#include "game/game.h"
-#include "scene/scene.h"
+#include "flags.h"
+#include "scene/exits/shaman_village.h"
+#include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
 
 // Set once Move has pushed the stone pillar into the gap in the pillar room's

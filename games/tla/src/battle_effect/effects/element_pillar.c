@@ -2,6 +2,58 @@
 // light-streak backdrop with its halved canvas and dimming background.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_state.h"
+
+// A point of a streak: x, y and z.
+typedef struct STREAK_POINT
+{
+    Sint32 x;
+    Sint32 y;
+    Sint32 z;
+} STREAK_POINT;
+
+// The head, tail and rotation of one of the 256 element streaks.
+typedef struct PLUNGE_STREAK
+{
+    Sint32 head;
+    Sint32 tail;
+    Sint32 unusedA;
+    Sint32 pitch;
+    Sint32 yaw;
+    Sint32 roll;
+    Sint32 unusedB;
+} PLUNGE_STREAK;
+
+// The element streaks' state, which btEffectStartElementStreaks allocates in
+// the HEAP_SLOT_BATTLE_EFFECT heap slot in place of the battle effect state.
+typedef struct ELEMENT_STREAKS_STATE
+{
+    Sint32 frame;        // the streaks' tick count (btEffectDrawStreaks)
+    Sint32 halvePending; // the streaks are drawn: halve the canvas into VRAM
+    Sint32 fadeFrame;    // Ticks of the background's fade left
+                         // (btEffectDimBackgroundStep)
+    Sint32 fadeStep;     // the fade's steps so far, BACKGROUND_LEVEL_STEP each
+} ELEMENT_STREAKS_STATE;
+
+// The element pillar's and element burst's canvas weight over the battle.
+#define ELEMENT_BLEND_LEVEL  12
+// The motes the element pillar and element burst set up in PARTICLES; the burst
+// leaves them undrawn.
+#define ELEMENT_SPIRAL_MOTES 128
+
+// The 33 pieces the screen shatters into as Death Plunge opens: their pictures
+// and where they start.
+extern const Uint8  ShatteringOpeningPieceWidths[];
+extern const Uint8  ShatteringOpeningPieceHeights[];
+extern const Uint16 ShatteringOpeningPiecePictures[];
+extern const Uint8  ShatteringOpeningPieceStartX[];
+extern const Uint8  ShatteringOpeningPieceStartY[];
+// The element burst's four corner sparks: their places and flips.
+extern const Sint8  ElementBurstSparkX[];
+extern const Sint8  ElementBurstSparkY[];
+extern const Uint8  ElementBurstGlintFlips[];
 
 #define ELEMENT_PILLAR_TICKS       56
 
@@ -1078,18 +1130,3 @@ void btEffectEndElementStreaks(void)
     slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
-
-#undef ELEMENT_PILLAR_SHEET_BYTES
-#undef ELEMENT_PILLAR_TICKS
-#undef ELEMENT_PILLAR_HALF_WIDTH
-#undef ELEMENT_PILLAR_HALF_HEIGHT
-#undef ELEMENT_PILLAR_GLOW_WIDTH
-#undef ELEMENT_PILLAR_GLOW_HEIGHT
-#undef ELEMENT_PILLAR_GLOW
-#undef ELEMENT_PILLAR_MOTES
-#undef ELEMENT_PILLAR_TURN_TICKS
-#undef PLOT
-#undef STREAK_SEEDS
-#undef STREAKS
-#undef STREAK_START_DISTANCE
-#undef STREAK_LENGTH

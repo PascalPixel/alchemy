@@ -1,6 +1,12 @@
 // Actor motion, each tick, and the first actor script commands.
 
 #include "field_internal.h"
+#include "macros.h"
+#include "system.h"
+#include "battle/battle_unit.h"
+#include "field/actor_script.h"
+#include "field/actor_update_arm.h"
+#include "field/facing.h"
 
 // SC_BASE: restarts the script at the next word, and returns 1 to run on.
 Sint32 fdActorScriptSetBase(ACTOR *interpreter)
@@ -760,7 +766,3 @@ void fdActorUpdateAllMotion(void)
         }
     }
 }
-
-#undef FLOAT_CYCLE_TICKS
-#undef FLOAT_DIVISOR
-#undef FLOAT_HIGH_DIVISOR

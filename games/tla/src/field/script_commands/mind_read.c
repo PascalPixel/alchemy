@@ -1,6 +1,10 @@
 // Mind Read: its wave, ripple, tint, crescents and caster colour cycle.
 
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "graphics/palette_buffers.h"
 
 // A line's offset in Mind Read's wave at a phase: a sine 4 pixels either way, a
 // turn every 160 phase steps.
@@ -194,8 +198,7 @@ void fdMindReadUpdateCrescent(ACTOR *target)
         ty = target->targetY;
         if ((ty == tx) && (target->targetZ == ty))
         {
-            fdActorStartScriptStub((ACTOR *)target,
-                                   (const Sint32 *)MindReadCrescentEndScript);
+            fdActorStartScriptStub((ACTOR *)target, MindReadCrescentEndScript);
         }
     }
 }

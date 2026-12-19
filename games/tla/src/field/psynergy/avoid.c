@@ -1,4 +1,13 @@
 #include "../field_psynergy_internal.h"
+#include "flags.h"
+#include "item_ids.h"
+#include "battle/battle.h"
+#include "field/field_effect.h"
+#include "field/script.h"
+#include "field/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The back half of one of Avoid's falling rings, a golden arc
 // (FieldEffectArcSparkTiles) behind the caster: it grows to full size by 3/64 a

@@ -17,11 +17,8 @@
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
-#include "scene/trial_road.h"
-#include "game/game.h"
-#include "field/call.h"
-#include "field/actor_script.h"
+#include "scene/exits/izumo.h"
+#include "flags.h"
 
 void                fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void                scIzumoRuinsShowStakeState(ACTOR *actor);

@@ -1,6 +1,11 @@
 // The actor cameras, which place every actor's sprite each tick.
 
 #include "field_internal.h"
+#include "flags.h"
+#include "field/facing.h"
+#include "field/field_engine.h"
+#include "field/map_grid.h"
+#include "game/stubs.h"
 
 // A map metatile's word, as the camera reads it.
 typedef struct ACTOR_CAMERA_TILE

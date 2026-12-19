@@ -3,6 +3,10 @@
 
 #include "window_internal.h"
 #include "field/field_state.h"
+#include "text/msg_ids.h"
+
+// How long the area's name shows.
+#define AREA_NAME_WINDOW_TICKS 90
 
 void mnAreaNameWindowUpdate(void);
 
@@ -72,5 +76,3 @@ Sint32 mnItemRemoveFromInventory(Sint32 unused, Sint32 itemId)
     gmPartyInventoryRemoveStub(itemId);
     return 0;
 }
-
-#undef FieldStateWork

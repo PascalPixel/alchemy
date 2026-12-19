@@ -54,6 +54,9 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "sounds.h"
+#include "field/script.h"
+#include "scene/exits/lunpa.h"
+#include "scene/exits/world_map.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 

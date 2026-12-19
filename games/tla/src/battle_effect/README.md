@@ -85,7 +85,10 @@ whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
 
 | File(s)                                                          | Role                                                                             |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `battle_effect_internal.h`                                         | Shared internal header included by each `battle_effect_*.c` and `effects/*.c` unit |
+| `battle_effect_internal.h`                                         | Shared drawing and timing helpers for effect handlers                              |
+| `effect_canvas.h`, `effect_modes.h`                                | Canvas operations and effect variants                                              |
+| `effect_pictures.h`                                                | Pictures used by several effects                                                   |
+| `effect_models.h`, `effect_sprites.h`, `effect_summons.h`          | Model, sprite and summon declarations for handlers that need them                  |
 | `effects/*.c`                                                    | Per-ability and 25 dedicated summon handlers (`btEffectRunBolt`, etc.)            |
 | [`battle_effect_table.c`](battle_effect_table.c)                 | Effect asset and handler dispatch tables                                         |
 | `render_kernels.s`, `render_fill_mesh_kernels.s`                 | ARM IWRAM 3D software polygon rasteriser and vertex transform kernels            |

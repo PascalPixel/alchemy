@@ -40,14 +40,15 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/vault.h"
+#include "scene/exits/world_map.h"
+#include "scene/field_effect_spawn.h"
 #include "scene/vault.h"
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
-#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE VaultRevisitEntrances[];
 extern Uint32         VaultRevisitExits[];

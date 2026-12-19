@@ -1,6 +1,34 @@
 // Running a shop, its cursor state, and the message helpers every counter uses.
 
 #include "shop_internal.h"
+#include "field/engine_stubs.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
+
+// The stock rows the shop code itself names; each town's script names its own
+// shops' rows where it opens them.
+typedef enum SHOP_STOCK_ROW
+{
+    SHOP_STOCK_ROW_EMPTY        = 0, // sells nothing; stands in for a bad row
+    SHOP_STOCK_ROW_VALE_WEAPONS = 1,
+    SHOP_STOCK_ROW_VALE_ARMOR   = 2,
+    // Xian's weapon, armor and item shops, the warriors' shops, which greet the
+    // party with lines of their own (SHOP_STATE.warriorShop).
+    SHOP_STOCK_ROW_XIAN_WEAPONS = 16,
+    SHOP_STOCK_ROW_XIAN_ARMOR   = 17,
+    SHOP_STOCK_ROW_XIAN_ITEMS   = 18
+} SHOP_STOCK_ROW;
+
+// The shop's Yes/No menu (shop_run.c): one column further left in German.
+#define SHOP_CONFIRM_MENU_X GERMAN_OR(6, 7)
 
 // Lists the current shop's artifacts: every item of the shop's type whose
 // shared stock counter is above zero.
@@ -346,7 +374,3 @@ UNUSED SELECTION_NODE *mnNodeChainGetNodeAtIndex(SELECTION_MENU_STATE *state)
     }
     return node;
 }
-
-#undef SHOP_DEBUG_STOCK_ROW
-#undef DEBUG_SHOP_COINS
-#undef DEBUG_SHOP_KEEPER

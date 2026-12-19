@@ -1,6 +1,28 @@
 // Item, Psynergy and command icons.
 
 #include "window_internal.h"
+#include "resource_ids.h"
+#include "battle/battle_unit.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+
+// The marks of IconMarkPointers drawn over an item's icon.
+typedef enum ICON_MARK
+{
+    ICON_MARK_EQUIPPED = 0, // the green E of an equipped item
+    ICON_MARK_BROKEN   = 1, // the red cross
+    ICON_MARK_CURSED   = 2, // the white skull of a cursed item worn
+} ICON_MARK;
+
+// IconDigitPointers' first tens digit, 1: the digits 0 to 9 come before it.
+#define ICON_DIGIT_TENS_FIRST 10
+
+// HEAP_SLOT_ICON_TRANSFER's pointer, kept in IWRAM (system/iwram.s, after
+// WindowStateWork and PartyStatusState): the glyph transfer buffer icons are
+// built in. Each icon builder allocates the slot for its build and frees it
+// after.
+#define GlyphState            (*(ICON_TRANSFER **)&HeapSlots[HEAP_SLOT_ICON_TRANSFER])
 
 // The builders that load an icon into VRAM take HEAP_SLOT_ICON_TRANSFER
 // (GlyphState) for the build and free it before returning; mnItemIconCompose

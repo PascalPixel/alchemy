@@ -2,9 +2,27 @@
 // its command loop, Use, the first screen's setup and the item icons.
 
 #include "menu_internal.h"
-#include "window/menu_selection.h"
+#include "item_state.h"
+#include "battle/battle.h"
 #include "field/field_engine.h"
+#include "field/field_script.h"
+#include "game/game.h"
+#include "game/inventory.h"
+#include "game/stubs.h"
+#include "graphics/glyph.h"
+#include "item_ids.h"
+#include "menu/item_use.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
+#include "menu/selection.h"
 #include "shop/shop.h"
+#include "shop/stubs.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/screens.h"
+#include "window/select.h"
+#include "window/stubs.h"
 
 // Each item command's state in the grid.
 #define ITEM_COMMAND_STATE_DISABLED  (-1)
@@ -17,17 +35,14 @@ typedef enum EQUIP_REFUSAL
     EQUIP_REFUSED_CURSED      = -2  // what it would replace is cursed on
 } EQUIP_REFUSAL;
 
-// Defined below or in later parts of the menu object.
+// Forward declarations for the item command loop.
 Sint32 mnItemMenuChooseCommand(void);
-Sint32 mnItemMenuCollectItems(UNIT *owner, Uint16 *items, Sint32 mode);
 Sint32 mnItemMenuConfirmDrop(Sint32 item);
 Sint32 mnItemMenuConfirmEquip(Sint32 unused);
 Sint32 mnItemMenuCountItems(Sint32 ownerId);
-void   mnItemMenuDrawIcons(Uint16 *items, Sint32 style);
 void   mnItemMenuFitMessageWindowToLongItemQuestion(void);
 Sint32 fdHasItemCueStub(Sint32 item);
 void   mnItemMenuDrawItemHead(void);
-void   mnItemMenuDrawMessage(Sint32 unused, Sint32 msg);
 Sint32 mnItemMenuGetItemQuantity(Sint32 owner, Sint32 item);
 Bool   mnItemMenuIsStatRaisingItem(Sint32 itemId);
 void   mnItemMenuRefreshMember(Sint32 ownerId, Sint32 mode);
@@ -75,11 +90,8 @@ Sint32 mnItemClassifyUseMode(Sint32 owner, Sint32 itemId);
 #define ITEM_TRADED_X               ITALIAN_OR(13, 15)
 
 void mnLoadStatArrows(void);
-void mnItemMenuClose(void);
 Sint32
 mnItemMenuRunCommands(Sint32 *ownerOut, Sint32 *targetOut, Sint32 *itemOut);
-void   mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns);
-void   mnItemMenuHideAllIcons(void);
 
 // The field menu's Item screen: choose a party member, one of their items and a
 // command. Owns the menu state while it runs and frees it before returning.
@@ -2362,10 +2374,10 @@ void mnItemMenuDrawItemDetails(WINDOW *window, Sint32 item)
 #define ITEM_DETAILS_MULTIPLIER_X JAPANESE_OR(48, 72)
 
 // `.`, the decimal point of a multiplier.
-extern Uint8 MenuPointString[];
+extern const Uint8 MenuPointString[];
 
-void         mnItemMenuDrawStat(
-            Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
+void               mnItemMenuDrawStat(
+                  Sint32 delta, Sint32 unused, WINDOW *window, Sint32 x, Sint32 y);
 
 // Describes an item (an inventory entry) in window, one 8-pixel row a line: its
 // equip bonuses and effects, a curse, the Psynergy it bestows, its uses and its
@@ -2738,12 +2750,12 @@ void mnItemMenuDrawStat(
     if (statChange > 0)
     {
         mnTextDrawStringInWindowStub(
-            &MenuPlusSignString, window, x - digits * 8 + 16, y);
+            MenuPlusSignString, window, x - digits * 8 + 16, y);
     }
     else
     {
         mnTextDrawStringInWindowStub(
-            &MenuMinusSignString, window, x - digits * 8 + 16, y);
+            MenuMinusSignString, window, x - digits * 8 + 16, y);
     }
 }
 

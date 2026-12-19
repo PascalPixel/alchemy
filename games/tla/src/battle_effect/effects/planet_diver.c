@@ -1,6 +1,21 @@
 // Planet Diver, Planetary and leaping strikes.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "field/actor.h"
+
+void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// The leaping strike's waves and rings.
+extern const Uint8 LeapingStrikeWaveStarts[];
+extern const Uint8 LeapingStrikeWaveGrowth[];
+extern const Sint8 LeapingStrikeWaveHeights[];
+extern const Uint8 LeapingStrikeRingStarts[];
+extern const Uint8 LeapingStrikeRingGrowth[];
+extern const Sint8 LeapingStrikeRingHeights[];
 
 // The leaping strike's modes (btEffectRunLeapingStrike).
 typedef enum LEAPING_STRIKE_MODE
@@ -492,24 +507,3 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef CYLINDER_RING_START_SCALE
-#undef CYLINDER_RING_GROWTH
-#undef LEAPING_STRIKE_TICKS
-#undef LEAPING_STRIKE_LEAP_TICK
-#undef LEAPING_STRIKE_LAND_TICK
-#undef LEAPING_STRIKE_SLIDE_TICKS
-#undef LEAPING_STRIKE_FLAMES
-#undef LEAPING_STRIKE_SPARKS
-#undef LEAPING_STRIKE_SPARK_COUNT
-#undef LEAPING_STRIKE_SPARK_MIN_SPEED
-#undef LEAPING_STRIKE_CLAW_TILT
-#undef LEAPING_STRIKE_CLAW_SCALE
-#undef LEAPING_STRIKE_WAVE_TICK
-#undef LEAPING_STRIKE_WAVE_GROWTH
-#undef LEAPING_STRIKE_WAVE_TILT
-#undef LEAPING_STRIKE_PILLAR_TICK
-#undef LEAPING_STRIKE_PILLAR_TILT
-#undef LEAPING_STRIKE_PICTURES
-#undef LEAPING_STRIKE_BILLOW
-#undef LEAPING_STRIKE_FLAME_BAND

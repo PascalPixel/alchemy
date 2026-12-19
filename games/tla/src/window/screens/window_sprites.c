@@ -2,16 +2,22 @@
 // and the window spans the screen transition reads.
 
 #include "../screens_internal.h"
+#include "graphics/graphics.h"
+#include "window/select.h"
+
+// The ARM function that reads the windows' edges off the UI tilemap for each
+// scan line (window_spans.c), copied to RAM before it runs.
+extern Uint8 mnScanlineWindowBuildSpansCode[];
 
 // Creates a window sprite for the VRAM cache slot `slot` and attaches it to
 // `window`, placed at (offsetX, offsetY) pixels from the window's inner corner
 // (one tile in from its top-left border). `oamFlags` holds the OAM shape and
 // size bits. Releases the slot and returns NULL when no sprite is free.
-WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
-                                 Sint32  oamFlags,
-                                 WINDOW *window,
-                                 Sint32  offsetX,
-                                 Sint32  offsetY)
+WINDOW_SPR  *mnWindowSpriteCreate(Sint32  slot,
+                                  Sint32  oamFlags,
+                                  WINDOW *window,
+                                  Sint32  offsetX,
+                                  Sint32  offsetY)
 {
     Sint32      x;
     WINDOW_SPR *sprite;

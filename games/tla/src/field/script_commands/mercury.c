@@ -1,6 +1,15 @@
 // A Mercury Djinni joining the party.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
+#include "shop/stubs.h"
 
 #define MERCURY_AFTERIMAGE_MAX 8  // afterimages of the rising Djinni
 #define MERCURY_RISE_TICKS     15 // ticks the Djinni rises, 8 pixels each
@@ -148,6 +157,3 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     mnShopRestoreFieldPaletteStub();
     fdEffectReleaseSlots();
 }
-
-#undef MERCURY_AFTERIMAGE_MAX
-#undef MERCURY_RISE_TICKS

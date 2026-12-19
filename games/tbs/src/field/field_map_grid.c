@@ -1,6 +1,25 @@
 // Layered maps: loading, drawing and scrolling, and copying metatiles.
 
 #include "field_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "resource_ids.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+
+// How a layout's metatile tiles are packed: the method byte
+// fdTileMapDecodeStagedBuffer reads before the halfwords.
+typedef enum METATILE_TILES_PACKING
+{
+    METATILE_TILES_PACKING_RAW         = 0, // copied as it is
+    METATILE_TILES_PACKING_SPLIT_DELTA = 1, // All the high bytes, then all the
+                                            // low bytes; each value is XORed
+                                            // with the one before.
+    // each value is XORed with the one before
+    METATILE_TILES_PACKING_DELTA       = 2
+} METATILE_TILES_PACKING;
 
 // A metatile word's attributes, the bits above the number of its metatile tiles
 // (MAPGRID_METATILE_TILES_ID_MASK).
@@ -951,14 +970,3 @@ void fdMapGridSetShownLayers(Uint32 layerFlags)
         | shown;
     grid->flags = flags;
 }
-
-#undef MAPGRID_METATILE_WORDS
-#undef MAPGRID_ATTRIBUTE_MASK
-#undef MAPGRID_METATILE_TILES_SHIFT
-#undef MAPGRID_VISIBLE_WIDTH
-#undef MAPGRID_VISIBLE_HEIGHT
-#undef MAPGRID_LAYER_SCREEN_BYTES
-#undef MAPGRID_SCREEN_METATILES
-#undef MAPGRID_SCREEN_ROW_BYTES
-#undef MAPGRID_RESOURCE
-#undef MAPGRID_REDRAW_COPIED_METATILE

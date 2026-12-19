@@ -1,6 +1,8 @@
 // Spire.
 
 #include "../battle_effect_internal.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The boulder picture's width, the first in the sprite sheet.
 #define SPIRE_ROCK_WIDTH            34
@@ -159,12 +161,3 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef SPIRE_ROCK_WIDTH
-#undef SPIRE_ROCK_HEIGHT
-#undef SPIRE_SHARD_PICTURES
-#undef SPIRE_SHARDS
-#undef SPIRE_SHARD_SHAPES
-#undef SPIRE_SHARD_TUMBLE_PICTURES
-#undef SPIRE_SHARD_TUMBLE_STEP
-#undef SPIRE_FALL_TICKS

@@ -1,6 +1,10 @@
 // The script commands that move the camera and wait for it.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "macros.h"
 
 // The script command "camera move to": sends the camera to the requested axes,
 // 16.16 pixels (-1 keeps that axis), kept far enough inside the map that the

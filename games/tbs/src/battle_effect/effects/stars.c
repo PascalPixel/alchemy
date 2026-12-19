@@ -1,6 +1,11 @@
 // Astral Blast and Shining Star.
 
 #include "../battle_effect_internal.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 #define SHINING_STAR_TICKS         128 // ticks of Shining Star
 #define ASTRAL_BLAST_TICKS         60  // ticks of Astral Blast
@@ -372,17 +377,3 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef SHINING_STAR_TICKS
-#undef ASTRAL_BLAST_TICKS
-#undef ASTRAL_BLAST_STARS
-#undef SHINING_STARS
-#undef STAR_CORNERS
-#undef STAR_CORNER_ANGLE
-#undef ASTRAL_BLAST_TURN_SPEED
-#undef ASTRAL_BLAST_STAR_INTERVAL
-#undef ASTRAL_BLAST_SPIN
-#undef ASTRAL_BLAST_DEPTH_MAX
-#undef ASTRAL_BLAST_EDGE_MOTES
-#undef SHINING_STAR_EDGE_MOTES
-#undef SHINING_STAR_SPIN

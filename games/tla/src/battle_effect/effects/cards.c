@@ -1,6 +1,10 @@
 // The Sleep, Baffle, Death and Sword Cards.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
 
 // The Death Card's RedCrescentSheetA, decoded at the start of the map cell
 // buffer: its four pictures' bytes.
@@ -641,26 +645,3 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef RED_CRESCENT_BYTES
-#undef CARD
-#undef CARD_SHEEP
-#undef CARD_DISSOLVE_STEPS
-#undef CARD_FLIGHT_TICKS
-#undef CARD_SQUARE_TICK
-#undef CARD_SPIN
-#undef CARD_SLANT
-#undef CARD_SHOWN_TICKS
-#undef SLEEP_CARD_SHOWN_TICKS
-#undef CARD_DISSOLVE_TICKS
-#undef BAFFLE_PUFF_TICKS
-#undef SHEEP_TICKS
-#undef SWORD_CARD_DAGGER_TICKS
-#undef SWORD_CARD_PARTICLES
-#undef SWORD_CARD_SHARDS
-#undef SWORD_CARD_SHARD_TICKS
-#undef SWORD_CARD_SHARD_TOP
-#undef SWORD_CARD_SHARD_SPEED
-#undef SWORD_CARD_SHARD_DIMMING
-#undef REAPER_RISE_TICK
-#undef REAPER_SWING_TICK

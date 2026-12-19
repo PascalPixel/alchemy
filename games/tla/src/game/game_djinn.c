@@ -2,7 +2,8 @@
 // on standby, moved between members and back from recovery, and the counts the
 // menus show.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
 
 // The most Djinn of one element a party member holds or sets.
 #define DJINN_HELD_PER_ELEMENT_MAX 10

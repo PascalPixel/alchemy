@@ -26,14 +26,18 @@
 #include "game/game.h"
 #include "graphics/glyph.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/scene_actors.h"
+#include "scene/exits/gabomba.h"
+#include "scene/exits/kibombo.h"
+#include "scene/exits/world_map.h"
+#include "field/field_psynergy_state.h"
+#include "scene/scene_effects.h"
 #include "field/field_sprite.h"
 #include "edition.h"
 #include "text/msg_ids.h"
 #include "field/actor_script.h"
 #include "shop/shop.h"
 
-void   scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
 void   scKibomboInitCeremony(void);
 void   scKibomboInitHouses(void);
 void   scKibomboInitStatueFace(void);
@@ -386,7 +390,7 @@ enum
 };
 
 // The rooms' own metatile behaviours; where a metatile leads out of a room its
-// behaviour is the exit's number, named in scene_exits.h.
+// behaviour is the exit's number, named in scene/exits/kibombo.h.
 typedef enum KIBOMBO_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_MIDDLE_OF_POLE_RING = 15,    // The village: the ring of
@@ -2549,6 +2553,15 @@ void scKibomboAkafubuCastsOnCrystal(void)
     fdPsynergyEnd();
 }
 
+// The chant flashes Akafubu white eight times, then spawns a ring of
+// actors. Their initial headings use whole degrees, 22 per spark.
+#define CHANT_FLASHES      8
+#define CHANT_FLASH_TICKS  2
+#define CHANT_SPARKS       16
+#define CHANT_SPARK_STEP   toFIXED(22)
+#define CHANT_SPARK_HEIGHT toFIXED(24)
+#define CHANT_HOLD_TICKS   10
+
 // The stages of a spark that circles Akafubu as he chants.
 enum
 {
@@ -2562,8 +2575,9 @@ enum
     SPARK_GONE       // released
 };
 
-// A spark's update while Akafubu casts on the crystal: it circles its center at
-// its radius, wobbling in and out, and rises.
+// targetX/Y/Z hold the rising centre. sceneWord is the radius in whole
+// pixels. The sprite spins about its own centre independently of the
+// orbit, and its rotation reaching zero marks a complete turn.
 void scKibomboSpinSpark(FIELD_OBJECT *object)
 {
     FIXED   wobble = 0;
@@ -2627,7 +2641,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
         case SPARK_SPREADING:
             *orbit                  += 1;
             object->actor.sceneWord += 2;
-            *timer                   = 10;
+            *timer                   = CHANT_HOLD_TICKS;
             if (object->actor.sceneWord > 40)
                 *stage = SPARK_HOLDING;
             break;
@@ -2666,45 +2680,42 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
     }
 }
 
-// The sparks that circle Akafubu as he chants, 22 degrees apart.
-#define CHANT_SPARKS 16
-
 // Akafubu glows and sparks circle him.
 void scKibomboAkafubuChants(void)
 {
-    ACTOR *center = fdActorGetById(ACTOR_AKAFUBU);
-    ACTOR *spark;
-    void  *prev = 0;
+    ACTOR *center       = fdActorGetById(ACTOR_AKAFUBU);
+    void  *sharedSprite = 0;
     Uint32 i;
-    // Degrees in 16.16; a spark's userValue takes angle / 360, in 65,536ths of
+    // Degrees in 16.16; a spark's circleTurn takes angle / 360, in 65,536ths of
     // a turn.
     Uint32 angle;
-    FIXED  x;
-    FIXED  y;
-    FIXED  z;
 
     slSoundPlay(SE_CAST);
-    for (i = 0; i <= 7; i++)
+    for (i = 0; i < CHANT_FLASHES; i++)
     {
         fdActorSetSpriteColor(fdActorGetById(ACTOR_AKAFUBU),
                               SPRITE_COLOR_WHITE);
-        slSynch(2);
+        slSynch(CHANT_FLASH_TICKS);
         fdActorSetSpriteColor(fdActorGetById(ACTOR_AKAFUBU),
                               SPRITE_COLOR_NORMAL);
-        slSynch(2);
+        slSynch(CHANT_FLASH_TICKS);
     }
     slSoundPlay(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
     i     = 0;
     angle = 0;
     for (; i < CHANT_SPARKS; i++)
     {
-        x     = center->x.fixed;
-        y     = center->y.fixed + toFIXED(24);
-        z     = center->z.fixed;
-        spark = slImportActorCreate(SPRITE_SPARKLE, x, y, z);
+        ACTOR *spark;
+        FIXED  x = center->x.fixed;
+        FIXED  y = center->y.fixed + CHANT_SPARK_HEIGHT;
+        FIXED  z = center->z.fixed;
+
+        spark    = slImportActorCreate(SPRITE_SPARKLE, x, y, z);
         if (spark != 0)
         {
-            prev = fdSpriteShareVRAMCacheEntry(spark->sprite, prev);
+            // The first spark supplies the VRAM slot to all later sparks.
+            sharedSprite =
+                fdSpriteShareVRAMCacheEntry(spark->sprite, sharedSprite);
             spark->motionFlags                     = 0;
             ((FIELD_SPR *)spark->sprite)->priority = 1;
             fdActorSetSpriteFlags(spark, 0);
@@ -2714,11 +2725,11 @@ void scKibomboAkafubuChants(void)
             spark->circleTurn  = angle / 360;
             spark->sceneCount  = SPARK_SWELLING;
             spark->targetX     = center->x.fixed;
-            spark->targetY     = center->y.fixed + toFIXED(24);
+            spark->targetY     = center->y.fixed + CHANT_SPARK_HEIGHT;
             spark->targetZ     = center->z.fixed;
             spark->update      = (OBJECT_UPDATE)scKibomboSpinSpark;
         }
-        angle += toFIXED(22);
+        angle += CHANT_SPARK_STEP;
     }
 }
 

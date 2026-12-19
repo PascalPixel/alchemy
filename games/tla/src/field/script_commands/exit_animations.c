@@ -2,6 +2,13 @@
 // of leaving through an exit and arriving.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "window/window.h"
 
 // Writes the actor's position on screen, in pixels, to position[0] and
 // position[1]; an actor with a sprite is raised by its tick box. Returns -1
@@ -264,7 +271,3 @@ void fdExitAddHiddenLeaderLayer(void)
 
     layer->colorMode = SPRITE_COLOR_HIDDEN;
 }
-
-#undef ENCOUNTER_CLOSE_TICKS
-#undef ENCOUNTER_FADE_TICKS
-#undef ENCOUNTER_FADE_STEP

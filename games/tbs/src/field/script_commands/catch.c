@@ -2,6 +2,9 @@
 // off the map.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field_psynergy_state.h"
+#include "sprite_ids.h"
 
 // Runs Catch cast on a target, through fdPsynergyCatch.
 void fdPsynergyCatchOnTarget(Sint32 unused)

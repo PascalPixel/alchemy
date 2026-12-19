@@ -2,20 +2,28 @@
 // as one is given.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/scene_tables.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/stubs.h"
+#include "shop/sanctum.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
+
+// The sanctum's fee window (shop_sanctum.c), wider for the German and French
+// text.
+#define SANCTUM_DONATION_WINDOW_X     GERMAN_OR(0, 1)
+#define SANCTUM_DONATION_WINDOW_WIDTH BY_LANGUAGE(23, 23, 30, 23, 25, 23)
 
 // The colour modes a burst picks from at random for its sparkles and the party
 // member's icon: SPRITE_COLOR_NORMAL, the channel swaps and SPRITE_COLOR_GREY.
-#define SANCTUM_BURST_COLOR_MODES (SPRITE_COLOR_GREY + 1)
-
-// The donations the Sanctum asks, in coins: reviving and removing a curse ask
-// so many for each of the party member's levels.
-typedef enum SANCTUM_DONATION
-{
-    DONATION_REVIVE_PER_LEVEL       = 20,
-    DONATION_CURE_POISON            = 10,
-    DONATION_REPEL_EVIL             = 50,
-    DONATION_REMOVE_CURSE_PER_LEVEL = 10
-} SANCTUM_DONATION;
+#define SANCTUM_BURST_COLOR_MODES     (SPRITE_COLOR_GREY + 1)
 
 // Returns the Sanctum's fee, in coins, for `serviceKind` on party member
 // `unitId`.
@@ -250,9 +258,9 @@ Sint32 mnSanctumRunPartyService(void)
     // redraw is 1 here: the hand's first move to a party member takes one tick
     shop->cursorMoveTicks       = redraw;
     mnCreatePartyFiguresStub(listWindow, 2, 0, 8, 0);
-    priceWindow = mnWindowCreateStub(SANCTUM_PRICE_WINDOW_X,
+    priceWindow = mnWindowCreateStub(SANCTUM_DONATION_WINDOW_X,
                                      16,
-                                     SANCTUM_PRICE_WINDOW_WIDTH,
+                                     SANCTUM_DONATION_WINDOW_WIDTH,
                                      3,
                                      WINDOW_FLAG_INSTANT);
 

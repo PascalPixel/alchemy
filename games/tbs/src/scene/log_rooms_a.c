@@ -71,19 +71,20 @@
 // scLogRoomsAStartCorneringSuspects. Every later arrival with
 // FLAG_VAULT_SUSPECTS_APPROACHED set rewrites them again.
 
-#include "scene/log_rooms_a.h"
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script_inline.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/vault.h"
+#include "scene/log_rooms_a.h"
 #include "scene/vault_item_icon.h"
 #include "scene/walk_into_leader.h"
-#include "sound/sound_driver_symbols.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 // The lines of Ivan's joining (scLogRoomsAIvanJoinsRodSearch), counted from

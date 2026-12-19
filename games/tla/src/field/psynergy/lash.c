@@ -1,6 +1,10 @@
 // Lash: tying and untying ropes between posts.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "field/script.h"
 
 void fdRopeGetEndNodePos(Sint32 target, VECTOR3 *pos);
 

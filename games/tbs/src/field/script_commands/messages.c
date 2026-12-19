@@ -3,6 +3,14 @@
 // once, and the speaker's voice.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/scene_tables.h"
+#include "field/script.h"
+#include "game/main_routine_state.h"
+#include "macros.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // fdMessageSetVoiceFromActor's actor id for no voice: it clears the voice.
 #define MESSAGE_VOICE_NONE    0x80000000
@@ -589,11 +597,3 @@ void fdMessageSetVoiceFromActor(Sint32 actorId)
         windowState->voiceCountdown = rate;
     }
 }
-
-#undef MESSAGE_VOICE_NONE
-#undef PORTRAIT_WINDOW_TILES
-#undef MESSAGE_POSITION_WIDTH
-#undef MESSAGE_POSITION_HEIGHT
-#undef MESSAGE_POSITION_MARGIN_X
-#undef MESSAGE_POSITION_MARGIN_Y
-#undef MESSAGE_POSITION_SHIFT

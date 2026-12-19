@@ -5,6 +5,9 @@
 
 #include "system.h"
 
+// The map screen's third set of tiles (graphics/world_map/storyc.png).
+extern const Uint8 WorldMapPackedTilesC[];
+
 // The gauge's source tiles (WorldMapPackedTilesC): a bar of four tiles with its
 // PP line lit, the same bar dark, and a chequered one for no PP. The bar is
 // filled a pixel a level, eight levels to a tile.

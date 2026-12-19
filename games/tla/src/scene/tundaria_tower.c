@@ -17,13 +17,16 @@
 #include "macros.h"
 #include "edition.h"
 #include "field/actor_script.h"
-#include "field/call.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "scene/falling_rocks.h"
-#include "scene/scene.h"
+#include "scene/exits/tundaria_tower.h"
+#include "scene/exits/world_map.h"
+#include "field/field_psynergy_state.h"
 #include "text/msg_ids.h"
+
+struct FIELD_EFFECT;
 
 void fdLeaderSlideOnIce(void);
 void fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 owner);

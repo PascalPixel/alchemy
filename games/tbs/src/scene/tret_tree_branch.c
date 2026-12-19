@@ -51,13 +51,12 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "macros.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script.h"
+#include "sounds.h"
 #include "field/map_grid.h"
-#include "graphics/display_transition.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
 #include "game/system_call.h"
+#include "graphics/display_transition.h"
+#include "scene/exits/kolima.h"
 
 extern SCENE_ENTRANCE TretTreeBranchEntrances[];
 extern Uint32         TretTreeBranchExits[];

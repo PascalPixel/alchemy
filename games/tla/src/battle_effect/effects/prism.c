@@ -1,6 +1,11 @@
 // Prism.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// Prism's crystals, ticks and damage tick, by variant.
+extern ROM_TABLE Uint8 PrismCounts[];
 
 // One of PrismCounts' three numbers for a variant.
 #define PRISM_COUNT(variant, column) PrismCounts[(variant) * 3 + (column)]
@@ -255,7 +260,3 @@ void btEffectUpdatePhasePalette(Sint32 frame,
     // Entry 0, black, goes to colour 1, so canvas level n shows entry n - 1.
     slWordsCopy((void *)&BG_PLTT_COLOR(0, 1), palette, sizeof(palette));
 }
-
-#undef PHASE_RAMP_COLORS
-#undef PHASE_PEAK
-#undef PRISM_SHARD_PICTURE_COUNT

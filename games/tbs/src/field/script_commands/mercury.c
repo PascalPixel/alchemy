@@ -1,6 +1,15 @@
 // A Mercury Djinni joining the party.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "../psynergy_effects.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/main_routine_state.h"
+#include "graphics/palette_buffers.h"
+#include "shop/stubs.h"
+#include "sprite_ids.h"
 
 #define MERCURY_DROPLETS       24 // droplets (one a field effect sprite)
 #define MERCURY_AFTERIMAGE_MAX 8  // afterimages of the rising Djinni
@@ -140,6 +149,3 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     mnShopRestoreFieldPaletteStub();
     fdEffectReleaseSlots();
 }
-
-#undef MERCURY_DROPLETS
-#undef MERCURY_AFTERIMAGE_MAX

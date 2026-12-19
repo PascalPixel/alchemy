@@ -1,6 +1,7 @@
 // Torch and Kite.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
 
 #define TORCH_TICKS           80
 #define TORCH_FADE_TICKS      8  // the disc fades in, and later out, over these
@@ -201,11 +202,3 @@ void btEffectRunKite(BATTLE_EFFECT_PARM *args)
         world);
     btEffectEndCanvasLayer();
 }
-
-#undef TORCH_TICKS
-#undef TORCH_FADE_TICKS
-#undef TORCH_STRIKE_TICK
-#undef TORCH_BRIGHTEST_LEVEL
-#undef TORCH_CHANNEL_MAX
-#undef TORCH_BLUE_MAX
-#undef TORCH_SWAY

@@ -3,6 +3,14 @@
 // tint.
 
 #include "field_internal.h"
+#include "world_map_graphics.h"
+#include "flags.h"
+#include "macros.h"
+#include "field/facing.h"
+#include "field/map.h"
+#include "field/perspective.h"
+#include "field/world_map.h"
+#include "graphics/palette_buffers.h"
 #include "graphics/palette_cycles.h"
 
 // A tileset animation script's commands, a halfword each where a source tile

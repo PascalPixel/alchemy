@@ -2,8 +2,41 @@
 // member and item lists, and Use, Equip, Give, Drop, Remove and Details.
 
 #include "menu_internal.h"
-#include "window/menu_selection.h"
+#include "item_state.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "menu/item_use.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
+#include "menu/selection.h"
 #include "shop/shop.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+
+// The item command grid, by row * 3 + column: Use, Equip and Details on top,
+// Give, Remove and Drop below (mnItemMenuChooseCommand).
+typedef enum ITEM_MENU_COMMAND
+{
+    ITEM_COMMAND_USE,
+    ITEM_COMMAND_EQUIP,
+    ITEM_COMMAND_DETAILS, // Details
+    ITEM_COMMAND_GIVE,
+    ITEM_COMMAND_REMOVE,
+    ITEM_COMMAND_DROP
+} ITEM_MENU_COMMAND;
+
+// Whom mnItemMenuSelectTarget chooses.
+typedef enum ITEM_TARGET_MODE
+{
+    ITEM_TARGET_USE  = 0, // the party member to use the item on
+    ITEM_TARGET_GIVE = 1  // the party member to give it to
+} ITEM_TARGET_MODE;
 
 // Where the edition's text goes. The international editions have longer words,
 // and some languages move a message to fit its own.
@@ -2696,12 +2729,12 @@ void mnItemMenuDrawStat(
     if (statChange > 0)
     {
         mnTextDrawStringInWindowStub(
-            &MenuPlusSignString, window, x - digits * 8 + 16, y);
+            MenuPlusSignString, window, x - digits * 8 + 16, y);
     }
     else
     {
         mnTextDrawStringInWindowStub(
-            &MenuMinusSignString, window, x - digits * 8 + 16, y);
+            MenuMinusSignString, window, x - digits * 8 + 16, y);
     }
 }
 
@@ -3446,23 +3479,3 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
     slSynch(1);
     return result;
 }
-
-#undef ITEM_MODAL_SHORT_X
-#undef ITEM_MODAL_REMOVED_X
-#undef ITEM_CANNOT_TRADE_X
-#undef ITEM_TRADED_X
-#undef ITEM_TRADE_PROMPT_X
-#undef ITEM_COMMAND_TEXT_X
-#undef ITEM_QUANTITY_WINDOW_WIDTH
-#undef ITEM_GIVE_CURSOR_X
-#undef ITEM_GIVE_ASK_X
-#undef ITEM_GIVE_ASK_Y
-#undef ITEM_DROP_QUESTION_X
-#undef ITEM_LIST_PAGE_ICONS_X
-#undef ITEM_LIST_NAME_X
-#undef SAVED_WINDOW_TILE_BYTES
-#undef ITEM_COMMAND_COLUMNS
-#undef ITEM_COMMAND_ROWS
-#undef ITEM_COMMAND_STATE_DISABLED
-#undef ITEM_COMMAND_STATE_AVAILABLE
-#undef TEXT_COLOR_DISABLED

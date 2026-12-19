@@ -903,6 +903,7 @@ static void catalog(void)
 static void buildFiles(void)
 {
     textFile("a.c", "#include \"a.h\"\n");
+    textFile("start.s", ".include \"text/messages.inc\"\n");
     textFile("a.h", "#include \"b.h\"\n");
     textFile("b.h", "#include \"a.h\"\n#include \"text/messages.inc\"\n");
     RUN("deps",
@@ -913,12 +914,15 @@ static void buildFiles(void)
         "-I.",
         "-Gtext/",
         "--",
-        "a.c");
+        "a.c",
+        "start.s");
     Buffer deps = readFile("deps.mk");
-    check(
-        strstr((char *)deps.data, "out/obj/a.o: a.h b.h out/text/messages.inc")
-            != NULL,
-        "include cycles terminate and generated dependencies remain");
+    check(strstr((char *)deps.data,
+                 "out/obj/a.o.stamp: a.h b.h out/text/messages.inc")
+              != NULL,
+          "include cycles terminate and generated dependencies remain");
+    check(strstr((char *)deps.data, "out/obj/start.o: out/text/messages.inc"),
+          "assembly includes remain prerequisites of the object itself");
     check(strstr((char *)deps.data, "DEPENDENCIES := a.h b.h\n") != NULL,
           "the scan lists the sources it found, not generated files");
     free(deps.data);
@@ -936,9 +940,10 @@ static void buildFiles(void)
         "a.c",
         "cycle.c");
     deps = readFile("cycle.mk");
-    check(strstr((char *)deps.data,
-                 "out/obj/cycle.o: a.h b.h extra.h out/text/messages.inc"),
-          "each root sees the complete include cycle, including later headers");
+    check(
+        strstr((char *)deps.data,
+               "out/obj/cycle.o.stamp: a.h b.h extra.h out/text/messages.inc"),
+        "each root sees the complete include cycle, including later headers");
     free(deps.data);
     // Make must rescan a changed source or header before deciding which objects
     // need rebuilding, without looping on generated includes.
@@ -946,14 +951,14 @@ static void buildFiles(void)
     textFile("scan.h", "#include \"out/generated.h\"\n");
     check(!mkdir("out", 0777), "create generated include directory");
     textFile("out/generated.h", "");
-    char *makefile =
-        formatString(".DEFAULT_GOAL := all\ninclude scan.mk\n"
-                     "scan.mk: %s/ags-deps\n"
-                     "\t%s/ags-deps $@ out out/obj -I. -- scan.c\n"
-                     "all: out/obj/scan.o\n"
-                     "out/obj/scan.o: scan.c\n\tmkdir -p out/obj\n\ttouch $@\n",
-                     tools,
-                     tools);
+    char *makefile = formatString(
+        ".DEFAULT_GOAL := all\ninclude scan.mk\n"
+        "scan.mk: %s/ags-deps\n"
+        "\t%s/ags-deps $@ out out/obj -I. -- scan.c\n"
+        "all: out/obj/scan.o.stamp\n"
+        "out/obj/scan.o.stamp: scan.c\n\tmkdir -p out/obj\n\ttouch $@\n",
+        tools,
+        tools);
     textFile("scan.make", makefile);
     free(makefile);
     char *const makeArgs[]  = {"make", "-f", "scan.make", NULL};
@@ -971,7 +976,7 @@ static void buildFiles(void)
     runProgram("make", true, makeArgs);
     deps = readFile("scan.mk");
     check(strstr((char *)deps.data,
-                 "out/obj/scan.o: added.h out/generated.h scan.h"),
+                 "out/obj/scan.o.stamp: added.h out/generated.h scan.h"),
           "header edits add transitive object dependencies");
     const char *self = strstr((char *)deps.data, "scan.mk:");
     check(self && strstr(self, " scan.c") && strstr(self, " scan.h")
@@ -984,10 +989,10 @@ static void buildFiles(void)
     textFile("source_added.h", "");
     runProgram("make", true, makeArgs);
     deps = readFile("scan.mk");
-    check(
-        strstr((char *)deps.data,
-               "out/obj/scan.o: added.h out/generated.h scan.h source_added.h"),
-        "source edits add new object dependencies");
+    check(strstr((char *)deps.data,
+                 "out/obj/scan.o.stamp: added.h out/generated.h scan.h "
+                 "source_added.h"),
+          "source edits add new object dependencies");
     check(strstr((char *)deps.data, "\nscan.c:\n") != NULL,
           "root sources get empty stub rules so removals do not break make");
     free(deps.data);
@@ -1146,6 +1151,45 @@ static void standard(void)
     for (size_t i = 0; i < sizeof(faults) / sizeof(*faults); i++)
         check(strstr((char *)log.data, faults[i]) != NULL, faults[i]);
     free(log.data);
+
+    // File-scope data has the same type across translation units. Ignore
+    // unrelated games, comments, locals and symbols defined by the linker.
+    makeParents("games/y/data.c");
+    textFile("objects.list",
+             "games/x/data.c\n"
+             "games/y/data.c\n"
+             "games/x/tables.h\n");
+    textFile("games/x/data.c",
+             "const Uint8 Rows[4][8] = {0};\n"
+             "ROM_TABLE_IN_RODATA Sint8 Icons[2] = {1, 2};\n"
+             "const FIXED Zoom[] = {1};\n"
+             "Uint16 Flag;\n"
+             "/*\nUint8 Rows[4];\n*/\n"
+             "void draw(void) {\n    Uint8 Rows[4];\n}\n");
+    textFile("games/y/data.c", "Sint16 Rows;\nconst Uint8 Foreign[] = {0};\n");
+    textFile("games/x/tables.h",
+             "extern const Uint8 Rows[][8];\n"
+             "extern ROM_TABLE Sint8 Icons[];\n"
+             "extern const Sint32 Zoom[];\n"
+             "extern Uint16 Flag;\n"
+             "extern Uint8 Foreign;\n"
+             "extern Uint8 LinkerSymbol;\n");
+    RUN("check", true, "objects.list");
+    textFile("games/x/tables.h",
+             "extern Uint8 Rows[][8];\n"
+             "extern const Uint8 Rows[4][9];\n"
+             "extern const Uint8 Rows[];\n"
+             "extern ROM_TABLE Uint8 Icons[];\n"
+             "extern Uint16 Flag[];\n");
+    RUN("check", false, "objects.list");
+    Buffer objects = readFile("command.log");
+    for (int line = 1; line <= 5; line++)
+    {
+        char *diagnostic = formatString("tables.h:%d:", line);
+        check(strstr((char *)objects.data, diagnostic) != NULL, diagnostic);
+        free(diagnostic);
+    }
+    free(objects.data);
 
     // Module stubs and overlay imports: unique exports and valid targets.
     makeParents("games/x/src/system/overlay/imports.inc");

@@ -2,6 +2,19 @@
 // tile pattern, and the party's battle state and Djinn as a battle starts.
 
 #include "battle_internal.h"
+#include "djinn_ids.h"
+#include "macros.h"
+#include "battle/battle_camera.h"
+#include "battle/first_strike.h"
+#include "battle/formations.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "window/window.h"
+
+// The order enemies of a fixed formation take from the centre out: 0, -1, 1,
+// -2, 2 and on.
+extern const Sint8 BattleFormationCenteredOffsets[];
 
 // Each tick of a turn the camera closes this share of the gap to its target
 // yaw, one sixteenth, so it slows as it nears it.

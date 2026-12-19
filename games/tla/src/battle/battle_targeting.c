@@ -3,6 +3,8 @@
 // a strategy favouring those with the most HP.
 
 #include "battle_internal.h"
+#include "game/character.h"
+#include "game/stubs.h"
 
 // Picks a random living target on one side: the party (PLACE_PARTY | slot) when
 // party is set, otherwise the enemies (PLACE_ENEMY | slot); 0 when none lives.

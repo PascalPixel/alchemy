@@ -1,6 +1,12 @@
 // Growth: green sparks fly from the caster, and a sprout grows tall.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "macros.h"
+#include "sprite_ids.h"
 
 #define GROWTH_PARTICLE_MAX 24 // particles round the target
 
@@ -144,5 +150,3 @@ void fdEffectSpawnBurstParticleField(void)
     }
     slSynch(8);
 }
-
-#undef GROWTH_PARTICLE_MAX

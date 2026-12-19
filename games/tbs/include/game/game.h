@@ -4,6 +4,7 @@
 // The game's rules and the tables they read: items, summons, abilities, Djinn,
 // classes, elements, enemies, the game flags and the shops' rare item stock.
 
+#include "rom_table.h"
 #include "types.h"
 #include "edition.h"
 #include "battle/battle_sprites.h"
@@ -66,19 +67,14 @@ typedef struct ELEMENT_LEVEL_BONUS
     Uint16 resistance; // base resistance, likewise
 } ELEMENT_LEVEL_BONUS;
 
-// The power and resistance by element level (element_table.c); nothing writes
-// it, though it is not declared const.
-#ifdef MODERN
-extern const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16];
-#else
-extern ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16];
-#endif
+// The power and resistance by element level (element_table.c).
+extern ROM_TABLE ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16];
 // The class series by a character's strongest and second element, a 4 by 4
 // table read as [strongest
 // * 4 + second] (gmClassGetSeries).
-extern const Sint32           ClassSeriesByElements[];
+extern const Sint32                  ClassSeriesByElements[];
 // The 80 Djinn, 20 of each element in element order (djinn_table.c).
-extern const DJINN_DEFINITION DjinnDefinitionTable[];
+extern const DJINN_DEFINITION        DjinnDefinitionTable[];
 // gmPartySumDjinnCounts's element for a count of every element's Djinn.
 #define DJINN_ALL_ELEMENTS -1
 // Pairs of an element difference (power less resistance) and what it adds to

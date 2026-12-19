@@ -2,6 +2,14 @@
 // the battle.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+
+// Raging Heat's sparks, spread, rings and embers, by level.
+extern const Uint8     RagingHeatStyles[][4];
+// Juggle's styles, one row a mode.
+extern ROM_TABLE Uint8 JuggleStyles[][7];
 
 // The ring of fire's texture, 128x128, after the quarter of the circle of runes
 // (64x64) that the pillar's picture then replaces.
@@ -566,18 +574,3 @@ void btEffectFillWhiteBand(void)
         }
     }
 }
-
-#undef WHITE_BAND_STRETCH
-#undef FIRE_RING_PIXELS
-#undef EMBERS
-#undef RAGING_HEAT_TICKS
-#undef JUGGLE_TICKS
-#undef JUGGLE_RING_SOUND_TICK
-#undef JUGGLE_RING_RISE_TICK
-#undef JUGGLE_RING_THROW_TICK
-#undef JUGGLE_RING_HIT_TICK
-#undef JUGGLE_SPARKS_PER_TARGET
-#undef JUGGLE_SPARK_COUNT
-#undef JUGGLE_TILT
-#undef JUGGLE_FLAME_WIDTH
-#undef JUGGLE_FLAME_HEIGHT

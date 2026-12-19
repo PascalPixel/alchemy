@@ -2,7 +2,27 @@
 // the debug browsers of icons and portraits.
 
 #include "../screens_internal.h"
+#include "djinn_ids.h"
+#include "debug/debug.h"
 #include "field/engine_stubs.h"
+#include "field/sprite.h"
+#include "game/game.h"
+#include "menu/menu.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
+#include "window/scales.h"
+
+// The debug icon browser's headings and page label.
+extern const Uint8 IconBrowserItemTitle[];
+extern const Uint8 IconBrowserEnergyTitle[];
+extern const Uint8 IconBrowserStatusTitle[];
+extern const Uint8 IconBrowserPageLabel[];
+extern const Uint8 IconBrowserRangeDash[];
+
+Sint32             mnDebugSceneSelectHandleRowInput(WINDOW *arg,
+                                                    Sint16  value,
+                                                    Sint16 *sub,
+                                                    Sint16 *mode);
 
 // Where the debug destination row's colons and its second column (the entrance
 // number and the area name) start, in pixels; further right in Japanese.
@@ -354,7 +374,7 @@ mnDebugFlagEditorHandleInput(WINDOW *window, Sint32 *page, Sint32 *cursor)
     return 0;
 }
 
-// Unused: an empty function, the twin of the window object's
+// Unused: an empty function, the twin of window_selection.c's
 // mnSelectionMenuReservedNoOperation. Nothing calls it.
 UNUSED void mnReservedNoOperation(void)
 {
@@ -366,10 +386,7 @@ void mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index)
 {
     slGameFlagSet((element * DJINN_PER_ELEMENT) + index + FLAG_DJINN_FIRST);
     gmDjinnGiveStub(member, element, index);
-} // The Pause menu's choices, a tilemap palette-bit rectangle, and the debug
-  // browsers of icons and
-
-// portraits. Part of screens.c.
+}
 
 // Handles Save your quest, Sleep and Change settings from the Pause menu.
 // Saving is refused, with its message, while FLAG_CANNOT_SAVE_HERE or

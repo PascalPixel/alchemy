@@ -2,7 +2,32 @@
 // damage.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/range_falloff.h"
 #include "field/emote.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
+#include "graphics/display_transition.h"
+#include "sound/stubs.h"
+
+// A box of the map in whole metatiles (16.16 when compared) and the value it
+// selects while its condition holds; a row with minX -1 ends the list.
+typedef struct MAP_REGION
+{
+    Sint16 minX;
+    Sint16 minY;
+    Sint16 minZ;
+    Sint16 maxX;
+    Sint16 maxY;
+    Sint16 maxZ;
+    Sint16 condition;
+    Sint16 value;
+} MAP_REGION;
 
 // MAIN_ROUTINE_STATE.hazardDamage's amount, below HAZARD_DAMAGE_PERCENT.
 #define HAZARD_DAMAGE_AMOUNT  0xff
@@ -562,8 +587,3 @@ ACTOR *fdGetPartyActor(void)
         leader = state->actors[ACTOR_FIRST_PLACED];
     return leader;
 }
-
-#undef HAZARD_DAMAGE_AMOUNT
-#undef HEAVY_DAMAGE
-#undef POISON_DAMAGE_DIVISOR
-#undef VENOM_DAMAGE_DIVISOR

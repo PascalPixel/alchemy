@@ -20,7 +20,6 @@
 // the village leads into the Anemos Inner Sanctum.
 
 #include "macros.h"
-#include "window/window.h"
 #include "item_ids.h"
 #include "field/field_engine.h"
 #include "scene/sparkle.h"
@@ -336,9 +335,13 @@ void scContigoOpenSanctumDoor(Sint32 srcX,
                               Sint32 doorX,
                               Sint32 doorY);
 
-#include "scene/scene.h"
+#include "scene/exits/anemos_inner_sanctum.h"
+#include "scene/exits/atteka.h"
+#include "scene/exits/world_map.h"
+#include "field/field_psynergy_state.h"
+#include "scene/scene_actors.h"
 #include "field/field_engine_script.h"
-#include "game/game.h"
+#include "flags.h"
 
 // The village's treasure actors after the Power Bread's (SceneItems): the Corn,
 // and the Bramble Seed under the weeds north of the Teleport circle.

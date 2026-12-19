@@ -1,6 +1,23 @@
 // The Tiamat summon and Dragon Driver.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// Tiamat: the embers' speeds and sizes, a spark's two pixels, and the flame
+// streak's six pictures.
+extern ROM_TABLE Uint8 TiamatEmberSpeeds[];
+extern const Uint8     TiamatSparkPixels[];
+extern const Uint8     TiamatEmberSizes[];
+extern const Uint8     TiamatEmberStreakWidths[];
+extern const Uint8     TiamatEmberStreakHeights[];
+extern ROM_TABLE Uint8 TiamatEmberStreakBiasY[];
+extern const Uint16    TiamatEmberStreakPictures[];
 
 // Who breathes the dragon's fire (btEffectRunDragonFire).
 typedef enum DRAGON_FIRE_MODE
@@ -598,24 +615,3 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     btEffectEndCanvasLayer();
 }
-
-#undef DRAGON_FIRE_TICKS
-#undef DRAGON_FIRE_BREATH_TICK
-#undef DRAGON_FIRE_FLASH_TICK
-#undef DRAGON_FIRE_FLASH_END_TICK
-#undef DRAGON_FIRE_TIAMAT_SPRITES
-#undef DRAGON_FIRE_FIREBALLS
-#undef DRAGON_FIRE_FIRST_FIREBALL
-#undef DRAGON_FIRE_FIRST_SPARK
-#undef DRAGON_FIRE_EMBERS
-#undef DRAGON_FIRE_BREATH
-#undef DRAGON_FIRE_SPARKS
-#undef DRAGON_FIRE_FLAME_PICTURES
-#undef DRAGON_FIRE_PUFF_PICTURES
-#undef DRAGON_FIRE_PUFF_TICKS
-#undef DRAGON_FIRE_BURN_PICTURES
-#undef DRAGON_FIRE_BURN_TICKS
-#undef DRAGON_FIRE_SPARK_LIFE
-#undef DRAGON_FIRE_EMBER_LIFE
-#undef DRAGON_FIRE_FLASH_LEVEL
-#undef DRAGON_FIRE_HEADING

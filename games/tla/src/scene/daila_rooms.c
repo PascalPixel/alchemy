@@ -21,7 +21,7 @@
 #include "field/actor_script.h"
 #include "field/field_engine_script.h"
 #include "field/field_engine.h"
-#include "scene/scene.h"
+#include "scene/exits/daila.h"
 #include "scene/ground_effects.h"
 #include "window/window.h"
 #include "shop/shop.h"

@@ -3,6 +3,12 @@
 // dissolving sprites pixel by pixel.
 
 #include "field_internal.h"
+#include "field/actor_script.h"
+#include "field/engine_stubs.h"
+#include "field/facing.h"
+#include "field/field_engine.h"
+#include "field/map_grid.h"
+#include "graphics/palette_buffers.h"
 
 // A dissolve clears one pixel of each 8-bit tile a step, in
 // SpriteDissolvePixelOrder's order, so a tile is gone after this many.
@@ -599,5 +605,3 @@ UNUSED Sint32 fdActorReturnTrue(void)
 {
     return 1;
 }
-
-#undef ACTOR_DEFINE_APPLY

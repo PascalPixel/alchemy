@@ -2,6 +2,10 @@
 // the entry points of the abilities btEffectRunGaspFamily plays.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
 
 // The Djinni's picture, after the sign's pictures in the state's sprite sheet.
 #define DJINNI_SIGN_DJINNI_PICTURE 26048
@@ -349,11 +353,3 @@ void btEffectRunCage(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunGaspFamily(args, GASP_MODE_CAGE);
 }
-
-#undef DJINNI_SIGN_DJINNI_PICTURE
-#undef DJINNI_SIGN_DJINNI_SWAY
-#undef RIME_SEAL_TEXTURE
-#undef RIME_SEAL_CLEARED_BYTES
-#undef HAZE_PLACED_STARS
-#undef HAZE_STARS
-#undef HAZE_STAR_TICKS

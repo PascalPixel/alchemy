@@ -23,9 +23,9 @@
 #include "macros.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/islets.h"
 #include "field/field_sprite.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/actor_script.h"
 
 void                              scTeleportArriveWhirling(void);

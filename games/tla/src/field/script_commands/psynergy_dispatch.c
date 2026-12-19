@@ -2,6 +2,16 @@
 // take to be drawn with an actor.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_engine.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
+#include "game/game.h"
+#include "macros.h"
 
 // Field Psynergy: the dispatchers that run each animation
 
@@ -405,6 +415,3 @@ void fdPsynergyStartSceneSprite(void)
         slSetEvent(fdPsynergyDrawCanvasSprite, EVENT_PASS_TICK);
     }
 }
-
-#undef WORLD_MAP_GROUND_DEPTH
-#undef WORLD_MAP_GROUND_SLOT

@@ -19,9 +19,8 @@
 // The flag is an area temp flag, so the stump is back up in the room above once
 // the party leaves Goma Cave's four scenes.
 
-#include "debug/debug.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "scene/exits/goma_cave.h"
 #include "scene/goma_cave.h"
 
 extern SCENE_ENTRANCE GomaCavePondEntrances[];

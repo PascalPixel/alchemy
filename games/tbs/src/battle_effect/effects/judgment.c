@@ -1,6 +1,14 @@
 // The Judgment summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // The bytes of the gathering's pictures at the start of the state's sheet (the
 // pink burst, the burst's quarters and the tornado sprite sheet); the dimmed
@@ -1239,41 +1247,3 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef JUDGMENT_SHEET_BYTES
-#undef JUDGMENT_SPARKS
-#undef JUDGMENT_CRASH_LEVEL
-#undef JUDGMENT_MOTE_SIZE_DEPTH
-#undef JUDGMENT_SPARK_AMPLITUDE
-#undef JUDGMENT_AERIAL_RINGS_Y
-#undef JUDGMENT_BEACH_RINGS_X
-#undef JUDGMENT_BEACH_RINGS_Y
-#undef JUDGMENT_RETURN_BLAST_X
-#undef JUDGMENT_SHEET_TORNADO
-#undef JUDGMENT_GATHER_TICKS
-#undef JUDGMENT_SWEEP_TICKS
-#undef JUDGMENT_SHEET_FLARE_B
-#undef JUDGMENT_FORMATION_OBJECTS
-#undef JUDGMENT_DEBRIS_OBJECTS
-#undef JUDGMENT_SHEET_BURST
-#undef JUDGMENT_SHEET_EXPLOSION
-#undef JUDGMENT_SHEET_FLARE_A
-#undef JUDGMENT_SHEET_FLASH_SMALL
-#undef JUDGMENT_SHEET_FLASH_LARGE
-#undef JUDGMENT_SHEET_FLASH_GLOW
-#undef JUDGMENT_EXPLOSION_PICTURE_BYTES
-#undef JUDGMENT_WAVE_SIZE
-#undef JUDGMENT_FORMATION_COLUMNS
-#undef JUDGMENT_FORMATION_SPRITE_SIZE
-#undef JUDGMENT_POSE_SHIELD_SWINGING
-#undef JUDGMENT_POSE_SHIELD_FORWARD
-#undef JUDGMENT_BURST_X
-#undef JUDGMENT_BURST_Y
-#undef JUDGMENT_SHARD_RADIUS
-#undef JUDGMENT_MOTE_DEPTH
-#undef JUDGMENT_SPARK_DEPTH_NEAR
-#undef JUDGMENT_SPARK_DEPTH_FAR
-#undef JUDGMENT_SPARK_DEPTH_NONE
-#undef JUDGMENT_RING_LEVEL
-#undef JUDGMENT_SWEEP_CANVAS_X
-#undef JUDGMENT_FLARE_X

@@ -1,9 +1,9 @@
 #ifndef ALCHEMY_SCREENS_H
 #define ALCHEMY_SCREENS_H
 
-// The functions of window/screens.c and its parts: window sprites and
-// portraits, the party status window, the file list and saving, name entry, the
-// joined-party messages, the battle menus, the icon menus and the debug menus.
+// Screen routines for window sprites and portraits, party status, file
+// selection and saving, name entry, joined-party messages, battle and icon
+// menus, and the debug screens.
 
 #include "edition.h"
 #include "types.h"

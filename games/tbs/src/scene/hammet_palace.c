@@ -52,11 +52,11 @@
 
 #include "ability_ids.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/kalay.h"
 #include "scene/kalay.h"
 #include "text/msg_ids.h"
 

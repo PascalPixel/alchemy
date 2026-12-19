@@ -9,6 +9,7 @@
 #include "static_assert.h"
 #include "types.h"
 #include "graphics/render_placement.h"
+#include "system/globals.h"
 
 // SPR_ANIMATION.colorMode: how fdRenderDecodePicture colours a layer's pixels.
 typedef enum SPR_COL_MODE
@@ -127,6 +128,9 @@ STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, suspended) == 4);
 STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, count) == 24);
 STATIC_ASSERT(offsetof(ACTOR_SYSTEM_STATE, pictureCaches) == 28);
 STATIC_ASSERT(sizeof(ACTOR_SYSTEM_STATE) == 92);
+
+#define ActorSystemStateWork                                                   \
+    (*(ACTOR_SYSTEM_STATE **)&HeapSlots[HEAP_SLOT_ACTOR_SYSTEM])
 
 // The hardware sprite attributes one part of an animated sprite (its image or
 // its shadow) is drawn with: the depth-slot link followed by OAM attributes 0

@@ -42,12 +42,12 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "graphics/graphics.h"
+#include "scene/exits/lalivero.h"
 #include "scene/walk_into_leader.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern Sint32            TimberRoomsBCInnWorkerChores[];

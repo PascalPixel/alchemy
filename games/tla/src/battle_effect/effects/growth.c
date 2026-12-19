@@ -1,6 +1,37 @@
 // Growth, Punji, Vine and Thorn.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// A thorn's kind in ThornKinds.
+#define THORN_MIRRORED 1 // drawn mirrored across
+#define THORN_SMALL    2 // 32 pixels wide, not 48
+
+// Growth: the vines' and pillars' pictures, the columns by strength and where
+// they root, how tall they grow, and the dust puffs.
+extern const Uint8      GrowthVineWidths[];
+extern const Uint8      GrowthHeightLimits[];
+extern const Uint16     GrowthVinePictures[];
+extern const Uint8      GrowthPillarWidths[];
+extern const Uint16     GrowthPillarPictures[];
+extern const Uint8      GrowthColumnCounts[];
+extern const Uint8      GrowthColumnX[];
+extern const Sint8      GrowthPillarHeights[];
+extern const Sint8      GrowthPuffWidths[];
+extern ROM_TABLE Uint8  GrowthPuffHeights[];
+extern ROM_TABLE Uint16 GrowthPuffPictures[];
+// Each vine's x about the middle of the targets.
+extern const Sint8      VineColumnOffsets[];
+// Each thorn's kind (THORN_MIRRORED, THORN_SMALL).
+extern const Uint8      ThornKinds[];
+// The thorns: where each roots, how many by strength, and the dust puffs as
+// each bursts out.
+extern ROM_TABLE Sint8  ThornX[];
+extern const Uint8      ThornCounts[];
+extern const Sint8      ThornPuffWidths[];
+extern ROM_TABLE Uint8  ThornPuffHeights[];
+extern ROM_TABLE Uint16 ThornPuffPictures[];
 
 // Impact flares in PARTICLES.
 #define GROWTH_FLARES                         512
@@ -248,8 +279,9 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
             flareAge = flare->variant;
             if (flareAge >= 0)
             {
-                picture       = flareAge / 2;
-                flarePictures = GROWING_COLUMNS_VINE_FLARE_PICTURES;
+                const Sint8 *puffWidths = GrowthPuffWidths;
+                picture                 = flareAge / 2;
+                flarePictures           = GROWING_COLUMNS_VINE_FLARE_PICTURES;
                 if (mode != GROWING_COLUMNS_VINES)
                 {
                     flarePictures = GROWING_COLUMNS_PILLAR_FLARE_PICTURES;
@@ -258,9 +290,9 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     canvas,
                     state->sheet
                         + (GrowthPuffPictures[picture] + flarePictures),
-                    flare->x - GrowthPuffWidths[picture],
+                    flare->x - puffWidths[picture],
                     flare->y - (Sint8)GrowthPuffHeights[picture] / 2,
-                    GrowthPuffWidths[picture],
+                    puffWidths[picture],
                     (Sint8)GrowthPuffHeights[picture]);
                 rectangle[1](
                     canvas,
@@ -268,7 +300,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         + (GrowthPuffPictures[picture] + flarePictures),
                     flare->x,
                     flare->y - (Sint8)GrowthPuffHeights[picture] / 2,
-                    GrowthPuffWidths[picture],
+                    puffWidths[picture],
                     (Sint8)GrowthPuffHeights[picture]);
                 flare->variant++;
                 if (flare->variant == GROWTH_FLARE_TICKS)
@@ -581,19 +613,20 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
         {
             if (PARTICLES[i].variant >= 0)
             {
-                Sint32 picture = PARTICLES[i].variant / 2;
+                const Sint8 *puffWidths = ThornPuffWidths;
+                Sint32       picture    = PARTICLES[i].variant / 2;
 
                 draw(canvas,
                      state->sheet + ThornPuffPictures[picture],
-                     PARTICLES[i].x - ThornPuffWidths[picture],
+                     PARTICLES[i].x - puffWidths[picture],
                      PARTICLES[i].y - (Sint8)ThornPuffHeights[picture] / 2,
-                     ThornPuffWidths[picture],
+                     puffWidths[picture],
                      (Sint8)ThornPuffHeights[picture]);
                 drawFlip(canvas,
                          state->sheet + ThornPuffPictures[picture],
                          PARTICLES[i].x,
                          PARTICLES[i].y - (Sint8)ThornPuffHeights[picture] / 2,
-                         ThornPuffWidths[picture],
+                         puffWidths[picture],
                          (Sint8)ThornPuffHeights[picture]);
                 if (++PARTICLES[i].variant == GROWTH_FLARE_TICKS)
                 {
@@ -607,25 +640,3 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef GROWTH_FLARES
-#undef THORN_FLARES
-#undef GROWTH_FLARE_TICKS
-#undef GROWING_COLUMNS
-#undef COLUMN_INTERVAL
-#undef GROWING_COLUMNS_VINE_FLARE_PICTURES
-#undef GROWING_COLUMNS_PILLAR_FLARE_PICTURES
-#undef VINE_COLUMNS
-#undef VINE_TICKS
-#undef VINE_REACH_TICK
-#undef GREEN_VINE_WIDTH
-#undef GREEN_VINE_HEIGHT
-#undef GREEN_VINE_PICTURES
-#undef THORN_INTERVAL
-#undef THORN_BIG_WIDTH
-#undef THORN_BIG_HEIGHT
-#undef THORN_SMALL_PICTURE_WIDTH
-#undef THORN_SMALL_PICTURE_HEIGHT
-#undef THORN_SMALL_PICTURE
-#undef THORN_BIG_LEAN
-#undef THORN_SMALL_LEAN

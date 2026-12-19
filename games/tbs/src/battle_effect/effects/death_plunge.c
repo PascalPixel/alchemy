@@ -1,6 +1,12 @@
 // Death Plunge.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 #define DEATH_PLUNGE_TICKS         96
 // Both turn upside down in mid-leap at DEATH_PLUNGE_FLIP_TICK and right side up
@@ -168,10 +174,3 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef DEATH_PLUNGE_STRIKE_TICK
-#undef DEATH_PLUNGE_FLIP_TICK
-#undef DEATH_PLUNGE_RIGHTING_TICK
-#undef DEATH_PLUNGE_TICKS
-#undef DEATH_PLUNGE_RUN_PERCENT
-#undef DEATH_PLUNGE_RING_FLASHES

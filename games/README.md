@@ -67,10 +67,10 @@ Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
 
 ## Shared across both cartridges
 
-Only reconstructed flash and MusicPlayer2000 (`m4a`) routines matching the
-libraries linked into both cartridges live in
-[`games/common/`](common/README.md) ([SDK notes](common/sdk/README.md)). All of
-Camelot's own code stays inside each game's directory.
+The [shared code](common/README.md) includes the [SDK libraries](common/sdk/README.md),
+low-level engine routines and rules the two games use identically. Both games
+pack a Djinni into the same list entry, for example, while each keeps the menu
+state that places it on screen.
 
 Both cartridges rest on two ideas. A cold-start engine switcher
 (`gmMainRoutineRun`) clears RAM between field scenes, battles, and minigames, so

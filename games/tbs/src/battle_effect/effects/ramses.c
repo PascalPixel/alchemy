@@ -1,6 +1,12 @@
 // The Ramses summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "battle/battle_camera.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 #define RAMSES_TICKS             320 // A or B cuts it short
 #define RAMSES_STRIKE_TICK       260 // the fist strikes the targets
@@ -318,18 +324,3 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     EFFECT_FINISH_CANVAS();
 }
-
-#undef RAMSES_TICKS
-#undef RAMSES_STRIKE_TICK
-#undef RAMSES_ROCKS
-#undef RAMSES_FIRST_PUFF
-#undef RAMSES_FIRST_ROCK_PUFF
-#undef RAMSES_SPARKS
-#undef RAMSES_STATUE_SPRITES
-#undef RAMSES_FIST_SPRITE
-#undef RAMSES_FIRST_ROCK_SPRITE
-#undef RAMSES_PUFF_TICKS
-#undef RAMSES_PUFFS
-#undef RAMSES_SLAMS
-#undef RAMSES_FIRST_SLAM
-#undef RAMSES_SLAM_INTERVAL

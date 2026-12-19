@@ -1,0 +1,146 @@
+#ifndef ALCHEMY_SCENE_EXITS_TOLBI_SHIP_H
+#define ALCHEMY_SCENE_EXITS_TOLBI_SHIP_H
+
+// SceneIdKalayDocks's doors and entrances: a door's one number names both ways.
+enum
+{
+    KALAY_DOCKS_WORLD_MAP_SOUTH = 1,
+    KALAY_DOCKS_TOLBI_SHIP_DECK = 2,
+    KALAY_DOCKS_COTTAGE_ROOMS_E = 3,
+    KALAY_DOCKS_WORLD_MAP_NORTH = 4,
+};
+
+// SceneIdCottageRoomsE's doors and entrances: a door's one number names both
+// ways.
+enum
+{
+    COTTAGE_ROOMS_E_KALAY_DOCKS = 1,
+    COTTAGE_ROOMS_E_TOLBI_DOCKS = 2,
+};
+
+// SceneIdTolbiShipDeck's doors and entrances: a door's one number names both
+// ways.
+enum
+{
+    TOLBI_SHIP_DECK_SHIP_ROOMS_PASSENGER_HOLD          = 1,
+    TOLBI_SHIP_DECK_SHIP_ROOMS_CRATE_HOLD              = 2,
+    TOLBI_SHIP_DECK_SHIP_ROOMS_CAPTAINS_ROOM           = 3,
+    TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST               = 4,
+    TOLBI_SHIP_DECK_FROM_KALAY_DOCKS                   = 5,
+    TOLBI_SHIP_DECK_TOLBI_DOCKS                        = 6,
+    TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_READY              = 10,
+    TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_SEA_MONSTERS       = 11,
+    TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_MONSTERS_BOARD     = 12,
+    TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_SECOND_ATTACK = 13,
+    TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_THIRD_ATTACK  = 14,
+    TOLBI_SHIP_DECK_FROM_SHIP_ROOMS_KRAKEN             = 15,
+    // scTolbiShipDeckJumpIntoKrakenBattle
+    TOLBI_SHIP_DECK_AFTER_JUMP_INTO_KRAKEN_BATTLE      = 16,
+    TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_LAND_SIGHTED  = 17,
+    TOLBI_SHIP_DECK_FROM_WORLD_MAP                     = 18,
+    TOLBI_SHIP_DECK_FROM_TOLBI_SHIP_MAST_OFF_COURSE    = 19,
+};
+
+// SceneIdTolbiShipDeck's exits that no entrance shares a number with.
+enum
+{
+    TOLBI_SHIP_DECK_TO_KALAY_DOCKS                  = 4,
+    TOLBI_SHIP_DECK_TO_TOLBI_SHIP_MAST              = 5,
+    TOLBI_SHIP_DECK_TO_WORLD_MAP_CROSSBONE_ISLE     = 7,
+    TOLBI_SHIP_DECK_TO_TOLBI_SHIP_MAST_COURSE_CLEAR = 10,
+    TOLBI_SHIP_DECK_TO_SHIP_ROOMS_TURN              = 11,
+    TOLBI_SHIP_DECK_TO_SHIP_ROOMS_FIRST_ATTACK      = 12,
+    TOLBI_SHIP_DECK_TO_SHIP_ROOMS_SECOND_ATTACK     = 13,
+    TOLBI_SHIP_DECK_TO_SHIP_ROOMS_THIRD_ATTACK      = 14,
+    TOLBI_SHIP_DECK_TO_WORLD_MAP_REACH_TOLBI        = 15,
+    TOLBI_SHIP_DECK_TO_SHIP_ROOMS_ISLAND            = 16,
+    TOLBI_SHIP_DECK_TO_SHIP_ROOMS_SWITCH_TEAMS      = 17,
+};
+
+// SceneIdTolbiShipMast's doors and entrances: a door's one number names both
+// ways.
+enum
+{
+    TOLBI_SHIP_MAST_TOLBI_SHIP_DECK                   = 1,
+    TOLBI_SHIP_MAST_FROM_TOLBI_SHIP_DECK_COURSE_CLEAR = 10,
+    TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK       = 11,
+    TOLBI_SHIP_MAST_FROM_WORLD_MAP_SECOND_ATTACK      = 12,
+    TOLBI_SHIP_MAST_FROM_WORLD_MAP_THIRD_ATTACK       = 13,
+    TOLBI_SHIP_MAST_FROM_WORLD_MAP_LAND_HO            = 14,
+};
+
+// SceneIdTolbiShipMast's exits that no entrance shares a number with.
+enum
+{
+    TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF           = 10,
+    TOLBI_SHIP_MAST_TO_SHIP_ROOMS_MONSTERS           = 11,
+    TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_SECOND_ATTACK = 12,
+    TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_THIRD_ATTACK  = 13,
+    TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_LAND_SIGHTED  = 14,
+    TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE    = 15,
+};
+
+// SceneIdShipRooms's doors and entrances: a door's one number names both ways.
+enum
+{
+    SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK                 = 1,
+    SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK                     = 2,
+    SHIP_ROOMS_CRATE_HOLD_TOLBI_SHIP_DECK                     = 3,
+    SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD                     = 4,
+    SHIP_ROOMS_CAPTAINS_ROOM_TOLBI_SHIP_DECK                  = 5,
+    SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF    = 10,
+    SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS = 11,
+    SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING         = 12,
+    SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS    = 13,
+    SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN        = 14,
+    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK  = 15,
+    SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE =
+        16, // scShipRoomsFightRowingDeckMonsters
+    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK = 17,
+    SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE =
+        18, // scShipRoomsFightRowingDeckMonsters
+    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK = 19,
+    // scShipRoomsFightRowingDeckMonsters
+    SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE         = 20,
+    SHIP_ROOMS_WORLD_MAP                                     = 21,
+    SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND     = 22,
+    SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND             = 23,
+    SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS = 24,
+    SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT =
+        30, // Where a defeat in the monster attacks or the Kraken battle
+            // returns the party (MainRoutineStateWork.restartEntrance): the
+            // voyage's flags are cleared and the party goes up on deck.
+};
+
+// SceneIdShipRooms's exits that no entrance shares a number with.
+enum
+{
+    SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY            = 10,
+    SHIP_ROOMS_CAPTAINS_ROOM_TO_PASSENGER_HOLD_CALL_TO_OARS    = 11,
+    SHIP_ROOMS_PASSENGER_HOLD_TO_ROWING_DECK_ROWING            = 12,
+    SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_FIRST_ATTACK   = 13,
+    SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK_SEA_MONSTERS   = 14,
+    SHIP_ROOMS_CAPTAINS_ROOM_TO_TOLBI_SHIP_DECK_MONSTERS_BOARD = 15,
+    SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_SECOND_ATTACK  = 16,
+    SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_THIRD_ATTACK   = 17,
+    SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_KRAKEN         = 18,
+    SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_KRAKEN           = 19,
+    SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_LAND           = 20,
+};
+
+// SceneIdTolbiDocks's doors and entrances: a door's one number names both ways.
+enum
+{
+    TOLBI_DOCKS_FROM_TOLBI_SHIP_DECK = 1,
+    TOLBI_DOCKS_FROM_WORLD_MAP       = 2,
+    TOLBI_DOCKS_COTTAGE_ROOMS_E      = 3,
+};
+
+// SceneIdTolbiDocks's exits that no entrance shares a number with.
+enum
+{
+    TOLBI_DOCKS_TO_WORLD_MAP       = 1,
+    TOLBI_DOCKS_TO_TOLBI_SHIP_DECK = 2,
+};
+
+#endif

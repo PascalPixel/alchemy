@@ -2,6 +2,29 @@
 // and pushing a unit back in its damage pose.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_sprites.h"
+#include "battle/battle_state.h"
+#include "enemy_ids.h"
+#include "field/actor.h"
+
+// Turns the battle camera, over `ticks` ticks, to look at the point between two
+// units.
+void                   btCameraSetViewAtPairMidpointStub(Sint32 actor,
+                                                         Sint32 target,
+                                                         Sint32 ticks);
+
+// Whether an enemy's sprite takes the heavy impact.
+Sint32                 btSpriteHasHeavyImpactStub(Sint32 enemyId);
+
+// The plain attacks' beam: its six pictures and how far each reaches.
+extern ROM_TABLE Uint8 BeamPictureWidths[];
+extern const Uint8     BeamPictureHeights[];
+extern const Uint16    BeamPictures[];
+extern const Uint8     BeamPictureReaches[];
 
 // The slash's and the critical hit's length.
 #define BEAM_TICKS              32
@@ -618,11 +641,3 @@ void btEffectStartActorMotion(Sint32 id,
     object->autoFaceMotion         = 0;
     fdActorSelectAnimationStub(object, POSE_DAMAGE);
 }
-
-#undef BEAM_TICKS
-#undef BEAM_SPARKS
-#undef BEAM_SPARK_LIFE
-#undef BEAM_CANVAS_SCROLL_Y
-#undef CRITICAL_HIT_ZOOM
-#undef CRITICAL_HIT_MOTES
-#undef CRITICAL_HIT_MOTE_DEPTH

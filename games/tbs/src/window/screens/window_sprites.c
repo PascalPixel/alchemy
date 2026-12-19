@@ -3,6 +3,12 @@
 // keeps them in view through a screen transition.
 
 #include "../screens_internal.h"
+#include "flags.h"
+#include "sprite_ids.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "window/glyph_arm.h"
 
 // Attribute 0's eight bits of y: a sprite above the screen is at 256 less its
 // distance.

@@ -2,7 +2,13 @@
 // pillar.
 
 #include "../script_commands_internal.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
+#include "macros.h"
 #include "scene/frost_glint.h"
+#include "sprite_ids.h"
 
 #define FROST_SNOWFLAKES   16 // spiralling in on the Psynergy's position
 #define FROST_SPIRAL_TICKS 60 // each snowflake's spiral
@@ -183,7 +189,3 @@ void fdPsynergyFrost(void)
 
     fdPsynergyFadeFromCastColor();
 }
-
-#undef FROST_SNOWFLAKES
-#undef FROST_SPIRAL_TICKS
-#undef FROST_FLASHES

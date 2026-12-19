@@ -5,6 +5,13 @@
 // CASTING_IMPACT).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Steps background colours 0 to 63 one level towards a palette resource.
 void btEffectStepPaletteToResource(Sint32 resourceId)
@@ -1776,35 +1783,3 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_FINISH_CANVAS();
     }
 }
-
-#undef CASTING_IMPACT_ORB_PICTURES
-#undef CASTING_IMPACT_DJINNI_PICTURE
-#undef CASTING_IMPACT_GATHER_TICKS
-#undef CASTING_IMPACT_SPARKS
-#undef CASTING_IMPACT_SPARK_DEPTH
-#undef CASTING_IMPACT_SPARK_LIFE
-#undef CASTING_IMPACT_PARTICLES
-#undef CASTING_IMPACT_PARTICLE_COUNT
-#undef CASTING_IMPACT_PICTURE_X
-#undef BAD_OMEN_SKULL_LIFT_SHIFT
-#undef CASTING_IMPACT_DJINNI_WIDTH
-#undef CASTING_IMPACT_DJINNI_HEIGHT
-#undef CASTING_IMPACT_RISING_PICTURES
-#undef CASTING_IMPACT_RISING_LIFE
-#undef CASTING_IMPACT_BURST_LIFE
-#undef BROIL_STREAKS
-#undef ASURA_SHEET_LOW_WIDTH
-#undef ASURA_SHEET_LOW_HEIGHT
-#undef ASURA_SHEET_SWUNG_WIDTH
-#undef ASURA_SHEET_SWUNG_HEIGHT
-#undef ASURA_SHEET_CRESCENT_WIDTH
-#undef ASURA_SHEET_CRESCENT_HEIGHT
-#undef ASURA_LOW_DRAW_HEIGHT
-#undef ASURA_CRESCENT_FADE_A_HEIGHT
-#undef ASURA_CRESCENT_FADE_B_HEIGHT
-#undef ASURA_CRESCENT_FADE_C_HEIGHT
-#undef ASURA_CRESCENT_FADE_D_HEIGHT
-#undef ROCK_SPIRE_WIDTH
-#undef ROCK_SPIRE_HEIGHT
-#undef FALLING_FLAME_WIDTH
-#undef FALLING_FLAME_HEIGHT

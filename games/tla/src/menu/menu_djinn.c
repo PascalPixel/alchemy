@@ -1,7 +1,31 @@
 // The Djinn menu: its backdrop screen, the Djinn list and the screen's loop.
 
 #include "menu_internal.h"
+#include "djinn_internal.h"
+#include "item_state.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/glyph.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "shop/stubs.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
 #include "window/djinn_counts.h"
+#include "window/screens.h"
+#include "window/stubs.h"
+
+// What mnDjinnMenuGetEntryState says of a Djinni in the list.
+typedef enum DJINNI_STATE
+{
+    DJINNI_STATE_STANDBY    = 0, // on standby: R sets it
+    DJINNI_STATE_SET        = 1, // set: R puts it on standby
+    DJINNI_STATE_RECOVERING = 2  // neither: recovering from a summon
+} DJINNI_STATE;
 
 // The party's Djinn columns, one a member, 7 tiles wide, and the x of a
 // column's figure.
@@ -694,9 +718,6 @@ void mnDjinnMenuBuildLists(DJINN_MENU_BACKDROP *backdrop)
     }
 }
 
-Sint32 gmDjinnCanSetStub(Sint32 owner, Sint32 element, Sint32 index);
-Sint32 gmDjinnIsSetStub(Sint32 owner, Sint32 element, Sint32 index);
-
 // The state of a Djinni's list entry (DJINNI_STATE): recovering when it can be
 // neither set nor is set, otherwise set or on standby by DJINN_ENTRY_IS_SET.
 // mnDjinnMenuDrawPage colours each name by it.
@@ -1087,14 +1108,13 @@ Sint32 mnDjinnMenuShowHelp(void)
 #endif
 
 // The level label: `Lv`; `Nv.` in Spanish, `Niv` in French.
-extern Uint8 DjinnMenuTextLevel[];
+extern const Uint8 DjinnMenuTextLevel[];
 
-Sint32       mnDjinnMarkTradeOnlyRecipients(Sint8 *table, Sint32 self);
+Sint32             mnDjinnMarkTradeOnlyRecipients(Sint8 *table, Sint32 self);
 
-void         mnSetPageArrowsLeftRight(Sint32 index, Sint32 count);
+void               mnSetPageArrowsLeftRight(Sint32 index, Sint32 count);
 
-void         btDjinnRecoveryCountDownStub(void);
-Sint32       mnWrapIndex(Sint32 value, Sint32 modulus) __attribute__((const));
+void               btDjinnRecoveryCountDownStub(void);
 
 // Shows one tutorial message and waits for its text to finish.
 #define DJINN_TUTORIAL_MESSAGE(window, offset)                                 \
@@ -1540,7 +1560,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         backdrop->tutorialStep  = DJINN_TUTORIAL_GIVE_DROP;
                     }
                     break;
-                case DJINN_TUTORIAL_SET:
+                case DJINN_TUTORIAL_SET_AFTER_GIVE:
                 case DJINN_TUTORIAL_SET_SPARE:
                     if (backdrop->tutorialTimer == 60)
                     {
@@ -1974,16 +1994,6 @@ mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 element)
 }
 
 #undef DJINN_ENTRY_SET
-
-Sint32 mnDjinnMenuDrawStatPreview(void  *window,
-                                  Sint32 x,
-                                  Sint32 y,
-                                  Sint32 memberId,
-                                  Sint32 removePairSlot,
-                                  Sint32 addPairSlot,
-                                  Sint32 previewMode,
-                                  Sint32 page,
-                                  Sint32 side);
 
 // Draws both sides of a Djinn preview for page `pageIndex`: the second member
 // in the second window and the first in the first. DJINN_COMPARE_TRADE draws
@@ -2428,7 +2438,3 @@ Sint32 mnDjinnMenuDrawStatPreview(void  *window,
     slHeapRelease(originalUnit);
     return 1;
 }
-
-#undef DJINN_PREVIEW_STAT_CHANGE
-#undef NO_CHANGE_MESSAGE
-#undef GRID_CELL_WIDTH

@@ -3,6 +3,14 @@
 // keeps the name.
 
 #include "../screens_internal.h"
+#include "../decoded_text.h"
+#include "resource_ids.h"
+#include "sounds.h"
+#include "battle/battle_unit.h"
+#include "graphics/glyph.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "window/text_font.h"
 
 // A dakuten or handakuten, which joins the kana before it and is no letter of
 // its own.
@@ -690,24 +698,3 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #endif
     return result;
 }
-
-#undef NAME_MAX_BYTES
-#undef NAME_MAX_LETTERS
-#undef NAME_COMMAND_COLUMN
-#undef NAME_LAST_LETTER_COLUMN
-#undef NAME_IS_GAP_COLUMN
-#undef NAME_KEYBOARD_HEIGHT
-#undef NAME_DIVIDER_BOTTOM
-#undef NAME_KEY_CURSOR_Y
-#undef NAME_DELETE_ROW
-#undef NAME_END_ROW
-#undef NAME_PAGE_ROW
-#undef NAME_BLANK_ROW
-#undef NAME_LAST_ROW
-#undef NAME_LABEL_WIDTH
-#undef NAME_KEY_LABELS
-#undef NAME_END_KEY_WIDTH
-#undef IS_KANA_MARK
-#undef NAME_ENTRY_DRAW
-#undef NAME_CARET_X
-#undef NAME_IS_COMMAND_ROW

@@ -160,6 +160,26 @@ into `out/modern/<edition>/<edition>.gba` (`modern-tbs`, `modern-tla`, or
 provide stricter frontend diagnostics, standalone header checks, and DWARF-5
 debug output, and are not expected to match `rom.sha1`.
 
+### Optional fixes
+
+Modern builds always enable `UBFIX`. The original compilers cannot parse the
+anonymous unions some of those fixes use. Run `make BUGFIX=1 tla-en` to enable
+the additional gameplay fixes. Each build has its own output directory.
+
+| Command | Fixes | Output |
+| --- | --- | --- |
+| `make tla-en` | Matching game | `out/tla-en/` |
+| `make UBFIX=1 tla-en` or `make modern-tla-en` | Undefined behaviour | `out/modern/tla-en/` |
+| `make BUGFIX=1 tla-en` | Undefined behaviour and gameplay | `out/modern/bugfix/tla-en/` |
+
+`make test-fixes` links both modern configurations and checks that enabling the
+gameplay switches changes each image. It defaults to both English games.
+Set `FIX_EDITIONS` to a space-separated list for other languages, or run
+`make test-fixes FIX_EDITIONS='$(EDITIONS)'` for all twelve editions.
+The optional mGBA tests in Alchemy Devtools check representative routines
+in all three builds, including definition bounds, event ordering and visible
+text tiles. Its `all_edition_fixes` test runs them across all twelve editions.
+
 ### Editions
 
 The study covers both games in each of the six languages in which they were
@@ -194,13 +214,20 @@ make test        # run build-tool tests, clang-format-20 checks, and ags-check
 ```
 
 `make` must report `OK` for all twelve ROMs, and `make test` must pass with zero
-violations. CI runs `compare-editions`, `test`, `test-headers`, `test-objects`,
-`modern`, and `MODERN=1 test-objects` on every push and pull request.
+violations. CI builds all twelve editions with both toolchains. It runs the
+incremental, header, dependency, object, linking, shift and optional fix checks
+on the English games. The host tool tests include declaration checks and the
+per-game counts for each remaining kind of fake match.
 
 ```bash
 make compare-tla-de          # build and verify one edition: {tbs,tla}-{ja,en,de,es,fr,it}
 make modern                  # build and link all twelve editions with arm-none-eabi-gcc into out/modern/
 make test-headers            # check every C header compiles standalone and is guarded against double include
+make test-deps               # check transitive imports in scenes and battle effects
+make test-fakematches        # check the marker kinds and counts in each game
+make test-fixes              # link the modern and BUGFIX variants of both English games
+make test-shift              # verify ROM symbol movement in both English games
+make test-incremental        # recompile unchanged main and overlay sources and require no relinks
 make test-linking            # insert dummy scene/map/resource rows to verify symbol-based linking
 make test-objects            # check PIC RAM-copied kernels and IWRAM-resident relocations
 make SHIFT=4 tbs-en          # shift everything after the ROM header by 4 bytes to verify shiftability
@@ -210,9 +237,39 @@ make compile_commands.json   # write a clangd/LSP compilation database (COMPDB_E
 make help                    # list all targets
 ```
 
-Should incremental builds behave inconsistently after a change of branch or a
-renamed file, deleting `out/*/deps.mk` and `out/*/objects.mk` and rebuilding
-resolves it.
+The linker sees a data symbol's name without its C type. `ags-check` compares
+simple file-scope `extern` objects with C definitions in the same game and
+shared code. It checks element type, qualification, array rank and literal
+bounds. A matching definition in any edition suffices. Pointers, function
+signatures, macro expressions and symbols supplied by assembly or the linker
+are outside this check. Use plain `const` for new ROM tables. Where GCC 2.9
+requires an unqualified table, `ROM_TABLE` keeps the type consistent in each
+build. `ROM_TABLE_IN_RODATA` preserves the position of a definition between
+other tables.
+
+`test-deps` reads the generated dependency lists, including shared scene
+sources. It checks the debug and UI header boundaries and counts scene
+dependencies on the large battle and graphics headers. `test-shift` checks
+the fixed cartridge header and the four-byte displacement of global ROM
+symbols. Compressed overlay sizes can change when embedded addresses move.
+The check also flags literal game addresses in C outside the header definitions.
+
+### Incremental builds
+
+A source or header edit advances the affected C files’ `.o.stamp` timestamps.
+The build replaces the object only when its bytes change, including
+relocations. A comment edit can therefore finish after compilation. A second
+build skips that compilation too.
+
+Overlays link against the main image. Each overlay’s `needs` file lists
+unresolved names and names from its linker script, including assertions.
+The build selects those exports into `out/<edition>/overlays/<name>.symbols.elf`.
+An edit to main code that leaves this file unchanged can skip the overlay
+link and compression. A change to the overlay’s own objects or script still
+relinks it.
+
+If a branch switch or file rename leaves stale dependency lists, remove the
+affected edition’s `deps.mk` and `objects.mk` under `out/` and rebuild.
 
 ## Source conventions
 
@@ -246,6 +303,23 @@ stricter than pret.
 - A type keeps its tag (`typedef struct ACTOR { ... } ACTOR`) and is
   forward-declared as `struct ACTOR;`, since the historical compilers refuse a
   repeated typedef.
+
+### Where declarations live
+
+Keep a type, constant or helper used by a single source file beside that
+code. When several files in one subsystem need it, give them a private header
+in their `src/` directory. For example, the Djinn menu’s tutorial and preview
+share `src/menu/djinn_internal.h`. The item menu can change independently.
+Keep a module’s `*_internal.h` for what the module broadly shares. Declare
+interfaces used by other modules under `include/` and include the header
+that owns a declaration directly.
+
+Both games keep their own source trees. Put an identical helper or data
+format in [`games/common/`](games/common/README.md) when the two games
+use it in the same way. Keep different state layouts, timings and rules
+with their game. For a long effect, name the phase boundaries and explain
+when each resource is acquired and released. Preserve the order of work
+within each tick and check every edition after a change.
 
 ### Names
 
@@ -346,7 +420,8 @@ match. The taxonomy, ordered from most serious to mildest:
 
 The five serious kinds (`signature` through `wrapper`) do not appear in the
 repository and are never introduced; remaining sites are confined to `temporary`
-and `dead` and are listed by `grep -rn "FAKEMATCH(" games`.
+and `dead` and are listed by `grep -rn "FAKEMATCH(" games`. When a site goes
+away, lower the reviewed counts in the Makefile's `test-fakematches` rule.
 
 Plain C needs no tag: `goto`; a default set where a local is declared
 (`// Default:`); an equivalent spelling (`p[n]` for `*(p + n)`); a local that

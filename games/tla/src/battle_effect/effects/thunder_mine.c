@@ -1,6 +1,23 @@
 // The body of Thunder Mine and Earth Force, then Megaera and Void Beam.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+extern const Sint8 VoidBeamCorners[][2]; // the hexagon's corners (z, y)
+
+// The ball lightning's glint flips.
+extern const Uint8 BoltTrailGlintFlips[];
+// Megaera's glints: their flips and how they are blended, by variant.
+extern const Uint8 MegaeraGlintFlips[];
+extern const Uint8 MegaeraGlintModes[];
 
 // Thunder Mine's sparks, in EXTRA_PARTICLES: those cleared, and of them those
 // that burst out as the ball arrives.
@@ -1326,60 +1343,3 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btCameraApplyPhasedDelta);
     btEffectEndCanvasLayer();
 }
-
-#undef MEGAERA_PICTURES
-#undef VOID_BEAM_TICKS
-#undef VOID_BEAM_SEGMENTS
-#undef VOID_BEAM_SIDE_MOTES
-#undef VOID_BEAM_RING_MOTES
-#undef VOID_BEAM_RING_RADIUS
-#undef VOID_BEAM_FIRE_TICK
-#undef VOID_BEAM_FADE_TICK
-#undef BALL_LIGHTNING_SPARKS_CLEARED
-#undef BALL_LIGHTNING_SPARK_COUNT
-#undef BALL_LIGHTNING_SPARK_FLOOR
-#undef BALL_LIGHTNING_TORNADO_PICTURES
-#undef BALL_LIGHTNING_BOLT_PICTURES
-#undef BALL_LIGHTNING_BOLT_PICTURE_COUNT
-#undef BALL_LIGHTNING_BOLT_PICTURE_WIDTH
-#undef BALL_LIGHTNING_BOLT_PICTURE_HEIGHT
-#undef BALL_LIGHTNING_BOLT_PICTURE_INSET
-#undef BALL_LIGHTNING_BOLTS_SET_UP
-#undef BALL_LIGHTNING_BOLTS
-#undef BALL_LIGHTNING_TICKS
-#undef BALL_LIGHTNING_SIZE
-#undef EARTH_FORCE_BALL_SIZE
-#undef MEGAERA_SPARK_COUNT
-#undef MEGAERA_FLASH_BURST_PICTURES
-#undef MEGAERA_LIGHTNING_BOLT_PICTURES
-#undef MEGAERA_SPARKLE_DOTS_PICTURES
-#undef MEGAERA_TICKS
-#undef MEGAERA_SWORDS
-#undef MEGAERA_SWORD_GROUND_Y
-#undef MEGAERA_SWORD_POINT_BYTES
-#undef MEGAERA_SPARK_FLOOR
-#undef MEGAERA_BOLT_HEIGHT
-#undef MEGAERA_FIRE_TICK
-#undef WHIRL_BEAM_WIDTH
-#undef WHIRL_BEAM_HEIGHT
-#undef MEGAERA_BILLOWS_SET_UP
-#undef MEGAERA_BILLOWS
-#undef MEGAERA_BILLOW_TICKS
-#undef MEGAERA_BILLOW_PICTURES
-#undef MEGAERA_UNREAD_FIRST
-#undef MEGAERA_UNREAD_COUNT
-#undef MEGAERA_SWOOP_TICK
-#undef MEGAERA_TRAIL_TICKS
-#undef MEGAERA_SPARKLE_TICKS
-#undef MEGAERA_COLUMNS_LAST_TICK
-#undef MEGAERA_CRACKLE_TICK
-#undef MEGAERA_CRACKLES
-#undef MEGAERA_CRACKLE_GAP
-#undef MEGAERA_COOL_TICK
-#undef MEGAERA_DAMAGE_TICK
-#undef VOID_BEAM_COMET_B_PICTURES
-#undef VOID_BEAM_RUNE_PICTURES
-#undef VOID_BEAM_BODY
-#undef VOID_BEAM_BODY_SIZE
-#undef VOID_BEAM_COMET_WIDTH
-#undef VOID_BEAM_COMET_HEIGHT

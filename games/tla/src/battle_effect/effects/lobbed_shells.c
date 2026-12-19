@@ -2,6 +2,16 @@
 // Ink, Sticky Poison, Rotten Blood, Rising Venom, Formic Acid).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The lobbed shells: each style's record (LOBBED_SHELLS_SHATTER and the rest),
+// and the shards' pictures.
+extern ROM_TABLE Sint8 LobbedShellsStyles[];
+extern const Uint8     LobbedShellsShardWidths[];
+extern const Uint8     LobbedShellsShardHeights[];
+extern const Uint16    LobbedShellsShardPictures[];
 
 // The lobbed shells' styles (btEffectRunLobbedShells), each named for the
 // effect that plays it, and its row of LobbedShellsStyles.
@@ -431,23 +441,3 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectEndCanvasLayer();
     }
 }
-
-#undef LOBBED_SHELLS_BURSTS
-#undef LOBBED_SHELLS_PIECE_SLOTS
-#undef LOBBED_SHELLS_TARGET_SHELLS
-#undef LOBBED_SHELLS_PIECE
-#undef LOBBED_SHELLS_SLOTS
-#undef LOBBED_SHELLS_BURST_SLOTS
-#undef LOBBED_SHELLS_SMOKE_PICTURES
-#undef LOBBED_SHELL_WIDTH
-#undef LOBBED_SHELL_HEIGHT
-#undef LOBBED_SHELL_PICTURES
-#undef LOBBED_SHELLS_SHARD_PICTURES
-#undef LOBBED_SHELLS_SMOKE_PUFFS
-#undef LOBBED_SHELLS_SHARDS
-#undef LOBBED_SHELLS_BURST_TICKS
-#undef LOBBED_SHELLS_SMALL_SHARD
-#undef LOBBED_SHELLS_SHATTER
-#undef LOBBED_SHELLS_SHELL_BLITTER
-#undef LOBBED_SHELLS_SHELLS
-#undef LOBBED_SHELLS_TICKS

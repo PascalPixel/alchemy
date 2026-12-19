@@ -81,17 +81,19 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/ground_mask.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "graphics/palette_buffers.h"
 #include "scene/actor_step.h"
+#include "scene/exits/babi_lighthouse.h"
+#include "scene/exits/venus_lighthouse.h"
+#include "scene/exits/world_map.h"
 #include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
-#include "scene/pushed_actor.h"
 
 extern SWITCH_METATILE VenusThirdFloorSockets[];
 extern Uint32          BalancePlatformHeights[];
@@ -1836,6 +1838,34 @@ static void scVenusLighthouseCarryPillarAcrossGap(void)
     fdScriptEnd();
 }
 
+// All three walls scroll one pixel every five ticks. Their metatile
+// graphics change in eight-pixel steps. On the fourth floor the first
+// change waits until the wall has moved twelve pixels.
+#define WALL_SLIDE_STEP               (toFIXED(1) / 5)
+#define WALL_TILE_TICKS               40
+#define SECOND_FLOOR_WALL_TICKS       480
+#define FOURTH_FLOOR_WALL_TICKS       320
+#define FOURTH_FLOOR_FIRST_TILE_TICKS 60
+
+// Dust from the moving edge starts with an upward speed on odd ticks.
+static inline void scVenusLighthouseRaiseWallDust(FIXED                 dustX,
+                                                  FIXED                 dustZ,
+                                                  const EFFECT_OPTIONS *options)
+{
+    fdEffectSpawn(dustX,
+                  0,
+                  dustZ,
+                  0,
+                  -toFIXED((TickCount & 1) * 3),
+                  0,
+                  EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE
+                      | EFFECT_USE_SPIN,
+                  options);
+}
+
+// Each puff takes a separate random scale on each axis.
+#define WALL_DUST_SCALE() (slRandomBelow(3) * (toFIXED(1) / 5) + toFIXED(4) / 5)
+
 // Isaac steps onto the pink floor switch in the east of the second floor's west
 // room (metatile (19, 33)). The first time, the stone wall beside it slides
 // aside in a cloud of dust and the floor shakes, then the view cuts to the
@@ -1879,34 +1909,24 @@ static void scVenusLighthouseStepOnWallSwitch(void)
             fdScriptWait(20);
             dustX     = toFIXED(288);
             column    = 29;
-            tileDelay = 40;
-            for (tick = 0; tick <= 479; tick++, tileDelay--)
+            tileDelay = WALL_TILE_TICKS;
+            for (tick = 0; tick < SECOND_FLOOR_WALL_TICKS; tick++, tileDelay--)
             {
-                layer->offsetX   += toFIXED(1) / 5;
-                dustX            -= toFIXED(1) / 5;
-                options.priority  = 2;
-                options.startScaleX =
-                    (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
-                options.startScaleY =
-                    (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
-                options.spin = FIELD_EFFECT_RANDOM_SPIN();
-                fdEffectSpawn(dustX,
-                              0,
-                              toFIXED(528),
-                              0,
-                              -toFIXED((TickCount & 1) * 3),
-                              0,
-                              EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE
-                                  | EFFECT_USE_SPIN,
-                              &options);
-                if (tick == 240)
+                layer->offsetX      += WALL_SLIDE_STEP;
+                dustX               -= WALL_SLIDE_STEP;
+                options.priority     = 2;
+                options.startScaleX  = WALL_DUST_SCALE();
+                options.startScaleY  = WALL_DUST_SCALE();
+                options.spin         = FIELD_EFFECT_RANDOM_SPIN();
+                scVenusLighthouseRaiseWallDust(dustX, toFIXED(528), &options);
+                if (tick == SECOND_FLOOR_WALL_TICKS / 2)
                 {
                     dustX -= toFIXED(48);
                 }
                 if (tileDelay == 0)
                 {
-                    tileDelay = 40;
-                    if (tick <= 240)
+                    tileDelay = WALL_TILE_TICKS;
+                    if (tick <= SECOND_FLOOR_WALL_TICKS / 2)
                     {
                         column -= 4;
                         fdMapGridCopyMetatilesTo(column, 50, 15, 32, 3, 4);
@@ -2540,31 +2560,22 @@ static void scVenusLighthouseStepOnWestWallSwitch(void)
             fdScriptWait(20);
             dustX     = toFIXED(616);
             column    = 0;
-            tileDelay = 60;
-            for (tick = 0; tick <= 319; tick++, tileDelay--)
+            tileDelay = FOURTH_FLOOR_FIRST_TILE_TICKS;
+            for (tick = 0; tick < FOURTH_FLOOR_WALL_TICKS; tick++, tileDelay--)
             {
-                layer->offsetX += toFIXED(1) / 5;
-                if (dustX >= toFIXED(576) && tick > 40)
+                layer->offsetX += WALL_SLIDE_STEP;
+                if (dustX >= toFIXED(576) && tick > WALL_TILE_TICKS)
                 {
-                    dustX            -= toFIXED(1) / 5;
-                    options.priority  = 2;
-                    options.startScaleX =
-                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
-                    options.startScaleY =
-                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
-                    options.spin = FIELD_EFFECT_RANDOM_SPIN();
-                    fdEffectSpawn(dustX,
-                                  0,
-                                  toFIXED(288),
-                                  0,
-                                  -toFIXED((TickCount & 1) * 3),
-                                  0,
-                                  EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE
-                                      | EFFECT_USE_SPIN,
-                                  &options);
+                    dustX               -= WALL_SLIDE_STEP;
+                    options.priority     = 2;
+                    options.startScaleX  = WALL_DUST_SCALE();
+                    options.startScaleY  = WALL_DUST_SCALE();
+                    options.spin         = FIELD_EFFECT_RANDOM_SPIN();
+                    scVenusLighthouseRaiseWallDust(
+                        dustX, toFIXED(288), &options);
                     if (tileDelay == 0)
                     {
-                        tileDelay  = 40;
+                        tileDelay  = WALL_TILE_TICKS;
                         column    += 4;
                         fdMapGridCopyMetatilesTo(column, 56, 36, 17, 3, 4);
                     }
@@ -2621,31 +2632,22 @@ static void scVenusLighthouseStepOnEastWallSwitch(void)
             fdScriptWait(20);
             dustX     = toFIXED(704);
             column    = 61;
-            tileDelay = 60;
-            for (tick = 0; tick <= 319; tick++, tileDelay--)
+            tileDelay = FOURTH_FLOOR_FIRST_TILE_TICKS;
+            for (tick = 0; tick < FOURTH_FLOOR_WALL_TICKS; tick++, tileDelay--)
             {
-                layer->offsetX -= toFIXED(1) / 5;
-                dustX          += toFIXED(1) / 5;
+                layer->offsetX -= WALL_SLIDE_STEP;
+                dustX          += WALL_SLIDE_STEP;
                 if (dustX >= toFIXED(712) && dustX < toFIXED(752))
                 {
-                    options.priority = 2;
-                    options.startScaleX =
-                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
-                    options.startScaleY =
-                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
-                    options.spin = FIELD_EFFECT_RANDOM_SPIN();
-                    fdEffectSpawn(dustX,
-                                  0,
-                                  toFIXED(288),
-                                  0,
-                                  -toFIXED((TickCount & 1) * 3),
-                                  0,
-                                  EFFECT_USE_PRIORITY | EFFECT_USE_START_SCALE
-                                      | EFFECT_USE_SPIN,
-                                  &options);
+                    options.priority    = 2;
+                    options.startScaleX = WALL_DUST_SCALE();
+                    options.startScaleY = WALL_DUST_SCALE();
+                    options.spin        = FIELD_EFFECT_RANDOM_SPIN();
+                    scVenusLighthouseRaiseWallDust(
+                        dustX, toFIXED(288), &options);
                     if (tileDelay == 0)
                     {
-                        tileDelay  = 40;
+                        tileDelay  = WALL_TILE_TICKS;
                         column    -= 4;
                         fdMapGridCopyMetatilesTo(column, 56, 44, 17, 3, 4);
                     }

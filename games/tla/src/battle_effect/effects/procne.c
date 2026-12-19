@@ -1,6 +1,25 @@
 // The Procne summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "sprite_ids.h"
+
+extern const SCALE  ProcneUnitScale; // the comets' unit scale
+
+// Procne: the grid her nine sprites sit on, the four strikes' ticks and a
+// strike's three pictures.
+extern const Uint8  ProcneGridX[];
+extern const Uint8  ProcneGridY[];
+extern const Uint16 ProcneTicks[];
+extern const Uint8  ProcnePictureWidths[];
+extern const Uint8  ProcnePictureHeights[];
+extern const Uint8  ProcnePictureBiasY[];
+extern const Uint16 ProcnePictures[];
 
 // v % 3, through the multiply-high function and the reciprocal of 3, sparing a
 // division.
@@ -698,36 +717,3 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
         EFFECT_FINISH_CANVAS();
     }
 }
-
-#undef MODULO_THREE
-#undef PROCNE_TICKS
-#undef PROCNE_ARRIVAL_TICK
-#undef PROCNE_DROP_TICK
-#undef PROCNE_COMET_TICK
-#undef PROCNE_COMET_INTERVAL
-#undef PROCNE_SPRITES
-#undef PROCNE_WHIRLWIND_WIDTH
-#undef PROCNE_WHIRLWIND_HEIGHT
-#undef PROCNE_WHIRLWIND_PICTURE
-#undef PROCNE_WHIRLWIND_FOOT_HEIGHT
-#undef PROCNE_DUST
-#undef PROCNE_DUST_SIZE
-#undef PROCNE_COMET_PICTURES
-#undef PROCNE_DUST_MOTES
-#undef PROCNE_DUST_SPIN_GAIN
-#undef PROCNE_DUST_SPIN_MAX
-#undef PROCNE_CORE_RADIUS
-#undef PROCNE_SPIN_GAIN
-#undef PROCNE_SKY_SPIN
-#undef PROCNE_SWAY
-#undef PROCNE_BOB
-#undef PROCNE_GATHERING_SPARKS
-#undef PROCNE_RING
-#undef PROCNE_RING_MOTES
-#undef PROCNE_COMET_PARTICLES
-#undef PROCNE_STRIKES
-#undef PROCNE_STRIKE_SPARKS
-#undef PROCNE_STRIKE_SPARK_ROWS
-#undef PROCNE_DEPTH_NEAR
-#undef PROCNE_DEPTH_FAR
-#undef PROCNE_SPARK_SIZE

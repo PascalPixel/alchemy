@@ -70,14 +70,14 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
-#include "field/script.h"
 #include "field/map_grid.h"
-#include "scene/pushed_actor.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
 #include "game/system_call.h"
+#include "scene/exits/bilibin.h"
+#include "scene/exits/world_map.h"
+#include "scene/pushed_actor.h"
 
 extern SCENE_ENTRANCE BilibinCaveEntrancesOther[];
 extern SCENE_ENTRANCE BilibinCaveEntranceEntrances[];

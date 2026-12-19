@@ -1,7 +1,8 @@
 // The 80 Djinn, 20 of each element in element order. Each name is the English
 // release's (MsgDjinnName plus the Djinni's place).
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
 
 // clang-format off
 // The 80 Djinn, 20 of each element in element order.

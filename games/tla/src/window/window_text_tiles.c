@@ -3,21 +3,27 @@
 // that draw a message, string or number into a window.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "resource_ids.h"
+#include "window/text_font.h"
+
+// A byte string widened to codes: 255 bytes and the terminator.
+#define TEXT_WIDE_STRING_BUFFER_SIZE 512
 
 // A text tile's bits in WIN_STATE.textTileState; 0 is free.
-#define TEXT_TILE_TAKEN             1 // taken by some text
+#define TEXT_TILE_TAKEN              1 // taken by some text
 // seen on the tilemap by mnWindowMarkVisibleTextTiles
-#define TEXT_TILE_SHOWN             2
+#define TEXT_TILE_SHOWN              2
 // A text tile's place in WIN_STATE.textTileState: the TEXT_TILES tiles from
 // TEXT_TILE_FIRST take the first places, those from TEXT_EXTRA_TILE_FIRST the
 // next TEXT_TILES.
-#define TEXT_TILE_STATE_INDEX(tile) (((tile) & 0xFF) ^ TEXT_TILE_FIRST)
+#define TEXT_TILE_STATE_INDEX(tile)  (((tile) & 0xFF) ^ TEXT_TILE_FIRST)
 
 // Tile text is drawn into a canvas of one byte a pixel, a tile tall, then
 // packed into 4bpp tiles in place: row `row` of its tile `tile` is then a word
 // of eight pixels.
-#define TILE_TEXT_CANVAS_WIDTH      256
-#define TILE_TEXT_CANVAS_SIZE       (TILE_TEXT_CANVAS_WIDTH * 8)
+#define TILE_TEXT_CANVAS_WIDTH       256
+#define TILE_TEXT_CANVAS_SIZE        (TILE_TEXT_CANVAS_WIDTH * 8)
 #define TILE_TEXT_PACKED_ROW(tile, row)                                        \
     (((Uint32 *)canvas)[(tile) + (row) * TILE_TEXT_CANVAS_WIDTH / 4])
 
@@ -872,10 +878,3 @@ void mnTextDrawPrefixedNumberAtOffset(
             (Uint16 *)output, (Uint16 *)entry, (Uint16 *)mirror, phase);
     }
 }
-
-#undef TEXT_TILE_TAKEN
-#undef TEXT_TILE_SHOWN
-#undef TEXT_TILE_STATE_INDEX
-#undef TILE_TEXT_CANVAS_WIDTH
-#undef TILE_TEXT_CANVAS_SIZE
-#undef TILE_TEXT_PACKED_ROW

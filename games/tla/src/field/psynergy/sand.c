@@ -1,7 +1,15 @@
 // Sand: the leader sinking into the ground and moving as sand, the grains it
 // throws up, the event that ends it off sand, and the dust puff it ends with.
 
+// Sand reads fdMapGridIsClimbableMetatile as a word.
+#define OWN_fdMapGridIsClimbableMetatile
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/field_engine.h"
+#include "field/field_script.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // The grains of sand thrown up round the leader, and how many of them are drawn
 // as it sinks and as it rises.
@@ -34,8 +42,7 @@ typedef struct SAND_STATE
     Uint8                   unused[4];
 } SAND_STATE;
 
-// The ROM's callers here are compiled against this form, which returns an
-// Sint32 where the definition returns a Uint8.
+// The function is defined with a Uint8 result in the field engine.
 Sint32 fdMapGridIsClimbableMetatile(Sint32 x, Sint32 z, Sint32 layer);
 
 // fdActorCheckBlocked's bit for another solid actor overlapping the actor.
@@ -595,12 +602,3 @@ void fdPsynergySand(void)
     if (field->standing != 0)
         fdPsynergyEndSand();
 }
-
-#undef SAND_GRAIN_COUNT
-#undef SAND_SINK_GRAINS
-#undef SAND_RISE_GRAINS
-#undef SAND_PICTURE_SIZE
-#undef SAND_RISE_PHASE
-#undef OAM_BELOW_SHAPE_OR_SIZE
-#undef OAM_SIZE_32X32_BYTE
-#undef BLOCKED_BY_ACTOR

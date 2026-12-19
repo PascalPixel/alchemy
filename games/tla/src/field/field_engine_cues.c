@@ -1,11 +1,24 @@
 // Finding and running a scene's cues: talking, step cues, examine cues.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle.h"
 #include "field/actor_script.h"
-#include "window/screens.h"
+#include "field/field_engine_script.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+extern const Uint8 FieldExamineCueMessageOffsets[];
 
 // What an examine cue is on (EXAMINE), the control bits 8..4
-
 // EXAMINE_CUE() packs it into.
 #define EXAMINE_TARGET(kind)        (((kind) >> 4) & 0x1f)
 // The PP a Psynergy Stone gives each party member, enough to fill it: "The
@@ -559,8 +572,7 @@ Sint32 fdTalkToActor(Sint32 id)
                          == TALK_FACING_PARTY_AND_BACK)
                 {
                     talker->faceAngle = savedAngle;
-                    fdActorStartScriptStub(
-                        talker, (const Sint32 *)ActorStepAngleScript);
+                    fdActorStartScriptStub(talker, ActorStepAngleScript);
                 }
             }
             talker->paused = 0;

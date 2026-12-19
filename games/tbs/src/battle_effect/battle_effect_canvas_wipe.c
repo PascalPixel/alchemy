@@ -2,6 +2,7 @@
 // summons and the larger effects open and close.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
 
 // How far a row of btEffectWipeCanvas's wipe lags behind its front, at most:
 // each row lags a random 0 to WIPE_LAG_MAX pixels.
@@ -77,6 +78,3 @@ void btEffectWipeCanvas(Sint32 direction, Sint32 fill)
         } while (front <= CANVAS_SIZE + WIPE_LAG_MAX);
     }
 }
-
-#undef WIPE_LAG_MAX
-#undef WIPE_ACROSS_END

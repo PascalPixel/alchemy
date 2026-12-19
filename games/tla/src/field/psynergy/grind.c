@@ -2,6 +2,12 @@
 // sea rock is ground away, and the plain sway Grind makes at nothing.
 
 #include "../field_psynergy_internal.h"
+#include "sway.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/scene_tables.h"
+#include "field/script.h"
+#include "field/view_move.h"
 
 // The splashes of spray Grind keeps.
 #define GRIND_SPLASH_COUNT       64

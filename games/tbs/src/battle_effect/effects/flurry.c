@@ -1,6 +1,11 @@
 // Gust, Flying Attack and the rush strikes.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The motes in PARTICLES, waiting above the target.
 #define FLURRY_WAITING_MOTES    768
@@ -351,10 +356,3 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef FLURRY_WAITING_MOTES
-#undef FLURRY_DRAWN_MOTES
-#undef FLURRY_MOTES_PER_STRIKE
-#undef FLURRY_ORB_PICTURES
-#undef FLURRY_WAVE_PICTURES
-#undef FLURRY_DEFINE_BY_VARIANT

@@ -2,6 +2,17 @@
 // shoulder-key camera and the escape.
 
 #include "battle_internal.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_effect_params.h"
+#include "battle/staging.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Auto battle: gives every living unit a plain attack and sorts them into
 // action order. Returns how many actions there are.
@@ -372,10 +383,10 @@ UNUSED Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION_RECORD *action)
     if (btObjectIsValidId(state.actors[0]) < 0)
         return -1;
 
-    // DEAD: gmUnitGet's results are not used; the ROM keeps the calls. The roll
-    // only advances the random number generator.
+    // DEAD: both results go unused, but the ROM keeps the two unit lookups.
     gmUnitGet(state.actor);
     gmUnitGet(state.actors[0]);
+    // The roll only advances the random number generator.
     slRandom();
     mnMessageArgumentPushStub(state.actor, MESSAGE_ARGUMENT_ACTOR);
     mnBattleMessageShowAndWaitStub((Sint32)MsgActorAttacks);

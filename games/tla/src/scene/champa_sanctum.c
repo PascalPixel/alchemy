@@ -2,11 +2,12 @@
 // otherwise talks of Briggs: the village's last hope until he sails from
 // Alhafra, and after it the jewels that made Champa's people lazy.
 
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
 #include "field/script_inline.h"
 #include "shop/shop.h"
+#include "scene/exits/champa.h"
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {

@@ -1,7 +1,20 @@
 // The row of command icons the player picks a command from.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "command_row.h"
+#include "macros.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "game/character_ids.h"
+#include "game/main_routine_state.h"
 #include "menu/djinn_menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/scales.h"
 
 // Opens a message at (x, y), waits for its text to finish, and returns its
 // window so the caller can hold it open for a separate prompt.
@@ -556,6 +569,3 @@ Sint32 mnPartyStatusHighlightMembers(Uint16 *ids)
     }
     return 0;
 }
-
-#undef WINDOW_X
-#undef PARTY_WINDOW_X

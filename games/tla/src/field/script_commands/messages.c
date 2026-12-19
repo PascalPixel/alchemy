@@ -1,9 +1,14 @@
 // Messages shown at an actor, and the speaker's voice.
 
 #include "../script_commands_internal.h"
-#include "window/stubs.h"
+#include "battle/battle.h"
 #include "field/field_engine.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
 #include "field/script.h"
+#include "macros.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // fdMessageSetVoiceFromActor's key for no voice: it clears the voice.
 #define MESSAGE_VOICE_NONE 0x80000000
@@ -550,10 +555,3 @@ void fdCameraSetSpeedParams(FIXED speed, FIXED acceleration)
     state->camera->speedLimit   = speed;
     state->camera->acceleration = acceleration;
 }
-
-#undef MESSAGE_VOICE_NONE
-#undef MESSAGE_POSITION_WIDTH
-#undef MESSAGE_POSITION_HEIGHT
-#undef MESSAGE_POSITION_MARGIN_X
-#undef MESSAGE_POSITION_MARGIN_Y
-#undef MESSAGE_POSITION_SHIFT

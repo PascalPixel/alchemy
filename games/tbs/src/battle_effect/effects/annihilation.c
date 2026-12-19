@@ -1,6 +1,10 @@
 // Annihilation.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define ANNIHILATION_TICKS           64
 #define ANNIHILATION_SHARDS          64
@@ -208,14 +212,3 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef ANNIHILATION_TICKS
-#undef ANNIHILATION_SHARDS
-#undef ANNIHILATION_SHARD_LIFE
-#undef ANNIHILATION_STREAK_TICK
-#undef ANNIHILATION_STREAK_PICTURES
-#undef ANNIHILATION_HIT_TICK
-#undef ANNIHILATION_FLASH_TICK
-#undef ANNIHILATION_BURST_TICK
-#undef ANNIHILATION_BURST_LAST_TICK
-#undef ANNIHILATION_BURST_PICTURES

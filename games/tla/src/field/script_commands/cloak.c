@@ -1,6 +1,11 @@
 // Cloak, Douse, falling particles and steering a lifted target.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field_engine.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/sprite.h"
 
 // The Psynergy request that ends Cloak, without paying PP: what the ground
 // check (fdEffectCheckCloakTile) makes when the caster does not stand on a tile
@@ -117,6 +122,3 @@ void fdPsynergyStartCloak(void)
         event->psynergy = 0;
     }
 }
-
-#undef CLOAK_END
-#undef CLOAK_BLINKS

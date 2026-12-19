@@ -29,13 +29,15 @@
 #include "field/field_engine_script.h"
 #include "field/field_sprite.h"
 #include "game/game.h"
-#include "scene/scene.h"
+#include "scene/exits/taopo_swamp.h"
+#include "scene/exits/world_map.h"
+#include "scene/vents.h"
 #include "scene/ground_effects.h"
 #include "text/msg_ids.h"
 
 // What the rooms' map metatiles do when Felix steps on them or casts at them,
-// beside their exits, which scene_exits.h numbers, and the vents' gusts
-// (CUE_FIRST_GUST).
+// beside their exits, which scene/exits/taopo_swamp.h numbers, and the vents'
+// gusts (CUE_FIRST_GUST).
 enum
 {
     // Outside: the swamp's mud, its bubbles, and the four metatiles at its

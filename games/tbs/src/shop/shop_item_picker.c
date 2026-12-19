@@ -1,6 +1,30 @@
 // The item picker: which party member's item to drop when every pack is full.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
+
+// BUG: the original item picker tests its selection result rather than the
+// discard error, so it never shows the cannot-remove message for error -3.
+#if FIX_DROP_PICKER_CANNOT_REMOVE_MESSAGE
+#    define SHOP_CANNOT_REMOVE_STATUS(discardStatus, selectionResult)          \
+        (discardStatus)
+#else
+#    define SHOP_CANNOT_REMOVE_STATUS(discardStatus, selectionResult)          \
+        (selectionResult)
+#endif
+
+// The item picker's small window (shop_item_picker.c): two tiles wider, and two
+// further left, outside Japan.
+#define ITEM_PICKER_WINDOW_X     JAPANESE_OR(16, 14)
+#define ITEM_PICKER_WINDOW_WIDTH JAPANESE_OR(14, 16)
 
 // Lets the player choose a party member, then one of their items that may be
 // dropped, in the selling screen without its shopkeeper. Returns 0 with the
@@ -288,8 +312,3 @@ void mnItemPickerDrawItem(WINDOW *window, Sint32 unitId, Sint32 slot)
         }
     }
 }
-
-#undef ITEM_PICKER_PRICE_LABEL_X
-#undef ITEM_PICKER_PRICE_NUMBER_X
-#undef ITEM_PICKER_COINS_LABEL_X
-#undef ITEM_PICKER_COINS_MESSAGE_OFFSET

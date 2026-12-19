@@ -5,6 +5,16 @@
 // leaves.
 
 #include "../field_psynergy_internal.h"
+#include "blaze.h"
+#include "cyclone.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "battle/battle_actor.h"
+#include "field/canvas_sprite.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // SPRITE_WHIRLWIND's animations (whirlwind.tsv): its five pictures spinning,
 // and its last four pictures as it blows away, then nothing.
@@ -571,6 +581,10 @@ void fdActorAppearInWhirlwind(Sint32 actorId)
     actor->update = NULL;
     actor->facing = angle;
 }
+
+// The ticks a flame of the jet lives, in BLAZE_LONG_SPRAY and otherwise.
+#define BLAZE_LONG_FLAME_TICKS 33
+#define BLAZE_FLAME_TICKS      25
 
 // Each tick of Blaze's jet of flame (fdPsynergyBlaze): while it flows a flame
 // leaves the caster every fourth tick, growing and falling as it flies, and

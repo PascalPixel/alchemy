@@ -2,6 +2,31 @@
 // and their action order.
 
 #include "battle_internal.h"
+#include "macros.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_random.h"
+#include "battle/first_strike.h"
+#include "battle/staging.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+// The packet the two consoles exchange each turn of a link battle: how many
+// actions follow, a random check, and the random seed both sides then use.
+typedef struct BATTLE_LINK_HEADER
+{
+    Sint32 count;
+    Sint32 check;
+    Sint32 seed;
+    Uint8  unused[28]; // no code names it
+} BATTLE_LINK_HEADER;
+
+// BATTLE_ACTION_RECORD.target of a held unit's lost action (COMMAND_NONE, from
+// btBuildEnemyActions): as a place code, place 0 of the other side, the party's
+// for an enemy and the enemies' for a party member.
+#define TARGET_NONE_ENEMY PLACE_PARTY
 
 // The odds of fleeing in hundredths of a percent, against a roll below
 // FLEE_ROLL_RANGE: FLEE_BASE_CHANCE, FLEE_CHANCE_PER_FAILURE more for each

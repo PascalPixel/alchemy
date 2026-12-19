@@ -1,9 +1,8 @@
 #ifndef ALCHEMY_FIELD_ENGINE_H
 #define ALCHEMY_FIELD_ENGINE_H
 
-// What the field engine's object (field_engine.c) defines for the code outside
-// it: encounters, the field's actors, the leader's walking, the scene's cues,
-// treasure spots, screen transitions and the palette fade.
+// Field engine entry points for encounters, actors, walking, scene cues,
+// treasure spots, screen transitions and palette fades.
 
 #include "types.h"
 #include "fixed_math.h"

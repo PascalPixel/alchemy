@@ -24,12 +24,12 @@
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "scene/dehkan_plateau.h"
-#include "scene/scene.h"
-#include "scene/tundaria_tower.h"
-#include "game/game.h"
+#include "scene/exits/dehkan_plateau.h"
+#include "scene/exits/world_map.h"
+#include "scene/scene_actors.h"
+#include "flags.h"
 #include "graphics/glyph.h"
 #include "field/actor_script.h"
-#include "scene/gabomba_statue.h"
 
 // Cannon's flight across the plateau, a flag for each stage: over the cracks
 // and out east in the pillars stretch, then along the rope bridge, past the

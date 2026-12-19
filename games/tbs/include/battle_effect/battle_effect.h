@@ -1,8 +1,7 @@
 #ifndef ALCHEMY_BATTLE_EFFECT_H
 #define ALCHEMY_BATTLE_EFFECT_H
 
-// The battle effects: the effect kinds an ability plays, and the runners in
-// src/battle_effect/ that draw them over the battle, part by part.
+// The effects an ability plays and the handlers that draw them over the battle.
 
 #include "types.h"
 #include "fixed_math.h"
@@ -100,8 +99,7 @@ typedef DRAW_RECTANGLE BLITTER_PAIR[2];
 // EFFECT_BLITTERS[HEAP_SLOT_RAM_CODE_PAIRED].
 #define EFFECT_BLITTERS ((DRAW_RECTANGLE *)HeapSlots)
 
-// The functions the parts of battle_effect.c define, part by part in include
-// order.
+// Handlers and helpers grouped by their source files in src/battle_effect/.
 
 // battle_effect_display.c
 void btEffectConfigureEffectDisplay(void);

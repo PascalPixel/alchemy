@@ -1,6 +1,12 @@
 // The per-tick message update: typing text and running its control codes.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "macros.h"
+#include "game/main_routine_state.h"
+#include "sound/stubs.h"
+#include "window/message_speed.h"
+#include "window/text_font.h"
 
 // The battle message canvas: 30 columns of four tiles, each column 32 pixel
 // rows of a word each.
@@ -503,9 +509,3 @@ Sint32 mnMessageType(MESSAGE *msg)
 
     return TYPING_GOES_ON;
 }
-
-#undef CANVAS_COLUMNS
-#undef CANVAS_COLUMN_WORDS
-#undef CANVAS_KEPT_ROWS
-#undef MESSAGE_KEY_WAIT
-#undef MESSAGE_KEY_WAIT_STARTED

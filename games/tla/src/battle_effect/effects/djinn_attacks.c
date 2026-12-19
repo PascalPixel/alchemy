@@ -3,6 +3,13 @@
 // element's colour, while what it throws bursts over every target.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+#define VENUS_SMALL_DJINNI_HEIGHT 38
+
+// The ticks the Djinni throws its five flames on.
+extern const Uint8 DjinnAttacksLaunchTicks[];
 
 // Copies a byte picture turned 90 degrees clockwise.
 void btEffectTransposeCopy(const Uint8 *src, Uint8 *dest, Sint32 w, Sint32 h)
@@ -707,30 +714,3 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef MERCURY_TICKS
-#undef MERCURY_FLAMES
-#undef DJINN_ATTACKS_MOTES_PER_FLAME
-#undef DJINN_ATTACKS_MOTE_SLOTS
-#undef DJINN_ATTACKS_MOTE_SHRINK_TICKS
-#undef JUPITER_FLAMEBALL_SLOTS
-#undef VENUS_COLUMN_SLOTS
-#undef VENUS_MOTES_PER_COLUMN
-#undef VENUS_DJINNI_SWAY
-#undef MARS_ROW_X
-#undef MARS_ROW_Y
-#undef MARS_ROW_REACH
-#undef MARS_FLAME_LIFE
-#undef JUPITER_TICKS
-#undef JUPITER_FLAMEBALLS
-#undef JUPITER_BURST_Y
-#undef VENUS_TICKS
-#undef VENUS_COLUMNS
-#undef VENUS_FIRST_COLUMN_TICK
-#undef MARS_TICKS
-#undef MARS_FLAMES
-#undef MARS_EMBERS_PER_FLAME
-#undef BLUE_FLAME_SHEET_FLAME
-#undef JUPITER_FLAMEBALL
-#undef MARS_GLOW_ORB
-#undef MERCURY_MOTE_SLOTS

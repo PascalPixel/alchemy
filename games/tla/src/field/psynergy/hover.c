@@ -1,6 +1,11 @@
 // Hover: its glow, the cast and its end.
 
 #include "../field_psynergy_internal.h"
+#include "battle/battle.h"
+#include "field/canvas_sprite.h"
+#include "field/field_engine.h"
+#include "field/field_engine_script.h"
+#include "field/script.h"
 
 // The levels in HoverGlowLevels's cycle, and the steps of the glow's colours.
 #define HOVER_GLOW_WAVE_LENGTH   96

@@ -2,6 +2,11 @@
 // Star, Soothing Star).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Column `n` of style `mode`'s row of StreakStyles, four flags a style.
 #define STREAK_VALUE(mode, n) StreakStyles[(mode)][(n)]
@@ -500,18 +505,3 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef STREAK_VALUE
-#undef STREAK_ANIMATE
-#undef STREAK_HIT
-#undef STREAK_MOTION
-#undef STREAK_SHAKE
-#undef STREAK_MAX
-#undef STREAK_SPACING
-#undef STREAK_FLIGHT
-#undef STREAK_TARGET_DELAY
-#undef MOTE_FOUNTAIN_TICKS
-#undef MOTE_FOUNTAIN_DEPTH_NEAR
-#undef MOTE_FOUNTAIN_DEPTH_FAR
-#undef MOTE_FOUNTAIN_LARGEST
-#undef MOTE_FOUNTAIN_DEPTH_STEP

@@ -2,6 +2,14 @@
 // motes, rain, rising sparkles, and the flashes of the palettes.
 
 #include "../script_commands_internal.h"
+#include "../weather_sprites.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_blend.h"
+#include "field/map_grid.h"
+#include "field/weather.h"
+#include "flags.h"
+#include "graphics/palette_buffers.h"
 
 // The ticks the first motes and sparkles are spread over as they start.
 #define FIRST_SPAWN_TICKS 16
@@ -381,5 +389,3 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
     state->enabled = 0;
     slSetEvent(fdWeatherUpdateLightning, EVENT_PASS_TICK);
 }
-
-#undef FIRST_SPAWN_TICKS

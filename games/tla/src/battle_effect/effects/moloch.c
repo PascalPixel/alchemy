@@ -3,6 +3,55 @@
 // canvas line her light bars are drawn with.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// Moloch's motes' sizes, by a mote's number's low three bits.
+extern const Uint8        MolochMoteSizes[];
+// Iris's scale while she rises.
+extern const SCALE        IrisUnitScale;
+
+// Moloch's rings: when each starts, how fast it grows, and its height.
+extern const Uint8        MolochRingStarts[4];
+extern const Uint8        MolochRingGrowth[];
+extern const Sint8        MolochRingHeights[];
+// Iris: the splashes, the pillar and particle models, the sound ticks, the
+// streaks, the drops, the strips and the cone.
+extern const Sint32       IrisSplashRadii[];
+extern const Uint8        IrisSplashOffsetsY[];
+extern const Uint16       IrisPillarMesh[];
+extern const MODEL_VERTEX IrisParticleCorners[];
+extern const Uint16       IrisParticleMesh[];
+extern const Uint8        IrisPsynergySoundTicks[];
+extern const Uint16       IrisDoorSoundTicks[];
+extern const Uint16       IrisPowerUpSoundTicks[];
+extern const Sint8        IrisStreakX[];
+extern const Uint8        IrisStreakY[];
+extern const Uint16       IrisStreakAngles[];
+extern const Sint16       IrisStreakSpeeds[];
+extern const Uint8        IrisLineShades[];
+extern const Sint32       IrisMoteSizes[];
+extern const Uint16       IrisSplashStarts[];
+extern const Uint16       IrisSplashEnds[];
+extern const Uint8        IrisSplashX[];
+extern const Uint8        IrisSplashY[];
+extern const Uint8        IrisSplashSmall[];
+extern const Uint8        IrisDropSpeeds[];
+extern const Uint8        IrisDropTicks[];
+extern const Uint8        IrisDropPictureSteps[];
+extern const MODEL_VERTEX IrisLeftStripCorners[];
+extern const MODEL_VERTEX IrisRightStripCorners[];
+extern const Uint16       IrisStripMesh[];
+extern const MODEL_VERTEX IrisConeCorners[];
+extern const Uint16       IrisConeMesh[];
 
 struct RENDER_MODEL;
 
@@ -29,8 +78,18 @@ extern const MODEL_VERTEX IrisPillarVertices[6];
 // The snowflakes land here; each falls a quarter pixel a tick for every pixel
 // of its size.
 #define MOLOCH_GROUND_Y          114
-// At this tick the snow cloud parts on Moloch and the rings start to spread.
+// The snow gathers into a cloud. The cloud parts four ticks before
+// Moloch appears. The breath starts with a sound cue and strikes eight
+// times before the damage is shown.
+#define MOLOCH_CLOUD_TICK        91
 #define MOLOCH_SPREAD_TICK       136
+#define MOLOCH_APPEAR_TICK       140
+#define MOLOCH_BREATH_TICK       200
+#define MOLOCH_FIRST_HIT_TICK    212
+#define MOLOCH_HIT_INTERVAL      8
+#define MOLOCH_HITS              8
+#define MOLOCH_WHITEN_TICK       256
+#define MOLOCH_DAMAGE_TICK       272
 // How far the rings lean back.
 #define MOLOCH_RING_TILT         3000
 // The level the canvas is cleared to each tick as the screen whitens, before
@@ -57,17 +116,13 @@ typedef enum MOLOCH_BILLOW_DRAW
 void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
 {
     DRAW_RECTANGLE       draw[2];
-    MODEL_TEXTURE        texture;
     void                *canvas;
     BATTLE_EFFECT_STATE *state;
     Uint8               *graphics;
     PARTICLE            *flake;
     PARTICLE            *puff;
     PARTICLE            *flakes;
-    RENDER_MODEL        *model;
-    void                *projected;
     Sint32               i;
-    Sint32               k;
 
     canvas   = RamHeapSlots->battleCanvas;
     state    = RamHeapSlots->battleEffect;
@@ -142,7 +197,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            if (tick <= 271)
+            if (tick < MOLOCH_DAMAGE_TICK)
             {
                 flakes = (PARTICLE *)MapGridMetatileBuffer;
                 for (i = 0; i != MOLOCH_SNOWFLAKES; i++)
@@ -162,7 +217,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                         // Ticks 91-119: flakes still falling straight head for
                         // a random point of the middle, timed to arrive as they
                         // reach the ground.
-                        if ((Uint32)(tick - 91) <= 28 && flake->velocityX == 0
+                        if ((Uint32)(tick - MOLOCH_CLOUD_TICK) <= 28
+                            && flake->velocityX == 0
                             && FIXED_INTEGER_PART(flake->y) < MOLOCH_GROUND_Y)
                         {
                             Sint32 dx;
@@ -236,7 +292,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
 
             // Ticks 91-255: the snow cloud, each billow a picture for every
             // four ticks of its life.
-            if ((Uint32)(tick - 91) <= 164)
+            if ((Uint32)(tick - MOLOCH_CLOUD_TICK)
+                < MOLOCH_WHITEN_TICK - MOLOCH_CLOUD_TICK)
             {
                 for (i = 0; i != MOLOCH_BILLOWS; i++)
                 {
@@ -268,7 +325,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                             puff->velocityZ = MOLOCH_BILLOW_BRIGHTER;
                             if ((Uint32)(tick - 97) <= 42)
                                 puff->velocityZ = MOLOCH_BILLOW_ADDED;
-                            else if (tick > 140)
+                            else if (tick > MOLOCH_APPEAR_TICK)
                                 puff->velocityZ = MOLOCH_BILLOW_DONE;
                         }
                         if (tick == MOLOCH_SPREAD_TICK)
@@ -283,9 +340,10 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             }
 
             // Ticks 201-271: Moloch's frosty breath, blown out to the left.
-            if ((Uint32)(tick - 200) <= 71)
+            if ((Uint32)(tick - MOLOCH_BREATH_TICK)
+                < MOLOCH_DAMAGE_TICK - MOLOCH_BREATH_TICK)
             {
-                if (tick > 200)
+                if (tick > MOLOCH_BREATH_TICK)
                 {
                     for (i = 0; i != MOLOCH_BREATH_PUFFS; i++)
                     {
@@ -319,6 +377,10 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             // eight ticks.
             if (tick >= MOLOCH_SPREAD_TICK)
             {
+                void         *projected;
+                RENDER_MODEL *model;
+                MODEL_TEXTURE texture;
+
                 // Room for 128 projected corners; a ring has 32.
                 projected = slHeapAllocateEWRAM(128 * sizeof(PROJECTED_VERTEX));
                 model     = btRenderAllocateModelList(1);
@@ -360,16 +422,18 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                 slHeapRelease(projected);
             }
 
-            if (tick > 139)
+            if (tick >= MOLOCH_APPEAR_TICK)
                 btEffectPlaceFormationSprites(
                     SUMMON_FORMATION_MOLOCH, focus.x, focus.y);
 
             // Ticks 212-268, every eight: the targets flash and are thrown
             // back, each strike's reach 16 percent further than the last's.
-            for (i = 0; i != 8; i++)
+            for (i = 0; i != MOLOCH_HITS; i++)
             {
-                if (tick == i * 8 + 212)
+                if (tick == i * MOLOCH_HIT_INTERVAL + MOLOCH_FIRST_HIT_TICK)
                 {
+                    Sint32 k;
+
                     for (k = 0; k != state->args->targetCount; k++)
                     {
                         btEffectTintBattler(state->args->targets[k],
@@ -393,28 +457,29 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                 slSoundPlayStub(SE_GLITTER);
             if (tick == 90)
                 slSoundPlayStub(SE_CLOUD_BILLOWS);
-            if (tick == 140)
+            if (tick == MOLOCH_APPEAR_TICK)
                 slSoundPlayStub(SE_CAST);
-            if (tick == 200)
+            if (tick == MOLOCH_BREATH_TICK)
                 slSoundPlayStub(SE_BANE_ESCAPE);
-            if (tick == 232)
+            if (tick == MOLOCH_SKIP_TO)
                 slSoundPlayStub(SE_CLATTER);
 
             // Ticks 256-271 brighten the whole screen to white; at 272 the
             // damage shows and the canvas fades back.
-            if (tick == 272)
+            if (tick == MOLOCH_DAMAGE_TICK)
             {
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
                 btGraphicsLoadGreyRamp();
             }
-            else if ((Uint32)(tick - 256) <= 15)
+            else if ((Uint32)(tick - MOLOCH_WHITEN_TICK)
+                     < MOLOCH_DAMAGE_TICK - MOLOCH_WHITEN_TICK)
             {
                 EFFECT_SET_TRANSFER(state,
                                     CANVAS_COPY_AND_CLEAR,
                                     CANVAS_FILL_WORD(MOLOCH_WHITENING_LEVEL));
-                if (tick > 269)
+                if (tick >= MOLOCH_DAMAGE_TICK - 2)
                     state->transferValue =
                         CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
                 btPaletteBrightenBgEntries(2, 2, 2);
@@ -1228,7 +1293,6 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     Sint32               tick;
     DRAW_RECTANGLE       draw[2];
 
-    // --- Nested helpers: petal and mote pool management ---
     // The first petal slot with no life left, or -1.
     Sint32               FindFreePetal(void)
     {
@@ -1392,21 +1456,16 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         }
     }
 
-    Sint32        motesMask;
     Uint8        *tileBuf;
     FIXED         pos[4];
     SCALE         scale;
     SCALE         shrink;
     MODEL_TEXTURE texture;
     MODEL_TEXTURE coneTexture;
-    Sint32        lift;
     Sint32        i;
     Sint32        j;
-
-    Sint32        column;
     Sint32        m;
     Sint32        offset;
-    Uint8        *dest;
     Uint8        *tiles;
 
     state->args = args;
@@ -1463,11 +1522,13 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     slInitMatrix();
 
-    // --- Main tick loop (0 to IRIS_END_TICK) ---
+    // The opening, sunset and fountain share one timeline. Skipping to
+    // either backdrop still runs its first tick to set up the new scene.
     for (;;)
     {
-        motesMask = IRIS_MOTE_DRIFT_MASK;
-        // A or B: skips the opening, or the rest of the scene.
+        Sint32 motesMask = IRIS_MOTE_DRIFT_MASK;
+
+        // A or B jumps to Iris, to the fountain, or out of the summon.
         if (PerWork.repeat & (KEY_A | KEY_B))
         {
             if (tick < IRIS_APPEAR_TICK)
@@ -1668,7 +1729,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // Iris appears: her sixteen sprites, the petals and the first motes.
+        // Sunset. IrisTileBuffer trades the opening's glow sheet for
+        // Iris's sixteen sprites. The petal tiles go in state->sheet.
         if (tick == IRIS_APPEAR_TICK)
         {
             Uint8 *colors;
@@ -1770,6 +1832,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         }
         if (IRIS_DURING(tick, IRIS_APPEAR_TICK + 1, IRIS_GONE_TICK + 7))
         {
+            Sint32 lift;
+
             scale  = IrisUnitScale;
             pos[3] = 0;
             pos[1] = toFIXED(255);
@@ -1799,6 +1863,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             // tick, then from IRIS_RISE_TICK rises away ten pixels a tick.
             if (tick < IRIS_GONE_TICK)
             {
+                Sint32 column;
+
                 if (IRIS_DURING(tick, IRIS_LEAVE_TICK, IRIS_RISE_TICK - 1))
                     lift = slSin(IRIS_TURN_64THS(tick - (IRIS_LEAVE_TICK - 1)))
                          * 64;
@@ -1927,6 +1993,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // spray's column.
         if (tick == IRIS_DROPS_TICK)
         {
+            Uint8 *dest;
+
             REG_BLDALPHA = EFFECT_BLEND_ADD;
             REG_BG2CNT =
                 BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
@@ -1975,14 +2043,13 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             dest = sprites;
             for (i = 0; i != 2; i++)
             {
+                const Sint32 *const moteSizes = IrisMoteSizes;
                 for (j = 0; j != IRIS_RING_FADES; j++)
                 {
                     Uint8 *src = state->sheet
-                               + BattleEffectMotePictures[IrisMoteSizes[i] - 1];
+                               + BattleEffectMotePictures[moteSizes[i] - 1];
 
-                    for (m = 0;
-                         m != *(IrisMoteSizes + i) * *(IrisMoteSizes + i) * 2;
-                         m++)
+                    for (m = 0; m != moteSizes[i] * moteSizes[i] * 2; m++)
                     {
                         Sint32 v = *src - j * IRIS_RING_FADE_STEP;
 
@@ -2219,7 +2286,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        // The fountain: the second backdrop, the motes and the light shafts.
+        // Fountain. Keep the petal sprites but clear their lifetimes
+        // and the mote pool as the starfield replaces the sunset.
         if (tick == IRIS_FOUNTAIN_TICK)
         {
             slWordsFillEntry(
@@ -2823,63 +2891,3 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef MOLOCH_TICKS
-#undef MOLOCH_SKIP_TO
-#undef MOLOCH_SNOWFLAKES
-#undef MOLOCH_BILLOWS
-#undef MOLOCH_BILLOWS_SET_UP
-#undef MOLOCH_BILLOW_LEFT
-#undef MOLOCH_FIRST_BREATH_PUFF
-#undef MOLOCH_BREATH_PUFFS
-#undef MOLOCH_SPRITES
-#undef MOLOCH_PUFF_LIFE
-#undef MOLOCH_RING_TEXTURE
-#undef MOLOCH_GROUND_Y
-#undef MOLOCH_SPREAD_TICK
-#undef MOLOCH_RING_TILT
-#undef MOLOCH_WHITENING_LEVEL
-#undef IRIS_MOTE_FADES
-#undef IRIS_DROPS
-#undef IRIS_DROP_WIDTH
-#undef IRIS_DROP_HEIGHT
-#undef IRIS_SMALL_DROPS
-#undef IRIS_SMALL_DROP_WIDTH
-#undef IRIS_SMALL_DROP_HEIGHT
-#undef IRIS_DROP_PICTURES
-#undef IRIS_TEXTURES
-#undef IRIS_TEXTURE_WIDTH
-#undef IRIS_TEXTURE_HEIGHT
-#undef IRIS_TEXTURE_BYTES
-#undef IRIS_PILLAR_TEXTURE
-#undef IRIS_PILLAR_TEXTURE_SIZE
-#undef IRIS_PILLAR_CIRCLE
-#undef IRIS_LARGE_RING_WIDTH
-#undef IRIS_LARGE_RING_HEIGHT
-#undef IRIS_SMALL_RING_WIDTH
-#undef IRIS_SMALL_RING_HEIGHT
-#undef IRIS_DOT_WIDTH
-#undef IRIS_DOT_HEIGHT
-#undef IRIS_SPRAY_WIDTH
-#undef IRIS_SPRAY_HEIGHT
-#undef IRIS_SPAWN_COORD
-#undef IRIS_PETALS
-#undef IRIS_PETAL_PICTURES
-#undef IRIS_MOTES
-#undef IRIS_STREAKS
-#undef IRIS_STREAK_LENGTH
-#undef IRIS_GODDESS_COLUMNS
-#undef IRIS_GODDESS_ROWS
-#undef IRIS_GODDESS_SPRITES
-#undef IRIS_GODDESS_TILE
-#undef IRIS_FADE_COLORS
-#undef IRIS_FADE_TARGET_RED
-#undef IRIS_FADE_TARGET_GREEN
-#undef IRIS_FADE_TARGET_BLUE
-#undef IRIS_PETAL_STATE
-#undef IRIS_OPENING_STATE
-#undef IRIS_STREAK_POINTS
-#undef STREAK
-#undef FADE_PLTT
-#undef IRIS_SPLASH_SPOKE_ANGLE
-#undef IRIS_SPLASH_OUTER_ANGLE

@@ -1,6 +1,15 @@
 // Debug: the parameter sets, the message viewer and the battle test menu.
 
 #include "battle_internal.h"
+#include "flags.h"
+#include "resource_ids.h"
+#include "battle/debug_parameter_set.h"
+#include "game/character_ids.h"
+#include "game/main_routine_state.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The first message of the viewer's second range.
 #define DEBUG_SECOND_RANGE_FIRST                                               \
@@ -316,6 +325,3 @@ restart:
     btRun(DEBUG_FIRST_ENCOUNTER);
     goto restart;
 }
-
-#undef DEBUG_LARGE_STEP
-#undef DEBUG_SAMPLE_NUMBER

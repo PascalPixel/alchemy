@@ -54,17 +54,19 @@
 // it. Stepping onto either end of it or off its west end switches the metatiles
 // beneath it between the deck and the path (shared/vault_toggle.c).
 
-#include "scene/vault.h"
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "graphics/graphics.h"
+#include "sounds.h"
+#include "field/script.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/vault.h"
+#include "scene/exits/world_map.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/vault.h"
 #include "scene/vault_range.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
-#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE VaultEntrances[];
 extern Uint32         VaultExits[];

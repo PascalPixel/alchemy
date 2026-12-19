@@ -21,10 +21,14 @@
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "scene/magma_rock.h"
-#include "scene/scene.h"
-#include "game/game.h"
+#include "scene/exits/magma_rock.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "scene/orbit.h"
+#include "scene/scene_puzzles.h"
+#include "flags.h"
+#include "game/character_ids.h"
 #include "macros.h"
-#include "field/call.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
@@ -44,10 +48,6 @@ scMagmaRockInsideCreateActor(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 {
     return slImportActorCreate(kind, x, y, z);
 }
-
-#include "scene/trial_road.h"
-#include "scene/pushed_actor.h"
-#include "scene/tundaria_tower.h"
 
 // The lava rises in three parts of the volcano, each when a statue's fireball
 // strikes the great stone face there, and drains when a floor switch by that
@@ -141,10 +141,10 @@ enum
     CHAINS_NORTH_LAST_ENTRANCE = 8
 };
 
-// The passages between the parts of a room, by its map (scene_exits.h names
-// only the exits between scenes). An exit and the entrance on its side share a
-// number; each joins a doorway in one part's north wall to the foot of a
-// passage leading south out of another.
+// The passages between the parts of a room, by its map
+// (scene/exits/magma_rock.h names only the exits between scenes). An exit and
+// the entrance on its side share a number; each joins a doorway in one part's
+// north wall to the foot of a passage leading south out of another.
 
 // The upper passages' two parts: a doorway in the west part's north wall leads
 // to the foot of a passage in the east part, and back.

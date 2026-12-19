@@ -1,6 +1,11 @@
 // Demon Night, Rumble and Haunting.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Sixteen pink lights burst out of the user and are pulled into each target,
 // with the heavy impact sound.
@@ -198,10 +203,3 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     btEffectEndCanvasLayer();
 }
-
-#undef GATHERING_LIGHTS_SLOTS
-#undef GATHERING_LIGHTS_RIPPLE
-#undef GATHERING_LIGHTS_TARGET_TICKS
-#undef GATHERING_LIGHTS_HIT_TICK
-#undef GATHERING_LIGHT_WIDTH
-#undef GATHERING_LIGHT_HEIGHT

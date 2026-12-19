@@ -2,7 +2,12 @@
 // its added effect.
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "flags.h"
+#include "battle/range_falloff.h"
 #include "battle/recovery.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // Returns 1 for an effect that still applies when the damage has just knocked
 // the target out: the drains.

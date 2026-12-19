@@ -1,7 +1,18 @@
 // The window colours the player picks, the settings menu that picks them with
 // the message speed, speech and auto-sleep, and the Pause menu.
 
+#include "rom_table.h"
 #include "window_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "resource_ids.h"
+#include "sounds.h"
+#include "menu/stubs.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/scales.h"
+#include "window/screens.h"
 #include "window/settings_menu.h"
 
 // The settings menu's rows, in the order of their help messages
@@ -216,15 +227,15 @@ void mnSettingsMenuRelease(void)
 #define OPTION_SLIDER_WIDTH 60
 
 // The hue and brightness sliders' picture and colours.
-extern const Uint8  SettingsMenuSliderTiles[];
-extern const Uint16 SettingsMenuSliderPalette[];
+extern const Uint8     SettingsMenuSliderTiles[];
+extern const Uint16    SettingsMenuSliderPalette[];
 
-extern Sint8        SettingsMenuSpeedIcons[];
-extern Sint8        SettingsMenuSpeechIcons[];
-extern Sint8        SettingsMenuSleepIcons[];
+extern ROM_TABLE Sint8 SettingsMenuSpeedIcons[];
+extern ROM_TABLE Sint8 SettingsMenuSpeechIcons[];
+extern ROM_TABLE Sint8 SettingsMenuSleepIcons[];
 
-WINDOW_SPR         *mnCommandIconCreate(
-            Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
+WINDOW_SPR            *mnCommandIconCreate(
+               Sint32 icon, Sint32 remap, WINDOW *window, Sint32 x, Sint32 y);
 
 // Opens the settings menu's window: the labels, the hue and brightness sliders
 // with their markers, the cursor and the setting icons. Returns the window. Its
@@ -847,20 +858,3 @@ Sint32 mnPauseMenuChoose(Sint32 init)
         result += first;
     return result;
 }
-
-#undef WINDOW_SHADE
-#undef WINDOW_SHADE_SET
-#undef SLIDER_PALETTE
-#undef BRIGHTNESS_SLIDER_PALETTE
-#undef OPTION_WINDOW_X
-#undef OPTION_WINDOW_WIDTH
-#undef OPTION_DIVIDER_END
-#undef OPTION_SLIDER_X
-#undef OPTION_CHOICE_X
-#undef SETTINGS_HELP_WINDOW_X
-#undef SETTINGS_HELP_WINDOW_WIDTH
-#undef CHOICE_X
-#undef CHOICE_RIGHT
-#undef FIRST_CHOICE_RIGHT
-#undef SETTINGS_HEADING
-#undef HEADING_Y

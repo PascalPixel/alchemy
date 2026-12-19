@@ -15,7 +15,7 @@
 #include "field/field_sprite.h"
 #include "field/perspective.h"
 #include "game/game.h"
-#include "scene/scene.h"
+#include "scene/scene_effects.h"
 #include "scene/staff_credit.h"
 #include "window/window.h"
 
@@ -1039,11 +1039,11 @@ Uint32 StaffCreditGlowColorModes[] = {
 
 // The World Map's entrance table, in a copy of its own: from 7 on each row is
 // the spot by a place where the party comes out onto the World Map, numbered as
-// world_map.c's (scene_exits.h's WORLD_MAP_FROM_* names; 72 is by Jupiter
-// Lighthouse), though a few spots lie some pixels apart from the World Map's,
-// 65 and 68 stand elsewhere, and 98 to 103 the World Map has not. The credits
-// are entered only by 0 to 6 (STAFF_CREDIT_ENTRANCE) and by mt_aleph_summit.c's
-// unused skip to 72; nothing enters the rest.
+// world_map.c's (scene/exits/world_map.h's WORLD_MAP_FROM_* names; 72 is by
+// Jupiter Lighthouse), though a few spots lie some pixels apart from the World
+// Map's, 65 and 68 stand elsewhere, and 98 to 103 the World Map has not. The
+// credits are entered only by 0 to 6 (STAFF_CREDIT_ENTRANCE) and by
+// mt_aleph_summit.c's unused skip to 72; nothing enters the rest.
 LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 9850, 0, 9748, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {1, CONDITION_ALWAYS, 10150, 0, 8180, FACING_SOUTH, 0, -1, -1, -1, -1, 0},

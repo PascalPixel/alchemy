@@ -1,6 +1,13 @@
 // The spoils: coins, experience, items and level ups.
 
 #include "battle_internal.h"
+#include "flags.h"
+#include "game/character.h"
+#include "game/inventory.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // Returns an item's rank among the spoils: an indispensable item first, then a
 // rare one, then the higher item id; 0 for none.
@@ -349,6 +356,3 @@ void btAwardSpoils(void)
 void btDebugSelectNoOperation(void)
 {
 }
-
-#undef SPOILS_RANK_CEILING
-#undef PSYNERGY_FROM_CLASS_SHIFT

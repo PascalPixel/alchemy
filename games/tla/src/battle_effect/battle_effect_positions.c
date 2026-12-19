@@ -4,6 +4,12 @@
 // kind; their own files draw them.
 
 #include "battle_effect_internal.h"
+#include "effect_modes.h"
+#include "effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_sprites.h"
+#include "field/field.h"
 
 // Unused: moves a particle one tick in three dimensions, as
 // btParticleAdvanceWithGravity3D does, which the effects call; nothing calls
@@ -167,6 +173,3 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
     slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
-
-#undef EFFECT_RANGE_CASTING_IMPACT
-#undef CASTING_IMPACT_KINDS

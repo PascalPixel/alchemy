@@ -7,7 +7,7 @@
 // instead (scMadraDrawbridgeLetPermittedPartyThrough) and step aside.
 
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
 #include "text/msg_ids.h"

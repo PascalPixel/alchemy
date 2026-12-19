@@ -1,6 +1,21 @@
 // Selling: choosing a party member, the item grid and the sale.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
+
+// Where the item grid (mnShopDrawMemberItems, shop_sell.c), shared by the sell,
+// repair and drop screens and the equip prompt, writes MsgNoItems for a party
+// member with no items, in pixels.
+#define SHOP_EMPTY_GRID_X ITALIAN_OR(20, 8)
+#define SHOP_EMPTY_GRID_Y ITALIAN_OR(12, 20)
 
 // Lets the player choose whose items to sell or repair, until B.
 Sint32 mnShopChooseMember(void)

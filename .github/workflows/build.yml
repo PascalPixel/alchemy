@@ -18,6 +18,16 @@ jobs:
       - run: make -C alchemy-gcc -j"$(nproc)" install
       - run: make -j"$(nproc)" compare-editions
         working-directory: alchemy
+      - run: make test-deps
+        working-directory: alchemy
+      - run: make -j"$(nproc)" test-linking LINKING_EDITION=tbs-en
+        working-directory: alchemy
+      - run: make -j"$(nproc)" test-linking LINKING_EDITION=tla-en
+        working-directory: alchemy
+      - run: make -j"$(nproc)" test-shift
+        working-directory: alchemy
+      - run: make test-incremental
+        working-directory: alchemy
       - run: make test
         working-directory: alchemy
       - run: make test-headers
@@ -27,4 +37,6 @@ jobs:
       - run: make -j"$(nproc)" modern
         working-directory: alchemy
       - run: make MODERN=1 test-objects
+        working-directory: alchemy
+      - run: make -j"$(nproc)" test-fixes
         working-directory: alchemy

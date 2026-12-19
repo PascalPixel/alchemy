@@ -60,12 +60,14 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script_inline.h"
-#include "graphics/graphics.h"
-#include "text/msg_ids.h"
+#include "scene/exits/fuchin_temple.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/world_map.h"
+#include "scene/exits/xian.h"
 #include "scene/field_effect_spawn.h"
+#include "text/msg_ids.h"
 
 // The water carrier has spilled her water.
 #define FLAG_XIAN_WATER_SPILLED        FLAG_SCENE_TEMP(0x00)

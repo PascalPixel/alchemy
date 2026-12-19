@@ -111,8 +111,8 @@ STATIC_ASSERT(offsetof(SCENE_ENTRANCE, cameraLeft) == 14);
 // An exit table's header word: the scene whose exits follow, named by its name
 // (`SCENE_EXITS(Bilibin)`).
 #define SCENE_EXITS(map) ((Uint32)&SceneId##map)
-// One exit: exit kind `exit` leads to `entrance` of the scene `scene`, both
-// named in scene_exits.h.
+// The exit leads to the given entrance on the destination map. Regional
+// numbers are in scene/exits/, shared ones in scene_exits.h.
 #define SCENE_EXIT(exit, map, entrance)                                        \
     (((Uint32)(exit) << 20) + ((Uint32)(entrance) << 12)                       \
      + (Uint32)&SceneId##map)

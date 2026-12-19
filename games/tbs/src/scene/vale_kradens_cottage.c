@@ -91,14 +91,14 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
+#include "field/facing.h"
 #include "field/script_inline.h"
-#include "graphics/graphics.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/vale.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
-#include "field/facing.h"
 
 // Menardi's answers to "Were you eavesdropping on our conversation?", counted
 // from MsgValeTheyKnowLittleOfThe.

@@ -3,6 +3,7 @@
 // for, patching the widths and branches as it goes.
 
 #include "battle_effect_internal.h"
+#include "battle_effect/blitter_operands.h"
 
 // The displacement field of an ARM branch at `site` to `target`.
 #define BRANCH_FIELD(site, target)                                             \
@@ -379,14 +380,3 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
         return TRUE;
     return FALSE;
 }
-
-#undef PUT
-#undef COPY
-#undef COPY_FROM
-#undef COPY_TWICE
-#undef PUT_BRANCH
-#undef MARK
-#undef PATCH
-#undef BLITTER_PARTIAL_RUN
-#undef BLITTER_WALK
-#undef BRANCH_FIELD

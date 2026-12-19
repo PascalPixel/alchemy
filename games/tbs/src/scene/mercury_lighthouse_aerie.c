@@ -65,15 +65,15 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "macros.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script.h"
+#include "sounds.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
-#include "scene/sparkle_warp.h"
+#include "field/script.h"
 #include "game/system_call.h"
-#include "text/msg_ids.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/mercury_lighthouse.h"
 #include "scene/field_effect_spawn.h"
+#include "scene/sparkle_warp.h"
+#include "text/msg_ids.h"
 
 // The metatile behaviors the aerie's cues answer.
 typedef enum MERCURY_LIGHTHOUSE_AERIE_METATILE_BEHAVIOR

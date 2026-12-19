@@ -22,17 +22,18 @@
 // ladder leads down to the Gabomba Catacombs.
 #include "item_ids.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "graphics/palette_buffers.h"
 #include "graphics/glyph.h"
-#include "scene/scene.h"
+#include "scene/exits/gabomba.h"
+#include "scene/exits/kibombo.h"
+#include "field/map_grid.h"
 #include "text/msg_ids.h"
 #include "field/field_sprite.h"
 #include "field/script_inline.h"
 #include "field/field_engine_script.h"
 #include "edition.h"
 #include "field/actor_script.h"
-#include "window/window.h"
 
 // Set once Akafubu, in the final chamber, has said "I do not know..."
 #define FLAG_AKAFUBU_REACHED_CHAMBER 0x8fe

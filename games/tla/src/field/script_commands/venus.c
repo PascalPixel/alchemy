@@ -1,6 +1,15 @@
 // A Venus Djinni joining the party, and a Mercury Djinni's droplets.
 
 #include "../script_commands_internal.h"
+#include "../djinni_effects.h"
+#include "field/field.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
+#include "shop/stubs.h"
 
 struct FIELD_EFFECT_STATE;
 
@@ -31,7 +40,7 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     fdEffectInitSlots();
     effectState = RamHeapSlots->fieldEffectState;
     // Tint the screen green: PALETTE_TINT_CUSTOM | RGB(4, 16, 4), the form
-    // script_commands_mercury.c spells out for its blue.
+    // mercury.c spells out for its blue.
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(4, 16, 4));
     slSynch(30);
     djinni->paused = 0;

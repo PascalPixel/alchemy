@@ -7,10 +7,10 @@
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "game/game.h"
-#include "scene/scene.h"
+#include "scene/exits/prologue.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
 #include "text/msg_ids.h"
-
-#include "scene/pushed_actor.h"
 
 // Set once the statue Felix moved onto the floor switch has sunk into it and
 // holds it down; the barrier no longer throws the leader back.

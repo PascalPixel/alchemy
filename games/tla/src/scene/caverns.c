@@ -13,12 +13,13 @@
 // other as a step up to the tablet (scCavernsFinishMovingAngaraBlock).
 
 #include "field/script_inline.h"
-#include "field/actor_script.h"
-#include "game/game.h"
+#include "flags.h"
 #include "macros.h"
 #include "field/field_engine.h"
 #include "field/map_grid.h"
 #include "field/field_psynergy_state.h"
+#include "scene/exits/caverns.h"
+#include "scene/exits/world_map.h"
 
 // Story flags: Osenia Cavern's passage dug open by Scoop, Atteka Cavern's water
 // dried by Parch.

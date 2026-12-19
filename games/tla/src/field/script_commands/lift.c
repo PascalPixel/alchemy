@@ -1,6 +1,13 @@
 // Lift: lifting a target with two hands and the heavy impact burst.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "../psynergy_hands.h"
+#include "battle/battle.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "macros.h"
 
 // A hand appears 32 pixels to either side, each moves 14 pixels in, and they
 // lift the target 32 pixels with them.
@@ -71,7 +78,7 @@ void fdPsynergyLiftOnTarget(Sint32 targetId)
 
 // Lift cast with no target: two hands appear 32 pixels to either side of the
 // spot, close 24 pixels in and meet with a crash that scatters
-// ITEM_BREAK_SHARD_MAX sparkles, then vanish.
+// CLAP_SPARKLE_COUNT sparkles, then vanish.
 void fdPsynergyLift(void)
 {
     FIELD_EFFECT_STATE *state;
@@ -101,7 +108,7 @@ void fdPsynergyLift(void)
 
     fdActorWaitForMoveStub(pair[0]);
     slSoundPlayStub(SE_HEAVY_IMPACT);
-    for (n = 0; n < ITEM_BREAK_SHARD_MAX; n++)
+    for (n = 0; n < CLAP_SPARKLE_COUNT; n++)
     {
         SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
         object = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);

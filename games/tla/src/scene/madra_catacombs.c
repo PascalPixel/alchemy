@@ -16,9 +16,10 @@
 #include "field/field.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/madra.h"
+#include "field/map_grid.h"
 #include "field/actor_script.h"
-#include "game/game.h"
+#include "flags.h"
 #include "text/msg_ids.h"
 
 // The ropes Lash ties, the tunnel's and the village's, which stay tied until

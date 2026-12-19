@@ -299,6 +299,7 @@ SECTIONS
         "*/games/tbs/src/graphics/ui/pointing_hand.list.o"(.rodata)
         "*/games/tbs/src/graphics/ui/menu_titles.o"(.rodata)
         "*/games/tbs/src/graphics/font/text.o"(.rodata)
+        "*/games/tbs/src/window/articles.o"(.data)
         "*/games/tbs/src/window/articles.o"(.rodata)
         "*/games/tbs/src/graphics/ui/sprite_cursors.list.o"(.rodata)
         "*/games/tbs/src/window/scales.o"(.rodata)

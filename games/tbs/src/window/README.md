@@ -50,7 +50,9 @@ safety).
 
 | File(s)                                                                                    | Role                                                                                        |
 | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `window_internal.h`                                                                        | Shared internal header included by each `window_*.c` translation unit                       |
+| `window_internal.h`                                                                        | Window state, layout and drawing helpers                                                    |
+| `message_codes.h`, `decoded_text.h`                                                        | Control codes before and after the message decoder expands the text                         |
+| `screens/command_row.h`, `screens/battle_menu.h`                                           | Animated command icons and battle list layout                                               |
 | `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`               | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                        |
 | `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`              | Huffman decoding, message queue, per-tick typing, and right-edge justification              |
 | `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`       | Glyph blitting, tile-strip text, list selectors, and shortcut bindings                      |

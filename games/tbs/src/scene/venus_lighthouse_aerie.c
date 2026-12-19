@@ -54,16 +54,18 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/field_psynergy_state.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/lalivero.h"
+#include "scene/exits/venus_lighthouse.h"
+#include "scene/exits/world_map.h"
+#include "scene/field_effect_spawn.h"
 #include "scene/psynergy_rings.h"
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
-#include "scene/field_effect_spawn.h"
 
 extern Sint32         VenusLighthouseAerieJoinLeaderScript[];
 extern Sint32         VenusLighthouseAerieStepBackWestScript[];
@@ -89,9 +91,8 @@ extern Sint32         VenusLighthouseAerieLandedPlatform;
 extern CUE            VenusLighthouseAerieCues[];
 extern Sint32         BeaconSparkScript[];
 
-// The aerie's actors, in the order of its actor placements (its entrances and
-// exits are in scene_exits.h); Garet, Ivan, Mia and Sheba keep their character
-// numbers.
+// The aerie's actors in placement order. Garet, Ivan, Mia and Sheba keep
+// their character numbers.
 enum
 {
     // The four statues around the beacon (SPRITE_STATUE_WITH_WREATH), the east

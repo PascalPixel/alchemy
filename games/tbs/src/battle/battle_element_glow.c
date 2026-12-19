@@ -1,6 +1,11 @@
 // A unit's elemental glow: the star field and the other glows.
 
 #include "battle_internal.h"
+#include "resource_ids.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_effect_state.h"
+#include "battle/blitter.h"
+#include "battle_effect/stubs.h"
 
 // One of the star field's sparks, drawn inward to the centre. Sixteen live in
 // SPARK_STATE.sparks; a spent one starts again while the field is young.

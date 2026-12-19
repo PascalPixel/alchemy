@@ -2,6 +2,11 @@
 // units' highlights.
 
 #include "battle_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "battle/battle_camera.h"
+#include "battle/staging.h"
+#include "field/field.h"
 
 // The value Select picks in the debug value editor.
 #define DEBUG_VALUE_SELECT      WHEN(DEBUG_VALUE_EDITOR_NEW_SELECT_PRESET, 399, 480)
@@ -647,16 +652,3 @@ void btHighlightSetModes(Uint16 *selectedUnits, Sint32 mode)
         slSetEvent(btBackgroundStepHighlightBlend, EVENT_PASS_VBLANK);
     }
 }
-
-#undef BACKGROUND_PLANE_SCREEN
-#undef BACKGROUND_PLANE_LINES
-#undef BACKGROUND_PLANE_HIDDEN_LINES
-#undef BACKGROUND_PLANE_UPPER
-#undef BACKGROUND_PLANE_LOWER
-#undef BACKGROUND_PLANE_OFF
-#undef BACKGROUND_UPPER_HALF_LINES
-#undef BACKGROUND_PALETTE_BYTES
-#undef BACKGROUND_PAN_X
-#undef HIGHLIGHT_RAMP_HALF
-#undef DEBUG_VALUE_SELECT
-#undef DEBUG_VALUE_COARSE_STEP

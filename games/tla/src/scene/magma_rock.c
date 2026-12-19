@@ -25,13 +25,14 @@
 #include "field/script_inline.h"
 #include "field/map_grid.h"
 #include "scene/magma_rock.h"
-#include "game/game.h"
+#include "flags.h"
 #include "macros.h"
 #include "field/call.h"
 #include "scene/falling_rocks.h"
-#include "scene/mars_lighthouse_star_room.h"
 #include "field/field_psynergy_state.h"
 #include "field/actor_script.h"
+#include "scene/exits/magma_rock.h"
+#include "scene/exits/world_map.h"
 
 // Each pushed pillar's flag keeps it where it was pushed: two at the entrance,
 // one on each of the cliff's high west, high east and low west levels and two
@@ -88,11 +89,11 @@ typedef enum MAGMA_ROCK_CLIFF_LEVEL
 } MAGMA_ROCK_CLIFF_LEVEL;
 
 // The cliff's entrances from within the scene, by the level each opens onto and
-// the level it leads from; scene_exits.h names those from the entrance and the
-// top. Two walls lead up from the low west level to the high west level, A the
-// western, and one from the low east level to the high east level; a path leads
-// from the high west level to the high east, and two from the low west level to
-// the low east.
+// the level it leads from; scene/exits/magma_rock.h names those from the
+// entrance and the top. Two walls lead up from the low west level to the high
+// west level, A the western, and one from the low east level to the high east
+// level; a path leads from the high west level to the high east, and two from
+// the low west level to the low east.
 typedef enum MAGMA_ROCK_CLIFF_ENTRANCE
 {
     ENTRANCE_HIGH_WEST_FROM_BELOW_A = 1,
@@ -329,8 +330,6 @@ typedef enum MAGMA_ROCK_SUMMIT_ACTOR_ID
     ACTOR_GREAT_FIRE = ACTOR_FIRST_PLACED,
     ACTOR_SUMMIT_STATUE
 } MAGMA_ROCK_SUMMIT_ACTOR_ID;
-
-#include "scene/pushed_actor.h"
 
 void fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
 void scMagmaRockStepOnCrumblingPillar(Uint16 *list);

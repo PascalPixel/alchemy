@@ -1,6 +1,8 @@
 // Undead Sword, the sword of light that rises under its target.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
 
 #define UNDEAD_SWORD_TICKS         54
 
@@ -172,12 +174,3 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef UNDEAD_SWORD_TICKS
-#undef LIME_COLUMN_WIDTH
-#undef LIME_COLUMN_HEIGHT
-#undef UNDEAD_SWORD_FOOT_Y
-#undef UNDEAD_SWORD_PUFF_SHEET
-#undef UNDEAD_SWORD_PUFFS
-#undef UNDEAD_SWORD_PUFF_PICTURES
-#undef UNDEAD_SWORD_PUFF_TICKS

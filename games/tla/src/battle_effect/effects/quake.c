@@ -1,6 +1,11 @@
 // Quake.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "battle/battle_actor.h"
+
+// Quake's ticks, rise and shake, by variant.
+extern const Uint8 QuakeTimings[][3];
 
 // The pillars stand side by side from QUAKE_PILLARS_LEFT on the canvas, each
 // rising from the ground line QUAKE_GROUND_Y and capped with a strip of the
@@ -183,11 +188,3 @@ void btEffectRunQuake(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef QUAKE_PILLARS
-#undef QUAKE_PILLAR_WIDTH
-#undef QUAKE_PILLARS_LEFT
-#undef QUAKE_GROUND_Y
-#undef QUAKE_STRIP_HEIGHT
-#undef QUAKE_WALL_PICTURE
-#undef BACKGROUND_PIXEL_OFFSET

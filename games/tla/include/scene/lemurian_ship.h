@@ -5,8 +5,17 @@
 // Lift raises.
 
 #include "types.h"
-#include "scene/scene.h"
 #include "field/scene_tables.h"
+
+// A door of the Lemurian ship: the step cue it answers, its opening's metatile
+// animation and the metatile it opens at.
+typedef struct LEMURIAN_SHIP_WARP
+{
+    Uint16 exit;
+    Sint32 value;
+    Uint16 x;
+    Uint16 z;
+} LEMURIAN_SHIP_WARP;
 
 extern Sint32             LemurianShipEntrances[];
 extern Uint32             LemurianShipCabinsEntrances[];

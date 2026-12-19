@@ -2,6 +2,15 @@
 // metatile.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/main_routine_state.h"
+#include "macros.h"
+#include "sprite_ids.h"
 
 // Runs Force cast on a target, through fdPsynergyForce.
 void fdPsynergyForceOnTarget(Sint32 unused)
@@ -189,5 +198,3 @@ void fdPsynergyForce(void)
     if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
         slVRAMCacheFreeEntry(resourceSlot);
 }
-
-#undef FORCE_FLASHES

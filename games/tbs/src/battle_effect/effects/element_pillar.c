@@ -2,6 +2,12 @@
 // and the element streaks.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "sound/stubs.h"
 
 // A word of two palette entries, both `color`.
 #define COLOR_PAIR(color)         ((color) << 16 | (color))
@@ -1040,29 +1046,3 @@ void btEffectEndElementStreaks(void)
     slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
-
-#undef COLOR_PAIR
-#undef BATTLE_BACKGROUND_PALETTE
-#undef ELEMENT_BURST_TICKS
-#undef BLADE_RAIN_TICKS
-#undef BLADE_RAIN_SWORDS
-#undef BLADE_RAIN_STEP_SHIFT
-#undef BLADE_RAIN_WAIT_Y
-#undef ELEMENT_PILLAR_TICKS
-#undef ELEMENT_BLEND_LEVEL
-#undef ELEMENT_SPIRAL_MOTES
-#undef ELEMENT_PILLAR_MOTES
-#undef ELEMENT_PILLAR_TURN_TICKS
-#undef SHATTERING_OPENING_PLOT_PIXEL
-#undef SHATTERING_OPENING_PLOT_CORNERS
-#undef SHATTERING_OPENING_TICKS
-#undef SHATTERING_OPENING_FLASHES
-#undef SHATTERING_OPENING_FLASH_TICKS
-#undef SHATTERING_OPENING_PIECES
-#undef SHATTERING_OPENING_DISC_X
-#undef SHATTERING_OPENING_DISC_Y
-#undef STREAK_SEEDS
-#undef STREAKS
-#undef STREAK_START_DISTANCE
-#undef STREAK_LENGTH
-#undef ELEMENT_BURST_MOTE_LIFE

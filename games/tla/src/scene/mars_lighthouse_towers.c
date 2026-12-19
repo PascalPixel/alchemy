@@ -30,12 +30,18 @@
 #include "scene/flame_throwers.h"
 #include "field/field_engine.h"
 #include "field/field_effect.h"
-#include "scene/scene.h"
+#include "scene/exits/mars_lighthouse.h"
+#include "field/map_grid.h"
+#include "scene/scene_actors.h"
+#include "scene/scene_effects.h"
+#include "scene/scene_puzzles.h"
 #include "field/script_inline.h"
 #include "edition.h"
 #include "macros.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
+
+struct POSITION;
 
 #include "scene/pushed_actor.h"
 

@@ -4,6 +4,25 @@
 // toward another.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "battle_effect/battle_effect_table.h"
+#include "field/actor.h"
+
+// The projectile volley: the comets' heights, each mode's record (enum
+// VOLLEY_FIELD), the hit flash's pictures and spread, the pellets' pictures and
+// the glints' flips.
+extern const Uint8      ProjectileVolleyCometHeights[];
+extern ROM_TABLE Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS];
+extern ROM_TABLE Uint8  ProjectileVolleyFlashWidths[];
+extern ROM_TABLE Uint8  ProjectileVolleyFlashHeights[];
+extern const Uint8      ProjectileVolleyFlashSteps[];
+extern ROM_TABLE Uint8  ProjectileVolleyFlashRises[];
+extern ROM_TABLE Uint16 ProjectileVolleyFlashPictures[];
+extern const Uint16     ProjectileVolleyPelletPictures[];
+extern const Uint8      ProjectileVolleyGlintFlips[];
 
 // The axis each of the Djinni entrance's sparks spins on, by its number.
 typedef enum SPIN_AXIS
@@ -1698,41 +1717,3 @@ void btEffectSetApproachMotion(Sint32 id,
     fdActorSetMoveTargetStub(object, x, 0, z);
     fdActorSelectAnimationStub(object, POSE_LEAP);
 }
-
-#undef DJINNI_ENTRANCE_SPARKS
-#undef DJINNI_ENTRANCE_TRAVEL_TICKS
-#undef DJINNI_SPARK_DEPTH_NEAR
-#undef DJINNI_SPARK_DEPTH_STEP
-#undef DJINNI_SPARK_DEPTH_FAR
-#undef PROJECTILE_VOLLEY_PARTICLE_COUNT
-#undef PROJECTILE_VOLLEY_FIRST_SPARK
-#undef PROJECTILE_VOLLEY_FIRST_TRAIL
-#undef PROJECTILE_VOLLEY_FIRST_STREAK
-#undef PROJECTILE_VOLLEY_STREAKS
-#undef SHORT_STREAK_WIDTH
-#undef SHORT_STREAK_HEIGHT
-#undef PROJECTILE_VOLLEY_STING_HIT_PICTURES
-#undef PROJECTILE_VOLLEY_HALVED_BUBBLE_PICTURES
-#undef PROJECTILE_VOLLEY_HALVED_BUBBLE_BYTES
-#undef PROJECTILE_VOLLEY_SPARK_SPEED_SHIFT
-#undef CUTTING_EDGE_SPARK_SPEED_SHIFT
-#undef DRAW_ALTERNATE
-#undef PROJECTILE_VOLLEY_STREAK_PICTURES
-#undef PROJECTILE_VOLLEY_DJINNI_PICTURE
-#undef PROJECTILE_VOLLEY_COMET_PICTURES
-#undef PROJECTILE_VOLLEY_FLASH_TURNED
-#undef PROJECTILE_VOLLEY_SMALL_SPARK_PICTURE_WIDTH
-#undef PROJECTILE_VOLLEY_SMALL_SPARK_PICTURE_HEIGHT
-#undef PROJECTILE_VOLLEY_MEDIUM_SPARK_PICTURE_WIDTH
-#undef PROJECTILE_VOLLEY_MEDIUM_SPARK_PICTURE_HEIGHT
-#undef PROJECTILE_VOLLEY_LARGE_SPARK_PICTURE_WIDTH
-#undef PROJECTILE_VOLLEY_LARGE_SPARK_PICTURE_HEIGHT
-#undef PROJECTILE_VOLLEY_SMALL_SPARK_PICTURE
-#undef PROJECTILE_VOLLEY_MEDIUM_SPARK_PICTURE
-#undef PROJECTILE_VOLLEY_LARGE_SPARK_PICTURE
-#undef PROJECTILE_VOLLEY_PELLET_SIZE
-#undef PROJECTILE_VOLLEY_NOTE_WIDTH
-#undef PROJECTILE_VOLLEY_NOTE_HEIGHT
-#undef PROJECTILE_VOLLEY_COMET_WIDTH
-#undef SHURIKEN_WIDTH
-#undef SHURIKEN_HEIGHT

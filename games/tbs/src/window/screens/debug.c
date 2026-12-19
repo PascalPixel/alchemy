@@ -1,6 +1,16 @@
 // The debug menus (scenes, flags, icon browsers) and the Pause menu's choices.
 
 #include "../screens_internal.h"
+#include "djinn_ids.h"
+#include "flags.h"
+#include "field/engine_stubs.h"
+#include "game/character_ids.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
+#include "window/scales.h"
 
 // The last scene the debug scene selector offers, the last of the game's 201,
 // and its last entrance.

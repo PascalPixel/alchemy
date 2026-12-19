@@ -1,6 +1,9 @@
 // Battle arithmetic: element multipliers, random rolls and success rates.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "battle/battle_random.h"
+#include "system.h"
 
 // Returns the multiplier, 256 for 1x, for an element difference (power less
 // resistance): 256 plus 1.28 a point, the difference held to -200 to 200, its
@@ -387,6 +390,3 @@ restore_checked:
     }
     return 0;
 }
-
-#undef WEAK_EFFECTS_READ
-#undef WEAKNESS_BONUS

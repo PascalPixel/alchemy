@@ -70,10 +70,10 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script_inline.h"
-#include "graphics/graphics.h"
+#include "field/speaker.h"
+#include "scene/exits/sol_sanctum.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 

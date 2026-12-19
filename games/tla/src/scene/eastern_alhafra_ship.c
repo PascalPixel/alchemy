@@ -12,10 +12,11 @@
 // it has his father let the party into the Alhafran Cave.
 
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "item_ids.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "scene/exits/alhafra.h"
+#include "field/map_grid.h"
 #include "field/script_inline.h"
 #include "text/msg_ids.h"
 #include "field/actor_script.h"

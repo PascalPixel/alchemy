@@ -1,6 +1,21 @@
 // Window colours, the settings menu and the Pause menu.
 
 #include "window_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "resource_ids.h"
+#include "sounds.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "menu/menu.h"
+#include "menu/stubs.h"
+#include "shop/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/message_speed.h"
+#include "window/scales.h"
+#include "window/settings_menu.h"
 
 // The pixels a settings slider's marker runs across, from OPTION_SLIDER_X.
 #define OPTION_SLIDER_WIDTH 60
@@ -979,12 +994,3 @@ Sint32 mnPauseMenuChoose(void)
     }
     return result;
 }
-
-#undef OPTION_SLIDER_WIDTH
-#undef WINDOW_SHADE
-#undef WINDOW_COLOR_SLIDER_PALETTE
-#undef WINDOW_BRIGHTNESS_SLIDER_PALETTE
-#undef PAUSE_MENU_ROWS
-#undef PAUSE_MENU_DEBUG_ROWS
-#undef PAUSE_MENU_ROW_HEIGHT
-#undef PAUSE_MENU_TEXT_X

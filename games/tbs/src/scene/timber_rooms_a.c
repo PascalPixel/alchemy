@@ -50,6 +50,8 @@
 #include "item_ids.h"
 #include "sounds.h"
 #include "field/script_inline.h"
+#include "scene/exits/suhalla.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE    TimberRoomsAEntrances[];

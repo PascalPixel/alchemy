@@ -1,6 +1,7 @@
 // Element levels and classes.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "flags.h"
 
 // Element levels are counted in tenths: a Djinni set adds a whole level.
 #define ELEMENT_LEVEL_SCALE 10
@@ -227,6 +228,3 @@ void gmUnitUpdateClass(Sint32 unitId)
     gmUnitRefreshPsynergy(unitId);
     gmUnitCalculateBaseElements(unitId, unit->baseElement);
 }
-
-#undef ELEMENT_LEVEL_SCALE
-#undef ELEMENT_LEVEL_MAX

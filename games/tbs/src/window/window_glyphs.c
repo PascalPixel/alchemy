@@ -1,6 +1,8 @@
 // Characters rendered into tiles, string widths and number formatting.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "window/text_font.h"
 
 // mnTextDrawGlyphPair draws its glyphs into a buffer of one byte per pixel
 // (slDecompressBitRuns writes a glyph's rows there in a colour), in rows 16

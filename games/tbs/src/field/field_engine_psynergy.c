@@ -1,6 +1,20 @@
 // Using Psynergy on the field.
 
 #include "field_engine_internal.h"
+#include "ability_ids.h"
+#include "flags.h"
+#include "field/field.h"
+#include "field/script_commands.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+
+// Shows message m with the user's and the Psynergy's names, and waits.
+#define PSYNERGY_MESSAGE(who, act, m)                                          \
+    (mnMessageArgumentPushStub((who), MESSAGE_ARGUMENT_ACTOR),                 \
+     mnMessageArgumentPushStub((act), MESSAGE_ARGUMENT_ABILITY),               \
+     mnFieldMessageShowStub((m), FIELD_MESSAGE_ZOOM))
 
 // Uses Psynergy on the field. code holds the Psynergy (bits 0 to 9), its user
 // (bits 10 to 13; UNIT_NONE for ISAAC) and ACT_PACKED to use it without paying

@@ -2,6 +2,17 @@
 // a unit is in its side's list and how many Djinn a side has on standby.
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
+#include "sounds.h"
+#include "battle/ability_staging.h"
+#include "battle/range_falloff.h"
+#include "field/actor.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/window.h"
 
 // Returns 1 when the unit is in its side's list of units in the battle
 // (btUnitListIds), 0 otherwise.

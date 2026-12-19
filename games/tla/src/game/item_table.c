@@ -1,7 +1,10 @@
 // The 516 items, by item id. Each name is the English release's (MsgItemName
 // plus the item id); the 55 rows past the last name have none.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "game/character_ids.h"
+#include "item_ids.h"
 
 // Isaac, Garet, Felix and Piers: most swords and axes, and the heavier armour,
 // shields and helms.

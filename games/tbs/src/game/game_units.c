@@ -1,6 +1,17 @@
 // The party's units and their stats, a new game, the prologue, HP and PP.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "enemy_ids.h"
+#include "field/engine_stubs.h"
+#include "field/script.h"
+#include "flags.h"
+#include "game/game_flags.h"
+#include "item_ids.h"
+#include "macros.h"
+#include "resource_ids.h"
 #include "window/message_speed.h"
 
 // EWRAM from SceneLocalState on, as a new game clears it: the scene's state,
@@ -830,14 +841,3 @@ UNIT_DEFINE_ADD(Sint32, gmUnitAddHp, hp, hpMax)
 // Adds `delta` to a unit's PP, for Psynergy used in the field, in battle and
 // from the menu, PP recovery at each battle turn's end and the debug menu.
 UNIT_DEFINE_ADD(Sint16, gmUnitAddPp, pp, ppMax)
-
-#undef UNIT_DEFINE_SET
-#undef UNIT_DEFINE_ADD
-#undef UNIT_STAT_DIFF
-
-#undef SCALE_EFFECT
-#undef LIGHTHOUSE_PP_REGEN
-#undef STAT_STAGE_EIGHTHS
-#undef BUILD_STAMP_MARK
-#undef BUILD_STAMP_DEBUG
-#undef PROLOGUE_COINS

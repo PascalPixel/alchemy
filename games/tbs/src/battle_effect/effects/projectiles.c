@@ -2,6 +2,13 @@
 // volleys (Slash, Shuriken, Wing Flutter, Blizzard ...).
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // The sparks the Djinni entrance sets out round the user, of which the first
 // ENTRANCE_SPARKS spin and gather.
@@ -1200,26 +1207,3 @@ void btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks)
     fdActorSetMoveTargetStub(actor, x, 0, z);
     fdActorSelectAnimationStub(actor, POSE_LEAP);
 }
-
-#undef PROJECTILE_VOLLEY_ANIMATION_STEP_FAST
-#undef PROJECTILE_VOLLEY_PARTICLE_COUNT
-#undef PROJECTILE_VOLLEY_COMET_PICTURES
-#undef PROJECTILE_VOLLEY_STREAK_PICTURES
-#undef PROJECTILE_VOLLEY_FLASH_TURNED
-#undef PROJECTILE_VOLLEY_MEDIUM_SPARK_PICTURE
-#undef PROJECTILE_VOLLEY_LARGE_SPARK_PICTURE
-#undef PROJECTILE_VOLLEY_DJINNI_PICTURE
-#undef PROJECTILE_VOLLEY_FIRST_SPARK
-#undef PROJECTILE_VOLLEY_FIRST_TRAIL
-#undef PROJECTILE_VOLLEY_SHOTS_MAX
-#undef PROJECTILE_VOLLEY_SPARK_SPEED_SHIFT
-#undef CUTTING_EDGE_SPARK_SPEED_SHIFT
-#undef APPROACH_PERCENT
-#undef ENTRANCE_SPARK_SLOTS
-#undef ENTRANCE_SPARKS
-#undef ENTRANCE_SPARK_SIZE_MAX
-#undef ENTRANCE_SPARK_DEPTH_NEAR
-#undef ENTRANCE_SPARK_DEPTH_STEP
-#undef ENTRANCE_SPARK_DEPTH_FAR
-#undef ENTRANCE_TICKS
-#undef ENTRANCE_LONG_TICKS

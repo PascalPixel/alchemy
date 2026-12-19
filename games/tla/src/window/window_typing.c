@@ -1,11 +1,21 @@
 // The per-tick message update: typing text and running its control codes.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "macros.h"
+#include "graphics/glyph.h"
+#include "sound/stubs.h"
+#include "window/text_font.h"
+
+// A code carrying the kana mark drawn with its character, in the top bits
+// (TEXT_MARK_SHIFT, the index into FontMarkGlyphCodes).
+#define TEXT_CODE_VOICED     (1 << TEXT_MARK_SHIFT)
+#define TEXT_CODE_SEMIVOICED (2 << TEXT_MARK_SHIFT)
 
 // The text canvas: 30 columns of tiles, 32 words to a column.
-#define CANVAS_COLUMNS      30
-#define CANVAS_COLUMN_WORDS 32
-#define CANVAS_KEPT_ROWS    8 // the top pixel rows, which stay put
+#define CANVAS_COLUMNS       30
+#define CANVAS_COLUMN_WORDS  32
+#define CANVAS_KEPT_ROWS     8 // the top pixel rows, which stay put
 
 // What mnMessageType reports.
 enum
@@ -472,8 +482,3 @@ Sint32 mnMessageType(MESSAGE *msg)
 
     return MESSAGE_STEP_RUNNING;
 }
-
-#undef CANVAS_COLUMNS
-#undef CANVAS_COLUMN_WORDS
-#undef CANVAS_KEPT_ROWS
-#undef TEXT_SPEED

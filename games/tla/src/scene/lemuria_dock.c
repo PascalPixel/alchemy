@@ -4,8 +4,11 @@
 
 #include "field/field_state.h"
 #include "field/field.h"
-#include "game/game.h"
-#include "scene/scene.h"
+#include "flags.h"
+#include "scene/exits/lemuria.h"
+#include "scene/exits/lemurian_ship.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "field/script_inline.h"
 #include "edition.h"
 

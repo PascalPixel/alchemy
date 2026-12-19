@@ -1,6 +1,10 @@
 // Lobbed shells (Mad Spatter, Decompose, Bone Chiller ...).
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Lobbed shells: a shell arcs from the user onto each target and bursts into
 // smoke or shards, in seven colourings.
@@ -387,21 +391,3 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef LOBBED_SHELLS_BURSTS
-#undef LOBBED_SHELLS_SLOTS
-#undef LOBBED_SHELLS_BURST_SLOTS
-#undef LOBBED_SHELLS_SMOKE_PICTURES
-#undef LOBBED_SHELLS_SHATTER
-#undef LOBBED_SHELL_WIDTH
-#undef LOBBED_SHELL_HEIGHT
-#undef LOBBED_SHELL_PICTURES
-#undef LOBBED_SHELLS_SHARD_PICTURES
-#undef LOBBED_SHELLS_SMOKE_PUFFS
-#undef LOBBED_SHELLS_SHARDS
-#undef LOBBED_SHELLS_BURST_TICKS
-#undef LOBBED_SHELL_UPRIGHT_PICTURES
-#undef LOBBED_SHELLS_TARGET_TICKS
-#undef LOBBED_SHELL_FLIGHT_TICKS
-#undef LOBBED_SHELLS_SMOKE_END_TICKS
-#undef LOBBED_SHELLS_SHARDS_END_TICKS

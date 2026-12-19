@@ -3,6 +3,26 @@
 // item icons the shop's windows draw.
 
 #include "shop_internal.h"
+#include "forge.h"
+#include "shop_state.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/field_engine.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+
+// What the item picker chooses an item for (SHOP_STATE.itemMode).
+typedef enum ITEM_PICKER_MODE
+{
+    ITEM_PICKER_DROP = 0, // an item to drop, by gmInventoryCheckDiscard
+    ITEM_PICKER_SHOW = 1  // an item to show, by gmInventoryCheckUnequip
+} ITEM_PICKER_MODE;
 
 // Runs the forge: the smith's line, then a party member's materials to forge,
 // until the player leaves. `actorId` is the actor whose portrait the messages

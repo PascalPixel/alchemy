@@ -1,6 +1,8 @@
 // Sizing windows to their text and fitting them on the screen.
 
 #include "window_internal.h"
+#include "decoded_text.h"
+#include "window/text_font.h"
 
 // The pixels of a window's two border tiles, left and right.
 #define WINDOW_BORDER_WIDTH 16
@@ -521,8 +523,3 @@ done:
         }
     }
 }
-
-#undef WINDOW_BORDER_WIDTH
-#undef LINE_GAP_MAX
-#undef WINDOW_PAD_X
-#undef WINDOW_PAD_Y

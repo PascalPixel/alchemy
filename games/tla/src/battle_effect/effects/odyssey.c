@@ -2,6 +2,18 @@
 // the shade ramps Iris's textures are filled with.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+
+// Odyssey's flashes: their pitch and yaw.
+extern const Sint16 OdysseyFlashPitches[];
+extern const Sint16 OdysseyFlashYaws[];
 
 #define ODYSSEY_TICKS                 114
 
@@ -921,32 +933,3 @@ void btIrisRestoreBattle(void)
     btBackgroundLoadStub(
         BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKEN_TICKS);
 }
-
-#undef ODYSSEY_TICKS
-#undef ODYSSEY_SWORD_WIDTH
-#undef ODYSSEY_SWORD_HEIGHT
-#undef ODYSSEY_COLOSSAL_SWORD
-#undef ODYSSEY_COLOSSAL_SWORD_WIDTH
-#undef ODYSSEY_COLOSSAL_SWORD_HEIGHT
-#undef ODYSSEY_DUST_BLOB
-#undef ODYSSEY_FLAME_GRADIENT
-#undef ODYSSEY_SHARDS
-#undef ODYSSEY_SHARD_COUNT
-#undef ODYSSEY_SHARD_LEVEL
-#undef ODYSSEY_SWORDS
-#undef ODYSSEY_SWORD_TICK
-#undef ODYSSEY_SWORD_INTERVAL
-#undef ODYSSEY_SWORD_PLUNGE_TICKS
-#undef ODYSSEY_SWORD_HIT_TICK
-#undef ODYSSEY_SWORD_SPARKS
-#undef ODYSSEY_RING_TICKS
-#undef ODYSSEY_RING_SHINE_TICKS
-#undef ODYSSEY_GATHER_TICK
-#undef ODYSSEY_GATHER_RING_TICKS
-#undef SWIRL_MAX_TICKS
-#undef SWIRL_FIRST_COLOR
-#undef SWIRL_CENTER_X
-#undef SWIRL_CENTER_Y
-#undef SWIRL_STEP_DIVISOR
-#undef WIPE_DISTANCE
-#undef WIPE_EDGE_WIDTH

@@ -1,6 +1,7 @@
 // C software mesh renderers: filled, textured and wireframe meshes.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
 
 // Swaps two integers without a temporary.
 #define XOR_SWAP(a, b)                                                         \
@@ -472,10 +473,3 @@ UNUSED void btRenderDrawMeshWireframe(Sint32 vertexCount, Sint32 faceCount)
         }
     }
 }
-
-#undef XOR_SWAP
-#undef FILL_SPAN
-#undef DIFF_ABS
-#undef DRAW_SPAN
-#undef STEP_RIGHTWARD
-#undef STEP_LEFTWARD

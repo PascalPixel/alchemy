@@ -1,6 +1,9 @@
 // Ground heights, and the collision of metatiles and the world map.
 
 #include "field_internal.h"
+#include "field/curve.h"
+#include "field/field_engine.h"
+#include "field/map_grid.h"
 
 // A sample is in eight-pixel units.
 #define CURVE_HEIGHT_FIXED(sample) ((sample) * (1 << CURVE_VALUE_SHIFT))
@@ -626,13 +629,3 @@ Sint32 fdWorldMapGetBattleEnvironment(WORLD_POS *pos, Sint32 *region)
 
     return WorldMapBattleEnvironments[environmentBank + collisionKind];
 }
-
-#undef WORLD_MAP_LOWER_COLLISION_MAP
-#undef WORLD_MAP_UPPER_COLLISION_MAP
-#undef WORLD_MAP_COLLISION_TILE_BYTES
-#undef WORLD_MAP_UPPER_COLLISION_TILES
-#undef WORLD_MAP_COLLISION_BITS
-#undef WORLD_MAP_COLLISION_MASK
-#undef WORLD_MAP_BLOCK_SECOND_BANK
-#undef WORLD_MAP_BLOCK_REGION
-#undef WORLD_MAP_ENVIRONMENT_BANK

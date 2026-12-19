@@ -503,6 +503,7 @@ SECTIONS
         "*/games/tla/src/field/screen_transition_shapes.o"(.data)
         "*/games/tla/src/field/actor_scripts.o"(.rodata)
         "*/games/tla/src/field/field_effect_particles.list.o"(.rodata)
+        "*/games/tla/src/field/field_effect_data.o"(.data)
         "*/games/tla/src/field/field_effect_data.o"(.rodata)
         "*/games/tla/src/field/burst_glow.list.o"(.rodata)
         "*/games/tla/src/field/field_psynergy_lookups.o"(.rodata)
@@ -704,6 +705,7 @@ SECTIONS
         "*/games/common/engine/blitter_color_fragments.o"(.text)
         "*/games/tla/src/battle_effect/blitter_template.o"(.text)
         "*/games/tla/src/battle_effect/blitter_operands.o"(.rodata)
+        "*/games/tla/src/battle_effect/battle_effect_table.o"(.data)
         "*/games/tla/src/battle_effect/battle_effect_table.o"(.rodata)
         BANK_START(CREDITS_BANK_START);
         "*/games/tla/src/menu/credits_stubs.o"(.text)

@@ -2,7 +2,9 @@
 // Colosso: Felix's, Jenna's, Sheba's and Piers's inventories, and giving them
 // back.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "game/inventory_slots.h"
+#include "item_ids.h"
 
 // Added in every edition but the Japanese; the Japanese release has no such
 // function.

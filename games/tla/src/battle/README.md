@@ -79,7 +79,8 @@ identical `gmBattleRandom` rolls.
 
 | File(s)                                                                                                                                    | Role                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `battle_internal.h`                                                                                                                        | Shared internal header included by each `battle_*.c` translation unit                      |
+| `battle_internal.h`                                                                                                                        | State and constants used across turns, actions and battle presentation                     |
+| `battle/staging.h` in `games/common/`                                                                                                      | Camera angles, blending and cast modes shared by both games                                |
 | `battle_run.c`, `battle_setup.c`, `battle_formation.c`, `battle_targeting.c`                                                               | Engine entry, formation spawning, level-matching setup, and target selection               |
 | `battle_turn.c`, `battle_enemy_ai.c`                                                                                                       | 8-member command collection, Agility sorting, turn-end recovery, and multi-action enemy AI |
 | `battle_action.c`, `battle_staging.c`, `battle_ability.c`, `battle_playback.c`                                                             | Build, staging, target resolution, and concurrent playback queue                           |

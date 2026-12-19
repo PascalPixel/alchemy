@@ -43,15 +43,16 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script_inline.h"
-#include "graphics/graphics.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/sol_sanctum.h"
+#include "scene/field_effect_spawn.h"
 #include "scene/sol_sanctum_elemental_star_lights.h"
 #include "scene/sparkle_warp.h"
 #include "scene/walk_into_leader.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
-#include "scene/field_effect_spawn.h"
 
 extern Sint32      SolSanctumElementalStarRoomAngleScript[];
 extern Sint32      ItemIconGrowScript[];

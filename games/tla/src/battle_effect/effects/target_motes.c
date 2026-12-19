@@ -3,6 +3,13 @@
 // Djinni heal, and Balm, Tinder and Phoenix.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The target motes' glint flips.
+extern const Uint8 TargetMotesGlintFlips[];
 
 // The target motes' styles (btEffectRunTargetMotes), each named for the effect
 // that plays it.
@@ -1033,52 +1040,3 @@ void btEffectRunPhoenix(BATTLE_EFFECT_PARM *args)
 {
     btEffectRunTumblingQuads(args, TUMBLING_QUADS_PHOENIX);
 }
-
-#undef TARGET_MOTES_START_WIDE
-#undef TARGET_MOTES_CLOSE_IN
-#undef TARGET_MOTES_RIPPLE
-#undef TARGET_MOTES_GLINT_PICTURES
-#undef TARGET_MOTES
-#undef TARGET_MOTES_SLOTS
-#undef TARGET_MOTES_CYCLE
-#undef TARGET_MOTES_PER_TARGET
-#undef TARGET_MOTES_DAMAGE_END_TICKS
-#undef DEMON_FIRE_LEAP_TICKS
-#undef DEMON_FIRE_APPROACH_TICKS
-#undef DEMON_FIRE_ORBS
-#undef DROWN_DROPS
-#undef TARGET_MOTES_STAGGER
-#undef TARGET_MOTES_RUN_ON
-#undef TARGET_MOTES_WIDE_RUN_ON
-#undef DROWN_DROP_WIDTH
-#undef DROWN_DROP_HEIGHT
-#undef DROWN_DROP_PICTURE
-#undef SLEEP_TICKS
-#undef SLEEP_SEEDED
-#undef SLEEP_SHEEP
-#undef SHEEP_PICTURES
-#undef SHEEP_TUMBLE_STEP
-#undef GROUND_Y
-#undef CURSE_CANDLE_TICKS
-#undef CURSE_STAGGER
-#undef CURSE_FLAME_WIDTH
-#undef CURSE_FLAME_HEIGHT
-#undef CURSE_FLAME_PICTURES
-#undef CURSE_CANDLE_WIDTH
-#undef CURSE_CANDLE_HEIGHT
-#undef CURSE_CANDLE_PICTURE
-#undef DJINN_HEAL_SPARKS
-#undef DJINN_HEAL_SPARKS_PER_TARGET
-#undef DJINN_HEAL_SWIRL_TICKS
-#undef DJINN_HEAL_SWIRL_MOTES
-#undef DJINN_HEAL_SWIRL_SLOTS
-#undef DJINN_HEAL_TRAVEL_TICKS
-#undef DJINN_HEAL_MOTE_SIZE_MAX
-#undef DJINN_HEAL_MOTE_DEPTH_NEAR
-#undef DJINN_HEAL_MOTE_DEPTH_STEP
-#undef DJINN_HEAL_MOTE_DEPTH_FAR
-#undef DJINN_HEAL_SPARKLE_DEPTH_NEAR
-#undef DJINN_HEAL_SPARKLE_DEPTH_STEP
-#undef DJINN_HEAL_SPARKLE_DEPTH_FAR
-#undef DJINN_HEAL_MOTE_SPIN
-#undef DJINN_HEAL_SWAY

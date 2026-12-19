@@ -1,6 +1,15 @@
 // Condemn.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 #define CONDEMN_TICKS                      132
 // The reaper's first two passes, in ticks; it fades out, rippling harder, over
@@ -316,13 +325,3 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef CONDEMN_TICKS
-#undef CONDEMN_PASS_TICKS
-#undef CONDEMN_FADE_TICKS
-#undef CONDEMN_SWING_TICK
-#undef CONDEMN_BOUNCE_TICK
-#undef CONDEMN_SWAY_X
-#undef CONDEMN_SWAY_Y
-#undef CONDEMN_PICTURE_X
-#undef CONDEMN_PICTURE_Y

@@ -1,6 +1,19 @@
 // Finding and running a scene's cues: talking, step cues, examine cues.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "sounds.h"
+#include "field/actor_script.h"
+#include "field/map_grid.h"
+#include "field/script_commands.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/stubs.h"
 
 // What an examine cue is on (EXAMINE), the control bits 8..4
 
@@ -754,7 +767,3 @@ Sint32 fdExamineMetatile(Sint32 tile)
     }
     return 0;
 }
-
-#undef EXAMINE_TARGET
-#undef FIND_ITEM_MASK
-#undef PSYNERGY_STONE_PP

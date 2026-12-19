@@ -42,9 +42,11 @@ of every source file. The conceptual architecture is described in
 
 | File(s)                                                                                              | Role                                                                                                                 |
 | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `menu_internal.h`                                                                                    | Shared internal header included by each `menu_*.c` translation unit                                                  |
+| `menu_internal.h`                                                                                    | Cursor, icon and status panel conventions shared by field menus                                                      |
+| `item_state.h`, `psynergy_state.h`                                                                   | Screen layouts within the shared menu heap slot                                                                      |
+| `djinn_internal.h`                                                                                   | Djinn tutorial steps and the border tile used in the preview                                                         |
 | `menu_psynergy.c`, `menu_item.c`, `menu_status.c`                                                    | Psynergy (`L` and `R` shortcuts), paginated Item (`L + A` sort, hold `R`), and 3-page Status (`L` and `R` reorder)   |
-| `menu_djinn.c`, `menu_djinn_preview.c`                                                               | Djinn screen (`Select` 7-topic help) and live-copy stat preview                                                      |
+| `menu_djinn.c`, `menu_djinn_preview.c`, `menu_djinn_figures.c`                                       | Djinn screen, seven help topics, stat preview and party figures                                                      |
 | `menu_use.c`, `menu_shared.c`, `menu_icons.c`, `menu_tables.c`, `*_strings.c`, `menu_tiles.list.tsv` | Action dispatch, shared prompt helpers, icons, tables, strings, and `stubs.s`                                        |
 | `title_intro.c`, `title_stubs.s`                                                                     | Standalone resident module for the pre-Title intro (publisher and Camelot logos, vertical valley pan, logo assembly) |
 | `credits.c`, `credits_background_decode.s`, `credits_stubs.s`                                        | Standalone resident module for the ending staff roll, scrolling Book One prologue crawl, and ending image scroll     |

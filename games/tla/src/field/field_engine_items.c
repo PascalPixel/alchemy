@@ -2,6 +2,15 @@
 
 #include "field_engine_internal.h"
 #include "item_ids.h"
+#include "battle/battle.h"
+#include "field/field_engine_script.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+typedef void (*ITEM_CUE_CALLBACK)(Sint32 item, Sint32 actor, Sint32 slot);
 
 // What fdScriptEndLastingPsynergy leaves running, as bits of its skip.
 typedef enum PSYNERGY_END_SKIP

@@ -40,7 +40,9 @@ described in
 
 | File(s)                                                                          | Role                                                                                                 |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `menu_internal.h`                                                                | Shared internal header included by each `menu_*.c` translation unit                                  |
+| `menu_internal.h`                                                                | Cursor, icon and status panel conventions shared by field menus                                      |
+| `item_state.h`, `psynergy_state.h`, `status_state.h`                             | Screen layouts within the shared menu heap slot                                                      |
+| `djinn_internal.h`                                                               | Djinn tutorial steps and the border tile used in the preview                                         |
 | `menu_psynergy.c`, `menu_item.c`, `menu_status.c`                                | Psynergy (`L` and `R` shortcuts), Item (6 greyed-out and active commands), and 3-page Status screens |
 | `menu_djinn.c`, `menu_djinn_preview.c`, `menu_djinn_figures.c`                   | Djinn screen, live-copy stat preview, and character Djinn figures                                    |
 | `menu_use.c`, `menu_shared.c`, `menu_icons.c`, `menu_tables.c`, `menu_strings.c` | Action dispatch, shared prompt helpers, icons, tables, strings, `menu_tiles.list.tsv`, and `stubs.s` |

@@ -2,6 +2,14 @@
 // Grief.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+void btEffectRunFallingSword(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// Titan Blade: the flash's pictures and the dust's gravities.
+extern const Uint8  TitanBladeFlashPictures[];
+extern const Sint32 TitanBladeDustGravity[];
 
 // The falling sword's modes (btEffectRunFallingSword).
 typedef enum FALLING_SWORD_MODE
@@ -462,25 +470,3 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef TITAN_BLADE_SWORD_SPARKS
-#undef TITAN_BLADE_TICKS
-#undef TITAN_BLADE_SWORD_PICTURE
-#undef TITAN_BLADE_FLASHES
-#undef TITAN_BLADE_RING
-#undef TITAN_BLADE_DUST
-#undef TITAN_BLADE_FIRST_DUST
-#undef TITAN_BLADE_DRAWN_DUST
-#undef TITAN_BLADE_SPARKS
-#undef TITAN_BLADE_FLASH_PICTURES
-#undef TITAN_BLADE_SWORD_WIDTH
-#undef TITAN_BLADE_SWORD_HEIGHT
-#undef TITAN_BLADE_SWORD_HOLD_TOP
-#undef TITAN_BLADE_PILLAR_TICK
-#undef TITAN_BLADE_PILLAR_TICKS
-#undef TITAN_BLADE_DUST_PER_TICK
-#undef TITAN_BLADE_PILLAR_PHASE
-#undef TITAN_BLADE_STRIKE_TICK
-#undef FLASH_LIFE
-#undef FLASH_BURN_TICKS
-#undef SWORD_GROUND_Y

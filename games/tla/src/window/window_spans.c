@@ -67,10 +67,10 @@ Uint16 *mnScanlineWindowBuildSpans(Uint16 *scanlineBounds, Uint16 *tilemap)
                         bottomRight = left + 7;
                         foundLeftEdge++;
                         break;
-                    // A side, or a side meeting a divider. XXX: tile 7 is blank
-                    // in every edition's window tiles and no code draws it; a
-                    // tilemap that places it at a window's side would say why
-                    // it counts as one.
+                    // A side, or a side meeting a divider. Blank tile 7 in
+                    // palette 15 counts as either straight edge. XXX: what
+                    // places it there? The opening through Venus Lighthouse
+                    // never used it in the tilemap trace (see README.md).
                     case WINDOW_TILE(7):
                     case WINDOW_TILE_BORDER_LEFT:
                     case WINDOW_TILE_BORDER_LEFT_TEE:

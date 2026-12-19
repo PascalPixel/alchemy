@@ -1,6 +1,16 @@
 // The Doom Dragon's change of form (and two unused no-ops before it).
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/formations.h"
+
+// The form change's four waves: when each starts, how fast it grows and how far
+// it is stretched.
+extern const Uint8 FormChangeWaveStarts[];
+extern const Uint8 FormChangeWaveGrowth[];
+extern const Uint8 FormChangeWaveStretch[];
 
 // The form change's flashes, in the effect scratch.
 #define FLASHES              ((PARTICLE *)EffectScratch)
@@ -395,9 +405,3 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
     slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
     slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
-
-#undef FLASHES
-#undef LIGHT_RAYS
-#undef LIGHT_RAY_TICKS
-#undef BAND_SHADE_BRIGHTEST
-#undef FLASH_PICTURE_TICKS

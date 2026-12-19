@@ -1,6 +1,10 @@
 // Helm Splitter.
 
 #include "../battle_effect_internal.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+#include "field/stubs.h"
 
 #define HELM_SPLITTER_TICKS         70
 #define HELM_SPLITTER_STRIKE_TICK   18 // the swirl strikes the target
@@ -166,11 +170,3 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef HELM_SPLITTER_TICKS
-#undef HELM_SPLITTER_STRIKE_TICK
-#undef HELM_SPLITTER_STAR_PICTURES
-#undef HELM_SPLITTER_STAR_SIZE
-#undef HELM_SPLITTER_CLEARED_SLOTS
-#undef HELM_SPLITTER_SPARKS
-#undef HELM_SPLITTER_SPARK_SLOTS

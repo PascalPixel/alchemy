@@ -1,6 +1,14 @@
 // Frost: orbiting snowflakes and freezing a puddle into a pillar.
 
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_engine_script.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/game.h"
+#include "macros.h"
 
 struct ORBITING_PARTICLE;
 

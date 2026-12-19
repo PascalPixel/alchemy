@@ -16,10 +16,10 @@
 // This unit declares its own form of fdActorTakeLeaderLayer, below.
 #define OWN_fdActorTakeLeaderLayer
 
-#include "game/game.h"
+#include "flags.h"
 #include "item_ids.h"
 #include "field/field_engine_script.h"
-#include "scene/scene.h"
+#include "field/map_grid.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"
 #include "field/field_engine.h"

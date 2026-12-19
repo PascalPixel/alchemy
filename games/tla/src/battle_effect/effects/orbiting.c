@@ -2,6 +2,9 @@
 // the game reaches.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
 
 #define SWIRLING_STARS_TICKS     160
 #define SWIRLING_STARS_COUNT     64 // stars that swirl
@@ -229,14 +232,3 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef SWIRLING_STARS_TICKS
-#undef SWIRLING_STARS_COUNT
-#undef SWIRLING_STARS_PLACED
-#undef SWIRLING_STAR_LARGEST
-#undef SWIRLING_STAR_DEPTH_NEAR
-#undef SWIRLING_STAR_DEPTH_FAR
-#undef SWIRLING_STAR_DEPTH_STEP
-#undef SWIRLING_STAR_SPIN
-#undef TARGET_BURST_PICTURES
-#undef TARGET_BURSTS_TICKS

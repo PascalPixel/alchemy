@@ -1,6 +1,9 @@
 // Ray.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define RAY_TICKS       64                  // ticks of the bolts' approach
 
@@ -201,12 +204,3 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef RAY_SPARK_COUNT
-#undef RAY_PICTURES
-#undef RAY_COUNT
-#undef RAY_BOLT_TURN
-#undef RAY_WIDE_CANVAS_SHIFT
-#undef RAY_PARTY_CANVAS_X
-#undef RAY_TICKS
-#undef RAY_SPARKS_PER_BOLT

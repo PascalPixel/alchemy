@@ -11,6 +11,14 @@ overlays in this folder and the 3 debug overlays in
 such as [`vale.c`](vale.c), gives a town's NPCs, triggers, and cutscenes in one
 continuous reading.
 
+Look up each end of a door in its own region under
+[`include/scene/exits/`](../../include/scene/exits/). For example,
+[`vale.c`](vale.c) uses [Vale](../../include/scene/exits/vale.h),
+[the Sanctum](../../include/scene/exits/sanctum.h) and
+[Sol Sanctum](../../include/scene/exits/sol_sanctum.h).
+[`scene_exits.h`](../../include/scene_exits.h) holds the default entrance
+and the entrances shared by the title, file menu and other overlays.
+
 The sections below describe the six-stub entry table every overlay shares, give
 cue and door script examples from the source, explain how temporary flags reset
 between areas, and trace how Clear Data passwords are encoded. Conceptual

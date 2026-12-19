@@ -2,6 +2,15 @@
 // party slot.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "field/actor.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
 
 // Classifies ability `act`'s effect for target selection: the hint
 // mnBattleTargetRunSelection shows on a party member and starts on (enum

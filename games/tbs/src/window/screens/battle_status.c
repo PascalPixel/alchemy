@@ -1,6 +1,22 @@
 // The battle's Status screen, which the Status command opens.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "field/actor.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/menu_list.h"
+
+// The Status screen's level label, after the party member's name, in pixels.
+#define OWNER_STATUS_LEVEL_X     FRENCH_OR(51, 56)
 
 // The Status screen's help text buffer, in characters, and the x of the Attack,
 // Defense and Agility figures, in pixels.

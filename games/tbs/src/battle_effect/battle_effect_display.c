@@ -2,6 +2,7 @@
 // summons' skies use, and the line-by-line feed of window 0's edges.
 
 #include "battle_effect_internal.h"
+#include "effect_canvas.h"
 
 // Puts the battle screen back into the display state every effect starts from
 // and ends with.

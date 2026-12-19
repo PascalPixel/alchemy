@@ -1,6 +1,13 @@
 // The actor a field Psynergy or item aims at, and the helpers that follow it.
 
 #include "field_engine_internal.h"
+#include "ability_ids.h"
+#include "sounds.h"
+#include "system.h"
+#include "field/field.h"
+#include "field/script_commands.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // How far, in pixels, a field Psynergy reaches when
 // FieldEffectTargetRangeByMode does not list its kind.

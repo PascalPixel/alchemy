@@ -1,6 +1,7 @@
 // The drift of a puff of mist a vent blows out, which Aqua Rock's inside and
-// Taopo Swamp each include a copy of. scene/scene.h, which the including scene
-// reads first, gives it VENT_WORK, VENT_STATE and DIFF.
+// Taopo Swamp each include a copy of.
+
+#include "scene/vents.h"
 
 // Whether puff a has reached actor b: within 12 pixels of it in x and 8 in z,
 // and above its feet by less than 16 pixels.

@@ -2,7 +2,36 @@
 // Psynergy lists, targets, and the L and R shortcuts.
 
 #include "menu_internal.h"
-#include "window/menu_selection.h"
+#include "item_state.h"
+#include "psynergy_state.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "menu/item_use.h"
+#include "menu/menu.h"
+#include "menu/paged_list.h"
+#include "menu/selection.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+
+// PSYNERGY_MENU_STATE.mode: what choosing a Psynergy does.
+typedef enum PSYNERGY_MENU_MODE
+{
+    PSYNERGY_MODE_USE   = 0,
+    PSYNERGY_MODE_SET_L = 1, // make it the L shortcut
+    PSYNERGY_MODE_SET_R = 2  // make it the R shortcut
+} PSYNERGY_MENU_MODE;
+
+// The Psynergy shortcuts (mnPsynergyMenuSetShortcut).
+typedef enum PSYNERGY_SHORTCUT
+{
+    PSYNERGY_SHORTCUT_L = 0,
+    PSYNERGY_SHORTCUT_R = 1
+} PSYNERGY_SHORTCUT;
 
 // A Psynergy shortcut, and the field's Psynergy request packed the same way:
 // its party member above bit 10, the Psynergy's id below.
@@ -1567,18 +1596,3 @@ Bool mnPsynergyMenuIsActionRestricted(Sint32 actionEntry)
         return FALSE;
     return TRUE;
 }
-
-#undef PSYNERGY_PROMPT_TILES
-#undef PSYNERGY_PROMPT_TILES_SIZE
-#undef PSYNERGY_DETAIL_ROW_X
-#undef PSYNERGY_DETAIL_ROW_WIDTH
-#undef PSYNERGY_PAGE_ICONS_X
-#undef PSYNERGY_PP_LABEL_X
-#undef PSYNERGY_NAME_X
-#undef PSYNERGY_LIST_CURSOR_X
-#undef PSYNERGY_SHORTCUT_MEMBER_SHIFT
-#undef PSYNERGY_SHORTCUT_ID_MASK
-#undef ABILITY_DESCRIPTION_MASK
-#undef PSYNERGY_ABILITY_OF
-#undef PSYNERGY_MENU_BACK_TO_LIST
-#undef PSYNERGY_MENU_SHORTCUT_HELP

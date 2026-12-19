@@ -1,6 +1,11 @@
 // Froth's bubbles that burst into whirling vortices, and Whirlwind's tornadoes.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define WHIRLWIND_TICKS             80
 
@@ -366,20 +371,3 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef WHIRLWIND_TICKS
-#undef FROTH_VORTEX_HALF_WIDTH
-#undef FROTH_VORTEX_HALF_HEIGHT
-#undef FROTH_VORTEX_TURNS
-#undef FROTH_BUBBLE_PICTURE_WIDTH
-#undef FROTH_BUBBLE_PICTURE_HEIGHT
-#undef FROTH_BUBBLE_PICTURE
-#undef FROTH_BUBBLE_SLOTS
-#undef FROTH_FIRST_TARGET
-#undef FROTH_VORTEX_TICKS
-#undef WHIRLWIND_GLINTS_EACH
-#undef WHIRLWIND_GLINTS
-#undef WHIRLWIND_GLINT_TICKS
-#undef WHIRLWIND_SWEEP_SWAY
-#undef WHIRLWIND_TORNADO_PICTURES
-#undef WHIRLWIND_SECTION_BYTES

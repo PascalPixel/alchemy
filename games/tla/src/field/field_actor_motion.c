@@ -2,7 +2,8 @@
 // floating and riding a platform, and being sent somewhere.
 
 #include "field_internal.h"
-#include "field/engine_stubs.h"
+#include "macros.h"
+#include "field/scene_tables.h"
 
 // SC_GOTO(script): goes on in script, from its first command, this tick.
 Sint32 fdActorScriptGoto(ACTOR *interpreter)
@@ -665,8 +666,3 @@ void fdActorListRunning(ACTOR *actor, ACTOR **out)
     } while (actor != end);
     *out = NULL;
 }
-
-#undef SCRIPT_COMMAND_MAX
-#undef FLOAT_CYCLE_TICKS
-#undef FLOAT_DIVISOR
-#undef FLOAT_HIGH_DIVISOR

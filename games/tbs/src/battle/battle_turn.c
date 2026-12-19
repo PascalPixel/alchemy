@@ -2,6 +2,20 @@
 // and their action order.
 
 #include "battle_internal.h"
+#include "flags.h"
+#include "battle/battle_camera.h"
+#include "battle/battle_random.h"
+#include "battle/first_strike.h"
+#include "battle/staging.h"
+#include "game/main_routine_state.h"
+#include "window/stubs.h"
+#include "window/window.h"
+
+// BATTLE_ACTION.target of a held unit's lost action (COMMAND_NONE, from
+// btBuildEnemyActions and btBuildPartyActions): as a place code, place 0 of the
+// other side, the party's for an enemy and the enemies' for a party member.
+#define TARGET_NONE_ENEMY PLACE_PARTY
+#define TARGET_NONE_PARTY PLACE_ENEMY
 
 // The odds of fleeing in hundredths of a percent, against a roll below
 // FLEE_ROLL_RANGE: FLEE_BASE_CHANCE, FLEE_CHANCE_PER_FAILURE more for each

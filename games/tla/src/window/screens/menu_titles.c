@@ -1,6 +1,17 @@
 // Pictures and command icons loaded for the menus, and BG1's priority.
 
 #include "../screens_internal.h"
+#include "command_row.h"
+#include "flags.h"
+#include "game/character_ids.h"
+#include "graphics/graphics.h"
+#include "text/msg_ids.h"
+
+// The heading pair's bob (mnTitleBob), in pixels, a step every four frames.
+extern const Uint8           MenuTitleBobOffsets[];
+
+// The rows the range icons are marked with (mnRangeIconBuildTiles).
+extern const BAR_PATTERN_ROW MenuBarPatternRows[];
 
 // A row of a command icon's 8x8 tiles, four across, as a sprite holds them.
 #define COMMAND_ICON_TILE_ROW_BYTES (4 * TILE_SIZE_8BPP)
@@ -614,8 +625,3 @@ UNUSED void mnGraphicsInstallBg1VCountHandler(void)
     IO_WRITE16(0, &REG_BG0VOFS);
     slIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
 }
-
-#undef COMMAND_ICON_TILE_ROW_BYTES
-#undef ROW_LAST_PIXEL_SHIFT
-#undef COMMAND_ICON_COLORS
-#undef COMMAND_ICON_BG_TILES

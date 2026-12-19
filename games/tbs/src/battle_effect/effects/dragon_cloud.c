@@ -1,6 +1,10 @@
 // Dragon Cloud.
 
 #include "../battle_effect_internal.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define DRAGON_CLOUD_TICKS               150
 // the flame strikes the first target
@@ -376,22 +380,3 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef DRAGON_CLOUD_TICKS
-#undef DRAGON_CLOUD_STRIKE_TICK
-#undef DRAGON_CLOUD_TRAIL_PICTURE_BYTES
-#undef DRAGON_CLOUD_FIRST_EMBER
-#undef DRAGON_CLOUD_FIRST_FLASH
-#undef DRAGON_CLOUD_TRAIL_PICTURE
-#undef DRAGON_CLOUD_PUFF_PICTURES
-#undef DRAGON_CLOUD_PUFFS
-#undef DRAGON_CLOUD_EMBERS
-#undef DRAGON_CLOUD_FLASHES
-#undef DRAGON_CLOUD_DRAW_PUFF
-#undef DRAGON_CLOUD_TRAIL_LENGTH
-#undef DRAGON_CLOUD_TRAIL_BRIGHT
-#undef DRAGON_CLOUD_PUFF_RADIUS_X
-#undef DRAGON_CLOUD_PUFF_RADIUS_Y
-#undef DRAGON_CLOUD_DRAWN_EMBERS
-#undef DRAGON_CLOUD_EMBER_SIZE_MAX
-#undef DRAGON_CLOUD_ANIMATION_PICTURES

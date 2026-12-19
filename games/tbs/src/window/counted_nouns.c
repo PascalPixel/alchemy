@@ -3,7 +3,7 @@
 #include "window/articles.h"
 
 #if LANGUAGE == LANGUAGE_GERMAN
-// {singular, plural}: window.c reads [(kind & 7) * 2 + plural].
+// window_decode.c indexes each pair as (kind & 7) * 2 + plural.
 // clang-format off
 const Uint8 *const LocalizedWordCountedNouns[16] = {
     LocalizedWordPoint, LocalizedWordPoints, // Punkt, Punkte

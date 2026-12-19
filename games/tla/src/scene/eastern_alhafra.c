@@ -19,9 +19,11 @@
 // (scEasternAlhafraMayorFindsShipGone). The harbour's water ripples all the
 // while (scEasternAlhafraStartWave).
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/alhafra.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
 #include "field/call.h"
 #include "field/field_script.h"
 #include "field/actor_script.h"

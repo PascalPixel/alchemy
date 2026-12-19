@@ -2,6 +2,16 @@
 // units' highlights.
 
 #include "battle_internal.h"
+#include "flags.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "battle/staging.h"
+#include "field/field.h"
+#include "window/window.h"
+
+// The bit decoder btBackgroundLoad copies to RAM and runs. It returns the
+// source after the last halfword it read.
+typedef const Uint8 *(*MODEL_DECODER)(const Uint8 *source, void *destination);
 
 // The zoomed background's BG2CNT for the first 256 picture tiles: a 256 by 256
 // affine map in screen block 7, 256 colours, priority 2.

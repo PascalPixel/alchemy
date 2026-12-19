@@ -14,8 +14,8 @@
 
 #include "types.h"
 #include "field/script_commands.h"
+#include "field/field.h"
 #include "game/game.h"
-#include "scene/import.h"
 #include "system.h"
 #include "window/window.h"
 

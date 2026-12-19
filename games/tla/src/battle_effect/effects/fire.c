@@ -1,6 +1,16 @@
 // Fire.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// Fire's counts by variant, and its flare pictures.
+extern const Uint8  FireCounts[];
+extern const Uint8  FireEmberStreakWidths[];
+extern const Uint8  FireEmberStreakHeights[];
+extern const Uint8  FireEmberStreakBiasY[];
+extern const Uint16 FireEmberStreakPictures[];
 
 // The embers set up in PARTICLES: no row of FireCounts may ask for more.
 #define FIRE_EMBERS           64
@@ -205,10 +215,3 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef FIRE_EMBERS
-#undef FIRE_EMBER_IN_FLIGHT
-#undef FIRE_EMBER_DEPTH_NEAR
-#undef FIRE_EMBER_DEPTH_STEP
-#undef FIRE_EMBER_DEPTH_FAR
-#undef FIRE_FLARE_TICKS

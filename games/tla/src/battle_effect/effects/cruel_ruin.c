@@ -1,6 +1,46 @@
 // Cruel Ruin, one of the Doom Dragon's attacks.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "window/window.h"
+
+// An EFFECT_SPR as Cruel Ruin reads it.
+typedef struct RUIN_OBJECT
+{
+    Uint8 unusedBeforeAttribute[8]; // next and OAM attributes 0 and 1
+    EFFECT_OBJ_ATTR2 attribute;
+} RUIN_OBJECT;
+
+// The summon's scale, one to one.
+extern const SCALE        CruelRuinUnitScale;
+
+// Where each of Cruel Ruin's circles starts in its sprite sheet.
+extern const Uint16       CruelRuinCirclePictures[];
+// Cruel Ruin: the streak's corners, the discs' turns, the pillars, the blasts,
+// and each streak's start, size, path and roll.
+extern const MODEL_VERTEX CruelRuinStreakCorners[];
+extern const Uint16       CruelRuinDiscPitches[];
+extern const Uint16       CruelRuinDiscYaws[];
+extern const Uint8        CruelRuinRibbonSways[];
+extern const Uint8        CruelRuinRibbonWidths[];
+extern const Uint8        CruelRuinBlastTicks[];
+extern const Uint8        CruelRuinBlastSizes[];
+extern const Uint8        CruelRuinBlastX[];
+extern const Uint8        CruelRuinBlastY[];
+extern const Uint8        CruelRuinStreakStarts[];
+extern const Uint8        CruelRuinStreakSizes[];
+extern const Uint8        CruelRuinStreakX[];
+extern const Uint8        CruelRuinStreakStepX[];
+extern const Uint8        CruelRuinStreakStepY[];
+extern const Uint8        CruelRuinStreakEndY[];
+extern const Sint32       CruelRuinStreakRolls[];
 
 // Where Cruel Ruin's pictures are built or decoded in the effect's pictures:
 // SwirlTexture; GlowBandTextureA (GlowBandTextureB in the second act) and

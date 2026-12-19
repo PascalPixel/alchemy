@@ -1,6 +1,11 @@
 // Volcano.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define VOLCANO_TICKS             96
 // The strongest variant's pillars.
@@ -265,15 +270,3 @@ void btEffectRunVolcano(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef VOLCANO_TICKS
-#undef VOLCANO_MOST_PILLARS
-#undef VOLCANO_PILLAR_TICKS
-#undef VOLCANO_CAMERA_SPIN
-#undef VOLCANO_SPARK_GRAVITY
-#undef VOLCANO_SPARK_SIZE
-#undef VOLCANO_ERUPTION
-#undef VOLCANO_TRICKLE
-#undef VOLCANO_SPARK_POOL
-#undef VOLCANO_FLAME_PICTURE_ODD
-#undef VOLCANO_FLAME_PICTURE_EVEN

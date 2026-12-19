@@ -1,6 +1,10 @@
 // Crystal.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
 
 #define CRYSTAL_TICKS                      103
 // From this tick the canvas fades out, two sixteenths a tick, from the level it
@@ -258,14 +262,3 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef CRYSTAL_TICKS
-#undef CRYSTAL_FADE_TICK
-#undef CRYSTAL_BLEND_LEVEL
-#undef CRYSTAL_ORBS
-#undef CRYSTAL_DISCS
-#undef CRYSTAL_DISC_OFFSETS
-#undef CRYSTAL_COG_PICTURE
-#undef CRYSTAL_COG_SCALE_MAX
-#undef CRYSTAL_COG_TILT
-#undef CRYSTAL_VENUS_DJINN_SMALL_PICTURES

@@ -42,14 +42,16 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
-#include "text/msg_ids.h"
+#include "field/scene_tables.h"
+#include "field/script.h"
+#include "scene/exits/gondowan.h"
+#include "scene/exits/tolbi.h"
+#include "scene/exits/world_map.h"
 #include "scene/field_effect_spawn.h"
 #include "scene/pushed_actor.h"
-#include "field/scene_tables.h"
+#include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE GondowanPassageEntrances[];
 extern SCENE_ENTRANCE GondowanCaveRiverEntrances[];

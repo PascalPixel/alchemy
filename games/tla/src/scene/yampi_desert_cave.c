@@ -9,9 +9,10 @@
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "game/game.h"
+#include "flags.h"
 #include "graphics/palette_buffers.h"
-#include "scene/scene.h"
+#include "scene/exits/yampi_desert.h"
+#include "field/map_grid.h"
 #include "text/msg_ids.h"
 
 #include "scene/pushed_actor.h"

@@ -2,6 +2,25 @@
 // Watery Grave and of Waft and Aroma.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+
+// Undead Sword's sparks: their pictures and sizes.
+extern const Uint16 UndeadSwordPuffPictures[];
+extern const Uint16 UndeadSwordPuffSizes[];
+// The wind funnels, by mode.
+extern const Uint8  WindFunnelCounts[];
+// Diamond Berg: its ripples, and its flashes' roll and pitch.
+extern const Uint8  DiamondBergRingStarts[4];
+extern const Uint8  DiamondBergRingGrowth[4];
+extern const Sint8  DiamondBergRingHeights[4];
+extern const Sint16 DiamondBergShardRolls[8];
+extern const Sint16 DiamondBergShardPitches[8];
 
 // The water sheet's modes (btEffectRunWaterSheet).
 typedef enum WATER_SHEET_MODE
@@ -1668,82 +1687,3 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef UNDEAD_SWORD_SPARK_COUNT
-#undef UNDEAD_SWORD_SPARK_LIFE
-#undef LIME_COLUMN_WIDTH
-#undef LIME_COLUMN_HEIGHT
-#undef UNDEAD_SWORD_SPARK_SHEET
-#undef UNDEAD_SWORD_TICKS
-#undef UNDEAD_SWORD_HIT_TICK
-#undef UNDEAD_SWORD_RISE_TICK
-#undef UNDEAD_SWORD_PEAK_TICK
-#undef UNDEAD_SWORD_GROUND
-#undef PLUME_EDGE_FOAM_PICTURES
-#undef PLUME_EDGE_TICKS
-#undef PLUME_EDGE_BILLOW
-#undef PLUME_EDGE_FOAM_PUFFS
-#undef PLUME_EDGE_FOAM_TICKS
-#undef PLUME_EDGE_LIFT_TICKS
-#undef PLUME_EDGE_BURST_TICK
-#undef PLUME_EDGE_FIRST_DROP
-#undef PLUME_EDGE_DROPS
-#undef PLUME_EDGE_GEYSER_FOOT
-#undef PLUME_EDGE_GEYSER_SPEED
-#undef WATER_VERTICES
-#undef WATER_COLUMNS
-#undef WATER_ROWS
-#undef WATER_QUAD_TEXELS_ACROSS
-#undef WATER_QUAD_TEXELS_DOWN
-#undef WATER_QUADS
-#undef WATER_MESH_OFFSET
-#undef WATER_MESH
-#undef WATER_SHEET_SWIRL
-#undef WATER_SHEET_SMOKE
-#undef WATER_SHEET_SMOKE_PICTURE_COUNT
-#undef WATER_SHEET_MIRRORED
-#undef DREAMTIDE_TICKS
-#undef WATERY_GRAVE_TICKS
-#undef WATER_SHEET_CAMERA_TURN
-#undef WATER_SHEET_CAMERA_LIMIT
-#undef WATER_WAVE_COLUMN_PHASE
-#undef WATER_WAVE_ROW_PHASE
-#undef WATERY_GRAVE_PUFFS
-#undef WATERY_GRAVE_PUFF_DEPTH
-#undef WATERY_GRAVE_TILT
-#undef WATER_SHEET_START_X
-#undef WATER_SHEET_END_X
-#undef WIND_FUNNEL_SEGMENTS
-#undef WIND_FUNNEL_CORNERS
-#undef WIND_FUNNEL_BAND
-#undef WIND_FUNNEL_RADIUS
-#undef WIND_FUNNEL_VERTICES
-#undef WIND_FUNNEL_MESH
-#undef WIND_FUNNEL_QUADS
-#undef WIND_FUNNEL_JUPITER_DJINN_SMALL_PICTURES
-#undef WAFT_FUNNEL_HEIGHT
-#undef AROMA_FUNNEL_HEIGHT
-#undef AROMA_FUNNEL_DIP
-#undef WIND_FUNNEL_DIP_SPEED
-#undef WIND_FUNNEL_SPREAD
-#undef WAFT_FUNNEL_SCALE
-#undef WAFT_FUNNEL_PULSE_SPEED
-#undef AROMA_FUNNEL_PULSE_SPEED
-#undef AROMA_FUNNEL_SPACING
-#undef DIAMOND_BERG_TICKS
-#undef DIAMOND_BERG_CRYSTAL_BITMAP_PICTURES
-#undef DIAMOND_BERG_WIDTH
-#undef DIAMOND_BERG_HEIGHT
-#undef DIAMOND_BERG_DROP_SPEED
-#undef DIAMOND_BERG_BLOWS
-#undef DIAMOND_BERG_BLOW_DEPTH
-#undef DIAMOND_BERG_GROUND
-#undef DIAMOND_BERG_BILLOW
-#undef DIAMOND_BERG_FIRE_RING
-#undef DIAMOND_BERG_CRASH_SHARDS
-#undef DIAMOND_BERG_BLOW_SHARDS
-#undef DIAMOND_BERG_SHARD_GROUND
-#undef DIAMOND_BERG_SHARD_SPIN
-#undef DIAMOND_BERG_RIPPLE_TILT
-#undef DIAMOND_BERG_RIPPLE_START_SCALE
-#undef DIAMOND_BERG_RIPPLE_GROWTH

@@ -57,14 +57,14 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "macros.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/map_grid.h"
+#include "field/script_inline.h"
 #include "field/speaker.h"
-#include "graphics/graphics.h"
+#include "scene/exits/kolima.h"
+#include "scene/field_effect_spawn.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
-#include "scene/field_effect_spawn.h"
 
 extern Sint16 TreeRoomsMapPatches[];
 

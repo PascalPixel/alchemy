@@ -11,15 +11,15 @@
 //   Golden Sun logo with "To Be Continued" written in under it from the
 // left, held a minute or until a key, then back to the logos.
 
-#include "scene/title.h"
 #include "macros.h"
 #include "resource_ids.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/map_grid.h"
+#include "field/script_inline.h"
 #include "graphics/graphics.h"
 #include "menu/menu.h"
-#include "sound/sound_driver_symbols.h"
+#include "scene/exits/vale.h"
+#include "scene/title.h"
 
 // Unused: forty-four bytes nothing reads or writes.
 Uint8 TitleUnusedBeforeRevealTick[44] BSS_DATA ALIGNED(16);

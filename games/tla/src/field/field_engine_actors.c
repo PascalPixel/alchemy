@@ -1,6 +1,25 @@
 // The party's sprites, placing a scene's actors, and the actor table.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+
+// An actor placement as fdAssignViewFlags reads it: its sprite, its condition
+// and its place.
+typedef struct VIEWED_PLACEMENT
+{
+    Sint16 sprite;              // -1 ends the table
+    Sint16 condition;
+    Uint8  unusedAfterFlags[4]; // no code names it
+    Sint32 x;
+    Uint8  unusedAfterX[4];     // no code names it
+    Sint32 z;
+    Uint8  unusedAfterZ[4];     // no code names it
+} VIEWED_PLACEMENT;
 
 enum
 {
@@ -546,8 +565,3 @@ void fdActorRestore(void)
         index = *indices++;
     }
 }
-
-#undef PLACEMENT_PARTY_COUNT
-#undef PLACEMENT_SPRITE_MAX
-#undef PLACEMENT_SHIP
-#undef LOOKUP_ID_COUNT

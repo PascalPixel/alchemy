@@ -1,6 +1,10 @@
 // Swelling arcs around a caster or target.
 
 #include "../field_psynergy_internal.h"
+#include "battle/battle.h"
+#include "field/arc_effect.h"
+#include "field/field_engine_functions.h"
+#include "field/stubs.h"
 
 #define ARC_GROUPS_WAIT_TICKS 90
 

@@ -6,6 +6,8 @@
 // 16 pixels above where a unit stands.
 
 #include "battle_effect_internal.h"
+#include "effect_modes.h"
+#include "effect_projection.h"
 
 // Moves a particle one tick in three dimensions.
 void btParticleAdvanceWithGravity3D(PARTICLE *particle,

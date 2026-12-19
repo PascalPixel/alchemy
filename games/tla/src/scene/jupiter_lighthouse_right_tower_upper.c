@@ -16,12 +16,14 @@
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/field_effect.h"
 #include "macros.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
-#include "field/call.h"
+#include "scene/exits/jupiter_lighthouse.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
+#include "scene/scene_puzzles.h"
 #include "field/metatile_target.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"

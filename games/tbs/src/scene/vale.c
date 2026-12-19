@@ -85,22 +85,23 @@
 // sparkles, and the stone cycles its colour modes too.
 
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "macros.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
-#include "scene/floating_nut.h"
+#include "field/map_grid.h"
+#include "field/script_inline.h"
 #include "scene/actor_polar_target.h"
 #include "scene/catch_nut.h"
+#include "scene/exits/sanctum.h"
+#include "scene/exits/sol_sanctum.h"
+#include "scene/exits/vale.h"
+#include "scene/floating_nut.h"
+#include "scene/golden_ring.h"
+#include "scene/pushed_actor.h"
 #include "scene/script_psynergy.h"
 #include "scene/vale.h"
 #include "scene/walk_into_leader.h"
-#include "scene/golden_ring.h"
 #include "text/msg_ids.h"
-#include "scene/pushed_actor.h"
-#include "field/map_grid.h"
-#include "macros.h"
 
 extern Sint32         ValeAlephGuardPatrolRoute[];
 extern Sint32         ValeLeaderHammers[];

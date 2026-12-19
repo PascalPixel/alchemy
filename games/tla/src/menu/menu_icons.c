@@ -4,6 +4,17 @@
 // over the menus.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "field/field_engine.h"
+#include "field/stubs.h"
+#include "game/inventory.h"
+#include "graphics/glyph.h"
+#include "menu/menu.h"
+#include "menu/status.h"
+#include "shop/stubs.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "window/stubs.h"
 
 // Loads the Djinn preview's up and down stat arrows, the pictures
 // djinn_arrow_up and djinn_arrow_down, into free VRAM cache slots, the state's

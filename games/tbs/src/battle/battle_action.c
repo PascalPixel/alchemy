@@ -1,6 +1,18 @@
 // An action announced and built for its targets, btActionRunBuild.
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "flags.h"
+#include "macros.h"
+#include "battle/ability_staging.h"
+#include "battle/battle_sprites.h"
+#include "field/sprite.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // The chances, out of 256, an action rolls against the battle's random byte.
 typedef enum ACTION_CHANCE

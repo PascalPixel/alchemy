@@ -51,7 +51,9 @@ finished item.
 
 | File(s)                                                                     | Role                                                                       |
 | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `shop_internal.h`                                                           | Shared internal header included by each `shop_*.c` translation unit        |
+| `shop_internal.h`                                                           | Counter actions, stock rows and layout values used by several screens      |
+| `shop/sanctum.h` in `games/common/`                                         | Services, donations and the sparkles that fly towards the party member     |
+| `shop_state.h`, `forge.h`                                                   | Shop heap layout and the smith’s recipes and material conditions           |
 | `shop_run.c`, `shop_buy.c`, `shop_sell.c`, `shop_repair.c`, `shop_cursor.c` | `mnShopRun` loop across Buy, Sell, Artifacts, and Repair                   |
 | [`shop_tables.c`](shop_tables.c), `shop_stock.c`                            | Master shop stock table and Sunshine's Forge recipe and weight tables      |
 | `shop_forge.c`                                                              | `mnForgeRun`: Sunshine's smithy in Yallam                                  |

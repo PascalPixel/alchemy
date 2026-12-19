@@ -13,6 +13,14 @@ EDITIONS := $(foreach game,$(GAMES),$(addprefix $(game)-,$(LANGS)))
 TBS      := $(filter tbs-%,$(EDITIONS))
 TLA      := $(filter tla-%,$(EDITIONS))
 
+# UBFIX uses anonymous unions that the original compilers cannot parse.
+# Modern builds enable it automatically. BUGFIX adds the gameplay fixes.
+ifneq ($(filter 1,$(UBFIX) $(BUGFIX)),)
+override MODERN := 1
+BUGFIX_FLAG := $(if $(filter 1,$(BUGFIX)),-DBUGFIX=1)
+endif
+OUT_DIR = out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(if $(MODERN),modern/)$(if $(DEBUG),debug/)$(if $(BUGFIX_FLAG),bugfix/)
+
 # make SHIFT=n builds the shift test (below), which never matches rom.sha1.
 ifneq ($(and $(SHIFT),$(filter compare%,$(MAKECMDGOALS))),)
 $(error SHIFT builds the shift test, which never matches rom.sha1: compare takes no SHIFT)
@@ -42,7 +50,7 @@ MAKEFLAGS += --no-print-directory
 # Plain make builds and checks all twelve editions, one job a core.
 .PHONY: help all compare $(EDITIONS) $(addprefix compare-,$(EDITIONS)) compare-tbs compare-tla compare-editions clean
 all:
-	@$(MAKE) -j$(JOBS) compare-editions
+	@$(MAKE) -j$(JOBS) $(if $(MODERN),$(EDITIONS),compare-editions)
 
 help:
 	@printf '%s\n' \
@@ -54,11 +62,18 @@ help:
 	  'make compare-editions   all twelve editions' \
 	  'make modern             build all twelve editions with arm-none-eabi-gcc (MODERN_CC) into out/modern/' \
 	  'make test               test the C build tools and the format' \
+	  'make test-deps          check scene and battle effect header dependencies' \
+	  'make test-fakematches   check marker kinds and counts in each game' \
+	  'make test-shift         verify shifted ROM symbols for both English editions' \
+	  'make test-incremental   recompile unchanged code and check that no image relinks' \
 	  'make format             format all C in games/ and tools/ with clang-format-20' \
 	  'make test-linking       add a row to the scene, resource and map lists and link: every name follows' \
 	  'make test-objects       check PIC RAM-copied kernels and IWRAM-resident relocations' \
 	  'make test-headers       check every C header compiles standalone and is guarded against double include' \
 	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes' \
+	  'make UBFIX=1 tbs-en     use modern GCC with undefined behaviour fixes' \
+	  'make BUGFIX=1 tbs-en    apply game fixes too, in out/modern/bugfix/' \
+	  'make test-fixes         link with and without optional game fixes' \
 	  'make DEBUG=1 tbs-en     build with DWARF debug info into out/debug/ (combine with MODERN=1 for DWARF-5)' \
 	  'make size               print ROM, IWRAM, EWRAM and tightest overlay budgets (SIZE_EDITION=tla-en)' \
 	  'make compile_commands.json  write clangd compilation database (COMPDB_EDITION=tla-en)'
@@ -188,7 +203,7 @@ LANG  := $(word 2,$(subst -, ,$(EDITION)))
 # make DEBUG=1 builds with DWARF debug info (-g) into out/debug/ (or
 # out/modern/debug/) so .elf and overlay .elf files carry full source/line
 # debug info for gdb/addr2line. Under MODERN=1 the .gba stays byte-identical.
-BUILD := out/$(if $(SHIFT),shift-$(SHIFT)/)$(if $(LINKING),linking/)$(if $(MODERN),modern/)$(if $(DEBUG),debug/)$(EDITION)
+BUILD := $(OUT_DIR)$(EDITION)
 ROM   := $(BUILD)/$(EDITION).gba
 ELF   := $(BUILD)/$(EDITION).elf
 DEBUG_FLAG := $(if $(DEBUG),-g)
@@ -207,8 +222,8 @@ DEFINE := $(UPPER_$(GAME))_EDITION_$(UPPER_$(LANG))
 ROM_END_tbs := 0x08800000
 ROM_END_tla := 0x09000000
 
-# Two include paths: the game's own, then games/common for the development
-# kit's code both games share (#include "sdk/flash.h"). A header names its
+# Two include paths: the game's own, then games/common for shared code
+# such as "sdk/flash.h" and "window/target_track.h". A header names its
 # bank folder in its path, as pret's do (#include "field/actor.h").
 INCLUDES := -Igames/$(GAME)/include -Igames/common
 
@@ -224,7 +239,7 @@ LIBGCC := $(shell $(MODERN_CC) -mthumb -mthumb-interwork -mcpu=arm7tdmi -mabi=ap
 CFLAGS := -mcpu=arm7tdmi -mabi=apcs-gnu -O2 -fno-toplevel-reorder -std=gnu89 \
           -ffreestanding -nostdinc -fno-zero-initialized-in-bss -fno-tree-loop-distribute-patterns \
           -fno-unwind-tables -fno-asynchronous-unwind-tables \
-          -DMODERN=1 -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter \
+          -DMODERN=1 $(BUGFIX_FLAG) -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter \
           -Wno-missing-field-initializers -Wno-pointer-sign -fdiagnostics-plain-output \
           -Werror=implicit-int -Werror=missing-parameter-type \
           -Werror=implicit-function-declaration -Werror=return-type \
@@ -271,6 +286,7 @@ LD_CPP := $(MODERN_CC) -E -P -x assembler-with-cpp -nostdinc -Igames/$(GAME)/inc
 else
 LD_CPP := $(CPP) -P -lang-asm -nostdinc -Igames/$(GAME)/include -Igames/common -D$(DEFINE)=1 $(if $(SHIFT),-DROM_SHIFT=$(SHIFT))
 endif
+LD_CPP += $(BUGFIX_FLAG)
 LD_HEADERS := $(addprefix games/$(GAME)/include/,config.h edition.h fixes.h) games/common/features.h
 LD_SCRIPT := $(BUILD)/ld/main.ld
 LD_NO_WARN_RWX := $(shell $(LD) --help 2>/dev/null | grep -q -- --no-warn-rwx-segments && echo --no-warn-rwx-segments)
@@ -378,6 +394,14 @@ $(ELF): $(LINKED) $(STREAM) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
 $(BUILD)/symbols.elf: $(LINKED) $(LIBGCC) $(LD_SCRIPT) $(BUILD)/objects.mk
 	$(LD) --unresolved-symbols=ignore-all $(LDFLAGS) -o $@ $(LINKED) $(LIBGCC)
 
+# Only the external symbols can affect an overlay. Keep the ELF symbol
+# attributes (in particular ARM/Thumb) and ignore changes to code and locals.
+$(BUILD)/exports.elf: $(BUILD)/exports.stamp ;
+$(BUILD)/exports.stamp: $(BUILD)/symbols.elf $(call if_missing,$(BUILD)/exports.elf)
+	$(OBJCOPY) --extract-symbol --discard-all --strip-debug $< $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=.elf))
+	@touch $@
+
 # An overlay's import table: a stub for each main-image routine
 # its code calls and does not define, copied from the game's list of them,
 # imports.inc, in the list's order. The overlay's script places it as
@@ -396,12 +420,26 @@ $(BUILD)/overlays/%/imports.s: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_DEPS) $(IMPORT_LI
 $(BUILD)/overlays/%/imports.o: $(BUILD)/overlays/%/imports.s $(STUB_MACROS)
 	$(AS) $(EDITION_ASFLAGS) -o $@ $<
 
-# An overlay links at 0x2008000 against the main image's symbols, less the
-# names it defines itself; its image is packed as Camelot's packer did.
-$(BUILD)/overlays/%.elf: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_IMPORTS) $$(OVERLAY_DEPS) $(BUILD)/symbols.elf $(LIBGCC)
-	@mkdir -p $(@D)
-	$(NM) -g --defined-only $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) $(LIBGCC) | awk 'NF == 3 { print $$3 }' > $(@:.elf=.own)
-	$(OBJCOPY) --extract-symbol --strip-symbols=$(@:.elf=.own) $(BUILD)/symbols.elf $(@:.elf=.symbols.elf)
+# Each overlay needs the external names its objects leave unresolved and
+# the names used by its linker script (including the bounds in ASSERT).
+# Reuse the list when a main-image edit moves a symbol.
+$(BUILD)/libgcc.nm: $(LIBGCC)
+	$(NM) -g $< > $@
+
+$(BUILD)/overlays/%/needs: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_IMPORTS) $$(OVERLAY_DEPS) $(BUILD)/libgcc.nm
+	$(NM) -g $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) > $@.nm
+	@awk 'FILENAME != ARGV[3] { if (NF == 2) need[$$2] = 1; else if (NF == 3) own[$$3] = 1; next } \
+	      { gsub(/"[^"]*"/, " "); gsub(/[^a-zA-Z0-9_]/, " "); for (i = 1; i <= NF; i++) need[$$i] = 1 } \
+	      END { for (name in need) if (!(name in own)) print name }' $@.nm $(BUILD)/libgcc.nm $(OVERLAY_DEPS) > $@
+
+$(BUILD)/overlays/%.symbols.elf: $(BUILD)/overlays/%.symbols.stamp ;
+$(BUILD)/overlays/%.symbols.stamp: $(BUILD)/exports.elf $(BUILD)/overlays/%/needs $$(call if_missing,$(BUILD)/overlays/$$*.symbols.elf)
+	$(OBJCOPY) --strip-all --keep-symbols=$(BUILD)/overlays/$*/needs $< $@.new
+	@$(call update_if_changed,$@.new,$(@:.stamp=.elf))
+	@touch $@
+
+# An overlay links at 0x2008000, then is packed as Camelot's packer did.
+$(BUILD)/overlays/%.elf: $$(OVERLAY_OBJS_$$*) $$(OVERLAY_IMPORTS) $$(OVERLAY_DEPS) $(BUILD)/overlays/%.symbols.elf $(LIBGCC)
 	$(LD) -n $(OVERLAY_SCRIPT) -Map $(@:.elf=.map) -R $(@:.elf=.symbols.elf) -o $@ $(OVERLAY_OBJS_$*) $(OVERLAY_IMPORTS) $(LIBGCC)
 
 $(BUILD)/overlays/%.lz: $(BUILD)/overlays/%.elf $(OVLPACK)
@@ -422,47 +460,60 @@ $(BUILD)/text/stamp: games/$(GAME)/text/$(LANG).po $(PO2AGS) $(CHARMAP) $(call i
 # A header's enum constants for the assembly tables that name its ids:
 # a .s file includes enums/NAME.inc for include/NAME.h, and
 # enums/src/NAME.inc for a header kept beside its sources, src/NAME.h.
-$(BUILD)/enums/src/%.inc: games/$(GAME)/src/%.h $(ENUMS)
+$(BUILD)/enums/%.inc: $(BUILD)/enums/%.stamp ;
+$(BUILD)/enums/src/%.stamp: games/$(GAME)/src/%.h $(ENUMS) $$(call if_missing,$(BUILD)/enums/src/$$*.inc)
 	@mkdir -p $(@D)
-	$(ENUMS) $< $@
-$(BUILD)/enums/%.inc: games/$(GAME)/include/%.h $(ENUMS)
+	$(ENUMS) $< $(@:.stamp=.inc)
+	@touch $@
+$(BUILD)/enums/%.stamp: games/$(GAME)/include/%.h $(ENUMS) $$(call if_missing,$(BUILD)/enums/$$*.inc)
 	@mkdir -p $(@D)
-	$(ENUMS) $< $@
+	$(ENUMS) $< $(@:.stamp=.inc)
+	@touch $@
 
 # --- Objects -------------------------------------------------------------
+
+# C objects keep their timestamp if all bytes (including relocations) agree.
+# ags-deps attaches their headers to the compile stamp. The stamp advances
+# even on a comment-only edit, so the next make need not compile again.
+$(BUILD)/obj/%.o: $(BUILD)/obj/%.o.stamp ;
+finish_compile = @obj=$(@:.stamp=); $(call update_if_changed,$$obj.new,$$obj) && touch $$obj.stamp
 
 ifdef MODERN
 ROM_START_C := games/common/engine/rom_start.c
 INTERWORK_C := $(filter-out $(ROM_START_C),$(ARM_C)) $(SOUND_C) $(FLASH_C)
 
-$(BUILD)/obj/%.o: %.c
+$(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
 	$(MODERN_CC) $(if $(filter $(ARM_C),$<),-marm,-mthumb) \
 	    $(if $(or $(filter $(INTERWORK_C),$<),$(and $(filter tbs,$(GAME)),$(if $(filter $(ROM_START_C),$<),,1))),-mthumb-interwork,-mno-thumb-interwork) \
-	    $(CFLAGS) $(if $(filter $(SOUND_C) $(FLASH_C),$<),,-fcall-used-r4) -c -o $@ $<
+	    $(CFLAGS) $(if $(filter $(SOUND_C) $(FLASH_C),$<),,-fcall-used-r4) -c -o $(@:.stamp=.new) $<
+	$(finish_compile)
 else
-$(BUILD)/obj/%.o: %.c
+$(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
-	$(XGCC) $(CFLAGS) -S -o $(@:.o=.s) $<
+	$(XGCC) $(CFLAGS) -S -o $(@:.o.stamp=.s) $<
 ifdef DEBUG
 	@awk 'NR == FNR { if (/^\.LC[0-9]+:/) def[substr($$1, 1, length($$1) - 1)] = 1; next } \
 	      /^\t\.section\t/ { dbg = ($$2 ~ /^\.debug_/) } \
 	      dbg && /^\t\.4byte\t\.LC[0-9]+$$/ && !($$2 in def) { print "\t.4byte\t0"; next } \
-	      { print }' $(@:.o=.s) $(@:.o=.s) > $(@:.o=.s).tmp && mv $(@:.o=.s).tmp $(@:.o=.s)
+	      { print }' $(@:.o.stamp=.s) $(@:.o.stamp=.s) > $(@:.o.stamp=.s).tmp && mv $(@:.o.stamp=.s).tmp $(@:.o.stamp=.s)
 endif
-	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $@ $(@:.o=.s)
+	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $(@:.stamp=.new) $(@:.o.stamp=.s)
+	$(finish_compile)
 
-$(addprefix $(BUILD)/obj/,$(SOUND_C:.c=.o) $(FLASH_C:.c=.o)): $(BUILD)/obj/%.o: %.c
+$(addprefix $(BUILD)/obj/,$(SOUND_C:.c=.o.stamp) $(FLASH_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS_AGBCC) $< $(@:.o=.i)
-	$(AGBCC) $(@:.o=.i) -dumpbase $(<F) -mthumb-interwork $(if $(filter $(FLASH_C),$<),-O,-O2) $(DEBUG_FLAG) -o $(@:.o=.s)
-	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $@ $(@:.o=.s)
+	$(CPP) $(CPPFLAGS_AGBCC) $< $(@:.o.stamp=.i)
+	$(AGBCC) $(@:.o.stamp=.i) -dumpbase $(<F) -mthumb-interwork $(if $(filter $(FLASH_C),$<),-O,-O2) $(DEBUG_FLAG) -o $(@:.o.stamp=.s)
+	$(CCAS) $(CCASFLAGS) -mthumb -mthumb-interwork -o $(@:.stamp=.new) $(@:.o.stamp=.s)
+	$(finish_compile)
 
-$(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o)): $(BUILD)/obj/%.o: %.c
+$(addprefix $(BUILD)/obj/,$(ARM_C:.c=.o.stamp)): $(BUILD)/obj/%.o.stamp: %.c $$(call if_missing,$(BUILD)/obj/$$*.o)
 	@mkdir -p $(@D)
-	$(CPP) $(CPPFLAGS_ARMCC) $< $(@:.o=.i)
-	$(ARMCC) $(@:.o=.i) -dumpbase $(<F) -O2 $(if $(DEBUG),-quiet -g) -mthumb-interwork -fomit-frame-pointer -fcall-used-r4 -o $(@:.o=.s)
-	$(CCAS) $(CCASFLAGS) -mthumb-interwork -o $@ $(@:.o=.s)
+	$(CPP) $(CPPFLAGS_ARMCC) $< $(@:.o.stamp=.i)
+	$(ARMCC) $(@:.o.stamp=.i) -dumpbase $(<F) -O2 $(if $(DEBUG),-quiet -g) -mthumb-interwork -fomit-frame-pointer -fcall-used-r4 -o $(@:.o.stamp=.s)
+	$(CCAS) $(CCASFLAGS) -mthumb-interwork -o $(@:.stamp=.new) $(@:.o.stamp=.s)
+	$(finish_compile)
 endif
 
 $(BUILD)/obj/%.o: %.s
@@ -626,10 +677,83 @@ tools:
 # and CONTRIBUTING.md.
 MARKDOWN_OUTSIDE_DOCS = git ls-files '*.md' ':!docs/' ':!games/' | tr '\n' ' '
 
-test: tools format-check
+test: tools format-check test-fakematches
 	$(MAKE) -f tools/Makefile test
 	git ls-files games tools | $(TOOLS)/ags-check
 	@test "$$($(MARKDOWN_OUTSIDE_DOCS))" = 'CONTRIBUTING.md README.md ' || { printf 'Markdown outside docs/ and games/ is README.md and CONTRIBUTING.md alone: %s\n' "$$($(MARKDOWN_OUTSIDE_DOCS))"; exit 1; }
+
+# Keep a reviewed count in the tree. Lower it when a site goes away. A
+# temporary cannot replace a dead site, even when the total stays the same.
+.PHONY: test-fakematches
+test-fakematches:
+	@git grep -n FAKEMATCH -- 'games/*.c' 'games/*.h' | \
+	  awk -F / 'BEGIN { total["tbs"]=15; temp["tbs"]=1; total["tla"]=23; temp["tla"]=3 } \
+	    { game=$$2; seen[game]++; \
+	      if (gsub(/FAKEMATCH/, "FAKEMATCH") != 1 || !(game in total) || $$0 !~ /\/\/ FAKEMATCH\((dead|temporary)\): /) { print; bad++ } \
+	      if ($$0 ~ /FAKEMATCH\(temporary\)/) temporary[game]++ } \
+	    END { for (game in total) { \
+	      print "test-fakematches: " game ": " seen[game]+0 " sites, " temporary[game]+0 " temporary"; \
+	      if (seen[game] != total[game] || temporary[game] != temp[game]) { \
+	        print game ": expected " total[game] " sites, " temp[game] " temporary. Review changed sites and lower counts for removals."; bad++ } \
+	    } exit bad != 0 }'
+
+# ags-deps follows includes through the overlay's shared .c parts. Check
+# these boundaries against the real graph, including indirect includes.
+.PHONY: test-deps
+test-deps: tbs-en tla-en
+	@for game in $(GAMES); do \
+	  awk -v game=$$game ' \
+	    $$1 ~ /\/src\/scene\/[^\/]+\.o\.stamp:$$/ { \
+	      scenes++; for (i=2; i<=NF; i++) { \
+	        if ($$i ~ /\/debug\/debug\.h$$/) { print $$1, $$i; bad++ } \
+	        if ($$i ~ /\/battle\/battle\.h$$/) battles++; \
+	        if ($$i ~ /\/graphics\/graphics\.h$$/) graphics++; \
+	      } } \
+	    $$1 ~ /\/src\/battle_effect\/effects\/[^\/]+\.o\.stamp:$$/ { \
+	      effects++; for (i=2; i<=NF; i++) \
+	        if ($$i ~ /\/(menu\/menu|window\/screens|debug\/debug|shop\/shop|field\/script)\.h$$/) { print $$1, $$i; bad++ } } \
+	    END { print "test-deps:", game, scenes+0, "scenes,", effects+0, "effects,", battles+0, "scene battle.h imports,", graphics+0, "graphics.h imports"; \
+	      if (bad || !scenes || !effects || battles>3 || graphics>(game=="tbs" ? 2 : 1)) exit 1 }' \
+	    out/$$game-en/deps.mk || exit 1; \
+	done
+
+# The header stays put. Linked symbols after it move by four, except for
+# compressed overlays whose sizes change as the addresses inside them move.
+.PHONY: test-shift
+test-shift: tbs-en tla-en
+	$(MAKE) SHIFT=4 tbs-en tla-en
+	@for game in $(GAMES); do \
+	  old=out/$$game-en/$$game-en; new=out/shift-4/$$game-en/$$game-en; \
+	  $(NM) -g -t d --defined-only $$old.elf > $$old.shift-nm && \
+	  $(NM) -g -t d --defined-only $$new.elf > $$new.shift-nm && \
+	  awk -v game=$$game -v rom=$$((0x08000000)) -v limit=$$((0x0a000000)) 'NR == FNR { \
+	      if ($$1 >= rom && $$1 < limit && $$3 !~ /^Overlay[A-Z]/) was[$$3]=$$1; next } \
+	    { now[$$3]=$$1 } \
+	    END { for (name in was) { \
+	      shift = was[name] < rom+192 ? 0 : 4; \
+	      if (!(name in now) || now[name] != was[name]+shift) { print game, name, "expected", was[name]+shift, "got", now[name]; bad++ } \
+	      if (shift) moved++; \
+	    } if (bad || !moved || !("RomStart" in was) || !("StubsSystem" in was)) exit 1; \
+	      print "test-shift:", game, moved, "ROM symbols moved by 4" }' $$old.shift-nm $$new.shift-nm || exit 1; \
+	done
+	@# The Game Pak header is the only fixed part of either game's ROM.
+	@if git grep -nEi '0x0?8[0-9a-f]{6}([^0-9a-f]|$$)' -- 'games/*.c' 'games/*.h' ':!games/*/include/system/rom_header.h'; then \
+	  echo "test-shift: check literal Game Pak addresses above"; exit 1; \
+	fi
+
+# Treat one main source, one overlay source and the export table as new for
+# this invocation. Recompiling and selecting each overlay's imports must
+# leave the linkers idle when all three inputs still have the same bytes.
+.PHONY: test-incremental
+test-incremental: compare-tbs-en compare-tla-en
+	@for game in $(GAMES); do \
+	  $(MAKE) -s $(SERIAL) EDITION=$$game-en -o out/$$game-en/deps.mk \
+	    -W games/$$game/src/battle/battle_ability.c \
+	    -W games/$$game/src/scene/title.c \
+	    -W out/$$game-en/exports.elf \
+	    LD=false rom || exit 1; \
+	  echo "test-incremental: $$game-en: unchanged objects and imports, no relinks: OK"; \
+	done
 
 # make test-linking: the tree links itself. A scene's, a resource's, an
 # overlay's or a map's number is its row in games/<game>/src/field/scenes.tsv,
@@ -701,6 +825,21 @@ test-linking: $(LINKING_EDITION)
 	@awk '{ rows[$$1]++ } END { print "test-linking: " rows["scene"] " scenes name the overlay and the map they named, " \
 	      rows["overlay"] " overlays hold their own images: OK" }' $(LINKING_WAS).rows
 
+# Modern builds enable UBFIX. Check the additional BUGFIX paths independently.
+FIX_EDITIONS ?= tbs-en tla-en
+.PHONY: test-fixes
+test-fixes:
+	$(MAKE) UBFIX=1 BUGFIX=0 $(FIX_EDITIONS)
+	$(MAKE) BUGFIX=1 $(FIX_EDITIONS)
+	@for edition in $(FIX_EDITIONS); do \
+	  image=$$edition/$$edition.gba; \
+	  test -s out/modern/$$image && test -s out/modern/bugfix/$$image || exit 1; \
+	  if cmp -s out/modern/$$image out/modern/bugfix/$$image; then \
+	    echo "test-fixes: $$edition: BUGFIX changed no bytes"; exit 1; \
+	  fi; \
+	  echo "test-fixes: $$edition: linked both variants"; \
+	done
+
 # make test-objects: check the relocation invariants of RAM-copied kernels and
 # IWRAM-resident code. Pure PIC assembly kernels may only emit R_ARM_V4BX;
 # RAM-copied ARM C kernels must not make direct external calls or pull in
@@ -718,7 +857,7 @@ ARM_C_KERNELS_tla := src/window/glyph_arm.o src/window/window_spans.o \
 .PHONY: test-objects
 test-objects: $(OBJECTS_EDITIONS)
 	@for edition in $(OBJECTS_EDITIONS); do \
-	  game=$${edition%%-*}; dir=out/$(if $(MODERN),modern/)$$edition; bad=0; pic=0; armc=0; iwram=0; \
+	  game=$${edition%%-*}; dir=$(OUT_DIR)$$edition; bad=0; pic=0; armc=0; iwram=0; \
 	  if [ "$$game" = "tbs" ]; then \
 	    pic_list="$(PIC_KERNELS_tbs)"; armc_list="$(ARM_C_KERNELS_tbs)"; \
 	  else \

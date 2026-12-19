@@ -1,6 +1,10 @@
 // Catch: throwing a hand at a distant item to pull it back.
 
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // Catch cast on a target: runs fdPsynergyCatch.
 void fdPsynergyCatchOnTarget(Sint32 unused)

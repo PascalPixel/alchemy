@@ -5,9 +5,10 @@
 
 #include "field/field_engine_script.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"
+#include "scene/exits/apojii.h"
 
 // The ways between the cave's south chamber and the passage north, by the
 // passage the third clump of weeds hides.

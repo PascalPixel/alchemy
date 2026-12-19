@@ -17,8 +17,6 @@
 #include "field/field.h"
 #include "field/field_engine.h"
 #include "game/game.h"
-#include "menu/menu.h"
-#include "shop/shop.h"
 #include "sound/sound.h"
 #include "system.h"
 #include "game/main_routine_state.h"

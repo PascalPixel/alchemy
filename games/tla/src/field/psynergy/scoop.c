@@ -1,6 +1,13 @@
 // Scoop: the giant hand digging, the actor dropped from it and the item dug up.
 
+#include "metatile.h"
 #include "../field_psynergy_internal.h"
+#include "macros.h"
+#include "battle/battle.h"
+#include "field/field_engine_script.h"
+#include "field/map_grid.h"
+#include "field/script.h"
+#include "field/stubs.h"
 
 // A dig at nothing draws the first SCOOP_DRAWN_DUST of the particles of dust
 // and sparkles Scoop throws up, a dig on a target the first
@@ -619,11 +626,3 @@ void                fdScoopDigUpItem(void)
     field->scoopedItem = item;
     fdScoopDropFromHand(id);
 }
-
-#undef NEXT_PHASE
-#undef SCOOP_DRAWN_DUST
-#undef SCOOP_DRAWN_TARGET_DUST
-#undef SCOOP_PICTURE_SIZE
-#undef SCOOP_SPARKLES
-#undef SCOOP_FIND_CHANCE
-#undef SCOOP_ITEM_CHANCE

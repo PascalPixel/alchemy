@@ -10,10 +10,8 @@
 // SceneIdSolSanctumMaze shares. Once Mt. Aleph has erupted
 // (FLAG_SOL_SANCTUM_ERUPTED), the passage rumbles and shakes.
 
-#include "battle/battle.h"
-#include "debug/debug.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "scene/exits/sol_sanctum.h"
 
 extern SCENE_ENTRANCE SolSanctumCorridorEntrances[];
 extern Uint32         SolSanctumCorridorExits[];

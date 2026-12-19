@@ -2,6 +2,12 @@
 // back into the caster.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "macros.h"
+#include "sprite_ids.h"
 
 // The drops Douse rains: cast at nothing, cast on a target, and cast on a
 // target in Mercury Lighthouse's entrance or middle floors
@@ -212,7 +218,3 @@ void fdPsynergyDouse(void)
     fdActorReleaseStub(cloud);
     fdPsynergyFadeFromCastColor();
 }
-
-#undef DOUSE_DROPS
-#undef DOUSE_DROPS_ON_TARGET
-#undef DOUSE_SWAYING_DROPS_ON_TARGET

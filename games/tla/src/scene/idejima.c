@@ -22,15 +22,23 @@
 // scIdejimaApplyWaveLines).
 
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "graphics/palette_buffers.h"
 #include "macros.h"
 #include "field/field_script.h"
 #include "field/script_inline.h"
-#include "field/call.h"
-#include "scene/scene.h"
+#include "scene/exits/daila.h"
+#include "scene/exits/prologue.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
+
+// The palette fade's state (heap slot paletteFade) as 256 colours.
+typedef struct FADE_PALETTE
+{
+    Uint16 colors[256];
+} FADE_PALETTE;
 
 // Set once the leader has been walked back from the edge of the map by
 // scIdejimaCatchUpWithFelix, so the next one to catch up finds him there.

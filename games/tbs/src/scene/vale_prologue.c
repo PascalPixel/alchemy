@@ -53,15 +53,15 @@
 // Isaac's house and past the east end of the bridge in the south (slots 2 and 3
 // of ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT).
 
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
-#include "graphics/graphics.h"
-#include "scene/squash_and_stretch.h"
+#include "field/script_inline.h"
+#include "graphics/palette_buffers.h"
+#include "scene/exits/vale.h"
 #include "scene/psynergy_rings.h"
 #include "scene/script_psynergy.h"
+#include "scene/squash_and_stretch.h"
 #include "scene/vale.h"
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"

@@ -1,6 +1,12 @@
 // The party's sprites, placing a scene's actors, and the actor slots.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
 
 enum
 {
@@ -641,11 +647,3 @@ void fdActorRestore(void)
         actorIndex = *indices++;
     }
 }
-
-#undef FLAG_IN_VIEW
-#undef FLAG_OUT_OF_VIEW
-#undef PLACED_MAX
-#undef PLACEMENT_SPRITE_MAX
-#undef LOOKUP_ID_COUNT
-#undef PARTY_SPRITE_LAST
-#undef SPRITE_CACHE_FLAGS

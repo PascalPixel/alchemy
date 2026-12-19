@@ -811,13 +811,10 @@ void   mnPageArrowsDraw(Sint32 offset);
 void   mnPartyShowJoinedMessage(Sint32 member);
 void   mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second);
 
-// Some of the window system's routines are declared in screens_internal.h
-// instead, since screens.c calls them with no prototype in view, some with
-// fewer arguments than they take: mnWindowSpriteAppendToList, mnMessageStart
-// (the joined-party messages pass five of its six),
-// mnTextDrawWideStringInWindow, mnWindowPutGlyph (mnPartyStatusDraw passes four
-// of its five) and mnTextDrawPrefixedNumberAtOffset.
-// mnWindowClearTextTilesInRect is called before its definition.
+// In the original code several screens call window routines without a
+// prototype. The joined-party messages pass five of mnMessageStart's six
+// arguments and mnPartyStatusDraw passes four of mnWindowPutGlyph's five.
+// window_internal.h and screens_internal.h supply the modern declarations.
 WINDOW_SPR *mnWindowSpriteAcquireFree(void);
 void        mnWindowSpriteReleaseFree(WINDOW_SPR *sprite);
 void        mnWindowSpriteInitFreeList(void);

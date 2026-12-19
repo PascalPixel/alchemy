@@ -283,14 +283,14 @@ const Sint32 RepeatedSquashScript[] = {
 
 // A dust puff's script (fdEffectSpawnDustPuff): it lasts 38 ticks and is
 // released.
-const Uint32 DustPuffLongScript[] = {
+const Sint32 DustPuffLongScript[] = {
     SC_WAIT(1),
     SC_LOOP(38, SC_TOP),
     SC_RELEASE,
 };
 
 // A short dust puff's script: it lasts 18 ticks and is released.
-const Uint32 DustPuffShortScript[] = {
+const Sint32 DustPuffShortScript[] = {
     SC_WAIT(1),
     SC_LOOP(18, SC_TOP),
     SC_RELEASE,

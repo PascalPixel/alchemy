@@ -2,6 +2,14 @@
 // Vorpal Slash, Lunar Slash, Boost Hack and Twin Shear.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle_effect/battle_effect_table.h"
+#include "field/actor.h"
+
+void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *effect, Sint32 variant);
 
 // The flashing strike's ticks, from the user's arrival: four pictures flash
 // four ticks each, then the canvas floods at its brightest for four ticks, the
@@ -365,10 +373,3 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btEffectEndCanvasLayer();
     }
 }
-
-#undef FLASHING_STRIKE_TICKS
-#undef FLASHING_STRIKE_FLOOD_TICK
-#undef FLASHING_STRIKE_DAMAGE_TICK
-#undef FLASHING_STRIKE_HIT_TICK
-#undef FLASHING_STRIKE_PICTURE_BYTES
-#undef FLASHING_STRIKE_HALF_BYTES

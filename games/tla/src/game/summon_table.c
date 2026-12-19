@@ -1,7 +1,8 @@
 // The summons: the order the Summon command lists them in, and each one's
 // ability and the Djinn it needs.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
 
 // The order the Summon command lists the summons in: by the number of Djinn
 // they need, fewest first.

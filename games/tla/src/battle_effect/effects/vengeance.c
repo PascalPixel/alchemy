@@ -2,6 +2,61 @@
 // and the Coatlicue summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_side.h"
+#include "field/stubs.h"
+#include "window/window.h"
+
+void btEffectRunGeyser(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *effect, Sint32 mode);
+void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *effect);
+
+extern const SCALE        CoatlicueUnitScale;
+
+// The geyser's mesh.
+extern const Uint16       GeyserMesh[];
+// Which of Vengeance's seven arrows strike, by level.
+extern const Uint8        VengeanceArrowStrikes[][7];
+// Life Shear's scythe: its two blades' meshes and its corners.
+extern const Uint16       LifeShearPaleBladeMesh[];
+extern const Uint16       LifeShearOrangeBladeMesh[];
+extern const MODEL_VERTEX LifeShearBladeCorners[];
+// The geyser's drops: their gravity and smallest picture, by mode (enum
+// GEYSER_MODE).
+extern const Sint32       GeyserDropGravity[];
+extern const Sint8        GeyserDropMinSizes[];
+// The unused bubble column's glowing oval, fifteen pictures.
+extern const Uint8        BubbleColumnPictureWidths[];
+extern const Uint8        BubbleColumnPictureHeights[];
+extern const Uint16       BubbleColumnPictures[];
+// Coatlicue: the bubbles' pictures, the bursts of bubbles, the ring's, flashes'
+// and glows' ticks, and the coils.
+extern const Uint8        CoatlicuePictureWidths[];
+extern ROM_TABLE Uint8    CoatlicuePictureHeights[];
+extern const Uint16       CoatlicuePictures[];
+extern const Uint16       CoatlicueBurstTicks[];
+extern const Uint8        CoatlicueBurstX[];
+extern const Uint8        CoatlicueBurstY[];
+extern const Uint8        CoatlicueBurstSpreadX[];
+extern const Uint8        CoatlicueBurstSpacingY[];
+extern const Sint8        CoatlicueBurstVelocityX[];
+extern const Sint8        CoatlicueBurstVelocityY[];
+extern const Sint8        CoatlicueBurstZ[];
+extern const Sint8        CoatlicueBurstVelocityZ[];
+extern const Uint8        CoatlicuePictureBias[];
+extern const Uint16       CoatlicueRingTicks[];
+extern ROM_TABLE Uint16   CoatlicueFlashTicks[];
+extern const Uint16       CoatlicueGlowTicks[];
+extern const Uint8        CoatlicueCoilStarts[];
+extern const Uint16       CoatlicueCoilScales[];
+extern const Uint16       CoatlicueCoilRolls[];
+extern const Uint16       CoatlicueCoilGrowth[];
+extern const Uint16       CoatlicueCoilMaxScales[];
 
 // The star swarm's modes (btEffectRunStarSwarm).
 typedef enum STAR_SWARM_MODE
@@ -1462,13 +1517,16 @@ UNUSED void btEffectStartBubbleColumn(BATTLE_EFFECT_PARM *args)
     btEffectRunBubbleColumn(args);
 }
 
-#define BUBBLE_COLUMN_BUBBLES 256
-#define BUBBLE_TICKS          60
+#define BUBBLE_COLUMN_BUBBLES   256
+#define BUBBLE_TICKS            60
+// Bubble Column and Coatlicue's healing use the same staggered flashes.
+#define BUBBLE_FIRST_FLASH_TICK 18
+#define BUBBLE_FLASH_INTERVAL   8
 // The bubbles, in the map cell buffer: each keeps its picture in z and its life
 // in variant, -1 once it has left the top of the canvas.
-#define BUBBLES               ((PARTICLE *)(RamMapMetatileBuffer + 20480))
+#define BUBBLES                 ((PARTICLE *)(RamMapMetatileBuffer + 20480))
 // A bubble's variant while it floats: any value from 0 up.
-#define BUBBLE_FLOATING       32
+#define BUBBLE_FLOATING         32
 
 // Unused: only btEffectStartBubbleColumn plays it. A column of bubbles. On the
 // first tick 256 glowing ovals of random size appear below the canvas; for 60
@@ -1527,17 +1585,18 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         {
             if (bubble->variant >= 0)
             {
-                Sint32 picture = bubble->z;
-                Uint8 *src     = state->sheet + BubbleColumnPictures[picture];
-                Sint32 centerX = FIXED_INTEGER_PART(bubble->x);
-                Uint8  width   = BubbleColumnPictureWidths[picture];
-                Sint32 x       = centerX - (width >> 1);
-                Sint32 centerY = FIXED_INTEGER_PART(bubble->y);
-                Uint8  height  = BubbleColumnPictureHeights[picture];
+                const Uint8 *bubbleHeights = BubbleColumnPictureHeights;
+                Sint32       picture       = bubble->z;
+                Uint8       *src = state->sheet + BubbleColumnPictures[picture];
+                Sint32       centerX = FIXED_INTEGER_PART(bubble->x);
+                Uint8        width   = BubbleColumnPictureWidths[picture];
+                Sint32       x       = centerX - (width >> 1);
+                Sint32       centerY = FIXED_INTEGER_PART(bubble->y);
+                Uint8        height  = bubbleHeights[picture];
 
                 draw[0](canvas, src, x, centerY - (height >> 1), width, height);
                 btParticleAdvanceWithGravity2D(bubble, 63, -toFIXED(1) / 4);
-                if (bubble->y < -toFIXED(BubbleColumnPictureHeights[picture]))
+                if (bubble->y < -toFIXED(bubbleHeights[picture]))
                     bubble->variant = -1;
             }
             bubble++;
@@ -1547,7 +1606,7 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         // show the damage.
         for (i = 0; i != args->targetCount; i++)
         {
-            if (tick == i * 8 + 18)
+            if (tick == i * BUBBLE_FLASH_INTERVAL + BUBBLE_FIRST_FLASH_TICK)
             {
                 if (i == 0)
                 {
@@ -1783,9 +1842,12 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 // battle background.
 #define COATLICUE_WASH_TICKS         60
 #define COATLICUE_WASH_COGS          3
+#define COATLICUE_COG_RISE_TICK      16
+#define COATLICUE_WASH_FADE_TICK     48
 #define COATLICUE_WASH_BLUE          11
 
-// ticks of the summon after its opening
+// The white band covers the battle before the underwater scene begins.
+#define COATLICUE_OPENING_TICKS      27
 #define COATLICUE_TICKS              602
 
 // Coatlicue: the battle gives way to deep blue, where two coils of scaled water
@@ -1816,17 +1878,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     Sint32               lift;
     Sint32               color;
     Sint32               scale;
-    Sint32               shade;
-    Sint32               rise;
-    Sint32               spin;
     Uint8               *coilMesh = COATLICUE_COIL_MESH;
     Sint16               units[UNIT_MAX];
     FIXED                placement[4];
     SCALE                figureScale;
     SCREEN_POINT         bubbleScreen;
-    MODEL_TEXTURE        texture;
-    MODEL_TEXTURE        washTexture;
-    SPR                 *sprite;
     PARTICLE            *bubble;
 
     canvas  = RamHeapSlots->battleCanvas;
@@ -1839,7 +1895,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // The white band sweeps in over the battle, four pixels a tick.
     bandX = -80;
-    for (tick = 0; tick != 27; tick++)
+    for (tick = 0; tick != COATLICUE_OPENING_TICKS; tick++)
     {
         bandX    += 4;
         REG_BG2X  = bandX << 8;
@@ -1860,6 +1916,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     FILL_GRADIENT(table, i, lift, color);
     slSetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
     skip = 0;
+    // The map buffer holds the figure's tiles until they reach VRAM,
+    // then the cog quarter until it is mirrored into the sheet, then the
+    // ring texture. The coil mesh and bubbles sit past all three.
     btMeshBuildCylinderBand((MESH_VERTEX *)COATLICUE_COIL_CORNERS,
                             (MESH_TRIANGLE *)coilMesh,
                             COATLICUE_COIL_SEGMENTS);
@@ -1871,6 +1930,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         slWordsCopy((void *)OBJ_PLTT, tiles, OBJ_PLTT_SIZE);
         slDecompressTaggedLZ(tiles + OBJ_PLTT_SIZE, cellBuf);
         {
+            SPR   *sprite;
             Uint8 *cells;
 
             i     = 0;
@@ -1911,12 +1971,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     REG_BG2X               = 0;
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_ADD;
+
+    // A skip shortens only the underwater scene. Both paths finish on
+    // white so the party can reappear behind the healing effect.
     for (tick = 0; tick != COATLICUE_TICKS; tick++)
     {
         Sint32 zero = 0;
-
         // A 128th of a turn a tick.
-        spin        = ((tick - 1) << 9) + TRIG_TURN / 128;
+        Sint32 spin = ((tick - 1) << 9) + TRIG_TURN / 128;
+
         if ((PerWork.repeat & (KEY_A | KEY_B))
             && tick <= COATLICUE_LAST_SKIP_TICK && skip == 0)
         {
@@ -2531,6 +2594,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             }
         }
         {
+            Sint32        shade;
+            Sint32        rise;
+            MODEL_TEXTURE texture;
             void         *verts;
             Sint32        cogTick;
             RENDER_MODEL *model;
@@ -2800,15 +2866,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             model->scrollV    = zero;
             for (i = 0; i != COATLICUE_COILS; i++)
             {
-                if (tick < CoatlicueCoilStarts[i])
+                const Uint8 *coilStarts = CoatlicueCoilStarts;
+                if (tick < coilStarts[i])
                 {
                     continue;
                 }
                 if (tick < COATLICUE_COIL_SHRINK_TICK)
                 {
                     scale = CoatlicueCoilScales[i]
-                          + (tick - CoatlicueCoilStarts[i])
-                                * CoatlicueCoilGrowth[i];
+                          + (tick - coilStarts[i]) * CoatlicueCoilGrowth[i];
                     if (scale > CoatlicueCoilMaxScales[i])
                     {
                         scale = CoatlicueCoilMaxScales[i];
@@ -2860,7 +2926,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                             slRotZ((tick - COATLICUE_COG_TICK)
                                    * (TRIG_TURN / 256));
                         }
-                        shade = ((tick - CoatlicueCoilStarts[i]) << 2)
+                        shade = ((tick - coilStarts[i]) << 2)
                               + MODEL_SHADE_INVISIBLE;
                         if (shade > MODEL_SHADE_INVISIBLE / 4)
                         {
@@ -2952,19 +3018,21 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                      slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                      SHEET_PALETTE_BYTES);
     slWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-    // The healing: the battle background lifted toward blue, bubbles rising,
-    // the targets flashing in turn, and three cogs of light rising over them.
+    // Healing starts a fresh count and fills the first 256 bubble slots
+    // again. The cog texture survives the change of backdrop for three
+    // cogs rising behind the flashes.
     btPaletteBrightenSavedBattleBg(0, 0, COATLICUE_WASH_BLUE);
     tick = 0;
     for (; tick != COATLICUE_WASH_TICKS; tick++)
     {
         Sint32        scale;
+        MODEL_TEXTURE washTexture;
         Sint32        height;
         RENDER_MODEL *washModel;
         void         *washVertices;
         Sint32        cogTick;
 
-        if (tick == 16)
+        if (tick == COATLICUE_COG_RISE_TICK)
         {
             EFFECT_SET_TRANSFER(
                 state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -2973,9 +3041,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         {
             btPaletteBrightenBgEntries(-4, -4, -4);
         }
-        if (tick > 48)
+        if (tick > COATLICUE_WASH_FADE_TICK)
         {
-            Sint32 fade = tick - 48;
+            Sint32 fade = tick - COATLICUE_WASH_FADE_TICK;
 
             btPaletteBrightenSavedBattleBg(
                 -fade, -fade, COATLICUE_WASH_BLUE - fade * 2);
@@ -3009,7 +3077,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         }
         for (i = 0; i != args->targetCount; i++)
         {
-            if (tick == i * 8 + 18)
+            if (tick == i * BUBBLE_FLASH_INTERVAL + BUBBLE_FIRST_FLASH_TICK)
             {
                 if (i == 0)
                 {
@@ -3038,9 +3106,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         // The cogs rise from tick 16, eight ticks apart, each growing as it
         // rises and fading after 16 ticks.
         i                     = 0;
-        height                = tick * 8 - 128;
-        scale                 = (tick - 16) * (toFIXED(1) / 8);
-        cogTick               = tick - 16;
+        height                = (tick - COATLICUE_COG_RISE_TICK) * 8;
+        scale   = (tick - COATLICUE_COG_RISE_TICK) * (toFIXED(1) / 8);
+        cogTick = tick - COATLICUE_COG_RISE_TICK;
         for (; i != COATLICUE_WASH_COGS;
              height -= 64, scale -= toFIXED(1), i++, cogTick -= 8)
         {
@@ -3076,156 +3144,3 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef VENGEANCE_TICKS
-#undef VENGEANCE_ARROWS
-#undef VENGEANCE_FIRST_SHOT
-#undef VENGEANCE_SHOT_INTERVAL
-#undef VENGEANCE_NOCK_TICKS
-#undef VENGEANCE_STUCK_TICKS
-#undef VENGEANCE_ARCHER_WIDTH
-#undef VENGEANCE_ARCHER_HEIGHT
-#undef VENGEANCE_ARCHER_LOOSED
-#undef VENGEANCE_FLAME_TIP
-#undef VENGEANCE_FLAME_TIP_WIDTH
-#undef VENGEANCE_FLAME_TIP_HEIGHT
-#undef VENGEANCE_ARROW
-#undef VENGEANCE_ARROW_WIDTH
-#undef VENGEANCE_ARROW_HEIGHT
-#undef VENGEANCE_SHOULDER
-#undef VENGEANCE_SHOULDER_WIDTH
-#undef VENGEANCE_SHOULDER_HEIGHT
-#undef VENGEANCE_ARCHER_X
-#undef VENGEANCE_SHOULDER_X
-#undef VENGEANCE_SHOULDER_Y
-#undef VENGEANCE_TOP
-#undef VENGEANCE_ARROW_Y
-#undef VENGEANCE_STRIP_Y
-#undef VENGEANCE_CAMERA_TURN
-#undef VENGEANCE_WINDOW_LEFT
-#undef LIFE_SHEAR_TICKS
-#undef LIFE_SHEAR_SNIP_TICK
-#undef LIFE_SHEAR_WOMAN_WIDTH
-#undef LIFE_SHEAR_WOMAN_HEIGHT
-#undef LIFE_SHEAR_STRIKING
-#undef LIFE_SHEAR_STRIKING_WIDTH
-#undef LIFE_SHEAR_STRIKING_HEIGHT
-#undef LIFE_SHEAR_PALE_BLADE
-#undef LIFE_SHEAR_PALE_BLADE_WIDTH
-#undef LIFE_SHEAR_PALE_BLADE_HEIGHT
-#undef LIFE_SHEAR_ORANGE_BLADE
-#undef LIFE_SHEAR_ORANGE_BLADE_WIDTH
-#undef LIFE_SHEAR_ORANGE_BLADE_HEIGHT
-#undef LIFE_SHEAR_FLAME
-#undef LIFE_SHEAR_STRIKE_X
-#undef LIFE_SHEAR_SHEARS_SCALE
-#undef LIFE_SHEAR_FLASH_SCALE
-#undef LIFE_SHEAR_START_ROLL
-#undef LIFE_SHEAR_FLASH_ANGLE
-#undef GEYSER_TICKS
-#undef GEYSER_DRAW_TICKS
-#undef GEYSER_PEAK_TICK
-#undef GEYSER_DROP_COUNT
-#undef GEYSER_BURST
-#undef GEYSER_STREAM
-#undef DJINN_BLAST_BURST
-#undef DJINN_BLAST_STREAM
-#undef GEYSER_DROP_SHRUNK_LIFE
-#undef GEYSER_TILT
-#undef STARS_PER_TARGET
-#undef STAR_TOTAL
-#undef DJINN_STUN_STARS
-#undef MYSTIC_CALL_STARS
-#undef STAR_LARGEST
-#undef STAR_NEAR_DEPTH
-#undef STAR_DEPTH_STEP
-#undef STAR_FAR_DEPTH
-#undef STAR_SPEED_MIN
-#undef STAR_SPEED_RANDOM
-#undef BUBBLE_COLUMN_BUBBLES
-#undef BUBBLE_TICKS
-#undef BUBBLES
-#undef BUBBLE_FLOATING
-#undef GRADIENT_BLUE_LIFT
-#undef GRADIENT_GREEN_LIFT
-#undef FILL_GRADIENT
-#undef BLIT_BUBBLE
-#undef DRAW_BUBBLE
-#undef COATLICUE_COG
-#undef COATLICUE_SCALES
-#undef COATLICUE_BUBBLE_PICTURES
-#undef BUBBLE_SHEET_BYTES
-#undef BUBBLE_PICTURE_COUNT
-#undef COATLICUE_DIM_BUBBLE_PICTURES
-#undef COATLICUE_COIL_CORNERS
-#undef COATLICUE_COIL_MESH
-#undef COATLICUE_COIL_SEGMENTS
-#undef COATLICUE_SPRITES
-#undef COATLICUE_COLUMNS
-#undef COATLICUE_SPRITE_SIZE
-#undef COATLICUE_BUBBLE_COUNT
-#undef COATLICUE_CLOUD_BUBBLES
-#undef COATLICUE_STREAM_BUBBLES
-#undef COATLICUE_CLOUD_NEAR_DEPTH
-#undef COATLICUE_CLOUD_DEPTH_STEP
-#undef COATLICUE_BURSTS
-#undef COATLICUE_BURST_BUBBLES
-#undef COATLICUE_SKIP_TICKS
-#undef COATLICUE_FLASH_LEVEL
-#undef COATLICUE_BACKDROP_FLARE
-#undef COATLICUE_TILT
-#undef COATLICUE_TILT_MIN
-#undef COATLICUE_COG_ROLL
-#undef COATLICUE_COG_SCALE
-#undef COATLICUE_COG_SCALE_MAX
-#undef COATLICUE_COG_TICK
-#undef COATLICUE_COG_SWELL_TICK
-#undef COATLICUE_COG_FADE_TICK
-#undef COATLICUE_COG_GROWTH
-#undef COATLICUE_COG_SWELL
-#undef COATLICUE_GLOW_GROWTH
-#undef COATLICUE_CLOUD_WIDTH_SCALE
-#undef COATLICUE_CLOUD_HEIGHT_SCALE
-#undef COATLICUE_CLOUD_DEPTH_SCALE
-#undef COATLICUE_FLING_TICK
-#undef COATLICUE_FLING_STRETCH
-#undef COATLICUE_COIL_SHRINK_TICK
-#undef COATLICUE_COIL_SHRINK_SCALE
-#undef COATLICUE_SECOND_COIL_EXTRA
-#undef COATLICUE_RINGS
-#undef COATLICUE_FLASHES
-#undef COATLICUE_GLOWS
-#undef COATLICUE_FLASH_SHADE
-#undef COATLICUE_FLASH_SHADE_STEP
-#undef COATLICUE_COILS
-#undef COATLICUE_COIL_TILT
-#undef COATLICUE_COIL_TILT_SPEED
-#undef COATLICUE_SECOND_COIL_START
-#undef COATLICUE_WASH_TICKS
-#undef COATLICUE_WASH_COGS
-#undef COATLICUE_WASH_BLUE
-#undef COATLICUE_TICKS
-#undef COATLICUE_LAST_SKIP_TICK
-#undef COATLICUE_SILHOUETTE_TICK
-#undef COATLICUE_FIGURE_TICK
-#undef COATLICUE_FLARE_TICK
-#undef COATLICUE_SCATTER_TICK
-#undef COATLICUE_SETTLE_TICK
-#undef COATLICUE_PALE_TICK
-#undef COATLICUE_OWN_COLORS_TICK
-#undef COATLICUE_DRIFT_TICK
-#undef COATLICUE_DRIFT_TICKS
-#undef COATLICUE_BRIGHTEN_TICK
-#undef COATLICUE_CLOUD_TICK
-#undef COATLICUE_SPIN_TICK
-#undef COATLICUE_SWIRL_TICK
-#undef COATLICUE_NARROW_TICK
-#undef COATLICUE_FLIP_TICK
-#undef COATLICUE_CLOUD_DROP
-#undef COATLICUE_FLIPPED_DROP
-#undef COATLICUE_FLASH_TICK
-#undef COATLICUE_FLASH_GAP
-#undef COATLICUE_FIRST_RING_TICK
-#undef COATLICUE_RING_TICKS
-#undef COATLICUE_GLOW_TICKS
-#undef COATLICUE_COIL_SWEEP_TICK

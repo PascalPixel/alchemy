@@ -1,6 +1,10 @@
 // The blessings' burst showers.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // Where the burst, lightning or face pictures start in the sprite sheet.
 #define BURST_SHOWER_PICTURES          GLINT_SET_BYTES
@@ -440,9 +444,3 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef BURST_SHOWER_PICTURES
-#undef VIOLET_LIGHTNING_PICTURE_BYTES
-#undef BURST_SHOWER_BURSTS
-#undef BURST_SHOWER_BURST_LIFE
-#undef BURST_SHOWER_TICKS

@@ -1,6 +1,21 @@
 // Message strings and arguments, symbol decoding and portrait windows.
 
 #include "window_internal.h"
+#include "message_codes.h"
+#include "macros.h"
+#include "sprite_ids.h"
+#include "game/character_ids.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "window/message_reader.h"
+#include "window/scales.h"
+
+// The message argument table's places.
+#define MESSAGE_ARGUMENT_COUNT 8
+
+// Each message context bank's Huffman models and their offsets, which the
+// message catalog built from games/tbs/text defines.
+extern const void *const TextMessageContexts[][2];
 
 // A capacity no message reaches: the largest Sint32.
 #define MESSAGE_CAPACITY_UNLIMITED 0x7fffffff
@@ -408,7 +423,7 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
 }
 
 // Decodes message and empties the argument table; returns where its decoded
-// text starts. The Djinn and party join messages (screens_joined.c) use it.
+// text starts. The Djinn and party join messages (screens/joined.c) use it.
 Sint32 mnMessageDecodeAndClearArguments(Sint32 msg)
 {
     return mnMessageDecode(msg, 1);

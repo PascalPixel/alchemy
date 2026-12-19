@@ -1,6 +1,12 @@
 // Enemy formations: the enemies chosen, levelled and lettered.
 
 #include "battle_internal.h"
+#include "edition_values.h"
+#include "enemy_ids.h"
+#include "flags.h"
+#include "macros.h"
+#include "battle/formations.h"
+#include "game/character.h"
 
 // How many name letters tell the enemies of one kind apart: 26 in Japanese, 9
 // in the localizations.
@@ -596,13 +602,3 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     }
     return i;
 }
-
-#undef NAME_LETTER_MASK_BITS
-#undef FORMATION_FALLBACK
-#undef FORMATION_SHUFFLE_SWAPS
-#undef ELEMENT_POWER_GAIN
-#undef FORMATION_SCORE_ABOVE_ALL
-#undef FORMATION_NO_SURE_MEMBER
-#undef FORMATION_UNMET_ENEMY
-#undef FORMATION_NO_ENEMY
-#undef MONSTER_BATTLE_OPEN_LEVEL

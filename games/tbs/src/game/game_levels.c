@@ -1,6 +1,11 @@
 // Actions and Psynergy lists, characters, experience and levelling up.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "macros.h"
+#include "system.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // Slots are four-byte entries, read as halfwords; UBFIX reads each entry
 // through its own type.
@@ -487,5 +492,3 @@ void gmUnitLevelUpTo(Sint32 unitId, Sint32 targetLevel)
     }
     gmUnitCalculate(unitId);
 }
-
-#undef PSYNERGY_ACTION_AT

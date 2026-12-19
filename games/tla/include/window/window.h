@@ -1,8 +1,7 @@
 #ifndef ALCHEMY_WINDOW_H
 #define ALCHEMY_WINDOW_H
 
-// Windows, the messages that type into them, and the window system's state, as
-// window.c declares them for the files that use them.
+// Windows, the messages that type into them and the window system's state.
 
 #include "types.h"
 #include "system.h"

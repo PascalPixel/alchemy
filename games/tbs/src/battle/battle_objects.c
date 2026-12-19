@@ -2,6 +2,14 @@
 // the battle objects.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "flags.h"
+#include "macros.h"
+#include "sprite_ids.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "field/field.h"
+#include "field/stubs.h"
 
 // The order a battle unit's sprite animations are drawn into its picture
 // (SPR_ANIMATION.priority), the lowest first: the shadow under the body and its

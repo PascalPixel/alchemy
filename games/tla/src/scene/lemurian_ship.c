@@ -19,7 +19,11 @@
 #include "graphics/palette_buffers.h"
 #include "field/field_state.h"
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
+#include "scene/exits/atteka.h"
+#include "scene/exits/lemuria.h"
+#include "scene/exits/lemurian_ship.h"
+#include "scene/exits/world_map.h"
 #include "scene/lemurian_ship.h"
 #include "field/field_sprite.h"
 #include "field/script_inline.h"
@@ -199,10 +203,11 @@ typedef enum LEMURIAN_SHIP_RAISED_CUE
 #define FLAG_FIGHTING_JELLY FLAG_AREA_TEMP(0x00)
 
 // The cabins' entrances from within the scene, by the room each opens into and
-// the room it leads from; scene_exits.h names those from the main deck and the
-// lower deck. The main deck's door leads into the room of the captain's
-// logbook, and four halls join the rooms: one off the room of two jellies, one
-// off the stair room, and two off the room of six jellies' west and east doors.
+// the room it leads from; scene/exits/lemurian_ship.h names those from the main
+// deck and the lower deck. The main deck's door leads into the room of the
+// captain's logbook, and four halls join the rooms: one off the room of two
+// jellies, one off the stair room, and two off the room of six jellies' west
+// and east doors.
 typedef enum LEMURIAN_SHIP_CABINS_ENTRANCE
 {
     ENTRANCE_LOGBOOK_ROOM_FROM_TWO_JELLY_ROOM = 2,
@@ -245,9 +250,9 @@ typedef enum LEMURIAN_SHIP_LOWER_DECK_ENTRANCE
 } LEMURIAN_SHIP_LOWER_DECK_ENTRANCE;
 
 // The cabins' exits within the scene, by the room each leaves and the room it
-// leads to, as their entrances are named; scene_exits.h names those to the main
-// deck and the lower deck. The doors among them open as Felix walks into them
-// (LemurianShipDoors).
+// leads to, as their entrances are named; scene/exits/lemurian_ship.h names
+// those to the main deck and the lower deck. The doors among them open as Felix
+// walks into them (LemurianShipDoors).
 typedef enum LEMURIAN_SHIP_CABINS_EXIT
 {
     EXIT_LOGBOOK_ROOM_TO_TWO_JELLY_ROOM = 2,

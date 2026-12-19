@@ -2,8 +2,36 @@
 // from in battle and on the field, and the field menu.
 
 #include "window_internal.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "field/field.h"
 #include "field/field_state.h"
 #include "field/map_grid.h"
+#include "graphics/glyph.h"
+#include "menu/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/menu_list.h"
+#include "window/scales.h"
+#include "window/screens.h"
+#include "window/select.h"
+
+// Entries a selection row can list.
+#define SELECTION_MENU_ENTRY_LIMIT 16
+
+// The cell behavior 16 pixels ahead of the leader when there is something to
+// search there, else 0.
+Sint32 fdActorGetCueMetatileAheadOfCurrentStub(void);
+
+// Which selection icon records mnSelectionMenuFindFreeIcon looks in.
+typedef enum SELECTION_ICON_GROUP
+{
+    SELECTION_ICON_ROW    = 0, // the seven icons of the row
+    SELECTION_ICON_CHOSEN = 1  // the five icons already chosen; any nonzero
+} SELECTION_ICON_GROUP;
 
 // Called before their definitions.
 Sint32 mnSelectionMenuFindFreeIcon(Sint32 kind);
@@ -1742,11 +1770,3 @@ Uint32 mnRunSelectionForValue(Uint32 initIndex)
     mnSelectionMenuClose();
     return result;
 }
-
-#undef SELECTION_NO_CANCEL
-#undef SELECTION_CANCELLABLE
-#undef SELECTION_FIXED
-#undef SELECTION_LAST_PLACE
-#undef ARROW_SCROLL_TICKS
-#undef SELECTION_SCROLL_ON
-#undef SELECTION_SCROLL_BACK

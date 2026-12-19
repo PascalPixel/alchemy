@@ -2,6 +2,14 @@
 // that fall round the caster of Avoid.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "game/main_routine_state.h"
+#include "scene_ids.h"
+#include "sprite_ids.h"
 
 // Per-tick update: spins by FACING_STEP + timer * 80 a tick, speeding up (timer
 // counts up) until timer * 80 reaches FACING_STEP: from 1/16 turn a tick to

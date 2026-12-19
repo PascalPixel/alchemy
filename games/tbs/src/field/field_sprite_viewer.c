@@ -3,6 +3,9 @@
 // each one's sprite, animation, priority and colour mode.
 
 #include "field_internal.h"
+#include "field_animation.h"
+#include "resource_ids.h"
+#include "graphics/graphics.h"
 
 // The debug sprite viewer's ring scale (sprite_viewer_scale.c).
 extern const SPR_SCALE SpriteViewerScale;
@@ -761,6 +764,3 @@ void fdSpriteViewerPlaceRing(void)
             angle += pairedFacingStep;
     }
 }
-
-#undef SPRITE_VIEWER_DEFINE_SET_LAYER
-#undef ANGLE_BITS

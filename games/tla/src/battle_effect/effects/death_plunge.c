@@ -1,6 +1,12 @@
 // Death Plunge and Death Leap, the user's leap at a foe.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
 
 #define DEATH_PLUNGE_TICKS           96
 // The plunge strikes: the target flashes, the user flashes and the damage
@@ -304,16 +310,3 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef DEATH_PLUNGE_TICKS
-#undef DEATH_PLUNGE_STRIKE_TICK
-#undef DEATH_PLUNGE_LAND_TICK
-#undef DEATH_PLUNGE_BURST_TICK
-#undef DEATH_PLUNGE_RUN_PERCENT
-#undef DEATH_PLUNGE_RING_FLASHES
-#undef DEATH_LEAP_BURST_SLOTS
-#undef DEATH_LEAP_BURSTS
-#undef DEATH_LEAP_BURST_TICKS
-#undef DEATH_LEAP_RINGS
-#undef DEATH_LEAP_RING_GROWTH_SHIFT
-#undef DEATH_LEAP_RING_FADE

@@ -9,8 +9,8 @@
 
 #include "item_ids.h"
 #include "field/field.h"
-#include "game/game.h"
-#include "scene/scene.h"
+#include "flags.h"
+#include "scene/exits/madra.h"
 #include "field/script_inline.h"
 #include "edition.h"
 #include "field/field_sprite.h"
@@ -31,11 +31,11 @@
 // Set once the man focusing on making ice has groaned on this visit.
 #define FLAG_MADRA_FOCUSING_MAN_GROANED    FLAG_SCENE_TEMP(0x11)
 
-// The passages between the houses' rooms (scene_exits.h names only the exits
-// between scenes). An exit and the entrance on its side share a number. The
-// mushroom house, the elder's house and the inn each have stairs along the back
-// wall of their ground floor up to a floor above; the inn's upper floor has a
-// door on to its bedrooms, which have a door of their own out to Madra.
+// The passages between the houses' rooms (scene/exits/madra.h names only the
+// exits between scenes). An exit and the entrance on its side share a number.
+// The mushroom house, the elder's house and the inn each have stairs along the
+// back wall of their ground floor up to a floor above; the inn's upper floor
+// has a door on to its bedrooms, which have a door of their own out to Madra.
 typedef enum MADRA_ROOMS_HOUSES_PASSAGE
 {
     MADRA_ROOMS_MUSHROOM_HOUSE_TO_UPSTAIRS = 3,

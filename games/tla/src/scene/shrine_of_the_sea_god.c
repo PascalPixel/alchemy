@@ -21,9 +21,11 @@
 #include "field/call.h"
 #include "field/script_inline.h"
 #include "field/field_engine.h"
-#include "game/game.h"
+#include "flags.h"
 #include "scene/ground_effects.h"
-#include "scene/scene.h"
+#include "scene/scene_actors.h"
+#include "scene/exits/shrine_of_the_sea_god.h"
+#include "scene/exits/world_map.h"
 #include "scene/shrine_of_the_sea_god.h"
 #include "text/msg_ids.h"
 
@@ -1047,8 +1049,6 @@ UNUSED void scShrineOfTheSeaGodSetLeaderIgnoresRises(void)
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
 }
-
-void scActorsSetDrawn(Sint32 show, Sint32 first, Uint32 count);
 
 // Draws (show 1) or stops drawing the exterior's three unseen blocks.
 void scShrineOfTheSeaGodSetBlocksShown(Sint32 show)

@@ -1,6 +1,8 @@
 // Flare, and an unused function that lists the indices around a value.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
 
 // Ticks of the flare.
 #define FLARE_TICKS          60
@@ -89,10 +91,11 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
             if (flame->variant >= 0
                 && flame->variant < FLARE_FLAME_PICTURES * FLARE_PICTURE_TICKS)
             {
-                picture = flame->variant / FLARE_PICTURE_TICKS;
+                const Uint8 *puffWidths = BattleEffectEmberStreakPictureWidths;
+                picture                 = flame->variant / FLARE_PICTURE_TICKS;
                 // UB: width is assigned in one argument and read in another.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
-                width = BattleEffectEmberStreakPictureWidths[picture];
+                width = puffWidths[picture];
                 draw(canvas,
                      state->sheet + BattleEffectEmberStreakPictures[picture],
                      flame->x - (width >> 1),
@@ -102,10 +105,7 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
 #else
                 draw(canvas,
                      state->sheet + BattleEffectEmberStreakPictures[picture],
-                     flame->x
-                         - ((width =
-                                 BattleEffectEmberStreakPictureWidths[picture])
-                            >> 1),
+                     flame->x - ((width = puffWidths[picture]) >> 1),
                      flame->y + BattleEffectEmberStreakPictureBiasY[picture],
                      width,
                      BattleEffectEmberStreakPictureHeights[picture]);
@@ -113,7 +113,7 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
                 if (args->variant != EFFECT_VARIANT_BASIC)
                 {
 #if FIX_UNSEQUENCED_SIDE_EFFECT
-                    width = BattleEffectEmberStreakPictureWidths[picture];
+                    width = puffWidths[picture];
                     draw(canvas,
                          state->sheet
                              + BattleEffectEmberStreakPictures[picture],
@@ -127,10 +127,7 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
                     draw(canvas,
                          state->sheet
                              + BattleEffectEmberStreakPictures[picture],
-                         flame->x
-                             - ((width = BattleEffectEmberStreakPictureWidths
-                                     [picture])
-                                >> 1),
+                         flame->x - ((width = puffWidths[picture]) >> 1),
                          (flame->y
                           + BattleEffectEmberStreakPictureBiasY[picture])
                              - 16,
@@ -141,7 +138,7 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
                 if (args->variant == EFFECT_VARIANT_STRONGEST)
                 {
 #if FIX_UNSEQUENCED_SIDE_EFFECT
-                    width = BattleEffectEmberStreakPictureWidths[picture];
+                    width = puffWidths[picture];
                     draw(canvas,
                          state->sheet
                              + BattleEffectEmberStreakPictures[picture],
@@ -155,10 +152,7 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
                     draw(canvas,
                          state->sheet
                              + BattleEffectEmberStreakPictures[picture],
-                         flame->x
-                             - ((width = BattleEffectEmberStreakPictureWidths
-                                     [picture])
-                                >> 1),
+                         flame->x - ((width = puffWidths[picture]) >> 1),
                          (flame->y
                           + BattleEffectEmberStreakPictureBiasY[picture])
                              - 32,
@@ -216,10 +210,3 @@ UNUSED Sint32 btEffectBuildCenteredIndexList(BATTLE_EFFECT_INDEX_WINDOW *window,
     }
     return outputCount;
 }
-
-#undef FLARE_TICKS
-#undef FLARE_ARC_COUNT
-#undef FLARE_ARC_RADIUS_X
-#undef FLARE_ARC_RADIUS_Y
-#undef FLARE_FLAME_PICTURES
-#undef FLARE_PICTURE_TICKS

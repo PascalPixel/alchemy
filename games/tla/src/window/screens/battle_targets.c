@@ -1,7 +1,27 @@
 // Choosing a battle target.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "enemy_ids.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/battle.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+#include "window/select.h"
 #include "window/target_track.h"
+
+// A unit's place projected onto the screen, as the target cursor reads it.
+typedef struct TARGET_POINT
+{
+    Sint32 x;
+    Sint32 y;
+    Sint32 z;
+} TARGET_POINT;
 
 // Widths in tiles that fit each language's text: the "Set Djinni" window
 // (MsgSetDjinni) and the list of conditions an action cures; and the Mystery
@@ -955,17 +975,3 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
 #    undef TARGET_SET_DJINNI_WIDTH_SPANISH
 #    undef TARGET_CONDITION_LIST_WIDTH_SPANISH
 #endif
-#undef TARGET_CONDITION_LIST_WIDTH
-#undef TARGET_MYSTERY_NAME_COPY
-#undef TARGET_MYSTERY_NAME_CAPACITY
-#undef TARGET_GAUGE_WIDTH
-#undef TARGET_ONE_LINE_WIDTH
-#undef TARGET_HELP_COLUMN
-#undef TARGET_CONDITION_LIST_WINDOW
-#undef TARGET_BOB
-#undef TARGET_NAME_WINDOW_ROW
-#undef TARGET_NAME_INTERIOR_WIDTH
-#undef TARGET_VIEW_OFFSET_ENEMIES
-#undef TARGET_VIEW_OFFSET_PARTY
-#undef TARGET_REDRAW_SPREAD
-#undef TARGET_REDRAW_ALL

@@ -1,18 +1,18 @@
 // The ropes' phases, the tints a field Psynergy fades toward, and the scripts
 // that hold and release a field effect.
 
+#include "rom_table.h"
 #include "field/actor_script.h"
 #include "field/field.h"
 
-// Six words of zero. The functions that read them also write to them (wave
-// phases and two flags), but they lie in the cartridge, so the writes are lost
-// and each stays zero.
-const Sint32 RopeLashPhase               = 0;
-const Sint32 RopeUntiePhase              = 0;
-const Sint32 RopeDebugSwinging           = 0;
-const Sint32 TightropeLashPhase          = 0;
-const Sint32 TightropeUntiePhase         = 0;
-const Sint32 TightropeDebugSwinging      = 0;
+// UB: the rope scripts write to six words in cartridge ROM. The words stay
+// zero. FIX_ROPE_ROM_WRITES skips the ineffective stores.
+ROM_TABLE Sint32 RopeLashPhase               = 0;
+ROM_TABLE Sint32 RopeUntiePhase              = 0;
+ROM_TABLE Sint32 RopeDebugSwinging           = 0;
+ROM_TABLE Sint32 TightropeLashPhase          = 0;
+ROM_TABLE Sint32 TightropeUntiePhase         = 0;
+ROM_TABLE Sint32 TightropeDebugSwinging      = 0;
 
 // The eight tints the screen fades toward while a field Psynergy is cast:
 // picked by the Psynergy, by a FLAG_PSYNERGY_TINT flag, or at a summon tablet
@@ -26,7 +26,7 @@ const Uint32 FieldPsynergyCastColors[8] = {
 
 // A script that releases its actor at once: a Mind Read crescent's end, once it
 // reaches the caster (fdMindReadUpdateCrescent).
-const Sint32 MindReadCrescentEndScript[] = {
+const Sint32     MindReadCrescentEndScript[] = {
     SC_RELEASE,
 };
 

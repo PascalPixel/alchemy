@@ -28,15 +28,15 @@
 
 #include "ability_ids.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script.h"
+#include "sounds.h"
 #include "field/field_psynergy_state.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
+#include "scene/exits/goma_cave.h"
+#include "scene/exits/world_map.h"
+#include "scene/field_effect_spawn.h"
 #include "scene/goma_cave.h"
 #include "text/msg_ids.h"
-#include "scene/field_effect_spawn.h"
 
 extern SCENE_ENTRANCE GomaCaveEntranceEntrances[];
 extern Uint32         GomaCaveEntranceExits[];

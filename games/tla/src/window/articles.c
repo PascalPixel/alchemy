@@ -218,12 +218,12 @@ const Uint8 WindowSpriteCursorBobOffsets[80] = {
 
 // A swing along an arc of radius 4, as {x, y} pairs: x runs 0, 4, 0, -4, 0 while y rises at each
 // side.
-const Sint8 WindowSpriteWobbleOffsets[40] = {
-    0, 4, 1, 4, 2, 3, 3, 2,
-    4, 1, 4, 0, 4, 1, 3, 2,
-    2, 3, 1, 4, 0, 4, -1, 4,
-    -2, 3, -3, 2, -4, 1, -4, 0,
-    -4, 1, -3, 2, -2, 3, -1, 4,
+const Sint8 WindowSpriteWobbleOffsets[20][2] = {
+    {0, 4}, {1, 4}, {2, 3}, {3, 2},
+    {4, 1}, {4, 0}, {4, 1}, {3, 2},
+    {2, 3}, {1, 4}, {0, 4}, {-1, 4},
+    {-2, 3}, {-3, 2}, {-4, 1}, {-4, 0},
+    {-4, 1}, {-3, 2}, {-2, 3}, {-1, 4},
 };
 
 // Nothing in the game reads these 16 bytes.
@@ -232,7 +232,7 @@ const Uint8 WindowSpriteWobbleTail[16] = {
 };
 
 // A hop of up to 8 pixels over 16 ticks, for WINDOW_SPRITE_MOTION_HOP_UP and the other hops.
-const Uint8 WindowSpriteBounceOffsets[16] = {
+const Sint8 WindowSpriteBounceOffsets[16] = {
     0, 1, 1, 2, 3, 4, 6, 8, 6, 4, 3, 2, 1, 1, 0, 0,
 };
 // clang-format on

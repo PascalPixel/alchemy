@@ -37,6 +37,28 @@ debug screens. The conceptual architecture is described in
   the field, a shared tile strip in battle, or instant direct-tile blits in
   menus.
 
+## Tile 7 in window transitions
+
+`mnScanlineWindowBuildSpans` treats `0xf007` as either straight side of a
+window even though the tile is blank. The mGBA probe replays the first 26,000
+frames of a new game, accepts the default names and declines the transfer.
+Across the six editions it found no `0xf007` in the visible tilemap at upload
+or in 102 calls to `mnScanlineWindowFillSpans`, 48 of them with borders. Which
+screen, if any, places that tile remains unknown.
+
+The probe then restores a transition and supplies test rows. A lone `0xf007`
+in column 4 sets `WIN1H` to `0x2028` on all eight lines. Two of them in columns
+4 and 12 produce `0x2068`, the same span as a left and right border there.
+Neither `0x0007` nor `0xe007` starts a span.
+
+With libmgba installed and the matching ROM and ELF built, run the English
+probe from the Alchemy root. Use `render::window_spans` for all six editions.
+
+```sh
+ALCHEMY_ROOT="$PWD" cargo test --manifest-path ../alchemy-devtools/Cargo.toml \
+  --release --features render render::window_spans::tla_en -- --ignored --nocapture
+```
+
 ## Pause menu and saving UI
 
 ![The Pause menu in Daila opens Save your quest, selects slot 1, and confirms Your game was saved](https://alchemy.pascalpixel.com/tla/guides/window/save.gif)
@@ -52,7 +74,9 @@ save slots (flash write safety is covered in
 
 | File(s)                                                                                                | Role                                                                                           |
 | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `window_internal.h`                                                                                    | Shared internal header included by each `window_*.c` translation unit                          |
+| `window_internal.h`                                                                                    | Window state, layout and drawing helpers                                                       |
+| `message_codes.h`, `decoded_text.h`                                                                    | Control codes before and after the message decoder expands the text                            |
+| `screens/command_row.h`, `screens/battle_menu.h`                                                       | Animated command icons and battle list layout                                                  |
 | `window_windows.c`, `window_borders.c`, `window_icons.c`, `window_sprites.c`                           | Window lifecycle, zoom borders, icons, portraits, and cursor sprites                           |
 | `window_decode.c`, `window_messages.c`, `window_typing.c`, `window_measure.c`                          | Context-Huffman decoding, message queue, per-tick typing, and line measurement                 |
 | `window_glyphs.c`, `window_text_tiles.c`, `window_selection.c`, `window_shortcuts.c`, `window_debug.c` | Glyph blitting, tile-strip text, selectors, shortcuts, and debug window helpers                |

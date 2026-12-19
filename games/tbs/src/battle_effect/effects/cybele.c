@@ -1,6 +1,15 @@
 // The Cybele summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "battle/battle_actor.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Ticks of Cybele's whole run.
 #define CYBELE_TICKS        366
@@ -652,27 +661,3 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     btEffectEndCanvasLayer();
 }
-
-#undef CYBELE_FIRST_SPARK
-#undef CYBELE_FIRST_THORN
-#undef CYBELE_FIRST_CHIP
-#undef CYBELE_DUST_PICTURE
-#undef CYBELE_BLAST_PICTURES
-#undef CYBELE_SPRITES
-#undef CYBELE_FACE_LEFT_SPRITE
-#undef CYBELE_FACE_RIGHT_SPRITE
-#undef CYBELE_CANVAS_X
-#undef CYBELE_DISSOLVE_RUNS
-#undef CYBELE_DISSOLVE_BAND
-#undef CYBELE_DISSOLVE_PIXELS
-#undef CYBELE_VINE_TICKS
-#undef CYBELE_VINE_GROW_TICKS
-#undef CYBELE_VINES_DRAWN
-#undef CYBELE_FLYING_CHIPS
-#undef CYBELE_FIRST_FLYING_CHIP
-#undef CYBELE_TARGET_SPARKS
-#undef CYBELE_SPARKS_END
-#undef CYBELE_TARGET_DUST
-#undef CYBELE_TARGET_DUST_DRAWN
-#undef CYBELE_DUST_SPREAD
-#undef CYBELE_DUST_LAST_TICK

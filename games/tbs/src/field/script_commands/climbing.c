@@ -1,6 +1,13 @@
 // Jumping and climbing on the field.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
+#include "macros.h"
+#include "sprite_ids.h"
 
 // The map grid's metatiles seen one row south and one row north:
 // MAPGRID_METATILES_SOUTH[i] is the metatile below MAPGRID_METATILES[i].
@@ -280,7 +287,3 @@ failure:
     fdScriptEnd();
     return -1;
 }
-
-#undef MAPGRID_METATILES_SOUTH
-#undef MAPGRID_METATILES_NORTH
-#undef METATILE_MIDDLE

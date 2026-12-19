@@ -2,6 +2,14 @@
 // sound it plays.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "ability_ids.h"
+#include "battle/battle.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "menu/item_use.h"
+#include "menu/menu.h"
 
 // Unused: lends HIGHLIGHT_PALETTE to the item icons and makes the highlight in
 // the palette below it instead.

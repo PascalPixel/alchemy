@@ -1,6 +1,16 @@
 // The Game Ticket counter, the gift items and every shop's stock.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "flags.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "item_ids.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
 
 // Gives a Game Ticket once the party's spending in shops reaches the next
 // ticket's cost, and lets the player choose who takes it.

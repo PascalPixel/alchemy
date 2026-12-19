@@ -2,6 +2,26 @@
 // shaded discs, the mirrored palette), then the Ulysses summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "battle/battle_state.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "sprite_ids.h"
+
+// A scale of one in 16.16 on both axes.
+extern const SPR_SCALE UlyssesParticleScale;
+
+// Ulysses: where the mage's sprites sit, the summon's pictures, and where its
+// six particles start.
+extern const Uint8     UlyssesObjectX[];
+extern const Uint8     UlyssesObjectZ[];
+extern const Uint8     UlyssesPictureWidths[];
+extern const Uint8     UlyssesPictureHeights[];
+extern const Uint16    UlyssesPictures[];
+extern const Sint8     UlyssesParticleStarts[][5];
 
 // Takes the first free sprite of the actor system's pool with a new animation
 // entry. Its callers also pass the sprite's OAM shape and mode, which it leaves
@@ -1213,57 +1233,3 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     }
 }
-
-#undef ULYSSES_MAGE_SPRITES
-#undef ULYSSES_FLAKE_SPRITE
-#undef ULYSSES_FLAKE_ANIMATION
-#undef ULYSSES_FLAKE
-#undef ULYSSES_PICTURES
-#undef ULYSSES_SILHOUETTE_WIDTH
-#undef ULYSSES_SILHOUETTE_HEIGHT
-#undef ULYSSES_FLAKE_PICTURES
-#undef ULYSSES_RUNE_CIRCLE_PICTURES
-#undef ULYSSES_YELLOW_ORB_PICTURES
-#undef ULYSSES_CRESCENT_WIDTH
-#undef ULYSSES_CRESCENT_HEIGHT
-#undef ULYSSES_CRESCENT_SCALE
-#undef ULYSSES_TICKS
-#undef ULYSSES_RUNE_CIRCLES_TICK
-#undef ULYSSES_RUNE_CIRCLE_INTERVAL
-#undef ULYSSES_SILHOUETTE_TICK
-#undef ULYSSES_APPEAR_TICK
-#undef ULYSSES_SILHOUETTE_END_TICK
-#undef ULYSSES_RUNE_CIRCLES_FADE_TICK
-#undef ULYSSES_STRIKES_TICK
-#undef ULYSSES_FLARE_TICK
-#undef ULYSSES_FLAKE_TICK
-#undef ULYSSES_FLAKE_SWAY
-#undef ULYSSES_SILHOUETTE_SWELL
-#undef ULYSSES_GLOW_PALETTE
-#undef ULYSSES_GLOW_COLORS
-#undef ULYSSES_GLOW_TICKS
-#undef ULYSSES_GLOW_END
-#undef ULYSSES_GLOW_RED
-#undef ULYSSES_GLOW_BLUE
-#undef ULYSSES_RUNE_CIRCLE_GROWTH
-#undef ULYSSES_RUNE_CIRCLE_HOLD_TICKS
-#undef ULYSSES_RUNE_CIRCLE_TILT_TICKS
-#undef ULYSSES_RUNE_CIRCLE_TILT_X
-#undef ULYSSES_RUNE_CIRCLE_TILT_Z
-#undef ULYSSES_BURST_FLAME_TICKS
-#undef ULYSSES_FLARE_FLAME_TICKS
-#undef ULYSSES_FLARE_FLAMES
-#undef ULYSSES_STRIKES
-#undef ULYSSES_STRIKE_INTERVAL
-#undef ULYSSES_STRIKE_FLAME_TICKS
-#undef ULYSSES_STRIKE_FLAKE_TICK
-#undef ULYSSES_STRIKE_FLAKE_TICKS
-#undef ULYSSES_STRIKE_CRESCENT_TICK
-#undef ULYSSES_STRIKE_CRESCENT_TICKS
-#undef ULYSSES_STRIKE_CLOSE_TICK
-#undef ULYSSES_STRIKE_POWER_TICK
-#undef ULYSSES_STRIKE_HIT_TICK
-#undef ULYSSES_STRIKE_BURST_TICKS
-#undef ULYSSES_SPARKS
-#undef ULYSSES_STRIKE_SPARKS
-#undef ULYSSES_SPARK_COUNT

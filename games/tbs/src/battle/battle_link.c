@@ -1,6 +1,8 @@
 // Link battles: the parties and Djinn exchanged, and the turn handshake.
 
 #include "battle_internal.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // The longest "Enemy" label the opponent's names take before them; the European
 // editions also put a space after it.
@@ -392,5 +394,3 @@ Sint32 btClearSerialTransferPayload(void)
 {
     return slWordsClear(SerialTransfer.payload, 16);
 }
-
-#undef OPPONENT_SLOT_NONE

@@ -2,6 +2,7 @@
 // the sound test's labels and the debug warps' names; The Broken Seal's
 // scales.c.
 
+#include "rom_table.h"
 #include "sprite_ids.h"
 #include "game/character_ids.h"
 #include "window/settings_menu.h"
@@ -42,20 +43,20 @@ const Uint8 WindowColorWaveTable[96] = {
 
 // The settings menu's command icons for each setting's choices: message speed Slow, Normal and
 // Fast.
-const Sint8 SettingsMenuSpeedIcons[3] = {
+ROM_TABLE_IN_RODATA Sint8 SettingsMenuSpeedIcons[3] = {
     COMMAND_ICON_SPEED_SLOW,
     COMMAND_ICON_SPEED_NORMAL,
     COMMAND_ICON_SPEED_FAST,
 };
 
 // Speech Off and On.
-const Sint8 SettingsMenuSpeechIcons[2] = {
+ROM_TABLE_IN_RODATA Sint8 SettingsMenuSpeechIcons[2] = {
     COMMAND_ICON_SPEECH_OFF,
     COMMAND_ICON_SPEECH_ON,
 };
 
 // Auto-Sleep Off and On.
-const Sint8 SettingsMenuSleepIcons[2] = {
+ROM_TABLE_IN_RODATA Sint8 SettingsMenuSleepIcons[2] = {
     COMMAND_ICON_AUTO_SLEEP_OFF,
     COMMAND_ICON_AUTO_SLEEP_ON,
 };

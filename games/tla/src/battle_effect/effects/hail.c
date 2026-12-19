@@ -1,6 +1,21 @@
 // Hail and Ground, and the battle camera's shakes.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// Hail's four ice chip pictures.
+extern const Uint8     HailPictureWidths[];
+extern ROM_TABLE Uint8 HailPictureHeights[];
+extern const Uint16    HailPictures[];
+// Ground: the crackles' flips, and the portals' pictures and places.
+extern const Uint8     GroundCrackleFlips[];
+extern const Uint8     GroundPortalWidths[];
+extern const Uint8     GroundPortalHeights[];
+extern const Uint16    GroundPortalPictures[];
+extern const Uint8     GroundPortalX[];
+extern const Uint8     GroundPortalY[];
 
 #define HAIL_CHIPS      64        // ice chips in PARTICLES
 

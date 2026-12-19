@@ -4,6 +4,9 @@
 // their tiles.
 
 #include "field_engine_internal.h"
+#include "macros.h"
+#include "field/ground_mask.h"
+#include "field/map_grid.h"
 
 // A screen row's map metatile, in pixels, in an OAM entry's 8-bit y, as
 // MAPGRID_METATILE_PIXEL_MASK is for a whole pixel coordinate.
@@ -300,6 +303,3 @@ void fdEffectSpriteInitWithFadeOverlayBlended(EFFECT_SPR *sprite,
     sprite->oam.palette    = 0;
     sprite->oam.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
 }
-
-#undef METATILE_GRID_ROW_MASK
-#undef METATILE_BLANK_OVERLAY

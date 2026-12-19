@@ -1,6 +1,14 @@
 // The Thor summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "field/stubs.h"
+#include "sound/stubs.h"
 
 // Ticks of the ring, triangle and beam.
 #define THOR_OPENING_TICKS 170
@@ -830,15 +838,3 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
     }
     btEffectEndCanvasLayer();
 }
-
-#undef THOR_PARTICLES
-#undef THOR_HAMMER_GLOW_PICTURE
-#undef THOR_DIMMED_MOTES
-#undef THOR_LAUNCH_SPARKS
-#undef THOR_SPRITE_PICTURES
-#undef THOR_BEAM_FLASH_LEVEL
-#undef THOR_BOLT_FLASH_LEVEL
-#undef THOR_SINK_TICK
-#undef THOR_APPEAR_TICK
-#undef THOR_PUSH_TICK
-#undef THOR_DAMAGE_TICK

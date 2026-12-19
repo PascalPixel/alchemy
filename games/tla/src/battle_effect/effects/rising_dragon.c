@@ -1,6 +1,20 @@
 // Rising Dragon and Heartbreak.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+
+// Heartbreak: the burst of sparks at the figure's hand, and the heart in its
+// fist burning away.
+extern const Uint8     HeartbreakSparkBurstWidths[];
+extern const Uint8     HeartbreakSparkBurstHeights[];
+extern const Uint16    HeartbreakSparkBurstPictures[];
+extern const Uint8     HeartbreakHeartBurnHeights[];
+extern ROM_TABLE Uint8 HeartbreakHeartBurnY[];
+extern const Uint16    HeartbreakHeartBurnPictures[];
 
 // The first strike drives the target to this percent of its place's x, and
 // every strike after it to LATER_STRIKE_ANCHOR_PERCENT, lowered in every
@@ -554,7 +568,8 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
         // The burst of sparks, three ticks a picture from tick 28.
         if (frame >= 28 && frame < 40)
         {
-            Sint32 picture = (frame - 28) / 3;
+            const Uint8 *burstHeights = HeartbreakSparkBurstHeights;
+            Sint32       picture      = (frame - 28) / 3;
 
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -562,10 +577,9 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
                                  RamMapMetatileBuffer + FIGURE_SPARK_BURST
                                      + HeartbreakSparkBurstPictures[picture],
                                  46 - HeartbreakSparkBurstWidths[picture] / 2,
-                                 y - HeartbreakSparkBurstHeights[picture] / 2
-                                     + 61,
+                                 y - burstHeights[picture] / 2 + 61,
                                  HeartbreakSparkBurstWidths[picture],
-                                 HeartbreakSparkBurstHeights[picture]);
+                                 burstHeights[picture]);
             }
             else
             {
@@ -574,10 +588,9 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
                                      + HeartbreakSparkBurstPictures[picture],
                                  HeartbreakSparkBurstWidths[picture] / 2
                                      - HeartbreakSparkBurstWidths[picture] + 82,
-                                 y - HeartbreakSparkBurstHeights[picture] / 2
-                                     + 61,
+                                 y - burstHeights[picture] / 2 + 61,
                                  HeartbreakSparkBurstWidths[picture],
-                                 HeartbreakSparkBurstHeights[picture]);
+                                 burstHeights[picture]);
             }
         }
 
@@ -660,34 +673,3 @@ void btEffectRunHeartbreak(BATTLE_EFFECT_PARM *args)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef LATER_STRIKE_ANCHOR_PERCENT
-#undef DRAGON_SEGMENTS
-#undef DRAGON_CORNERS
-#undef DRAGON_SPARKS
-#undef DRAGON_ARC_END
-#undef DRAGON_ARC_SPEED
-#undef DRAGON_SCALE
-#undef DRAGON_SECOND_TURN
-#undef DRAGON_HEAD_TURN
-#undef RISING_DRAGON_VERTICES
-#undef RISING_DRAGON_STRIP
-#undef RISING_DRAGON_HEAD_PICTURE
-#undef FIRST_STRIKE_ANCHOR_PERCENT
-#undef FIGURE_TICKS
-#undef FIGURE_SPARK_BURST_TICK
-#undef FIGURE_HIT_TICK
-#undef FIGURE_BODY
-#undef FIGURE_BODY_WIDTH
-#undef FIGURE_BODY_HEIGHT
-#undef FIGURE_ARM_CLENCHED
-#undef FIGURE_ARM_CLENCHED_WIDTH
-#undef FIGURE_ARM_CLENCHED_HEIGHT
-#undef FIGURE_ARM_REACHING
-#undef FIGURE_ARM_REACHING_WIDTH
-#undef FIGURE_ARM_REACHING_HEIGHT
-#undef FIGURE_SPARK_BURST
-#undef FIGURE_HEART
-#undef FIGURE_HEART_WIDTH
-#undef FIGURE_HEART_HEIGHT
-#undef FIGURE_SWAY

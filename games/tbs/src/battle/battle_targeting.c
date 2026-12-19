@@ -1,6 +1,7 @@
 // The targets an enemy's or a confused unit's ability picks.
 
 #include "battle_internal.h"
+#include "game/character.h"
 
 #if !FIX_POINTER_OUTSIDE_OBJECT
 // BATTLE_STATE's unit lists, read as one array of halfwords.

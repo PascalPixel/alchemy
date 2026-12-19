@@ -2,10 +2,32 @@
 // party's weapon sprites.
 
 #include "battle_internal.h"
+#include "sprite_ids.h"
+#include "battle/weapon_kind.h"
+#include "field/stubs.h"
+#include "game/character_ids.h"
+#include "game/stubs.h"
+
+// Each character's battle sprite for each weapon kind (btUnitGetWeaponSprite).
+extern const Uint16 BattleUnitWeaponAnimationsIsaac[];
+
+extern const Uint16 BattleUnitWeaponAnimationsGaret[];
+
+extern const Uint16 BattleUnitWeaponAnimationsIvan[];
+
+extern const Uint16 BattleUnitWeaponAnimationsMia[];
+
+extern const Uint16 BattleUnitWeaponAnimationsJenna[];
+
+extern const Uint16 BattleUnitWeaponAnimationsFelix[];
+
+extern const Uint16 BattleUnitWeaponAnimationsSheba[];
+
+extern const Uint16 BattleUnitWeaponAnimationsPiers[];
 
 // Readies every unit's sprites, destroying those of units no longer in the
 // battle, and sets each unit's pose again.
-void btObjectPut(void)
+void                btObjectPut(void)
 {
     Sint16 list[UNIT_MAX];
 

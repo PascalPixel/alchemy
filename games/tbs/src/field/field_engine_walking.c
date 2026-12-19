@@ -2,6 +2,18 @@
 // damage.
 
 #include "field_engine_internal.h"
+#include "ability_ids.h"
+#include "flags.h"
+#include "sounds.h"
+#include "battle/stubs.h"
+#include "field/emote.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "graphics/display_transition.h"
+#include "graphics/palette_buffers.h"
+#include "sound/stubs.h"
 
 // Clears the field's twelve pending requests (see FIELD_STATE).
 void fdClearRequests(void)
@@ -508,7 +520,3 @@ void fdWorldMapUnfreeze(void)
         state->camera->paused = 0;
     }
 }
-
-#undef HEAVY_DAMAGE
-#undef POISON_HP_PARTS
-#undef VENOM_HP_PARTS

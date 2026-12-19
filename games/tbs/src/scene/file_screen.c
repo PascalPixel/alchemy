@@ -9,16 +9,17 @@
 #include "item_ids.h"
 #include "macros.h"
 #include "resource_ids.h"
-#include "debug/debug.h"
-#include "field/script.h"
+#include "sounds.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
-#include "scene/title.h"
-#include "sound/sound_driver_symbols.h"
+#include "field/script.h"
 #include "game/system_call.h"
+#include "graphics/graphics.h"
+#include "scene/exits/vale.h"
+#include "scene/exits/world_map.h"
+#include "scene/title.h"
+#include "text/msg_ids.h"
 #include "window/grid.h"
 #include "window/text_font.h"
-#include "text/msg_ids.h"
 
 Sint32             scInit(void);
 extern Uint32      FileScreenExits[];
@@ -1378,9 +1379,9 @@ scFileScreenPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
                          >> INVENTORY_QUANTITY_SHIFT;
                     }
                 }
-                // DEAD: the ROM shifts the count into the high halfword before
-                // testing the offset and back down on either path. All five
-                // bits survive both shifts.
+                // DEAD: the five-bit count survives the round trip, but
+                // the ROM keeps the shift into the high halfword before
+                // the offset test and the shift back on either path.
                 quantity = (Uint32)j << 16;
                 if (bitOffset < 0)
                 {

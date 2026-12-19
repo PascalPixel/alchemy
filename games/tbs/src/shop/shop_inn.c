@@ -1,6 +1,20 @@
 // The inn: room prices, checking in and the night's sleep.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "field/engine_stubs.h"
+#include "field/scene_tables.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "shop/shop.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
+
+// The inn the inn's own code names (mnInnCheckIn's innId, a row of
+// InnPricesPerGuest); each town's script names its own inn where it opens it.
+#define INN_ID_XIAN 5
 
 // The innkeeper's lines, in message order from MsgInnWelcome.
 typedef enum INN_MESSAGE_ID

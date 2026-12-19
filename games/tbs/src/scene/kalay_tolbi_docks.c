@@ -50,11 +50,11 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/actor_script.h"
 #include "field/script_inline.h"
-#include "field/speaker.h"
-#include "graphics/graphics.h"
+#include "scene/exits/tolbi_ship.h"
+#include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
 
 extern Uint16         KalayTolbiDocksKalayDoorMetatiles[];

@@ -1,6 +1,13 @@
 // Haunt and the orbiting spirals.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// SpiralSheet's pictures.
+#define SPIRAL_WIDTH    32
+#define SPIRAL_HEIGHT   32
 
 // The spirits scattered at the start, up to 64 pixels from their centre.
 #define HAUNT_SCATTERED 512
@@ -254,12 +261,3 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
-
-#undef HAUNT_SCATTERED
-#undef HAUNT_SPIRITS
-#undef HAUNT_SLOTS
-#undef ORBITING_SPIRALS
-#undef ORBITING_SPIRALS_RADIUS
-#undef ORBITING_SPIRALS_INTERVAL
-#undef ORBITING_SPIRALS_LIFE
-#undef ORBITING_SPIRALS_PARTY_START_X

@@ -1,6 +1,15 @@
 // Helm Splitter.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+
+// Helm Splitter's pictures, and where each is drawn.
+extern const Uint8     HelmSplitterPictureWidths[];
+extern ROM_TABLE Uint8 HelmSplitterPictureHeights[];
+extern const Uint16    HelmSplitterPictures[];
+extern const Sint8     HelmSplitterPictureBiasX[];
+extern ROM_TABLE Sint8 HelmSplitterPictureBiasY[];
 
 #define HELM_SPLITTER_TICKS          70
 // The user's leap at the target.
@@ -239,14 +248,3 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef HELM_SPLITTER_TICKS
-#undef HELM_SPLITTER_LEAP_TICKS
-#undef HELM_SPLITTER_STRIKE_TICK
-#undef HELM_SPLITTER_SWIRL_BYTES
-#undef HELM_SPLITTER_SPARK_PICTURES
-#undef HELM_SPLITTER_SPARKS
-#undef HELM_SPLITTER_SPARK_SLOTS
-#undef HELM_SPLITTER_STAR_SIZE
-#undef HELM_SPLITTER_STARS
-#undef HELM_SPLITTER_SWIRL_PICTURES

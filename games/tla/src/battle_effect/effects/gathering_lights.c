@@ -1,6 +1,13 @@
 // Demon Night, Rumble, Haunting and Thorny Grave.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// The gathering lights' motes for each target, and the ticks before the
+// targets' share, by mode.
+extern ROM_TABLE Uint8 GatheringLightsCounts[];
 
 // The evil spirits' modes (btEffectRunGatheringLights), each named for the
 // effect that plays it, and its row of GatheringLightsCounts.
@@ -266,12 +273,3 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
     slCloseEvent(btEffectArmBg1HBlankDMA);
     btEffectEndCanvasLayer();
 }
-
-#undef GATHERING_SPIRITS_SLOTS
-#undef GATHERING_SPIRITS_TARGET_TICKS
-#undef GATHERING_SPIRITS_HIT_TICK
-#undef GATHERING_SPIRITS_DAMAGE_TICK
-#undef GATHERING_SPIRITS_SWAY
-#undef BG_OFFSETS
-#undef SPIRIT_WIDTH
-#undef SPIRIT_HEIGHT

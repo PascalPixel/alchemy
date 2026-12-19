@@ -258,13 +258,28 @@ enum
 #include "field/script_inline.h"
 #include "field/field_engine.h"
 #include "scene/gabomba_statue.h"
-#include "scene/scene.h"
+#include "scene/scene_actors.h"
+#include "scene/exits/gabomba.h"
+#include "scene/exits/kibombo.h"
+#include "field/field_psynergy_state.h"
+#include "scene/scene_effects.h"
+#include "scene/scene_puzzles.h"
 #include "game/game.h"
 #include "macros.h"
 #include "field/call.h"
 #include "field/map.h"
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
+
+// A metatile of Gabomba Statue's channel puzzle: its kind, whether it is
+// blocked, its shape and what stands on it.
+typedef struct PUZZLE_METATILE
+{
+    Uint8 kind;
+    Uint8 blocked;
+    Uint8 state;
+    Uint8 occupied;
+} PUZZLE_METATILE;
 
 void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count);
 void scGabombaStatuePlaceSwitchActors(const Uint16 *entry);
@@ -3968,6 +3983,7 @@ extern Uint32 GabombaStatueChargeBurstScript[];
 // metatiles a run of the charges crosses at most.
 enum
 {
+    CHARGE_COUNT              = 4, // one in each direction from each orb statue
     CHARGE_STEPS_PER_METATILE = 16,
     CHARGE_METATILES_MAX      = 128
 };
@@ -4215,12 +4231,15 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
     actor->sceneWord     = 0;
     fdActorStartIdle(actor);
     fdActorSelectAnimation(actor, ANIM_CHARGE_RUNNING);
+
+    // All four advance in lockstep. Check for completion only after a
+    // whole metatile so the last turn or burst has time to finish.
     for (tries = 0; tries < CHARGE_METATILES_MAX; tries++)
     {
         done = TRUE;
         for (tick = 0; tick < CHARGE_STEPS_PER_METATILE; tick++)
         {
-            for (id = first; id < first + 4; id++)
+            for (id = first; id < first + CHARGE_COUNT; id++)
             {
                 actor = fdActorGet(id);
                 if (actor->chargeState != CHARGE_STOPPED
@@ -4334,8 +4353,11 @@ enum
     CLOCK_SHOWN_PICTURES = 5
 };
 
+// The visible clock and the hidden countdown both run for one minute.
+#define CLOCK_START_TICKS (60 * TICKS_PER_SECOND)
+
 // The depth the clock is drawn at, in front of the room's actors.
-#define CLOCK_DEPTH 236
+#define CLOCK_DEPTH       236
 
 // The offering's countdown clock, MM:SS:T drawn as sprites: the digits that
 // change shrink and grow back each second as it ticks.
@@ -4495,7 +4517,9 @@ void scGabombaStatueCountDown(void)
         clock->timer--;
 }
 
-// Starts the clock at one minute, shown or hidden.
+// The counter survives a return to the room with the party in place.
+// The digit tiles and VRAM entry belong to the current visit and are
+// rebuilt even when the countdown runs hidden.
 void scGabombaStatueStartClock(Sint32 shown)
 {
     CLOCK_WORK *clock = CLOCK_STATE;
@@ -4504,7 +4528,7 @@ void scGabombaStatueStartClock(Sint32 shown)
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
         slWordsClearEntry(clock, sizeof(CLOCK_WORK));
-        clock->timer   = TICKS_PER_SECOND * 60;
+        clock->timer   = CLOCK_START_TICKS;
         clock->ringing = 1;
     }
     tiles = slHeapAllocateEWRAM(1024);
@@ -4541,7 +4565,7 @@ void scGabombaStatueRestartClock(void)
         slSetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
     else
         slSetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
-    clock->timer = TICKS_PER_SECOND * 60;
+    clock->timer = CLOCK_START_TICKS;
 }
 
 // The ticks left on the clock.
@@ -4574,11 +4598,6 @@ void scGabombaStatuePlaceSwitchActors(const Uint16 *entry)
         fdActorSetMetatileOpen(id, (Uint16)kind, (Uint16)flag, actor->layer);
     }
 }
-
-// Finds the current target's table row and shrinks it.
-// clang-format off
-
-// clang-format on
 
 // The shapes scGabombaStatueDrawCogMetatiles writes over the map's from
 // COG_SHAPE_FIRST.

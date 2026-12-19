@@ -2,6 +2,17 @@
 // the battle objects, and the camera they are projected through.
 
 #include "battle_internal.h"
+#include "enemy_ids.h"
+#include "macros.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_camera.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "game/game.h"
+
+// The tilt the battle camera adds while commands are chosen
+// (btCameraApplyTransform).
+extern const FIXED BattleCameraCommandMatrix[];
 
 // The drawing order of a unit's sprite layers (SPR_ANIMATION.priority): its
 // shadow, its body and the overlay drawn with it, and its status icon. A shadow

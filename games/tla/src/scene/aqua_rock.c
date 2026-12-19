@@ -8,7 +8,6 @@
 
 #include "field/field_engine.h"
 #include "field/actor_script.h"
-#include "scene/dust.h"
 #include "engine/wander.h"
 
 #include "graphics/palette_buffers.h"
@@ -188,11 +187,12 @@ extern CUE AquaRockCues[];
 extern CUE AquaRockSlopesCues[];
 extern CUE AquaRockSummitCues[];
 
-#include "game/game.h"
-#include "scene/scene.h"
+#include "flags.h"
+#include "scene/exits/apojii.h"
+#include "scene/exits/aqua_rock.h"
+#include "scene/exits/world_map.h"
 #include "scene/ground_effects.h"
 #include "field/script_inline.h"
-#include "field/call.h"
 #include "macros.h"
 
 // Unused: creates an unseen, still actor of `kind` at a point, untargeted and

@@ -2,6 +2,13 @@
 // the statuses the Status screens list.
 
 #include "menu_internal.h"
+#include "item_state.h"
+#include "field/field_script.h"
+#include "field/stubs.h"
+#include "menu/status.h"
+#include "text/msg_ids.h"
+#include "window/select.h"
+#include "window/stubs.h"
 
 // Shows the Djinn figures of the top row (nonzero) or hides them (0).
 void mnDjinnFiguresSetShown(Sint32 shown)

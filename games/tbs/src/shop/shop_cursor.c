@@ -3,6 +3,12 @@
 // cursor's glides.
 
 #include "shop_internal.h"
+#include "battle/battle.h"
+#include "debug/debug.h"
+#include "field/engine_stubs.h"
+#include "field/scene_tables.h"
+#include "shop/shop.h"
+#include "window/stubs.h"
 
 // The ticks the field's colours take to fade to a shop's tint and back.
 #define SHOP_TINT_TICKS 16
@@ -282,5 +288,3 @@ void mnCursorPlace(WINDOW *window, Sint32 x, Sint32 y)
     }
     mnCursorSet(&shop->cursor, cursorX, cursorY, (Sint8)shop->cursorMoveTicks);
 }
-
-#undef SHOP_TINT_TICKS

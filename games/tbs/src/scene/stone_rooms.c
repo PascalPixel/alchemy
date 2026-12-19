@@ -28,10 +28,10 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "scene/exits/lunpa.h"
+#include "scene/exits/vault.h"
 #include "text/msg_ids.h"
 
 extern const SCENE_ENTRANCE StoneRoomsEntrances[];

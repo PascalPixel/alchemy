@@ -2,6 +2,12 @@
 // impact, linked beside it.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "../psynergy_hands.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
 
 // A hand appears 32 pixels to either side, each moves 14 pixels in, and they
 // lift the target 32 pixels with them.
@@ -113,7 +119,7 @@ ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
 
 // Field effect sprite callback of a particle that scatters 25 pixels from its
 // origin in a random direction, then gathers in front of the caster and is
-// freed: each of Force's FORCE_FLASHES flashes (script_commands_force.c).
+// freed: each of Force's FORCE_FLASHES flashes (force.c).
 void fdEffectUpdateRadialBurst(FIELD_PARTICLE *effect)
 {
     // OUT_AND_BACK_FLYING_OUT must enter OUT_AND_BACK_AIM_BACK immediately.
@@ -214,5 +220,3 @@ Sint32 fdEffectSpawnHeavyImpact(ACTOR *src)
     }
     return 0;
 }
-
-#undef HEAVY_IMPACT_SPARKLES

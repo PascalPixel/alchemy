@@ -56,10 +56,14 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
+#include "scene/exits/altin.h"
+#include "scene/exits/fuchin_temple.h"
+#include "scene/exits/lama_temple.h"
+#include "scene/exits/world_map.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern Sint32         AlpineCrossingFeizhiPath[];

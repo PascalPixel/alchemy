@@ -1,7 +1,14 @@
 // The battle summon menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "game/game.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
 #include "window/djinn_counts.h"
+#include "window/menu_list.h"
 #include "window/summon_order.h"
 
 // Where the Japanese layout differs: the summon list's window and its Djinn
@@ -408,7 +415,3 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     slSynch(1);
     return result;
 }
-
-#undef SUMMON_MENU_WINDOW_X
-#undef SUMMON_MENU_WINDOW_WIDTH
-#undef SUMMON_COST_X

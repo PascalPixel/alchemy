@@ -3,6 +3,10 @@
 // loaded with their colours.
 
 #include "window_internal.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "graphics/glyph.h"
+#include "graphics/graphics.h"
 
 // The encoded icons: the command icons' bases and the pictures drawn over them,
 // the marks an item icon may carry (equipped, broken), and the digits of its

@@ -2,6 +2,8 @@
 // blows its target away.
 
 #include "../script_commands_internal.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
 
 // Whirlwind's particles: the ring that spreads from the caster, the leaves that
 // circle the orb 8 pixels out, a 32nd of a turn a tick, for 121 ticks before

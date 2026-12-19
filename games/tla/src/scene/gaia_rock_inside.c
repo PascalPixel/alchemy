@@ -39,7 +39,9 @@
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
 #include "edition.h"
-#include "scene/scene.h"
+#include "scene/exits/gaia_rock.h"
+#include "field/map_grid.h"
+#include "scene/orbit.h"
 #include "field/call.h"
 #include "scene/gaia_rock.h"
 #include "field/actor_script.h"
@@ -151,14 +153,14 @@ enum
 #define EXIT_NO_SUNBEAM           20
 
 // The passages within the entrance room and the cobweb room, from one side of a
-// doorway to the other (scene_exits.h names only those between scenes). An exit
-// and the entrance on its side of the doorway share a number. In the entrance
-// room, the doorway east of the altar leads to the stumps and the maze, and the
-// passages north of the two faces' doorways to the leafy platforms. In the
-// cobweb room, the three doorways along the wall of handholds lead to the west
-// and east sides of the altar ringed by bushes and to the great cobweb; the
-// middle one comes in by GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A
-// and the east one by
+// doorway to the other (scene/exits/gaia_rock.h names only those between
+// scenes). An exit and the entrance on its side of the doorway share a number.
+// In the entrance room, the doorway east of the altar leads to the stumps and
+// the maze, and the passages north of the two faces' doorways to the leafy
+// platforms. In the cobweb room, the three doorways along the wall of handholds
+// lead to the west and east sides of the altar ringed by bushes and to the
+// great cobweb; the middle one comes in by
+// GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A and the east one by
 // GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A.
 typedef enum GAIA_ROCK_INSIDE_PASSAGE
 {

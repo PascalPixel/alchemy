@@ -17,6 +17,8 @@
 #include "field/actor_script.h"
 #include "field/map_grid.h"
 #include "shop/shop.h"
+#include "scene/exits/gondowan.h"
+#include "scene/exits/world_map.h"
 
 // The villager has asked where the party comes from.
 #define FLAG_ASKED_WHERE_FROM       0x85e

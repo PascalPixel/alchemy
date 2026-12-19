@@ -1,9 +1,81 @@
 // Debug: the unit snapshot, the parameter sets and the battle test menu.
 
 #include "battle_internal.h"
+#include "djinn_ids.h"
+#include "battle/debug_parameter_set.h"
+#include "debug/debug.h"
+#include "field/field.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+
+// A unit's HP and PP as btScriptedBattleSaveUnits keeps them.
+typedef struct SNAPSHOT_VITALS
+{
+    Uint16 hp;
+    Uint16 pp;
+} SNAPSHOT_VITALS;
+
+// A unit's 25 status bytes, from its curse to its challenge, kept between the
+// scripted battles.
+typedef struct SNAPSHOT_COPY
+{
+    Sint8 curse;
+    Sint8 poison;
+    Uint8 attackTurns;
+    Sint8 attackStage;
+    Uint8 defenseTurns;
+    Sint8 defenseStage;
+    Uint8 resistanceTurns;
+    Sint8 resistanceStage;
+    Uint8 delusion;
+    Sint8 confusion;
+    Uint8 charm;
+    Uint8 stun;
+    Uint8 sleep;
+    Uint8 psySeal;
+    Uint8 regenerate;
+    Sint8 reflect;
+    Uint8 haunt;
+    Uint8 grimReaper;
+    Uint8 equipBonus[2];
+    Uint8 ready;
+    Uint8 immobile;
+    Uint8 agilityTurns;
+    Sint8 agilityStage;
+    Sint8 challenge;
+} SNAPSHOT_COPY;
+
+// What btScriptedBattleSaveUnits keeps of the five units of the scripted
+// battles between them: whether each was listed, the first three's summon
+// boosts, each one's statuses and the last two's HP and PP.
+typedef struct SNAPSHOT
+{
+    Uint8           listed[8];
+    Sint8           summonBoosts[3][ELEMENT_COUNT];
+    SNAPSHOT_COPY   statuses[5]; // One row a unit: 25 status bytes, 28 with the
+                                 // struct's padding.
+    SNAPSHOT_VITALS vitals[2];   // The HP and PP of the last two units (i = 3
+                                 // and 4).
+} SNAPSHOT;
+
+STATIC_ASSERT(offsetof(SNAPSHOT, vitals) == 160);
+STATIC_ASSERT(sizeof(SNAPSHOT) == 168);
+
+// The scripted battles' snapshot (btScriptedBattleSaveUnits), reached by its
+// fixed address: the 168 bytes of EWRAM below the map's cell buffer.
+#ifdef MODERN
+extern Uint8 ScriptedBattleSnapshot[];
+#endif
+#define RamScriptedBattleSnapshot                                              \
+    FIXED_ADDRESS((SNAPSHOT *), 0x0200ff58, ScriptedBattleSnapshot)
+
+// The five units Karst and Agatio's battle carries over between its parts:
+// Felix, Piers and Jenna, and the first two enemies.
+extern Uint8 ScriptedBattleUnits[];
 
 // Unused: runs random encounters one after another, forever.
-UNUSED void btDebugBattleRunForever(void)
+UNUSED void  btDebugBattleRunForever(void)
 {
     for (;;)
         btRun(0);

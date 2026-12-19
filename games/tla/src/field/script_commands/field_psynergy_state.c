@@ -3,8 +3,21 @@
 // Read's wave and palettes.
 
 #include "../script_commands_internal.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/game.h"
 #include "game/stubs.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
 #include "text/msg_ids.h"
+#include "window/stubs.h"
+#include "window/window.h"
 
 // How long fdPsynergyEnd waits at most for the World Map's palette fade.
 #define END_FADE_WAIT_TICKS 90
@@ -54,7 +67,7 @@ void fdCameraWorldToScreen(void *rawPos)
     }
 }
 
-// The same function as fdEffectUpdateAllSlots (script_commands_djinni.c), under
+// The same function as fdEffectUpdateAllSlots (djinni.c), under
 // another name. An event: updates the scene's 24 effect slots.
 void fdBattleEffectUpdateAllEffectSlots(void)
 {

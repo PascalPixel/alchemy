@@ -1,6 +1,16 @@
 // Selling: choosing a party member, the item grid and the sale.
 
 #include "shop_internal.h"
+#include "shop_state.h"
+#include "battle/battle.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "menu/stubs.h"
+#include "shop/shop.h"
+#include "sound/sound.h"
+#include "sounds.h"
+#include "text/msg_ids.h"
+#include "window/stubs.h"
 
 // Lets the player choose whose items to sell, repair or forge, by shop->action,
 // until B or, at the forge, an item is taken.

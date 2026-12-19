@@ -39,10 +39,10 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "scene/exits/suhalla.h"
+#include "scene/exits/world_map.h"
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE SuhallaEntrances[];

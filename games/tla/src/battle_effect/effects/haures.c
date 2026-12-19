@@ -1,6 +1,33 @@
 // The Haures summon, and the open cylinder a summon's band is drawn on.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_state.h"
+#include "field/field_sprite.h"
+#include "field/stubs.h"
+#include "sprite_ids.h"
+
+// Haures's scales as he charges, as he circles and as he opens.
+extern const SCALE     HauresChargeScale;
+extern const SCALE     HauresOrbitScale;
+extern const SCALE     HauresOpeningScale;
+
+// Haures's band mesh.
+extern const Uint16    HauresBandMesh[];
+// Haures's burst mesh.
+extern const Uint16    HauresBurstMesh[];
+// Haures: the particles, his scale, the wings' shapes and morphs, the parts and
+// the bands.
+extern const Uint8     HauresParticleX[];
+extern const Sint32    HauresUnitScale[];
+extern const Uint8     HauresMoundShapes[];
+extern ROM_TABLE Uint8 HauresMoundMorphSteps[];
+extern const Uint8     HauresPartPoints[];
+extern const Uint8     HauresBandStarts[];
 
 // Two corners of the mound: its upper edge, then its lower.
 typedef struct MOUND_VERTEX
@@ -1552,14 +1579,3 @@ void btMeshBuildCylinderBand(MESH_VERTEX   *vertices,
     triangles[segments * 2].vertex[1] = 0;
     triangles[segments * 2].vertex[2] = 0;
 }
-
-#undef HAURES_RUNE_PICTURE
-#undef HAURES_SLASH_TICK
-#undef HAURES_REAR_TICK
-#undef HAURES_DIVE_TICK
-#undef SHARD_FACE
-#undef FIRST_RING_Y
-#undef RING_SPACING
-#undef COLUMN_WIDTH
-#undef COLUMN_HEIGHT
-#undef CYLINDER_RADIUS

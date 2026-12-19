@@ -6,10 +6,48 @@
 // a time so their colours shift as they play.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+#include "battle_effect/battle_effect_table.h"
+#include "field/actor.h"
+
+// The casting impacts: glint flips, the bite's pictures, Raiden's Wrath's and
+// Apocalypse's pictures and places, the ice chips, and Stun Jip's bands and
+// Armor Crush's waves.
+extern const Uint8      CastingImpactSquallGlintFlips[];
+extern const Uint8      CastingImpactSapGlintFlips[];
+extern const Uint8      CastingImpactBitePictures[];
+extern const Uint16     CastingImpactRaidensWrathPictures[];
+extern const Uint16     CastingImpactRaidensWrathWidths[];
+extern const Uint16     CastingImpactRaidensWrathHeights[];
+extern const Uint16     CastingImpactRaidensWrathX[];
+extern ROM_TABLE Uint16 CastingImpactRaidensWrathY[];
+extern const Uint16     CastingImpactApocalypsePictures[];
+extern const Uint16     CastingImpactApocalypseWidths[];
+extern const Uint16     CastingImpactApocalypseHeights[];
+extern const Uint16     CastingImpactApocalypseX[];
+extern ROM_TABLE Uint16 CastingImpactApocalypseY[];
+extern const Uint16     CastingImpactApocalypseBurstPictures[];
+extern const Uint8      CastingImpactApocalypseBurstWidths[];
+extern const Uint8      CastingImpactApocalypseBurstHeights[];
+extern const Uint8      CastingImpactApocalypseBurstPoints[][2];
+extern const Uint16     CastingImpactIceChipPictures[];
+extern const Uint8      CastingImpactStunBoltGlintFlips[];
+extern const Uint8      CastingImpactStunJipBandStarts[];
+extern const Uint8      CastingImpactStunJipBandGrowth[];
+extern const Sint8      CastingImpactStunJipBandHeights[];
+extern const Uint8      CastingImpactArmorCrushWaveStarts[];
+extern const Uint8      CastingImpactArmorCrushWaveGrowth[];
+extern const Uint8      CastingImpactArmorCrushWaveStretch[];
+// The casting impacts' band mesh.
+extern const Uint16     CastingImpactBandMesh[];
 
 // Steps the canvas's 64 colours, background colours 0 to 63, one level towards
 // a sheet's palette; colour 0 stays black.
-void btEffectStepPaletteToResource(Sint32 resourceId)
+void                    btEffectStepPaletteToResource(Sint32 resourceId)
 {
     Uint16  target[SHEET_PALETTE_COLORS];
     Uint16 *color = (Uint16 *)BG_PLTT;
@@ -2444,6 +2482,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 }
                 for (i = 0; i != 3; i++)
                 {
+                    const Uint8 (*burstPoints)[2] =
+                        CastingImpactApocalypseBurstPoints;
                     Sint32 picture;
 
                     t = frame - 8 - i * 2;
@@ -2456,11 +2496,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                                 pictures
                                     + CastingImpactApocalypseBurstPictures
                                         [picture],
-                                CastingImpactApocalypseBurstPoints[i][0]
+                                burstPoints[i][0]
                                     - CastingImpactApocalypseBurstWidths
                                               [picture]
                                           / 2,
-                                CastingImpactApocalypseBurstPoints[i][1]
+                                burstPoints[i][1]
                                     - CastingImpactApocalypseBurstHeights
                                               [picture]
                                           / 2
@@ -2473,12 +2513,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                                 pictures
                                     + CastingImpactApocalypseBurstPictures
                                         [picture],
-                                CANVAS_SIZE
-                                    - CastingImpactApocalypseBurstPoints[i][0]
+                                CANVAS_SIZE - burstPoints[i][0]
                                     - CastingImpactApocalypseBurstWidths
                                               [picture]
                                           / 2,
-                                CastingImpactApocalypseBurstPoints[i][1]
+                                burstPoints[i][1]
                                     - CastingImpactApocalypseBurstHeights
                                               [picture]
                                           / 2
@@ -3986,103 +4025,3 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         EFFECT_FINISH_CANVAS();
     }
 }
-
-#undef CASTING_IMPACT_DJINN_KINDS
-#undef PICTURE_AFTER
-#undef CRESCENT_FADE_AFTER
-#undef CASTING_IMPACT_ORB_PICTURES
-#undef CASTING_IMPACT_DJINNI_WIDTH
-#undef CASTING_IMPACT_DJINNI_HEIGHT
-#undef CASTING_IMPACT_DJINNI_PICTURE
-#undef CASTING_IMPACT_GATHER_TICKS
-#undef CASTING_IMPACT_SPARKS
-#undef CASTING_IMPACT_SPARK_DEPTH
-#undef CASTING_IMPACT_PARTICLES
-#undef CASTING_IMPACT_PARTICLE_COUNT
-#undef CASTING_IMPACT_SPARK_LIFE
-#undef CASTING_IMPACT_SPARK_SHRINK
-#undef ASURA_SHEET_LOW_WIDTH
-#undef ASURA_SHEET_LOW_HEIGHT
-#undef ASURA_SHEET_SWUNG_WIDTH
-#undef ASURA_SHEET_SWUNG_HEIGHT
-#undef ASURA_SHEET_CRESCENT_WIDTH
-#undef ASURA_SHEET_CRESCENT_HEIGHT
-#undef ASURA_SHEET_SWUNG
-#undef ASURA_SHEET_CRESCENT
-#undef ASURA_CRESCENT_FADE_A
-#undef ASURA_CRESCENT_FADE_A_HEIGHT
-#undef ASURA_CRESCENT_FADE_B_HEIGHT
-#undef ASURA_CRESCENT_FADE_C_HEIGHT
-#undef ASURA_CRESCENT_FADE_D_HEIGHT
-#undef ASURA_CRESCENT_FADE_B
-#undef ASURA_CRESCENT_FADE_C
-#undef ASURA_CRESCENT_FADE_D
-#undef SARCOPHAGUS_COFFIN_WIDTH
-#undef SARCOPHAGUS_COFFIN_HEIGHT
-#undef SARCOPHAGUS_GHOST_A
-#undef SARCOPHAGUS_GHOST_A_WIDTH
-#undef SARCOPHAGUS_GHOST_A_HEIGHT
-#undef SARCOPHAGUS_GHOST_B
-#undef SARCOPHAGUS_GHOST_B_WIDTH
-#undef SARCOPHAGUS_GHOST_B_HEIGHT
-#undef SARCOPHAGUS_GHOST_C
-#undef SARCOPHAGUS_GHOST_C_WIDTH
-#undef SARCOPHAGUS_GHOST_C_HEIGHT
-#undef SARCOPHAGUS_GHOST_D
-#undef SARCOPHAGUS_GHOST_D_WIDTH
-#undef SARCOPHAGUS_GHOST_D_HEIGHT
-#undef SARCOPHAGUS_GHOST_E
-#undef SARCOPHAGUS_GHOST_E_WIDTH
-#undef SARCOPHAGUS_GHOST_E_HEIGHT
-#undef SARCOPHAGUS_GHOST_F
-#undef SARCOPHAGUS_GHOST_F_WIDTH
-#undef SARCOPHAGUS_GHOST_F_HEIGHT
-#undef SARCOPHAGUS_GHOST_G
-#undef SARCOPHAGUS_GHOST_G_WIDTH
-#undef SARCOPHAGUS_GHOST_G_HEIGHT
-#undef ROCK_SPIRE_WIDTH
-#undef ROCK_SPIRE_HEIGHT
-#undef FALLING_FLAME_WIDTH
-#undef FALLING_FLAME_HEIGHT
-#undef CHILL_PUFF_WIDTH
-#undef CHILL_PUFF_HEIGHT
-#undef CHILL_PUFFS
-#undef BAD_OMEN_SKULL_LIFT_SHIFT
-#undef FLASH_EDGE_FLASH_LEVEL
-#undef CASTING_IMPACT_RING_TILT
-#undef IMP_FACE_WIDTH
-#undef IMP_FACE_HEIGHT
-#undef IMP_FACE_FADES
-#undef BLITZ_BOLT_SPIN
-#undef STUN_BOLT_TEXTURE_WIDTH
-#undef STUN_BOLT_TEXTURE_HEIGHT
-#undef STUN_BOLT_TEXTURES
-#undef STUN_BOLT_PICTURES
-#undef HAMMERSPHERE_BALL
-#undef HAMMERSPHERE_BALL_WIDTH
-#undef HAMMERSPHERE_BALL_HEIGHT
-#undef CASTING_IMPACT_SMOKE_PICTURES
-#undef CASTING_IMPACT_FLASH_BURST_PICTURES
-#undef CASTING_IMPACT_RUNE_PICTURES
-#undef CASTING_IMPACT_BOULDER_PICTURES
-#undef BOULDER_PICTURE_SIZE
-#undef MOTHER_EARTH_SHARDS
-#undef CASTING_IMPACT_FLAME_BAND
-#undef CASTING_IMPACT_RISING_PICTURES
-#undef CASTING_IMPACT_RISING_LIFE
-#undef CASTING_IMPACT_BURST_LIFE
-#undef POWER_DRIVE_FIREBALLS
-#undef POWER_DRIVE_FIREBALL_LIFE
-#undef TERRIBLE_BITE_BURSTS
-#undef RAIDENS_WRATH_PICTURES
-#undef APOCALYPSE_PICTURES
-#undef RAIDENS_WRATH_WARRIOR_WIDTH
-#undef RAIDENS_WRATH_WARRIOR_HEIGHT
-#undef APOCALYPSE_WOMAN_WIDTH
-#undef APOCALYPSE_WOMAN_HEIGHT
-#undef SARCOPHAGUS_DISSOLVE_ROWS
-#undef BROIL_STREAKS
-#undef CASTING_IMPACT_TRAIL_MOTES
-#undef STUN_BOLT_BOLTS
-#undef STUN_BOLT_COUNT
-#undef STUN_BOLT_STRIKES

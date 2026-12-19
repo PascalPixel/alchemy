@@ -4,8 +4,9 @@
 
 #include "field_internal.h"
 #include "field/actor_script.h"
+#include "field/field_engine.h"
+#include "field/field_state.h"
 #include "field/map_grid.h"
-#include "field/script_operands.h"
 #include "graphics/glyph.h"
 
 // The ticks fdSpriteWaitForTrackEnd waits at most.

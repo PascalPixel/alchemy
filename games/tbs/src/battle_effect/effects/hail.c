@@ -1,6 +1,11 @@
 // Hail and Ground.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 #define HAIL_CHIPS   64           // ice chips in PARTICLES
 
@@ -447,17 +452,3 @@ void btCameraShake(Sint32 rangeX, Uint32 rangeY)
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
 }
-
-#undef HAIL_CHIPS
-#undef GROUND_TICKS
-#undef HAIL_TICKS
-#undef HAIL_CHIP_PICTURES
-#undef PORTAL_WIDTH
-#undef PORTAL_HEIGHT
-#undef HAIL_DJINNI_PICTURE
-#undef GROUND_DJINNI_PICTURE
-#undef GROUND_FIRST_CRACKLE
-#undef GROUND_CRACKLES
-#undef GROUND_CRACKLES_PER_PORTAL
-#undef GROUND_PORTALS
-#undef GROUND_PORTALS_DRAWN

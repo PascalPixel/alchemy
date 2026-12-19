@@ -1,6 +1,15 @@
 // Items and inventories: equipping, adding, removing, breaking and counting.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "game/inventory_slots.h"
+
+// The rare item counters gmRareItemStockAdjust keeps (an index from here on has
+// no stock), and the most one counts.
+enum
+{
+    ITEM_COUNTER_COUNT = 300,
+    ITEM_COUNTER_MAX   = 99
+};
 
 // Returns an item's definition; an inventory entry's other bits are ignored.
 ITEM_DEFINITION *gmItemGetDefinition(Sint32 item)

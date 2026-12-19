@@ -4,6 +4,11 @@
 // The ship's looks in flight, which the World Map and the staff credits each
 // set through their own scActorSetFlightMode.
 
+#include "types.h"
+
+// fdFindCue through the overlay's import row.
+Sint32 scSceneCueFindActiveRecord(Sint32 kind, Sint32 target);
+
 // scActorSetFlightMode's mode: the ship plain, flashing as it powers up, or
 // glowing in flight.
 typedef enum SHIP_FLIGHT_MODE

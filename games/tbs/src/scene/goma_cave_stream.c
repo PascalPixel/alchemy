@@ -34,12 +34,13 @@
 
 #include "ability_ids.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
-#include "scene/goma_cave.h"
+#include "scene/exits/goma_cave.h"
+#include "scene/exits/vale.h"
+#include "scene/exits/world_map.h"
 #include "scene/field_effect_spawn.h"
+#include "scene/goma_cave.h"
 
 extern SCENE_ENTRANCE GomaCaveStreamEntrances[];
 extern SCENE_ENTRANCE GomaCaveBridgeEntrances[];

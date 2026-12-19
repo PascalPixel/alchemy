@@ -1,11 +1,73 @@
 // Random encounters, and each scene's music, area name and battle background.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "macros.h"
+#include "resource_ids.h"
+#include "battle/battle.h"
+#include "field/encounter_zone.h"
+#include "field/field.h"
+#include "field/stubs.h"
+#include "field/world_map_encounter_rules.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+
+// A scene's encounter zones (SceneEncounterRules, encounter_rules.s; rows of
+// encounter_zones.c), ended by scene -1.
+typedef struct SCENE_ENCOUNTER_RULE
+{
+    Sint16 sceneId;                // -1 ends the table
+    Sint16 entrance;               // -1 for any entrance
+    Sint16 flags             : 15; // -1, or a flag that turns the rule off once
+                                   // set
+    Sint16 firstZoneOnGround : 1;  // the first zone is for ground 0, not 1
+    Sint16 firstZone;              // first of up to 7 consecutive zones; 0 for
+                                   // none on any ground
+} SCENE_ENCOUNTER_RULE;
+
+// The scenes' encounter rules; the first that matches the scene and entrance,
+// with its flag unset, gives the encounter zones.
+extern const SCENE_ENCOUNTER_RULE SceneEncounterRules[];
+
+// A rule choosing a scene's field music (SceneMusicRules, music_rules.s), ended
+// by id -1.
+typedef struct MAP_MUSIC_RULE
+{
+    Sint16 id;            // a scene, or an area
+    Sint16 entrance : 15; // -1 for any entrance
+    Uint16 idIsMap  : 1;  // 1 when id is a scene, 0 when it is an area
+    Sint16 flags;         // -1, or a flag that must be set
+    Sint16 music;         // sounds.h's MUS_ numbers
+} MAP_MUSIC_RULE;
+
+// The field music rules; the first that matches the scene or its area, the
+// entrance and the flag gives the music.
+extern const MAP_MUSIC_RULE SceneMusicRules[];
+
+// A rule naming the area a scene is in (AreaNameRules, area_name_rules.s),
+// ended by id -1. Area 0's rule (index 0, the Title's name) is also what an
+// unmatched scene gets.
+typedef struct AREA_NAME_RULE
+{
+    Sint16 id;            // a scene, or an area
+    Sint16 entrance : 15; // -1 for any entrance
+    Uint16 useMapId : 1;  // 1 when id is a scene, 0 when it is an area
+    Sint32 areaNameIndex; // offset most readers add to MsgDebugAreaName (0:
+                          // Title's name)
+} AREA_NAME_RULE;
+
+// The area name rules; the first that matches the scene or its area and the
+// entrance gives the name.
+extern const AREA_NAME_RULE AreaNameRules[];
+
+// The battles that play music of their own (battle_music.c): each song as
+// ENCOUNTER_BATTLE_MUSIC(song), followed by ENCOUNTER_KEY(zone, slot) rows.
+extern const Uint16         EncounterBattleMusic[35];
 
 // Chooses the current scene's encounter zones, one for each kind of ground the
 // party can stand on (FieldStateWork->encounterZones, read by
 // fdEncounterRollMapStep), from the first rule matching the scene and entrance.
-void fdEncounterSelectMapZones(Sint32 useRules)
+void                        fdEncounterSelectMapZones(Sint32 useRules)
 {
     FIELD_STATE                *state;
     Sint32                      sceneId;
@@ -98,21 +160,21 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
 // counter moves; a battle starts once it reaches encounterThreshold.
 Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 {
-    FIELD_STATE    *state;
-    ENCOUNTER_ZONE *entry;
-    Sint32          rate;
-    Sint32          level;
-    Sint32          bias;
-    FIXED           step;
-    Sint32          total;
-    Sint32          sum;
-    Sint32          pick;
-    Sint32          i;
+    FIELD_STATE          *state;
+    const ENCOUNTER_ZONE *entry;
+    Sint32                rate;
+    Sint32                level;
+    Sint32                bias;
+    FIXED                 step;
+    Sint32                total;
+    Sint32                sum;
+    Sint32                pick;
+    Sint32                i;
 
     state = FieldStateWork;
     // UB: FLAG_IGNORE_ENCOUNTER_CHECKS reaches the draw without setting entry.
 #if FIX_UNINITIALIZED_READ
-    entry = (ENCOUNTER_ZONE *)EncounterZones + zone;
+    entry = EncounterZones + zone;
 #endif
     if (gmFlagGetStub(FLAG_IGNORE_ENCOUNTER_CHECKS) == 0)
     {
@@ -123,7 +185,7 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
             return 0;
         if (MainRoutineStateWork.cloaked != 0)
             return 0;
-        entry = (ENCOUNTER_ZONE *)EncounterZones + zone;
+        entry = EncounterZones + zone;
         rate  = entry->rate;
         if (rate == 0)
             return 0;
@@ -216,18 +278,10 @@ Sint32 fdEncounterRollWorldMap(Sint32 pos, FIXED steps)
         fdEncounterResolveWorldMapZoneAndBackdrop((void *)pos), steps);
 }
 
-// A ENCOUNTER_ZONE in halfwords, and where its formations start.
-#define ENCOUNTER_ZONE_HALFWORDS                                               \
-    ((Sint32)(sizeof(ENCOUNTER_ZONE) / sizeof(Uint16)))
-#define ENCOUNTER_ZONE_FORMATIONS                                              \
-    ((Sint32)(offsetof(ENCOUNTER_ZONE, formations) / sizeof(Uint16)))
-
-// Returns the formation in slot (0 to 7) of zone, read from EncounterZones as
-// halfwords.
+// Returns the formation in slot (0 to 7) of zone.
 Uint16 fdEncounterGetFormationAtSlot(Sint32 zone, Sint32 slot)
 {
-    return EncounterZones[zone * ENCOUNTER_ZONE_HALFWORDS + slot
-                          + ENCOUNTER_ZONE_FORMATIONS];
+    return EncounterZones[zone].formations[slot];
 }
 
 // Returns the formation of Djinni battle djinni, which the table gives as a
@@ -436,9 +490,3 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     }
     MainRoutineStateWork.battleMusic = music;
 }
-
-#undef JENNA_ENCOUNTERS_EXPERIENCE_MAX
-#undef BATTLE_BACKGROUND_RULE
-#undef BATTLE_BACKGROUND_RULE_RESOURCE
-#undef ENCOUNTER_ZONE_HALFWORDS
-#undef ENCOUNTER_ZONE_FORMATIONS

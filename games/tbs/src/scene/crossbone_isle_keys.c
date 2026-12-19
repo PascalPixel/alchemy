@@ -49,11 +49,10 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/field_effect.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "scene/exits/crossbone_isle.h"
 #include "scene/pushed_actor.h"
 
 extern Sint32         CrossboneIsleKeysBaneSquashScript[];

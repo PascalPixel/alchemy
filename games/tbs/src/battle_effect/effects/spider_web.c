@@ -1,6 +1,10 @@
 // Poison Beat, Spinning Beat and Spider Web.
 
 #include "../battle_effect_internal.h"
+#include "resource_ids.h"
+#include "battle/battle_state.h"
+#include "field/actor.h"
+#include "sound/stubs.h"
 
 // The swirl swipe's modes (btEffectRunSwirlSwipe), each named for the effect
 // that plays it.
@@ -235,11 +239,3 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef SPIDER_WEB_TICKS
-#undef SPIDER_WEB_CENTER_X
-#undef SPIDER_WEB_CENTER_Y
-#undef SPIDER_WEB_LEFT
-#undef SPIDER_WEB_TOP
-#undef SPIDER_WEB_QUARTER_WIDTH
-#undef SPIDER_WEB_QUARTER_HEIGHT

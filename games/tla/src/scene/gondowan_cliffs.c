@@ -16,7 +16,11 @@
 
 #include "field/field_engine.h"
 #include "field/script_inline.h"
-#include "scene/scene.h"
+#include "scene/exits/gondowan.h"
+#include "scene/exits/world_map.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
 #include "game/game.h"
 #include "field/actor_script.h"
 #include "field/field_sprite.h"

@@ -1,6 +1,13 @@
 // Break and Drain.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// Drain's motes: their gravities, and their size by mode.
+extern const Sint32 DrainGravities[];
+extern const Uint8  DrainMotesSizes[];
 
 // Break and Drain take the targets in turn, this many ticks apart.
 #define DRAIN_TARGET_TICKS      20
@@ -359,19 +366,3 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef DRAIN_TARGET_TICKS
-#undef BREAK_SHARDS_PER_TARGET
-#undef BREAK_FALL_TICKS
-#undef BREAK_HIT_TICK
-#undef BREAK_SHARD_GROUND
-#undef DRAIN_MOTES_PER_TARGET
-#undef DRAIN_DRAWN
-#undef DRAIN_END_TICKS
-#undef DRAIN_GLOW_TICK
-#undef DRAIN_GLOW_END_TICKS
-#undef DRAIN_HIT_TICK
-#undef DRAIN_PULL_DELAY
-#undef DRAIN_PULL
-#undef DRAIN_ARRIVAL_DISTANCE
-#undef TRUE_COLLIDE_VIOLET

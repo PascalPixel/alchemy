@@ -2,6 +2,11 @@
 // Fire and Drown, then Sleep's sheep and Curse's flames.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sound/stubs.h"
 
 // The target motes' styles (btEffectRunTargetMotes), each named for the effect
 // that plays it.
@@ -682,37 +687,3 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef TARGET_MOTES_START_WIDE
-#undef TARGET_MOTES_CLOSE_IN
-#undef TARGET_MOTES_RIPPLE
-#undef TARGET_MOTES
-#undef TARGET_MOTES_SLOTS
-#undef TARGET_MOTES_CYCLE
-#undef TARGET_MOTES_PER_TARGET
-#undef DEMON_FIRE_ORBS
-#undef DROWN_DROPS
-#undef TARGET_MOTES_STAGGER
-#undef TARGET_MOTES_RUN_ON
-#undef TARGET_MOTES_WIDE_RUN_ON
-#undef DROWN_DROP_WIDTH
-#undef DROWN_DROP_HEIGHT
-#undef DROWN_DROP_PICTURE
-#undef SHEEP_PICTURES
-#undef SHEEP_TUMBLE_STEP
-#undef SLEEP_TICKS
-#undef SLEEP_SEEDED
-#undef SLEEP_SHEEP
-#undef TARGET_MOTES_DAMAGE_END_TICKS
-#undef DEMON_FIRE_LEAP_TICKS
-#undef DEMON_FIRE_APPROACH_TICKS
-#undef SLEEP_SHEEP_STAGGER
-#undef SLEEP_ASLEEP_TICK
-#undef SLEEP_TARGET_STAGGER
-#undef SLEEP_DAMAGE_TICK
-#undef SLEEP_GROUND_Y
-#undef CURSE_CANDLE_TICKS
-#undef CURSE_STAGGER
-#undef CURSE_FLICKER_TICKS
-#undef CURSE_FLAME_PICTURES
-#undef CURSE_CANDLE_PICTURE

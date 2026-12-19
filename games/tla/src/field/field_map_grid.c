@@ -2,6 +2,92 @@
 // scrolling, copying metatiles, and the edits flags apply.
 
 #include "field_internal.h"
+#include "world_map_graphics.h"
+#include "flags.h"
+#include "macros.h"
+#include "field/map_grid.h"
+#include "field/perspective.h"
+
+// The map converter copied to RAM (fdRenderConvertMapCode), which joins a
+// decoded map's planes into its metatile words.
+typedef void (*CONVERT_MAP_ROUTINE)(void *destination,
+                                    void *source,
+                                    void *saved);
+
+// One background layer's setup in a layout's header: its origin, its parallax
+// and drift, and where it wraps.
+typedef struct MAP_HEADER_LAYER
+{
+    Uint8 x;       // 8-pixel tiles
+    Uint8 y;       // 8-pixel tiles
+    Sint8 scrollX; // sixteenths of the view's motion
+    Sint8 scrollY; // sixteenths of the view's motion
+    Sint8 speedX;  // 1/16 pixels per tick
+    Sint8 speedY;  // 1/16 pixels per tick
+    Uint8 periodX; // 8-pixel tiles
+    Uint8 periodY; // 8-pixel tiles
+} MAP_HEADER_LAYER;
+
+// A layout's header: the camera's bounds, the layers' priorities, tile bases
+// and setup, and the offsets, from the header's start, of its packed metatile
+// tiles, collision, metatiles, shapes, tileset animation, blend script and
+// script.
+typedef struct MAP_HEADER
+{
+    Uint8            cameraBounds[4]; // camera bounds in 8-pixel tiles: left,
+                                      // top, right, bottom
+    Uint8            priority[3];     // each layer's BG priority, 1 to 3; 0
+                                      // leaves the layer off
+    Uint8            charBase[3];     // each layer's BG char block
+    Uint16           reserved;        // nothing reads it
+    MAP_HEADER_LAYER layers[3];
+    Sint32           metatileTiles;   // staged and unpacked into the metatile
+                                      // tiles buffer
+    Sint32           collision;       // into RamMapCollision
+    Sint32           metatiles;       // into RamMapMetatileBuffer
+    Sint32           shapes;          // into MapShapeGrid
+    Sint32           animation;       // the tileset animation script, or 0 for
+                                      // none
+    Sint32           blend;           // the blend script, or 0 for none
+    Sint32           script;          // into RamMapCollision after its
+                                      // MAPGRID_SHAPE_TABLE_BYTES
+} MAP_HEADER;
+
+// A map layer's scroll position in whole 16-pixel metatiles.
+typedef struct MAP_GRID_TILE_POS
+{
+    Sint32 x, y;
+} MAP_GRID_TILE_POS;
+
+// One step of a map edit: the rectangle of metatiles to copy from and the wait
+// after it.
+typedef struct MAP_EDIT_STEP
+{
+    Uint16 srcX;                    // The source rectangle's x in metatiles, or
+                                    // MAP_EDIT_STEPS_END after the last step.
+    Sint16 y, width, height, delay; // The source rectangle's y, width and
+                                    // height in metatiles, and the ticks to
+                                    // wait after the copy.
+} __attribute__((packed, aligned(2))) MAP_EDIT_STEP;
+
+// How a layout's metatile tiles data is packed: the method byte
+// fdTileMapDecodeStagedBuffer reads before the halfwords.
+typedef enum METATILE_TILES_PACKING
+{
+    METATILE_TILES_PACKING_RAW         = 0, // copied as it is
+    METATILE_TILES_PACKING_SPLIT_DELTA = 1, // All the high bytes, then all the
+                                            // low bytes; each value is XORed
+                                            // with the one before.
+    // Each value is XORed with the one before.
+    METATILE_TILES_PACKING_DELTA       = 2
+} METATILE_TILES_PACKING;
+
+// The map converter's Thumb entry and ARM code (map_grid_convert.s), copied to
+// RAM to run.
+extern Uint8 fdRenderConvertMapCode[];
+
+// The size of fdRenderConvertMapCode (map_grid_convert.s).
+extern Uint8 fdRenderConvertMapCodeSize[];
 
 // A metatile word: its metatile tiles number in the low 12 bits, the rest its
 // attributes.
@@ -51,7 +137,7 @@
 // Remaps byteCount bytes in place through SpriteColorGreyTable.
 void fdSpriteColorRemapPixels(Uint8 *bytes, Sint32 byteCount)
 {
-    Uint8 *remapTable = (Uint8 *)SpriteColorGreyTable;
+    const Uint8 *remapTable = SpriteColorGreyTable;
 
     while (byteCount-- != 0)
     {
@@ -1309,5 +1395,3 @@ Sint32 fdWorldMapWriteLayerMetatileTile(
     slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     return 1;
 }
-
-#undef WORLD_MAP_TILE_METATILES

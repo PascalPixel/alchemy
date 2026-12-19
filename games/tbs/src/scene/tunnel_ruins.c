@@ -79,15 +79,15 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
 #include "field/ground_mask.h"
-#include "graphics/graphics.h"
-#include "sound/sound_driver_symbols.h"
-#include "text/msg_ids.h"
-#include "scene/pushed_actor.h"
-#include "scene/field_effect_spawn.h"
 #include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "scene/exits/babi_lighthouse.h"
+#include "scene/exits/venus_lighthouse.h"
+#include "scene/field_effect_spawn.h"
+#include "scene/pushed_actor.h"
+#include "text/msg_ids.h"
 
 // The scene flags, which mean different things in each scene.
 

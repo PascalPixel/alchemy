@@ -2,6 +2,13 @@
 // and an unused wash of blue down the battlefield.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "battle/battle_actor.h"
+
+// Bind's triangles: the first corner of each.
+extern const Sint32 BindVertex[];
+extern const Sint32 BindTriangleStrikeVertex[];
 
 // Bind's sprite sheet: the rune, the flare pictures, then Luff's Djinni.
 #define BIND_FLARE_PICTURES        4096
@@ -498,20 +505,3 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
     slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
-
-#undef BIND_FLARE_PICTURES
-#undef BIND_DJINNI_PICTURE
-#undef BIND_CORNERS
-#undef BIND_SLOTS_PER_TARGET
-#undef BIND_EDGE_FLARES
-#undef BIND_RUNE_TICK
-#undef BIND_DJINNI_SWAY
-#undef TRIANGLE_STRIKE_LEAP_TICKS
-#undef BLUE_RAMP_PALETTE
-#undef BLUE_RAMP_SECOND_PALETTE
-#undef BLUE_RAMP_COLORS
-#undef BLUE_RAMP_START_SPEED
-#undef BLUE_RAMP_TICKS
-#undef BLUE_RAMP_LAST_ROW
-#undef BLUE_RAMP_TILE_ROW_SHIFT
-#undef BLUE_RAMP_PIXELS

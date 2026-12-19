@@ -1,6 +1,14 @@
 // The Atalanta summon.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "sprite_ids.h"
+#include "field/stubs.h"
+#include "game/character.h"
+#include "sound/stubs.h"
 
 // The gathering lasts ATALANTA_GATHER_TICKS, Atalanta crossing the screen in
 // the first ATALANTA_FLIGHT_TICKS of it and the battle background starting to
@@ -546,23 +554,3 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     }
     EFFECT_FINISH_CANVAS();
 }
-
-#undef ATALANTA_GATHER_TICKS
-#undef ATALANTA_FLIGHT_TICKS
-#undef ATALANTA_DARKEN_TICK
-#undef ATALANTA_FALL_TICKS
-#undef ATALANTA_SHAFTS
-#undef ATALANTA_TRAIL_MOTES
-#undef ATALANTA_FALLING_SHAFTS
-#undef ATALANTA_SPRITE_ROWS
-#undef ATALANTA_SPRITES
-#undef ATALANTA_TRAIL_DROP
-#undef ATALANTA_MATRICES
-#undef ATALANTA_FALLING_SHAFT_SLOTS
-#undef ATALANTA_SHAFT_FIRST_TICK
-#undef ATALANTA_SHAFT_INTERVAL
-#undef ATALANTA_TRAIL_TICKS
-#undef ATALANTA_FLASH_TICKS
-#undef ATALANTA_BURST_PICTURES
-#undef ATALANTA_BURST_PICTURE_TICKS
-#undef ATALANTA_BURST_SHAFT_TICKS

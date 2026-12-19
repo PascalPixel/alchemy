@@ -59,9 +59,12 @@
 #include "flags.h"
 #include "item_ids.h"
 #include "sounds.h"
-#include "field/script_inline.h"
 #include "field/field_effect.h"
 #include "field/map_grid.h"
+#include "field/script_inline.h"
+#include "scene/exits/colosseum.h"
+#include "scene/exits/tolbi.h"
+#include "scene/exits/world_map.h"
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
 

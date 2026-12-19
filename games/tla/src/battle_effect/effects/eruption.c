@@ -1,6 +1,15 @@
 // Smoke Bomb and Blast, and the function that creates an effect's sprites.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_pictures.h"
+#include "field/field_sprite.h"
+#include "field/stubs.h"
+
+// Eruption's counts by variant, and its puffs' pictures.
+extern ROM_TABLE Uint8 EruptionCounts[][3];
+extern const Uint16    EruptionPuffPictures[];
+extern const Uint16    EruptionPuffSizes[];
 
 // The eruption's modes (btEffectRunEruption).
 typedef enum ERUPTION_MODE
@@ -271,11 +280,3 @@ void btEffectCreateSprites(Sint32 count, Sint32 spriteId, Uint32 priority)
 void btEffectNoOperation(void)
 {
 }
-
-#undef ERUPTION_MOTE_PICTURES
-#undef ERUPTION_PUFFS
-#undef ERUPTION_PUFF_TICKS
-#undef ERUPTION_MOTE_LARGEST
-#undef ERUPTION_MOTE_DEPTH_NEAR
-#undef ERUPTION_MOTE_DEPTH_FAR
-#undef ERUPTION_MOTE_DEPTH_STEP

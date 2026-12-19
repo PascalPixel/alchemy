@@ -7,23 +7,7 @@
 #include "static_assert.h"
 #include "types.h"
 #include "fixed_math.h"
-
-// A Djinni's list entry, as mnDjinnListUnitEntries writes it into
-// DJINN_MENU_BACKDROP.ids: its number in bits 0 to 4, its element in bits 5 to
-// 7, the party member holding it in bits 8 to 11, and bit 15 while it is set.
-#define DJINN_ENTRY_INDEX         31     // its number within its element
-#define DJINN_ENTRY_ELEMENT       0xe0   // its element (ELEMENT)
-#define DJINN_ENTRY_MEMBER        0xf00  // the party member holding it
-#define DJINN_ENTRY_IS_SET        0x8000 // set; a standby one is TEXT_COLOR_RED
-#define DJINN_ENTRY_ELEMENT_SHIFT 5
-#define DJINN_ENTRY_MEMBER_SHIFT  8
-
-// The Djinn list's dimensions. Elements: Venus, Mercury, Mars and Jupiter.
-#define DJINN_ELEMENTS            4
-// List columns: one per party member.
-#define DJINN_LIST_MEMBERS        8
-// Entries one party member's list holds.
-#define DJINN_LIST_ROWS           10
+#include "menu/djinn_entry.h"
 
 // The Djinn tutorial's lines, counted from its first (mnGetDjinnGiveMessage and
 // btTutorialGetDjinnGiveMessage: one of its two copies, by

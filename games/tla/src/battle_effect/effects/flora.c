@@ -2,6 +2,37 @@
 // battler's sprite priority and an unused one that sends a unit outward.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_models.h"
+#include "../effect_pictures.h"
+#include "../effect_sprites.h"
+#include "../effect_summons.h"
+#include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "enemy_ids.h"
+#include "field/actor.h"
+#include "field/stubs.h"
+#include "graphics/render_placement.h"
+#include "window/window.h"
+
+// The bytes of a 16x16 sprite's tiles in 16 colours.
+#define OBJ_16X16_4BPP_BYTES (16 * 16 / 2)
+
+// Flora's scale, one to one.
+extern const SCALE        FloraUnitScale;
+
+// Flora: the glows' sizes and pictures, and when and where each ring of light
+// opens and how it is turned.
+extern const Uint8        FloraPetalSizes[];
+extern const Uint16       FloraPetalPictures[];
+extern const Uint16       FloraBloomTicks[];
+extern const Sint16       FloraBloomRolls[];
+extern const Sint16       FloraBloomPitches[];
+extern const Sint8        FloraBloomX[];
+extern const Sint8        FloraBloomY[];
+// Sabre Dance's dagger: its mesh and corners.
+extern const Uint16       SabreDanceDaggerMesh[];
+extern const MODEL_VERTEX SabreDanceDaggerCorners[];
 
 // Flora's summon.
 
@@ -1559,71 +1590,3 @@ void btEffectRunBackstab(BATTLE_EFFECT_PARM *args)
     slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }
-
-#undef FLORA_STATE
-#undef FLORA_FIGURE_PIECES
-#undef FLORA_FIGURE_COLUMNS
-#undef FLORA_PETAL_SPRITES
-#undef FLORA_PETAL_PICTURE_COUNT
-#undef FLORA_PETAL_COUNT
-#undef FLORA_PETAL_SIZE
-#undef FLORA_PETAL_PALETTE
-#undef FLORA_COLORS
-#undef FLORA_PHASE_ONE
-#undef FLORA_PATH_PETALS
-#undef FLORA_BURST_PETAL
-#undef FLORA_STORM_TICKS
-#undef FLORA_STORM_PETALS
-#undef FLORA_STORM_DRAWN
-#undef FLORA_HIT_INTERVAL
-#undef FLORA_STORM_DAMAGE_TICK
-#undef FLORA_STORM_HIT_TICKS
-#undef FLORA_STORM_PICTURES
-#undef FLORA_PETAL_PHASE
-#undef FLORA_TICKS
-#undef FLORA_WIDE_TICK
-#undef FLORA_CANVAS_X
-#undef FLORA_APPEAR_TICK
-#undef FLORA_FLASH_TICKS
-#undef FLORA_FADE_IN_TICKS
-#undef FLORA_LAUNCH_TICK
-#undef FLORA_LEAVE_TICK
-#undef FLORA_GLOW_BYTES
-#undef FLORA_GLOW_X
-#undef FLORA_GLOW_Y
-#undef FLORA_DIMMED_MOTE
-#undef FLORA_DIMMED_MOTE_BYTES
-#undef FLORA_DIMMED_MOTE_COPIES
-#undef FLORA_DIMMED_MOTES
-#undef FLORA_RING_MOTES
-#undef FLORA_RING_ARMS
-#undef FLORA_ARM_MOTES
-#undef FLORA_RING_SPIN
-#undef FLORA_RING_TICK
-#undef FLORA_RING_TICKS
-#undef FLORA_LIGHT_RINGS
-#undef FLORA_RING_X
-#undef FLORA_RING_Y
-#undef FLORA_WHEEL_DOTS
-#undef FLORA_WHEEL_SPOKES
-#undef FLORA_WHEEL_GLOW
-#undef FLORA_WHEEL_TICK
-#undef FLORA_WHEEL_TICKS
-#undef SABRE_DANCE_TICKS
-#undef SABRE_DANCE_PARTICLES
-#undef SABRE_DANCE_BLADES
-#undef SABRE_DANCE_HITS
-#undef SABRE_DANCE_FIRST_HIT
-#undef SABRE_DANCE_HIT_INTERVAL
-#undef SABRE_DANCE_FALL_TICK
-#undef SABRE_DANCE_LAST_HIT
-#undef BACKSTAB_TICKS
-#undef BACKSTAB_LEAP_TICK
-#undef BACKSTAB_STRIKE_TICK
-#undef SMOKE_COUNT
-#undef SMOKE_DRAWN
-#undef STAR_COUNT
-#undef STAR_SIZE
-#undef STAR_PICTURE_COUNT
-#undef STAR_PICTURES
-#undef BACKSTAB_STAR_TICKS

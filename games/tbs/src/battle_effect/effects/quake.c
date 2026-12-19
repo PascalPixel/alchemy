@@ -1,6 +1,11 @@
 // Quake.
 
 #include "../battle_effect_internal.h"
+#include "../effect_canvas.h"
+#include "../effect_projection.h"
+#include "resource_ids.h"
+#include "battle/battle_actor.h"
+#include "sound/stubs.h"
 
 // The columns of a QuakeTimings row.
 enum
@@ -202,11 +207,3 @@ void btEffectRunQuake(BATTLE_EFFECT_PARM *args)
 
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
-
-#undef QUAKE_PILLAR_WIDTH
-#undef QUAKE_WALL_PICTURE
-#undef QUAKE_GROUND_X
-#undef QUAKE_GROUND_Y
-#undef QUAKE_GROUND_HEIGHT
-#undef QUAKE_PILLAR_X
-#undef QUAKE_PILLAR_FOOT

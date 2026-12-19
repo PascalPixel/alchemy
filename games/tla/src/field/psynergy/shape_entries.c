@@ -2,6 +2,14 @@
 // pillars of ice, each with the flag that says it is frozen.
 
 #include "../field_psynergy_internal.h"
+#include "field/field_engine_functions.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+
+// The shape of a free entry among the map's shape entries
+// (fdMapShapeFindOrAdd).
+#define MAP_SHAPE_FREE 255
 
 // Sets up Alhafra's and the Alhafran Cave's puddles as fdFlagBlockPlaceAll
 // does, and marks the open metatiles on each puddle's four sides a gap to jump

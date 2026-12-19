@@ -1,6 +1,10 @@
 // Tremor: the view swayed from side to side.
 
 #include "../field_psynergy_internal.h"
+#include "sway.h"
+#include "field/field_state.h"
+#include "field/script.h"
+#include "field/view_move.h"
 
 // Tremor cast at a chosen object (fdPsynergyDispatch): fdPsynergyTremor's
 // sideways sway, stronger, with the object's picture held in the state.
@@ -36,10 +40,6 @@ typedef struct TREMOR_STATE
     EFFECT_SPR              sprites[SHAKE_SPRITE_COUNT];
     FIELD_PSYNERGY_PARTICLE particles[SHAKE_SPRITE_COUNT];
 } TREMOR_STATE;
-
-// Sets the step of each of a sprite's layers: 0 stops its animation,
-// ANIM_STEP_NORMAL runs it at normal speed.
-void fdSpriteSetAnimationSpeedStub(void *sprite, Sint32 value);
 
 // Tremor ("Shake objects left and right.") on the chosen object: sways the view
 // from side to side, as fdPsynergyTremor does with no object: the swing grows
@@ -328,12 +328,3 @@ void fdBattleEffectShiftRowsDown(Uint8 *base, Sint32 stride, Sint32 rows)
     }
     slWordsFillEntry(base, stride, 0);
 }
-
-#undef SHAKE_SPRITE_COUNT
-#undef SHAKE_SPRITE_PALETTE
-#undef PICTURE_SIZE
-#undef PICTURE_MAX_PIXELS
-#undef SWAY_SHAKE
-#undef SWAY_SHAKE_TICKS
-#undef SHAKE_STEP
-#undef SHAKE_PIXELS_PER_TURN

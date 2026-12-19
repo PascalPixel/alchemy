@@ -11,12 +11,13 @@
 // Felix and send Briggs running inside (scChampaSailorsSpotFelix).
 
 #include "field/field.h"
-#include "game/game.h"
+#include "flags.h"
 #include "item_ids.h"
 #include "field/script_inline.h"
 #include "field/field_script.h"
-#include "scene/scene.h"
-#include "window/window.h"
+#include "scene/exits/champa.h"
+#include "scene/exits/world_map.h"
+#include "field/map_grid.h"
 #include "field/call.h"
 #include "edition.h"
 #include "field/actor_script.h"

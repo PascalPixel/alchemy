@@ -84,15 +84,17 @@
 
 #include "flags.h"
 #include "item_ids.h"
-#include "battle/battle.h"
-#include "debug/debug.h"
+#include "sounds.h"
+#include "field/facing.h"
 #include "field/field_blend.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script.h"
+#include "scene/exits/tolbi.h"
+#include "scene/exits/vale.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
-#include "field/facing.h"
 
 extern Sint32         CottageRoomsBLeaveHouseScript[];
 extern Sint32         CottageRoomsBDoraLeavesScript[];

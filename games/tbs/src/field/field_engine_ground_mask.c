@@ -2,6 +2,10 @@
 // behind, as a ledge in the Kalay Tunnel's treasure room hides Isaac's legs.
 
 #include "field_engine_internal.h"
+#include "field/ground_mask.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "game/main_routine_state.h"
 
 // A screen row's map metatile, in pixels, in an OAM entry's 8-bit y, as
 // MAPGRID_METATILE_PIXEL_MASK takes a whole pixel coordinate's.
@@ -132,5 +136,3 @@ void fdGroundMaskResume(void)
 {
     slResumeEvent(fdGroundMaskDrawMarks);
 }
-
-#undef METATILE_GRID_ROW_MASK

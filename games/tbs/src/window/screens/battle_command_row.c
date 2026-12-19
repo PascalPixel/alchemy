@@ -1,6 +1,19 @@
 // The row of command icons the player picks a command from.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "command_row.h"
+#include "sounds.h"
+#include "battle/battle_side.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/scales.h"
+
+// BG1's tile number of the command row's first icon tile.
+#define COMMAND_ROW_ICON_TILE (BG_CHAR_SIZE / (8 * 8))
 
 // Opens a message at (x, y), waits for its text to finish, and returns its
 // window so the caller can hold it open for a separate prompt.

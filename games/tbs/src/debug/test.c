@@ -8,6 +8,7 @@
 #include "field/script.h"
 #include "field/field_psynergy_state.h"
 #include "game/system_call.h"
+#include "shop/shop.h"
 #include "window/message_speed.h"
 #include "text/msg_ids.h"
 

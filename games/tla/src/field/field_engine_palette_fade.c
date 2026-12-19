@@ -2,6 +2,9 @@
 // and the palettes it builds from the shown one.
 
 #include "field_engine_internal.h"
+#include "flags.h"
+#include "field/screen_transition.h"
+#include "graphics/palette_buffers.h"
 
 // The palette fade works on 224 BG colours and then 224 OBJ colours, each as B,
 // G, R with every channel moved to where blue is (BLUE_BITS, bits 14..10).
@@ -596,7 +599,3 @@ Sint32 fdPaletteFadeClampShiftedComponent(Sint32 value)
         value = RGB_LEVEL_MAX << RGB_BLUE_SHIFT;
     return value;
 }
-
-#undef FADE_HALF_COLORS
-#undef FADE_COLORS
-#undef FADE_CHANNELS

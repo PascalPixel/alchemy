@@ -2,6 +2,14 @@
 // crash together when cast at nothing.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_hands.h"
+#include "battle/battle.h"
+#include "field/field.h"
+#include "field/field_psynergy_state.h"
+#include "field/map_grid.h"
+#include "field/scene_tables.h"
+#include "field/sprite.h"
+#include "macros.h"
 
 // The sparkles Carry throws out as it drops its target.
 #define CARRY_SHARDS 20
@@ -247,7 +255,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
 
 // Carry cast with no target: two hands appear 32 pixels to either side of the
 // spot, close 24 pixels in and meet with a crash that scatters
-// ITEM_BREAK_SHARD_MAX sparkles, then vanish.
+// CLAP_SPARKLE_COUNT sparkles, then vanish.
 void fdPsynergyCarry(void)
 {
     FIELD_EFFECT_STATE *state;
@@ -278,7 +286,7 @@ void fdPsynergyCarry(void)
 
     fdActorWaitForMoveStub(pair[0]);
     slSoundPlayStub(SE_HEAVY_IMPACT);
-    for (n = 0; n < ITEM_BREAK_SHARD_MAX; n++)
+    for (n = 0; n < CLAP_SPARKLE_COUNT; n++)
     {
         SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
         actor = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);

@@ -11,6 +11,8 @@
 // to the race, and COLOSSO_SOLO_TO_COLOSSEUM, its way back out to the
 // Colosseum.
 
+#include "menu/menu.h"
+
 // Byte flags (eight flags each) holding where a friend cheers from: the
 // metatile column at COLOSSO_CHEER_COLUMN + 16 * character and the metatile row
 // at COLOSSO_CHEER_ROW + 16 * character, for Garet, Ivan and Mia.

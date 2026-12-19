@@ -12,6 +12,10 @@
 #include "field/actor_script.h"
 #include "field/field_engine.h"
 
+// Compressed tiles the Dullahan's room unpacks into the VRAM cache for its glow
+// sprites (graphics/field/cached_d.png).
+extern Uint8 FieldCachedTilesD[];
+
 #include "graphics/palette_buffers.h"
 
 // Set once the Dullahan, the shadow keeping the light, has been beaten; he is
@@ -48,8 +52,11 @@ enum
 void scAnemosInnerSanctumDullahanPlaceBlocks(void);
 void scAnemosInnerSanctumDullahanSetLightPicture(Uint16 picture);
 #include "field/script_inline.h"
-#include "scene/scene.h"
-#include "game/game.h"
+#include "scene/exits/anemos_inner_sanctum.h"
+#include "scene/exits/atteka.h"
+#include "field/map_grid.h"
+#include "scene/scene_effects.h"
+#include "flags.h"
 #include "edition.h"
 #include "macros.h"
 

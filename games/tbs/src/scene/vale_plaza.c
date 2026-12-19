@@ -94,17 +94,20 @@
 
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
-#include "field/script_inline.h"
+#include "sounds.h"
+#include "field/facing.h"
 #include "field/field_effect.h"
 #include "field/field_psynergy_state.h"
 #include "field/map_grid.h"
-#include "graphics/graphics.h"
+#include "field/script_inline.h"
+#include "scene/exits/bilibin.h"
+#include "scene/exits/goma_cave.h"
+#include "scene/exits/sol_sanctum.h"
+#include "scene/exits/vale.h"
+#include "scene/exits/world_map.h"
 #include "scene/script_psynergy.h"
 #include "scene/walk_into_leader.h"
-#include "sound/sound_driver_symbols.h"
 #include "text/msg_ids.h"
-#include "field/facing.h"
 
 Sint32                scInit(void);
 extern Sint32         ValePlazaChargedUpStrongmanActions[];

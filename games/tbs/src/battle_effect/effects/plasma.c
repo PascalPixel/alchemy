@@ -1,6 +1,11 @@
 // Plasma, and the spark groups of Blast and Dynamite.
 
 #include "../battle_effect_internal.h"
+#include "../effect_modes.h"
+#include "../effect_pictures.h"
+#include "resource_ids.h"
+#include "battle/battle_camera.h"
+#include "sound/stubs.h"
 
 // The lightning pillars throw their sparks into one pool in PARTICLES, as
 // Volcano's fire pillars do, and the sparks bounce off the ground.
@@ -508,14 +513,3 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     EFFECT_FINISH_CANVAS();
 }
-
-#undef PLASMA_SPARK_COUNT
-#undef PLASMA_SPACING
-#undef PLASMA_SECOND_PICTURE
-#undef PLASMA_COLUMN_X
-#undef SPARK_GROUPS_FLASHES
-#undef SPARK_GROUPS_SPACING
-#undef SPARK_GROUPS_RING
-#undef SPARK_GROUPS_FLASH_DRAWN
-#undef SPARK_GROUPS_FLASH_LIFE
-#undef SPARK_GROUPS_BURST_REACH

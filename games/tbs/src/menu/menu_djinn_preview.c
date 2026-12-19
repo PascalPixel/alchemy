@@ -2,6 +2,15 @@
 // status, and the checks that keep the party members' Djinn counts even.
 
 #include "menu_internal.h"
+#include "djinn_internal.h"
+#include "battle/battle.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "macros.h"
+#include "menu/menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/message_speed.h"
 
 // The Djinni figures of a give or trade preview hop across between the two
 // party members once a second, a few ticks into it: a hop takes
@@ -251,13 +260,13 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         mnTextSetColorStub(TEXT_COLOR_RED);
     }
     mnTextDrawMessageAsTilesStub(
-        DJINN_ELEMENT(menu->pairEntries[0]) * DJINN_PER_ELEMENT
+        DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0]) * DJINN_PER_ELEMENT
             + DJINN_NUMBER(menu->pairEntries[0]) + MsgDjinnName,
         menu->helpWindow,
         48,
         row * 8);
     mnWindowSetTilemapEntryStub(menu->helpWindow,
-                                DJINN_ELEMENT(menu->pairEntries[0])
+                                DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0])
                                     + DJINN_ELEMENT_TILE,
                                 5,
                                 row,
@@ -271,13 +280,13 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             mnTextSetColorStub(TEXT_COLOR_RED);
         }
         mnTextDrawMessageAsTilesStub(
-            DJINN_ELEMENT(menu->pairEntries[1]) * DJINN_PER_ELEMENT
+            DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[1]) * DJINN_PER_ELEMENT
                 + DJINN_NUMBER(menu->pairEntries[1]) + MsgDjinnName,
             menu->helpWindow,
             48,
             16);
         mnWindowSetTilemapEntryStub(menu->helpWindow,
-                                    DJINN_ELEMENT(menu->pairEntries[1])
+                                    DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[1])
                                         + DJINN_ELEMENT_TILE,
                                     5,
                                     2,
@@ -291,13 +300,13 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             mnTextSetColorStub(TEXT_COLOR_RED);
         }
         mnTextDrawMessageAsTilesStub(
-            DJINN_ELEMENT(menu->pairEntries[0]) * DJINN_PER_ELEMENT
+            DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0]) * DJINN_PER_ELEMENT
                 + DJINN_NUMBER(menu->pairEntries[0]) + MsgDjinnName,
             menu->helpWindow,
             48,
             16);
         mnWindowSetTilemapEntryStub(menu->helpWindow,
-                                    DJINN_ELEMENT(menu->pairEntries[0])
+                                    DJINN_ENTRY_ELEMENT_OF(menu->pairEntries[0])
                                         + DJINN_ELEMENT_TILE,
                                     5,
                                     2,
@@ -307,7 +316,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         // 1, the block after the windows' own.
         mnWindowSetTilemapEntryStub(menu->helpWindow,
                                     WINDOW_TILE(BG_CHAR_SIZE / TILE_SIZE_4BPP
-                                                + DJINN_CHANGE_ARROW_TILE),
+                                                + DJINN_BACKDROP_BORDER_TILE),
                                     7,
                                     1,
                                     TILEMAP_ENTRY_PLAIN);
@@ -629,13 +638,14 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         mnCursorPos(confirmationChoice * 56 + 80, 16);
 
         // Blink the down arrow between a thing and what the change makes of it
-        // (DJINN_CHANGE_ARROW_TILE): drawn and blanked in turn every 4 ticks.
+        // (DJINN_BACKDROP_BORDER_TILE): drawn and blanked in turn every 4
+        // ticks.
         if ((frame & 3) == 0)
         {
             void  *tile;
             Uint32 fill = TEXT_CANVAS_BACKGROUND_WORD;
 
-            tile        = (void *)DJINN_CHANGE_ARROW_VRAM;
+            tile        = (void *)DJINN_BACKDROP_BORDER_VRAM;
             if ((frame & 4) != 0)
             {
                 slWordsCopy(tile, MenuChangeArrowTile, 32);
@@ -871,10 +881,11 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         if ((frame & 3) == 0)
         {
             if (frame & 4)
-                slWordsCopy(
-                    (void *)DJINN_CHANGE_ARROW_VRAM, MenuChangeArrowTile, 32);
+                slWordsCopy((void *)DJINN_BACKDROP_BORDER_VRAM,
+                            MenuChangeArrowTile,
+                            32);
             else
-                slWordsFill((void *)DJINN_CHANGE_ARROW_VRAM,
+                slWordsFill((void *)DJINN_BACKDROP_BORDER_VRAM,
                             32,
                             TEXT_CANVAS_BACKGROUND_WORD);
         }

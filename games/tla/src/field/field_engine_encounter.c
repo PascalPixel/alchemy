@@ -1,9 +1,48 @@
 // Random encounters, and each scene's music, area name and battle background.
 
 #include "field_engine_internal.h"
+#include "macros.h"
 #include "sounds.h"
+#include "battle/battle.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/stubs.h"
+#include "field/world_map.h"
 #include "field/world_map_encounter_rules.h"
+#include "game/game.h"
 #include "game/stubs.h"
+
+// A row of the scenes' encounter rules (SceneEncounterRules): a scene and
+// entrance and, while a flag is clear, the encounter zones of its two kinds of
+// ground.
+typedef struct SCENE_ENCOUNTER_RULE
+{
+    Sint16 scene;
+    Sint16 entrance;   // -1 for any
+    Sint16 flags;      // -1 for none; the rule applies while the flag is clear
+    Uint8  groundZone; // ordinary ground
+    Uint8  secondZone; // MAP_METATILE_SECOND_ZONE metatiles
+} SCENE_ENCOUNTER_RULE;
+
+// Each scene's encounters by scene, entrance and flag, ended by scene -1
+// (encounter_rules.s).
+extern const SCENE_ENCOUNTER_RULE SceneEncounterRules[];
+
+extern const ENCOUNTER_ZONE       EncounterZones[];
+
+// Each scene's music by scene or group, entrance and flag (music_rules.s).
+extern const MAP_MUSIC_RULE       SceneMusicRules[];
+
+// Each scene's area name by scene or group and entrance (area_name_rules.s).
+extern const AREA_NAME_RULE       AreaNameRules[];
+
+extern const Sint16               SceneReturnRules[];
+
+extern const Sint32               SceneBattleBackgroundRules[];
+
+// The battle music table: each song as ENCOUNTER_BATTLE_MUSIC(song), followed
+// by the encounters that use it as ENCOUNTER_KEY(zone, slot), ended by 0.
+extern const Sint16               EncounterBattleMusic[];
 
 // Marks the world map place the party has just entered as visited: sets
 // FLAG_PLACE_VISITED of the first place whose visitScene is `id` and whose
@@ -236,7 +275,7 @@ Uint16 fdEncounterGetFormationAtSlot(Sint32 zone, Sint32 slot)
 // zone and slot.
 Uint16 fdEncounterGetDjinnFormation(Sint32 djinni)
 {
-    Uint16 *zoneAndSlot = (Uint16 *)(EncounterDjinnBattles + djinni * 4);
+    const Uint16 *zoneAndSlot = EncounterDjinnBattles[djinni];
 
 #if FIX_FUNCTION_SIGNATURES
     return fdEncounterGetFormationAtSlot(zoneAndSlot[0], zoneAndSlot[1]);
@@ -547,7 +586,3 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     }
     MainRoutineStateWork.battleMusic = music;
 }
-
-#undef WORLD_MAP_ENCOUNTER_REGIONS
-#undef BATTLE_BACKGROUND_RULE
-#undef BATTLE_BACKGROUND_RULE_RESOURCE

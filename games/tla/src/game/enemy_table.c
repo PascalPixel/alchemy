@@ -2,7 +2,10 @@
 // enemy id and headed by its name in the English release; the name field itself
 // is blank, and gmBattleUnitSet takes the name from the messages.
 
-#include "game_internal.h"
+#include "game/game.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
+#include "item_ids.h"
 
 // clang-format off
 const ENEMY_DEFINITION EnemyDefinitions[] = {

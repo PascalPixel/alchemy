@@ -2,6 +2,7 @@
 // a scene places its own actors, and the script it gives the leader.
 
 #include "field_engine_internal.h"
+#include "field/actor_script.h"
 
 // Unused: the camera following the leader, a tick at a time, forever; no code
 // names it.

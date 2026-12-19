@@ -12,9 +12,9 @@
 
 #include "field/field_engine.h"
 #include "field/field_engine_script.h"
-#include "game/game.h"
+#include "flags.h"
 #include "macros.h"
-#include "scene/scene.h"
+#include "scene/exits/alhafra.h"
 #include "field/script_inline.h"
 #include "field/call.h"
 #include "edition.h"

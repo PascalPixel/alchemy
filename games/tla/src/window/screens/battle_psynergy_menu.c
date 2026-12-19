@@ -1,6 +1,13 @@
 // The battle Psynergy menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
 
 // The list is a tile wider in Spanish and French, and its columns move with it.
 #define LIST_WINDOW_X     BY_LANGUAGE(9, 9, 9, 8, 8, 9)
@@ -373,9 +380,3 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
     slSynch(1);
     return result;
 }
-
-#undef LIST_WINDOW_X
-#undef LIST_WINDOW_WIDTH
-#undef COST_COLUMN
-#undef COST_X
-#undef RANGE_COLUMN

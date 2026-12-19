@@ -2,7 +2,19 @@
 // particles, and the field's tint.
 
 #include "../script_commands_internal.h"
+#include "../psynergy_effects.h"
+#include "battle/battle.h"
+#include "field/field.h"
 #include "field/field_effect.h"
+#include "field/field_effect_scripts.h"
+#include "field/field_psynergy_state.h"
+#include "field/field_state.h"
+#include "field/map_grid.h"
+#include "field/sprite.h"
+#include "flags.h"
+#include "game/game.h"
+#include "graphics/palette_buffers.h"
+#include "macros.h"
 
 // If the scene's sprite is active, stops its update callback
 // (fdPsynergyDrawCanvasSprite) and frees its VRAM cache entry.
@@ -525,5 +537,3 @@ void fdPsynergyFadeToCastColor(void)
         tint = PSYNERGY_TINT_GREY;
     fdStartColorTransition(8, FieldPsynergyCastColors[tint]);
 }
-
-#undef BG_CHANNELS

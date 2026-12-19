@@ -4,6 +4,8 @@
 // from its code.
 
 #include "shop_internal.h"
+#include "item_ids.h"
+#include "shop/sanctum.h"
 #include "sounds.h"
 
 // Where each of the quantity bar's 30 segments starts in its tile buffer: a

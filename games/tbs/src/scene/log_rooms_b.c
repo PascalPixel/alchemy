@@ -49,12 +49,12 @@
 #include "ability_ids.h"
 #include "flags.h"
 #include "item_ids.h"
-#include "debug/debug.h"
 #include "field/script.h"
-#include "graphics/graphics.h"
+#include "game/system_call.h"
+#include "scene/exits/vault.h"
 #include "scene/log_rooms_a.h"
 #include "scene/vault_item_icon.h"
-#include "game/system_call.h"
+#include "shop/shop.h"
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE LogRoomsBEntrances[];

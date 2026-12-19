@@ -2,7 +2,15 @@
 // changes, Djinn and special effects.
 
 #include "battle_internal.h"
+#include "ability_ids.h"
+#include "enemy_ids.h"
+#include "macros.h"
+#include "battle/range_falloff.h"
 #include "battle/recovery.h"
+#include "game/game.h"
+#include "game/main_routine_state.h"
+#include "game/stubs.h"
+#include "text/msg_ids.h"
 
 // Zephyr's Agility stage, beyond the usual highest: twice the Agility.
 #define AGILITY_STAGE_DOUBLED 8

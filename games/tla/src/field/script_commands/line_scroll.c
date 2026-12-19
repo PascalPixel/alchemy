@@ -1,6 +1,8 @@
 // The line scroll: per-line scroll offsets fed by HBlank DMA.
 
 #include "../script_commands_internal.h"
+#include "field/field.h"
+#include "field/field_state.h"
 
 // LINE_SCROLL_STATE.mode: 0 waves BG1, BG2 and BG3 alike; any other mode waves
 // BG3 alone (Mars Lighthouse's rain ledges).
@@ -249,8 +251,3 @@ void fdLineScrollStop(void)
     slCloseEvent(fdLineScrollBuildPage);
     DMA0_STOP();
 }
-
-#undef LINE_SCROLL_ALL_LAYERS
-#undef LINE_SCROLL_WAVE_ENTRIES
-#undef LINE_SCROLL_WAVE_UNITS
-#undef LINE_SCROLL_WAVE

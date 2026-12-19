@@ -1,6 +1,14 @@
 // The battle Psynergy menu.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle_unit.h"
+#include "game/stubs.h"
+#include "graphics/graphics.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/menu_list.h"
 
 // The battle Psynergy list for unit `unitId`: `count` abilities of `actions`
 // (ended by 0), five to a page, each with its icon, name, PP cost, element and

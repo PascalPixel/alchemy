@@ -2,7 +2,80 @@
 // Psynergy, Djinn and items, on four pages that A turns.
 
 #include "../screens_internal.h"
+#include "battle_menu.h"
+#include "sounds.h"
+#include "battle/battle.h"
 #include "battle/battle_actor.h"
+#include "battle/battle_state.h"
+#include "battle/stubs.h"
+#include "game/character.h"
+#include "game/stubs.h"
+#include "menu/menu.h"
+#include "sound/stubs.h"
+#include "text/msg_ids.h"
+#include "window/battle_status.h"
+
+// A sprite as the summary screen queues it (slOAMAddSpriteAtDepth): the depth
+// queue's link, then its OAM attributes as words or as fields.
+typedef struct SUMMARY_OAM
+{
+    union
+    {
+        struct
+        {
+            Uint8  link[4];
+            Uint32 attr01;
+            Uint32 attr23;
+        } words;
+
+        struct
+        {
+            Uint8 link[4];
+
+            union
+            {
+                struct
+                {
+                    Uint32 attr01;
+                    Uint32 attr23;
+                } word;
+
+                struct
+                {
+                    Uint8  y;
+                    Uint8  attr0high;
+                    Uint16 x           : 9;
+                    Uint16 affineIndex : 5;
+                    Uint16 size        : 2;
+                    Uint16 tile        : 10;
+                    Uint16 priority    : 2;
+                    Uint16 palette     : 4;
+                    Uint16 high;
+                } f;
+            } oam;
+        };
+    };
+} SUMMARY_OAM;
+
+// Where the Status screen's cursor points, in pixels.
+typedef struct SUMMARY_POINT
+{
+    Sint32 x;
+    Sint32 y;
+} SUMMARY_POINT;
+
+// The Status screen's cursor: its place in each group, the help entry it shows
+// and where it points.
+typedef struct STAT_CURSOR
+{
+    Sint8  groupPositions[8];
+    Sint32 helpEntry;
+    Sint32 drawnHelpEntry;
+    Sint32 group;
+    Sint32 groupSize;
+    Sint32 column;
+    Sint32 row;
+} STAT_CURSOR;
 
 // Room for the help line of an item and of a Djinni, as measured: the item line
 // grows from German on, the Djinni line from French on.
@@ -1551,10 +1624,3 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     slHeapRelease(djinnList);
     return 0;
 }
-
-#undef SUMMARY_ITEM_HELP_CAPACITY
-#undef SUMMARY_DJINN_HELP_CAPACITY
-#undef SUMMARY_HELP_TEXT_LENGTH
-#undef SUMMARY_STAT_VALUE_X
-#undef SUMMARY_DRAW_PAGE_MARKS
-#undef OWNER_STATUS_LABEL
